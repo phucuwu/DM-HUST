@@ -25,6 +25,64 @@ import vn.edu.hust.dmhust.support.SharedPostgres;
 class ReadingSnapshotRepositoryIT {
   @Test
   @Tag("AC-S2-F15-002-08")
+  @Tag("AC-S2-F15-002-06")
+  void correctionRetainsActualNeighborCycleWithoutChangingOrdinaryImportSnapshot()
+      throws Exception {
+    var f = fixture();
+    var proof = UUID.randomUUID();
+    var text =
+        "{\"version\":\"v1\",\"meterId\":\""
+            + f.meter
+            + "\",\"registerLimit\":\"100\",\"cycleCount\":1,\"observations\":[{\"observedAt\":\""
+            + AT.plusSeconds(60)
+            + "\",\"registerValue\":\"10\"},{\"observedAt\":\""
+            + AT.plusSeconds(120)
+            + "\",\"registerValue\":\"20\"}],\"reason\":\"Actual retained cycle fixture\"}";
+    var ids =
+        f.tx.execute(s -> {
+          guard(f);
+          f.evidence.store(
+              FinanceEvidence.create(
+                  proof,
+                  FinanceEvidence.Kind.ROLLOVER,
+                  "application/json",
+                  text.getBytes(StandardCharsets.UTF_8),
+                  f.actor,
+                  AT.plusSeconds(120)));
+          return f.readings.insertAll(
+              List.of(
+                  new AcceptedReading(
+                      row(f, AT, "1", f.source).reading(), f.source, f.actor, AT.plusSeconds(120)),
+                  new AcceptedReading(
+                      row(f, AT.plusSeconds(60), "10", f.source).reading(),
+                      f.source,
+                      f.actor,
+                      AT.plusSeconds(120)),
+                  new AcceptedReading(
+                      row(f, AT.plusSeconds(120), "20", proof).reading(),
+                      proof,
+                      f.actor,
+                      AT.plusSeconds(120))));
+        });
+    f.tx.executeWithoutResult(s -> {
+      guard(f);
+      var replacement = row(f, AT.plusSeconds(60), "10", f.source);
+      assertThat(f.snapshots.readFor(List.of(replacement)).rollovers()).isEmpty();
+      var snapshot = f.snapshots.readForCorrection(List.of(replacement), ids.get(1));
+      assertThat(snapshot.rollovers()).containsOnlyKeys(proof);
+      assertThat(snapshot.availableEvidence()).contains(proof);
+      var checked =
+          new ReadingCorrectionPolicy(Clock.fixed(AT.plusSeconds(300), ZoneOffset.UTC))
+              .validate(replacement.reading(), replacement, snapshot);
+      assertThat(checked.ready()).isTrue();
+      assertThat(checked.consumption())
+          .extracting(c -> c.quantity().intValueExact())
+          .containsExactly(9, 110);
+    });
+  }
+
+  @Test
+  @Tag("AC-S2-F15-002-08")
   void correctionSnapshotRequeriesBothNeighborsAndLatestWithoutTheReplacedObservation()
       throws Exception {
     var f = fixture();

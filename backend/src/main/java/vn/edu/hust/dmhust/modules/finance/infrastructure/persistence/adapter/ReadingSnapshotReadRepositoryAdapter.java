@@ -77,7 +77,98 @@ public class ReadingSnapshotReadRepositoryAdapter implements ReadingSnapshotRead
     var verified = new HashSet<UUID>();
     var proofs = new HashMap<UUID, RolloverProof>();
     evidence(evidenceIds, verified, proofs);
+    if (originalPoint != null) {
+      retainedCorrectionEvidence(
+          originalPoint, input.getFirst().reading().observedAt(), accepted, verified, proofs);
+    }
     return new Snapshot(meters, assignments, accepted, Set.copyOf(ids), verified, proofs);
+  }
+
+  /**
+   * Retain proofs for removed and surviving touched closes, never unrelated sparse/latest edges.
+   */
+  private void retainedCorrectionEvidence(
+      Point original,
+      Instant replacement,
+      List<MeterReadingPolicy.Reading> accepted,
+      Set<UUID> verified,
+      Map<UUID, RolloverProof> proofs) {
+    var anchors = new TreeSet<Instant>();
+    for (var reading : accepted)
+      if (reading.meterId().equals(original.meter())) anchors.add(reading.observedAt());
+    var times = new LinkedHashSet<Instant>();
+    times.add(original.at());
+    var oldSuccessor = anchors.higher(original.at());
+    var newSuccessor = anchors.higher(replacement);
+    if (oldSuccessor != null) times.add(oldSuccessor);
+    if (newSuccessor != null) times.add(newSuccessor);
+    var timestamps = times.stream().map(Timestamp::from).toList();
+    var seen = new HashSet<Instant>();
+    jdbc.query(
+        """
+        SELECT t.id AS reading_id,t.observed_at,t.register_value,r.evidence_reference,r.recorded_at,
+               (r.id IS NOT NULL AND r.reading_id=t.id AND r.revision=t.source_revision
+                AND r.observed_at=t.observed_at AND r.register_value=t.register_value) AS consistent,
+               e.id AS evidence_id,e.kind,e.content,e.sha256,e.size_bytes,e.media_type,e.actor_id,e.created_at
+        FROM finance_reading t
+        LEFT JOIN finance_reading_revision r ON r.id=t.current_revision
+        LEFT JOIN finance_evidence e ON e.id=r.evidence_reference
+        WHERE t.meter_id=:meter AND t.observed_at IN (:times)
+        ORDER BY t.observed_at,t.id
+        """,
+        new MapSqlParameterSource("meter", original.meter()).addValue("times", timestamps),
+        (RowCallbackHandler)
+            rs -> {
+              var reference = rs.getObject("evidence_reference", UUID.class);
+              if (!rs.getBoolean("consistent")
+                  || !seen.add(rs.getTimestamp("observed_at").toInstant()))
+                throw context(CorrectionContextProblem.CURRENT_REVISION_UNAVAILABLE, reference);
+              if (rs.getObject("evidence_id", UUID.class) == null)
+                throw context(CorrectionContextProblem.EVIDENCE_UNAVAILABLE, reference);
+              FinanceEvidence file;
+              try {
+                file =
+                    FinanceEvidence.create(
+                        reference,
+                        FinanceEvidence.Kind.valueOf(rs.getString("kind")),
+                        rs.getString("media_type"),
+                        rs.getBytes("content"),
+                        rs.getObject("actor_id", UUID.class),
+                        rs.getTimestamp("created_at").toInstant());
+              } catch (IllegalArgumentException invalid) {
+                throw context(CorrectionContextProblem.EVIDENCE_INTEGRITY, reference);
+              }
+              if (file.sizeBytes() != rs.getInt("size_bytes")
+                  || !file.sha256().equals(rs.getString("sha256"))
+                  || file.createdAt().isAfter(rs.getTimestamp("recorded_at").toInstant()))
+                throw context(CorrectionContextProblem.EVIDENCE_INTEGRITY, reference);
+              if (file.kind() == FinanceEvidence.Kind.ROLLOVER) {
+                var proof =
+                    decoder
+                        .decode(file)
+                        .orElseThrow(() ->
+                            context(
+                                CorrectionContextProblem.ROLLOVER_PROOF_UNAVAILABLE, reference));
+                if (!proof.meterId().equals(original.meter())
+                    || !proof.to().equals(rs.getTimestamp("observed_at").toInstant())
+                    || proof.closing().compareTo(rs.getBigDecimal("register_value")) != 0)
+                  throw context(CorrectionContextProblem.ROLLOVER_PROOF_UNAVAILABLE, reference);
+                proofs.put(reference, proof);
+              } else if (file.kind() != FinanceEvidence.Kind.READING_SOURCE
+                  && file.kind() != FinanceEvidence.Kind.REPLACEMENT) {
+                // An opaque correction/attachment does not establish how an older full cycle
+                // survived.
+                throw context(CorrectionContextProblem.EVIDENCE_PURPOSE_UNSUPPORTED, reference);
+              }
+              verified.add(reference);
+            });
+    if (!seen.equals(times))
+      throw context(CorrectionContextProblem.CURRENT_REVISION_UNAVAILABLE, null);
+  }
+
+  private static CorrectionContextUnavailableException context(
+      CorrectionContextProblem problem, UUID evidence) {
+    return new CorrectionContextUnavailableException(problem, evidence);
   }
 
   private Map<UUID, Meter> meters(List<UUID> ids) {
