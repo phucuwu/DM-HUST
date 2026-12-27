@@ -14,11 +14,12 @@ import vn.edu.hust.dmhust.modules.application.domain.AppealFile;
 public record FileAppealForm(
     @NotBlank @Size(max = 2000) String reason, @Schema(nullable = true) List<MultipartFile> files) {
 
+  public FileAppealForm {
+    files = files == null ? List.of() : List.copyOf(files);
+  }
+
   /** The bytes of each file; the count is checked before any is read. */
   public List<byte[]> contents() {
-    if (files == null) {
-      return List.of();
-    }
     AppealFile.requireCount(files.size());
     return files.stream().map(FileAppealForm::bytes).toList();
   }

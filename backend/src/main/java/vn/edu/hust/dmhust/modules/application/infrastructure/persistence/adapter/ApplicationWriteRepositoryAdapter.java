@@ -302,14 +302,15 @@ public class ApplicationWriteRepositoryAdapter implements ApplicationWriteReposi
   @Override
   public void createAppealFiles(Appeal appeal, List<AppealFile> files) {
     for (AppealFile f : files) {
+      byte[] content = f.content();
       jdbc.update(
           "INSERT INTO application_appeal_file (id, appeal_id, content, content_type, size_bytes,"
               + " sha256, uploaded_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
           f.id(),
           appeal.id(),
-          f.content(),
+          content,
           f.contentType(),
-          f.content().length,
+          content.length,
           f.sha256(),
           ts(appeal.filedAt()));
     }

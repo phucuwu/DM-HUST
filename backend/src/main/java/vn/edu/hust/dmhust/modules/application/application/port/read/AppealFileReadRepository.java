@@ -14,5 +14,15 @@ public interface AppealFileReadRepository {
   Optional<Content> content(UUID appealId, UUID fileId);
 
   /** The bytes of one file. */
-  record Content(String contentType, byte[] bytes) {}
+  record Content(String contentType, byte[] bytes) {
+
+    public Content {
+      bytes = bytes.clone();
+    }
+
+    @Override
+    public byte[] bytes() {
+      return bytes.clone();
+    }
+  }
 }
