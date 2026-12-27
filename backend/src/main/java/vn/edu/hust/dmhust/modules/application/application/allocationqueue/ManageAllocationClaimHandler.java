@@ -7,6 +7,7 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import vn.edu.hust.dmhust.modules.application.application.ApplicationActor;
+import vn.edu.hust.dmhust.modules.application.application.ApplicationAudit;
 import vn.edu.hust.dmhust.modules.application.contract.AllocationClaim;
 import vn.edu.hust.dmhust.modules.application.domain.Application;
 import vn.edu.hust.dmhust.modules.application.domain.ApplicationError;
@@ -14,8 +15,6 @@ import vn.edu.hust.dmhust.modules.application.domain.repository.write.Applicatio
 import vn.edu.hust.dmhust.modules.identity.contract.Operation;
 import vn.edu.hust.dmhust.modules.student.contract.StudentEligibility;
 import vn.edu.hust.dmhust.modules.student.contract.StudentEligibility.Enrollment;
-import vn.edu.hust.dmhust.platform.audit.AuditContext;
-import vn.edu.hust.dmhust.platform.audit.AuditEntry;
 import vn.edu.hust.dmhust.platform.audit.AuditRecorder;
 import vn.edu.hust.dmhust.platform.error.DomainException;
 
@@ -73,20 +72,19 @@ public class ManageAllocationClaimHandler implements AllocationClaim {
 
     applications.save(application, by, false);
     audit.record(
-        AuditEntry.byUser(
-                by,
-                "APPLICATION_CLAIMED",
-                "APPLICATION",
-                applicationId.toString(),
-                Map.of("allocated", false, "revision", expectedRevision),
-                Map.of(
-                    "allocated",
-                    true,
-                    "revision",
-                    application.revision(),
-                    "allocatedAt",
-                    now.toString()))
-            .withContext(new AuditContext("APPLICATION", "ACCOMMODATION_STAFF", null, null)));
+        ApplicationAudit.byStaff(
+            by,
+            "APPLICATION_CLAIMED",
+            "APPLICATION",
+            applicationId,
+            Map.of("allocated", false, "revision", expectedRevision),
+            Map.of(
+                "allocated",
+                true,
+                "revision",
+                application.revision(),
+                "allocatedAt",
+                now.toString())));
     return new ClaimedApplication(
         applicationId,
         application.revision(),

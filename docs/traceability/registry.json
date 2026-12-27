@@ -32076,6 +32076,78 @@
       "br_ids": []
     },
     {
+      "id": "CODE-S2-F13-084",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/ApplicationAudit.java",
+      "symbol": "ApplicationAudit#byStudent",
+      "ac_ids": [
+        "AC-S2-F13-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-085",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/ApplicationAudit.java",
+      "symbol": "ApplicationAudit#byStaff",
+      "ac_ids": [
+        "AC-S2-F13-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-086",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/ApplicationAudit.java",
+      "symbol": "ApplicationAudit#correcting",
+      "ac_ids": [
+        "AC-S2-F13-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-087",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/ApplicationAudit.java",
+      "symbol": "ApplicationAudit#bySystem",
+      "ac_ids": [
+        "AC-S2-F13-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-088",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/auditscope/ReadApplicationAuditScopeHandler.java",
+      "symbol": "ReadApplicationAuditScopeHandler#inScope",
+      "ac_ids": [
+        "AC-S2-F13-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-089",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/infrastructure/notification/ApplicationAuditScopeAdapter.java",
+      "symbol": "ApplicationAuditScopeAdapter#inScope",
+      "ac_ids": [
+        "AC-S2-F13-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-090",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/auditscope/ReadApplicationAuditScopeHandler.java",
+      "symbol": "ReadApplicationAuditScopeHandler#recordInScope",
+      "ac_ids": [
+        "AC-S2-F13-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-091",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/infrastructure/notification/ApplicationAuditScopeAdapter.java",
+      "symbol": "ApplicationAuditScopeAdapter#recordInScope",
+      "ac_ids": [
+        "AC-S2-F13-009-03"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "CODE-S2-F12-085",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/mail/SmtpMailPort.java",
       "symbol": "SmtpMailPort#SmtpMailPort",
@@ -47147,6 +47219,36 @@
       "method": "anUpholdAfterAllocationClosesStillCorrectsTheRecord",
       "ac_ids": [
         "AC-S2-F13-008-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-009-19",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/ReviewAuditIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.ReviewAuditIT",
+      "method": "everyReviewAndAppealRowNamesItsDomainAndRole",
+      "ac_ids": [
+        "AC-S2-F13-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-009-20",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/application/ApplicationAuditScopeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.application.ApplicationAuditScopeIT",
+      "method": "everyApplicationEntryIsInScopeAndNoOtherId",
+      "ac_ids": [
+        "AC-S2-F13-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-009-21",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/application/ApplicationAuditScopeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.application.ApplicationAuditScopeIT",
+      "method": "onlyExistingRecordsOfThisProcessAreInScope",
+      "ac_ids": [
+        "AC-S2-F13-009-03"
       ],
       "br_ids": []
     },

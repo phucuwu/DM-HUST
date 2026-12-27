@@ -8,6 +8,7 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
+import vn.edu.hust.dmhust.modules.application.application.ApplicationAudit;
 import vn.edu.hust.dmhust.modules.application.application.port.read.AllocationQueueReadRepository;
 import vn.edu.hust.dmhust.modules.application.application.port.read.QueueCandidateRow;
 import vn.edu.hust.dmhust.modules.application.domain.Application;
@@ -15,8 +16,6 @@ import vn.edu.hust.dmhust.modules.application.domain.QueueCalculation;
 import vn.edu.hust.dmhust.modules.application.domain.QueueEntry;
 import vn.edu.hust.dmhust.modules.application.domain.QueueTrigger;
 import vn.edu.hust.dmhust.modules.application.domain.repository.write.QueueCalculationWriteRepository;
-import vn.edu.hust.dmhust.platform.audit.ActorType;
-import vn.edu.hust.dmhust.platform.audit.AuditContext;
 import vn.edu.hust.dmhust.platform.audit.AuditEntry;
 import vn.edu.hust.dmhust.platform.audit.AuditRecorder;
 
@@ -98,19 +97,18 @@ public class ManageQueueCalculationHandler {
   }
 
   private static AuditEntry ranked(QueueCalculation first) {
-    return AuditEntry.withoutAccount(
-            ActorType.SYSTEM,
-            "INTAKE_RANKED",
-            "INTAKE",
-            first.intakeId().toString(),
-            null,
-            Map.of(
-                "calculationId",
-                first.id().toString(),
-                "policy",
-                first.policy(),
-                "candidates",
-                first.entries().size()))
-        .withContext(new AuditContext("APPLICATION", "SYSTEM", null, null));
+    return ApplicationAudit.bySystem(
+        "INTAKE_RANKED",
+        ApplicationAudit.TARGET_INTAKE,
+        first.intakeId(),
+        null,
+        Map.of(
+            "calculationId",
+            first.id().toString(),
+            "policy",
+            first.policy(),
+            "candidates",
+            first.entries().size()),
+        null);
   }
 }

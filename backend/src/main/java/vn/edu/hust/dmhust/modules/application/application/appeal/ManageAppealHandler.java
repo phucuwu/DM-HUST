@@ -4,11 +4,13 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import vn.edu.hust.dmhust.modules.application.application.ApplicationActor;
+import vn.edu.hust.dmhust.modules.application.application.ApplicationAudit;
 import vn.edu.hust.dmhust.modules.application.application.allocationqueue.ManageQueueCalculationHandler;
 import vn.edu.hust.dmhust.modules.application.application.port.read.AppealRow;
 import vn.edu.hust.dmhust.modules.application.application.port.read.ApplicationReadRepository;
@@ -25,8 +27,10 @@ import vn.edu.hust.dmhust.modules.application.domain.ReviewResult;
 import vn.edu.hust.dmhust.modules.application.domain.repository.write.ApplicationWriteRepository;
 import vn.edu.hust.dmhust.modules.identity.contract.Operation;
 import vn.edu.hust.dmhust.modules.student.contract.StudentEligibility;
-import vn.edu.hust.dmhust.platform.audit.AuditEntry;
+import vn.edu.hust.dmhust.platform.audit.AuditQuery;
 import vn.edu.hust.dmhust.platform.audit.AuditRecorder;
+import vn.edu.hust.dmhust.platform.audit.AuditSearch;
+import vn.edu.hust.dmhust.platform.audit.AuditSearchView;
 
 /**
  * Appeals against a rejection: the student files one, any Accommodation Staff member decides it
@@ -36,8 +40,6 @@ import vn.edu.hust.dmhust.platform.audit.AuditRecorder;
 @Service
 public class ManageAppealHandler {
 
-  static final String TARGET = "APPEAL";
-
   private final ApplicationActor actor;
   private final ApplicationWriteRepository applications;
   private final ApplicationReadRepository ownReads;
@@ -45,6 +47,7 @@ public class ManageAppealHandler {
   private final StudentEligibility eligibility;
   private final ManageQueueCalculationHandler calculations;
   private final AuditRecorder audit;
+  private final AuditQuery auditHistory;
   private final TransactionTemplate transaction;
   private final Clock clock;
 
@@ -56,6 +59,7 @@ public class ManageAppealHandler {
       StudentEligibility eligibility,
       ManageQueueCalculationHandler calculations,
       AuditRecorder audit,
+      AuditQuery auditHistory,
       PlatformTransactionManager transactions,
       Clock clock) {
     this.actor = actor;
@@ -65,6 +69,7 @@ public class ManageAppealHandler {
     this.eligibility = eligibility;
     this.calculations = calculations;
     this.audit = audit;
+    this.auditHistory = auditHistory;
     this.transaction = new TransactionTemplate(transactions);
     this.clock = clock;
   }
@@ -101,7 +106,8 @@ public class ManageAppealHandler {
       values.put("reason", appeal.reason());
       values.put("status", appeal.status().name());
       audit.record(
-          AuditEntry.byUser(student, "APPEAL_FILED", TARGET, appeal.id().toString(), null, values));
+          ApplicationAudit.byStudent(
+              student, "APPEAL_FILED", ApplicationAudit.TARGET_APPEAL, appeal.id(), null, values));
       return ownReads.ownApplication(student, applicationId).orElseThrow();
     });
   }
@@ -140,13 +146,14 @@ public class ManageAppealHandler {
       values.put("disabilityPoint", review.disabilityPoint());
       values.put("hardshipPoint", review.hardshipPoint());
       audit.record(
-          AuditEntry.byUser(
+          ApplicationAudit.correcting(
               by,
               "APPEAL_UPHELD",
-              TARGET,
-              appealId.toString(),
+              ApplicationAudit.TARGET_APPEAL,
+              appealId,
               Map.of("status", "PENDING"),
-              values));
+              values,
+              rejectionEntry(owner.applicationId())));
       calculations.recordDecision(application, QueueTrigger.APPEAL_UPHELD, now);
       return staffReads.appeal(appealId).orElseThrow();
     });
@@ -164,11 +171,11 @@ public class ManageAppealHandler {
       appeal.dismiss(note, by, clock.instant());
       applications.saveAppeal(appeal);
       audit.record(
-          AuditEntry.byUser(
+          ApplicationAudit.byStaff(
               by,
               "APPEAL_DISMISSED",
-              TARGET,
-              appealId.toString(),
+              ApplicationAudit.TARGET_APPEAL,
+              appealId,
               Map.of("status", "PENDING"),
               decision(appeal)));
       return staffReads.appeal(appealId).orElseThrow();
@@ -192,4 +199,29 @@ public class ManageAppealHandler {
 
   /** The application of an appeal and its student. */
   private record Owner(UUID applicationId, UUID studentAccountId) {}
+
+  /**
+   * The audit row of the rejection an uphold overturns: the application's latest one, because a
+   * rejected application cannot be rejected again. Null for a rejection audited before the rows
+   * carried their domain.
+   */
+  private UUID rejectionEntry(UUID applicationId) {
+    return auditHistory
+        .search(
+            new AuditSearch(
+                Set.of(ApplicationAudit.DOMAIN),
+                ApplicationAudit.TARGET_APPLICATION,
+                applicationId.toString(),
+                ApplicationAudit.APPLICATION_REJECTED,
+                null,
+                null,
+                null,
+                null,
+                0,
+                1))
+        .stream()
+        .findFirst()
+        .map(AuditSearchView::id)
+        .orElse(null);
+  }
 }

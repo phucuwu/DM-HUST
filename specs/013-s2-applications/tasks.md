@@ -510,22 +510,22 @@ A's interfaces are on `main` (`notification.contract.ApplicationOutcomeFeed`, `A
 
 ## Phase 25: Entry gate (S6)
 
-- [ ] T096 Confirm each entry criterion and record the evidence in the PR. If one is missing, stop and report it.
+- [X] T096 Confirm each entry criterion and record the evidence in the PR. If one is missing, stop and report it.
   - G5 for S6: a human reviewer accepts this part of `tasks.md` and the S6 part of [analysis-report.md](analysis-report.md).
   - S4 is merged (#142).
   - A accepts notification-producer r1, or names the changes (S6-H2).
   - Architect: the outcome table and the place of its position lock in the global order (S6-H1).
-- [ ] T097 Create branch `feat/s2-applications-s6` from `main`. Stage only `application` module files, `specs/013-s2-applications/**` and B's rows in `docs/traceability/registry.json`.
+- [X] T097 Create branch `feat/s2-applications-s6` from `main` (as built: `-s6-audit`, then `-s6-outcomes`, stacked on the S5 PRs). Stage only `application` module files, `specs/013-s2-applications/**` and B's rows in `docs/traceability/registry.json`.
 
 ## Phase 26: Audit context (US-S2-F13-009)
 
-- [ ] T098 [P] [US9] Extend `backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/ReviewAuditIT.java` and the S3 audit tests: every 2.04 audit row has domain `APPLICATION` and the role the actor used (`ACCOMMODATION_STAFF`, `STUDENT`, or `SYSTEM` for the job); `APPEAL_UPHELD` has `corrects_event_id` = the `APPLICATION_REJECTED` row it overturns (r1 §2).
-- [ ] T099 [US9] Add `application/ApplicationAudit.java`, as 2.05's `AccommodationAudit`, and write every 2.04 audit row through it with `AuditContext("APPLICATION", role, null, corrects)`.
+- [X] T098 [P] [US9] Extend `backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/ReviewAuditIT.java` and the S3 audit tests: every 2.04 audit row has domain `APPLICATION` and the role the actor used (`ACCOMMODATION_STAFF`, `STUDENT`, or `SYSTEM` for the job); `APPEAL_UPHELD` has `corrects_event_id` = the `APPLICATION_REJECTED` row it overturns (r1 §2).
+- [X] T099 [US9] Add `application/ApplicationAudit.java`, as 2.05's `AccommodationAudit`, and write every 2.04 audit row through it with `AuditContext("APPLICATION", role, null, corrects)`.
 
 ## Phase 27: Audit scope (US-S2-F13-009)
 
-- [ ] T100 [P] [US9] Write `test/…/application/ApplicationAuditScopeIT.java`: `domain()` is `APPLICATION`; `inScope` returns exactly the ids of `APPLICATION` rows for any Active Accommodation Staff member (rule "all", F13-BA-01); `recordInScope` is true for an existing `APPLICATION`, `APPEAL` or `INTAKE` and false otherwise.
-- [ ] T101 [US9] Implement `infrastructure/notification/ApplicationAuditScopeAdapter.java` (`AccommodationAuditScope`), read only, no lock.
+- [X] T100 [P] [US9] Write `test/…/application/ApplicationAuditScopeIT.java`: `domain()` is `APPLICATION`; `inScope` returns exactly the ids of `APPLICATION` rows for any Active Accommodation Staff member (rule "all", F13-BA-01); `recordInScope` is true for an existing `APPLICATION`, `APPEAL` or `INTAKE` and false otherwise.
+- [X] T101 [US9] Implement `infrastructure/notification/ApplicationAuditScopeAdapter.java` (`AccommodationAuditScope`), read only, no lock.
 
 ## Phase 28: Outcome feed (US-S2-F13-009)
 

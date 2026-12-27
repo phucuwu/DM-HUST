@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import vn.edu.hust.dmhust.modules.application.application.ApplicationActor;
+import vn.edu.hust.dmhust.modules.application.application.ApplicationAudit;
 import vn.edu.hust.dmhust.modules.application.application.allocationqueue.ManageQueueCalculationHandler;
 import vn.edu.hust.dmhust.modules.application.application.port.read.StaffApplicationReadRepository;
 import vn.edu.hust.dmhust.modules.application.application.port.read.StaffApplicationRow;
@@ -24,8 +25,6 @@ import vn.edu.hust.dmhust.modules.application.domain.repository.write.Applicatio
 import vn.edu.hust.dmhust.modules.application.domain.repository.write.ApplicationWriteRepository.Owner;
 import vn.edu.hust.dmhust.modules.identity.contract.Operation;
 import vn.edu.hust.dmhust.modules.student.contract.StudentEligibility;
-import vn.edu.hust.dmhust.platform.audit.ActorType;
-import vn.edu.hust.dmhust.platform.audit.AuditEntry;
 import vn.edu.hust.dmhust.platform.audit.AuditRecorder;
 import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
 
@@ -37,8 +36,6 @@ import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
  */
 @Service
 public class ManageReviewHandler {
-
-  static final String TARGET = "APPLICATION";
 
   private final ApplicationActor actor;
   private final ApplicationWriteRepository applications;
@@ -132,13 +129,13 @@ public class ManageReviewHandler {
             applications.save(application, null, false);
             applications.createReview(review);
             audit.record(
-                AuditEntry.withoutAccount(
-                    ActorType.SYSTEM,
+                ApplicationAudit.bySystem(
                     "APPLICATION_REJECTED",
-                    TARGET,
-                    application.id().toString(),
+                    ApplicationAudit.TARGET_APPLICATION,
+                    application.id(),
                     Map.of("status", before),
-                    values(application, review)));
+                    values(application, review),
+                    o.reviewDeadline()));
           }
           return due.size();
         });
@@ -175,11 +172,11 @@ public class ManageReviewHandler {
     applications.save(application, by, false);
     applications.createReview(review);
     audit.record(
-        AuditEntry.byUser(
+        ApplicationAudit.byStaff(
             by,
             event,
-            TARGET,
-            application.id().toString(),
+            ApplicationAudit.TARGET_APPLICATION,
+            application.id(),
             Map.of("status", before),
             values(application, review)));
   }

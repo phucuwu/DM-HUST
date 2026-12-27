@@ -15,7 +15,7 @@ class IntakeAuditIT extends IntakeWebIT {
 
   private Map<String, Object> row(String eventType, UUID target) {
     return jdbc.queryForMap(
-        "SELECT actor_account_id, occurred_at, target_type, old_values::text AS old,"
+        "SELECT actor_account_id, occurred_at, target_type, domain, actor_role, old_values::text AS old,"
             + " new_values::text AS new FROM audit_event"
             + " WHERE event_type = ? AND target_id = ?",
         eventType,
@@ -43,6 +43,8 @@ class IntakeAuditIT extends IntakeWebIT {
       assertThat(row.get("actor_account_id"))
           .isEqualTo(HousingPrincipals.ACCOMMODATION_STAFF.accountId());
       assertThat(row.get("target_type")).isEqualTo("INTAKE");
+      assertThat(row.get("domain")).isEqualTo("APPLICATION");
+      assertThat(row.get("actor_role")).isEqualTo("ACCOMMODATION_STAFF");
       assertThat(row.get("occurred_at")).isNotNull();
     }
     Map<String, Object> update = row("INTAKE_UPDATED", id);

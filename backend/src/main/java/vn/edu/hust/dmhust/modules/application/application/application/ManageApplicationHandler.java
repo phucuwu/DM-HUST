@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import vn.edu.hust.dmhust.modules.application.application.ApplicationActor;
+import vn.edu.hust.dmhust.modules.application.application.ApplicationAudit;
 import vn.edu.hust.dmhust.modules.application.application.port.read.ApplicationReadRepository;
 import vn.edu.hust.dmhust.modules.application.application.port.read.OwnApplicationRow;
 import vn.edu.hust.dmhust.modules.application.contract.AssignmentOverlapProbe;
@@ -22,7 +23,6 @@ import vn.edu.hust.dmhust.modules.application.domain.repository.write.Applicatio
 import vn.edu.hust.dmhust.modules.application.domain.repository.write.ApplicationWriteRepository.Owner;
 import vn.edu.hust.dmhust.modules.application.domain.repository.write.IntakeWriteRepository;
 import vn.edu.hust.dmhust.modules.student.contract.StudentEligibility;
-import vn.edu.hust.dmhust.platform.audit.AuditEntry;
 import vn.edu.hust.dmhust.platform.audit.AuditRecorder;
 import vn.edu.hust.dmhust.platform.error.DomainException;
 import vn.edu.hust.dmhust.platform.error.ErrorKind;
@@ -42,8 +42,6 @@ public class ManageApplicationHandler {
 
   /** The per-student key shared with 2.05 (C-14, B-3). */
   static final String STUDENT_KEY = "student-residency";
-
-  static final String TARGET = "APPLICATION";
 
   private final ApplicationActor actor;
   private final ApplicationWriteRepository applications;
@@ -112,11 +110,11 @@ public class ManageApplicationHandler {
               now);
       applications.create(application, student);
       audit.record(
-          AuditEntry.byUser(
+          ApplicationAudit.byStudent(
               student,
               "APPLICATION_SUBMITTED",
-              TARGET,
-              application.id().toString(),
+              ApplicationAudit.TARGET_APPLICATION,
+              application.id(),
               null,
               values(application)));
       return reads.ownApplication(student, application.id()).orElseThrow();
@@ -144,8 +142,13 @@ public class ManageApplicationHandler {
       requireNoConflict(owner.intakeId(), student, id, details.stay());
       applications.save(application, student, true);
       audit.record(
-          AuditEntry.byUser(
-              student, "APPLICATION_EDITED", TARGET, id.toString(), before, values(application)));
+          ApplicationAudit.byStudent(
+              student,
+              "APPLICATION_EDITED",
+              ApplicationAudit.TARGET_APPLICATION,
+              id,
+              before,
+              values(application)));
       return reads.ownApplication(student, id).orElseThrow();
     });
   }
@@ -164,11 +167,11 @@ public class ManageApplicationHandler {
       newValues.put("status", application.status().name());
       newValues.put("withdrawalReason", application.withdrawalReason());
       audit.record(
-          AuditEntry.byUser(
+          ApplicationAudit.byStudent(
               student,
               "APPLICATION_WITHDRAWN",
-              TARGET,
-              id.toString(),
+              ApplicationAudit.TARGET_APPLICATION,
+              id,
               Map.of("status", before),
               newValues));
       return reads.ownApplication(student, id).orElseThrow();
