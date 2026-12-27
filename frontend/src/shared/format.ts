@@ -23,8 +23,12 @@ export function formatLongDate(date: Date): string {
 }
 
 // Money in VND: 350.000 đ / 350,000 VND.
+const moneyFormats = {
+  vi: new Intl.NumberFormat('vi-VN'),
+  en: new Intl.NumberFormat('en-GB'),
+}
+
 export function formatMoney(value: number): string {
-  return getLanguage() === 'en'
-    ? `${new Intl.NumberFormat('en-GB').format(value)} VND`
-    : `${new Intl.NumberFormat('vi-VN').format(value)} đ`
+  const language = getLanguage()
+  return `${moneyFormats[language].format(value)} ${language === 'en' ? 'VND' : 'đ'}`
 }
