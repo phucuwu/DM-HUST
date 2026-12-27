@@ -49,7 +49,7 @@ class ResidencyAuditHistoryIT extends ResidencyIT {
   }
 
   private static List<String> targets(JsonNode page) {
-    return page.get("items").valueStream().map(i -> i.get("targetId").asText()).toList();
+    return page.get("items").valueStream().map(i -> i.get("recordRef").asText()).toList();
   }
 
   private UUID allocationEntry(UUID assignment) {

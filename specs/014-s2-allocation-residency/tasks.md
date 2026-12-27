@@ -596,7 +596,7 @@ Both ACs are `blocked` and have no `approval_ref`. **No remaining code task of t
 
 ### 009-06, tests first
 
-- [ ] T078 [P] [US9] `test/…/modules/accommodation/infrastructure/notification/AccommodationAuditScopeIT` (real PostgreSQL, fixtures of T013, audit rows written by the real S1 handlers). TC-S2-F14-009-02 onwards, method-level tags `AC-S2-F14-009-06` and `BR-AUTH-04`:
+- [X] T078 [P] [US9] `test/…/modules/accommodation/infrastructure/notification/AccommodationAuditScopeIT` (real PostgreSQL, fixtures of T013, audit rows written by the real S1 handlers). TC-S2-F14-009-02 onwards, method-level tags `AC-S2-F14-009-06` and `BR-AUTH-04`:
   - (a) staff of building A; a submitted request on a room of A → its entry is in scope; the same for a room of B → not in scope;
   - (b) a refused submit (target `ROOM_ASSIGNMENT`) is in scope by the assignment's room;
   - (c) a withdrawal entry is in scope by the request's assignment's room;
@@ -606,12 +606,12 @@ Both ACs are `blocked` and have no `approval_ref`. **No remaining code task of t
   - (g) `domain()` is `RESIDENCY`.
   Mutation check: answering "in scope" for every id must fail (a), (d) and (e).
   - **Partly done (PR #168, 2026-12-25):** A's `ResidencyAuditScopeIT` covers (a), (b), (c), (d), (f), (g) and the empty-scope half of (e), with entries written by the real S1 handler. Open: a staff account without the Accommodation Staff role in (e), the mutation check, and the tags `AC-S2-F14-009-06` and `BR-AUTH-04`.
-  - **2026-12-27:** (e) is `anAccountWithoutTheAccommodationStaffRoleSeesNone` (a Finance Staff account, and a member whose role is removed); the tags are added. Still open: a green run and the mutation check.
-- [ ] T079 [P] [US9] Same class: `recordInScope` for `ROOM_ASSIGNMENT` and `CANCELLATION_REQUEST` in and out of scope; an unknown record type, a reference that is not a UUID and an unknown UUID each answer `false` without an exception.
+  - **2026-12-27:** (e) is `anAccountWithoutTheAccommodationStaffRoleSeesNone` (a Finance Staff account, and a member whose role is removed); the tags are added. All 8 tests of the class pass. Mutation check: with every id and record answered "in scope", 7 of the 8 fail, (a), (d) and (e) among them; the eighth expects every entry in scope.
+- [X] T079 [P] [US9] Same class: `recordInScope` for `ROOM_ASSIGNMENT` and `CANCELLATION_REQUEST` in and out of scope; an unknown record type, a reference that is not a UUID and an unknown UUID each answer `false` without an exception.
   - **Partly done (PR #168):** every case is in `ResidencyAuditScopeIT`, which also accepts the notice record type `ASSIGNMENT`. Open: the tag `AC-S2-F14-009-06`.
-  - **2026-12-27:** the tag is added. Still open: a green run.
-- [ ] T080 [US9] Consumer test through 2.08's real audit-history endpoint (A's `ReadAuditHistoryHandler`, called over HTTP, A's files unchanged): Accommodation Staff of building A see D's entry for a room of A and not the entry for B, and the response reveals nothing about the B entry. Tag `AC-S2-F14-009-06`. If A prefers to own this test in its module, A says so in Q13-A-1 and the task moves to A.
-  - **2026-12-27:** written as `accommodation.api.ResidencyAuditHistoryIT`, on entries of the real 2.05 commands; it also covers a move between two buildings and a building change within one session. Still open: a green run.
+  - **2026-12-27:** the tag is added and the tests pass.
+- [X] T080 [US9] Consumer test through 2.08's real audit-history endpoint (A's `ReadAuditHistoryHandler`, called over HTTP, A's files unchanged): Accommodation Staff of building A see D's entry for a room of A and not the entry for B, and the response reveals nothing about the B entry. Tag `AC-S2-F14-009-06`. If A prefers to own this test in its module, A says so in Q13-A-1 and the task moves to A.
+  - **2026-12-27:** written as `accommodation.api.ResidencyAuditHistoryIT`, on entries of the real 2.05 commands; it also covers a move between two buildings and a building change within one session. All 4 tests pass, and all 4 fail under the mutation of T078. Requiring every room of a move in scope, instead of at least one, fails the move test.
 
 ### 009-06, implementation
 
