@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { afterEach, describe, expect, it } from 'vitest'
-import { BUILDING_B5, ROOM_B5_305, ROOM_B6_101, TYPE_8 } from '../../mocks/housing'
+import { BUILDING_B5, housingData, ROOM_B5_305, ROOM_B6_101, TYPE_8 } from '../../mocks/housing'
 import { server } from '../../mocks/server'
 import { signInAs } from '../../mocks/state'
 import { renderApp } from '../../test/renderApp'
@@ -72,6 +72,10 @@ describe('US-S1-F09-004 manage rooms', () => {
   })
 
   it('AC-S1-F09-004-02 renames with only the room number and version', async () => {
+    server.use(http.get('/api/rooms/:id', () => {
+      const room = housingData.rooms.find((r) => r.id === ROOM_B5_305)
+      return HttpResponse.json({ success: true, data: { ...room, monthlyRent: undefined }, error: null })
+    }))
     const box = capture('PATCH', /^\/api\/rooms\//)
     const user = await openRoom(ROOM_B5_305)
     await user.click(screen.getByRole('button', { name: 'Đổi số phòng' }))
@@ -86,6 +90,7 @@ describe('US-S1-F09-004 manage rooms', () => {
     await user.click(screen.getByRole('button', { name: 'Lưu' }))
     expect(await screen.findByText('Đã lưu.')).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('310')
+    expect(screen.queryByText(housing.field.monthlyRent)).not.toBeInTheDocument()
     expect(box.body).toEqual({ version: 1, roomNumber: '310' })
   })
 

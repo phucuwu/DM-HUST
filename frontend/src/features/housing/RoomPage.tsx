@@ -22,6 +22,8 @@ function useRoomSave(room: Room, onDone: Done) {
   const user = useCurrentUser()
 
   return async (write: Promise<Room>, message: string) => {
+    const queryKey = roomKey(room.id)
+    const detail = client.getQueryCache().find({ queryKey })
     const session = client.getQueryCache().find({ queryKey: meQueryKey })
     // Sign-out clears the query cache, even when the same account signs back in.
     const current = () => {
@@ -44,11 +46,18 @@ function useRoomSave(room: Room, onDone: Done) {
     }
     if (!current()) return
 
-    const queryKey = roomKey(room.id)
-    // A GET started before the write can still return the previous version.
-    if ((client.getQueryData<Room>(queryKey)?.version ?? -1) <= saved.version) {
+    const cached = client.getQueryData<Room>(queryKey)
+    if (
+      cached && cached.id === room.id && saved.id === room.id &&
+      detail === client.getQueryCache().find({ queryKey }) &&
+      cached.version <= saved.version
+    ) {
+      // Only the read endpoint filters rent by permission.
+      const visible = { ...saved }
+      if (cached.monthlyRent === undefined || room.monthlyRent === undefined) delete visible.monthlyRent
+      // A GET started before the write can still return the previous version.
       void client.cancelQueries({ queryKey, exact: true })
-      client.setQueryData(queryKey, saved)
+      client.setQueryData(queryKey, visible)
     }
     void client.invalidateQueries({
       queryKey: housingKeys.rooms,
