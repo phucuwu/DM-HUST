@@ -587,12 +587,12 @@ A's interfaces are on `main` (`notification.contract.ApplicationOutcomeFeed`, `A
 
 ## Phase 33: Staff read of the files (US-S2-F13-005)
 
-- [ ] T113 [P] [US5] Write `ReviewEvidenceReadIT.java`: staff list and open the files of an application they review; other roles get 403; a file of another student gives 404; the content is sent as an attachment with its stored type and `nosniff`.
-- [ ] T114 [US5] Add the two routes of S7-H3 to the staff controller, over a `ReadApplicationEvidenceHandler`.
+- [X] T113 [P] [US5] Write `ReviewEvidenceReadIT.java`: staff list and open the files of an application they review; other roles get 403; a file of another student gives 404; the content is sent as an attachment with its stored type and `nosniff`.
+- [X] T114 [US5] Add the two routes of S7-H3 to the staff controller, over a `ReadApplicationEvidenceHandler`.
 
 ## Phase 34: Close-out (S7)
 
-- [ ] T115 Update the registry, `spec.md` (OPEN-02), `plan.md` and `data-model.md` (`evidence_refs`); run `trace.py validate --source-prefix backend/docs/ --strict`, `./mvnw spotless:apply` and `./mvnw verify`; record the counts in the PR.
+- [X] T115 Update the registry, `spec.md` (OPEN-02), `plan.md` and `data-model.md` (`evidence_refs`); run `trace.py validate --source-prefix backend/docs/ --strict`, `./mvnw spotless:apply` and `./mvnw verify`; record the counts in the PR.
 
 ## Dependencies (S7)
 

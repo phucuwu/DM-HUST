@@ -118,7 +118,7 @@ Frozen by the frontend lead on 2026-12-20 ([approval-record.md](../approval-reco
 
 ### Evidence routes (S7)
 
-Agreed 2026-12-27 (S7-H1 to S7-H3, [approval-record.md](../approval-record.md)); not built yet.
+Agreed 2026-12-27 (S7-H1 to S7-H3, [approval-record.md](../approval-record.md)); built with slice S7.
 
 - The list holds the metadata of C-02 `EvidenceFile`: `fileId`, `slot`, `version`, `contentType`, `sizeBytes`, `sha256`, `uploadedAt`; ordered by `slot`.
 - A slot starting with `disability` supports the disability claim, one starting with `hardship` the hardship claim.

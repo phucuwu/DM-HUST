@@ -33018,6 +33018,25 @@
       "br_ids": []
     },
     {
+      "id": "CODE-S2-F13-104",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/review/ReadApplicationEvidenceHandler.java",
+      "symbol": "ReadApplicationEvidenceHandler#files",
+      "ac_ids": [
+        "AC-S2-F13-005-03",
+        "AC-S2-F13-005-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-105",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/review/ReadApplicationEvidenceHandler.java",
+      "symbol": "ReadApplicationEvidenceHandler#content",
+      "ac_ids": [
+        "AC-S2-F13-009-02"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "CODE-S2-F12-085",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/mail/SmtpMailPort.java",
       "symbol": "SmtpMailPort#SmtpMailPort",
@@ -48052,6 +48071,27 @@
       "br_ids": []
     },
     {
+      "id": "TC-S2-F13-005-21",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/ReviewEvidenceReadIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.ReviewEvidenceReadIT",
+      "method": "staffListAndOpenTheApplicantsFiles",
+      "ac_ids": [
+        "AC-S2-F13-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-005-22",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/ReviewEvidenceReadIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.ReviewEvidenceReadIT",
+      "method": "theListStopsAtTheClosingInstantUntilAnAppealIsPending",
+      "ac_ids": [
+        "AC-S2-F13-005-05",
+        "AC-S2-F13-008-05"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "TC-S2-F13-006-15",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/application/AllocationClaimIT.java",
       "class_name": "vn.edu.hust.dmhust.modules.application.application.AllocationClaimIT",
@@ -48378,6 +48418,16 @@
       "br_ids": [
         "BR-AUTH-49"
       ]
+    },
+    {
+      "id": "TC-S2-F13-009-29",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/ReviewEvidenceReadIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.ReviewEvidenceReadIT",
+      "method": "otherCallersAreRefusedAndOtherFilesAreNotFound",
+      "ac_ids": [
+        "AC-S2-F13-009-02"
+      ],
+      "br_ids": []
     },
     {
       "id": "TC-S2-F12-003-10",
