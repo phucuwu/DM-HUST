@@ -627,7 +627,7 @@ A's interfaces are on `main` (`notification.contract.ApplicationOutcomeFeed`, `A
 
 ## Phase 38: Close-out (S8)
 
-- [ ] T125 Registry, `spec.md`, `plan.md`; `trace.py validate --source-prefix backend/docs/ --strict`, `./mvnw spotless:apply` and `./mvnw verify`.
+- [x] T125 Registry, `spec.md`, `plan.md`; `trace.py validate --source-prefix backend/docs/ --strict`, `./mvnw spotless:apply` and `./mvnw verify`.
 
 ## Dependencies (S8)
 
