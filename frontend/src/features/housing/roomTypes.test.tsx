@@ -1,3 +1,7 @@
+import { QueryClient } from '@tanstack/react-query'
+import type { RoomType } from '../../api/types'
+import { housingKeys } from './api'
+import { saveDetail } from './saveDetail'
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
@@ -53,6 +57,7 @@ describe('US-S1-F09-003 manage room types', () => {
   it('AC-S1-F09-003-02 edits only name and description, with the version', async () => {
     const box = capture('PATCH', /^\/api\/room-types\//)
     const user = await openType(TYPE_8)
+    const read = capture('GET', /^\/api\/room-types\//)
     await user.click(screen.getByRole('button', { name: 'Sửa' }))
     expect(screen.queryByLabelText('Sức chứa (người)')).not.toBeInTheDocument()
     expect(screen.getByText('Sức chứa và giá thuê không sửa ở đây.')).toBeInTheDocument()
@@ -61,6 +66,7 @@ describe('US-S1-F09-003 manage room types', () => {
     await user.type(name, 'Phòng 8 người (tầng thấp)')
     await user.click(screen.getByRole('button', { name: 'Lưu' }))
     expect(await screen.findByText('Đã lưu.')).toBeInTheDocument()
+    expect(read.url).toBeUndefined()
     expect(box.body).toEqual({ version: 1, name: 'Phòng 8 người (tầng thấp)' })
   })
 
@@ -74,6 +80,7 @@ describe('US-S1-F09-003 manage room types', () => {
 
   it('AC-S1-F09-003-03 revises the capacity of an unused type', async () => {
     const user = await openType(TYPE_OLD)
+    const read = capture('GET', /^\/api\/room-types\//)
     await user.click(screen.getByRole('button', { name: 'Đổi sức chứa' }))
     await user.type(screen.getByLabelText('Sức chứa mới'), '10')
     await user.click(screen.getAllByRole('button', { name: 'Đổi sức chứa' }).slice(-1)[0])
@@ -82,13 +89,17 @@ describe('US-S1-F09-003 manage room types', () => {
     await user.type(screen.getByLabelText('Sức chứa mới'), '12')
     await user.click(screen.getAllByRole('button', { name: 'Đổi sức chứa' }).slice(-1)[0])
     expect(await screen.findByText('Đã đổi sức chứa.')).toBeInTheDocument()
+    expect(read.url).toBeUndefined()
+    expect(screen.getByText('12')).toBeInTheDocument()
   })
 
   it('AC-S1-F09-003-04 deactivates a type and explains a pending reassignment', async () => {
     const user = await openType(TYPE_4)
+    const read = capture('GET', /^\/api\/room-types\//)
     await user.click(screen.getByRole('button', { name: 'Ngừng hoạt động' }))
     await user.click(within(dialog()).getByRole('button', { name: 'Ngừng hoạt động' }))
     expect(await screen.findByText('Đã ngừng hoạt động.')).toBeInTheDocument()
+    expect(read.url).toBeUndefined()
     server.use(
       http.post('/api/room-types/:id/reactivate', () =>
         HttpResponse.json({ success: false, data: null, error: { code: 'ROOM_TYPE_HAS_PENDING_REASSIGNMENT', message: 'x' } }, { status: 409 }),
@@ -97,5 +108,42 @@ describe('US-S1-F09-003 manage room types', () => {
     await user.click(await screen.findByRole('button', { name: 'Kích hoạt lại' }))
     await user.click(within(dialog()).getByRole('button', { name: 'Kích hoạt lại' }))
     expect(await screen.findByText('Có phòng sắp chuyển sang loại này nên chưa ngừng được.')).toBeInTheDocument()
+  })
+
+  it('AC-S1-F09-003-03 keeps newer metadata and hidden rent when capacity arrives late', async () => {
+    const client = new QueryClient()
+    const key = [...housingKeys.roomTypes, 'one', TYPE_8]
+    const list = [...housingKeys.roomTypes, { page: 0 }]
+    const type: RoomType = {
+      id: TYPE_8, name: 'New name', description: null, status: 'ACTIVE', version: 2,
+      capacityVersion: 1, bedCapacity: 8, rentEffectiveFrom: null,
+    }
+    client.setQueryData(key, type)
+    client.setQueryData(list, [])
+    const read = client.fetchQuery({ queryKey: key, queryFn: () => new Promise<RoomType>(() => {}) }).catch(() => undefined)
+    await saveDetail(client, type, Promise.resolve({
+      ...type, version: 1, name: 'Old name', capacityVersion: 2, bedCapacity: 10,
+      monthlyRent: 350000, rentEffectiveFrom: '2026-09-01',
+    }))
+    await read
+    expect(client.getQueryData(key)).toEqual({ ...type, capacityVersion: 2, bedCapacity: 10 })
+    expect(client.getQueryState(list)?.isInvalidated).toBe(true)
+    client.clear()
+  })
+
+  it('AC-S1-F09-003-02 ignores a write from the previous session for the same type', async () => {
+    const client = new QueryClient()
+    const key = [...housingKeys.roomTypes, 'one', TYPE_8]
+    const type: RoomType = {
+      id: TYPE_8, name: 'Original', description: null, status: 'ACTIVE', version: 1,
+      capacityVersion: 1, bedCapacity: 8, rentEffectiveFrom: null,
+    }
+    client.setQueryData(key, type)
+    const pending = saveDetail(client, type, Promise.resolve({ ...type, version: 2, name: 'Edited' }))
+    client.clear()
+    client.setQueryData(key, type)
+    await pending
+    expect(client.getQueryData(key)).toEqual(type)
+    client.clear()
   })
 })
