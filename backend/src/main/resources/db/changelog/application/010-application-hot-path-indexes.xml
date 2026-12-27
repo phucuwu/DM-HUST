@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Measured hot-path indexes for application and appeal queries:
+  - accommodation_application (student_account_id, submitted_at DESC, reference ASC) for ownApplications
+  - application_appeal (application_id, filed_at DESC, id DESC) for latest appeal lateral/detail reads
+  - application_appeal (application_id) partial PENDING for pendingAppealExists
+  - application_appeal (status, filed_at ASC, id ASC) for staff appeals queue
+  - accommodation_application (intake_id, submitted_at ASC, reference ASC) for staff intake list
+  - accommodation_application (intake_id, status, submitted_at ASC, reference ASC) for filtered staff list
+  Append only: never edit this file once applied; add a new changeset.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="application-010-application-student-submitted-index" author="dms-application">
+    <sql>
+      CREATE INDEX ix_application_student_submitted
+        ON accommodation_application (student_account_id, submitted_at DESC, reference ASC);
+    </sql>
+    <rollback>DROP INDEX ix_application_student_submitted;</rollback>
+  </changeSet>
+
+  <changeSet id="application-010-appeal-application-filed-index" author="dms-application">
+    <sql>
+      CREATE INDEX ix_appeal_application_filed
+        ON application_appeal (application_id, filed_at DESC, id DESC);
+    </sql>
+    <rollback>DROP INDEX ix_appeal_application_filed;</rollback>
+  </changeSet>
+
+  <changeSet id="application-010-appeal-pending-application-index" author="dms-application">
+    <sql>
+      CREATE INDEX ix_appeal_pending_application
+        ON application_appeal (application_id) WHERE status = 'PENDING';
+    </sql>
+    <rollback>DROP INDEX ix_appeal_pending_application;</rollback>
+  </changeSet>
+
+  <changeSet id="application-010-appeal-status-filed-index" author="dms-application">
+    <sql>
+      CREATE INDEX ix_appeal_status_filed
+        ON application_appeal (status, filed_at ASC, id ASC);
+    </sql>
+    <rollback>DROP INDEX ix_appeal_status_filed;</rollback>
+  </changeSet>
+
+  <changeSet id="application-010-application-intake-submitted-index" author="dms-application">
+    <sql>
+      CREATE INDEX ix_application_intake_submitted
+        ON accommodation_application (intake_id, submitted_at ASC, reference ASC);
+    </sql>
+    <rollback>DROP INDEX ix_application_intake_submitted;</rollback>
+  </changeSet>
+
+  <changeSet id="application-010-application-intake-status-submitted-index" author="dms-application">
+    <sql>
+      CREATE INDEX ix_application_intake_status_submitted
+        ON accommodation_application (intake_id, status, submitted_at ASC, reference ASC);
+    </sql>
+    <rollback>DROP INDEX ix_application_intake_status_submitted;</rollback>
+  </changeSet>
+
+</databaseChangeLog>

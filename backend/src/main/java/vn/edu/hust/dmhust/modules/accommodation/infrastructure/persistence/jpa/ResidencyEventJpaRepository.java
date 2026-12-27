@@ -17,11 +17,17 @@ public interface ResidencyEventJpaRepository extends Repository<ResidencyEventEn
 
   /** The assignment's own events, and those about a move it is one side of. */
   @Query(
-      "select e from ResidencyEventEntity e where e.assignmentId = :assignment"
-          + " or e.targetEventId in (select m.id from ResidencyEventEntity m"
-          + " where m.assignmentId = :assignment)"
-          + " or e.targetEventId in (select m.linkedEventId from ResidencyEventEntity m"
-          + " where m.assignmentId = :assignment)"
-          + " order by e.recordedAt, e.stayRevision nulls first, e.id")
+      value =
+          "SELECT e.* FROM residency_event e WHERE e.assignment_id = :assignment"
+              + " UNION"
+              + " SELECT e.* FROM residency_event e"
+              + " JOIN residency_event m ON e.target_event_id = m.id"
+              + " WHERE m.assignment_id = :assignment"
+              + " UNION"
+              + " SELECT e.* FROM residency_event e"
+              + " JOIN residency_event m ON e.target_event_id = m.linked_event_id"
+              + " WHERE m.assignment_id = :assignment AND m.linked_event_id IS NOT NULL"
+              + " ORDER BY recorded_at, stay_revision NULLS FIRST, id",
+      nativeQuery = true)
   List<ResidencyEventEntity> historyOf(@Param("assignment") UUID assignmentId);
 }
