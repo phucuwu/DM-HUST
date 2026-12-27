@@ -22,6 +22,15 @@ public record AppealFile(UUID id, String contentType, byte[] content, String sha
   private static final byte[] JPEG = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF};
   private static final byte[] PNG = {(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n'};
 
+  public AppealFile {
+    content = content.clone();
+  }
+
+  @Override
+  public byte[] content() {
+    return content.clone();
+  }
+
   /** The files of one appeal; none is fine. A single bad one refuses them all. */
   // TRACE: US-S2-F13-008 AC-S2-F13-008-02
   public static List<AppealFile> all(List<byte[]> contents) {
@@ -42,7 +51,7 @@ public record AppealFile(UUID id, String contentType, byte[] content, String sha
     if (content.length > MAX_BYTES) {
       throw invalid("TOO_LARGE", "A file is larger than 5 MB.");
     }
-    return new AppealFile(UUID.randomUUID(), type(content), content.clone(), sha256(content));
+    return new AppealFile(UUID.randomUUID(), type(content), content, sha256(content));
   }
 
   private static String type(byte[] content) {
