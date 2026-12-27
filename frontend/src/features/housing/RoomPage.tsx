@@ -8,17 +8,59 @@ import { Field } from '../../shared/ui/Field'
 import { SelectField, StatusBadge } from '../../shared/ui/fields'
 import { Notice, TextInput } from '../../shared/ui/form'
 import { HOUSING_WRITER, paths } from '../auth/permissions'
+import { meQueryKey, PASSWORD_GATE, type MeResult } from '../auth/api'
 import { useCurrentUser } from '../auth/useAuth'
-import { changeRoomStatus, housingKeys, renameRoom, useRoom } from './api'
+import { changeRoomStatus, housingKeys, renameRoom, roomKey, useRoom } from './api'
 import { actionError, button, primary, rent, roomTone } from './helpers'
 import { BackLink, DetailState } from './shared'
 import { PageTitle } from '../../shared/ui/PageTitle'
 
 type Done = (tone: 'success' | 'danger', message: string) => void
 
+function useRoomSave(room: Room, onDone: Done) {
+  const client = useQueryClient()
+  const user = useCurrentUser()
+
+  return async (write: Promise<Room>, message: string) => {
+    const session = client.getQueryCache().find({ queryKey: meQueryKey })
+    // Sign-out clears the query cache, even when the same account signs back in.
+    const current = () => {
+      const me = client.getQueryData<MeResult>(meQueryKey)
+      return me && me !== PASSWORD_GATE && me.accountId === user.accountId &&
+        client.getQueryCache().find({ queryKey: meQueryKey }) === session
+    }
+    let saved: Room
+    try {
+      saved = await write
+    } catch (cause) {
+      if (!current()) return
+      const err = actionError(cause)
+      if (err.conflict) {
+        await client.invalidateQueries({ queryKey: housingKeys.rooms })
+        if (current()) onDone('danger', err.notice!)
+        return
+      }
+      throw cause
+    }
+    if (!current()) return
+
+    const queryKey = roomKey(room.id)
+    // A GET started before the write can still return the previous version.
+    if ((client.getQueryData<Room>(queryKey)?.version ?? -1) <= saved.version) {
+      void client.cancelQueries({ queryKey, exact: true })
+      client.setQueryData(queryKey, saved)
+    }
+    void client.invalidateQueries({
+      queryKey: housingKeys.rooms,
+      predicate: (query) => query.queryKey[2] !== 'one',
+    })
+    onDone('success', message)
+  }
+}
+
 // Only the room number changes (AC-S1-F09-004-02).
 function RenameForm({ room, onDone }: { room: Room; onDone: Done }) {
-  const queryClient = useQueryClient()
+  const save = useRoomSave(room, onDone)
   const [value, setValue] = useState(room.roomNumber)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -32,15 +74,10 @@ function RenameForm({ room, onDone }: { room: Room; onDone: Done }) {
     if (number === room.roomNumber) return onDone('success', housing.noChange)
     setBusy(true)
     try {
-      await renameRoom(room.id, room.version, number)
-      await queryClient.invalidateQueries({ queryKey: housingKeys.rooms })
-      onDone('success', housing.saved)
+      await save(renameRoom(room.id, room.version, number), housing.saved)
     } catch (cause) {
       const err = actionError(cause)
-      if (err.conflict) {
-        await queryClient.invalidateQueries({ queryKey: housingKeys.rooms })
-        onDone('danger', err.notice!)
-      } else if (err.fields.roomNumber) setError(err.fields.roomNumber)
+      if (err.fields.roomNumber) setError(err.fields.roomNumber)
       else onDone('danger', err.notice ?? pages.common.loadFailed)
     } finally {
       setBusy(false)
@@ -61,7 +98,7 @@ function RenameForm({ room, onDone }: { room: Room; onDone: Done }) {
 const OFFERED: RoomStatus[] = ['UNDER_MAINTENANCE', 'INACTIVE']
 
 function StatusForm({ room, onDone }: { room: Room; onDone: Done }) {
-  const queryClient = useQueryClient()
+  const save = useRoomSave(room, onDone)
   const options = Object.fromEntries(OFFERED.filter((s) => s !== room.status).map((s) => [s, roomStatusLabel[s]]))
   const [value, setValue] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -73,9 +110,7 @@ function StatusForm({ room, onDone }: { room: Room; onDone: Done }) {
     if (!value) return setError(pages.common.required)
     setBusy(true)
     try {
-      await changeRoomStatus(room.id, value as RoomStatus)
-      await queryClient.invalidateQueries({ queryKey: housingKeys.rooms })
-      onDone('success', housing.statusChanged)
+      await save(changeRoomStatus(room.id, value as RoomStatus), housing.statusChanged)
     } catch (cause) {
       onDone('danger', actionError(cause).notice ?? pages.common.loadFailed)
     } finally {
@@ -97,6 +132,11 @@ function StatusForm({ room, onDone }: { room: Room; onDone: Done }) {
 // AC-S1-F09-001-01, 001-02, 004-02 to 004-04. There is no delete action for rooms.
 export function RoomPage() {
   const { roomId = '' } = useParams()
+  const user = useCurrentUser()
+  return <RoomDetail key={user.accountId + roomId} roomId={roomId} />
+}
+
+function RoomDetail({ roomId }: { roomId: string }) {
   const user = useCurrentUser()
   const room = useRoom(roomId)
   const canWrite = user.roles.includes(HOUSING_WRITER)
