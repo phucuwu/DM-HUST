@@ -12,10 +12,10 @@ Tests first, named with the AC ID. **Gate**: Phase 1 and later only after T001 t
 ## Phase 1: Foundation
 
 - [x] T005 [P] Types `PublishedIntake`, `Intake`, `OwnApplication`, `ApplicationSummary`, `StaffApplication`, `Appeal` and the request bodies in `frontend/src/api/types.ts`; the S2-F13 codes in `frontend/src/api/errors.ts`
-- [ ] T006 [P] MSW handlers for every route in the spec, with the contract's error codes, in `frontend/src/mocks/applications.ts` and `frontend/src/mocks/applicationHandlers.ts`
-- [ ] T007 Grants, routes and menu entries in `frontend/src/features/auth/permissions.ts` and `frontend/src/app/routes.tsx`
-- [ ] T008 Queries and mutations in `frontend/src/features/applications/api.ts`
-- [ ] T009 [P] Vietnamese and English texts in `frontend/src/shared/messages.vi.ts` and `frontend/src/shared/messages.en.ts`
+- [x] T006 [P] MSW handlers for every route in the spec, with the contract's error codes, in `frontend/src/mocks/applications.ts` and `frontend/src/mocks/applicationHandlers.ts`
+- [x] T007 Grants, routes and menu entries in `frontend/src/features/auth/permissions.ts` and `frontend/src/app/routes.tsx`
+- [x] T008 Queries and mutations in `frontend/src/features/applications/api.ts`
+- [x] T009 [P] Vietnamese and English texts in `frontend/src/shared/messages.vi.ts` and `frontend/src/shared/messages.en.ts`
 
 ## Phase 2: US-001 Apply (P1)
 
@@ -49,13 +49,13 @@ Tests first, named with the AC ID. **Gate**: Phase 1 and later only after T001 t
 
 ## Phase 8: US-007 Decide appeals (P2)
 
-- [ ] T022 [P] [US7] Tests AC-S2-F18-007-01 and 007-02 in `frontend/src/features/applications/staff/appeals.test.tsx`
-- [ ] T023 [US7] `frontend/src/features/applications/staff/AppealsPage.tsx` and `frontend/src/features/applications/staff/AppealDecisionDialog.tsx`
+- [x] T022 [P] [US7] Tests AC-S2-F18-007-01 and 007-02 in `frontend/src/features/applications/staff/appeals.test.tsx`
+- [x] T023 [US7] `frontend/src/features/applications/staff/AppealsPage.tsx` and `frontend/src/features/applications/staff/AppealDecisionDialog.tsx`
 
 ## Phase 9: Polish
 
-- [ ] T024 Check each page under `frontend/src/features/applications/` at 360 px and desktop with mocks, and once against the backend on `main`
-- [ ] T025 `npm run lint`, `npm run build`, `npm run test:ci`; every AC ID in `frontend/target/junit.xml`. State G8 NOT TESTED in the PR
+- [ ] T024 Check each page under `frontend/src/features/applications/` at 360 px and desktop with mocks, and once against the backend on `main`. Done 2026-12-27 with mocks at both sizes, and against the backend of this stack; left: repeat on `main` once the S2-F13 PRs are merged
+- [x] T025 `npm run lint`, `npm run build`, `npm run test:ci`; every AC ID in `frontend/target/junit.xml`. State G8 NOT TESTED in the PR
 
 ## Dependencies
 

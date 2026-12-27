@@ -9,6 +9,7 @@ import { ACCOMMODATION_STAFF_ROLES, DASHBOARD_ROLES, DIRECTORY_ROLES, HISTORY_RO
 import { IntakesPage } from '../features/applications/IntakesPage'
 import { MyApplicationPage } from '../features/applications/MyApplicationPage'
 import { MyApplicationsPage } from '../features/applications/MyApplicationsPage'
+import { AppealsPage } from '../features/applications/staff/AppealsPage'
 import { IntakeAdminDetail } from '../features/applications/staff/IntakeAdminDetail'
 import { IntakeAdminPage } from '../features/applications/staff/IntakeAdminPage'
 import { ReviewDetailPage } from '../features/applications/staff/ReviewDetailPage'
@@ -90,6 +91,7 @@ export function AppRoutes() {
               <Route path={`${paths.intakeAdmin}/:intakeId`} element={<IntakeAdminDetail />} />
               <Route path={paths.reviewList} element={<ReviewListPage />} />
               <Route path={`${paths.reviewList}/:applicationId`} element={<ReviewDetailPage />} />
+              <Route path={paths.appeals} element={<AppealsPage />} />
             </Route>
             <Route element={<RequireRole roles={DASHBOARD_ROLES} />}>
               <Route path={paths.occupancy} element={<OccupancyPage />} />

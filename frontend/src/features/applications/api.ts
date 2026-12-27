@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { request } from '../../api/client'
-import type { ApplicationInput, ApplicationStatus, ApplicationSummary, Intake, IntakeDraft, OwnApplication, Page, PublishedIntake, StaffApplication } from '../../api/types'
+import type { Appeal, AppealStatus, ApplicationInput, ApplicationStatus, ApplicationSummary, Intake, IntakeDraft, OwnApplication, Page, PublishedIntake, StaffApplication } from '../../api/types'
 
 // Student routes of specs/013-s2-applications/contracts/http-api.md (AGREED).
 
@@ -96,3 +96,16 @@ export const approveApplication = (id: string, body: Points & { revision: number
 
 export const rejectApplication = (id: string, body: { revision: number; reason: string }) =>
   request<StaffApplication>(`/api/applications/${id}/reject`, { method: 'POST', body })
+
+export function useAppeals(status: AppealStatus | undefined, page: number) {
+  return useQuery({
+    queryKey: [...applicationKeys.review, 'appeals', status, page],
+    queryFn: () => request<Page<Appeal>>('/api/appeals', { query: { status, page, size: 20 } }),
+  })
+}
+
+export const upholdAppeal = (id: string, body: Points & { decisionNote: string | null }) =>
+  request<Appeal>(`/api/appeals/${id}/uphold`, { method: 'POST', body })
+
+export const dismissAppeal = (id: string, body: { decisionNote: string }) =>
+  request<Appeal>(`/api/appeals/${id}/dismiss`, { method: 'POST', body })

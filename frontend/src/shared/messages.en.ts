@@ -443,7 +443,7 @@ export const en: Dictionary = {
   appealStatusLabel: { PENDING: 'Waiting', UPHELD: 'Upheld', DISMISSED: 'Dismissed' },
   intakeStatusLabel: { DRAFT: 'Draft', PUBLISHED: 'Published', CANCELLED: 'Cancelled' },
   applications: {
-    nav: { intakes: 'Intakes', mine: 'My applications', intakeAdmin: 'Manage intakes', review: 'Review applications' },
+    nav: { intakes: 'Intakes', mine: 'My applications', intakeAdmin: 'Manage intakes', review: 'Review applications', appeals: 'Appeals' },
     noGuarantee: 'Applying does not guarantee accommodation.',
     yes: 'Yes',
     no: 'No',
@@ -571,6 +571,19 @@ export const en: Dictionary = {
       byStaff: 'Decided by staff',
       automatic: 'Rejected automatically at the review deadline',
       viaAppeal: 'From an appeal',
+    },
+    appeals: {
+      empty: 'No appeals.',
+      uphold: 'Uphold',
+      dismiss: 'Dismiss',
+      upholdTitle: 'Uphold this appeal?',
+      upholdDetail: 'The application will be approved. This decision is final.',
+      dismissTitle: 'Dismiss this appeal?',
+      dismissDetail: 'The application stays rejected. This decision is final.',
+      optionalNote: 'Answer (optional)',
+      note: 'Answer to the student',
+      upheld: 'Appeal upheld.',
+      dismissed: 'Appeal dismissed.',
     },
     intakeForm: {
       name: 'Intake name',

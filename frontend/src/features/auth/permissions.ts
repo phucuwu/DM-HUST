@@ -54,6 +54,7 @@ export const paths = {
   intakeAdminOne: (id: string) => `/quan-ly-dot/${id}`,
   reviewList: '/xet-duyet',
   reviewApplication: (id: string) => `/xet-duyet/${id}`,
+  appeals: '/khieu-nai',
   home: '/',
 } as const
 
@@ -75,6 +76,7 @@ const ROUTES: { path: string; roles: Rule; prefix?: boolean }[] = [
   { path: paths.myApplications, roles: ['STUDENT'], prefix: true },
   { path: paths.intakeAdmin, roles: ACCOMMODATION_STAFF_ROLES, prefix: true },
   { path: paths.reviewList, roles: ACCOMMODATION_STAFF_ROLES, prefix: true },
+  { path: paths.appeals, roles: ACCOMMODATION_STAFF_ROLES },
   { path: paths.review, roles: [PROFILE_REVIEWER] },
   { path: paths.corrections, roles: ['SYSTEM_ADMINISTRATOR'] },
   { path: paths.students, roles: STAFF_ROLES, prefix: true },
@@ -95,6 +97,7 @@ const NAV: (NavItem & { roles: Rule })[] = [
   { to: paths.corrections, get label() { return text.nav.corrections }, roles: ['SYSTEM_ADMINISTRATOR'] },
   { to: paths.intakeAdmin, get label() { return applications.nav.intakeAdmin }, roles: ACCOMMODATION_STAFF_ROLES },
   { to: paths.reviewList, get label() { return applications.nav.review }, roles: ACCOMMODATION_STAFF_ROLES },
+  { to: paths.appeals, get label() { return applications.nav.appeals }, roles: ACCOMMODATION_STAFF_ROLES },
   { to: paths.occupancy, get label() { return housing.nav.occupancy }, roles: DASHBOARD_ROLES },
   { to: paths.buildings, get label() { return housing.nav.buildings }, roles: DIRECTORY_ROLES },
   { to: paths.roomTypes, get label() { return housing.nav.roomTypes }, roles: ROOM_TYPE_READERS },

@@ -400,4 +400,46 @@ export const applicationHandlers: HttpHandler[] = [
     Object.assign(a, { status: 'REJECTED', revision: a.revision + 1 })
     return ok(toStaff(a))
   }),
+
+  http.get('/api/appeals', ({ request }) => {
+    const no = denied(request, isStaff)
+    if (no) return no
+    const url = new URL(request.url)
+    const status = url.searchParams.get('status')
+    const list = applicationData.appeals
+      .filter((a) => !status || a.status === status)
+      .sort((a, b) => a.filedAt.localeCompare(b.filedAt) || a.id.localeCompare(b.id))
+    return ok(page(list, url))
+  }),
+
+  http.post('/api/appeals/:id/uphold', async ({ request, params }) => {
+    const no = denied(request, isStaff)
+    if (no) return no
+    const appeal = applicationData.appeals.find((x) => x.id === params.id)
+    if (!appeal) return fail(404, 'NOT_FOUND')
+    const a = applicationData.applications.find((x) => x.id === appeal.applicationId)!
+    const body = (await request.json()) as { decisionNote: string | null; disabilityPoint: number; hardshipPoint: number }
+    const fields = badPoints(a, body)
+    if ((body.decisionNote ?? '').length > 1000) fields.push('decisionNote')
+    if (fields.length) return fail(400, 'VALIDATION_FAILED', fields)
+    if (appeal.status !== 'PENDING') return fail(409, 'APPEAL_DECIDED')
+    const { disabilityPoint, hardshipPoint, decisionNote } = body
+    const approval = review('APPROVED', { revision: a.revision, disabilityPoint, hardshipPoint, score: disabilityPoint + hardshipPoint, viaAppealId: appeal.id })
+    a.reviews.push(approval)
+    Object.assign(a, { status: 'APPROVED', revision: a.revision + 1 })
+    Object.assign(appeal, { status: 'UPHELD', decisionNote, decidedBy: approval.decidedBy, decidedAt: approval.decidedAt })
+    return ok(appeal)
+  }),
+
+  http.post('/api/appeals/:id/dismiss', async ({ request, params }) => {
+    const no = denied(request, isStaff)
+    if (no) return no
+    const appeal = applicationData.appeals.find((x) => x.id === params.id)
+    if (!appeal) return fail(404, 'NOT_FOUND')
+    const decisionNote = ((await request.json()) as { decisionNote: string }).decisionNote?.trim() ?? ''
+    if (!decisionNote || decisionNote.length > 1000) return fail(400, 'VALIDATION_FAILED', ['decisionNote'])
+    if (appeal.status !== 'PENDING') return fail(409, 'APPEAL_DECIDED')
+    Object.assign(appeal, { status: 'DISMISSED', decisionNote, decidedBy: me()!.accountId, decidedAt: at(0) })
+    return ok(appeal)
+  }),
 ]

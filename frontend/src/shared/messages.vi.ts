@@ -471,7 +471,7 @@ export const appealStatusLabel = { PENDING: 'Đang chờ xử lý', UPHELD: 'Đ�
 export const intakeStatusLabel = { DRAFT: 'Bản nháp', PUBLISHED: 'Đã công bố', CANCELLED: 'Đã hủy' } as const
 
 export const applications = {
-  nav: { intakes: 'Đợt đăng ký', mine: 'Hồ sơ đăng ký của tôi', intakeAdmin: 'Quản lý đợt đăng ký', review: 'Xét duyệt hồ sơ' },
+  nav: { intakes: 'Đợt đăng ký', mine: 'Hồ sơ đăng ký của tôi', intakeAdmin: 'Quản lý đợt đăng ký', review: 'Xét duyệt hồ sơ', appeals: 'Khiếu nại' },
   noGuarantee: 'Nộp hồ sơ không bảo đảm có chỗ ở.',
   yes: 'Có',
   no: 'Không',
@@ -599,6 +599,19 @@ export const applications = {
     byStaff: 'Nhân viên quyết định',
     automatic: 'Tự động từ chối khi hết hạn xét duyệt',
     viaAppeal: 'Theo khiếu nại',
+  },
+  appeals: {
+    empty: 'Không có khiếu nại nào.',
+    uphold: 'Chấp nhận',
+    dismiss: 'Bác',
+    upholdTitle: 'Chấp nhận khiếu nại này?',
+    upholdDetail: 'Hồ sơ sẽ được duyệt. Quyết định này là cuối cùng.',
+    dismissTitle: 'Bác khiếu nại này?',
+    dismissDetail: 'Hồ sơ vẫn bị từ chối. Quyết định này là cuối cùng.',
+    optionalNote: 'Trả lời (không bắt buộc)',
+    note: 'Trả lời cho sinh viên',
+    upheld: 'Đã chấp nhận khiếu nại.',
+    dismissed: 'Đã bác khiếu nại.',
   },
   intakeForm: {
     name: 'Tên đợt đăng ký',
