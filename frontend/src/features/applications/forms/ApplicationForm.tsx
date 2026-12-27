@@ -20,7 +20,13 @@ interface Props {
 
 // Stay, preferences and priority claims of an application (AC-S2-F18-001-02 to 001-04).
 export function ApplicationForm({ initial, documentRules, bounds, submitLabel, busyLabel, askDeclaration, send }: Props) {
-  const [values, setValues] = useState({ ...initial, preferences: initial.preferences ?? '' })
+  const [values, setValues] = useState({
+    stayStart: initial.stayStart,
+    stayEnd: initial.stayEnd,
+    preferences: initial.preferences ?? '',
+    claimsDisability: initial.claimsDisability,
+    claimsHardship: initial.claimsHardship,
+  })
   const [declared, setDeclared] = useState(false)
   const [errors, setErrors] = useState<Errors>({})
   const [notice, setNotice] = useState<string | null>(null)

@@ -32,3 +32,12 @@ export function useMyApplication(id: string) {
 
 export const submitApplication = (body: ApplicationInput & { intakeId: string; declarationAccepted: boolean }) =>
   request<OwnApplication>('/api/me/applications', { method: 'POST', body })
+
+export const editApplication = (id: string, body: ApplicationInput & { revision: number }) =>
+  request<OwnApplication>(`/api/me/applications/${id}`, { method: 'PATCH', body })
+
+export const withdrawApplication = (id: string, body: { revision: number; reason: string | null }) =>
+  request<OwnApplication>(`/api/me/applications/${id}/withdraw`, { method: 'POST', body })
+
+export const fileAppeal = (id: string, body: { reason: string }) =>
+  request<OwnApplication>(`/api/me/applications/${id}/appeals`, { method: 'POST', body })

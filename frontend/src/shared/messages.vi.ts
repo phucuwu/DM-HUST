@@ -540,6 +540,28 @@ export const applications = {
     filedAt: 'Gửi lúc',
     note: 'Trả lời',
     details: 'Nội dung hồ sơ',
+    edit: 'Sửa hồ sơ',
+    withdraw: 'Rút hồ sơ',
+    fileAppeal: 'Khiếu nại',
+    editTitle: 'Sửa hồ sơ',
+    editNote: 'Hồ sơ đã duyệt sẽ được xét lại sau khi sửa. Thời điểm tính thứ tự là lần sửa cuối.',
+    save: 'Lưu thay đổi',
+    saving: 'Đang lưu…',
+    edited: 'Đã lưu thay đổi.',
+    withdrawn: 'Đã rút hồ sơ.',
+    appealed: 'Đã gửi khiếu nại.',
+  },
+  withdraw: {
+    title: 'Rút hồ sơ này?',
+    detail: 'Không khôi phục được hồ sơ đã rút. Bạn có thể nộp hồ sơ mới khi đợt đăng ký còn mở.',
+    reason: 'Lý do (không bắt buộc)',
+    confirm: 'Rút hồ sơ',
+  },
+  appealForm: {
+    title: 'Khiếu nại quyết định từ chối',
+    detail: 'Mỗi quyết định chỉ được khiếu nại một lần.',
+    reason: 'Lý do khiếu nại',
+    confirm: 'Gửi khiếu nại',
   },
 }
 

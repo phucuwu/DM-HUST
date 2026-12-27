@@ -1,6 +1,6 @@
 import { http, HttpResponse, type HttpHandler } from 'msw'
 import type { ApplicationInput, Me } from '../api/types'
-import { applicationData, toOwn, type MockApplication } from './applications'
+import { applicationData, at, latestAppeal, toOwn, type MockApplication } from './applications'
 import { currentAccount, mockState } from './state'
 
 // Routes of specs/013-s2-applications/contracts/http-api.md. Mock only.
@@ -45,6 +45,15 @@ function invalid(body: ApplicationInput): string[] {
   return fields
 }
 
+const own = (id: unknown) => applicationData.applications.find((x) => x.id === id && x.studentAccountId === me()!.accountId)
+
+// Edit and withdrawal: revision first, then the state (Application.java).
+function changeRefusal(a: MockApplication, revision: number) {
+  if (a.revision !== revision) return fail(409, 'APPLICATION_REVISION_CHANGED')
+  if (a.allocated) return fail(409, 'APPLICATION_ALLOCATED')
+  return active(a) ? null : fail(409, 'APPLICATION_STATE_CONFLICT')
+}
+
 function outside(intakeId: string, body: ApplicationInput): boolean {
   const i = applicationData.intakes.find((x) => x.id === intakeId)!
   return body.stayStart < i.stayStart! || body.stayEnd > i.stayEnd!
@@ -83,7 +92,7 @@ export const applicationHandlers: HttpHandler[] = [
   http.get('/api/me/applications/:id', ({ request, params }) => {
     const no = denied(request, isStudent)
     if (no) return no
-    const a = applicationData.applications.find((x) => x.id === params.id && x.studentAccountId === me()!.accountId)
+    const a = own(params.id)
     return a ? ok(toOwn(a)) : fail(404, 'NOT_FOUND')
   }),
 
@@ -132,5 +141,69 @@ export const applicationHandlers: HttpHandler[] = [
     }
     applicationData.applications.push(created)
     return ok(toOwn(created), 201)
+  }),
+
+  http.patch('/api/me/applications/:id', async ({ request, params }) => {
+    const no = denied(request, isStudent)
+    if (no) return no
+    const a = own(params.id)
+    if (!a) return fail(404, 'NOT_FOUND')
+    const body = (await request.json()) as ApplicationInput & { revision: number }
+    const fields = invalid(body)
+    if (fields.length) return fail(400, 'VALIDATION_FAILED', fields)
+    const refused = changeRefusal(a, body.revision)
+    if (refused) return refused
+    if (!isOpen(a.intakeId)) return fail(409, 'INTAKE_NOT_OPEN')
+    if (outside(a.intakeId, body)) return fail(409, 'STAY_OUTSIDE_INTAKE')
+    const { stayStart, stayEnd, preferences, claimsDisability, claimsHardship } = body
+    const input = { stayStart, stayEnd, preferences, claimsDisability, claimsHardship }
+    Object.assign(a, input, {
+      status: a.status === 'APPROVED' ? 'UNDER_REVIEW' : a.status,
+      applicationTime: at(0),
+      revision: a.revision + 1,
+      queuePosition: null,
+    })
+    a.revisions.push({ ...input, revision: a.revision, changedAt: a.applicationTime })
+    return ok(toOwn(a))
+  }),
+
+  http.post('/api/me/applications/:id/withdraw', async ({ request, params }) => {
+    const no = denied(request, isStudent)
+    if (no) return no
+    const a = own(params.id)
+    if (!a) return fail(404, 'NOT_FOUND')
+    const body = (await request.json()) as { revision: number; reason?: string | null }
+    if ((body.reason ?? '').length > 500) return fail(400, 'VALIDATION_FAILED', ['reason'])
+    const refused = changeRefusal(a, body.revision)
+    if (refused) return refused
+    Object.assign(a, { status: 'WITHDRAWN', withdrawnAt: at(0), withdrawalReason: body.reason?.trim() || null, revision: a.revision + 1, queuePosition: null })
+    return ok(toOwn(a))
+  }),
+
+  http.post('/api/me/applications/:id/appeals', async ({ request, params }) => {
+    const no = denied(request, isStudent)
+    if (no) return no
+    const a = own(params.id)
+    if (!a) return fail(404, 'NOT_FOUND')
+    const reason = ((await request.json()) as { reason: string }).reason?.trim() ?? ''
+    if (!reason || reason.length > 2000) return fail(400, 'VALIDATION_FAILED', ['reason'])
+    const rejection = a.reviews[a.reviews.length - 1]
+    if (a.status !== 'REJECTED') return fail(409, 'APPLICATION_STATE_CONFLICT')
+    if (latestAppeal(a.id)?.rejectionReviewId === rejection.id) return fail(409, 'APPEAL_EXISTS')
+    if (Date.now() >= Date.parse(rejection.appealOpenUntil!)) return fail(409, 'APPEAL_WINDOW_CLOSED')
+    applicationData.appeals.push({
+      id: crypto.randomUUID(),
+      applicationId: a.id,
+      reference: a.reference,
+      studentName: a.studentName,
+      rejectionReviewId: rejection.id,
+      reason,
+      filedAt: at(0),
+      status: 'PENDING',
+      decisionNote: null,
+      decidedBy: null,
+      decidedAt: null,
+    })
+    return ok(toOwn(a), 201)
   }),
 ]

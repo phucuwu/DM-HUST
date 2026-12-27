@@ -26,12 +26,28 @@ export function phaseOf(intake: Pick<PublishedIntake, 'opensAt' | 'closesAt'>, n
 export const isActive = (a: Pick<OwnApplication, 'status'>) =>
   a.status === 'SUBMITTED' || a.status === 'UNDER_REVIEW' || a.status === 'APPROVED'
 
+// Edit and withdraw (AC-S2-F18-003-03); an intake that closed is refused by the backend.
+export const canChange = (a: Pick<OwnApplication, 'status' | 'allocated'>) => isActive(a) && !a.allocated
+
+export const canAppeal = (a: OwnApplication, now = Date.now()) =>
+  a.status === 'REJECTED' && a.appeal === null && !!a.decision?.appealOpenUntil && now < Date.parse(a.decision.appealOpenUntil)
+
 export const stayText = (a: { stayStart: string; stayEnd: string }) => applications.range(formatDate(a.stayStart), formatDate(a.stayEnd))
 
 export function claimsText(a: Pick<ApplicationInput, 'claimsDisability' | 'claimsHardship'>): string {
   const names = [a.claimsDisability && applications.category.DISABILITY, a.claimsHardship && applications.category.FINANCIAL_HARDSHIP]
   return names.filter(Boolean).join(', ') || applications.no
 }
+
+// The application is no longer what the page shows, so it is reloaded.
+const STALE: string[] = [
+  ErrorCode.APPLICATION_REVISION_CHANGED,
+  ErrorCode.APPLICATION_STATE_CONFLICT,
+  ErrorCode.APPLICATION_ALLOCATED,
+  ErrorCode.INTAKE_NOT_OPEN,
+  ErrorCode.NOT_FOUND,
+]
+export const isStale = (cause: unknown) => isApiError(cause) && STALE.includes(cause.code)
 
 // Field errors or one notice for a refused command; never the server text.
 export function commandError(cause: unknown): { fields: Record<string, string>; notice: string | null; code: string } {

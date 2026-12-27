@@ -29,8 +29,8 @@ Tests first, named with the AC ID. **Gate**: Phase 1 and later only after T001 t
 
 ## Phase 4: US-003 Edit or withdraw (P1)
 
-- [ ] T014 [P] [US3] Tests AC-S2-F18-003-01 to 003-03 in `frontend/src/features/applications/change.test.tsx`
-- [ ] T015 [US3] Edit mode of `frontend/src/features/applications/forms/ApplicationForm.tsx` and `frontend/src/features/applications/forms/WithdrawDialog.tsx`
+- [x] T014 [P] [US3] Tests AC-S2-F18-003-01 to 003-03 in `frontend/src/features/applications/change.test.tsx`
+- [x] T015 [US3] Edit mode of `frontend/src/features/applications/forms/ApplicationForm.tsx` and `frontend/src/features/applications/forms/WithdrawDialog.tsx`
 
 ## Phase 5: US-005 Intakes (P1)
 
@@ -44,8 +44,8 @@ Tests first, named with the AC ID. **Gate**: Phase 1 and later only after T001 t
 
 ## Phase 7: US-004 Appeal (P2)
 
-- [ ] T020 [P] [US4] Tests AC-S2-F18-004-01 and 004-02 in `frontend/src/features/applications/appeal.test.tsx`
-- [ ] T021 [US4] `frontend/src/features/applications/forms/AppealDialog.tsx`, opened from `frontend/src/features/applications/MyApplicationPage.tsx`
+- [x] T020 [P] [US4] Tests AC-S2-F18-004-01 and 004-02 in `frontend/src/features/applications/appeal.test.tsx`
+- [x] T021 [US4] `frontend/src/features/applications/forms/AppealDialog.tsx`, opened from `frontend/src/features/applications/MyApplicationPage.tsx`
 
 ## Phase 8: US-007 Decide appeals (P2)
 
