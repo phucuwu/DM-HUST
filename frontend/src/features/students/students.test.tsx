@@ -47,6 +47,26 @@ describe('US-S1-F08-001 search', () => {
     expect(box.url?.searchParams.get('name')).toBe('nguyen van an')
   })
 
+  it('AC-S1-F08-001-01 keeps a draft out of filter requests until Enter and clears unsent edits', async () => {
+    const box = lastRequest('/api/students', 'GET')
+    signInAs('ha.pt@ktx.hust.edu.vn')
+    renderApp('/sinh-vien?name=nguyen')
+    const user = userEvent.setup()
+    const input = await screen.findByLabelText('Từ khóa')
+    expect(input).toHaveValue('nguyen')
+    await user.type(input, ' van an  ')
+    await user.selectOptions(screen.getByLabelText('Giới tính'), 'MALE')
+    await waitFor(() => expect(box.url?.searchParams.get('gender')).toBe('MALE'))
+    expect(box.url?.searchParams.get('name')).toBe('nguyen')
+    expect(input).toHaveValue('nguyen van an  ')
+    await user.type(input, '{Enter}')
+    await waitFor(() => expect(box.url?.searchParams.get('name')).toBe('nguyen van an'))
+    await user.type(input, ' draft')
+    await user.click(screen.getByRole('button', { name: 'Xóa bộ lọc' }))
+    expect(input).toHaveValue('')
+    await waitFor(() => expect(rows()).toHaveLength(4))
+  })
+
   it('AC-S1-F08-001-02 gives Finance only Student ID, name and email', async () => {
     signInAs('lan.vt@ktx.hust.edu.vn')
     renderApp('/sinh-vien')
@@ -61,6 +81,7 @@ describe('US-S1-F08-001 search', () => {
     renderApp('/sinh-vien?name=khong%20ai')
     expect(await screen.findByText('Không tìm thấy sinh viên nào.')).toBeInTheDocument()
     await userEvent.setup().click(screen.getAllByRole('button', { name: 'Xóa bộ lọc' }).slice(-1)[0])
+    expect(screen.getByLabelText('Từ khóa')).toHaveValue('')
     await waitFor(() => expect(rows()).toHaveLength(4))
   })
 
