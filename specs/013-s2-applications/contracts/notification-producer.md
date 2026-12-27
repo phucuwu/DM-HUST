@@ -56,6 +56,8 @@ Every row is written with `AuditRecorder` in the command's transaction, with `do
 | `APPLICATION_REJECTED` | the review transaction, or the automatic-rejection job | `APPLICATION` / application reference | empty |
 | `APPEAL_DECIDED` | the appeal-decision transaction | `APPEAL` / application reference | empty |
 
+`recordRef` is the application id, or the appeal id for `APPEAL_DECIDED`: the same value as `target_id` of the audit entry that documents the outcome, so that the gap rule of §2 finds it. This settles G-2 and G-3 of 2.08's [audit-event-catalog.md](../../017-s2-notifications-reports/contracts/audit-event-catalog.md) §5; the words "application reference" in the table above mean this id, not the `APP-yyyy-nnnnnn` reference. **A confirms this reading (pending).**
+
 Positions are gapless and taken last in the command's transaction (A's §2 rules). The feed needs the review and appeal tables, so it is built in slice S6 after OPEN-13.
 
 ## 4 Agreement
@@ -63,4 +65,5 @@ Positions are gapless and taken last in the command's transaction (A's §2 rules
 | Revision | Who | Answer | Date | Evidence |
 | --- | --- | --- | --- | --- |
 | r1 | B | Published | 2026-12-09 | this file |
-| r1 | A (2.08) | — | — | Awaiting review |
+| r1 | A (2.08) | Accepted | 2026-12-22 | [approval-record.md](../approval-record.md), S6-H2 |
+| r1, reading of `recordRef` (§3) | A (2.08) | — | — | Awaiting confirmation |

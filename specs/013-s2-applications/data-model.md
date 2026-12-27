@@ -114,6 +114,21 @@ Retained calculation history (BR-S2-APP-01, AC-S2-F13-006-05).
 
 The live queue is derived on read from current rows (R-05). A row here records the inputs and order at the moments listed in `trigger`, so a past order can be shown and recomputed.
 
+### `application_outcome`
+
+The review and appeal outcomes 2.08 reads by position (AC-S2-F13-009-04, S6-H1).
+
+| Column | Type | Rule |
+| --- | --- | --- |
+| `position` | bigint PK | Gapless; from `application_outcome_sequence`, taken last in the decision transaction |
+| `event_id` | uuid unique | |
+| `kind` | varchar(30) | `APPLICATION_APPROVED`, `APPLICATION_REJECTED`, `APPEAL_DECIDED` |
+| `student_account_id` | uuid | Owner of the record |
+| `record_type`, `record_ref` | varchar | `APPLICATION` and the application id, or `APPEAL` and the appeal id |
+| `recorded_at` | timestamptz | The recorded decision time |
+
+`application_outcome_sequence` has one row (`id` = 1, `last_position`). It is the last lock of every decision transaction.
+
 ## States
 
 ```

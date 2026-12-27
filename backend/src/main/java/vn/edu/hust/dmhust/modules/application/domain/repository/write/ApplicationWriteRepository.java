@@ -6,6 +6,7 @@ import java.util.Optional;
 import java.util.UUID;
 import vn.edu.hust.dmhust.modules.application.domain.Appeal;
 import vn.edu.hust.dmhust.modules.application.domain.Application;
+import vn.edu.hust.dmhust.modules.application.domain.ApplicationOutcome;
 import vn.edu.hust.dmhust.modules.application.domain.ReviewDecision;
 
 /** Application writes. Every check query runs after the caller holds its locks. */
@@ -72,6 +73,12 @@ public interface ApplicationWriteRepository {
    * at or before {@code now}, locked {@code FOR UPDATE SKIP LOCKED} (005-08).
    */
   List<Overdue> overdueForUpdate(Instant now, int limit);
+
+  /**
+   * Adds outcomes for 2.08 at the next positions. It locks the position counter until commit, so it
+   * is the last write of a decision transaction (S6-H1).
+   */
+  void createOutcomes(List<ApplicationOutcome> outcomes);
 
   /** An application past its intake's review deadline. */
   record Overdue(Application application, Instant reviewDeadline) {}

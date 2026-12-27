@@ -7,6 +7,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -18,6 +19,7 @@ import vn.edu.hust.dmhust.modules.application.domain.Appeal;
 import vn.edu.hust.dmhust.modules.application.domain.AppealStatus;
 import vn.edu.hust.dmhust.modules.application.domain.Application;
 import vn.edu.hust.dmhust.modules.application.domain.ApplicationDetails;
+import vn.edu.hust.dmhust.modules.application.domain.ApplicationOutcome;
 import vn.edu.hust.dmhust.modules.application.domain.ApplicationStatus;
 import vn.edu.hust.dmhust.modules.application.domain.EvidenceRef;
 import vn.edu.hust.dmhust.modules.application.domain.ReviewDecision;
@@ -286,6 +288,37 @@ public class ApplicationWriteRepositoryAdapter implements ApplicationWriteReposi
         p.decidedBy(),
         ts(p.decidedAt()),
         p.id());
+  }
+
+  /** Creates, locks and advances the single counter row; the row stays locked until commit. */
+  private static final String ADVANCE_POSITION =
+      "INSERT INTO application_outcome_sequence (id, last_position) VALUES (1, ?)"
+          + " ON CONFLICT (id) DO UPDATE"
+          + " SET last_position = application_outcome_sequence.last_position"
+          + " + EXCLUDED.last_position"
+          + " RETURNING last_position";
+
+  // TRACE: US-S2-F13-009 AC-S2-F13-009-04
+  @Override
+  public void createOutcomes(List<ApplicationOutcome> outcomes) {
+    if (outcomes.isEmpty()) {
+      return;
+    }
+    Long last = jdbc.queryForObject(ADVANCE_POSITION, Long.class, outcomes.size());
+    long position = Objects.requireNonNull(last, "last position") - outcomes.size();
+    for (ApplicationOutcome o : outcomes) {
+      position++;
+      jdbc.update(
+          "INSERT INTO application_outcome (position, event_id, kind, student_account_id,"
+              + " record_type, record_ref, recorded_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+          position,
+          o.eventId(),
+          o.kind().name(),
+          o.studentAccountId(),
+          o.kind().recordType(),
+          o.recordId().toString(),
+          ts(o.recordedAt()));
+    }
   }
 
   // TRACE: US-S2-F13-005 AC-S2-F13-005-08

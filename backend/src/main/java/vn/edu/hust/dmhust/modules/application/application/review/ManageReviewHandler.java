@@ -2,6 +2,7 @@ package vn.edu.hust.dmhust.modules.application.application.review;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,6 +17,7 @@ import vn.edu.hust.dmhust.modules.application.application.port.read.StaffApplica
 import vn.edu.hust.dmhust.modules.application.application.port.read.StaffApplicationRow;
 import vn.edu.hust.dmhust.modules.application.domain.Application;
 import vn.edu.hust.dmhust.modules.application.domain.ApplicationError;
+import vn.edu.hust.dmhust.modules.application.domain.ApplicationOutcome;
 import vn.edu.hust.dmhust.modules.application.domain.QueueTrigger;
 import vn.edu.hust.dmhust.modules.application.domain.ReviewDecision;
 import vn.edu.hust.dmhust.modules.application.domain.ReviewDecision.Points;
@@ -86,6 +88,7 @@ public class ManageReviewHandler {
       ReviewDecision review = ReviewDecision.approve(application, seen, points, by, now, null);
       record(application, review, before, by, "APPLICATION_APPROVED");
       calculations.recordDecision(application, QueueTrigger.REVIEW_DECISION, now);
+      applications.createOutcomes(List.of(ApplicationOutcome.reviewed(application, review)));
       return reads.application(id).orElseThrow();
     });
   }
@@ -103,6 +106,7 @@ public class ManageReviewHandler {
       application.decide(ReviewResult.REJECTED);
       ReviewDecision review = ReviewDecision.reject(application, seen, reason, by, now, calendar);
       record(application, review, before, by, "APPLICATION_REJECTED");
+      applications.createOutcomes(List.of(ApplicationOutcome.reviewed(application, review)));
       return reads.application(id).orElseThrow();
     });
   }
@@ -119,6 +123,7 @@ public class ManageReviewHandler {
     Integer done =
         transaction.execute(status -> {
           List<Overdue> due = applications.overdueForUpdate(clock.instant(), limit);
+          List<ApplicationOutcome> outcomes = new ArrayList<>();
           for (Overdue o : due) {
             Application application = o.application();
             long seen = application.revision();
@@ -136,7 +141,9 @@ public class ManageReviewHandler {
                     Map.of("status", before),
                     values(application, review),
                     o.reviewDeadline()));
+            outcomes.add(ApplicationOutcome.reviewed(application, review));
           }
+          applications.createOutcomes(outcomes);
           return due.size();
         });
     return done == null ? 0 : done;

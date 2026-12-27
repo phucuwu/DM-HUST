@@ -87,7 +87,7 @@ The per-student key is a platform advisory transaction lock on a namespace and t
 | S3 | Submission, edit, withdraw, own reads (US-002 to US-004). **Merged 2026-12-19 (#139)** | S1, **C-01 implemented by A**, C-03 by D for 002-06 | **No.** Submission cannot run without an eligibility bean, and no production fake is allowed. 002-06 can follow later only if D's contract arrives after S3 |
 | S4 | Review and appeal decisions (US-005, US-008). **Coded 2026-12-20 (`feat/s2-applications-s4`)** | S3; C-02 for evidence ACs | Partly: decisions with points entered by staff; evidence references wait for A |
 | S5 | Queue read, claim and probe interfaces (US-006, US-007) | S3, S4; D and the lead agree contract r2 | Interfaces merged with S0. **Coded 2026-12-27** in three PRs: queue read (#194), claim, ranking history |
-| S6 | Outcomes for 2.08 (009-04) | Pull cursor feed (L-8); shapes agreed with A (2.08) | No |
+| S6 | Outcomes for 2.08 (009-04). **Coded 2026-12-27** in two PRs: audit context and scope, outcome feed | Pull cursor feed (L-8); shapes agreed with A (2.08) | No |
 
 **Critical path:** the PO's acceptance (Q1) and the architect's G2 and G6. A's eligibility contract (C-01) is agreed and on `main` (#47), so S3 also needs D's `TransactionKeyLock` (C-14) and `AssignmentOverlapProbe` implementation.
 

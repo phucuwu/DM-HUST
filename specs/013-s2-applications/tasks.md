@@ -529,18 +529,18 @@ A's interfaces are on `main` (`notification.contract.ApplicationOutcomeFeed`, `A
 
 ## Phase 28: Outcome feed (US-S2-F13-009)
 
-- [ ] T102 [P] [US9] Write `test/…/application/ApplicationOutcomeFeedIT.java`:
+- [X] T102 [P] [US9] Write `test/…/application/ApplicationOutcomeFeedIT.java`:
   - an approval, a rejection, the automatic rejection and an appeal decision each write one event in their own transaction, with `recordedAt` = the decision time (009-04);
   - the kinds are exactly those of the producer contract (`specs/017-s2-notifications-reports/contracts/producer-contracts.md`, [DEC17] X-1): `APPLICATION_APPROVED`, `APPLICATION_REJECTED` (also for the automatic rejection) and `APPEAL_DECIDED` (uphold or dismiss); `studentAccountId` is the owner, `recordType` and `recordRef` point at the application or appeal, and no event carries a reason or score;
   - a refused or rolled-back command writes none;
   - `readAfter` returns events above a position, ascending, at most `limit`, and `highestPosition` as the contract says;
   - positions are gapless under concurrent decisions (two threads, many rounds).
-- [ ] T103 [US9] Add the outcome table in a new changeset (only after S6-H1), the writer in `backend/src/main/java/vn/edu/hust/dmhust/modules/application/domain/repository/write/ApplicationWriteRepository.java` and its adapter, and the calls in `ManageReviewHandler` and `ManageAppealHandler` as the last write of each transaction.
-- [ ] T104 [US9] Implement `infrastructure/notification/ApplicationOutcomeFeedAdapter.java` (`ApplicationOutcomeFeed`): a snapshot read, no lock.
+- [X] T103 [US9] Add the outcome table in a new changeset (only after S6-H1), the writer in `backend/src/main/java/vn/edu/hust/dmhust/modules/application/domain/repository/write/ApplicationWriteRepository.java` and its adapter, and the calls in `ManageReviewHandler` and `ManageAppealHandler` as the last write of each transaction.
+- [X] T104 [US9] Implement `infrastructure/notification/ApplicationOutcomeFeedAdapter.java` (`ApplicationOutcomeFeed`): a snapshot read, no lock.
 
 ## Phase 29: Close-out (S6)
 
-- [ ] T105 Update the registry, run `trace.py validate --source-prefix backend/docs/ --strict`, `./mvnw spotless:apply` and `./mvnw verify`; record the counts in the PR. Update `spec.md` (OPEN-09) and `plan.md` (S6 row).
+- [X] T105 Update the registry, run `trace.py validate --source-prefix backend/docs/ --strict`, `./mvnw spotless:apply` and `./mvnw verify`; record the counts in the PR. Update `spec.md` (OPEN-09) and `plan.md` (S6 row).
 
 ## Dependencies (S6)
 

@@ -3,6 +3,7 @@ package vn.edu.hust.dmhust.modules.application.application.appeal;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -19,6 +20,7 @@ import vn.edu.hust.dmhust.modules.application.application.port.read.StaffApplica
 import vn.edu.hust.dmhust.modules.application.domain.Appeal;
 import vn.edu.hust.dmhust.modules.application.domain.Application;
 import vn.edu.hust.dmhust.modules.application.domain.ApplicationError;
+import vn.edu.hust.dmhust.modules.application.domain.ApplicationOutcome;
 import vn.edu.hust.dmhust.modules.application.domain.ApplicationStatus;
 import vn.edu.hust.dmhust.modules.application.domain.QueueTrigger;
 import vn.edu.hust.dmhust.modules.application.domain.ReviewDecision;
@@ -155,6 +157,7 @@ public class ManageAppealHandler {
               values,
               rejectionEntry(owner.applicationId())));
       calculations.recordDecision(application, QueueTrigger.APPEAL_UPHELD, now);
+      applications.createOutcomes(List.of(ApplicationOutcome.appealDecided(application, appeal)));
       return staffReads.appeal(appealId).orElseThrow();
     });
   }
@@ -166,7 +169,7 @@ public class ManageAppealHandler {
     UUID by = actor.require(Operation.ACCOMMODATION_APPEAL_REVIEW);
     Owner owner = ownerOf(appealId);
     return transaction.execute(status -> {
-      applications.findForUpdate(owner.applicationId()).orElseThrow();
+      Application application = applications.findForUpdate(owner.applicationId()).orElseThrow();
       Appeal appeal = applications.findAppealForUpdate(appealId).orElseThrow();
       appeal.dismiss(note, by, clock.instant());
       applications.saveAppeal(appeal);
@@ -178,6 +181,7 @@ public class ManageAppealHandler {
               appealId,
               Map.of("status", "PENDING"),
               decision(appeal)));
+      applications.createOutcomes(List.of(ApplicationOutcome.appealDecided(application, appeal)));
       return staffReads.appeal(appealId).orElseThrow();
     });
   }

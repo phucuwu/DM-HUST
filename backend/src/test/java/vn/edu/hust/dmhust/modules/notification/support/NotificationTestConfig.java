@@ -33,7 +33,9 @@ public class NotificationTestConfig {
   /** D's 2.05 outcomes. */
   public static final FakeOutcomeFeed RESIDENCY = new FakeOutcomeFeed();
 
+  /** Primary over B's real feed, which {@code ApplicationOutcomeFeedIT} tests. */
   @Bean
+  @Primary
   ApplicationOutcomeFeed fakeApplicationOutcomeFeed() {
     return APPLICATIONS::readAfter;
   }

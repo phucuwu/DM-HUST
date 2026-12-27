@@ -493,11 +493,11 @@ Given any successful intake, application, review, ranking or appeal write, when 
 - **Basis:** TECHNICAL · **BR:** — · **Blocked by:** — · **Approval:** [F13R] `| PO-F13-01 |`
 - **Sources:** [APP] `| BR-S2-APP-01 |` · [CONST] `### III. Security, Data Ownership and Least Privilege`
 
-#### AC-S2-F13-009-04 · Publish each review and appeal outcome once for notifications · `blocked`
+#### AC-S2-F13-009-04 · Publish each review and appeal outcome once for notifications · `ready`
 
 Given a committed review or appeal decision, when 2.08 reads outcomes, then each appears exactly once with its recorded decision time; a delivery failure never changes that time.
 
-- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-09 · **Approval:** [F13R] `| PO-F13-01 |`
+- **Basis:** DECISION · **BR:** — · **Blocked by:** — · **Approval:** [F13R] `| PO-F13-01 |`
 - **Sources:** [APP] `## 4 Handoffs and remaining delivery refinement`
 
 ### Edge Cases
@@ -638,7 +638,7 @@ An AI cannot approve these. Record approver, role and date for each.
 | G4 Spec accepted | PASS for all 55 ACs: PO-F13-01 (2026-12-08), PO-F13-06 and PO-F13-08 (2026-12-09). 37 are `ready`; the others are `blocked` on other members' work |
 | G5 Plan, checklist, tasks, analyze | PASS for S3 (2026-12-19) and S4 (2026-12-20), [approval-record.md](approval-record.md); S0 to S2 tasks done; S5 and S6 tasks and analysis written 2026-12-20, waiting for G5 |
 | G6 Schema re-check | OPEN for the six tables of [data-model.md](data-model.md) (14 AR-2); appeal files pending |
-| G7 to G9 | S1 to S3 code on `main` with tests (#63, #66, #73, #74, #139); S4 review and appeals on `main` (#142); S5 queue read (#194) and claim: 003-01, 004-03, 004-05, 004-07, 006-01, 006-03, 006-04, 006-06, 006-07 and 007-01 to 007-04; the ranking history: 006-02, 006-05 and 008-06 |
+| G7 to G9 | S1 to S3 code on `main` with tests (#63, #66, #73, #74, #139); S4 review and appeals on `main` (#142); S5 queue read (#194) and claim: 003-01, 004-03, 004-05, 004-07, 006-01, 006-03, 006-04, 006-06, 006-07 and 007-01 to 007-04; the ranking history: 006-02, 006-05 and 008-06; S6: 009-02, 009-03 and 009-04 |
 
 ## Source keys
 

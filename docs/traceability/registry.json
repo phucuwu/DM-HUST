@@ -18495,7 +18495,7 @@
       "story_id": "US-S2-F13-009",
       "kind": "negative",
       "given_when_then": "Given a signed-in Student, when they submit, edit, withdraw, read or appeal, then they act only on their own applications; staff accounts are refused these student operations.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-04"
@@ -18518,7 +18518,7 @@
       "story_id": "US-S2-F13-009",
       "kind": "positive",
       "given_when_then": "Given any successful intake, application, review, ranking or appeal write, when it commits, then one audit entry records actor, time, target and previous and new values. A refused command changes no business data.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "TECHNICAL",
       "br_ids": [],
       "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-01 (\"A\", relayed 2026-12-08)",
@@ -23137,6 +23137,23 @@
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
           "locator": "### 2.5 Submit and review a formal appeal"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F13-009-04",
+      "story_id": "US-S2-F13-009",
+      "kind": "positive",
+      "given_when_then": "Given a committed review or appeal decision, when 2.08 reads outcomes, then each appears exactly once with its recorded decision time; a delivery failure never changes that time.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-01 (\"A\", relayed 2026-12-08)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "## 4 Handoffs and remaining delivery refinement"
         }
       ]
     },
@@ -32144,6 +32161,51 @@
       "symbol": "ApplicationAuditScopeAdapter#recordInScope",
       "ac_ids": [
         "AC-S2-F13-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-092",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/domain/ApplicationOutcome.java",
+      "symbol": "ApplicationOutcome#reviewed",
+      "ac_ids": [
+        "AC-S2-F13-009-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-093",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/domain/ApplicationOutcome.java",
+      "symbol": "ApplicationOutcome#appealDecided",
+      "ac_ids": [
+        "AC-S2-F13-009-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-094",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/infrastructure/persistence/adapter/ApplicationWriteRepositoryAdapter.java",
+      "symbol": "ApplicationWriteRepositoryAdapter#createOutcomes",
+      "ac_ids": [
+        "AC-S2-F13-009-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-095",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/infrastructure/persistence/adapter/ApplicationOutcomeReadRepositoryAdapter.java",
+      "symbol": "ApplicationOutcomeReadRepositoryAdapter#readAfter",
+      "ac_ids": [
+        "AC-S2-F13-009-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-096",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/infrastructure/notification/ApplicationOutcomeFeedAdapter.java",
+      "symbol": "ApplicationOutcomeFeedAdapter#readAfter",
+      "ac_ids": [
+        "AC-S2-F13-009-04"
       ],
       "br_ids": []
     },
@@ -47253,6 +47315,56 @@
       "br_ids": []
     },
     {
+      "id": "TC-S2-F13-009-22",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/application/ApplicationOutcomeFeedIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.application.ApplicationOutcomeFeedIT",
+      "method": "eachReviewAndAppealDecisionIsOneEventWithItsDecisionTime",
+      "ac_ids": [
+        "AC-S2-F13-009-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-009-23",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/application/ApplicationOutcomeFeedIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.application.ApplicationOutcomeFeedIT",
+      "method": "theAutomaticRejectionIsOneEventAtTheReviewDeadline",
+      "ac_ids": [
+        "AC-S2-F13-009-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-009-24",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/application/ApplicationOutcomeFeedIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.application.ApplicationOutcomeFeedIT",
+      "method": "aRefusedOrRolledBackDecisionLeavesNoEventAndNoGap",
+      "ac_ids": [
+        "AC-S2-F13-009-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-009-25",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/application/ApplicationOutcomeFeedIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.application.ApplicationOutcomeFeedIT",
+      "method": "aPageIsAscendingAndLimitedAndNamesItsHighestPosition",
+      "ac_ids": [
+        "AC-S2-F13-009-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-009-26",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/application/ApplicationOutcomeFeedIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.application.ApplicationOutcomeFeedIT",
+      "method": "concurrentDecisionsGetGaplessPositions",
+      "ac_ids": [
+        "AC-S2-F13-009-04"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "TC-S2-F12-003-10",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/mail/SmtpMailPortTest.java",
       "class_name": "vn.edu.hust.dmhust.platform.mail.SmtpMailPortTest",
@@ -50129,6 +50241,26 @@
       "kind": "liquibase-changeset",
       "ac_ids": [
         "AC-S2-F13-006-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F13-006",
+      "path": "backend/src/main/resources/db/changelog/application/011-application-outcome.xml",
+      "changeset": "application-011-outcome-sequence",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F13-009-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F13-007",
+      "path": "backend/src/main/resources/db/changelog/application/011-application-outcome.xml",
+      "changeset": "application-011-outcome",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F13-009-04"
       ],
       "br_ids": []
     },
