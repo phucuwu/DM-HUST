@@ -592,6 +592,51 @@ class MeterAssignmentRepositoryIT {
 
   @Test
   @Tag("AC-S2-F15-002-03")
+  void concurrentReadingChunksReuseExistingAndNewIdsInEachCallersOrder() throws Exception {
+    var f = fixture();
+    var write = new ReadingWriteRepositoryAdapter(new NamedParameterJdbcTemplate(f.jdbc));
+    var input = new ArrayList<AcceptedReading>();
+    for (int i = 0; i < 502; i++) {
+      var reading =
+          new MeterReadingPolicy.Reading(
+              i % 2 == 0 ? f.first : f.second,
+              boundary.minusSeconds(250 - i / 2),
+              BigDecimal.valueOf(i),
+              "m3");
+      input.add(new AcceptedReading(reading, f.evidence, f.actor, boundary));
+    }
+    var existing = f.tx.execute(s -> write.insertAll(List.of(input.getFirst(), input.getLast())));
+    var ready = new CyclicBarrier(2);
+    try (var pool = Executors.newFixedThreadPool(2)) {
+      var results = new ArrayList<Future<List<UUID>>>();
+      for (var batch : List.of(input, input.reversed())) {
+        results.add(
+            pool.submit(() ->
+                f.tx.execute(s -> {
+                  try {
+                    ready.await(10, TimeUnit.SECONDS);
+                  } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    throw new IllegalStateException(e);
+                  } catch (BrokenBarrierException | TimeoutException e) {
+                    throw new IllegalStateException(e);
+                  }
+                  return write.insertAll(batch);
+                })));
+      }
+      var forward = results.getFirst().get(30, TimeUnit.SECONDS);
+      var reverse = results.getLast().get(30, TimeUnit.SECONDS);
+      assertThat(forward).hasSize(input.size()).doesNotHaveDuplicates();
+      assertThat(reverse).isEqualTo(forward.reversed());
+      assertThat(existing).containsExactly(forward.getFirst(), forward.getLast());
+    }
+    assertThat(
+            f.jdbc.queryForObject("SELECT count(*) FROM finance_reading_revision", Integer.class))
+        .isEqualTo(input.size());
+  }
+
+  @Test
+  @Tag("AC-S2-F15-002-03")
   @Tag("AC-S2-F15-002-04")
   void readingChunksRetainFirstEvidenceAndOrderAndRollBackLateConflict() throws Exception {
     var f = fixture();
@@ -623,6 +668,20 @@ class MeterAssignmentRepositoryIT {
         .isZero();
 
     input.removeLast();
+    // Fail the revision insert after the last chunk's canonical row has been written.
+    var last = input.getLast();
+    input.set(
+        input.size() - 1,
+        new AcceptedReading(last.reading(), UUID.randomUUID(), f.actor, boundary));
+    assertThatThrownBy(() -> f.tx.execute(s -> write.insertAll(input)))
+        .isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class)
+        .hasMessageContaining("fk_finance_reading_revision_evidence_reference");
+    assertThat(f.jdbc.queryForObject("SELECT count(*) FROM finance_reading", Integer.class))
+        .isZero();
+    assertThat(
+            f.jdbc.queryForObject("SELECT count(*) FROM finance_reading_revision", Integer.class))
+        .isZero();
+    input.set(input.size() - 1, last);
     var duplicate =
         new AcceptedReading(
             new MeterReadingPolicy.Reading(f.first, boundary, new BigDecimal("0.00"), "m3"),
