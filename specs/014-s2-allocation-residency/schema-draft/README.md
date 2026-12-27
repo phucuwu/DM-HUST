@@ -1,4 +1,6 @@
-# S3 schema draft for the G6 re-check
+# S3 schema for the G6 re-check
+
+**Update 2026-12-26.** The drafts are now changesets, `backend/src/main/resources/db/changelog/accommodation/004-*.xml` to `014-*.xml`, on the draft branch `feat/s2-f14-s3-allocation` ([DEC12]). Only comments changed. **The G6 verdict is still not given**, and the branch does not merge before it. This file stays as the reasoning for DM-12 to DM-17. The sections below describe the drafts as they were submitted on 2026-12-17; the tests they name are now `AccommodationMigrationIT`.
 
 **Status:** DRAFT, submitted for the architect's G6 re-check of the S3 group ([design-gate.md](../design-gate.md), "Schema re-check (G6) checklist per group"). The G6 verdict is **not given**. It is recorded only from the architect's own answer, in a numbered approval record under `backend/docs/reviews/sprint2/`.
 
@@ -12,17 +14,17 @@
 
 | File | Changesets | data-model.md |
 | --- | --- | --- |
-| [004-room-assignment-effective-start.xml](s3/004-room-assignment-effective-start.xml) | add `effective_start_at`; backfill 00:00 business time on `start_date`; `NOT NULL` | §1, §2; DM-4 |
-| [005-room-assignment-reserved-until.xml](s3/005-room-assignment-reserved-until.xml) | add `reserved_until`; backfill; `CHECK (reserved_until >= effective_start_at)` | §1, §2; BA-1 |
-| [006-residency-stay.xml](s3/006-residency-stay.xml) | create `residency_stay`; index on the student | §3; C-2, DM-5 |
-| [007-room-assignment-stay.xml](s3/007-room-assignment-stay.xml) | add `stay_id` and its FK; one stay per legacy arrived row; link the rows | §2; BA-2 |
-| [008-room-assignment-origin.xml](s3/008-room-assignment-origin.xml) | add `application_id` (FK to B's `accommodation_application`, `UNIQUE`); add `previous_assignment_id` (self FK, `UNIQUE`); the origin CHECK | §2; DR-11, DM-1 |
-| [009-room-assignment-end-reason.xml](s3/009-room-assignment-end-reason.xml) | add `end_reason`; add `cancellation_kind`; backfill legacy terminal rows | §2 |
-| [010-room-assignment-state-checks.xml](s3/010-room-assignment-state-checks.xml) | six state CHECKs, one per changeset | §2; DM-11, DM-12 |
-| [011-room-assignment-overlap.xml](s3/011-room-assignment-overlap.xml) | the per-student exclusion constraint; indexes `(student_account_id, status)` and `(stay_id)` | §2; AR-2 (2), DM-2, DM-11 |
-| [012-residency-event.xml](s3/012-residency-event.xml) | create `residency_event`; the reversal, stay and assignment indexes | §3; DR-10, DM-13, DM-14 |
-| [013-allocation-skip.xml](s3/013-allocation-skip.xml) | create `allocation_skip` | §3; BA-12, DM-9 |
-| [014-assignment-outcome.xml](s3/014-assignment-outcome.xml) | create `assignment_outcome_sequence`; create `assignment_outcome` | §3; L-8, DM-3, DM-15, DM-16 |
+| [004-room-assignment-effective-start.xml](../../../backend/src/main/resources/db/changelog/accommodation/004-room-assignment-effective-start.xml) | add `effective_start_at`; backfill 00:00 business time on `start_date`; `NOT NULL` | §1, §2; DM-4 |
+| [005-room-assignment-reserved-until.xml](../../../backend/src/main/resources/db/changelog/accommodation/005-room-assignment-reserved-until.xml) | add `reserved_until`; backfill; `CHECK (reserved_until >= effective_start_at)` | §1, §2; BA-1 |
+| [006-residency-stay.xml](../../../backend/src/main/resources/db/changelog/accommodation/006-residency-stay.xml) | create `residency_stay`; index on the student | §3; C-2, DM-5 |
+| [007-room-assignment-stay.xml](../../../backend/src/main/resources/db/changelog/accommodation/007-room-assignment-stay.xml) | add `stay_id` and its FK; one stay per legacy arrived row; link the rows | §2; BA-2 |
+| [008-room-assignment-origin.xml](../../../backend/src/main/resources/db/changelog/accommodation/008-room-assignment-origin.xml) | add `application_id` (FK to B's `accommodation_application`, `UNIQUE`); add `previous_assignment_id` (self FK, `UNIQUE`); the origin CHECK | §2; DR-11, DM-1 |
+| [009-room-assignment-end-reason.xml](../../../backend/src/main/resources/db/changelog/accommodation/009-room-assignment-end-reason.xml) | add `end_reason`; add `cancellation_kind`; backfill legacy terminal rows | §2 |
+| [010-room-assignment-state-checks.xml](../../../backend/src/main/resources/db/changelog/accommodation/010-room-assignment-state-checks.xml) | six state CHECKs, one per changeset | §2; DM-11, DM-12 |
+| [011-room-assignment-overlap.xml](../../../backend/src/main/resources/db/changelog/accommodation/011-room-assignment-overlap.xml) | the per-student exclusion constraint; indexes `(student_account_id, status)` and `(stay_id)` | §2; AR-2 (2), DM-2, DM-11 |
+| [012-residency-event.xml](../../../backend/src/main/resources/db/changelog/accommodation/012-residency-event.xml) | create `residency_event`; the reversal, stay and assignment indexes | §3; DR-10, DM-13, DM-14 |
+| [013-allocation-skip.xml](../../../backend/src/main/resources/db/changelog/accommodation/013-allocation-skip.xml) | create `allocation_skip` | §3; BA-12, DM-9 |
+| [014-assignment-outcome.xml](../../../backend/src/main/resources/db/changelog/accommodation/014-assignment-outcome.xml) | create `assignment_outcome_sequence`; create `assignment_outcome` | §3; L-8, DM-3, DM-15, DM-16 |
 
 What the drafts do not touch: `ck_room_assignment_status` (gains `REVERSED` only in S6, DM-11), the S5 tables (`clearance`, `clearance_review_item`, `finance_feed_checkpoint`), and every table of another module.
 
@@ -56,13 +58,13 @@ The S3 implementation PR updates these inserts to give `effective_start_at`, `re
 
 ## Verification
 
-[verification/S3SchemaDraftIT.java](verification/S3SchemaDraftIT.java) is outside the build. Copy it to `backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/` and run, from `backend/`, with Docker running:
+The draft test `S3SchemaDraftIT` is now [AccommodationMigrationIT](../../../backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/AccommodationMigrationIT.java), a regular test that CI runs. It has one method more: the backfill in a business zone other than the default. From `backend/`, with Docker running:
 
 ```sh
-./mvnw test-compile failsafe:integration-test failsafe:verify -Dit.test=S3SchemaDraftIT
+./mvnw test-compile failsafe:integration-test failsafe:verify -Dit.test=AccommodationMigrationIT
 ```
 
-Each test builds a database with `main`'s master changelog (the Sprint 1 state of `room_assignment`), then applies the drafts as a second changelog on PostgreSQL 17 (Testcontainers).
+Each test builds a database with `main`'s master changelog (the Sprint 1 state of `room_assignment`), then applies the S3 changesets on PostgreSQL 17 (Testcontainers).
 
 | Test | Proves |
 | --- | --- |
@@ -78,7 +80,7 @@ Each test builds a database with `main`'s master changelog (the Sprint 1 state o
 | `theOutcomeSequenceIsCreatedByItsFirstWriterAndCountsWithoutGaps` | DM-16 |
 | `aCancellationDecisionOutcomeNamesItsRequestAndDecision` | `CANCELLATION_DECIDED` needs its request and decision |
 
-Local result on 2026-12-17, on `main` @ `59a54cb` with the drafts of this PR: `Tests run: 11, Failures: 0, Errors: 0, Skipped: 0`. This is local evidence for the review, not CI evidence: CI does not run these files. Concurrency (last unit, duplicate allocation, the outcome sequence under two writers) is proved by the S3 implementation's race tests (plan.md §9), not here.
+Local result on 2026-12-17, on `main` @ `59a54cb` with the drafts of this PR: `Tests run: 11, Failures: 0, Errors: 0, Skipped: 0`. That run was local evidence for the drafts, before CI ran these files. Concurrency (last unit, duplicate allocation, the outcome sequence under two writers) is proved by the S3 implementation's race tests (plan.md §9), not here.
 
 ## After the verdict
 
@@ -87,3 +89,4 @@ Local result on 2026-12-17, on `main` @ `59a54cb` with the drafts of this PR: `T
 
 [DEC4]: ../../../backend/docs/reviews/sprint2/03-approval-record-s2-f14.md
 [DEC9]: ../../../backend/docs/reviews/sprint2/18-approval-record-s2-f14.md
+[DEC12]: ../../../backend/docs/reviews/sprint2/23-approval-record-s2-f14.md

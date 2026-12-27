@@ -32,6 +32,9 @@ spring:
       ddl-auto: validate
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.xml
+    parameters:
+      # The zone of the 2.05 date backfills (S2-F14 DM-4); the same setting as dms.business-timezone.
+      "[dms.businessTimezone]": ${DMS_BUSINESS_TIMEZONE:Asia/Ho_Chi_Minh}
   mvc:
     problemdetails:
       enabled: false

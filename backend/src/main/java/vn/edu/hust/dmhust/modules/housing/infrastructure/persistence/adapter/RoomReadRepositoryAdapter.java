@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
@@ -123,5 +124,14 @@ public class RoomReadRepositoryAdapter implements RoomReadRepository {
                 r.getString("floor"),
                 r.getString("room_number"),
                 r.getString("status")));
+  }
+
+  @Override
+  public Set<UUID> roomIdsIn(Collection<UUID> buildingIds) {
+    return Set.copyOf(
+        jdbc.queryForList(
+            "SELECT id FROM room WHERE building_id IN (:buildings)",
+            new MapSqlParameterSource("buildings", buildingIds),
+            UUID.class));
   }
 }
