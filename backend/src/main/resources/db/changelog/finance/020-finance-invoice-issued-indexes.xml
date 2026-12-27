@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TRACE: US-S2-F15-008 AC-S2-F15-008-03 AC-S2-F15-008-04 -->
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+ xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+ xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+  <changeSet id="finance-index-invoice-issued-at-id" author="dms-finance">
+    <sql>CREATE INDEX ix_finance_invoice_issued_at_id ON finance_invoice (issued_at DESC, id ASC)</sql>
+    <rollback>
+      <dropIndex tableName="finance_invoice" indexName="ix_finance_invoice_issued_at_id"/>
+    </rollback>
+  </changeSet>
+
+  <changeSet id="finance-index-invoice-issued-rev" author="dms-finance">
+    <createIndex tableName="finance_invoice" indexName="ix_finance_invoice_issued_rev">
+      <column name="issued_ledger_revision"/>
+    </createIndex>
+    <rollback>
+      <dropIndex tableName="finance_invoice" indexName="ix_finance_invoice_issued_rev"/>
+    </rollback>
+  </changeSet>
+</databaseChangeLog>

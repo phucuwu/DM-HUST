@@ -60,27 +60,84 @@ public class InvoiceSnapshotReadRepositoryAdapter implements InvoiceSnapshotRead
           case ID_ASC -> "p.id ASC";
           case ID_DESC -> "p.id DESC";
         };
+    String baseOrder =
+        switch (sort) {
+          case ISSUED_ASC -> "b.issued_at ASC,b.id ASC";
+          case ISSUED_DESC -> "b.issued_at DESC,b.id ASC";
+          case ID_ASC -> "b.id ASC";
+          case ID_DESC -> "b.id DESC";
+        };
+    String scopeSql = scope.isEmpty() ? "TRUE" : String.join(" AND ", scope);
     var sql =
-        PostedBalanceSql.basis()
-                .replace("/*SCOPE*/", scope.isEmpty() ? "TRUE" : String.join(" AND ", scope))
-            + """
-            , selected AS (
-              SELECT f.*,i.issued_at,i.basis_revision FROM filtered f JOIN finance_invoice i ON i.id=f.id
-            ), invoice_page AS (
-              SELECT p.* FROM selected p ORDER BY
-            """
-            + order
-            + " LIMIT :limit OFFSET :offset) "
-            + """
-            SELECT h.committed_revision,t.invoice_count,x.broken,p.*,
-              l.id AS line_id,l.room_id,l.room_type_id,l.service_month,l.kind,l.nights,l.month_days,
-              l.quantity,l.exact_basis::text,l.rounded_amount,l.rounding_rule_version,l.assignment_revision,
-              l.basis_refs_json::text,l.rent_revision,l.reading_revision,l.tariff_revision
-            FROM head h CROSS JOIN totals t CROSS JOIN integrity x LEFT JOIN invoice_page p ON TRUE
-            LEFT JOIN finance_invoice_line l ON l.invoice_id=p.id ORDER BY
-            """
-            + order
-            + ",l.id ASC";
+        """
+        WITH head AS (
+          SELECT ledger_revision AS committed_revision FROM finance_publication_fence WHERE id=1
+        ), integrity AS (
+          SELECT EXISTS(SELECT 1 FROM finance_invoice i
+            JOIN finance_month_result m ON m.id=i.month_result_id CROSS JOIN head h
+            WHERE i.issued_ledger_revision>h.committed_revision AND i.issued_at<=:asOf AND /*SCOPE*/) AS broken
+        ), base AS (
+          SELECT i.id,i.reference AS invoice_reference,m.student_account_id,m.billing_month,
+                 i.due_date,i.original_total,i.issued_ledger_revision,i.issued_at,i.basis_revision
+          FROM finance_invoice i JOIN finance_month_result m ON m.id=i.month_result_id
+          WHERE i.issued_ledger_revision<=:revision AND /*SCOPE*/ AND (
+            EXISTS(SELECT 1 FROM finance_ledger_event e WHERE e.invoice_id=i.id AND e.kind='ORIGINAL'
+              AND e.ledger_revision=i.issued_ledger_revision AND e.posted_at<=:asOf)
+            OR (NOT EXISTS(SELECT 1 FROM finance_ledger_event e WHERE e.invoice_id=i.id AND e.kind='ORIGINAL'
+                  AND e.ledger_revision=i.issued_ledger_revision) AND i.issued_at<=:asOf))
+        ), totals AS (
+          SELECT COUNT(*) AS invoice_count FROM base
+        ), chosen AS (
+          SELECT b.* FROM base b ORDER BY %s LIMIT :limit OFFSET :offset
+        ), lines AS (
+          SELECT l.invoice_id,COUNT(*) AS line_count,SUM(l.rounded_amount) AS line_amount
+          FROM finance_invoice_line l JOIN chosen b ON b.id=l.invoice_id GROUP BY l.invoice_id
+        ), sums AS (
+          SELECT b.id,b.invoice_reference,b.student_account_id,b.billing_month,b.due_date,b.original_total,
+            b.issued_at,b.basis_revision,
+            COALESCE(SUM(e.signed_amount) FILTER(WHERE e.kind='ORIGINAL'),0) AS original_postings,
+            COALESCE(SUM(e.signed_amount) FILTER(WHERE e.kind='ADJUSTMENT'),0) AS net_adjustments,
+            -COALESCE(SUM(e.signed_amount) FILTER(WHERE e.kind IN('RECEIPT','REVERSAL')),0) AS net_receipts,
+            COUNT(e.id) FILTER(WHERE e.kind='ORIGINAL') AS original_count,
+            COUNT(e.id) FILTER(WHERE e.kind='ORIGINAL' AND
+              (e.source_id<>b.id OR e.ledger_revision<>b.issued_ledger_revision)) AS original_bad,
+            COUNT(e.id) FILTER(WHERE e.kind='ADJUSTMENT' AND NOT EXISTS(
+              SELECT 1 FROM finance_adjustment a WHERE a.id=e.source_id AND a.invoice_id=b.id
+                AND a.amount=e.signed_amount AND a.ledger_revision=e.ledger_revision
+                AND a.posted_at=e.posted_at AND a.actor=e.actor_id)) AS adjustment_bad,
+            (SELECT COUNT(*) FROM finance_adjustment a WHERE a.invoice_id=b.id
+              AND a.ledger_revision<=:revision AND a.posted_at<=:asOf AND NOT EXISTS(
+                SELECT 1 FROM finance_ledger_event ae WHERE ae.invoice_id=b.id AND ae.kind='ADJUSTMENT'
+                  AND ae.source_id=a.id AND ae.signed_amount=a.amount AND ae.actor_id=a.actor
+                  AND ae.ledger_revision=a.ledger_revision AND ae.posted_at=a.posted_at)) AS adjustment_unposted,
+            COALESCE(MAX(l.line_count),0) AS line_count,COALESCE(MAX(l.line_amount),0) AS line_amount
+          FROM chosen b LEFT JOIN finance_ledger_event e ON e.invoice_id=b.id
+            AND e.ledger_revision<=:revision AND e.posted_at<=:asOf
+          LEFT JOIN lines l ON l.invoice_id=b.id
+          GROUP BY b.id,b.invoice_reference,b.student_account_id,b.billing_month,b.due_date,b.original_total,
+            b.issued_ledger_revision,b.issued_at,b.basis_revision
+        ), checks AS (
+          SELECT *,original_count=0 OR line_count=0 AS row_missing,
+            original_count>1 OR original_bad>0 OR adjustment_bad>0 OR adjustment_unposted>0
+            OR (original_count>0 AND original_postings<>original_total)
+            OR (line_count>0 AND line_amount<>original_total)
+            OR original_postings+net_adjustments<0 OR net_receipts<0 AS row_inconsistent,
+            original_postings+net_adjustments AS charges
+          FROM sums
+        ), invoice_page AS (
+          SELECT *,NOT row_missing AND NOT row_inconsistent AS row_complete,
+            GREATEST(charges-net_receipts,0) AS outstanding,GREATEST(net_receipts-charges,0) AS credit
+          FROM checks
+        )
+        SELECT h.committed_revision,t.invoice_count,x.broken,p.*,
+          l.id AS line_id,l.room_id,l.room_type_id,l.service_month,l.kind,l.nights,l.month_days,
+          l.quantity,l.exact_basis::text,l.rounded_amount,l.rounding_rule_version,l.assignment_revision,
+          l.basis_refs_json::text,l.rent_revision,l.reading_revision,l.tariff_revision
+        FROM head h CROSS JOIN totals t CROSS JOIN integrity x LEFT JOIN invoice_page p ON TRUE
+        LEFT JOIN finance_invoice_line l ON l.invoice_id=p.id ORDER BY %s,l.id ASC
+        """
+            .replace("/*SCOPE*/", scopeSql)
+            .formatted(baseOrder, order);
     return jdbc.query(
         sql,
         p,
