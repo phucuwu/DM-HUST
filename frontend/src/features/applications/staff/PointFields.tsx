@@ -7,19 +7,14 @@ import { applications, localize, messageFor, pages, text } from '../../../shared
 import { ErrorState } from '../../../shared/ui/ErrorState'
 import { LoadingState } from '../../../shared/ui/LoadingState'
 import { downloadEvidence } from '../api'
+import { saveAs } from '../files'
 import { categories, filesOf, fileType } from '../helpers'
 import type { DecisionFields } from './useDecision'
 
 const t = applications.review
 
-// Saved, not shown: the backend sends the file as an attachment.
 async function save(application: StaffApplication, file: EvidenceFile) {
-  const url = URL.createObjectURL(await downloadEvidence(application.id, file.fileId))
-  const link = document.createElement('a')
-  link.href = url
-  link.download = `${application.reference}-${file.slot}-v${file.version}.${fileType(file).toLowerCase()}`
-  link.click()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
+  saveAs(await downloadEvidence(application.id, file.fileId), `${application.reference}-${file.slot}-v${file.version}.${fileType(file).toLowerCase()}`)
 }
 
 function Problem({ children }: { children: string }) {

@@ -7,6 +7,7 @@ import type { Appeal, AppealStatus, ApplicationInput, ApplicationStatus, Applica
 export const applicationKeys = {
   intakes: ['applications', 'published-intakes'] as const,
   mine: ['applications', 'mine'] as const,
+  documents: ['applications', 'documents'] as const,
   staffIntakes: ['applications', 'staff-intakes'] as const,
   review: ['applications', 'review'] as const,
 }
@@ -43,6 +44,25 @@ export const withdrawApplication = (id: string, body: { revision: number; reason
 
 export const fileAppeal = (id: string, body: { reason: string }) =>
   request<OwnApplication>(`/api/me/applications/${id}/appeals`, { method: 'POST', body })
+
+// The student's own profile files (specs/012-s2-account-administration/contracts/http-api.md, N-12).
+export function useDocuments() {
+  return useQuery({
+    queryKey: applicationKeys.documents,
+    queryFn: () => request<EvidenceFile[]>('/api/me/profile/evidence-files'),
+  })
+}
+
+export function uploadDocument(slot: string, file: File) {
+  const body = new FormData()
+  body.set('slot', slot)
+  body.set('file', file)
+  return request<EvidenceFile>('/api/me/profile/evidence-files', { method: 'POST', body })
+}
+
+export const removeDocument = (slot: string) => request<void>(`/api/me/profile/evidence-files/${slot}/remove`, { method: 'POST' })
+
+export const downloadDocument = (fileId: string) => requestFile(`/api/me/profile/evidence-files/${fileId}/content`)
 
 // Staff routes
 

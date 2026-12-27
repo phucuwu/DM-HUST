@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router'
 import type { ApplicationInput, PublishedIntake } from '../../../api/types'
 import { applications, localize, pages } from '../../../shared/messages'
 import { Notice, SubmitButton, TextArea, TextInput } from '../../../shared/ui/form'
+import { paths } from '../../auth/permissions'
 import { commandError } from '../helpers'
 
 const FIELDS = ['stayStart', 'stayEnd', 'preferences', 'declarationAccepted'] as const
@@ -93,6 +95,11 @@ export function ApplicationForm({ initial, documentRules, bounds, submitLabel, b
                 <p className="ml-6 mt-1 text-xs text-muted">
                   {applications.form.needs} {documents.join('; ')}
                 </p>
+              )}
+              {values[key] && (
+                <Link to={paths.documents} target="_blank" className="ml-6 mt-1 inline-block text-xs font-medium text-primary hover:underline">
+                  {applications.form.openDocuments}
+                </Link>
               )}
             </div>
           ))}

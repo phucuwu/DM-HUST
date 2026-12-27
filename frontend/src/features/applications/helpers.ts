@@ -74,6 +74,14 @@ export type Category = (typeof categories)[number]
 
 export const filesOf = (category: Category, files: EvidenceFile[]) => files.filter((f) => f.slot.startsWith(category.slot))
 
+// The first free slot of a category: `hardship`, `hardship_2`, `hardship_3`.
+export function nextSlot(category: Category, files: EvidenceFile[]): string {
+  const used = files.map((f) => f.slot)
+  let slot: string = category.slot
+  for (let n = 2; used.includes(slot); n++) slot = `${category.slot}_${n}`
+  return slot
+}
+
 const FILE_TYPES: Record<string, string> = { 'application/pdf': 'PDF', 'image/jpeg': 'JPG', 'image/png': 'PNG' }
 export const fileType = (f: Pick<EvidenceFile, 'contentType'>) => FILE_TYPES[f.contentType] ?? f.contentType
 

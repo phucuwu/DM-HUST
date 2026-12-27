@@ -1,10 +1,11 @@
 import { http, HttpResponse, type HttpHandler } from 'msw'
-import type { ApplicationInput, ApplicationSummary, EvidenceRef, Intake, IntakeDraft, Me, StaffApplication } from '../api/types'
-import { applicationData, at, latestAppeal, review, toOwn, type MockApplication } from './applications'
+import type { ApplicationInput, ApplicationSummary, EvidenceFile, EvidenceRef, Intake, IntakeDraft, Me, StaffApplication } from '../api/types'
+import { applicationData, at, evidence, latestAppeal, review, toOwn, type MockApplication } from './applications'
 import { currentAccount, mockState } from './state'
 
 // Routes of specs/013-s2-applications/contracts/http-api.md. Mock only.
 const CSRF = 'mock-csrf-token'
+const FILE_TYPES = ['application/pdf', 'image/jpeg', 'image/png']
 
 const ok = <T,>(data: T, status = 200) => HttpResponse.json({ success: true, data, message: null }, { status })
 const fail = (status: number, code: string, fields: string[] = []) =>
@@ -123,6 +124,17 @@ function reviewRefusal(a: MockApplication, revision: number) {
 }
 
 const currentFiles = (studentAccountId: string) => applicationData.files[studentAccountId] ?? []
+
+// A changed file of a claimed category sends an approval of an open intake back to review (005-04).
+function setFiles(slot: string, files: EvidenceFile[]) {
+  const student = me()!.accountId
+  applicationData.files[student] = files
+  for (const a of applicationData.applications) {
+    const claimed = (a.claimsDisability && slot.startsWith('disability')) || (a.claimsHardship && slot.startsWith('hardship'))
+    if (a.studentAccountId !== student || a.status !== 'APPROVED' || a.allocated || !claimed || !isOpen(a.intakeId)) continue
+    Object.assign(a, { status: 'UNDER_REVIEW', applicationTime: at(0), revision: a.revision + 1, queuePosition: null })
+  }
+}
 
 function lacksFile(studentAccountId: string, body: ApplicationInput): boolean {
   const has = (slot: string) => currentFiles(studentAccountId).some((f) => f.slot.startsWith(slot))
@@ -273,6 +285,42 @@ export const applicationHandlers: HttpHandler[] = [
     if (refused) return refused
     Object.assign(a, { status: 'WITHDRAWN', withdrawnAt: at(0), withdrawalReason: body.reason?.trim() || null, revision: a.revision + 1, queuePosition: null })
     return ok(toOwn(a))
+  }),
+
+  http.get('/api/me/profile/evidence-files', ({ request }) => {
+    const no = denied(request, isStudent)
+    return no ?? ok(currentFiles(me()!.accountId))
+  }),
+
+  http.post('/api/me/profile/evidence-files', async ({ request }) => {
+    const no = denied(request, isStudent)
+    if (no) return no
+    const form = await request.formData()
+    const slot = String(form.get('slot'))
+    const file = form.get('file') as File
+    if (!FILE_TYPES.includes(file.type)) return fail(400, 'VALIDATION_FAILED', ['file'])
+    const files = currentFiles(me()!.accountId)
+    const old = files.find((f) => f.slot === slot)
+    const saved = { ...evidence(slot, (old?.version ?? 0) + 1, 0), contentType: file.type, sizeBytes: file.size }
+    setFiles(slot, [...files.filter((f) => f !== old), saved])
+    return ok(saved, 201)
+  }),
+
+  http.post('/api/me/profile/evidence-files/:slot/remove', ({ request, params }) => {
+    const no = denied(request, isStudent)
+    if (no) return no
+    const files = currentFiles(me()!.accountId)
+    if (!files.some((f) => f.slot === params.slot)) return fail(404, 'NOT_FOUND')
+    setFiles(String(params.slot), files.filter((f) => f.slot !== params.slot))
+    return new HttpResponse(null, { status: 204 })
+  }),
+
+  http.get('/api/me/profile/evidence-files/:fileId/content', ({ request, params }) => {
+    const no = denied(request, isStudent)
+    if (no) return no
+    const file = currentFiles(me()!.accountId).find((f) => f.fileId === params.fileId)
+    if (!file) return fail(404, 'NOT_FOUND')
+    return new HttpResponse('mock file', { headers: { 'Content-Type': file.contentType, 'Content-Disposition': 'attachment' } })
   }),
 
   http.post('/api/me/applications/:id/appeals', async ({ request, params }) => {

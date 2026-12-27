@@ -65,9 +65,9 @@ Tests first, named with the AC ID. **Gate**: Phase 1 and later only after T001 t
 
 ## Phase 11: Priority documents (2026-12-28, needs S2-F12 S9)
 
-- [ ] T029 Add US-S2-F18-008 and AC-S2-F18-008-01, 008-02, 004-03 and 007-03 to `docs/traceability/registry.json`; the `/api/me/profile/evidence-files` routes in `frontend/src/mocks/applicationHandlers.ts`; a multipart body in `frontend/src/api/client.ts`
-- [ ] T030 [US8] Tests AC-S2-F18-008-01 and 008-02 in `frontend/src/features/applications/documents.test.tsx`
-- [ ] T031 [US8] `frontend/src/features/applications/DocumentsPage.tsx`, its route, and the links from the profile and `ApplicationForm.tsx`
+- [x] T029 Add US-S2-F18-008 and AC-S2-F18-008-01, 008-02, 004-03 and 007-03 to `docs/traceability/registry.json`; the `/api/me/profile/evidence-files` routes in `frontend/src/mocks/applicationHandlers.ts`; a multipart body in `frontend/src/api/client.ts`
+- [x] T030 [US8] Tests AC-S2-F18-008-01 and 008-02 in `frontend/src/features/applications/documents.test.tsx`
+- [x] T031 [US8] `frontend/src/features/applications/DocumentsPage.tsx`, its route, and the links from the profile and `ApplicationForm.tsx`
 
 ## Phase 12: Appeal files (2026-12-28, needs S2-F13 S8)
 
