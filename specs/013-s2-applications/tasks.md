@@ -546,3 +546,54 @@ A's interfaces are on `main` (`notification.contract.ApplicationOutcomeFeed`, `A
 
 - T096 blocks every S6 task. Phase 26 and Phase 27 need no schema change and can ship before Phase 28 if S6-H1 is late.
 - T105 comes last.
+
+---
+
+# Tasks, slice S7: profile evidence (002-08, 005-01, 005-03, 005-05, 008-05)
+
+**Not approved.** No code before G5 for this part and an answer to S7-H1 to S7-H3 of [analysis-report.md](analysis-report.md). The tasks assume the recommended answers.
+
+| Story | ACs that S7 proves | Partly, or later |
+| --- | --- | --- |
+| US-S2-F13-002 `[US2]` | 002-08 | — |
+| US-S2-F13-005 `[US5]` | 005-01, 005-03, 005-05 | 005-04 stays `blocked` (S4-H2, a change notice from A) |
+| US-S2-F13-008 `[US8]` | 008-05 | 008-02 stays `blocked` (OPEN-07, appeal files) |
+
+**No new table.** `application_review.evidence_refs` exists. Files are read only through A's `student.contract.ProfileEvidence`.
+
+## Phase 30: Entry gate (S7)
+
+- [ ] T106 Confirm each entry criterion and record the evidence in the PR. If one is missing, stop and report it.
+  - G5 for S7: a human reviewer accepts this part of `tasks.md` and the S7 part of [analysis-report.md](analysis-report.md).
+  - Lead: the five ACs leave `blocked` (S4-H1) and the evidence rule for a point (S7-H2).
+  - Lead and frontend lead: the category of a file (S7-H1) and the two staff evidence routes (S7-H3) are frozen in [contracts/http-api.md](contracts/http-api.md).
+  - The S5 and S6 PRs are merged.
+- [ ] T107 Add 002-08, 005-01, 005-03, 005-05 and 008-05 to `docs/traceability/registry.json` as `ready` with their `approval_ref`; run `trace.py validate --source-prefix backend/docs/ --strict`.
+
+## Phase 31: Evidence at submission (US-S2-F13-002)
+
+- [ ] T108 [P] [US2] Extend `backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/ApplicationSubmitIT.java` and `ApplicationEditIT.java`: each claimed category needs a current file; a missing one gives the frozen error and writes nothing; a removed file does not count; no claim needs no file (002-08).
+- [ ] T109 [US2] Check `ProfileEvidence.asOf(student, now)` in `ManageApplicationHandler.submit` and `edit`, right after `readLocked`, so the student row stays the first lock.
+
+## Phase 32: Evidence in decisions (US-S2-F13-005, US-S2-F13-008)
+
+- [ ] T110 [P] [US5] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/ReviewEvidenceIT.java`:
+  - the review keeps the file references and versions used, and still names them after the student replaces the files (005-01);
+  - each supported category gives one point, an unsupported claim gives zero and does not reject by itself (005-03);
+  - after the window closes only versions current at the closing instant are accepted; before it, versions current now (005-05);
+  - a reference of another student, or not current at the cutoff, is refused and writes nothing.
+- [ ] T111 [P] [US8] Extend `AppealDecisionIT.java`: an uphold may use files saved after the window closed; the first decision and its references are kept, the position is recalculated and no allocation changes (008-05).
+- [ ] T112 [US5] Check references against `asOf(student, cutoff)` in `ManageReviewHandler.approve` (cutoff = the earlier of now and `closes_at`) and `ManageAppealHandler.uphold` (cutoff = now), after `readLocked`.
+
+## Phase 33: Staff read of the files (US-S2-F13-005)
+
+- [ ] T113 [P] [US5] Write `ReviewEvidenceReadIT.java`: staff list and open the files of an application they review; other roles get 403; a file of another student gives 404; the content is sent as an attachment with its stored type and `nosniff`.
+- [ ] T114 [US5] Add the two routes of S7-H3 to the staff controller, over a `ReadApplicationEvidenceHandler`.
+
+## Phase 34: Close-out (S7)
+
+- [ ] T115 Update the registry, `spec.md` (OPEN-02), `plan.md` and `data-model.md` (`evidence_refs`); run `trace.py validate --source-prefix backend/docs/ --strict`, `./mvnw spotless:apply` and `./mvnw verify`; record the counts in the PR.
+
+## Dependencies (S7)
+
+- T106 blocks every S7 task. Phases 31 and 32 are independent; Phase 33 needs only S7-H3. T115 comes last.
