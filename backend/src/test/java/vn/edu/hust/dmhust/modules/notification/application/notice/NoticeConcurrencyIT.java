@@ -60,6 +60,38 @@ class NoticeConcurrencyIT extends NotificationIT {
         .isTrue();
   }
 
+  @Test
+  @Tag("AC-S2-F17-001-02")
+  void concurrentBatchesReturnTheSharedEventOnlyToItsWinner() {
+    UUID owner = UUID.randomUUID();
+    Notice first = application(owner, "first");
+    Notice shared = application(owner, "shared");
+    Notice replay = application(owner, "shared");
+    Notice last = application(owner, "last");
+    List<UUID> left = new ArrayList<>();
+    List<UUID> right = new ArrayList<>();
+
+    // Bypass the poller's position lock so the two inserts compete on the unique key.
+    Race.run(
+        () -> left.addAll(writes.createIfAbsent(List.of(first, shared))),
+        () -> right.addAll(writes.createIfAbsent(List.of(replay, last))));
+
+    UUID winner =
+        jdbc.queryForObject(
+            "SELECT id FROM notice WHERE recipient_account_id = ? AND source_event_id = 'shared'",
+            UUID.class,
+            owner);
+    assertThat(winner).isIn(shared.id(), replay.id());
+    if (shared.id().equals(winner)) {
+      assertThat(left).containsExactly(first.id(), shared.id());
+      assertThat(right).containsExactly(last.id());
+    } else {
+      assertThat(left).containsExactly(first.id());
+      assertThat(right).containsExactly(replay.id(), last.id());
+    }
+    assertThat(noticesOf(owner)).isEqualTo(3);
+  }
+
   private static Notice application(UUID owner, String event) {
     Instant now = Instant.now();
     return new Notice(

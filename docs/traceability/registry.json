@@ -42846,6 +42846,16 @@
       "br_ids": []
     },
     {
+      "id": "TC-S2-F17-001-20",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeConcurrencyIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.NoticeConcurrencyIT",
+      "method": "concurrentBatchesReturnTheSharedEventOnlyToItsWinner",
+      "ac_ids": [
+        "AC-S2-F17-001-02"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "TC-S2-F17-001-03",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeConcurrencyIT.java",
       "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.NoticeConcurrencyIT",
@@ -46017,6 +46027,17 @@
       "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.NoticeDeliveryRowsIT",
       "method": "aNewNoticeGetsOnePendingEmailDeliveryDueAtOnce",
       "ac_ids": [
+        "AC-S2-F17-003-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-003-12",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeDeliveryRowsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.NoticeDeliveryRowsIT",
+      "method": "deliveryFailureRollsBackTheWholePageAndRetryCreatesEachDeliveryOnce",
+      "ac_ids": [
+        "AC-S2-F17-001-06",
         "AC-S2-F17-003-01"
       ],
       "br_ids": []
