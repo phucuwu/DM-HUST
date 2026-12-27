@@ -12,7 +12,7 @@ This handoff is for the backend contract only. It contains no client code.
 | --- | --- |
 | **FROZEN** | Serves `ready` ACs that need no blocked command; frozen as v1 ([DEC5] L-14). Changes follow section 5 |
 | **BLOCKED** | Serves a `blocked` AC, or needs a blocked producer such as building scope (OPEN-02). The shape is shown so that producers can agree their contracts; it is not proposed for freeze yet and is not exposed before its slice ships |
-| **PROPOSED** | The full shape is sent for the frontend lead's review and is implemented on a draft branch, with `x-status: PROPOSED` and an `x-review` note in the YAML. It is not on `main`. The review freezes it |
+| **PROPOSED** | The full shape is sent for the frontend lead's review and is implemented, with `x-status: PROPOSED` and an `x-review` note in the YAML. It is on `main` since 2026-12-27 (PRs #172 to #174), without the review. The review freezes it |
 
 ## 2 Common rules (all endpoints)
 
