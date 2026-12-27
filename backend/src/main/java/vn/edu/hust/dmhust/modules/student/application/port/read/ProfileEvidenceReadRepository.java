@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import vn.edu.hust.dmhust.modules.student.contract.ProfileEvidence.EvidenceContent;
 
 /** Reads of supporting-file versions; lists never load the bytes (S2-F12 slice S9). */
 public interface ProfileEvidenceReadRepository {
@@ -24,5 +25,5 @@ public interface ProfileEvidenceReadRepository {
   List<EvidenceRow> asOf(UUID accountId, Instant at);
 
   /** One version's bytes, only when it belongs to {@code accountId}. */
-  Optional<EvidenceContentRow> content(UUID accountId, UUID fileId);
+  Optional<EvidenceContent> content(UUID accountId, UUID fileId);
 }
