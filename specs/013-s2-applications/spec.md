@@ -149,11 +149,11 @@ Given a student with a Submitted, UnderReview or unallocated Approved applicatio
 - **Basis:** DECISION · **BR:** — · **Blocked by:** — · **Approval:** [F13R] `| PO-F13-06 |`
 - **Sources:** [APP] `### 2.2 Submit, view, edit or withdraw an application` · [CHARTER] `#### 6.3.1 Accommodation application` · [F13R] `| F13-BA-08 |` · [F13R] `| F13-BA-14 |`
 
-#### AC-S2-F13-002-06 · Refuse a stay that overlaps the student's room assignment · `blocked`
+#### AC-S2-F13-002-06 · Refuse a stay that overlaps the student's room assignment · `ready`
 
 Given a student with an Allocated or CheckedIn assignment, when the student submits or edits with requested dates that overlap it counting both ends, then the request is refused. A non-overlapping future stay is accepted.
 
-- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-03 · **Approval:** [F13R] `| PO-F13-01 |`
+- **Basis:** DECISION · **BR:** — · **Approval:** [F13R] `| PO-F13-01 |`
 - **Sources:** [APP] `### 2.2 Submit, view, edit or withdraw an application` · [CHARTER] `#### 6.3.2 Application review and room allocation`
 
 #### AC-S2-F13-002-07 · Let only one of two simultaneous submissions succeed · `ready`
@@ -472,11 +472,11 @@ Only the right role acts; every write is audited; outcomes are available to noti
 - **Persona:** every caller
 - **Sources:** [MATRIX] `| Review and process accommodation applications |` · [ROLES] `## Decision` · [F13R] `| F13-BA-01 |` · [AUTH4] `| BR-AUTH-49 |`
 
-#### AC-S2-F13-009-01 · Grant intake, review and appeal operations to Accommodation Staff only · `blocked`
+#### AC-S2-F13-009-01 · Grant intake, review and appeal operations to Accommodation Staff only · `ready`
 
 Given callers with each role, when they call intake, review, queue or appeal-decision operations, then only Active Accommodation Staff succeed, regardless of building assignment before allocation. System Administrator, Housing Manager, Finance Staff and Maintenance Staff without that role are refused. Permissions combine across a person's roles.
 
-- **Basis:** BR · **BR:** BR-AUTH-04, BR-AUTH-49 · **Blocked by:** OPEN-05 · **Approval:** [F13R] `| PO-F13-01 |`
+- **Basis:** BR · **BR:** BR-AUTH-04, BR-AUTH-49 · **Approval:** [F13R] `| PO-F13-01 |`
 - **Sources:** [MATRIX] `| Review and process accommodation applications |` · [F13R] `| F13-BA-01 |` · [AUTH4] `| BR-AUTH-04 |` · [AUTH4] `| BR-AUTH-49 |`
 
 #### AC-S2-F13-009-02 · Restrict student operations to the student's own records · `ready`
@@ -577,9 +577,9 @@ No Sprint 1 ID, status or wording changes. New operations must keep System Admin
 | --- | --- | --- | --- |
 | OPEN-01 | Student eligibility contract (C-01). Resolved: agreed (`backend/docs/reviews/sprint2/07-approval-record-s2-f12.md` X-1) and implemented on `main` (#47) | — | — |
 | OPEN-02 | Profile evidence files and versions (C-02). Shape agreed (07 X-2); waits for A's code on `main` | A | 002-08, 005-01, 005-03, 005-04, 005-05, 008-05 |
-| OPEN-03 | Assignment overlap probe (C-03). Shape and semantics agreed in contract r2 §6 (B-1, B-4); waits for D's implementation | D | 002-06 |
+| OPEN-03 | Assignment overlap probe (C-03). Shape and semantics agreed in contract r2 §6 (B-1, B-4). Closed: D's implementation is on `main` (#131) | — | — |
 | OPEN-04 | Claim contract (C-04). Closed 2026-12-22 by the lead (S5-H2, [approval-record.md](approval-record.md)): B's interfaces (PR #123) and `TransactionKeyLock` are on `main` | — | — |
-| OPEN-05 | New operations in the permission catalog (C-05). Decided as one change (L-4); not delivered | Lead + A + PO | 009-01 |
+| OPEN-05 | New operations in the permission catalog (C-05). Decided as one change (L-4). Closed: the operations are in `OperationPermissions` on `main` | — | — |
 | OPEN-06 | Module placement. Resolved: module `application`, changelog before `accommodation/` (L-10) | — | — |
 | OPEN-07 | Appeal file storage and limits. Decided: PostgreSQL, immutable versions, PDF/JPEG/PNG, at most 5 MB each (07 X-2). The appeal-file table still needs the architect's G6 | Architect | 008-02 |
 | OPEN-08 | Shared queue (F13-BA-03) across intakes. Superseded by F13-BA-04 and F13-BA-05: only one intake runs at a time; F13-BA-08 "B" confirms that two intakes never allocate at the same time | — | — |

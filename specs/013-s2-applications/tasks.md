@@ -138,7 +138,7 @@ S2 tests are partial evidence only. Those ACs change status when their handler t
   - no session gives 401;
   - `GET /api/me/intakes` is refused for staff.
 
-  The role-grant AC 009-01 stays `blocked` until the catalog is on `main`. When it is, add its tag here.
+  The role-grant AC 009-01 waited for the catalog. **Done:** the catalog is on `main`; the tag is added, with the queue routes and the union of roles (BR-AUTH-49) in `ReviewAuthorizationIT`.
 - [x] T018 [US9] Write `test/…/modules/application/application/intake/IntakeAuditIT.java`, tagged `AC-S2-F13-009-03`:
   - one audit entry per successful create, edit and publish, with actor, time, target and previous and new values;
   - a refused publish changes no business row.
@@ -244,7 +244,7 @@ S2 tests are partial evidence only. Those ACs change status when their handler t
   - a second active application in the intake gives `APPLICATION_ACTIVE_EXISTS`; after withdrawal or rejection a new one is accepted (002-05);
   - a pending appeal in the intake gives `APPEAL_PENDING` (002-09; the appeal row is inserted by the test, appeals are filed in S4).
 - [x] T037 [US2] Write `test/…/modules/application/api/ApplicationSubmitRaceIT.java`, tagged `AC-S2-F13-002-07`: two threads behind a latch submit for the same student and intake; exactly one 201 and one `APPLICATION_ACTIVE_EXISTS` (or `CONCURRENT_RETRY`), and one row.
-- [x] T038 [US2] Write the probe wiring test with a test-scope `AssignmentOverlapProbe` double: when the double answers `true`, the submission gives `ASSIGNMENT_STAY_OVERLAP` and writes nothing. Do not tag 002-06; it stays `blocked` until it runs against D's implementation. **Changed:** #131 was on `main` first, so the test (`ApplicationSubmitIT`) runs against D's real probe; still untagged.
+- [x] T038 [US2] Write the probe wiring test with a test-scope `AssignmentOverlapProbe` double: when the double answers `true`, the submission gives `ASSIGNMENT_STAY_OVERLAP` and writes nothing. Do not tag 002-06; it stays `blocked` until it runs against D's implementation. **Changed:** #131 was on `main` first, so the tests (`ApplicationSubmitIT`) run against D's real probe and carry the 002-06 tag: both ends, CHECKED_IN, ended assignments and an edit.
 
 ### Implementation
 

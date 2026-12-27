@@ -234,6 +234,7 @@ public class ManageApplicationHandler {
   }
 
   /** The checks under the per-student key, each a fresh query (002-05, 002-06, 002-09). */
+  // TRACE: US-S2-F13-002 AC-S2-F13-002-06
   private void requireNoConflict(UUID intakeId, UUID student, UUID exceptId, StayRange stay) {
     if (applications.activeExists(intakeId, student, exceptId)) {
       throw ApplicationError.APPLICATION_ACTIVE_EXISTS.exception();

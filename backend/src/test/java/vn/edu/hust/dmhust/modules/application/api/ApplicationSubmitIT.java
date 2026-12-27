@@ -174,11 +174,9 @@ class ApplicationSubmitIT extends ApplicationWebIT {
         .isEqualTo(201);
   }
 
-  /**
-   * T038: an overlapping room assignment refuses the submission. It runs against 2.05's real probe
-   * (#131); AC-S2-F13-002-06 gets its tag when its registry status changes.
-   */
+  /** T038: an overlapping room assignment refuses the submission (2.05's real probe, #131). */
   @Test
+  @Tag("AC-S2-F13-002-06")
   void aStayOverlappingTheStudentsAssignmentIsRefused() {
     Student student = eligibleStudent();
     UUID intake = openIntake();
@@ -196,6 +194,52 @@ class ApplicationSubmitIT extends ApplicationWebIT {
 
     Response after = submit(student, submitJson(intake, LocalDate.of(2027, 1, 2), STAY_END));
     assertThat(after.status()).as("the next day is free").isEqualTo(201);
+  }
+
+  @Test
+  @Tag("AC-S2-F13-002-06")
+  void bothEndsCountForAllocatedAndCheckedInAndEndedAssignmentsDoNotBlock() {
+    UUID intake = openIntake();
+    AccommodationFixtures accommodation = new AccommodationFixtures(jdbc);
+    for (String status : new String[] {"ALLOCATED", "CHECKED_IN"}) {
+      Student before = eligibleStudent();
+      accommodation.assignment(
+          accommodation.room(), before.id(), status, STAY_START.minusMonths(2), STAY_START);
+      assertThat(submit(before, submitJson(intake)).errorCode())
+          .as(status + " ending on the first requested day")
+          .isEqualTo("ASSIGNMENT_STAY_OVERLAP");
+
+      Student later = eligibleStudent();
+      accommodation.assignment(
+          accommodation.room(), later.id(), status, STAY_END, STAY_END.plusMonths(2));
+      assertThat(submit(later, submitJson(intake)).errorCode())
+          .as(status + " starting on the last requested day")
+          .isEqualTo("ASSIGNMENT_STAY_OVERLAP");
+      assertThat(applications(before.id()) + applications(later.id())).isZero();
+    }
+    for (String status : new String[] {"CHECKED_OUT", "CANCELLED"}) {
+      Student student = eligibleStudent();
+      accommodation.assignment(
+          accommodation.room(), student.id(), status, STAY_START, STAY_START.plusMonths(1));
+      assertThat(submit(student, submitJson(intake)).status()).as(status).isEqualTo(201);
+    }
+  }
+
+  @Test
+  @Tag("AC-S2-F13-002-06")
+  void anEditThatOverlapsTheAssignmentIsRefused() {
+    Student student = eligibleStudent();
+    AccommodationFixtures accommodation = new AccommodationFixtures(jdbc);
+    LocalDate march = LocalDate.of(2027, 3, 1);
+    accommodation.assignment(
+        accommodation.room(), student.id(), "ALLOCATED", STAY_START, march.minusDays(1));
+    UUID id = submit(student, submitJson(openIntake(), march, STAY_END)).id();
+
+    Response r = edit(student, id, editJson(1, march.minusDays(1), STAY_END));
+
+    assertThat(r.status()).isEqualTo(409);
+    assertThat(r.errorCode()).isEqualTo("ASSIGNMENT_STAY_OVERLAP");
+    assertThat(edit(student, id, editJson(1, march.plusDays(1), STAY_END)).status()).isEqualTo(200);
   }
 
   @Test
