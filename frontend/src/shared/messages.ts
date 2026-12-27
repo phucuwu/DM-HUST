@@ -1,10 +1,11 @@
-import { getLanguage } from './language'
+import { getLanguage, subscribeLanguage, type Language } from './language'
 import { en } from './messages.en'
 import { vi } from './messages.vi'
 
-// Live views of the texts in the current language (S1-F11). Components import these names as
-// before; each property read returns the current language's value. The app re-renders when the
-// language changes (routes.tsx), so every text is read again.
+// Live plain-object views of the texts in the current language (S1-F11). On language change the
+// existing objects are updated in place, so reads are direct property accesses (no Proxy) and even
+// destructured or cached references stay current. The app re-renders when the language changes
+// (routes.tsx), so every text is read again.
 
 // Same keys as Vietnamese, with any string allowed: a missing English text fails `tsc` (FR-001).
 type Widen<T> = T extends string
@@ -17,105 +18,144 @@ type Widen<T> = T extends string
 
 export type Dictionary = Widen<typeof vi>
 
-const dictionaries: Record<'vi' | 'en', Dictionary> = { vi, en }
+const dictionaries: Record<Language, Dictionary> = { vi, en }
 
-const dictionary = () => dictionaries[getLanguage()]
+type AnyFn = (...args: unknown[]) => unknown
 
-type Path = string[]
-
-const valueAt = (root: unknown, path: Path): unknown =>
-  path.reduce<unknown>((node, key) => (node as Record<string, unknown> | undefined)?.[key], root)
-
-// Texts produced by a function (with their arguments), so `localize` can produce them again in
-// the other language.
-const produced = new Map<string, { path: Path; args: unknown[] }>()
-
-const proxies = new Map<string, object>()
-
-function liveAt(path: Path): object {
-  const id = path.join('.')
-  const cached = proxies.get(id)
-  if (cached) return cached
-  const now = () => valueAt(dictionary(), path) as object
-  const proxy = new Proxy(valueAt(vi, path) as object, {
-    get: (_, prop) => {
-      const value = Reflect.get(now(), prop)
-      if (typeof prop !== 'string') return value
-      if (typeof value === 'function') {
-        return (...args: unknown[]) => {
-          const out = (value as (...a: unknown[]) => unknown)(...args)
-          if (typeof out === 'string') produced.set(out, { path: [...path, prop], args })
-          return out
-        }
-      }
-      if (value && typeof value === 'object') return liveAt([...path, prop])
-      return value
-    },
-    has: (_, prop) => Reflect.has(now(), prop),
-    ownKeys: () => Reflect.ownKeys(now()),
-    getOwnPropertyDescriptor: (_, prop) => {
-      const descriptor = Reflect.getOwnPropertyDescriptor(now(), prop)
-      return descriptor && { ...descriptor, configurable: true }
-    },
-  })
-  proxies.set(id, proxy)
-  return proxy
+interface StringBinding {
+  target: Record<string, unknown>
+  key: string
+  vi: string
+  en: string
 }
 
-const live = <K extends keyof Dictionary>(key: K) => liveAt([key]) as Dictionary[K]
+interface ProducedEntry {
+  viFn: AnyFn
+  enFn: AnyFn
+  args: unknown[]
+}
 
-// Every fixed text of both languages, mapped back to its key.
-const keyOf = new Map<string, Path>()
-function index(node: unknown, path: Path) {
-  if (typeof node === 'string') {
-    if (!keyOf.has(node)) keyOf.set(node, path)
-  } else if (node && typeof node === 'object') {
-    for (const [key, child] of Object.entries(node)) index(child, [...path, key])
+// Bound the dynamic-message cache so long sessions cannot grow without limit or retain old user
+// strings indefinitely. Active screens render far fewer than 256 distinct dynamic messages at once.
+export const MAX_PRODUCED_MESSAGES = 256
+
+// Recent texts produced by a function (with their arguments), so `localize` can render them again
+// in the other language. Cleared on sign-out and session expiry so user strings are not kept.
+const produced = new Map<string, ProducedEntry>()
+
+function recordProduced(out: string, viFn: AnyFn, enFn: AnyFn, args: unknown[]) {
+  if (produced.has(out)) {
+    produced.delete(out)
+  } else if (produced.size >= MAX_PRODUCED_MESSAGES) {
+    const oldest = produced.keys().next().value
+    if (oldest !== undefined) produced.delete(oldest)
+  }
+  produced.set(out, { viFn, enFn, args })
+}
+
+export function clearLocalizedMessages() {
+  produced.clear()
+}
+
+let currentLang: Language = getLanguage()
+const stringBindings: StringBinding[] = []
+
+function wrapFunction(viFn: AnyFn, enFn: AnyFn): AnyFn {
+  return (...args: unknown[]) => {
+    const out = (currentLang === 'en' ? enFn : viFn)(...args)
+    if (typeof out === 'string') recordProduced(out, viFn, enFn, args)
+    return out
   }
 }
-index(vi, [])
-index(en, [])
+
+function buildLive(viNode: unknown, enNode: unknown): unknown {
+  if (typeof viNode === 'function' && typeof enNode === 'function') {
+    return wrapFunction(viNode as AnyFn, enNode as AnyFn)
+  }
+  if (viNode && typeof viNode === 'object') {
+    // Shallow-clone via spread so V8 keeps fast hidden-class properties instead of dictionary mode.
+    const target: Record<string, unknown> = { ...(viNode as Record<string, unknown>) }
+    const enRecord = (enNode && typeof enNode === 'object' ? enNode : {}) as Record<string, unknown>
+    for (const [key, viVal] of Object.entries(viNode)) {
+      const enVal = enRecord[key]
+      if (typeof viVal === 'string') {
+        const enText = typeof enVal === 'string' ? enVal : viVal
+        stringBindings.push({ target, key, vi: viVal, en: enText })
+        target[key] = currentLang === 'en' ? enText : viVal
+      } else {
+        target[key] = buildLive(viVal, enVal)
+      }
+    }
+    return target
+  }
+  return viNode
+}
+
+const root = buildLive(vi, en) as Dictionary
+
+// Every fixed text of both languages, mapped directly to its Vietnamese and English pair.
+// Vietnamese is indexed first, matching the previous `keyOf` precedence on shared strings.
+const staticByText = new Map<string, StringBinding>()
+for (let i = 0; i < stringBindings.length; i++) {
+  const binding = stringBindings[i]
+  if (!staticByText.has(binding.vi)) staticByText.set(binding.vi, binding)
+}
+for (let i = 0; i < stringBindings.length; i++) {
+  const binding = stringBindings[i]
+  if (!staticByText.has(binding.en)) staticByText.set(binding.en, binding)
+}
+
+function syncLanguage() {
+  const next = getLanguage()
+  if (next === currentLang) return
+  currentLang = next
+  for (let i = 0; i < stringBindings.length; i++) {
+    const binding = stringBindings[i]
+    binding.target[binding.key] = next === 'en' ? binding.en : binding.vi
+  }
+}
+
+subscribeLanguage(syncLanguage)
 
 // A text kept in component state (an error, a notice) in the language that was current when it
 // was set, shown in the current language (AC-S1-F11-001-03). Other text is returned as is.
 export function localize<T>(value: T): T | string {
   if (typeof value !== 'string') return value
-  const call = produced.get(value)
-  if (call) {
-    const fn = valueAt(dictionary(), call.path)
-    if (typeof fn === 'function') return String((fn as (...a: unknown[]) => unknown)(...call.args))
+  const entry = produced.get(value)
+  if (entry) {
+    // Refresh recency so messages currently displayed are not evicted by unrelated churn.
+    produced.delete(value)
+    produced.set(value, entry)
+    return String((currentLang === 'en' ? entry.enFn : entry.viFn)(...entry.args))
   }
-  const path = keyOf.get(value)
-  if (path) {
-    const current = valueAt(dictionary(), path)
-    if (typeof current === 'string') return current
-  }
+  const pair = staticByText.get(value)
+  if (pair) return currentLang === 'en' ? pair.en : pair.vi
   return value
 }
 
-export const roleLabel = live('roleLabel')
-export const profileStatusLabel = live('profileStatusLabel')
-export const errorText = live('errorText')
-export const text = live('text')
-export const enrollmentLabel = live('enrollmentLabel')
-export const genderLabel = live('genderLabel')
-export const accountStatusLabel = live('accountStatusLabel')
-export const requestStatusLabel = live('requestStatusLabel')
-export const fieldLabel = live('fieldLabel')
-export const historyEventLabel = live('historyEventLabel')
-export const actorRoleLabel = live('actorRoleLabel')
-export const pages = live('pages')
-export const recordStatusLabel = live('recordStatusLabel')
-export const roomStatusLabel = live('roomStatusLabel')
-export const occupancyStatusLabel = live('occupancyStatusLabel')
-export const housingErrorText = live('housingErrorText')
-export const housing = live('housing')
+export const roleLabel = root.roleLabel
+export const profileStatusLabel = root.profileStatusLabel
+export const errorText = root.errorText
+export const text = root.text
+export const enrollmentLabel = root.enrollmentLabel
+export const genderLabel = root.genderLabel
+export const accountStatusLabel = root.accountStatusLabel
+export const requestStatusLabel = root.requestStatusLabel
+export const fieldLabel = root.fieldLabel
+export const historyEventLabel = root.historyEventLabel
+export const actorRoleLabel = root.actorRoleLabel
+export const pages = root.pages
+export const recordStatusLabel = root.recordStatusLabel
+export const roomStatusLabel = root.roomStatusLabel
+export const occupancyStatusLabel = root.occupancyStatusLabel
+export const housingErrorText = root.housingErrorText
+export const housing = root.housing
 
 // One text per error code; server `message` text is never shown (S1-F06 FR-003).
 export function messageFor(code: string): string {
-  const d = dictionary()
+  const d = dictionaries[currentLang]
   return d.errorText[code] ?? d.housingErrorText[code] ?? d.genericError
 }
 
-export const languageName = (lang: 'vi' | 'en') => dictionaries[lang].languageName
-export const languageLabel = () => dictionary().languageLabel
+export const languageName = (lang: Language) => dictionaries[lang].languageName
+export const languageLabel = () => dictionaries[currentLang].languageLabel
