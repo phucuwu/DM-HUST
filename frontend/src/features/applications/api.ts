@@ -1,11 +1,19 @@
 import { useQuery } from '@tanstack/react-query'
 import { request } from '../../api/client'
-import type { OwnApplication, Page } from '../../api/types'
+import type { ApplicationInput, OwnApplication, Page, PublishedIntake } from '../../api/types'
 
 // Student routes of specs/013-s2-applications/contracts/http-api.md (AGREED).
 
 export const applicationKeys = {
+  intakes: ['applications', 'published-intakes'] as const,
   mine: ['applications', 'mine'] as const,
+}
+
+export function usePublishedIntakes(page: number) {
+  return useQuery({
+    queryKey: [...applicationKeys.intakes, page],
+    queryFn: () => request<Page<PublishedIntake>>('/api/me/intakes', { query: { page, size: 20 } }),
+  })
 }
 
 export function useMyApplications(page: number, size = 20) {
@@ -21,3 +29,6 @@ export function useMyApplication(id: string) {
     queryFn: () => request<OwnApplication>(`/api/me/applications/${id}`),
   })
 }
+
+export const submitApplication = (body: ApplicationInput & { intakeId: string; declarationAccepted: boolean }) =>
+  request<OwnApplication>('/api/me/applications', { method: 'POST', body })

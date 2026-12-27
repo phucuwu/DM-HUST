@@ -19,8 +19,8 @@ Tests first, named with the AC ID. **Gate**: Phase 1 and later only after T001 t
 
 ## Phase 2: US-001 Apply (P1)
 
-- [ ] T010 [P] [US1] Tests AC-S2-F18-001-01 to 001-04 in `frontend/src/features/applications/apply.test.tsx`
-- [ ] T011 [US1] `frontend/src/features/applications/IntakesPage.tsx` and `frontend/src/features/applications/forms/ApplicationForm.tsx`
+- [x] T010 [P] [US1] Tests AC-S2-F18-001-01 to 001-04 in `frontend/src/features/applications/apply.test.tsx`
+- [x] T011 [US1] `frontend/src/features/applications/IntakesPage.tsx` and `frontend/src/features/applications/forms/ApplicationForm.tsx`
 
 ## Phase 3: US-002 Follow (P1)
 

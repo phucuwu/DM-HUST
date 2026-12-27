@@ -45,6 +45,7 @@ export const paths = {
   room: (id: string) => `/phong/${id}`,
   occupancy: '/tinh-hinh-cho-o',
   roomHistory: '/lich-su-phong',
+  intakes: '/dot-dang-ky',
   myApplications: '/ho-so-dang-ky',
   myApplication: (id: string) => `/ho-so-dang-ky/${id}`,
   home: '/',
@@ -64,6 +65,7 @@ const ROUTES: { path: string; roles: Rule; prefix?: boolean }[] = [
   { path: paths.profile, roles: ['STUDENT'] },
   { path: paths.correctionRequest, roles: ['STUDENT'] },
   { path: paths.history, roles: ['STUDENT'] },
+  { path: paths.intakes, roles: ['STUDENT'] },
   { path: paths.myApplications, roles: ['STUDENT'], prefix: true },
   { path: paths.review, roles: [PROFILE_REVIEWER] },
   { path: paths.corrections, roles: ['SYSTEM_ADMINISTRATOR'] },
@@ -78,6 +80,7 @@ const ROUTES: { path: string; roles: Rule; prefix?: boolean }[] = [
 const NAV: (NavItem & { roles: Rule })[] = [
   { to: paths.home, get label() { return text.nav.home }, roles: 'any' },
   { to: paths.profile, get label() { return text.nav.profile }, roles: ['STUDENT'] },
+  { to: paths.intakes, get label() { return applications.nav.intakes }, roles: ['STUDENT'] },
   { to: paths.myApplications, get label() { return applications.nav.mine }, roles: ['STUDENT'] },
   { to: paths.students, get label() { return text.nav.students }, roles: STAFF_ROLES },
   { to: paths.review, get label() { return text.nav.review }, roles: [PROFILE_REVIEWER] },
