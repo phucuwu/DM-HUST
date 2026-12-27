@@ -3,6 +3,7 @@ package vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter;
 import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.*;
 import java.util.stream.Collectors;
 import org.springframework.jdbc.core.namedparam.*;
@@ -115,14 +116,21 @@ public class ReadingWriteRepositoryAdapter implements ReadingWriteRepository {
     var keys =
         chunk.stream()
             .map(AcceptedReading::reading)
-            .map(r -> new Object[] {r.meterId(), Timestamp.from(r.observedAt())})
+            .map(r -> new Object[] {r.meterId(), r.observedAt().atOffset(ZoneOffset.UTC)})
             .toList();
     // The caller holds all meter locks. This query sees earlier chunks in the same transaction.
+    // The unique observation index guarantees at most one match. LATERAL with LIMIT 1
+    // keeps each probe on both columns even when all 500 keys share a meter.
     var known = new HashMap<Observation, Canonical>();
     jdbc.query(
         """
-        SELECT meter_id,observed_at,id,register_value,unit FROM finance_reading
-        WHERE (meter_id,observed_at) IN (:keys)
+        SELECT meter_id,observed_at,id,register_value,unit
+        FROM (VALUES :keys) AS requested(meter_id,observed_at)
+        CROSS JOIN LATERAL (
+          SELECT id,register_value,unit FROM finance_reading r
+          WHERE r.meter_id=requested.meter_id AND r.observed_at=requested.observed_at
+          LIMIT 1
+        ) AS matched
         """,
         new MapSqlParameterSource("keys", keys),
         rs -> {
