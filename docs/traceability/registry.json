@@ -33127,8 +33127,8 @@
     },
     {
       "id": "CODE-S2-F13-106",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/application/ReturnToReviewHandler.java",
-      "symbol": "ReturnToReviewHandler#changed",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/application/ManageEvidenceChangeHandler.java",
+      "symbol": "ManageEvidenceChangeHandler#changed",
       "ac_ids": [
         "AC-S2-F13-005-04"
       ],

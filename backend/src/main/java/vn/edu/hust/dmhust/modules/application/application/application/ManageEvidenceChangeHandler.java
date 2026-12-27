@@ -20,12 +20,12 @@ import vn.edu.hust.dmhust.platform.audit.AuditRecorder;
  * under the application lock.
  */
 @Service
-public class ReturnToReviewHandler implements ProfileEvidenceChanged {
+public class ManageEvidenceChangeHandler implements ProfileEvidenceChanged {
 
   private final ApplicationWriteRepository applications;
   private final AuditRecorder audit;
 
-  public ReturnToReviewHandler(ApplicationWriteRepository applications, AuditRecorder audit) {
+  public ManageEvidenceChangeHandler(ApplicationWriteRepository applications, AuditRecorder audit) {
     this.applications = applications;
     this.audit = audit;
   }
