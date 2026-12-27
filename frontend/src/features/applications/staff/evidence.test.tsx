@@ -111,6 +111,23 @@ describe('US-S2-F18-006 files behind a point', () => {
     expect(sent.url).toBeUndefined()
   })
 
+  it('AC-S2-F18-006-05 clears the point when its last file is unticked', async () => {
+    setFiles([evidence('hardship', 1), evidence('hardship_extra', 3)])
+    const sent = capture('POST', /\/approve$/)
+    const { user, group, confirm } = await openApproval()
+    const hardship = await group(HARDSHIP)
+    const [one, two] = hardship.getAllByRole('checkbox')
+    await user.click(one)
+    await user.click(two)
+    await user.click(one)
+    expect(hardship.getByLabelText(/^1 điểm/)).toBeChecked()
+    await user.click(two)
+    expect(hardship.getByLabelText(/^1 điểm/)).not.toBeChecked()
+    expect(hardship.getByLabelText('0 điểm')).not.toBeChecked()
+    await confirm()
+    expect(sent.url).toBeUndefined()
+  })
+
   it('AC-S2-F18-006-05 reloads the files when a chosen one was replaced', async () => {
     const { user, box, group, confirm } = await openApproval()
     const hardship = await group(HARDSHIP)

@@ -30,10 +30,12 @@ export function useDecision(application: StaffApplication) {
       ticked,
       checked,
       onPoint,
-      // Ticking a file is choosing it for a point.
+      // Ticking a file is choosing it for a point; without any file left, staff choose the point again.
       onTick: (c: Category, fileId: string) => {
-        if (!ticked.includes(fileId)) onPoint(c, 1)
-        setTicked((now) => (now.includes(fileId) ? now.filter((id) => id !== fileId) : [...now, fileId]))
+        const next = ticked.includes(fileId) ? ticked.filter((id) => id !== fileId) : [...ticked, fileId]
+        const any = filesOf(c, listed).some((f) => next.includes(f.fileId))
+        setTicked(next)
+        setChosen((now) => ({ ...now, [c.point]: any ? 1 : undefined }))
       },
     },
     ready: () => {
