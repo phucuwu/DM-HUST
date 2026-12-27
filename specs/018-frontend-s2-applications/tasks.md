@@ -57,6 +57,12 @@ Tests first, named with the AC ID. **Gate**: Phase 1 and later only after T001 t
 - [ ] T024 Check each page under `frontend/src/features/applications/` at 360 px and desktop with mocks, and once against the backend on `main`. Done 2026-12-27 with mocks at both sizes, and against the backend of this stack; left: repeat on `main` once the S2-F13 PRs are merged
 - [x] T025 `npm run lint`, `npm run build`, `npm run test:ci`; every AC ID in `frontend/target/junit.xml`. State G8 NOT TESTED in the PR
 
+## Phase 10: Evidence files in decisions (2026-12-28, needs S2-F13 S7)
+
+- [x] T026 Add AC-S2-F18-006-04 and 006-05 to `docs/traceability/registry.json`; `EvidenceFile` in `frontend/src/api/types.ts`, the file routes and `EVIDENCE_REQUIRED` in `frontend/src/mocks/applicationHandlers.ts`
+- [x] T027 [US6] [US7] Tests AC-S2-F18-006-04 and 006-05 in `frontend/src/features/applications/staff/evidence.test.tsx`; the file download in `frontend/src/api/client.test.ts`
+- [x] T028 [US6] [US7] File list and choice in `frontend/src/features/applications/staff/PointFields.tsx`, used by `DecisionDialog.tsx` and `AppealDecisionDialog.tsx` through `useDecision.ts`; `frontend/src/shared/ui/Dialog.tsx` scrolls when it is taller than the screen
+
 ## Dependencies
 
 - T001 to T004 block everything. Phase 1 blocks Phases 2 to 8.

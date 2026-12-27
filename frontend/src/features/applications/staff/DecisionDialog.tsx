@@ -1,10 +1,9 @@
-import { useState } from 'react'
 import type { StaffApplication } from '../../../api/types'
 import { applications } from '../../../shared/messages'
 import { approveApplication, rejectApplication } from '../api'
 import { CommandDialog } from '../forms/CommandDialog'
-import { pointsOf, type ChosenPoints } from '../helpers'
 import { PointFields } from './PointFields'
+import { useDecision } from './useDecision'
 
 const t = applications.review
 
@@ -16,21 +15,16 @@ interface Props {
 }
 
 export function ApproveDialog({ application: a, ...events }: Props) {
-  const [chosen, setChosen] = useState<ChosenPoints>({})
-  const [missing, setMissing] = useState(false)
-  const points = pointsOf(a, chosen)
+  const { fields, ready, send } = useDecision(a)
   return (
     <CommandDialog
       title={t.approveTitle}
       confirmLabel={t.approve}
-      ready={() => {
-        setMissing(!points)
-        return points !== null
-      }}
-      send={() => approveApplication(a.id, { revision: a.revision, ...points! })}
+      ready={ready}
+      send={() => send((decision) => approveApplication(a.id, { revision: a.revision, ...decision }))}
       {...events}
     >
-      <PointFields claims={a} chosen={chosen} missing={missing} onChange={setChosen} />
+      <PointFields {...fields} />
     </CommandDialog>
   )
 }

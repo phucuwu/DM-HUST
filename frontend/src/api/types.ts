@@ -340,6 +340,20 @@ export interface ApplicationRevision extends ApplicationInput {
   changedAt: string
 }
 
+export interface EvidenceRef {
+  fileId: string
+  version: number
+}
+
+// A profile file the next decision may use (S2-F13 http-api.md, "Evidence routes (S7)").
+export interface EvidenceFile extends EvidenceRef {
+  slot: string
+  contentType: string
+  sizeBytes: number
+  sha256: string
+  uploadedAt: string
+}
+
 export interface ApplicationReview {
   id: string
   revision: number
@@ -348,7 +362,7 @@ export interface ApplicationReview {
   disabilityPoint: number | null
   hardshipPoint: number | null
   score: number | null
-  evidenceRefs: { fileId: string; version: number }[]
+  evidenceRefs: EvidenceRef[]
   // Null for the automatic rejection at the review deadline.
   decidedBy: string | null
   decidedAt: string

@@ -48,6 +48,7 @@ export const errorText: Record<string, string> = {
   APPEAL_EXISTS: 'Quyết định này đã có khiếu nại.',
   APPEAL_DECIDED: 'Khiếu nại này đã được xử lý.',
   STUDENT_NOT_STUDYING: 'Sinh viên không còn đang học nên không duyệt được.',
+  EVIDENCE_REQUIRED: 'Hồ sơ cá nhân chưa có giấy tờ cho diện ưu tiên bạn khai.',
   REVIEW_CLOSED: 'Đã hết hạn xét duyệt của đợt đăng ký.',
 }
 
@@ -587,6 +588,13 @@ export const applications = {
     onePoint: '1 điểm (đủ giấy tờ)',
     zeroPoint: '0 điểm',
     choosePoint: 'Hãy chọn điểm.',
+    noFiles: 'Sinh viên chưa có giấy tờ cho diện này nên chỉ được 0 điểm.',
+    file: (type: string, version: number) => `Tệp ${type}, bản ${version}`,
+    uploaded: (time: string) => `Tải lên ${time}`,
+    downloadFile: (type: string, version: number) => `Tải về tệp ${type}, bản ${version}`,
+    chooseFileHint: 'Đánh dấu giấy tờ làm căn cứ cho điểm.',
+    chooseFile: 'Hãy chọn ít nhất một giấy tờ.',
+    filesChanged: 'Giấy tờ của sinh viên vừa thay đổi. Danh sách đã được tải lại, hãy chọn lại.',
     rejectTitle: 'Từ chối hồ sơ này?',
     rejectDetail: 'Sinh viên sẽ thấy lý do và có thể khiếu nại.',
     rejectReason: 'Lý do từ chối',

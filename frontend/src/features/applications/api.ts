@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
-import { request } from '../../api/client'
-import type { Appeal, AppealStatus, ApplicationInput, ApplicationStatus, ApplicationSummary, Intake, IntakeDraft, OwnApplication, Page, PublishedIntake, StaffApplication } from '../../api/types'
+import { request, requestFile } from '../../api/client'
+import type { Appeal, AppealStatus, ApplicationInput, ApplicationStatus, ApplicationSummary, EvidenceFile, EvidenceRef, Intake, IntakeDraft, OwnApplication, Page, PublishedIntake, StaffApplication } from '../../api/types'
 
 // Student routes of specs/013-s2-applications/contracts/http-api.md (AGREED).
 
@@ -85,13 +85,28 @@ export function useStaffApplication(id: string) {
   })
 }
 
-// `evidenceRefs` is not sent until profile files can be listed (plan.md, U4).
+// The student's files the next decision may use. Always read again: a file may be replaced meanwhile.
+export function useApplicationEvidence(id: string, enabled: boolean) {
+  return useQuery({
+    queryKey: [...applicationKeys.review, 'evidence', id],
+    queryFn: () => request<EvidenceFile[]>(`/api/applications/${id}/evidence`),
+    enabled,
+    staleTime: 0,
+  })
+}
+
+export const downloadEvidence = (id: string, fileId: string) => requestFile(`/api/applications/${id}/evidence/${fileId}`)
+
 export interface Points {
   disabilityPoint: number
   hardshipPoint: number
 }
 
-export const approveApplication = (id: string, body: Points & { revision: number }) =>
+export interface Decision extends Points {
+  evidenceRefs: EvidenceRef[]
+}
+
+export const approveApplication = (id: string, body: Decision & { revision: number }) =>
   request<StaffApplication>(`/api/applications/${id}/approve`, { method: 'POST', body })
 
 export const rejectApplication = (id: string, body: { revision: number; reason: string }) =>
@@ -104,7 +119,7 @@ export function useAppeals(status: AppealStatus | undefined, page: number) {
   })
 }
 
-export const upholdAppeal = (id: string, body: Points & { decisionNote: string | null }) =>
+export const upholdAppeal = (id: string, body: Decision & { decisionNote: string | null }) =>
   request<Appeal>(`/api/appeals/${id}/uphold`, { method: 'POST', body })
 
 export const dismissAppeal = (id: string, body: { decisionNote: string }) =>

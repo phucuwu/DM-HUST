@@ -24881,6 +24881,56 @@
       ]
     },
     {
+      "id": "AC-S2-F18-006-04",
+      "story_id": "US-S2-F18-006",
+      "kind": "positive",
+      "given_when_then": "Given an application with a claimed category, When staff approve it or uphold its appeal, Then `GET /api/applications/{id}/evidence` lists the student's files of that category, each file can be downloaded, and a point of 1 is sent with the chosen files as `evidenceRefs`.",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "specs/018-frontend-s2-applications/spec.md Status (\"Làm luôn phần chọn giấy tờ ở trang duyệt FE\", frontend lead, 2026-12-28)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Review eligibility and profile evidence"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Review and process accommodation applications |"
+        },
+        {
+          "path": "backend/docs/ba/HUST_Dormitory_Management_Project_Charter_v0.4.md",
+          "locator": "#### 6.3.2 Application review and room allocation"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F18-006-05",
+      "story_id": "US-S2-F18-006",
+      "kind": "negative",
+      "given_when_then": "Given a claimed category, When it has no file, Then 1 point is not offered; When 1 point has no chosen file, Then nothing is sent; When the backend answers `NOT_CURRENT`, Then the message is shown and the files reload.",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "specs/018-frontend-s2-applications/spec.md Status (\"Làm luôn phần chọn giấy tờ ở trang duyệt FE\", frontend lead, 2026-12-28)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Review eligibility and profile evidence"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Review and process accommodation applications |"
+        },
+        {
+          "path": "backend/docs/ba/HUST_Dormitory_Management_Project_Charter_v0.4.md",
+          "locator": "#### 6.3.2 Application review and room allocation"
+        }
+      ]
+    },
+    {
       "id": "AC-S2-F18-007-01",
       "story_id": "US-S2-F18-007",
       "kind": "positive",

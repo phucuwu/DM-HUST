@@ -60,11 +60,12 @@ describe('US-S2-F18-007 decide appeals', () => {
     expect(box1.getByText('Hãy chọn điểm.')).toBeInTheDocument()
     expect(box.url).toBeUndefined()
     await user.click(box1.getByLabelText('1 điểm (đủ giấy tờ)'))
+    await user.click(box1.getByRole('checkbox'))
     await user.click(box1.getByRole('button', { name: 'Chấp nhận' }))
     expect(await screen.findByText('Đã chấp nhận khiếu nại.')).toBeInTheDocument()
     expect(await screen.findByText('Không có khiếu nại nào.')).toBeInTheDocument()
     expect(box.url!.pathname).toBe(`/api/appeals/${APPEAL_PENDING_ID}/uphold`)
-    expect(box.body).toEqual({ disabilityPoint: 1, hardshipPoint: 0, decisionNote: null })
+    expect(box.body).toEqual({ disabilityPoint: 1, hardshipPoint: 0, evidenceRefs: [expect.objectContaining({ version: 1 })], decisionNote: null })
     expect(applicationData.applications.find((a) => a.id === APP_APPEALED)!.status).toBe('APPROVED')
   })
 

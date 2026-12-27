@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-20
 
-**Status**: Approved by the frontend lead (G4), 2026-12-20, the user's message "3. Duyệt". OPEN-FE-1 closed 2026-12-22 (lead).
+**Status**: Approved by the frontend lead (G4), 2026-12-20, the user's message "3. Duyệt". OPEN-FE-1 closed 2026-12-22 (lead). AC-S2-F18-006-04 and 006-05 added 2026-12-28 at the frontend lead's request: "Làm luôn phần chọn giấy tờ ở trang duyệt FE".
 
 **Input**: WBS 2.04 on the frontend (2.04 is "Fullstack"): students apply to an intake and follow their application; Accommodation Staff manage intakes, review applications and decide appeals.
 
@@ -12,7 +12,7 @@
 
 - Constitution 2.4.0, Principle X.
 - Contract consumed: `specs/013-s2-applications/contracts/http-api.md`. Student DTOs frozen 2026-12-19 (S3), staff DTOs frozen 2026-12-20 (S4). The S1 to S4 routes are `AGREED` (OPEN-FE-1, 2026-12-22).
-- Backend: S2-F13 slices S1 to S4 (`specs/013-s2-applications/spec.md`).
+- Backend: S2-F13 slices S1 to S4, and S7 for the evidence routes (`specs/013-s2-applications/spec.md`).
 - Grants: `ACCOMMODATION_INTAKE_MANAGE`, `ACCOMMODATION_APPLICATION_REVIEW`, `ACCOMMODATION_APPEAL_REVIEW` (Accommodation Staff), classification `STUDENT`.
 - Depends on S1-F06 (client, session, shell) and the shared form, dialog and table pieces of S1-F07 to S1-F09.
 
@@ -133,6 +133,14 @@ Shows US-S2-F13-005.
 
 **Given** a refused decision, **When** the backend answers `APPLICATION_REVISION_CHANGED`, `STUDENT_NOT_STUDYING`, `REVIEW_CLOSED` or `APPLICATION_STATE_CONFLICT`, **Then** the message is shown and the application reloads.
 
+##### AC-S2-F18-006-04 (positive)
+
+**Given** an application with a claimed category, **When** staff approve it or uphold its appeal, **Then** `GET /api/applications/{id}/evidence` lists the student's files of that category, each file can be downloaded, and a point of 1 is sent with the chosen files as `evidenceRefs`.
+
+##### AC-S2-F18-006-05 (negative)
+
+**Given** a claimed category, **When** it has no file, **Then** 1 point is not offered; **When** 1 point has no chosen file, **Then** nothing is sent; **When** the backend answers `NOT_CURRENT`, **Then** the message is shown and the files reload.
+
 ### US-S2-F18-007 Decide appeals (P2)
 
 Shows US-S2-F13-008 (staff side).
@@ -147,6 +155,7 @@ Shows US-S2-F13-008 (staff side).
 
 ### Edge cases
 
+- A claim without a profile file is refused on apply and edit (`EVIDENCE_REQUIRED`, S2-F13 002-08); the page says so. Uploading files belongs to the profile, not to S2-F18.
 - Every page shows loading, empty and error states and works at phone and desktop widths.
 - Times are shown in Vietnam time; dates are shown as dates (stay dates have no time).
 - All text is in `messages.vi.ts` and `messages.en.ts` (S1-F11).

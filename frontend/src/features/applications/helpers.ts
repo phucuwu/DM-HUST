@@ -1,5 +1,5 @@
 import { ErrorCode, isApiError } from '../../api/errors'
-import type { ApplicationInput, OwnApplication, PublishedIntake } from '../../api/types'
+import type { ApplicationInput, EvidenceFile, OwnApplication, PublishedIntake } from '../../api/types'
 import { applications, messageFor, text } from '../../shared/messages'
 import { formatDate } from '../../shared/format'
 import type { Points } from './api'
@@ -52,14 +52,30 @@ const STALE: string[] = [
 ]
 export const isStale = (cause: unknown) => isApiError(cause) && STALE.includes(cause.code)
 
+// A chosen file was replaced or removed after it was listed (AC-S2-F18-006-05).
+export const filesChanged = (cause: unknown) => isApiError(cause) && cause.details.some((d) => d.code === 'NOT_CURRENT')
+
 // Field errors or one notice for a refused command; never the server text.
 export function commandError(cause: unknown): { fields: Record<string, string>; notice: string | null; code: string } {
   const code = isApiError(cause) ? cause.code : ErrorCode.UNKNOWN
   if (isApiError(cause) && code === ErrorCode.VALIDATION_FAILED && cause.details.length) {
+    if (filesChanged(cause)) return { fields: {}, notice: applications.review.filesChanged, code }
     return { fields: Object.fromEntries(cause.details.map((d) => [d.field, text.form.fieldInvalid])), notice: null, code }
   }
   return { fields: {}, notice: messageFor(code), code }
 }
+
+export const categories = [
+  { name: 'DISABILITY', slot: 'disability', claim: 'claimsDisability', point: 'disabilityPoint' },
+  { name: 'FINANCIAL_HARDSHIP', slot: 'hardship', claim: 'claimsHardship', point: 'hardshipPoint' },
+] as const
+
+export type Category = (typeof categories)[number]
+
+export const filesOf = (category: Category, files: EvidenceFile[]) => files.filter((f) => f.slot.startsWith(category.slot))
+
+const FILE_TYPES: Record<string, string> = { 'application/pdf': 'PDF', 'image/jpeg': 'JPG', 'image/png': 'PNG' }
+export const fileType = (f: Pick<EvidenceFile, 'contentType'>) => FILE_TYPES[f.contentType] ?? f.contentType
 
 export type ChosenPoints = Partial<Points>
 

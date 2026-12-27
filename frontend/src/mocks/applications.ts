@@ -1,13 +1,14 @@
-import type { Appeal, ApplicationReview, Intake, OwnApplication, StaffApplication } from '../api/types'
+import type { Appeal, ApplicationReview, EvidenceFile, Intake, OwnApplication, StaffApplication } from '../api/types'
 
 // Intakes, applications and appeals of the mock backend (S2-F18). Mock only.
 
 export type MockApplication = Omit<StaffApplication, 'appeal'> & { queuePosition: number | null }
 
-export const applicationData: { intakes: Intake[]; applications: MockApplication[]; appeals: Appeal[]; nextReference: number } = {
+export const applicationData: { intakes: Intake[]; applications: MockApplication[]; appeals: Appeal[]; files: Record<string, EvidenceFile[]>; nextReference: number } = {
   intakes: [],
   applications: [],
   appeals: [],
+  files: {},
   nextReference: 1,
 }
 
@@ -53,6 +54,16 @@ function intake(intakeId: string, name: string, opens: number, status: Intake['s
     version: 1,
   }
 }
+
+export const evidence = (slot: string, version = 1, uploaded = -90): EvidenceFile => ({
+  fileId: crypto.randomUUID(),
+  slot,
+  version,
+  contentType: slot === 'disability' ? 'image/jpeg' : 'application/pdf',
+  sizeBytes: 182_400,
+  sha256: 'ab'.repeat(32),
+  uploadedAt: at(uploaded),
+})
 
 type Seed = Pick<MockApplication, 'id' | 'intakeId' | 'status'> & Partial<MockApplication> & { who: typeof AN; submitted: number }
 
@@ -114,6 +125,8 @@ export function review(result: ApplicationReview['result'], fields: Partial<Appl
 
 export function resetApplications() {
   applicationData.nextReference = 1
+  // By student: the current files of the profile (S2-F13 S7).
+  applicationData.files = Object.fromEntries([AN, CHAU, OTHER].map((who) => [who.studentAccountId, [evidence('disability'), evidence('hardship', 2)]]))
   applicationData.intakes = [
     intake(INTAKE_OPEN, 'Học kỳ 2 năm học 2026-2027', -10, 'PUBLISHED'),
     intake(INTAKE_CLOSED, 'Học kỳ 1 năm học 2026-2027', -60, 'PUBLISHED'),

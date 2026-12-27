@@ -1,5 +1,5 @@
 import { http, HttpResponse, type HttpHandler } from 'msw'
-import type { ApplicationInput, ApplicationSummary, Intake, IntakeDraft, Me, StaffApplication } from '../api/types'
+import type { ApplicationInput, ApplicationSummary, EvidenceRef, Intake, IntakeDraft, Me, StaffApplication } from '../api/types'
 import { applicationData, at, latestAppeal, review, toOwn, type MockApplication } from './applications'
 import { currentAccount, mockState } from './state'
 
@@ -122,6 +122,30 @@ function reviewRefusal(a: MockApplication, revision: number) {
   return Date.now() >= Date.parse(intake.reviewDeadline!) ? fail(409, 'REVIEW_CLOSED') : null
 }
 
+const currentFiles = (studentAccountId: string) => applicationData.files[studentAccountId] ?? []
+
+function lacksFile(studentAccountId: string, body: ApplicationInput): boolean {
+  const has = (slot: string) => currentFiles(studentAccountId).some((f) => f.slot.startsWith(slot))
+  return (body.claimsDisability && !has('disability')) || (body.claimsHardship && !has('hardship'))
+}
+
+interface Decision {
+  disabilityPoint: number
+  hardshipPoint: number
+  evidenceRefs?: EvidenceRef[]
+}
+
+// Every reference is a current file, and a point has a file of its category (S2-F13 S7).
+function evidenceRefusal(a: MockApplication, d: Decision) {
+  const used = (d.evidenceRefs ?? []).map((ref) => currentFiles(a.studentAccountId).find((f) => f.fileId === ref.fileId && f.version === ref.version))
+  const invalidField = (field: string, code: string) =>
+    HttpResponse.json({ success: false, data: null, error: { code: 'VALIDATION_FAILED', message: code, details: [{ field, code, message: code }] } }, { status: 400 })
+  if (used.includes(undefined)) return invalidField('evidenceRefs', 'NOT_CURRENT')
+  const unsupported = (point: number, slot: string) => point === 1 && !used.some((f) => f!.slot.startsWith(slot))
+  if (unsupported(d.disabilityPoint, 'disability')) return invalidField('disabilityPoint', 'EVIDENCE_REQUIRED')
+  return unsupported(d.hardshipPoint, 'hardship') ? invalidField('hardshipPoint', 'EVIDENCE_REQUIRED') : null
+}
+
 // 0 or 1, and 1 only for a claimed category.
 function badPoints(a: MockApplication, p: { disabilityPoint: number; hardshipPoint: number }): string[] {
   const bad = (point: number, claimed: boolean) => (point !== 0 && point !== 1) || (point === 1 && !claimed)
@@ -177,6 +201,7 @@ export const applicationHandlers: HttpHandler[] = [
     if (!intake) return fail(404, 'NOT_FOUND')
     if (!isOpen(intake.id)) return fail(409, 'INTAKE_NOT_OPEN')
     if (outside(intake.id, body)) return fail(409, 'STAY_OUTSIDE_INTAKE')
+    if (lacksFile(caller.accountId, body)) return fail(409, 'EVIDENCE_REQUIRED')
     if (applicationData.applications.some((a) => a.intakeId === intake.id && a.studentAccountId === caller.accountId && active(a))) {
       return fail(409, 'APPLICATION_ACTIVE_EXISTS')
     }
@@ -224,6 +249,7 @@ export const applicationHandlers: HttpHandler[] = [
     if (refused) return refused
     if (!isOpen(a.intakeId)) return fail(409, 'INTAKE_NOT_OPEN')
     if (outside(a.intakeId, body)) return fail(409, 'STAY_OUTSIDE_INTAKE')
+    if (lacksFile(a.studentAccountId, body)) return fail(409, 'EVIDENCE_REQUIRED')
     const { stayStart, stayEnd, preferences, claimsDisability, claimsHardship } = body
     const input = { stayStart, stayEnd, preferences, claimsDisability, claimsHardship }
     Object.assign(a, input, {
@@ -370,18 +396,34 @@ export const applicationHandlers: HttpHandler[] = [
     return a ? ok(toStaff(a)) : fail(404, 'NOT_FOUND')
   }),
 
+  http.get('/api/applications/:id/evidence', ({ request, params }) => {
+    const no = denied(request, isStaff)
+    if (no) return no
+    const a = applicationData.applications.find((x) => x.id === params.id)
+    return a ? ok(currentFiles(a.studentAccountId)) : fail(404, 'NOT_FOUND')
+  }),
+
+  http.get('/api/applications/:id/evidence/:fileId', ({ request, params }) => {
+    const no = denied(request, isStaff)
+    if (no) return no
+    const a = applicationData.applications.find((x) => x.id === params.id)
+    const file = a && currentFiles(a.studentAccountId).find((f) => f.fileId === params.fileId)
+    if (!file) return fail(404, 'NOT_FOUND')
+    return new HttpResponse('mock file', { headers: { 'Content-Type': file.contentType, 'Content-Disposition': 'attachment' } })
+  }),
+
   http.post('/api/applications/:id/approve', async ({ request, params }) => {
     const no = denied(request, isStaff)
     if (no) return no
     const a = applicationData.applications.find((x) => x.id === params.id)
     if (!a) return fail(404, 'NOT_FOUND')
-    const body = (await request.json()) as { revision: number; disabilityPoint: number; hardshipPoint: number }
+    const body = (await request.json()) as Decision & { revision: number }
     const fields = badPoints(a, body)
     if (fields.length) return fail(400, 'VALIDATION_FAILED', fields)
-    const refused = reviewRefusal(a, body.revision)
+    const refused = reviewRefusal(a, body.revision) ?? evidenceRefusal(a, body)
     if (refused) return refused
-    const { disabilityPoint, hardshipPoint } = body
-    a.reviews.push(review('APPROVED', { revision: a.revision, disabilityPoint, hardshipPoint, score: disabilityPoint + hardshipPoint }))
+    const { disabilityPoint, hardshipPoint, evidenceRefs = [] } = body
+    a.reviews.push(review('APPROVED', { revision: a.revision, disabilityPoint, hardshipPoint, evidenceRefs, score: disabilityPoint + hardshipPoint }))
     Object.assign(a, { status: 'APPROVED', revision: a.revision + 1 })
     return ok(toStaff(a))
   }),
@@ -418,13 +460,15 @@ export const applicationHandlers: HttpHandler[] = [
     const appeal = applicationData.appeals.find((x) => x.id === params.id)
     if (!appeal) return fail(404, 'NOT_FOUND')
     const a = applicationData.applications.find((x) => x.id === appeal.applicationId)!
-    const body = (await request.json()) as { decisionNote: string | null; disabilityPoint: number; hardshipPoint: number }
+    const body = (await request.json()) as Decision & { decisionNote: string | null }
     const fields = badPoints(a, body)
     if ((body.decisionNote ?? '').length > 1000) fields.push('decisionNote')
     if (fields.length) return fail(400, 'VALIDATION_FAILED', fields)
     if (appeal.status !== 'PENDING') return fail(409, 'APPEAL_DECIDED')
-    const { disabilityPoint, hardshipPoint, decisionNote } = body
-    const approval = review('APPROVED', { revision: a.revision, disabilityPoint, hardshipPoint, score: disabilityPoint + hardshipPoint, viaAppealId: appeal.id })
+    const refused = evidenceRefusal(a, body)
+    if (refused) return refused
+    const { disabilityPoint, hardshipPoint, evidenceRefs = [], decisionNote } = body
+    const approval = review('APPROVED', { revision: a.revision, disabilityPoint, hardshipPoint, evidenceRefs, score: disabilityPoint + hardshipPoint, viaAppealId: appeal.id })
     a.reviews.push(approval)
     Object.assign(a, { status: 'APPROVED', revision: a.revision + 1 })
     Object.assign(appeal, { status: 'UPHELD', decisionNote, decidedBy: approval.decidedBy, decidedAt: approval.decidedAt })

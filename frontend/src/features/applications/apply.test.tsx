@@ -100,6 +100,7 @@ describe('US-S2-F18-001 apply to an open intake', () => {
     ['STAY_OUTSIDE_INTAKE', /phải nằm trong thời gian ở/, /must be inside the stay period/],
     ['APPLICATION_ACTIVE_EXISTS', /đã có một hồ sơ/, /already have an application/],
     ['ASSIGNMENT_STAY_OVERLAP', /trùng với thời gian bạn đã được xếp phòng/, /overlaps a room/],
+    ['EVIDENCE_REQUIRED', /chưa có giấy tờ cho diện ưu tiên/, /no document for the priority category/],
     ['APPEAL_PENDING', /khiếu nại chờ xử lý/, /appeal waiting/],
   ])('AC-S2-F18-001-04 explains %s in both languages and keeps the input', async (code, vietnamese, english) => {
     server.use(
