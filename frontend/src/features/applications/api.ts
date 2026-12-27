@@ -1,12 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
 import { request } from '../../api/client'
-import type { ApplicationInput, OwnApplication, Page, PublishedIntake } from '../../api/types'
+import type { ApplicationInput, Intake, IntakeDraft, OwnApplication, Page, PublishedIntake } from '../../api/types'
 
 // Student routes of specs/013-s2-applications/contracts/http-api.md (AGREED).
 
 export const applicationKeys = {
   intakes: ['applications', 'published-intakes'] as const,
   mine: ['applications', 'mine'] as const,
+  staffIntakes: ['applications', 'staff-intakes'] as const,
 }
 
 export function usePublishedIntakes(page: number) {
@@ -41,3 +42,30 @@ export const withdrawApplication = (id: string, body: { revision: number; reason
 
 export const fileAppeal = (id: string, body: { reason: string }) =>
   request<OwnApplication>(`/api/me/applications/${id}/appeals`, { method: 'POST', body })
+
+// Staff routes
+
+export function useIntakes(page: number) {
+  return useQuery({
+    queryKey: [...applicationKeys.staffIntakes, 'list', page],
+    queryFn: () => request<Page<Intake>>('/api/intakes', { query: { page, size: 20 } }),
+  })
+}
+
+export function useIntake(id: string) {
+  return useQuery({
+    queryKey: [...applicationKeys.staffIntakes, 'one', id],
+    queryFn: () => request<Intake>(`/api/intakes/${id}`),
+  })
+}
+
+export const createIntake = (body: IntakeDraft) => request<Intake>('/api/intakes', { method: 'POST', body })
+
+export const editIntake = (id: string, body: IntakeDraft & { version: number }) =>
+  request<Intake>(`/api/intakes/${id}`, { method: 'PATCH', body })
+
+export const publishIntake = (id: string, version: number) =>
+  request<Intake>(`/api/intakes/${id}/publish`, { method: 'POST', body: { version } })
+
+export const cancelIntake = (id: string, version: number) =>
+  request<Intake>(`/api/intakes/${id}/cancel`, { method: 'POST', body: { version } })

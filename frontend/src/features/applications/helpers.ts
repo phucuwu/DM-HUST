@@ -13,6 +13,8 @@ export const statusTone = {
 
 export const appealTone = { PENDING: 'warning', UPHELD: 'success', DISMISSED: 'danger' } as const
 
+export const intakeTone = { DRAFT: 'warning', PUBLISHED: 'success', CANCELLED: 'muted' } as const
+
 export const card = 'rounded-xl border border-border-strong bg-surface p-5'
 
 export type IntakePhase = 'upcoming' | 'open' | 'closed'

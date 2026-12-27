@@ -24,6 +24,8 @@ export const ROOM_TYPE_READERS: Role[] = ['HOUSING_MANAGER', 'ACCOMMODATION_STAF
 export const DASHBOARD_ROLES: Role[] = ['HOUSING_MANAGER', 'ACCOMMODATION_STAFF']
 // ROOM_RENT_HISTORY_READ and ROOM_CAPACITY_HISTORY_READ; not Finance (T014 decision).
 export const HISTORY_ROLES: Role[] = ['HOUSING_MANAGER', 'ACCOMMODATION_STAFF']
+// S2-F13 staff operations (specs/018-frontend-s2-applications/plan.md, decision 1).
+export const ACCOMMODATION_STAFF_ROLES: Role[] = ['ACCOMMODATION_STAFF']
 export const HOUSING_WRITER: Role = 'HOUSING_MANAGER'
 
 export const paths = {
@@ -48,6 +50,8 @@ export const paths = {
   intakes: '/dot-dang-ky',
   myApplications: '/ho-so-dang-ky',
   myApplication: (id: string) => `/ho-so-dang-ky/${id}`,
+  intakeAdmin: '/quan-ly-dot',
+  intakeAdminOne: (id: string) => `/quan-ly-dot/${id}`,
   home: '/',
 } as const
 
@@ -67,6 +71,7 @@ const ROUTES: { path: string; roles: Rule; prefix?: boolean }[] = [
   { path: paths.history, roles: ['STUDENT'] },
   { path: paths.intakes, roles: ['STUDENT'] },
   { path: paths.myApplications, roles: ['STUDENT'], prefix: true },
+  { path: paths.intakeAdmin, roles: ACCOMMODATION_STAFF_ROLES, prefix: true },
   { path: paths.review, roles: [PROFILE_REVIEWER] },
   { path: paths.corrections, roles: ['SYSTEM_ADMINISTRATOR'] },
   { path: paths.students, roles: STAFF_ROLES, prefix: true },
@@ -85,6 +90,7 @@ const NAV: (NavItem & { roles: Rule })[] = [
   { to: paths.students, get label() { return text.nav.students }, roles: STAFF_ROLES },
   { to: paths.review, get label() { return text.nav.review }, roles: [PROFILE_REVIEWER] },
   { to: paths.corrections, get label() { return text.nav.corrections }, roles: ['SYSTEM_ADMINISTRATOR'] },
+  { to: paths.intakeAdmin, get label() { return applications.nav.intakeAdmin }, roles: ACCOMMODATION_STAFF_ROLES },
   { to: paths.occupancy, get label() { return housing.nav.occupancy }, roles: DASHBOARD_ROLES },
   { to: paths.buildings, get label() { return housing.nav.buildings }, roles: DIRECTORY_ROLES },
   { to: paths.roomTypes, get label() { return housing.nav.roomTypes }, roles: ROOM_TYPE_READERS },

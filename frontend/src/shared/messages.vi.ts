@@ -468,8 +468,10 @@ export const applicationStatusLabel = {
 
 export const appealStatusLabel = { PENDING: 'Đang chờ xử lý', UPHELD: 'Được chấp nhận', DISMISSED: 'Bị bác' } as const
 
+export const intakeStatusLabel = { DRAFT: 'Bản nháp', PUBLISHED: 'Đã công bố', CANCELLED: 'Đã hủy' } as const
+
 export const applications = {
-  nav: { intakes: 'Đợt đăng ký', mine: 'Hồ sơ đăng ký của tôi' },
+  nav: { intakes: 'Đợt đăng ký', mine: 'Hồ sơ đăng ký của tôi', intakeAdmin: 'Quản lý đợt đăng ký' },
   noGuarantee: 'Nộp hồ sơ không bảo đảm có chỗ ở.',
   yes: 'Có',
   no: 'Không',
@@ -551,6 +553,39 @@ export const applications = {
     withdrawn: 'Đã rút hồ sơ.',
     appealed: 'Đã gửi khiếu nại.',
   },
+  intakeAdmin: {
+    name: 'Tên đợt',
+    status: 'Trạng thái',
+    notSet: 'Chưa đặt',
+    defaultDeadline: 'Tự đặt khi công bố: hết ngày thứ 7 sau ngày đóng',
+    publishedAt: 'Công bố lúc',
+    cancelledAt: 'Hủy lúc',
+    create: 'Tạo đợt đăng ký',
+    edit: 'Sửa bản nháp',
+    publish: 'Công bố',
+    cancel: 'Hủy đợt đăng ký',
+    confirmPublish: 'Công bố đợt đăng ký này?',
+    publishDetail: 'Sau khi công bố, sinh viên sẽ thấy đợt này và không sửa được nữa.',
+    confirmCancel: 'Hủy đợt đăng ký này?',
+    cancelDetail: 'Đợt đã hủy không mở lại được.',
+    saved: 'Đã lưu bản nháp.',
+    published: 'Đã công bố đợt đăng ký.',
+    cancelled: 'Đã hủy đợt đăng ký.',
+  },
+  intakeForm: {
+    name: 'Tên đợt đăng ký',
+    draftNote: 'Bản nháp chỉ cần tên. Các mục còn lại cần có trước khi công bố. Giờ nhập theo giờ Việt Nam.',
+    opensAt: 'Mở nhận hồ sơ',
+    closesAt: 'Đóng nhận hồ sơ',
+    reviewHint: 'Bỏ trống thì hệ thống tự đặt khi công bố.',
+    documentsFor: (category: string) => `Giấy tờ: ${category}`,
+    documentsHint: 'Mỗi dòng một loại giấy tờ, tối đa 20 dòng.',
+    documentsLimit: 'Tối đa 20 loại giấy tờ, mỗi loại tối đa 200 ký tự.',
+    afterOpens: 'Phải sau lúc mở nhận hồ sơ.',
+    afterCloses: 'Phải sau lúc đóng nhận hồ sơ.',
+    afterReview: 'Phải sau hạn xét duyệt.',
+    save: 'Lưu bản nháp',
+  },
   withdraw: {
     title: 'Rút hồ sơ này?',
     detail: 'Không khôi phục được hồ sơ đã rút. Bạn có thể nộp hồ sơ mới khi đợt đăng ký còn mở.',
@@ -586,6 +621,7 @@ export const vi = {
   housing,
   applicationStatusLabel,
   appealStatusLabel,
+  intakeStatusLabel,
   applications,
   languageName: 'Tiếng Việt',
   languageLabel: 'Ngôn ngữ',

@@ -1,5 +1,5 @@
 import { http, HttpResponse, type HttpHandler } from 'msw'
-import type { ApplicationInput, Me } from '../api/types'
+import type { ApplicationInput, Intake, IntakeDraft, Me } from '../api/types'
 import { applicationData, at, latestAppeal, toOwn, type MockApplication } from './applications'
 import { currentAccount, mockState } from './state'
 
@@ -28,6 +28,7 @@ function denied(request: Request, allowed: (me: Me) => boolean) {
   return allowed(caller) ? null : fail(403, 'FORBIDDEN')
 }
 
+const isStaff = (m: Me) => m.roles.includes('ACCOMMODATION_STAFF')
 const isStudent = (m: Me) => m.classification === 'STUDENT'
 const active = (a: MockApplication) => ['SUBMITTED', 'UNDER_REVIEW', 'APPROVED'].includes(a.status)
 const newestFirst = (a: MockApplication, b: MockApplication) => b.submittedAt.localeCompare(a.submittedAt) || a.reference.localeCompare(b.reference)
@@ -57,6 +58,32 @@ function changeRefusal(a: MockApplication, revision: number) {
 function outside(intakeId: string, body: ApplicationInput): boolean {
   const i = applicationData.intakes.find((x) => x.id === intakeId)!
   return body.stayStart < i.stayStart! || body.stayEnd > i.stayEnd!
+}
+
+const DRAFT_FIELDS = ['name', 'opensAt', 'closesAt', 'stayStart', 'stayEnd', 'reviewDeadline', 'allocationClosesAt', 'eligibilityText', 'documentRules'] as const
+
+// IntakeDraft.requireConsistent
+function draftErrors(d: IntakeDraft): string[] {
+  const before = (a: string | null, b: string | null) => !a || !b || Date.parse(a) < Date.parse(b)
+  const fields: string[] = []
+  if (!d.name?.trim() || d.name.length > 200) fields.push('name')
+  if (!before(d.opensAt, d.closesAt)) fields.push('closesAt')
+  if (d.stayStart && d.stayEnd && d.stayStart > d.stayEnd) fields.push('stayEnd')
+  if (!before(d.closesAt, d.reviewDeadline)) fields.push('reviewDeadline')
+  if (!before(d.reviewDeadline ?? d.closesAt, d.allocationClosesAt)) fields.push('allocationClosesAt')
+  return fields
+}
+
+const pickDraft = (body: IntakeDraft) => Object.fromEntries(DRAFT_FIELDS.map((f) => [f, body[f] ?? null])) as unknown as IntakeDraft
+
+function publishRefusal(i: Intake) {
+  if (i.status !== 'DRAFT') return fail(409, 'INTAKE_PUBLISHED')
+  const needed = [i.opensAt, i.closesAt, i.stayStart, i.stayEnd, i.allocationClosesAt, i.documentRules?.DISABILITY?.length, i.documentRules?.FINANCIAL_HARDSHIP?.length]
+  if (needed.some((v) => !v)) return fail(409, 'INTAKE_INCOMPLETE')
+  const overlaps = applicationData.intakes.some(
+    (o) => o.status === 'PUBLISHED' && Date.parse(i.opensAt!) <= Date.parse(o.allocationClosesAt!) && Date.parse(o.opensAt!) <= Date.parse(i.allocationClosesAt!),
+  )
+  return overlaps ? fail(409, 'INTAKE_WINDOW_OVERLAP') : null
 }
 
 export const applicationHandlers: HttpHandler[] = [
@@ -205,5 +232,80 @@ export const applicationHandlers: HttpHandler[] = [
       decidedAt: null,
     })
     return ok(toOwn(a), 201)
+  }),
+
+  http.get('/api/intakes', ({ request }) => {
+    const no = denied(request, isStaff)
+    if (no) return no
+    return ok(page(applicationData.intakes, new URL(request.url)))
+  }),
+
+  http.get('/api/intakes/:id', ({ request, params }) => {
+    const no = denied(request, isStaff)
+    if (no) return no
+    const i = applicationData.intakes.find((x) => x.id === params.id)
+    return i ? ok(i) : fail(404, 'NOT_FOUND')
+  }),
+
+  http.post('/api/intakes', async ({ request }) => {
+    const no = denied(request, isStaff)
+    if (no) return no
+    const draft = pickDraft((await request.json()) as IntakeDraft)
+    const fields = draftErrors(draft)
+    if (fields.length) return fail(400, 'VALIDATION_FAILED', fields)
+    const created: Intake = {
+      ...draft,
+      id: crypto.randomUUID(),
+      rankingPolicy: 'SCORE_THEN_TIME',
+      status: 'DRAFT',
+      publishedAt: null,
+      cancelledAt: null,
+      version: 1,
+    }
+    applicationData.intakes.push(created)
+    return ok(created, 201)
+  }),
+
+  http.patch('/api/intakes/:id', async ({ request, params }) => {
+    const no = denied(request, isStaff)
+    if (no) return no
+    const i = applicationData.intakes.find((x) => x.id === params.id)
+    if (!i) return fail(404, 'NOT_FOUND')
+    const body = (await request.json()) as IntakeDraft & { version: number }
+    const draft = pickDraft(body)
+    const fields = draftErrors(draft)
+    if (fields.length) return fail(400, 'VALIDATION_FAILED', fields)
+    if (body.version !== i.version) return fail(409, 'INTAKE_VERSION_CHANGED')
+    if (i.status !== 'DRAFT') return fail(409, 'INTAKE_PUBLISHED')
+    Object.assign(i, draft, { version: i.version + 1 })
+    return ok(i)
+  }),
+
+  http.post('/api/intakes/:id/publish', async ({ request, params }) => {
+    const no = denied(request, isStaff)
+    if (no) return no
+    const i = applicationData.intakes.find((x) => x.id === params.id)
+    if (!i) return fail(404, 'NOT_FOUND')
+    if (((await request.json()) as { version: number }).version !== i.version) return fail(409, 'INTAKE_VERSION_CHANGED')
+    const refused = publishRefusal(i)
+    if (refused) return refused
+    // 00:00 Vietnam time of the eighth day after the closing date.
+    const closing = new Date(Date.parse(i.closesAt!) + 7 * 3_600_000).toISOString().slice(0, 10)
+    const deadline = new Date(Date.parse(`${closing}T00:00:00+07:00`) + 8 * 86_400_000).toISOString()
+    Object.assign(i, { status: 'PUBLISHED', publishedAt: at(0), reviewDeadline: i.reviewDeadline ?? deadline, version: i.version + 1 })
+    return ok(i)
+  }),
+
+  http.post('/api/intakes/:id/cancel', async ({ request, params }) => {
+    const no = denied(request, isStaff)
+    if (no) return no
+    const i = applicationData.intakes.find((x) => x.id === params.id)
+    if (!i) return fail(404, 'NOT_FOUND')
+    if (((await request.json()) as { version: number }).version !== i.version) return fail(409, 'INTAKE_VERSION_CHANGED')
+    if (i.status === 'DRAFT') return fail(409, 'INTAKE_NOT_PUBLISHED')
+    if (i.status === 'CANCELLED') return ok(i)
+    if (Date.now() >= Date.parse(i.opensAt!)) return fail(409, 'INTAKE_ALREADY_OPEN')
+    Object.assign(i, { status: 'CANCELLED', cancelledAt: at(0), version: i.version + 1 })
+    return ok(i)
   }),
 ]

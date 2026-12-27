@@ -34,8 +34,8 @@ Tests first, named with the AC ID. **Gate**: Phase 1 and later only after T001 t
 
 ## Phase 5: US-005 Intakes (P1)
 
-- [ ] T016 [P] [US5] Tests AC-S2-F18-005-01 to 005-03 in `frontend/src/features/applications/staff/intakes.test.tsx`
-- [ ] T017 [US5] `frontend/src/features/applications/staff/IntakeAdminPage.tsx`, `frontend/src/features/applications/staff/IntakeAdminDetail.tsx` and `frontend/src/features/applications/staff/IntakeForm.tsx`
+- [x] T016 [P] [US5] Tests AC-S2-F18-005-01 to 005-03 in `frontend/src/features/applications/staff/intakes.test.tsx`
+- [x] T017 [US5] `frontend/src/features/applications/staff/IntakeAdminPage.tsx`, `frontend/src/features/applications/staff/IntakeAdminDetail.tsx` and `frontend/src/features/applications/staff/IntakeForm.tsx`
 
 ## Phase 6: US-006 Review (P1)
 

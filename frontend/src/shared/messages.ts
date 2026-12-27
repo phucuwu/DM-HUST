@@ -112,6 +112,7 @@ export const housingErrorText = live('housingErrorText')
 export const housing = live('housing')
 export const applicationStatusLabel = live('applicationStatusLabel')
 export const appealStatusLabel = live('appealStatusLabel')
+export const intakeStatusLabel = live('intakeStatusLabel')
 export const applications = live('applications')
 
 // One text per error code; server `message` text is never shown (S1-F06 FR-003).

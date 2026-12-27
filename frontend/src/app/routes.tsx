@@ -5,10 +5,12 @@ import { text } from '../shared/messages'
 import { ChangePasswordPage } from '../features/auth/ChangePasswordPage'
 import { GateGuard, PublicOnly, RequireAuth, RequireRole } from '../features/auth/guards'
 import { LoginPage } from '../features/auth/LoginPage'
-import { DASHBOARD_ROLES, DIRECTORY_ROLES, HISTORY_ROLES, PROFILE_REVIEWER, paths, ROOM_TYPE_READERS, STAFF_ROLES } from '../features/auth/permissions'
+import { ACCOMMODATION_STAFF_ROLES, DASHBOARD_ROLES, DIRECTORY_ROLES, HISTORY_ROLES, PROFILE_REVIEWER, paths, ROOM_TYPE_READERS, STAFF_ROLES } from '../features/auth/permissions'
 import { IntakesPage } from '../features/applications/IntakesPage'
 import { MyApplicationPage } from '../features/applications/MyApplicationPage'
 import { MyApplicationsPage } from '../features/applications/MyApplicationsPage'
+import { IntakeAdminDetail } from '../features/applications/staff/IntakeAdminDetail'
+import { IntakeAdminPage } from '../features/applications/staff/IntakeAdminPage'
 import { BuildingPage } from '../features/housing/BuildingPage'
 import { BuildingsPage } from '../features/housing/BuildingsPage'
 import { OccupancyPage } from '../features/housing/OccupancyPage'
@@ -80,6 +82,10 @@ export function AppRoutes() {
             <Route element={<RequireRole roles={ROOM_TYPE_READERS} />}>
               <Route path={paths.roomTypes} element={<RoomTypesPage />} />
               <Route path={`${paths.roomTypes}/:roomTypeId`} element={<RoomTypePage />} />
+            </Route>
+            <Route element={<RequireRole roles={ACCOMMODATION_STAFF_ROLES} />}>
+              <Route path={paths.intakeAdmin} element={<IntakeAdminPage />} />
+              <Route path={`${paths.intakeAdmin}/:intakeId`} element={<IntakeAdminDetail />} />
             </Route>
             <Route element={<RequireRole roles={DASHBOARD_ROLES} />}>
               <Route path={paths.occupancy} element={<OccupancyPage />} />

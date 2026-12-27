@@ -21,6 +21,10 @@ export function formatDateTime(iso: string): string {
   return dateTimeFormats[getLanguage()].format(new Date(iso))
 }
 
+// `datetime-local` inputs hold Vietnam time, which has no daylight saving (always +07:00).
+export const toLocalInput = (iso: string) => new Date(Date.parse(iso) + 7 * 3_600_000).toISOString().slice(0, 16)
+export const fromLocalInput = (value: string) => new Date(`${value}:00+07:00`).toISOString()
+
 const longDateFormats = {
   vi: new Intl.DateTimeFormat('vi-VN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' }),
   en: new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' }),
