@@ -641,7 +641,8 @@ Both ACs are `blocked` and have no `approval_ref`. **No remaining code task of t
 - [X] T097 Endpoints T-3 to T-14 and their contract: `ResidencyApiIT`, `AccommodationContractConformanceIT`, `OpenApiContentIT`.
 - [X] T098 Audit of a move visible to staff of both buildings (extends A's scope check, Q14-A-1): `TransferAndCheckoutIT`.
 - [X] T099 Registry: the S4 ACs with their spec status, and their code, test and db links.
-- [ ] T100 004-05 through B's real `AllocationQueue`: NOT RUN, B's implementation is not on `main`.
+- [X] T100 004-05 through B's real `AllocationQueue`: `CancelledAllocationQueueIT`.
+  - **2026-12-27:** written on top of B's PR #194, so it merges after that PR. The claim is still the test double, which sets the same `allocated_at` marker; the real claim is T065. The AC stays `blocked`.
 
 ---
 

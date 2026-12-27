@@ -49068,6 +49068,16 @@
       "br_ids": []
     },
     {
+      "id": "TC-S2-F14-004-41",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/CancelledAllocationQueueIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.CancelledAllocationQueueIT",
+      "method": "anApprovedCancellationKeepsTheApplicationOutOfTheRealQueue",
+      "ac_ids": [
+        "AC-S2-F14-004-05"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "TC-S2-F14-009-10",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/ResidencyRaceIT.java",
       "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.ResidencyRaceIT",
