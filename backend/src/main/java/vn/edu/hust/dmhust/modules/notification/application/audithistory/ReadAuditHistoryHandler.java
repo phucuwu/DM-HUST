@@ -1,13 +1,16 @@
 package vn.edu.hust.dmhust.modules.notification.application.audithistory;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
+import java.util.SortedSet;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.data.domain.Page;
@@ -16,7 +19,10 @@ import org.springframework.transaction.annotation.Transactional;
 import vn.edu.hust.dmhust.modules.identity.contract.IdentityQueries;
 import vn.edu.hust.dmhust.modules.identity.contract.Operation;
 import vn.edu.hust.dmhust.modules.identity.contract.Permissions;
+import vn.edu.hust.dmhust.modules.notification.application.port.read.RecordOutcomeReadRepository;
+import vn.edu.hust.dmhust.modules.notification.application.port.read.RecordOutcomeRow;
 import vn.edu.hust.dmhust.modules.notification.contract.AccommodationAuditScope;
+import vn.edu.hust.dmhust.modules.notification.domain.NoticeKind;
 import vn.edu.hust.dmhust.platform.audit.AuditQuery;
 import vn.edu.hust.dmhust.platform.audit.AuditSearch;
 import vn.edu.hust.dmhust.platform.audit.AuditSearchView;
@@ -33,6 +39,12 @@ import vn.edu.hust.dmhust.platform.web.PageQuery;
  * <p>Paging is by keyset cursor: the cursor names the last row read, in scope or not, so a page
  * that fills in the middle of a chunk resumes on the next row, and an entry recorded between two
  * requests neither repeats nor skips one.
+ *
+ * <p>A search for one record ({@code recordType} and {@code recordRef}) also marks its gaps (P-08):
+ * each outcome kind 2.08 holds a notice of for the record, whose declared audit event type has no
+ * entry of the record in the reviewed domains ({@link AuditDeclarations}). The actor and time
+ * filters do not narrow the gaps; an event-type filter keeps the gaps that type would document.
+ * Accommodation gaps are shown only for a record the source's scope check accepts.
  */
 @Service
 @Transactional(readOnly = true)
@@ -54,13 +66,16 @@ public class ReadAuditHistoryHandler {
   private final Permissions permissions;
   private final IdentityQueries identity;
   private final Map<String, AccommodationAuditScope> scopes;
+  private final RecordOutcomeReadRepository outcomes;
 
   public ReadAuditHistoryHandler(
       AuditQuery audit,
       Permissions permissions,
       IdentityQueries identity,
-      List<AccommodationAuditScope> scopes) {
+      List<AccommodationAuditScope> scopes,
+      RecordOutcomeReadRepository outcomes) {
     this.audit = audit;
+    this.outcomes = outcomes;
     this.permissions = permissions;
     this.identity = identity;
     this.scopes =
@@ -70,17 +85,22 @@ public class ReadAuditHistoryHandler {
 
   // TRACE: US-S2-F17-008 AC-S2-F17-008-01 AC-S2-F17-008-02 AC-S2-F17-008-03
   // TRACE: US-S2-F17-008 AC-S2-F17-008-04 AC-S2-F17-008-05
+  // TRACE: US-S2-F17-008 AC-S2-F17-008-06
   public AuditHistoryPage search(AuditHistoryQuery query) {
     String domain = query.domain() == null ? "" : query.domain().toUpperCase(Locale.ROOT);
     return switch (domain) {
       case "FINANCE" -> {
         permissions.require(Operation.FINANCE_AUDIT_READ);
-        yield read(FINANCE_DOMAINS, query, new FinanceVisibility());
+        yield read(FINANCE_DOMAINS, query, new FinanceVisibility(), record -> true);
       }
       case "ACCOMMODATION" -> {
         permissions.require(Operation.ACCOMMODATION_AUDIT_READ);
         UUID staff = identity.current().orElseThrow(DomainException::notFound).accountId();
-        yield read(ACCOMMODATION_DOMAINS, query, new ScopeVisibility(staff));
+        yield read(
+            ACCOMMODATION_DOMAINS,
+            query,
+            new ScopeVisibility(staff),
+            source -> recordInScope(staff, source, query));
       }
       default ->
           throw DomainException.validation(
@@ -96,7 +116,8 @@ public class ReadAuditHistoryHandler {
    * row looked at, in scope or not, so reading resumes on the row after it.
    */
   // TRACE: US-S2-F17-008 AC-S2-F17-008-01 AC-S2-F17-008-04
-  private AuditHistoryPage read(Set<String> domains, AuditHistoryQuery query, Visibility visible) {
+  private AuditHistoryPage read(
+      Set<String> domains, AuditHistoryQuery query, Visibility visible, RecordScope recordScope) {
     int size = size(query.size());
     AuditCursor boundary = AuditCursor.decode(query.cursor());
     List<AuditSearchView> shown = new ArrayList<>();
@@ -126,7 +147,74 @@ public class ReadAuditHistoryHandler {
       }
     }
     String next = more && boundary != null ? boundary.encode() : null;
-    return new AuditHistoryPage(items(domains, shown, visible), size, next);
+    return new AuditHistoryPage(
+        items(domains, shown, visible), gaps(domains, query, recordScope), size, next);
+  }
+
+  /**
+   * The outcomes of the searched record without their declared entry (P-08); none unless the search
+   * names one record. Only the kinds the event-type filter would document, if there is one.
+   */
+  // TRACE: US-S2-F17-008 AC-S2-F17-008-06
+  private List<AuditGap> gaps(Set<String> domains, AuditHistoryQuery query, RecordScope scope) {
+    String recordType = blankToNull(query.recordType());
+    String recordRef = blankToNull(query.recordRef());
+    if (recordType == null || recordRef == null) {
+      return List.of();
+    }
+    Set<String> kinds = AuditDeclarations.declaredKinds(domains);
+    List<AuditGap> gaps = new ArrayList<>();
+    for (RecordOutcomeRow outcome : outcomes.outcomes(domains, recordType, recordRef, kinds)) {
+      Optional<NoticeKind> kind =
+          Arrays.stream(NoticeKind.values())
+              .filter(k -> k.name().equals(outcome.kind()))
+              .findFirst();
+      if (kind.isEmpty()) {
+        continue;
+      }
+      String domain = kind.get().source().name();
+      SortedSet<String> expected = AuditDeclarations.documenting(kind.get());
+      if (query.eventType() != null && !expected.contains(query.eventType())) {
+        continue;
+      }
+      if (!scope.accepts(domain) || documented(domain, recordType, recordRef, expected)) {
+        continue;
+      }
+      gaps.add(
+          new AuditGap(
+              domain,
+              outcome.kind(),
+              List.copyOf(expected),
+              recordType,
+              recordRef,
+              outcome.firstRecordedAt()));
+    }
+    return gaps;
+  }
+
+  /** Whether the record has an entry of one of {@code types} in {@code domain}. */
+  private boolean documented(
+      String domain, String recordType, String recordRef, Set<String> types) {
+    for (String type : types) {
+      if (!audit
+          .search(
+              new AuditSearch(
+                  Set.of(domain), recordType, recordRef, type, null, null, null, null, 0, 1))
+          .isEmpty()) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** The source's scope check of the searched record; no check means not in scope. */
+  private boolean recordInScope(UUID staff, String domain, AuditHistoryQuery query) {
+    AccommodationAuditScope scope = scopes.get(domain);
+    return scope != null && scope.recordInScope(staff, query.recordType(), query.recordRef());
+  }
+
+  private static String blankToNull(String value) {
+    return value == null || value.isBlank() ? null : value;
   }
 
   /** The items, with links only to entries the caller may see (no existence leak). */
@@ -202,6 +290,12 @@ public class ReadAuditHistoryHandler {
         query.to(),
         0,
         CHUNK);
+  }
+
+  /** Whether the caller may learn of a gap of the searched record in a domain. */
+  @FunctionalInterface
+  private interface RecordScope {
+    boolean accepts(String domain);
   }
 
   /** Which entries the caller may see. */

@@ -56,6 +56,9 @@ import vn.edu.hust.dmhust.platform.ratelimit.RateLimiter;
 @Service
 public class ManageAccountHandler implements AccountLifecycle, AccountAdministration {
 
+  /** An administrator's reason: 1 to 500 characters (http-api S4), below the audit's own limit. */
+  public static final int MAX_REASON = 500;
+
   public static final String REGISTER_EVENT = "ACCOUNT_REGISTERED";
   public static final String PASSWORD_CHANGED_EVENT = "PASSWORD_CHANGED";
   public static final String PASSWORD_CHANGED_REASON = "PASSWORD_CHANGED";
@@ -277,7 +280,7 @@ public class ManageAccountHandler implements AccountLifecycle, AccountAdministra
           List.of(new ValidationError("reason", "REQUIRED", "Is required.")));
     }
     String trimmed = reason.strip();
-    if (trimmed.length() > AuditEntry.MAX_REASON) {
+    if (trimmed.length() > MAX_REASON) {
       throw IdentityErrorCode.validation(
           List.of(new ValidationError("reason", "TOO_LONG", "Is too long.")));
     }

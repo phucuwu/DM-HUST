@@ -4,14 +4,14 @@
 
 **Created**: 2026-12-20
 
-**Status**: Approved by the frontend lead (G4), 2026-12-20, the user's message "3. Duyệt". Waiting for OPEN-FE-1.
+**Status**: Approved by the frontend lead (G4), 2026-12-20, the user's message "3. Duyệt". OPEN-FE-1 closed 2026-12-22 (lead).
 
 **Input**: WBS 2.04 on the frontend (2.04 is "Fullstack"): students apply to an intake and follow their application; Accommodation Staff manage intakes, review applications and decide appeals.
 
 **Governing documents**:
 
 - Constitution 2.4.0, Principle X.
-- Contract consumed: `specs/013-s2-applications/contracts/http-api.md`. Student DTOs frozen 2026-12-19 (S3), staff DTOs frozen 2026-12-20 (S4). The file is still headed "draft" (OPEN-FE-1).
+- Contract consumed: `specs/013-s2-applications/contracts/http-api.md`. Student DTOs frozen 2026-12-19 (S3), staff DTOs frozen 2026-12-20 (S4). The S1 to S4 routes are `AGREED` (OPEN-FE-1, 2026-12-22).
 - Backend: S2-F13 slices S1 to S4 (`specs/013-s2-applications/spec.md`).
 - Grants: `ACCOMMODATION_INTAKE_MANAGE`, `ACCOMMODATION_APPLICATION_REVIEW`, `ACCOMMODATION_APPEAL_REVIEW` (Accommodation Staff), classification `STUDENT`.
 - Depends on S1-F06 (client, session, shell) and the shared form, dialog and table pieces of S1-F07 to S1-F09.
@@ -167,7 +167,7 @@ Shows US-S2-F13-008 (staff side).
 
 | ID | Item | Owner |
 | --- | --- | --- |
-| OPEN-FE-1 | `http-api.md` is headed "draft". Principle X allows only `AGREED` operations. The DTO sections are frozen; the lead marks the S1 to S4 routes `AGREED` | Lead |
+| OPEN-FE-1 | Closed 2026-12-22: the lead marked the S1 to S4 routes `AGREED` | — |
 | OPEN-FE-2 | Queue page and position need S2-F13 S5 and its frozen `QueueEntry` | B, frontend lead |
 | OPEN-FE-3 | Screen layouts: wireframes chosen by the frontend lead before code | Frontend lead |
 

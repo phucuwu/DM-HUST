@@ -25,7 +25,7 @@ import vn.edu.hust.dmhust.support.*;
       "dms.finance.meter-read-api.enabled=true",
       "dms.docs.public=true",
       "DMS_CORS_ALLOWED_ORIGINS=https://trusted.example.test",
-      "spring.liquibase.change-log=classpath:finance-meter-http-test.xml"
+      "spring.liquibase.change-log=classpath:db/changelog/db.changelog-master.xml"
     })
 @ActiveProfiles("test")
 @AutoConfigureMockMvc

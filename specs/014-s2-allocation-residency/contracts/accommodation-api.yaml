@@ -1,11 +1,11 @@
 openapi: 3.0.3
 x-status: MIXED
-x-approval: S-1 to S-4 frozen as v1 by backend/docs/reviews/sprint2/05-approval-record-s2-f14.md L-14 (relayed 2026-12-06, no name; http-api.md section 6); wording clarified and two existing error codes listed by backend/docs/reviews/sprint2/15-approval-record-s2-f14.md Q-FE-1, Q-FE-2 (2026-12-09), no shape change; RoomLabel corrected before release by backend/docs/reviews/sprint2/16-approval-record-s2-f14.md Q-R6-1 (buildingCode, floor as string); status wording updated by backend/docs/reviews/sprint2/17-approval-record-s2-f14.md Q7-LD-5 (2026-12-13), no shape change. Operations marked x-status BLOCKED are shapes for producer agreement only and are not exposed.
+x-approval: S-1 to S-4 frozen as v1 by backend/docs/reviews/sprint2/05-approval-record-s2-f14.md L-14 (relayed 2026-12-06, no name; http-api.md section 6); wording clarified and two existing error codes listed by backend/docs/reviews/sprint2/15-approval-record-s2-f14.md Q-FE-1, Q-FE-2 (2026-12-09), no shape change; RoomLabel corrected before release by backend/docs/reviews/sprint2/16-approval-record-s2-f14.md Q-R6-1 (buildingCode, floor as string); status wording updated by backend/docs/reviews/sprint2/17-approval-record-s2-f14.md Q7-LD-5 (2026-12-13), no shape change. Operations marked x-status PROPOSED (T-1, T-2 for S3; T-3 to T-14 for S4; T-15, T-16 for S6) are implemented on draft branches but not frozen; operations marked x-status BLOCKED are shapes for producer agreement only and are not exposed.
 info:
   title: S2-F14 room allocation and residency (backend)
   version: 'v1'
   description: >-
-    Contract for D's accommodation endpoints: S-1 to S-4 frozen as v1 and implemented, staff operations BLOCKED drafts. Common rules, examples and error tables are in http-api.md.
+    Contract for D's accommodation endpoints: S-1 to S-4 frozen as v1 and implemented, T-1 to T-16 proposed and implemented on the draft S3, S4 and S6 branches, other staff operations BLOCKED drafts. Common rules, examples and error tables are in http-api.md.
     Unsafe methods need the X-XSRF-TOKEN header matching the XSRF-TOKEN cookie; the session is the existing
     access_token cookie. Instants are UTC ISO-8601 with microsecond precision; dates are business dates.
 paths:
@@ -129,27 +129,72 @@ paths:
   /api/allocation-candidates:
     get:
       operationId: listAllocationCandidates
-      x-status: BLOCKED
-      x-blocked-by: [OPEN-01, OPEN-02, OPEN-13]
+      x-status: PROPOSED
+      x-review: Implemented as proposed under D's default on Q11-FE-0 to Q11-FE-3 (backend/docs/reviews/sprint2/23-approval-record-s2-f14.md); not frozen, the frontend lead's review is pending
+      x-merge-blocked-by: [frontend lead review, G6, G5, B implementations of C-01 and C-02]
       x-operation: ROOM_ALLOCATE
+      x-acs: [AC-S2-F14-001-02, AC-S2-F14-001-03]
       parameters:
         - {name: roomId, in: query, required: true, schema: {type: string, format: uuid}}
+        - {$ref: '#/components/parameters/Page'}
+        - {$ref: '#/components/parameters/Size'}
       responses:
-        '200': {description: 'Candidates in the queue order of B, each with qualifies or a skipReason code'}
+        '200':
+          description: The ranked queue of B in B's order, each candidate evaluated for the room (unlocked snapshot)
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - {$ref: '#/components/schemas/SuccessEnvelope'}
+                  - type: object
+                    properties:
+                      data: {$ref: '#/components/schemas/AllocationCandidatePage'}
+        '400': {$ref: '#/components/responses/ValidationFailed'}
+        '401': {$ref: '#/components/responses/AuthRequired'}
+        '403': {description: FORBIDDEN (no ROOM_ALLOCATE)}
+        '404': {description: 'NOT_FOUND: no such room, or its building is outside the caller''s scope'}
+        '409': {description: 'ROOM_NOT_ALLOCATABLE (Q11-FE-2), ALLOCATION_HELD or CONCURRENT_RETRY'}
   /api/room-assignments:
     get:
       operationId: listRoomAssignments
-      x-status: BLOCKED
-      x-blocked-by: [OPEN-02, OPEN-04]
+      x-status: PROPOSED
+      x-review: Implemented as proposed on the draft S4 branch under D's defaults (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md); not frozen, the frontend lead's review is pending
+      x-merge-blocked-by: [frontend lead review, G4, G5, G6]
       x-operation: ASSIGNMENT_READ
+      x-acs: [AC-S2-F14-009-01, AC-S2-F14-009-02]
+      parameters:
+        - {name: roomId, in: query, schema: {type: string, format: uuid}}
+        - {name: buildingId, in: query, schema: {type: string, format: uuid}}
+        - {name: status, in: query, schema: {type: string, enum: [ALLOCATED, CHECKED_IN, CHECKED_OUT, CANCELLED, REVERSED]}}
+        - {name: studentAccountId, in: query, schema: {type: string, format: uuid}}
+        - {$ref: '#/components/parameters/Page'}
+        - {$ref: '#/components/parameters/Size'}
+        - {name: sort, in: query, description: 'startDate or createdAt; default startDate,desc; tie-breaker id', schema: {type: string}}
       responses:
-        '200': {description: Page of RoomAssignment in scope}
+        '200':
+          description: Assignments in the caller's buildings; a filter outside them gives an empty page
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - {$ref: '#/components/schemas/SuccessEnvelope'}
+                  - type: object
+                    properties:
+                      data: {$ref: '#/components/schemas/RoomAssignmentPage'}
+        '400': {$ref: '#/components/responses/ValidationFailed'}
+        '401': {$ref: '#/components/responses/AuthRequired'}
+        '403': {description: FORBIDDEN (no ASSIGNMENT_READ)}
     post:
       operationId: allocateRoom
-      x-status: BLOCKED
-      x-blocked-by: [OPEN-01, OPEN-02, OPEN-13]
+      x-status: PROPOSED
+      x-review: Implemented as proposed under D's default on Q11-FE-0 to Q11-FE-3 (backend/docs/reviews/sprint2/23-approval-record-s2-f14.md); not frozen, the frontend lead's review is pending
+      x-merge-blocked-by: [frontend lead review, G6, G5, B implementations of C-01 and C-02]
       x-operation: ROOM_ALLOCATE
+      x-acs: [AC-S2-F14-001-01, AC-S2-F14-001-02, AC-S2-F14-001-03, AC-S2-F14-001-04, AC-S2-F14-001-05, AC-S2-F14-001-06, AC-S2-F14-001-07, AC-S2-F14-001-08, AC-S2-F14-001-09, AC-S2-F14-001-10, AC-S2-F14-001-11, AC-S2-F14-001-12]
+      parameters:
+        - {$ref: '#/components/parameters/CsrfHeader'}
       requestBody:
+        required: true
         content:
           application/json:
             schema:
@@ -161,25 +206,61 @@ paths:
                 applicationId: {type: string, format: uuid}
                 applicationRevision: {type: integer, format: int64}
       responses:
-        '201': {description: RoomAssignment}
-        '409': {description: 'CANDIDATE_OUT_OF_ORDER, APPLICATION_*, ALLOCATION_CLOSED, STUDENT_NOT_STUDYING, STUDENT_ACCOUNT_INACTIVE, ALLOCATION_HELD, ROOM_NOT_ALLOCATABLE, ROOM_CAPACITY_EXCEEDED, STUDENT_ASSIGNMENT_OVERLAP'}
+        '201':
+          description: The new ALLOCATED assignment; Location /api/room-assignments/{id}
+          headers:
+            Location: {schema: {type: string}}
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - {$ref: '#/components/schemas/SuccessEnvelope'}
+                  - type: object
+                    properties:
+                      data: {$ref: '#/components/schemas/RoomAssignment'}
+        '400': {$ref: '#/components/responses/ValidationFailed'}
+        '401': {$ref: '#/components/responses/AuthRequired'}
+        '403': {description: FORBIDDEN (no ROOM_ALLOCATE) or CSRF_INVALID}
+        '404': {description: 'NOT_FOUND: no such room or application, or the room is outside the caller''s scope'}
+        '409': {description: 'CANDIDATE_OUT_OF_ORDER, APPLICATION_REVISION_CHANGED, APPLICATION_NOT_APPROVED, APPLICATION_ALREADY_ALLOCATED, ALLOCATION_CLOSED, STUDENT_NOT_STUDYING, STUDENT_ACCOUNT_INACTIVE, ALLOCATION_HELD, ROOM_NOT_ALLOCATABLE, ROOM_CAPACITY_EXCEEDED, STUDENT_ASSIGNMENT_OVERLAP, CONCURRENT_RETRY'}
   /api/room-assignments/{assignmentId}:
     get:
       operationId: readRoomAssignment
-      x-status: BLOCKED
-      x-blocked-by: [OPEN-02, OPEN-04]
+      x-status: PROPOSED
+      x-review: Implemented as proposed on the draft S4 branch under D's defaults (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md); not frozen, the frontend lead's review is pending
+      x-merge-blocked-by: [frontend lead review, G4, G5, G6]
       x-operation: ASSIGNMENT_READ
-      parameters: [{$ref: '#/components/parameters/AssignmentId'}]
+      x-acs: [AC-S2-F14-009-01, AC-S2-F14-009-02, AC-S2-F14-007-01]
+      parameters:
+        - {$ref: '#/components/parameters/AssignmentId'}
       responses:
-        '200': {description: RoomAssignment with residency events and requests}
+        '200':
+          description: The assignment with its residency history and cancellation requests
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - {$ref: '#/components/schemas/SuccessEnvelope'}
+                  - type: object
+                    properties:
+                      data: {$ref: '#/components/schemas/RoomAssignmentDetail'}
+        '400': {$ref: '#/components/responses/ValidationFailed'}
+        '401': {$ref: '#/components/responses/AuthRequired'}
+        '403': {description: FORBIDDEN (no ASSIGNMENT_READ)}
+        '404': {description: 'NOT_FOUND: no such record, or it is outside the caller''s buildings'}
   /api/room-assignments/{assignmentId}/check-in:
     post:
       operationId: recordCheckIn
-      x-status: BLOCKED
-      x-blocked-by: [OPEN-02]
+      x-status: PROPOSED
+      x-review: Implemented as proposed on the draft S4 branch under D's defaults (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md); not frozen, the frontend lead's review is pending
+      x-merge-blocked-by: [frontend lead review, G4, G5, G6]
       x-operation: CHECK_IN_RECORD
-      parameters: [{$ref: '#/components/parameters/AssignmentId'}]
+      x-acs: [AC-S2-F14-002-01, AC-S2-F14-002-02, AC-S2-F14-002-03, AC-S2-F14-002-04, AC-S2-F14-002-05, AC-S2-F14-002-06, AC-S2-F14-002-07, AC-S2-F14-002-08, AC-S2-F14-007-03]
+      parameters:
+        - {$ref: '#/components/parameters/AssignmentId'}
+        - {$ref: '#/components/parameters/CsrfHeader'}
       requestBody:
+        required: false
         content:
           application/json:
             schema:
@@ -188,16 +269,34 @@ paths:
               properties:
                 effectiveAt: {type: string, format: date-time}
       responses:
-        '200': {description: '{assignment, alreadyCompleted}'}
-        '409': {description: 'CHECK_IN_PENDING_CANCELLATION, CHECK_IN_TIME_CONFLICT, ARRIVAL_OUTSIDE_RESERVATION, ROOM_UNAVAILABLE_FOR_ARRIVAL, OVERSTAY_CONFLICT, ASSIGNMENT_STATE_CONFLICT, EFFECTIVE_TIME_IN_FUTURE'}
+        '200':
+          description: The assignment CHECKED_IN; alreadyCompleted when this arrival was recorded before (a repeat without effectiveAt counts as the same one)
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - {$ref: '#/components/schemas/SuccessEnvelope'}
+                  - type: object
+                    properties:
+                      data: {$ref: '#/components/schemas/CheckInResult'}
+        '400': {$ref: '#/components/responses/ValidationFailed'}
+        '401': {$ref: '#/components/responses/AuthRequired'}
+        '403': {description: FORBIDDEN (no CHECK_IN_RECORD) or CSRF_INVALID}
+        '404': {description: 'NOT_FOUND: no such record, or it is outside the caller''s buildings'}
+        '409': {description: 'CHECK_IN_PENDING_CANCELLATION, CHECK_IN_TIME_CONFLICT, ARRIVAL_OUTSIDE_RESERVATION, ROOM_UNAVAILABLE_FOR_ARRIVAL, OVERSTAY_CONFLICT, STUDENT_ASSIGNMENT_OVERLAP, ASSIGNMENT_STATE_CONFLICT, EFFECTIVE_TIME_IN_FUTURE, EFFECTIVE_TIME_OUT_OF_ORDER, CONCURRENT_RETRY'}
   /api/room-assignments/{assignmentId}/transfer:
     post:
       operationId: recordTransfer
-      x-status: BLOCKED
-      x-blocked-by: [OPEN-02, OPEN-04]
+      x-status: PROPOSED
+      x-review: Implemented as proposed on the draft S4 branch under D's defaults (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md); not frozen, the frontend lead's review is pending
+      x-merge-blocked-by: [frontend lead review, G4, G5, G6]
       x-operation: ROOM_TRANSFER
-      parameters: [{$ref: '#/components/parameters/AssignmentId'}]
+      x-acs: [AC-S2-F14-003-01, AC-S2-F14-003-02, AC-S2-F14-003-03, AC-S2-F14-003-04, AC-S2-F14-003-05]
+      parameters:
+        - {$ref: '#/components/parameters/AssignmentId'}
+        - {$ref: '#/components/parameters/CsrfHeader'}
       requestBody:
+        required: true
         content:
           application/json:
             schema:
@@ -210,93 +309,346 @@ paths:
                 reason: {$ref: '#/components/schemas/Reason'}
                 revisedExpectedEndDate: {type: string, format: date}
       responses:
-        '201': {description: '{closed, created}'}
+        '201':
+          description: The assignment the move ended and the one it created
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - {$ref: '#/components/schemas/SuccessEnvelope'}
+                  - type: object
+                    properties:
+                      data: {$ref: '#/components/schemas/TransferResult'}
+        '400': {$ref: '#/components/responses/ValidationFailed'}
+        '401': {$ref: '#/components/responses/AuthRequired'}
+        '403': {description: FORBIDDEN (no ROOM_TRANSFER) or CSRF_INVALID}
+        '404': {description: 'NOT_FOUND: no such record, or it is outside the caller''s buildings'}
+        '409': {description: 'ASSIGNMENT_STATE_CONFLICT, TRANSFER_TARGET_INVALID, ROOM_NOT_ALLOCATABLE, ROOM_CAPACITY_EXCEEDED, STUDENT_ASSIGNMENT_OVERLAP, REVISED_END_INVALID, EFFECTIVE_TIME_IN_FUTURE, EFFECTIVE_TIME_OUT_OF_ORDER, CONCURRENT_RETRY'}
   /api/room-assignments/{assignmentId}/checkout:
     post:
       operationId: recordCheckout
-      x-status: BLOCKED
-      x-blocked-by: [OPEN-02, OPEN-03]
+      x-status: PROPOSED
+      x-review: Implemented as proposed on the draft S4 branch under D's defaults (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md); not frozen, the frontend lead's review is pending
+      x-merge-blocked-by: [frontend lead review, G4, G5, G6]
       x-operation: CHECK_OUT_RECORD
-      parameters: [{$ref: '#/components/parameters/AssignmentId'}]
+      x-acs: [AC-S2-F14-006-01, AC-S2-F14-006-02, AC-S2-F14-006-06]
+      parameters:
+        - {$ref: '#/components/parameters/AssignmentId'}
+        - {$ref: '#/components/parameters/CsrfHeader'}
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                effectiveAt: {type: string, format: date-time}
+                reason: {type: string, maxLength: 1000, description: Required for a departure before the expected end date}
       responses:
-        '200': {description: '{assignment, clearance}'}
+        '200':
+          description: The assignment CHECKED_OUT and the clearance its departure opened PENDING
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - {$ref: '#/components/schemas/SuccessEnvelope'}
+                  - type: object
+                    properties:
+                      data: {$ref: '#/components/schemas/CheckoutResult'}
+        '400': {$ref: '#/components/responses/ValidationFailed'}
+        '401': {$ref: '#/components/responses/AuthRequired'}
+        '403': {description: FORBIDDEN (no CHECK_OUT_RECORD) or CSRF_INVALID}
+        '404': {description: 'NOT_FOUND: no such record, or it is outside the caller''s buildings'}
+        '409': {description: 'ASSIGNMENT_STATE_CONFLICT, CHECKOUT_REASON_REQUIRED, EFFECTIVE_TIME_IN_FUTURE, EFFECTIVE_TIME_OUT_OF_ORDER, CONCURRENT_RETRY'}
   /api/room-assignments/{assignmentId}/cancel:
     post:
       operationId: cancelRoomAssignment
-      x-status: BLOCKED
-      x-blocked-by: [OPEN-02, OPEN-04]
+      x-status: PROPOSED
+      x-review: Implemented as proposed on the draft S4 branch under D's defaults (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md); not frozen, the frontend lead's review is pending
+      x-merge-blocked-by: [frontend lead review, G4, G5, G6]
       x-operation: ASSIGNMENT_CANCEL
-      parameters: [{$ref: '#/components/parameters/AssignmentId'}]
+      x-acs: [AC-S2-F14-005-02, AC-S2-F14-005-03]
+      parameters:
+        - {$ref: '#/components/parameters/AssignmentId'}
+        - {$ref: '#/components/parameters/CsrfHeader'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [reason]
+              properties:
+                reason: {$ref: '#/components/schemas/Reason'}
+                effectiveAt: {type: string, format: date-time}
       responses:
-        '200': {description: RoomAssignment}
+        '200':
+          description: The assignment, CANCELLED
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - {$ref: '#/components/schemas/SuccessEnvelope'}
+                  - type: object
+                    properties:
+                      data: {$ref: '#/components/schemas/RoomAssignment'}
+        '400': {$ref: '#/components/responses/ValidationFailed'}
+        '401': {$ref: '#/components/responses/AuthRequired'}
+        '403': {description: FORBIDDEN (no ASSIGNMENT_CANCEL) or CSRF_INVALID}
+        '404': {description: 'NOT_FOUND: no such record, or it is outside the caller''s buildings'}
+        '409': {description: 'ASSIGNMENT_STATE_CONFLICT, CANCELLATION_REQUEST_PENDING, EFFECTIVE_TIME_IN_FUTURE, EFFECTIVE_TIME_OUT_OF_ORDER, CONCURRENT_RETRY'}
   /api/cancellation-requests:
     get:
       operationId: listCancellationRequests
-      x-status: BLOCKED
-      x-blocked-by: [OPEN-02, OPEN-04]
+      x-status: PROPOSED
+      x-review: Implemented as proposed on the draft S4 branch under D's defaults (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md); not frozen, the frontend lead's review is pending
+      x-merge-blocked-by: [frontend lead review, G4, G5, G6]
       x-operation: ASSIGNMENT_CANCELLATION_DECIDE
+      x-acs: [AC-S2-F14-004-04, AC-S2-F14-009-02]
+      parameters:
+        - {name: status, in: query, schema: {type: string, enum: [PENDING, WITHDRAWN, APPROVED, REJECTED]}}
+        - {$ref: '#/components/parameters/Page'}
+        - {$ref: '#/components/parameters/Size'}
+        - {name: sort, in: query, description: 'submittedAt; default submittedAt,asc; tie-breaker id', schema: {type: string}}
       responses:
-        '200': {description: Page of StaffCancellationRequest}
+        '200':
+          description: Requests in the caller's buildings
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - {$ref: '#/components/schemas/SuccessEnvelope'}
+                  - type: object
+                    properties:
+                      data: {$ref: '#/components/schemas/StaffCancellationRequestPage'}
+        '400': {$ref: '#/components/responses/ValidationFailed'}
+        '401': {$ref: '#/components/responses/AuthRequired'}
+        '403': {description: FORBIDDEN (no ASSIGNMENT_CANCELLATION_DECIDE)}
   /api/cancellation-requests/{requestId}/approve:
     post:
       operationId: approveCancellationRequest
-      x-status: BLOCKED
-      x-blocked-by: [OPEN-01, OPEN-02]
+      x-status: PROPOSED
+      x-review: Implemented as proposed on the draft S4 branch under D's defaults (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md); not frozen, the frontend lead's review is pending
+      x-merge-blocked-by: [frontend lead review, G4, G5, G6]
       x-operation: ASSIGNMENT_CANCELLATION_DECIDE
-      parameters: [{name: requestId, in: path, required: true, schema: {type: string, format: uuid}}]
+      x-acs: [AC-S2-F14-004-04, AC-S2-F14-004-05]
+      parameters:
+        - {name: requestId, in: path, required: true, schema: {type: string, format: uuid}}
+        - {$ref: '#/components/parameters/CsrfHeader'}
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                reason: {type: string, maxLength: 1000}
       responses:
-        '200': {description: StaffCancellationRequest}
+        '200':
+          description: The request APPROVED; its assignment is CANCELLED
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - {$ref: '#/components/schemas/SuccessEnvelope'}
+                  - type: object
+                    properties:
+                      data: {$ref: '#/components/schemas/StaffCancellationRequest'}
+        '400': {$ref: '#/components/responses/ValidationFailed'}
+        '401': {$ref: '#/components/responses/AuthRequired'}
+        '403': {description: FORBIDDEN (no ASSIGNMENT_CANCELLATION_DECIDE) or CSRF_INVALID}
+        '404': {description: 'NOT_FOUND: no such record, or it is outside the caller''s buildings'}
+        '409': {description: 'CANCELLATION_REQUEST_STATE_CONFLICT, ASSIGNMENT_STATE_CONFLICT, CONCURRENT_RETRY'}
   /api/cancellation-requests/{requestId}/reject:
     post:
       operationId: rejectCancellationRequest
-      x-status: BLOCKED
-      x-blocked-by: [OPEN-02, OPEN-04]
+      x-status: PROPOSED
+      x-review: Implemented as proposed on the draft S4 branch under D's defaults (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md); not frozen, the frontend lead's review is pending
+      x-merge-blocked-by: [frontend lead review, G4, G5, G6]
       x-operation: ASSIGNMENT_CANCELLATION_DECIDE
-      parameters: [{name: requestId, in: path, required: true, schema: {type: string, format: uuid}}]
+      x-acs: [AC-S2-F14-004-04]
+      parameters:
+        - {name: requestId, in: path, required: true, schema: {type: string, format: uuid}}
+        - {$ref: '#/components/parameters/CsrfHeader'}
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                reason: {type: string, maxLength: 1000}
       responses:
-        '200': {description: StaffCancellationRequest}
+        '200':
+          description: The request REJECTED; its assignment stays ALLOCATED
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - {$ref: '#/components/schemas/SuccessEnvelope'}
+                  - type: object
+                    properties:
+                      data: {$ref: '#/components/schemas/StaffCancellationRequest'}
+        '400': {$ref: '#/components/responses/ValidationFailed'}
+        '401': {$ref: '#/components/responses/AuthRequired'}
+        '403': {description: FORBIDDEN (no ASSIGNMENT_CANCELLATION_DECIDE) or CSRF_INVALID}
+        '404': {description: 'NOT_FOUND: no such record, or it is outside the caller''s buildings'}
+        '409': {description: 'CANCELLATION_REQUEST_STATE_CONFLICT, ASSIGNMENT_STATE_CONFLICT, CONCURRENT_RETRY'}
   /api/no-show-review:
     get:
       operationId: listNoShowReview
-      x-status: BLOCKED
-      x-blocked-by: [OPEN-02, OPEN-04]
+      x-status: PROPOSED
+      x-review: Implemented as proposed on the draft S4 branch under D's defaults (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md); not frozen, the frontend lead's review is pending
+      x-merge-blocked-by: [frontend lead review, G4, G5, G6]
       x-operation: NO_SHOW_LIST_READ
+      x-acs: [AC-S2-F14-005-01]
+      parameters:
+        - {$ref: '#/components/parameters/Page'}
+        - {$ref: '#/components/parameters/Size'}
+        - {name: sort, in: query, description: 'reservedUntil; default reservedUntil,asc; tie-breaker id', schema: {type: string}}
       responses:
-        '200': {description: Page of Allocated assignments whose reservation has ended, in scope}
+        '200':
+          description: ALLOCATED assignments in scope whose reservation has ended
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - {$ref: '#/components/schemas/SuccessEnvelope'}
+                  - type: object
+                    properties:
+                      data: {$ref: '#/components/schemas/RoomAssignmentPage'}
+        '400': {$ref: '#/components/responses/ValidationFailed'}
+        '401': {$ref: '#/components/responses/AuthRequired'}
+        '403': {description: FORBIDDEN (no NO_SHOW_LIST_READ)}
   /api/overstay-conflicts:
     get:
       operationId: listOverstayConflicts
-      x-status: BLOCKED
-      x-blocked-by: [OPEN-02]
+      x-status: PROPOSED
+      x-review: Implemented as proposed on the draft S4 branch under D's defaults (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md); not frozen, the frontend lead's review is pending
+      x-merge-blocked-by: [frontend lead review, G4, G5, G6]
       x-operation: ASSIGNMENT_READ
+      x-acs: [AC-S2-F14-007-03]
+      parameters:
+        - {$ref: '#/components/parameters/Page'}
+        - {$ref: '#/components/parameters/Size'}
       responses:
-        '200': {description: Page of overstay conflicts}
+        '200':
+          description: Rooms in scope where an overstaying resident blocks a later reservation
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - {$ref: '#/components/schemas/SuccessEnvelope'}
+                  - type: object
+                    properties:
+                      data: {$ref: '#/components/schemas/OverstayConflictPage'}
+        '400': {$ref: '#/components/responses/ValidationFailed'}
+        '401': {$ref: '#/components/responses/AuthRequired'}
+        '403': {description: FORBIDDEN (no ASSIGNMENT_READ)}
   /api/enrollment-review:
     get:
       operationId: listEnrollmentReview
-      x-status: BLOCKED
-      x-blocked-by: [OPEN-02, OPEN-13]
+      x-status: PROPOSED
+      x-review: Implemented as proposed on the draft S4 branch under D's defaults (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md); not frozen, the frontend lead's review is pending
+      x-merge-blocked-by: [frontend lead review, G4, G5, G6]
       x-operation: ASSIGNMENT_READ
+      x-acs: [AC-S2-F14-002-06]
+      parameters:
+        - {$ref: '#/components/parameters/Page'}
+        - {$ref: '#/components/parameters/Size'}
       responses:
-        '200': {description: Page of Allocated assignments whose student is not STUDYING}
+        '200':
+          description: ALLOCATED assignments in scope whose student is not STUDYING, by start date
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - {$ref: '#/components/schemas/SuccessEnvelope'}
+                  - type: object
+                    properties:
+                      data: {$ref: '#/components/schemas/RoomAssignmentPage'}
+        '400': {$ref: '#/components/responses/ValidationFailed'}
+        '401': {$ref: '#/components/responses/AuthRequired'}
+        '403': {description: FORBIDDEN (no ASSIGNMENT_READ)}
   /api/residency-events/{eventId}/corrections:
     post:
       operationId: correctResidencyEvent
-      x-status: BLOCKED
-      x-blocked-by: [OPEN-02, OPEN-15]
+      x-status: PROPOSED
+      x-review: Implemented as proposed on the draft S6 branch under D's defaults (backend/docs/reviews/sprint2/25-approval-record-s2-f14.md); not frozen, the frontend lead's review is pending
+      x-merge-blocked-by: [frontend lead review, G4, G5, G6]
       x-operation: RESIDENCY_CORRECT
-      parameters: [{name: eventId, in: path, required: true, schema: {type: string, format: uuid}}]
+      x-acs: [AC-S2-F14-007-01, AC-S2-F14-007-02]
+      parameters:
+        - {name: eventId, in: path, required: true, schema: {type: string, format: uuid}}
+        - {$ref: '#/components/parameters/CsrfHeader'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [correctedEffectiveAt, reason]
+              properties:
+                correctedEffectiveAt: {type: string, format: date-time}
+                reason: {$ref: '#/components/schemas/Reason'}
       responses:
-        '201': {description: ResidencyEvent}
+        '201':
+          description: The CORRECTED event with the values before and after
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - {$ref: '#/components/schemas/SuccessEnvelope'}
+                  - type: object
+                    properties:
+                      data: {$ref: '#/components/schemas/ResidencyEvent'}
+        '400': {$ref: '#/components/responses/ValidationFailed'}
+        '401': {$ref: '#/components/responses/AuthRequired'}
+        '403': {description: FORBIDDEN (no RESIDENCY_CORRECT) or CSRF_INVALID}
+        '404': {description: 'NOT_FOUND: no such record, or it is outside the caller''s buildings'}
+        '409': {description: 'RESIDENCY_EVENT_NOT_CORRECTABLE, CORRECTION_UNCHANGED, ROOM_CAPACITY_EXCEEDED, STUDENT_ASSIGNMENT_OVERLAP, ARRIVAL_OUTSIDE_RESERVATION, REVISED_END_INVALID, EFFECTIVE_TIME_IN_FUTURE, EFFECTIVE_TIME_OUT_OF_ORDER, CONCURRENT_RETRY'}
   /api/residency-events/{eventId}/reversal:
     post:
       operationId: reverseResidencyEvent
-      x-status: BLOCKED
-      x-blocked-by: [OPEN-02]
+      x-status: PROPOSED
+      x-review: Implemented as proposed on the draft S6 branch under D's defaults (backend/docs/reviews/sprint2/25-approval-record-s2-f14.md); not frozen, the frontend lead's review is pending
+      x-merge-blocked-by: [frontend lead review, G4, G5, G6]
       x-operation: RESIDENCY_CORRECT
-      parameters: [{name: eventId, in: path, required: true, schema: {type: string, format: uuid}}]
+      x-acs: [AC-S2-F14-007-02, AC-S2-F14-007-04, AC-S2-F14-007-05, AC-S2-F14-007-06, AC-S2-F14-007-07]
+      parameters:
+        - {name: eventId, in: path, required: true, schema: {type: string, format: uuid}}
+        - {$ref: '#/components/parameters/CsrfHeader'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [reason]
+              properties:
+                reason: {$ref: '#/components/schemas/Reason'}
       responses:
-        '201': {description: ResidencyEvent}
+        '201':
+          description: The REVERSED event with the values before and after
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - {$ref: '#/components/schemas/SuccessEnvelope'}
+                  - type: object
+                    properties:
+                      data: {$ref: '#/components/schemas/ResidencyEvent'}
+        '400': {$ref: '#/components/responses/ValidationFailed'}
+        '401': {$ref: '#/components/responses/AuthRequired'}
+        '403': {description: FORBIDDEN (no RESIDENCY_CORRECT) or CSRF_INVALID}
+        '404': {description: 'NOT_FOUND: no such record, or it is outside the caller''s buildings'}
+        '409': {description: 'RESIDENCY_EVENT_NOT_CORRECTABLE, REVERSAL_BLOCKED_BY_LATER_EVENT, ROOM_CAPACITY_EXCEEDED, STUDENT_ASSIGNMENT_OVERLAP, CONCURRENT_RETRY'}
   /api/clearances:
     get:
       operationId: listClearances
@@ -426,8 +778,8 @@ components:
         id: {type: string, format: uuid}
         status:
           type: string
-          enum: [ALLOCATED, CHECKED_IN, CHECKED_OUT, CANCELLED]
-          description: v1.1 with slice S6 adds REVERSED (DR-40), after the frontend lead's review.
+          enum: [ALLOCATED, CHECKED_IN, CHECKED_OUT, CANCELLED, REVERSED]
+          description: REVERSED is v1.1 (DR-40), proposed with S6 and pending the frontend lead's review; v1 has the other four.
         room: {$ref: '#/components/schemas/RoomLabel'}
         startDate: {type: string, format: date}
         expectedEndDate: {type: string, format: date, nullable: true}
@@ -439,6 +791,209 @@ components:
           type: array
           description: Newest first (submittedAt desc, then id)
           items: {$ref: '#/components/schemas/OwnCancellationRequest'}
+    StudentLabel:
+      type: object
+      x-status: PROPOSED
+      required: [accountId, studentId, fullName]
+      description: From student.contract.StudentLabels (S2-F12 C-04); studentId and fullName are null for an Unknown label
+      properties:
+        accountId: {type: string, format: uuid}
+        studentId: {type: string, nullable: true}
+        fullName: {type: string, nullable: true}
+    AllocationCandidate:
+      type: object
+      x-status: PROPOSED
+      required: [applicationId, applicationRevision, reference, position, score, applicationTime, stayStart, stayEnd, preferences, allocationClosesAt, student, result, skipReason]
+      properties:
+        applicationId: {type: string, format: uuid}
+        applicationRevision: {type: integer, format: int64}
+        reference: {type: string}
+        position: {type: integer, minimum: 1}
+        score: {type: integer, minimum: 0, maximum: 2}
+        applicationTime: {type: string, format: date-time}
+        stayStart: {type: string, format: date}
+        stayEnd: {type: string, format: date}
+        preferences: {type: string, nullable: true, description: Advisory; never blocks an allocation (AC-S2-F14-001-03)}
+        allocationClosesAt: {type: string, format: date-time}
+        student: {$ref: '#/components/schemas/StudentLabel'}
+        result: {type: string, enum: [QUALIFIES, SKIPPED]}
+        skipReason:
+          type: string
+          nullable: true
+          enum: [NOT_STUDYING, ACCOUNT_INACTIVE, OVERLAPPING_ASSIGNMENT, NO_CAPACITY_FOR_STAY]
+          description: Set exactly when result is SKIPPED; the first that applies in this order
+    AllocationCandidatePage:
+      type: object
+      x-status: PROPOSED
+      required: [room, evaluatedAt, firstQualifyingApplicationId, items, page, size, totalElements, totalPages]
+      properties:
+        room: {$ref: '#/components/schemas/RoomLabel'}
+        evaluatedAt: {type: string, format: date-time}
+        firstQualifyingApplicationId: {type: string, format: uuid, nullable: true, description: 'First QUALIFIES candidate in the whole queue, not only this page'}
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/AllocationCandidate'}
+        page: {type: integer}
+        size: {type: integer}
+        totalElements: {type: integer, format: int64}
+        totalPages: {type: integer}
+    AllocationSkip:
+      type: object
+      x-status: PROPOSED
+      required: [applicationId, queuePosition, reasonCode]
+      properties:
+        applicationId: {type: string, format: uuid}
+        queuePosition: {type: integer, minimum: 1}
+        reasonCode: {type: string, enum: [NOT_STUDYING, ACCOUNT_INACTIVE, OVERLAPPING_ASSIGNMENT, NO_CAPACITY_FOR_STAY]}
+    RoomAssignment:
+      type: object
+      x-status: PROPOSED
+      description: Staff view of an assignment (T-2 to T-8, T-12 to T-14)
+      required: [id, version, status, room, student, applicationId, previousAssignmentId, startDate, expectedEndDate, reservedFrom, reservedUntil, checkedInAt, checkedOutAt, cancelledAt, endReason, cancellationKind, skips, createdAt]
+      properties:
+        id: {type: string, format: uuid}
+        version: {type: integer, format: int64}
+        status: {type: string, enum: [ALLOCATED, CHECKED_IN, CHECKED_OUT, CANCELLED, REVERSED], description: REVERSED only for the assignment a reversed transfer had created (S6)}
+        room: {$ref: '#/components/schemas/RoomLabel'}
+        student: {$ref: '#/components/schemas/StudentLabel'}
+        applicationId: {type: string, format: uuid, nullable: true}
+        previousAssignmentId: {type: string, format: uuid, nullable: true}
+        startDate: {type: string, format: date}
+        expectedEndDate: {type: string, format: date, nullable: true}
+        reservedFrom: {type: string, format: date-time}
+        reservedUntil: {type: string, format: date-time, nullable: true}
+        checkedInAt: {type: string, format: date-time, nullable: true}
+        checkedOutAt: {type: string, format: date-time, nullable: true}
+        cancelledAt: {type: string, format: date-time, nullable: true}
+        endReason: {type: string, nullable: true, enum: [DEPARTURE, TRANSFER, CONTINUATION]}
+        cancellationKind: {type: string, nullable: true, enum: [STUDENT_REQUEST, STAFF]}
+        skips:
+          type: array
+          items: {$ref: '#/components/schemas/AllocationSkip'}
+        createdAt: {type: string, format: date-time}
+    RoomAssignmentPage:
+      type: object
+      x-status: PROPOSED
+      description: Common page
+      required: [items, page, size, totalElements, totalPages]
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/RoomAssignment'}}
+        page: {type: integer}
+        size: {type: integer}
+        totalElements: {type: integer, format: int64}
+        totalPages: {type: integer}
+    ResidencyEvent:
+      type: object
+      x-status: PROPOSED
+      description: One entry of the residency history; oldValues and newValues are set on CORRECTED and REVERSED
+      required: [id, assignmentId, stayId, stayRevision, type, effectiveAt, recordedAt, actorAccountId, reason, targetEventId, linkedEventId, oldValues, newValues]
+      properties:
+        id: {type: string, format: uuid}
+        assignmentId: {type: string, format: uuid}
+        stayId: {type: string, format: uuid, nullable: true}
+        stayRevision: {type: integer, format: int64, nullable: true}
+        type: {type: string, enum: [ALLOCATED, CHECKED_IN, TRANSFERRED_OUT, TRANSFERRED_IN, CONTINUED_OUT, CONTINUED_IN, CHECKED_OUT, CANCELLED, CORRECTED, REVERSED]}
+        effectiveAt: {type: string, format: date-time}
+        recordedAt: {type: string, format: date-time}
+        actorAccountId: {type: string, format: uuid}
+        reason: {type: string, nullable: true}
+        targetEventId: {type: string, format: uuid, nullable: true}
+        linkedEventId: {type: string, format: uuid, nullable: true}
+        oldValues: {type: object, nullable: true, additionalProperties: {type: string}}
+        newValues: {type: object, nullable: true, additionalProperties: {type: string}}
+    StaffCancellationRequest:
+      type: object
+      x-status: PROPOSED
+      description: A cancellation request with the facts staff decide on
+      required: [id, assignmentId, status, reason, submittedAt, withdrawnAt, decidedAt, decidedBy, decisionReason, room, student, startDate, expectedEndDate]
+      properties:
+        id: {type: string, format: uuid}
+        assignmentId: {type: string, format: uuid}
+        status: {type: string, enum: [PENDING, WITHDRAWN, APPROVED, REJECTED]}
+        reason: {type: string}
+        submittedAt: {type: string, format: date-time}
+        withdrawnAt: {type: string, format: date-time, nullable: true}
+        decidedAt: {type: string, format: date-time, nullable: true}
+        decidedBy: {type: string, format: uuid, nullable: true}
+        decisionReason: {type: string, nullable: true}
+        room: {$ref: '#/components/schemas/RoomLabel'}
+        student: {$ref: '#/components/schemas/StudentLabel'}
+        startDate: {type: string, format: date}
+        expectedEndDate: {type: string, format: date, nullable: true}
+    StaffCancellationRequestPage:
+      type: object
+      x-status: PROPOSED
+      description: Common page
+      required: [items, page, size, totalElements, totalPages]
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/StaffCancellationRequest'}}
+        page: {type: integer}
+        size: {type: integer}
+        totalElements: {type: integer, format: int64}
+        totalPages: {type: integer}
+    RoomAssignmentDetail:
+      type: object
+      x-status: PROPOSED
+      description: T-4
+      required: [assignment, events, cancellationRequests]
+      properties:
+        assignment: {$ref: '#/components/schemas/RoomAssignment'}
+        events: {type: array, description: In the order recorded, items: {$ref: '#/components/schemas/ResidencyEvent'}}
+        cancellationRequests: {type: array, description: Newest first, items: {$ref: '#/components/schemas/StaffCancellationRequest'}}
+    CheckInResult:
+      type: object
+      x-status: PROPOSED
+      description: T-5
+      required: [assignment, alreadyCompleted]
+      properties:
+        assignment: {$ref: '#/components/schemas/RoomAssignment'}
+        alreadyCompleted: {type: boolean}
+    TransferResult:
+      type: object
+      x-status: PROPOSED
+      description: T-6
+      required: [closed, created]
+      properties:
+        closed: {$ref: '#/components/schemas/RoomAssignment'}
+        created: {$ref: '#/components/schemas/RoomAssignment'}
+    DepartureClearance:
+      type: object
+      x-status: PROPOSED
+      description: The clearance a checkout opened; it carries no balance or invoice data. The Clearance view of T-17 comes with S5
+      required: [id, stayId, status, openedAt]
+      properties:
+        id: {type: string, format: uuid}
+        stayId: {type: string, format: uuid}
+        status: {type: string, enum: [PENDING, FINAL, VOID]}
+        openedAt: {type: string, format: date-time}
+    CheckoutResult:
+      type: object
+      x-status: PROPOSED
+      description: T-7
+      required: [assignment, clearance]
+      properties:
+        assignment: {$ref: '#/components/schemas/RoomAssignment'}
+        clearance: {$ref: '#/components/schemas/DepartureClearance'}
+    OverstayConflict:
+      type: object
+      x-status: PROPOSED
+      description: T-13 item; the reservations of other students that have no bed while the overstaying residents remain
+      required: [room, overstaying, conflicting]
+      properties:
+        room: {$ref: '#/components/schemas/RoomLabel'}
+        overstaying: {type: array, items: {$ref: '#/components/schemas/RoomAssignment'}}
+        conflicting: {type: array, items: {$ref: '#/components/schemas/RoomAssignment'}}
+    OverstayConflictPage:
+      type: object
+      x-status: PROPOSED
+      description: Common page
+      required: [items, page, size, totalElements, totalPages]
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/OverstayConflict'}}
+        page: {type: integer}
+        size: {type: integer}
+        totalElements: {type: integer, format: int64}
+        totalPages: {type: integer}
     OwnRoomAssignmentPage:
       type: object
       required: [items, page, size, totalElements, totalPages]

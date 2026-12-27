@@ -92,7 +92,11 @@ class MeCancellationRequestApiIT extends AccommodationWebIT {
 
     UUID checkedIn =
         fixtures.assignment(
-            fixtures.room(), student.accountId(), "CHECKED_IN", LocalDate.of(2026, 9, 1), null);
+            fixtures.room(),
+            student.accountId(),
+            "CHECKED_IN",
+            LocalDate.of(2026, 9, 1),
+            LocalDate.of(2027, 1, 9));
     Response late = submit(checkedIn, student, Map.of("reason", "late"));
     assertThat(late.status()).isEqualTo(409);
     assertThat(late.errorCode()).isEqualTo("ASSIGNMENT_STATE_CONFLICT");
@@ -180,7 +184,11 @@ class MeCancellationRequestApiIT extends AccommodationWebIT {
 
     UUID checkedIn =
         fixtures.assignment(
-            fixtures.room(), student.accountId(), "CHECKED_IN", LocalDate.of(2026, 9, 1), null);
+            fixtures.room(),
+            student.accountId(),
+            "CHECKED_IN",
+            LocalDate.of(2026, 9, 1),
+            LocalDate.of(2027, 1, 9));
     assertThat(submit(checkedIn, student, blank).status()).isEqualTo(400);
   }
 

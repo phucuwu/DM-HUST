@@ -49,6 +49,7 @@ class ProfileEvidenceIT extends StudentApiIT {
 
   @Test
   @Tag("AC-S2-F12-010-01")
+  @Tag("AC-S2-F12-012-02")
   void addReplaceAndRemoveKeepEveryVersionWithItsUploadInstant() throws Exception {
     Session student = fx.approved("evidence-owner");
 
@@ -90,6 +91,29 @@ class ProfileEvidenceIT extends StudentApiIT {
                     + " 'PROFILE_EVIDENCE_%'",
                 String.class, student.accountId().toString()))
         .doesNotContain("PDF-1.4");
+    // AC-S2-F12-012-02: the student is the actor; a replacement names the version it replaced and
+    // a removal the version it removed.
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT count(*) FROM audit_event WHERE target_id = ?"
+                    + " AND event_type LIKE 'PROFILE_EVIDENCE_%' AND actor_account_id <> ?",
+                Long.class, student.accountId().toString(), student.accountId()))
+        .isZero();
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT count(*) FROM audit_event WHERE target_id = ?"
+                    + " AND event_type = 'PROFILE_EVIDENCE_ADDED' AND old_values IS NOT NULL",
+                Long.class,
+                student.accountId().toString()))
+        .as("the replacement of priority-claim:1")
+        .isEqualTo(1);
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT old_values::text FROM audit_event WHERE target_id = ?"
+                    + " AND event_type = 'PROFILE_EVIDENCE_REMOVED' AND new_values IS NULL",
+                String.class,
+                student.accountId().toString()))
+        .contains("priority-claim");
 
     data(created(upload(student, "priority-claim", JPEG)));
     assertThat(slots(data(ok(get(FILES, student)))))

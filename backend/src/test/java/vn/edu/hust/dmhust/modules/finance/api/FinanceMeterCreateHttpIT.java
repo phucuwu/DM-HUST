@@ -30,7 +30,7 @@ import vn.edu.hust.dmhust.support.*;
       "dms.finance.meter-read-api.enabled=true",
       "dms.docs.public=true",
       "DMS_CORS_ALLOWED_ORIGINS=https://trusted.example.test",
-      "spring.liquibase.change-log=classpath:finance-meter-http-test.xml"
+      "spring.liquibase.change-log=classpath:db/changelog/db.changelog-master.xml"
     })
 @ActiveProfiles("test")
 @AutoConfigureMockMvc
@@ -77,8 +77,9 @@ class FinanceMeterCreateHttpIT {
 
   @BeforeEach
   void setup() {
-    jdbc.update("DELETE FROM finance_request");
-    jdbc.update("DELETE FROM finance_meter");
+    // The master keeps Finance requests (finance/013) against row deletes, so each test
+    // empties this class's own database with TRUNCATE, which those row triggers do not cover.
+    jdbc.execute("TRUNCATE finance_request, finance_meter CASCADE");
     sessions = new TestSessions(jdbc, signIn, codec);
     finance = sessions.staff("f15-create", RoleCode.FINANCE_STAFF);
   }

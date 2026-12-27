@@ -43,35 +43,12 @@ import vn.edu.hust.dmhust.support.SharedPostgres;
  * own publication writer and read through C's {@code FinancialOutcomeFeedAdapter}, so the
  * cross-owner check of contract {@code FinancialOutcomeFeed} v1 runs against real PostgreSQL.
  *
- * <p>C's {@code finance/} changesets are not in the production master changelog yet (S2-F15 T027),
- * so the Spring test database has no finance table. This test builds a fresh database from the
- * master plus C's changesets, as C's own schema tests do, and wires the poll by hand. Only the kind
- * of each outcome is chosen here; C's commands that pick it are not driven. Recipients are
- * synthetic accounts.
+ * <p>The production master changelog includes C's {@code finance/} changesets (record 22 C-3). This
+ * test builds a fresh database from the master alone and wires the poll by hand, so the feed and
+ * its consumer run without the Spring context. Only the kind of each outcome is chosen here; C's
+ * commands that pick it are not driven. Recipients are synthetic accounts.
  */
 class FinanceNoticeCreationIT {
-
-  /** C's changesets, in C's dependency order (as its FinanceSchemaFixtureSupport applies them). */
-  private static final List<String> FINANCE_CHANGESETS =
-      List.of(
-          "000-finance-write-support.xml",
-          "001-finance-meter.xml",
-          "002-finance-meter-assignment.xml",
-          "003-finance-import.xml",
-          "004-finance-reading.xml",
-          "005-finance-tariff.xml",
-          "006-finance-month-result.xml",
-          "007-finance-invoice.xml",
-          "008-finance-invoice-line.xml",
-          "009-finance-adjustment.xml",
-          "010-finance-ledger-outcome.xml",
-          "011-finance-ledger-sign.xml",
-          "012-finance-import-history.xml",
-          "013-finance-request-completion.xml",
-          "014-finance-import-acceptance.xml",
-          "015-finance-balance-query-support.xml",
-          "016-finance-evidence-history.xml",
-          "017-finance-meter-register-limit.xml");
 
   private static final List<String> FINANCE_KINDS =
       List.of(
@@ -90,9 +67,6 @@ class FinanceNoticeCreationIT {
   static void database() throws Exception {
     String url = SharedPostgres.freshDatabase();
     migrate(url, "db/changelog/db.changelog-master.xml");
-    for (String name : FINANCE_CHANGESETS) {
-      migrate(url, "db/changelog/finance/" + name);
-    }
     var source =
         new DriverManagerDataSource(
             url, SharedPostgres.CONTAINER.getUsername(), SharedPostgres.CONTAINER.getPassword());

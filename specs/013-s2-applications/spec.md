@@ -578,12 +578,12 @@ No Sprint 1 ID, status or wording changes. New operations must keep System Admin
 | OPEN-01 | Student eligibility contract (C-01). Resolved: agreed (`backend/docs/reviews/sprint2/07-approval-record-s2-f12.md` X-1) and implemented on `main` (#47) | — | — |
 | OPEN-02 | Profile evidence files and versions (C-02). Shape agreed (07 X-2); waits for A's code on `main` | A | 002-08, 005-01, 005-03, 005-04, 005-05, 008-05 |
 | OPEN-03 | Assignment overlap probe (C-03). Shape and semantics agreed in contract r2 §6 (B-1, B-4); waits for D's implementation | D | 002-06 |
-| OPEN-04 | Claim contract (C-04). Lock order decided (L-2); D owns the transaction; per-student key decided (B-3). The lock helper is D's `platform.persistence.lock.TransactionKeyLock` (C-14, design accepted at L-15 in `05-approval-record-s2-f14.md`). The r2 text is agreed (Q8-LD-1, Q8-D-1, 2026-12-16; `18-approval-record-s2-f14.md`). Waits for B's interface PR and the helper on `main` | B; D | 004-03, 004-05, 004-07, 006-07, 007-01 to 007-04 |
+| OPEN-04 | Claim contract (C-04). Closed 2026-12-22 by the lead (S5-H2, [approval-record.md](approval-record.md)): B's interfaces (PR #123) and `TransactionKeyLock` are on `main` | — | — |
 | OPEN-05 | New operations in the permission catalog (C-05). Decided as one change (L-4); not delivered | Lead + A + PO | 009-01 |
 | OPEN-06 | Module placement. Resolved: module `application`, changelog before `accommodation/` (L-10) | — | — |
 | OPEN-07 | Appeal file storage and limits. Decided: PostgreSQL, immutable versions, PDF/JPEG/PNG, at most 5 MB each (07 X-2). The appeal-file table still needs the architect's G6 | Architect | 008-02 |
 | OPEN-08 | Shared queue (F13-BA-03) across intakes. Superseded by F13-BA-04 and F13-BA-05: only one intake runs at a time; F13-BA-08 "B" confirms that two intakes never allocate at the same time | — | — |
-| OPEN-09 | Outcome records for 2.08 (C-06). Mechanism decided (L-8); B published the kinds, event types and scope rule in [contracts/notification-producer.md](contracts/notification-producer.md) r1 on 2026-12-09; waits for A's acceptance | A (2.08) + lead | 009-04 |
+| OPEN-09 | Outcome records for 2.08 (C-06). Closed 2026-12-22: A accepted [contracts/notification-producer.md](contracts/notification-producer.md) r1 (S6-H2, [approval-record.md](approval-record.md)) | — | — |
 | OPEN-10 | `trace.py` Sprint 2 IDs. Resolved: the checker accepts them on `main` (#45) | — | — |
 | OPEN-11 | Feature ID. Resolved: S2-F13 in `specs/013-s2-applications`; 2.05 is S2-F14 (L-1) | — | — |
 | OPEN-12 | ERD for the new tables. Resolved as a process: feature-local [data-model.md](data-model.md), reviewed by the architect at G6 (L-5) | Architect | — |

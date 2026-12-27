@@ -32,6 +32,9 @@ spring:
       ddl-auto: validate
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.xml
+    parameters:
+      # The zone of the 2.05 date backfills (S2-F14 DM-4); the same setting as dms.business-timezone.
+      "[dms.businessTimezone]": ${DMS_BUSINESS_TIMEZONE:Asia/Ho_Chi_Minh}
   mvc:
     problemdetails:
       enabled: false
@@ -67,6 +70,18 @@ dms:
     rate-limit: ${DMS_REGISTRATION_RATE_LIMIT:10}
     rate-window: ${DMS_REGISTRATION_RATE_WINDOW:PT1H}
     trusted-proxies: ${DMS_TRUSTED_PROXIES:}
+  # C's finance/ changesets are in the master changelog, so 2.08's Finance consumers are on
+  # (record 22 C-3). Each stays off in code when this file does not set it.
+  notification:
+    polling:
+      # Notices from C's financial outcome feed (record 22 C-3).
+      finance-enabled: true
+    debt-report:
+      # The Finance debt report and its CSV export (record 22 C-3).
+      enabled: true
+    reminders:
+      # Due-date reminders from C's posted balances (record 22 C-3).
+      enabled: true
 
 springdoc:
   api-docs:

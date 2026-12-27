@@ -5,9 +5,11 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
+import org.springframework.beans.factory.support.BeanDefinitionRegistryPostProcessor;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
+import vn.edu.hust.dmhust.modules.accommodation.infrastructure.notification.ResidencyAuditScopeAdapter;
 import vn.edu.hust.dmhust.modules.finance.contract.PostedBalanceQuery;
 import vn.edu.hust.dmhust.modules.notification.contract.AccommodationAuditScope;
 import vn.edu.hust.dmhust.modules.notification.contract.AccommodationOutcomeFeed;
@@ -17,8 +19,9 @@ import vn.edu.hust.dmhust.platform.mail.MailPort;
 /**
  * Test-scope doubles of B's and D's feeds (S2-F17 T010). Until B and D deliver, the cross-owner
  * checks of these contracts are NOT RUN. C's {@code PostedBalanceQuery} is doubled here too (T025)
- * because the Finance tables are not yet in the master changelog; {@code DebtReportPostedBalanceIT}
- * runs the debt report against C's real implementation.
+ * so that the HTTP tests choose the balances; the Finance tables are in the master changelog
+ * (record 22 C-3), and {@code DebtReportPostedBalanceIT} and {@code ReminderPostedBalanceIT} run
+ * against C's real implementation.
  */
 @TestConfiguration
 public class NotificationTestConfig {
@@ -48,7 +51,26 @@ public class NotificationTestConfig {
    */
   public static final Set<String> RESIDENCY_RECORDS_IN_SCOPE = ConcurrentHashMap.newKeySet();
 
-  /** D's 2.05 scope check (S2-F17 T040); B's APPLICATION check has no double: NOT RUN. */
+  /**
+   * Takes D's real RESIDENCY check out of this context, so {@link #fakeResidencyAuditScope} is the
+   * only bean of that domain: 2.08 keys its scope checks by domain, and a second RESIDENCY bean
+   * would fail the context. {@code @Primary} would not help, because 2.08 injects every bean of the
+   * type. The real check is tested on its own in {@code ResidencyAuditScopeIT}.
+   */
+  @Bean
+  static BeanDefinitionRegistryPostProcessor withoutRealResidencyAuditScope() {
+    return registry -> {
+      for (String name : registry.getBeanDefinitionNames()) {
+        if (ResidencyAuditScopeAdapter.class
+            .getName()
+            .equals(registry.getBeanDefinition(name).getBeanClassName())) {
+          registry.removeBeanDefinition(name);
+        }
+      }
+    };
+  }
+
+  /** D's 2.05 scope check (S2-F17 T040). */
   @Bean
   AccommodationAuditScope fakeResidencyAuditScope() {
     return new AccommodationAuditScope() {
@@ -67,6 +89,35 @@ public class NotificationTestConfig {
       @Override
       public boolean recordInScope(UUID staffAccountId, String recordType, String recordRef) {
         return RESIDENCY_RECORDS_IN_SCOPE.contains(
+            staffAccountId + ":" + recordType + ":" + recordRef);
+      }
+    };
+  }
+
+  /**
+   * Records that the APPLICATION double accepts, as {@code staffAccountId:recordType:recordRef}
+   * (T043). Empty by default, so every APPLICATION entry and record stays out of scope unless a
+   * test adds it; B's real rule ("all", S2-F13 notification-producer §1) is not modelled: NOT RUN.
+   */
+  public static final Set<String> APPLICATION_RECORDS_IN_SCOPE = ConcurrentHashMap.newKeySet();
+
+  /** A test-scope 2.04 scope check that accepts only the records a test names (T043). */
+  @Bean
+  AccommodationAuditScope fakeApplicationAuditScope() {
+    return new AccommodationAuditScope() {
+      @Override
+      public String domain() {
+        return "APPLICATION";
+      }
+
+      @Override
+      public Set<UUID> inScope(UUID staffAccountId, Collection<UUID> auditEventIds) {
+        return Set.of();
+      }
+
+      @Override
+      public boolean recordInScope(UUID staffAccountId, String recordType, String recordRef) {
+        return APPLICATION_RECORDS_IN_SCOPE.contains(
             staffAccountId + ":" + recordType + ":" + recordRef);
       }
     };

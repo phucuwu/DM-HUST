@@ -1,8 +1,12 @@
 package vn.edu.hust.dmhust.modules.housing.support;
 
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
+import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
 
 /**
  * Housing rows written straight to the database, for tests (T024). Rows that no Sprint 1 operation
@@ -127,17 +131,69 @@ public final class HousingFixtures {
 
   /** A reservation row. Fixture: Sprint 1 guard only (S4-3); no Sprint 1 operation writes one. */
   public UUID assignment(UUID roomId, String status, LocalDate start, LocalDate expectedEnd) {
+    return assignment(roomId, student(), status, start, expectedEnd, midnight(start));
+  }
+
+  /**
+   * A {@code room_assignment} row of {@code studentAccountId}, with the reservation interval and
+   * the columns its status needs (S2-F14 data-model §1, §2). {@code at} is the arrival, departure
+   * or cancellation instant; an arrived row gets its own stay.
+   */
+  public UUID assignment(
+      UUID roomId,
+      UUID studentAccountId,
+      String status,
+      LocalDate start,
+      LocalDate expectedEnd,
+      Instant at) {
     UUID id = UUID.randomUUID();
+    boolean checkedOut = status.equals("CHECKED_OUT");
+    boolean cancelled = status.equals("CANCELLED");
+    boolean arrived = checkedOut || status.equals("CHECKED_IN");
+    boolean ended = checkedOut || cancelled;
+    Timestamp instant = Timestamp.from(at);
+    Instant from = midnight(start);
+    Instant until = expectedEnd == null ? null : midnight(expectedEnd.plusDays(1));
+    if (ended && (until == null || at.isBefore(until))) {
+      until = at.isBefore(from) ? from : at;
+    }
+    UUID stay = null;
+    if (!status.equals("ALLOCATED") && !cancelled) {
+      stay = UUID.randomUUID();
+      jdbc.update(
+          "INSERT INTO residency_stay (id, student_account_id, status, opened_at, closed_at,"
+              + " created_at, updated_at) VALUES (?, ?, ?, ?, ?, now(), now())",
+          stay,
+          studentAccountId,
+          checkedOut ? "CLOSED" : "OPEN",
+          instant,
+          checkedOut ? instant : null);
+    }
     jdbc.update(
         "INSERT INTO room_assignment (id, room_id, student_account_id, status, start_date,"
-            + " expected_end_date, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, now(), now())",
+            + " expected_end_date, effective_start_at, reserved_until, stay_id, checked_in_at,"
+            + " checked_out_at, end_reason, cancelled_at, cancellation_kind, created_at,"
+            + " updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, now(), now())",
         id,
         roomId,
-        student(),
+        studentAccountId,
         status,
         start,
-        expectedEnd);
+        expectedEnd,
+        Timestamp.from(from),
+        until == null ? null : Timestamp.from(until),
+        stay,
+        arrived ? instant : null,
+        checkedOut ? instant : null,
+        checkedOut ? "DEPARTURE" : null,
+        cancelled ? instant : null,
+        cancelled ? "STAFF" : null);
     return id;
+  }
+
+  /** 00:00 on {@code date} in the default business zone. */
+  private static Instant midnight(LocalDate date) {
+    return date.atStartOfDay(ZoneId.of(BusinessCalendar.DEFAULT_ZONE)).toInstant();
   }
 
   public long count(String table) {

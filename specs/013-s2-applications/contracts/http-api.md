@@ -1,6 +1,6 @@
-# S2-F13 HTTP API (draft)
+# S2-F13 HTTP API
 
-**Status:** DRAFT. Not agreed. Endpoints, DTOs and error codes are proposals for the lead and, before shipping, the frontend lead (architecture.md: "freeze each endpoint's DTOs with the frontend before shipping it"). Operation names wait for F13-OW-02.
+**Status:** The S1 to S4 routes, their DTOs and error codes are AGREED (lead, 2026-12-22, OPEN-FE-1; [approval-record.md](../approval-record.md)). `GET /api/allocation-queue` (S5) is still a proposal; its DTOs are frozen. Operation names wait for F13-OW-02.
 
 ## Common rules
 

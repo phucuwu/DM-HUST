@@ -46,6 +46,24 @@ class MigrationIT {
     List<String> ids = query(db, "SELECT id FROM databasechangelog ORDER BY orderexecuted");
     assertThat(ids).contains(FIXTURE_CHANGESET).doesNotHaveDuplicates();
     assertThat(tableExists(db, "fixture_item")).isTrue();
+    // Module folders in the master's order, Finance included since record 22 C-3.
+    List<String> modules = new ArrayList<>();
+    for (String filename :
+        query(db, "SELECT filename FROM databasechangelog ORDER BY orderexecuted")) {
+      if (!filename.matches("db/changelog/[a-z]+/[^/]+\\.xml")) continue;
+      String module = filename.split("/")[2];
+      if (modules.isEmpty() || !modules.getLast().equals(module)) modules.add(module);
+    }
+    assertThat(modules)
+        .containsExactly(
+            "platform",
+            "identity",
+            "student",
+            "housing",
+            "application",
+            "accommodation",
+            "finance",
+            "notification");
   }
 
   @Test
@@ -185,12 +203,23 @@ class MigrationIT {
                 + " AND table_name NOT IN ('databasechangelog', 'databasechangeloglock')");
     // Reference data the ERD requires a migration to insert (ERD v1 §7) is not sample data: the
     // table must hold exactly those rows. Every other table must be empty.
-    assertThat(tables).contains(REFERENCE_TABLE);
+    assertThat(tables).contains(REFERENCE_TABLE, FINANCE_FENCE);
     for (String table : tables) {
       if (table.equals(REFERENCE_TABLE)) {
         assertThat(query(db, "SELECT code FROM role ORDER BY code"))
             .as("rows in %s", table)
             .containsExactlyElementsOf(REFERENCE_ROLES);
+      } else if (table.equals(FINANCE_FENCE)) {
+        // Finance's publication fence is a technical singleton its first changeset inserts
+        // (finance/000), not sample data: exactly one row, every position at zero.
+        assertThat(
+                query(
+                    db,
+                    "SELECT id || '|' || ledger_revision || '|' || last_notice_position || '|'"
+                        + " || last_readiness_position FROM "
+                        + table))
+            .as("rows in %s", table)
+            .containsExactly("1|0|0|0");
       } else {
         assertThat(query(db, "SELECT count(*)::text FROM " + table))
             .as("rows in %s", table)
@@ -200,6 +229,7 @@ class MigrationIT {
   }
 
   private static final String REFERENCE_TABLE = "role";
+  private static final String FINANCE_FENCE = "finance_publication_fence";
   private static final List<String> REFERENCE_ROLES =
       List.of(
           "ACCOMMODATION_STAFF",

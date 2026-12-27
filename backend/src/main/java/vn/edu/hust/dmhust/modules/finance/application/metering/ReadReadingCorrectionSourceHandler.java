@@ -1,0 +1,84 @@
+package vn.edu.hust.dmhust.modules.finance.application.metering;
+
+import java.time.*;
+import java.time.temporal.ChronoUnit;
+import java.util.*;
+import java.util.function.BiFunction;
+import java.util.function.Function;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import vn.edu.hust.dmhust.modules.finance.application.port.read.*;
+import vn.edu.hust.dmhust.modules.finance.domain.*;
+
+/**
+ * Validates actual local Finance correction facts. The caller already owns fresh authorization and
+ * the complete earlier billing/source/meter guards; this component neither acquires earlier locks
+ * nor admits financial effects. Its output is not permission to change a source.
+ */
+public final class ReadReadingCorrectionSourceHandler {
+  public record Source(
+      ReadingReadRepository.Current original,
+      ReadingBatchPolicy.SourceRow replacement,
+      Instant evaluatedAt,
+      ReadingCorrectionPolicy.Result intervals) {}
+
+  private final Function<UUID, Optional<ReadingReadRepository.Current>> readings;
+  private final Function<UUID, Optional<EvidenceRow>> evidence;
+  private final BiFunction<List<ReadingBatchPolicy.SourceRow>, UUID, ReadingBatchPolicy.Snapshot>
+      snapshot;
+  private final Clock clock;
+
+  public ReadReadingCorrectionSourceHandler(
+      ReadingReadRepository readings,
+      EvidenceReadRepository evidence,
+      ReadingSnapshotReadRepository snapshots,
+      Clock clock) {
+    this.readings = Objects.requireNonNull(readings)::find;
+    this.evidence = Objects.requireNonNull(evidence)::find;
+    this.snapshot = Objects.requireNonNull(snapshots)::readForCorrection;
+    this.clock = Objects.requireNonNull(clock);
+  }
+
+  // TRACE: US-S2-F15-002 AC-S2-F15-002-08 AC-S2-F15-002-06
+  public Source read(
+      UUID readingId, long expectedRevision, ReadingBatchPolicy.SourceRow replacement) {
+    if (!TransactionSynchronizationManager.isActualTransactionActive()
+        || TransactionSynchronizationManager.isCurrentTransactionReadOnly())
+      throw new IllegalStateException("Correction source read requires caller write transaction");
+    Objects.requireNonNull(readingId);
+    Objects.requireNonNull(replacement);
+    if (expectedRevision < 1 || expectedRevision == Long.MAX_VALUE)
+      throw new IllegalArgumentException("Invalid expected reading revision");
+    var current =
+        readings
+            .apply(readingId)
+            .orElseThrow(() -> new IllegalArgumentException("Unknown reading"));
+    var revision = Objects.requireNonNull(current.revision());
+    if (!readingId.equals(current.id()) || revision.revision() < 1)
+      throw new IllegalStateException("Inconsistent canonical reading");
+    if (revision.revision() != expectedRevision)
+      throw new IllegalArgumentException("Stale reading revision");
+    var next = replacement.reading();
+    if (!current.meterId().equals(next.meterId()) || !current.unit().equals(next.unit()))
+      throw new IllegalArgumentException("Reading identity cannot change");
+    var at = clock.instant().truncatedTo(ChronoUnit.MICROS);
+    if (at.isBefore(revision.recordedAt()))
+      throw new IllegalStateException("Clock regressed before current reading revision");
+    var proof =
+        evidence
+            .apply(replacement.evidenceReference())
+            .orElseThrow(() -> new IllegalArgumentException("Correction evidence required"));
+    if (!replacement.evidenceReference().equals(proof.id())
+        || proof.kind() != FinanceEvidence.Kind.CORRECTION
+        || proof.createdAt().isAfter(at))
+      throw new IllegalArgumentException("Correction evidence purpose or time mismatch");
+    var sources = snapshot.apply(List.of(replacement), readingId);
+    // The actual snapshot producer verifies retained content/digest and rollover context.
+    var original =
+        new MeterReadingPolicy.Reading(
+            current.meterId(), revision.observedAt(), revision.value(), current.unit());
+    var intervals =
+        new ReadingCorrectionPolicy(Clock.fixed(at, ZoneOffset.UTC))
+            .validate(original, replacement, sources);
+    return new Source(current, replacement, at, intervals);
+  }
+}

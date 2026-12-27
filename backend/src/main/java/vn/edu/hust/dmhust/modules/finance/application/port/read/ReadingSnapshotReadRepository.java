@@ -9,6 +9,35 @@ import vn.edu.hust.dmhust.modules.finance.domain.ReadingBatchPolicy;
  * transaction.
  */
 public interface ReadingSnapshotReadRepository {
+  enum CorrectionContextProblem {
+    CURRENT_REVISION_UNAVAILABLE,
+    EVIDENCE_UNAVAILABLE,
+    EVIDENCE_INTEGRITY,
+    EVIDENCE_PURPOSE_UNSUPPORTED,
+    ROLLOVER_PROOF_UNAVAILABLE
+  }
+
+  /** Refuses a correction snapshot instead of treating unknown retained proof as no rollover. */
+  final class CorrectionContextUnavailableException extends IllegalStateException {
+    private final CorrectionContextProblem problem;
+    private final UUID evidenceReference;
+
+    public CorrectionContextUnavailableException(
+        CorrectionContextProblem problem, UUID evidenceReference) {
+      super("Retained correction context is unavailable");
+      this.problem = java.util.Objects.requireNonNull(problem);
+      this.evidenceReference = evidenceReference;
+    }
+
+    public CorrectionContextProblem problem() {
+      return problem;
+    }
+
+    public java.util.Optional<UUID> evidenceReference() {
+      return java.util.Optional.ofNullable(evidenceReference);
+    }
+  }
+
   ReadingBatchPolicy.Snapshot readFor(List<ReadingBatchPolicy.SourceRow> source);
 
   ReadingBatchPolicy.Snapshot readForCorrection(

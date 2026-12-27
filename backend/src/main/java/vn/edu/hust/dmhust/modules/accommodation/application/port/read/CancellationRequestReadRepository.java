@@ -2,6 +2,7 @@ package vn.edu.hust.dmhust.modules.accommodation.application.port.read;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -16,4 +17,10 @@ public interface CancellationRequestReadRepository {
 
   /** Every request of these assignments, newest first ({@code submittedAt} desc, then id). */
   List<CancellationRequestRow> requestsOf(Collection<UUID> assignmentIds);
+
+  /**
+   * The room of each known request's assignment among {@code requestIds}; unknown ids are absent.
+   * An empty collection answers an empty map without a query.
+   */
+  Map<UUID, UUID> roomsOf(Collection<UUID> requestIds);
 }

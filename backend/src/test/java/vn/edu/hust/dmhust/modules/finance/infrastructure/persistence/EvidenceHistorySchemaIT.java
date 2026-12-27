@@ -22,12 +22,7 @@ class EvidenceHistorySchemaIT {
   @Tag("AC-S2-F15-002-08")
   void upgradeClosesRewriteAndDeleteGapWithoutChangingRetainedFactsOrRetentionFlag()
       throws Exception {
-    String url = SharedPostgres.freshDatabase();
-    FinanceSchemaFixtureSupport.migrate(url, "db/changelog/db.changelog-master.xml");
-    for (var name : FinanceSchemaFixtureSupport.FILES) {
-      if (name.equals("016-finance-evidence-history.xml")) break;
-      FinanceSchemaFixtureSupport.migrate(url, "db/changelog/finance/" + name);
-    }
+    String url = FinanceSchemaFixtureSupport.upgradeFrom("016-finance-evidence-history.xml");
     var ds =
         new DriverManagerDataSource(
             url, SharedPostgres.CONTAINER.getUsername(), SharedPostgres.CONTAINER.getPassword());

@@ -31,14 +31,7 @@ class RequestRepositoryIT {
   private Fixture fixture(boolean current) throws Exception {
     String url;
     if (current) url = FinanceSchemaFixtureSupport.database();
-    else {
-      url = SharedPostgres.freshDatabase();
-      FinanceSchemaFixtureSupport.migrate(url, "db/changelog/db.changelog-master.xml");
-      for (String file : FinanceSchemaFixtureSupport.FILES) {
-        if (file.equals("013-finance-request-completion.xml")) break;
-        FinanceSchemaFixtureSupport.migrate(url, "db/changelog/finance/" + file);
-      }
-    }
+    else url = FinanceSchemaFixtureSupport.upgradeFrom("013-finance-request-completion.xml");
     var ds =
         new DriverManagerDataSource(
             url, SharedPostgres.CONTAINER.getUsername(), SharedPostgres.CONTAINER.getPassword());

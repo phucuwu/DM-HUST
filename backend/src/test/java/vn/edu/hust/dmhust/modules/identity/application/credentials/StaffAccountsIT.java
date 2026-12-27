@@ -36,6 +36,8 @@ import vn.edu.hust.dmhust.support.Race;
 import vn.edu.hust.dmhust.support.TestSessions.Session;
 
 /** S2-F12 slice S6: staff accounts, role changes and the staff directory, through HTTP. */
+@org.junit.jupiter.api.extension.ExtendWith(
+    org.springframework.boot.test.system.OutputCaptureExtension.class)
 class StaffAccountsIT extends CredentialsIT {
 
   @Autowired PlatformTransactionManager transactions;
@@ -51,11 +53,13 @@ class StaffAccountsIT extends CredentialsIT {
   @Test
   @Tag("AC-S2-F12-001-01")
   @Tag("AC-S2-F12-001-03")
+  @Tag("AC-S2-F12-012-02")
   @Tag("BR-AUTH-43")
   @Tag("BR-AUTH-45")
   @Tag("BR-AUTH-47")
   @Tag("BR-AUTH-204")
-  void anAdministratorCreatesAnActiveStaffAccountWithAOneTimeTemporaryPassword() throws Exception {
+  void anAdministratorCreatesAnActiveStaffAccountWithAOneTimeTemporaryPassword(
+      org.springframework.boot.test.system.CapturedOutput output) throws Exception {
     String email = "new-staff-" + UUID.randomUUID() + "@example.test";
 
     MockHttpServletResponse created =
@@ -98,6 +102,8 @@ class StaffAccountsIT extends CredentialsIT {
                     id.toString())))
         .contains("ACCOMMODATION_STAFF")
         .doesNotContain(temporary);
+    // AC-S2-F12-012-02: nor does any log line.
+    assertThat(output.getAll()).doesNotContain(temporary);
     assertThat(signsIn(email, temporary)).isTrue();
   }
 
@@ -195,6 +201,7 @@ class StaffAccountsIT extends CredentialsIT {
   @Tag("AC-S2-F12-002-02")
   @Tag("AC-S2-F12-002-03")
   @Tag("AC-S2-F12-002-05")
+  @Tag("AC-S2-F12-012-02")
   @Tag("BR-AUTH-31")
   @Tag("BR-AUTH-51")
   @Tag("BR-AUTH-53")
@@ -383,6 +390,7 @@ class StaffAccountsIT extends CredentialsIT {
 
   @Test
   @Tag("AC-S2-F12-002-01")
+  @Tag("AC-S2-F12-012-02")
   @Tag("BR-AUTH-31")
   @Tag("BR-AUTH-32")
   @Tag("BR-AUTH-33")
@@ -516,6 +524,7 @@ class StaffAccountsIT extends CredentialsIT {
 
   @Test
   @Tag("AC-S2-F12-002-04")
+  @Tag("AC-S2-F12-012-02")
   @Tag("BR-AUTH-63")
   @Tag("BR-AUTH-65")
   @Tag("BR-AUTH-66")
@@ -536,6 +545,14 @@ class StaffAccountsIT extends CredentialsIT {
                     + admin.accountId()
                     + "'"))
         .isEqualTo(1);
+    // AC-S2-F12-012-02: the refused change leaves only its REJECTED entry, no SUCCESS one.
+    assertThat(
+            count(
+                "SELECT count(*) FROM audit_event WHERE event_type = 'ACCOUNT_ROLES_CHANGED'"
+                    + " AND outcome = 'SUCCESS' AND target_id = '"
+                    + admin.accountId()
+                    + "'"))
+        .isZero();
 
     // BR-AUTH-66: a change of its own roles that keeps the constraints is applied.
     MockHttpServletResponse kept =

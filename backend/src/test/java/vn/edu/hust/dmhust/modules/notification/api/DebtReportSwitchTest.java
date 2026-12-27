@@ -6,8 +6,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
 /**
- * The debt report stays off until C's finance tables are in the master changelog: without the
- * switch there is no controller, so the endpoints answer as unknown paths instead of failing.
+ * The debt report is off unless its switch is on: without it there is no controller, so the
+ * endpoints answer as unknown paths instead of failing. {@code application.yml} turns it on now
+ * that C's Finance tables are in the master changelog (record 22 C-3).
  */
 class DebtReportSwitchTest {
 

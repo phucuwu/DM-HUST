@@ -2,6 +2,8 @@ package vn.edu.hust.dmhust.modules.notification.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -18,6 +20,7 @@ import tools.jackson.databind.JsonNode;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 import vn.edu.hust.dmhust.modules.notification.support.AuditRows;
 import vn.edu.hust.dmhust.modules.notification.support.NotificationIT;
+import vn.edu.hust.dmhust.modules.notification.support.NotificationTestConfig;
 import vn.edu.hust.dmhust.platform.audit.AuditEntry;
 import vn.edu.hust.dmhust.platform.audit.AuditQuery;
 import vn.edu.hust.dmhust.platform.audit.AuditRecorder;
@@ -221,6 +224,174 @@ class AuditHistoryIT extends NotificationIT {
             .get("after");
 
     assertThat(after.propertyNames()).containsExactly("paid");
+  }
+
+  @Test
+  @Tag("AC-S2-F17-008-06")
+  void anOutcomeWithoutItsDeclaredEntryIsMarkedAsAGapUntilTheEntryExists() throws Exception {
+    Session staff = fx.staff(RoleCode.ACCOMMODATION_STAFF);
+    String ref = UUID.randomUUID().toString();
+    notice(fx.approved("gap-approved"), "APPLICATION", "APPLICATION_APPROVED", "APPLICATION", ref);
+    inApplicationScope(staff, "APPLICATION", ref);
+
+    JsonNode before = data(searchRecord(staff, "APPLICATION", ref, ""));
+    rows.write("APPLICATION", "APPLICATION_APPROVED", "APPLICATION", ref, Map.of(), null);
+    JsonNode after = data(searchRecord(staff, "APPLICATION", ref, ""));
+
+    assertThat(before.get("items")).isEmpty();
+    assertThat(before.get("gaps")).hasSize(1);
+    JsonNode gap = before.get("gaps").get(0);
+    assertThat(gap.get("domain").asText()).isEqualTo("APPLICATION");
+    assertThat(gap.get("outcomeKind").asText()).isEqualTo("APPLICATION_APPROVED");
+    assertThat(gap.get("expectedEventTypes"))
+        .extracting(JsonNode::asText)
+        .containsExactly("APPLICATION_APPROVED");
+    assertThat(gap.get("recordType").asText()).isEqualTo("APPLICATION");
+    assertThat(gap.get("recordRef").asText()).isEqualTo(ref);
+    assertThat(gap.get("outcomeRecordedAt").asText()).startsWith("2026-12-01T03:00");
+    // the entry exists in the reviewed domain; whether this caller may read it is 008-04's check
+    assertThat(after.get("gaps")).isEmpty();
+  }
+
+  @Test
+  @Tag("AC-S2-F17-008-06")
+  void anAppealDecisionIsDocumentedByEitherDeclaredType() throws Exception {
+    Session staff = fx.staff(RoleCode.ACCOMMODATION_STAFF);
+    Session student = fx.approved("gap-appeal");
+    String dismissed = UUID.randomUUID().toString();
+    String undecided = UUID.randomUUID().toString();
+    notice(student, "APPLICATION", "APPEAL_DECIDED", "APPEAL", dismissed);
+    notice(student, "APPLICATION", "APPEAL_DECIDED", "APPEAL", undecided);
+    inApplicationScope(staff, "APPEAL", dismissed);
+    inApplicationScope(staff, "APPEAL", undecided);
+    rows.write("APPLICATION", "APPEAL_DISMISSED", "APPEAL", dismissed, Map.of(), null);
+
+    JsonNode covered = data(searchRecord(staff, "APPEAL", dismissed, ""));
+    JsonNode missing = data(searchRecord(staff, "APPEAL", undecided, ""));
+
+    assertThat(covered.get("gaps")).isEmpty();
+    assertThat(missing.get("gaps")).hasSize(1);
+    assertThat(missing.get("gaps").get(0).get("expectedEventTypes"))
+        .extracting(JsonNode::asText)
+        .containsExactly("APPEAL_DISMISSED", "APPEAL_UPHELD");
+  }
+
+  /**
+   * An entry without the review's domain (as every 2.04 row on {@code main} at c81aafdf is written,
+   * audit-event catalog §5) is not part of the history the reviewer sees, so the gap stays.
+   */
+  @Test
+  @Tag("AC-S2-F17-008-06")
+  void anEntryOutsideTheReviewedDomainDoesNotCloseTheGap() throws Exception {
+    Session staff = fx.staff(RoleCode.ACCOMMODATION_STAFF);
+    String ref = UUID.randomUUID().toString();
+    notice(fx.approved("gap-nodomain"), "APPLICATION", "APPLICATION_REJECTED", "APPLICATION", ref);
+    inApplicationScope(staff, "APPLICATION", ref);
+    new TransactionTemplate(transactions)
+        .executeWithoutResult(status ->
+            recorder.record(
+                AuditEntry.byUser(
+                    UUID.randomUUID(),
+                    "APPLICATION_REJECTED",
+                    "APPLICATION",
+                    ref,
+                    Map.of(),
+                    Map.of())));
+
+    JsonNode page = data(searchRecord(staff, "APPLICATION", ref, ""));
+
+    assertThat(page.get("gaps"))
+        .extracting(g -> g.get("outcomeKind").asText())
+        .containsExactly("APPLICATION_REJECTED");
+  }
+
+  @Test
+  @Tag("AC-S2-F17-008-06")
+  void aRecordOutOfTheCallersScopeShowsNoGap() throws Exception {
+    Session staff = fx.staff(RoleCode.ACCOMMODATION_STAFF);
+    String ref = UUID.randomUUID().toString();
+    notice(fx.approved("gap-scope"), "APPLICATION", "APPLICATION_APPROVED", "APPLICATION", ref);
+
+    JsonNode page = data(searchRecord(staff, "APPLICATION", ref, ""));
+
+    assertThat(page.get("items")).isEmpty();
+    assertThat(page.get("gaps")).isEmpty();
+  }
+
+  @Test
+  @Tag("AC-S2-F17-008-06")
+  void onlyASearchForOneRecordAndAMatchingEventTypeShowsGaps() throws Exception {
+    Session staff = fx.staff(RoleCode.ACCOMMODATION_STAFF);
+    String ref = UUID.randomUUID().toString();
+    notice(fx.approved("gap-filter"), "APPLICATION", "APPLICATION_APPROVED", "APPLICATION", ref);
+    inApplicationScope(staff, "APPLICATION", ref);
+
+    JsonNode byRefOnly = data(search(staff, "ACCOMMODATION", "recordRef=" + ref));
+    JsonNode otherType =
+        data(searchRecord(staff, "APPLICATION", ref, "&eventType=APPLICATION_SUBMITTED"));
+    JsonNode sameType =
+        data(searchRecord(staff, "APPLICATION", ref, "&eventType=APPLICATION_APPROVED"));
+
+    assertThat(byRefOnly.get("gaps")).isEmpty();
+    assertThat(otherType.get("gaps")).isEmpty();
+    assertThat(sameType.get("gaps")).hasSize(1);
+  }
+
+  /**
+   * No owner declares an audit event type for a 2.05 or 2.06 outcome on {@code main} at c81aafdf
+   * (audit-event catalog §4), so P-08 has nothing to compare and marks no gap for them.
+   */
+  @Test
+  @Tag("AC-S2-F17-008-06")
+  void outcomesWithoutADeclaredEventTypeMarkNoGap() throws Exception {
+    Session staff = fx.staff(RoleCode.ACCOMMODATION_STAFF);
+    Session finance = fx.staff(RoleCode.FINANCE_STAFF);
+    Session student = fx.approved("gap-undeclared");
+    String assignment = UUID.randomUUID().toString();
+    String invoice = UUID.randomUUID().toString();
+    notice(student, "RESIDENCY", "ROOM_ALLOCATED", "ASSIGNMENT", assignment);
+    notice(student, "FINANCE", "INVOICE_ISSUED", "INVOICE", invoice);
+    NotificationTestConfig.RESIDENCY_RECORDS_IN_SCOPE.add(
+        staff.accountId() + ":ASSIGNMENT:" + assignment);
+
+    JsonNode residency =
+        data(search(staff, "ACCOMMODATION", "recordType=ASSIGNMENT&recordRef=" + assignment));
+    JsonNode financial =
+        data(search(finance, "FINANCE", "recordType=INVOICE&recordRef=" + invoice));
+
+    assertThat(residency.get("gaps")).isEmpty();
+    assertThat(financial.get("gaps")).isEmpty();
+  }
+
+  private MockHttpServletResponse searchRecord(
+      Session session, String recordType, String recordRef, String more) throws Exception {
+    return search(
+        session, "ACCOMMODATION", "recordType=" + recordType + "&recordRef=" + recordRef + more);
+  }
+
+  /** A notice of one producer outcome, as the feed poller stores it. */
+  private void notice(
+      Session student, String source, String kind, String recordType, String recordRef) {
+    UUID id = UUID.randomUUID();
+    jdbc.update(
+        "INSERT INTO notice (id, recipient_account_id, source, source_event_id, kind, record_type,"
+            + " record_ref, owning_team, outcome_recorded_at, created_at)"
+            + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        id,
+        student.accountId(),
+        source,
+        "gap-" + id,
+        kind,
+        recordType,
+        recordRef,
+        "FINANCE".equals(source) ? "FINANCE" : "ACCOMMODATION",
+        Timestamp.from(Instant.parse("2026-12-01T03:00:00Z")),
+        Timestamp.from(Instant.now()));
+  }
+
+  private static void inApplicationScope(Session staff, String recordType, String recordRef) {
+    NotificationTestConfig.APPLICATION_RECORDS_IN_SCOPE.add(
+        staff.accountId() + ":" + recordType + ":" + recordRef);
   }
 
   private MockHttpServletResponse search(Session session, String domain, String query)

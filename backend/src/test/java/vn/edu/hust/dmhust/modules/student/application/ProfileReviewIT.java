@@ -257,6 +257,32 @@ class ProfileReviewIT extends PostgresIT {
     return json.readTree(response.getContentAsString()).get("data").get("version").asLong();
   }
 
+  /**
+   * AC-S2-F12-012-02 and contract change C-11: a review is audited with its actor, the previous and
+   * new status, and a rejection's reason in the audit reason column, not only in the values.
+   */
+  @Test
+  @Tag("AC-S2-F12-012-02")
+  void aReviewIsAuditedWithItsActorStatusesAndTheRejectionReason() throws Exception {
+    Session student = sessions.student("audit-review");
+    long version = submitted(student, uniqueStudentId());
+
+    assertThat(review(student.accountId(), "reject", version, "Ảnh thẻ bị mờ").getStatus())
+        .isEqualTo(200);
+
+    Map<String, Object> rejected =
+        jdbc.queryForMap(
+            "SELECT actor_account_id, outcome, reason, old_values::text AS old,"
+                + " new_values::text AS new FROM audit_event"
+                + " WHERE event_type = 'PROFILE_REJECTED' AND target_id = ?",
+            student.accountId().toString());
+    assertThat(rejected.get("actor_account_id")).isEqualTo(manager.accountId());
+    assertThat(rejected.get("outcome")).isEqualTo("SUCCESS");
+    assertThat(rejected.get("reason")).isEqualTo("Ảnh thẻ bị mờ");
+    assertThat((String) rejected.get("old")).contains("PENDING");
+    assertThat((String) rejected.get("new")).contains("REJECTED");
+  }
+
   private MockHttpServletResponse review(UUID account, String action, long version, String reason)
       throws Exception {
     return reviewAs(manager, account, action, version, reason);

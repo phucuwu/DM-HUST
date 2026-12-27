@@ -58,6 +58,21 @@ class AccountActionReasonIT extends CredentialsIT {
     assertThat(reasonOf("ACCOUNT_DEACTIVATED", target)).isEqualTo("Graduated in 2026");
     assertThat(reasonOf("ACCOUNT_REACTIVATED", target)).isEqualTo("Returned for a master's degree");
     assertThat(reasonOf("PASSWORD_RESET", target)).isEqualTo("Forgot the password");
+    // AC-S2-F12-012-02: each entry names its actor and the previous and new state.
+    for (String event : new String[] {"ACCOUNT_DEACTIVATED", "ACCOUNT_REACTIVATED"}) {
+      java.util.Map<String, Object> row =
+          jdbc.queryForMap(
+              "SELECT actor_account_id, occurred_at, old_values::text AS old,"
+                  + " new_values::text AS new FROM audit_event"
+                  + " WHERE event_type = ? AND target_id = ?",
+              event,
+              target.toString());
+      assertThat(row.get("actor_account_id")).as(event).isEqualTo(admin.accountId());
+      assertThat(row.get("occurred_at")).as(event).isNotNull();
+      boolean deactivated = event.equals("ACCOUNT_DEACTIVATED");
+      assertThat((String) row.get("old")).as(event).contains("\"active\": " + deactivated);
+      assertThat((String) row.get("new")).as(event).contains("\"active\": " + !deactivated);
+    }
   }
 
   private boolean isActive(UUID account) {

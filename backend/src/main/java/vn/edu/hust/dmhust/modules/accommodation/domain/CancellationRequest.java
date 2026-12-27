@@ -94,6 +94,30 @@ public final class CancellationRequest {
         null);
   }
 
+  /** The request decided at {@code now} by {@code reviewer}; the staff reason may be null. */
+  // TRACE: US-S2-F14-004 AC-S2-F14-004-04
+  public CancellationRequest decide(
+      boolean approved, UUID reviewer, String staffReason, Instant now) {
+    if (status != CancellationRequestStatus.PENDING) {
+      throw AccommodationError.CANCELLATION_REQUEST_STATE_CONFLICT.exception();
+    }
+    return new CancellationRequest(
+        id,
+        assignmentId,
+        reason,
+        approved ? CancellationRequestStatus.APPROVED : CancellationRequestStatus.REJECTED,
+        submittedAt,
+        null,
+        Objects.requireNonNull(now, "now"),
+        Objects.requireNonNull(reviewer, "reviewer"),
+        staffReason);
+  }
+
+  /** An optional reason: absent or blank is null, anything else follows {@link #validReason}. */
+  public static String optionalReason(String raw) {
+    return raw == null || raw.isBlank() ? null : validReason(raw);
+  }
+
   private static DomainException invalidReason(String code, String message) {
     return DomainException.validation(List.of(new ValidationError("reason", code, message)));
   }

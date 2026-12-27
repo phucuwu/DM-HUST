@@ -27,8 +27,9 @@ import vn.edu.hust.dmhust.platform.web.PageQuery;
  * The Finance debt report and its CSV export (S2-F17 contract http-api §2).
  *
  * <p>Off unless {@code dms.notification.debt-report.enabled=true}: the report reads C's posted
- * balances, whose tables are not in the master changelog yet (S2-F15 T027). Until they are, the
- * endpoints do not exist rather than failing on missing tables.
+ * balances, so without their tables the endpoints do not exist rather than failing. {@code
+ * application.yml} turns it on now that C's {@code finance/} changesets are in the master changelog
+ * (record 22 C-3).
  */
 @RestController
 @ConditionalOnProperty(name = "dms.notification.debt-report.enabled", havingValue = "true")

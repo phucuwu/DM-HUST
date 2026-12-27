@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.*;
 import java.sql.*;
 import java.util.UUID;
 import org.junit.jupiter.api.*;
-import vn.edu.hust.dmhust.support.SharedPostgres;
 
 class FinancialReferenceSchemaIT {
   private static final String CHANGE = "db/changelog/finance/018-finance-financial-reference.xml";
@@ -61,12 +60,7 @@ class FinancialReferenceSchemaIT {
   @Test
   @Tag("AC-S2-F15-008-03")
   void upgradingExistingFinancePrefixPreservesRowsAndRerunsExactlyOnce() throws Exception {
-    var url = SharedPostgres.freshDatabase();
-    FinanceSchemaFixtureSupport.migrate(url, "db/changelog/db.changelog-master.xml");
-    for (var file : FinanceSchemaFixtureSupport.FILES) {
-      if (file.startsWith("018-")) break;
-      FinanceSchemaFixtureSupport.migrate(url, "db/changelog/finance/" + file);
-    }
+    var url = FinanceSchemaFixtureSupport.upgradeFrom("018-finance-financial-reference.xml");
     var id = UUID.randomUUID();
     try (var connection = FinanceSchemaFixtureSupport.connect(url);
         var sql = connection.createStatement()) {
@@ -113,12 +107,7 @@ class FinancialReferenceSchemaIT {
   @Test
   @Tag("AC-S2-F15-008-03")
   void invalidLegacyInfiniteTimeBlocksValidationWithoutChangingItsEvidence() throws Exception {
-    var url = SharedPostgres.freshDatabase();
-    FinanceSchemaFixtureSupport.migrate(url, "db/changelog/db.changelog-master.xml");
-    for (var file : FinanceSchemaFixtureSupport.FILES) {
-      if (file.startsWith("018-")) break;
-      FinanceSchemaFixtureSupport.migrate(url, "db/changelog/finance/" + file);
-    }
+    var url = FinanceSchemaFixtureSupport.upgradeFrom("018-finance-financial-reference.xml");
     var id = UUID.randomUUID();
     try (var connection = FinanceSchemaFixtureSupport.connect(url);
         var sql = connection.createStatement()) {

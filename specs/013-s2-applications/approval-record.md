@@ -398,3 +398,21 @@ The questions, as drafted and sent to the user on 2026-12-09 (option A was the p
 | Queue DTOs | "Duyệt" | `QueueEntry` and `QueueEntryPage` of [contracts/http-api.md](contracts/http-api.md) "Queue DTOs (S5)" are frozen as written (constitution §VI). Closes S5-M1. |
 
 Still open: S5-H1 and S6-H1 (architect), OPEN-04 / S5-H2 (lead), S6-H2 (A). T075 and T096 stay open until they are answered.
+
+---
+
+# Architect, lead and A answers relayed for S5 and S6, 2026-12-22
+
+**Type:** the user's message, copied exactly: "Architect đã duyệt / Lead đã duyệt / A cũng đã duyệt". It answers B's agent, which had drafted three requests for the user to send: to the architect (S5-H1, S6-H1), to the lead (OPEN-FE-1, OPEN-04) and to A (notification-producer r1). The user relays the answers; the original messages are not in the repository. The reviewer of this PR may ask each approver to confirm on the PR.
+
+**Approvers as relayed:** the architect, the lead, and A (2.08).
+
+| Item | Approver | Answer as relayed | Effect |
+| --- | --- | --- | --- |
+| S5-H1 | Architect | "đã duyệt" | `queue_calculation.intake_id` (uuid, nullable, FK `intake`) and the unique partial index on `(intake_id) WHERE trigger = 'INITIAL_RANKING'` in a new changeset are accepted (G6). |
+| S6-H1 | Architect | "đã duyệt" | Tables `application_outcome` and the one-row `application_outcome_sequence` are accepted (G6); the counter row is taken FOR UPDATE as the last lock of every 2.04 decision transaction. |
+| OPEN-FE-1 | Lead | "đã duyệt" | The S1 to S4 routes of [contracts/http-api.md](contracts/http-api.md) are `AGREED`. |
+| OPEN-04 (S5-H2) | Lead | "đã duyệt" | OPEN-04 is closed; 004-03, 004-05, 004-07, 006-07 and 007-01 to 007-04 may leave `blocked` when S5 ships their code and tests. |
+| r1 (S6-H2, OPEN-09) | A | "đã duyệt" | [contracts/notification-producer.md](contracts/notification-producer.md) r1 is accepted as written; OPEN-09 is closed. |
+
+With G5 (2026-12-20), every entry criterion of T075 and T096 is now met.

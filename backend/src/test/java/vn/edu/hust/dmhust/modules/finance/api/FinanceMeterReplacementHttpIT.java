@@ -32,7 +32,7 @@ import vn.edu.hust.dmhust.support.*;
       "dms.finance.meter-read-api.enabled=true",
       "dms.finance.assignment-api.enabled=true",
       "dms.docs.public=true",
-      "spring.liquibase.change-log=classpath:finance-read-http-test.xml"
+      "spring.liquibase.change-log=classpath:db/changelog/db.changelog-master.xml"
     })
 @ActiveProfiles("test")
 @AutoConfigureMockMvc
