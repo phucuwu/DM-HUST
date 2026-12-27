@@ -72,9 +72,9 @@ function RequestForm() {
       else if (field === 'email' && emailError(value)) found[field] = emailError(value)!
       else if (LIMITS[field] && value.length > LIMITS[field]) found[field] = pages.common.tooLong(LIMITS[field])
     }
-    const reason = String(new FormData(event.currentTarget).get('reason') ?? '').trim()
-    if (!reason) found.reason = pages.common.reasonRequired
-    else if (reason.length > 500) found.reason = pages.common.reasonTooLong
+    const reason = String(new FormData(event.currentTarget).get('reason') ?? '')
+    if (!reason.trim()) found.reason = pages.common.reasonRequired
+    else if (reason.trim().length > 500) found.reason = pages.common.reasonTooLong
     setErrors(found)
     setNotice(null)
     if (Object.keys(found).length) return
@@ -83,7 +83,7 @@ function RequestForm() {
     setBusy(true)
     try {
       const changes = Object.fromEntries(chosen.map((f) => [f, (values[f] ?? '').trim()]))
-      await submitCorrectionRequest(changes, reason)
+      await submitCorrectionRequest(changes, reason.trim())
       await queryClient.invalidateQueries({ queryKey: ownRequestsKey })
     } catch (cause) {
       if (isApiError(cause) && cause.code === ErrorCode.CORRECTION_REQUEST_ALREADY_OPEN) {
