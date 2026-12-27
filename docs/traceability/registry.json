@@ -23377,7 +23377,7 @@
       "story_id": "US-S2-F13-008",
       "kind": "positive",
       "given_when_then": "Given an appeal, when the student attaches supporting files, then they are stored with the appeal within the agreed limits; an appeal without files is also accepted.",
-      "status": "ready",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-01 (\"A\", relayed 2026-12-08)",
@@ -32707,6 +32707,7 @@
       "symbol": "ManageAppealHandler#file",
       "ac_ids": [
         "AC-S2-F13-008-01",
+        "AC-S2-F13-008-02",
         "AC-S2-F13-008-03"
       ],
       "br_ids": []
@@ -33148,6 +33149,42 @@
       "symbol": "ApplicationWriteRepositoryAdapter#approvedInOpenWindow",
       "ac_ids": [
         "AC-S2-F13-005-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-109",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/appeal/ReadAppealFileHandler.java",
+      "symbol": "ReadAppealFileHandler#files",
+      "ac_ids": [
+        "AC-S2-F13-008-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-110",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/appeal/ReadAppealFileHandler.java",
+      "symbol": "ReadAppealFileHandler#content",
+      "ac_ids": [
+        "AC-S2-F13-008-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-111",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/domain/AppealFile.java",
+      "symbol": "AppealFile#all",
+      "ac_ids": [
+        "AC-S2-F13-008-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-112",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/infrastructure/persistence/adapter/ApplicationWriteRepositoryAdapter.java",
+      "symbol": "ApplicationWriteRepositoryAdapter#createAppealFiles",
+      "ac_ids": [
+        "AC-S2-F13-008-02"
       ],
       "br_ids": []
     },
@@ -48477,6 +48514,57 @@
       "method": "anUpholdWithAReplacedFileIsRefusedAndTheAppealStaysPending",
       "ac_ids": [
         "AC-S2-F13-008-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-008-24",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/AppealAttachmentIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.AppealAttachmentIT",
+      "method": "filesAreStoredWithTheAppealAndStaffOpenThem",
+      "ac_ids": [
+        "AC-S2-F13-008-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-008-25",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/AppealAttachmentIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.AppealAttachmentIT",
+      "method": "anAppealWithoutFilesIsAcceptedInBothForms",
+      "ac_ids": [
+        "AC-S2-F13-008-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-008-26",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/AppealAttachmentIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.AppealAttachmentIT",
+      "method": "theLargestAppealIsAcceptedAndOneMoreFileOrByteStoresNothing",
+      "ac_ids": [
+        "AC-S2-F13-008-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-008-27",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/AppealAttachmentIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.AppealAttachmentIT",
+      "method": "aFormWithoutAReasonIsRefused",
+      "ac_ids": [
+        "AC-S2-F13-008-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-008-28",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/AppealAttachmentIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.AppealAttachmentIT",
+      "method": "onlyStaffReadTheFilesAndOnlyOfThatAppeal",
+      "ac_ids": [
+        "AC-S2-F13-008-02",
+        "AC-S2-F13-009-02"
       ],
       "br_ids": []
     },

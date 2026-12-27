@@ -160,6 +160,9 @@ class OpenApiContentIT extends PostgresIT {
           // S2-F13 S7: the priority files of an application
           "GET /api/applications/{applicationId}/evidence",
           "GET /api/applications/{applicationId}/evidence/{fileId}",
+          // S2-F13 S8: the files of an appeal
+          "GET /api/appeals/{appealId}/files",
+          "GET /api/appeals/{appealId}/files/{fileId}",
           // S2-F13 S5: the shared queue
           "GET /api/allocation-queue",
           // S2-F14 S1 (T034): S-1 to S-4 of specs/014-s2-allocation-residency/contracts/http-api.md

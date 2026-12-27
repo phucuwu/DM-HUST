@@ -19,6 +19,7 @@ import vn.edu.hust.dmhust.modules.application.application.port.read.ApplicationR
 import vn.edu.hust.dmhust.modules.application.application.port.read.OwnApplicationRow;
 import vn.edu.hust.dmhust.modules.application.application.port.read.StaffApplicationReadRepository;
 import vn.edu.hust.dmhust.modules.application.domain.Appeal;
+import vn.edu.hust.dmhust.modules.application.domain.AppealFile;
 import vn.edu.hust.dmhust.modules.application.domain.Application;
 import vn.edu.hust.dmhust.modules.application.domain.ApplicationError;
 import vn.edu.hust.dmhust.modules.application.domain.ApplicationOutcome;
@@ -82,16 +83,17 @@ public class ManageAppealHandler {
 
   /**
    * The student's appeal against the latest rejection of an own application; the application stays
-   * Rejected and out of the queue (008-01, 008-03).
+   * Rejected and out of the queue (008-01, 008-03). Files are optional and stored with it (008-02).
    */
-  // TRACE: US-S2-F13-008 AC-S2-F13-008-01 AC-S2-F13-008-03
+  // TRACE: US-S2-F13-008 AC-S2-F13-008-01 AC-S2-F13-008-02 AC-S2-F13-008-03
   // TRACE: US-S2-F13-009 AC-S2-F13-009-02 AC-S2-F13-009-03
-  public OwnApplicationRow file(UUID applicationId, String reason) {
+  public OwnApplicationRow file(UUID applicationId, String reason, List<byte[]> contents) {
     UUID student = actor.requireStudent();
     applications
         .owner(applicationId)
         .filter(o -> o.studentAccountId().equals(student))
         .orElseThrow(ApplicationError::notFound);
+    List<AppealFile> files = AppealFile.all(contents);
     return transaction.execute(status -> {
       Application application =
           applications.findForUpdate(applicationId).orElseThrow(ApplicationError::notFound);
@@ -106,11 +108,15 @@ public class ManageAppealHandler {
       }
       Appeal appeal = Appeal.file(rejection, reason, clock.instant());
       applications.createAppeal(appeal);
+      applications.createAppealFiles(appeal, files);
       Map<String, Object> values = new LinkedHashMap<>();
       values.put("applicationId", applicationId.toString());
       values.put("rejectionReviewId", rejection.id().toString());
       values.put("reason", appeal.reason());
       values.put("status", appeal.status().name());
+      if (!files.isEmpty()) {
+        values.put("fileIds", files.stream().map(f -> f.id().toString()).toList());
+      }
       audit.record(
           ApplicationAudit.byStudent(
               student, "APPEAL_FILED", ApplicationAudit.TARGET_APPEAL, appeal.id(), null, values));

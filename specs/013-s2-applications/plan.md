@@ -33,7 +33,7 @@ A new backend module `application` holds intakes, applications, reviews, appeals
 | G2 Design gate | OPEN for S0 to S2, design direction for S3 to S6 (14 AR-1) |
 | G3 Registry validates | PASS for S0 to S4 (`trace.py validate --strict`) |
 | G4 Spec accepted | PASS for all 55 ACs (PO-F13-01, PO-F13-06, PO-F13-08); see the gate table in [spec.md](spec.md) |
-| G5 Plan, checklist, tasks, analyze | PASS for S3 to S7 ([approval-record.md](approval-record.md)) |
+| G5 Plan, checklist, tasks, analyze | PASS for S3 to S7 ([approval-record.md](approval-record.md)); S8 waits for the reviewer on its PR |
 | G6 Schema re-check | OPEN for the six tables (14 AR-2); the EXCLUDE constraint waits for the `btree_gist` changeset (14 AR-4) |
 | G7 to G9 | S1 to S4 on `main` with `./mvnw verify` green in CI and a human review per PR; S5 and S6 not started |
 
@@ -89,7 +89,7 @@ The per-student key is a platform advisory transaction lock on a namespace and t
 | S5 | Queue read, claim and probe interfaces (US-006, US-007) | S3, S4; D and the lead agree contract r2 | Interfaces merged with S0. **Coded 2026-12-27** in three PRs: queue read (#194), claim, ranking history |
 | S6 | Outcomes for 2.08 (009-04). **Coded 2026-12-27** in two PRs: audit context and scope, outcome feed | Pull cursor feed (L-8); shapes agreed with A (2.08) | No |
 | S7 | Profile evidence: files behind claims and points, staff file routes (002-08, 005-01, 005-03, 005-05, 008-05). **Coded 2026-12-28 (`feat/s2-applications-s7-*`)** | S4; C-02 | Yes |
-| S8 | Review again after a profile file changes (005-04); files with an appeal (008-02) | S7; C-02 change notice; G6 of `application_appeal_file` | Yes |
+| S8 | Review again after a profile file changes (005-04); files with an appeal (008-02). **Coded 2026-12-28 (`feat/s2-applications-s8-*`)** | S7; C-02 change notice; G6 of `application_appeal_file` | Yes |
 
 **Critical path:** the PO's acceptance (Q1) and the architect's G2 and G6. A's eligibility contract (C-01) is agreed and on `main` (#47), so S3 also needs D's `TransactionKeyLock` (C-14) and `AssignmentOverlapProbe` implementation.
 

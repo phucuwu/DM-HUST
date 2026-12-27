@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import vn.edu.hust.dmhust.modules.application.domain.Appeal;
+import vn.edu.hust.dmhust.modules.application.domain.AppealFile;
 import vn.edu.hust.dmhust.modules.application.domain.Application;
 import vn.edu.hust.dmhust.modules.application.domain.ApplicationOutcome;
 import vn.edu.hust.dmhust.modules.application.domain.ReviewDecision;
@@ -76,6 +77,9 @@ public interface ApplicationWriteRepository {
   Optional<UUID> appealApplication(UUID appealId);
 
   void createAppeal(Appeal appeal);
+
+  /** The files of a new appeal, stored at its filing instant (008-02). */
+  void createAppealFiles(Appeal appeal, List<AppealFile> files);
 
   /** Stores an appeal's decision. */
   void saveAppeal(Appeal appeal);

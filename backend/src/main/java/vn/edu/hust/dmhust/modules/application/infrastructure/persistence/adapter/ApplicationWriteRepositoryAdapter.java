@@ -16,6 +16,7 @@ import org.springframework.stereotype.Repository;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import vn.edu.hust.dmhust.modules.application.domain.Appeal;
+import vn.edu.hust.dmhust.modules.application.domain.AppealFile;
 import vn.edu.hust.dmhust.modules.application.domain.AppealStatus;
 import vn.edu.hust.dmhust.modules.application.domain.Application;
 import vn.edu.hust.dmhust.modules.application.domain.ApplicationDetails;
@@ -295,6 +296,23 @@ public class ApplicationWriteRepositoryAdapter implements ApplicationWriteReposi
         p.decisionNote(),
         p.decidedBy(),
         ts(p.decidedAt()));
+  }
+
+  // TRACE: US-S2-F13-008 AC-S2-F13-008-02
+  @Override
+  public void createAppealFiles(Appeal appeal, List<AppealFile> files) {
+    for (AppealFile f : files) {
+      jdbc.update(
+          "INSERT INTO application_appeal_file (id, appeal_id, content, content_type, size_bytes,"
+              + " sha256, uploaded_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+          f.id(),
+          appeal.id(),
+          f.content(),
+          f.contentType(),
+          f.content().length,
+          f.sha256(),
+          ts(appeal.filedAt()));
+    }
   }
 
   @Override

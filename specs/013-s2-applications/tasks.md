@@ -619,11 +619,11 @@ A's interfaces are on `main` (`notification.contract.ApplicationOutcomeFeed`, `A
 
 ## Phase 37: Files with an appeal (US-S2-F13-008)
 
-- [ ] T120 Changeset `backend/src/main/resources/db/changelog/application/012-appeal-file.xml`.
-- [ ] T121 [P] [US8] Write `AppealAttachmentIT.java`: with and without files; count, size, type and empty file refused with nothing stored; staff list and open them; other roles 403; a file of another appeal 404.
-- [ ] T122 [US8] Store the files in `ManageAppealHandler.file`; the multipart form of the student route.
-- [ ] T123 [US8] The two staff routes over a `ReadAppealFileHandler`.
-- [ ] T124 Raise `spring.servlet.multipart.max-request-size` to hold 5 files; the size of one file stays.
+- [X] T120 Changeset `backend/src/main/resources/db/changelog/application/012-appeal-file.xml`.
+- [X] T121 [P] [US8] Write `AppealAttachmentIT.java`: with and without files; count, size, type and empty file refused with nothing stored; staff list and open them; other roles 403; a file of another appeal 404.
+- [X] T122 [US8] Store the files in `ManageAppealHandler.file`; the multipart form of the student route.
+- [X] T123 [US8] The two staff routes over a `ReadAppealFileHandler`.
+- [X] T124 Raise `spring.servlet.multipart.max-request-size` to hold 5 files; the size of one file stays.
 
 ## Phase 38: Close-out (S8)
 
