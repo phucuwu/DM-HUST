@@ -1,24 +1,33 @@
-import { getLanguage } from './language'
+import { getLanguage, type Language } from './language'
 
 // Business timezone is Asia/Ho_Chi_Minh (constitution V). Vietnamese: 25/11/2026,
 // English: 25 Nov 2026 (AC-S1-F11-001-03).
-const dateFormats = {
-  vi: new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' }),
-  en: new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' }),
-}
+const locales = { vi: 'vi-VN', en: 'en-GB' }
+const dateFormats: Partial<Record<Language, Intl.DateTimeFormat>> = {}
+const longDateFormats: Partial<Record<Language, Intl.DateTimeFormat>> = {}
 
 export function formatDate(iso: string): string {
-  return dateFormats[getLanguage()].format(new Date(iso))
-}
-
-const longDateFormats = {
-  vi: new Intl.DateTimeFormat('vi-VN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' }),
-  en: new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' }),
+  const lang = getLanguage()
+  dateFormats[lang] ??= new Intl.DateTimeFormat(locales[lang], {
+    day: lang === 'vi' ? '2-digit' : 'numeric',
+    month: lang === 'vi' ? '2-digit' : 'short',
+    year: 'numeric',
+    timeZone: 'Asia/Ho_Chi_Minh',
+  })
+  return dateFormats[lang].format(new Date(iso))
 }
 
 // Today on the home banner: "Thứ Năm, 26 tháng 11, 2026" / "Thursday 26 November 2026".
 export function formatLongDate(date: Date): string {
-  const text = longDateFormats[getLanguage()].format(date)
+  const lang = getLanguage()
+  longDateFormats[lang] ??= new Intl.DateTimeFormat(locales[lang], {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'Asia/Ho_Chi_Minh',
+  })
+  const text = longDateFormats[lang].format(date)
   return text.charAt(0).toUpperCase() + text.slice(1)
 }
 
