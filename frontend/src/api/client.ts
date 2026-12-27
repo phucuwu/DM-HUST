@@ -43,15 +43,12 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     // The refresh belongs to all callers. Only cancel this caller's replay.
     const refreshed = await refreshSession(sentAt)
     options.signal?.throwIfAborted()
-    if (!refreshed) {
-      listener?.({ type: 'session-expired' })
-      throw first
-    }
+    if (!refreshed) throw first
     response = await send(path, options)
   }
 
   if (response.status === 204) return undefined as T
-  const envelope = await readEnvelope<T>(response)
+  const envelope = await readEnvelope<T>(response, options.signal)
   options.signal?.throwIfAborted()
   if (response.ok && envelope?.success) return envelope.data
 
@@ -70,7 +67,11 @@ export function refreshSession(sentAt: number): Promise<boolean> {
   refreshing ??= withLock(async () => {
     if (lastRefreshAt() > sentAt) return true
     const response = await send('/api/auth/refresh', { method: 'POST', background: true }).catch(() => null)
-    if (response?.status !== 204) return false
+    if (response?.status !== 204) {
+      // Report the shared failure once, even if the initiating query has gone away.
+      listener?.({ type: 'session-expired' })
+      return false
+    }
     saveRefreshAt(Date.now())
     return true
   }).finally(() => {
@@ -137,11 +138,14 @@ function withQuery(path: string, query: RequestOptions['query']): string {
   return text ? `${path}?${text}` : path
 }
 
-async function readEnvelope<T>(response: Response): Promise<Envelope<T> | null> {
+async function readEnvelope<T>(response: Response, signal?: AbortSignal): Promise<Envelope<T> | null> {
   if (!(response.headers.get('Content-Type') ?? '').includes('json')) return null
   try {
     return (await response.json()) as Envelope<T>
-  } catch {
+  } catch (error) {
+    signal?.throwIfAborted()
+    // A connection can fail after fetch resolves but before the body finishes.
+    if (response.ok && error instanceof TypeError) throw new ApiError(0, ErrorCode.NETWORK_ERROR, 'Network error')
     return null
   }
 }

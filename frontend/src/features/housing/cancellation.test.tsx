@@ -1,10 +1,12 @@
 import { QueryClientProvider } from '@tanstack/react-query'
 import { renderHook, waitFor } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
+import { setApiListener } from '../../api/client'
 import { createQueryClient } from '../../app/queryClient'
 import { useRoomHistory, useRooms } from './api'
 
 afterEach(() => {
+  setApiListener(null)
   vi.restoreAllMocks()
 })
 
@@ -55,10 +57,49 @@ it('AC-S1-F10-001-03 keeps the shared building options alive until the last hist
   await waitFor(() => expect(client.getQueryCache().getAll()).toHaveLength(0))
 })
 
-it('AC-S1-F10-001-03 reports a dropped connection and allows retrying the current history', async () => {
+it('AC-S1-F09-001-03 ignores a late 401 after the user returns to the same filter', async () => {
+  const listener = vi.fn()
+  setApiListener(listener)
+  const stale = Response.json({ success: false, error: { code: 'AUTH_REQUIRED' } }, { status: 401 })
+  let finish!: () => void
+  const body = new Promise<void>((resolve) => { finish = resolve })
+  const read = stale.json.bind(stale)
+  const json = vi.spyOn(stale, 'json').mockImplementation(() => body.then(read))
   const fetch = vi.spyOn(globalThis, 'fetch')
-    .mockRejectedValueOnce(new TypeError('Connection lost'))
-    .mockResolvedValueOnce(Response.json({ success: true, data: { source: 'UNAVAILABLE', entries: [] } }))
+    .mockResolvedValueOnce(stale)
+    .mockResolvedValueOnce(Response.json({ success: true, data: { items: [] } }))
+    .mockResolvedValueOnce(Response.json({ success: true, data: { items: [{ id: 'current' }] } }))
+    .mockRejectedValue(new Error('Unexpected refresh'))
+  const client = createQueryClient()
+  const hook = renderHook((buildingId) => useRooms({ page: 0, buildingId }), {
+    initialProps: 'B5',
+    wrapper: ({ children }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>,
+  })
+  await waitFor(() => expect(json).toHaveBeenCalled())
+  hook.rerender('B6')
+  hook.rerender('B5')
+  await waitFor(() => expect(hook.result.current.isSuccess).toBe(true))
+  finish()
+  await json.mock.results[0].value
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  expect(fetch).toHaveBeenCalledTimes(3)
+  expect(listener).not.toHaveBeenCalled()
+  expect(hook.result.current.data?.items).toEqual([{ id: 'current' }])
+  hook.unmount()
+  client.clear()
+})
+
+it.each(['before headers', 'during body'])('AC-S1-F10-001-03 retries a dropped connection %s', async (stage) => {
+  const fetch = vi.spyOn(globalThis, 'fetch')
+  const error = new TypeError('Connection lost')
+  if (stage === 'before headers') {
+    fetch.mockRejectedValueOnce(error)
+  } else {
+    const response = Response.json({})
+    vi.spyOn(response, 'json').mockRejectedValueOnce(error)
+    fetch.mockResolvedValueOnce(response)
+  }
+  fetch.mockResolvedValueOnce(Response.json({ success: true, data: { source: 'UNAVAILABLE', entries: [] } }))
   const client = createQueryClient()
   const hook = renderHook(() => useRoomHistory('capacity', 'B5'), {
     wrapper: ({ children }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>,

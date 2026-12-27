@@ -138,6 +138,20 @@ describe('refresh and session', () => {
     expect(events).toEqual([{ type: 'session-expired' }])
   })
 
+  it('AC-S1-F06-005-04 reports a failed refresh even if its only caller leaves', async () => {
+    const events: ApiEvent[] = []
+    setApiListener((event) => events.push(event))
+    signInAs(STUDENT)
+    mockState.accessValid = false
+    mockState.refreshValid = false
+    const controller = new AbortController()
+    server.use(http.post('/api/auth/refresh', () => {
+      controller.abort()
+    }))
+    await expect(request('/api/me', { signal: controller.signal })).rejects.toMatchObject({ name: 'AbortError' })
+    expect(events).toEqual([{ type: 'session-expired' }])
+  })
+
   it('AC-S1-F06-005-05 marks background requests', async () => {
     signInAs(STUDENT)
     await request('/api/me', { background: true })
