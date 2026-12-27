@@ -33,7 +33,7 @@ A new backend module `application` holds intakes, applications, reviews, appeals
 | G2 Design gate | OPEN for S0 to S2, design direction for S3 to S6 (14 AR-1) |
 | G3 Registry validates | PASS for S0 to S4 (`trace.py validate --strict`) |
 | G4 Spec accepted | PASS for all 55 ACs (PO-F13-01, PO-F13-06, PO-F13-08); see the gate table in [spec.md](spec.md) |
-| G5 Plan, checklist, tasks, analyze | PASS for S3 and S4; S5 and S6 waiting |
+| G5 Plan, checklist, tasks, analyze | PASS for S3 to S7 ([approval-record.md](approval-record.md)) |
 | G6 Schema re-check | OPEN for the six tables (14 AR-2); the EXCLUDE constraint waits for the `btree_gist` changeset (14 AR-4) |
 | G7 to G9 | S1 to S4 on `main` with `./mvnw verify` green in CI and a human review per PR; S5 and S6 not started |
 

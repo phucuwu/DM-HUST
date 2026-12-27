@@ -551,7 +551,7 @@ A's interfaces are on `main` (`notification.contract.ApplicationOutcomeFeed`, `A
 
 # Tasks, slice S7: profile evidence (002-08, 005-01, 005-03, 005-05, 008-05)
 
-**Not approved.** No code before G5 for this part and an answer to S7-H1 to S7-H3 of [analysis-report.md](analysis-report.md). The tasks assume the recommended answers.
+**G5 PASS 2026-12-27**, with the recommended answers to S7-H1 to S7-H3 ([approval-record.md](approval-record.md)). No code before T106 passes: the S5 and S6 PRs are not merged yet.
 
 | Story | ACs that S7 proves | Partly, or later |
 | --- | --- | --- |

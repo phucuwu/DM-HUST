@@ -22,6 +22,8 @@
 | GET `/api/intakes/{intakeId}` | `ACCOMMODATION_INTAKE_MANAGE` | → Intake | 200 | 001-01 |
 | GET `/api/applications` | `ACCOMMODATION_APPLICATION_REVIEW` | `intakeId`, `status`, page; default sort `submittedAt,asc` then `reference` → ApplicationSummaryPage | 200 | 005-01 |
 | GET `/api/applications/{applicationId}` | `ACCOMMODATION_APPLICATION_REVIEW` | → StaffApplication (revisions, reviews, appeal) | 200 | 005-01 |
+| GET `/api/applications/{applicationId}/evidence` | `ACCOMMODATION_APPLICATION_REVIEW` | → list of the student's files at the cutoff (S7) | 200 | 005-03, 005-05 |
+| GET `/api/applications/{applicationId}/evidence/{fileId}` | `ACCOMMODATION_APPLICATION_REVIEW` | → the file's bytes, as an attachment (S7) | 200 | 005-03, 009-02 |
 | POST `/api/applications/{applicationId}/approve` | `ACCOMMODATION_APPLICATION_REVIEW` | `{revision, disabilityPoint, hardshipPoint, evidenceRefs}` → StaffApplication | 200 | 005-01 to 005-03, 005-07 |
 | POST `/api/applications/{applicationId}/reject` | `ACCOMMODATION_APPLICATION_REVIEW` | `{revision, reason}` → StaffApplication | 200 | 005-01, 005-02, 005-07 |
 | GET `/api/allocation-queue` | `ACCOMMODATION_APPLICATION_REVIEW` | page → QueueEntryPage (order of contract r2 §2) | 200 | 006-01 |
@@ -114,6 +116,16 @@ Frozen by the frontend lead on 2026-12-20 ([approval-record.md](../approval-reco
 | UpholdRequest | `decisionNote` (optional, at most 1000), `disabilityPoint`, `hardshipPoint`, `evidenceRefs` as in ApproveRequest |
 | DismissRequest | `decisionNote` (required, nonblank, at most 1000) |
 
+### Evidence routes (S7)
+
+Agreed 2026-12-27 (S7-H1 to S7-H3, [approval-record.md](../approval-record.md)); not built yet.
+
+- The list holds the metadata of C-02 `EvidenceFile`: `fileId`, `slot`, `version`, `contentType`, `sizeBytes`, `sha256`, `uploadedAt`; ordered by `slot`.
+- A slot starting with `disability` supports the disability claim, one starting with `hardship` the hardship claim.
+- The cutoff is the one the decision uses (T112): for a review, now while the window is open and the closing instant after it; for an appeal, now.
+- A point of 1 needs at least one reference of that category in `evidenceRefs`.
+- A file that is not this student's gives 404. The content is sent with its stored type and `nosniff`.
+
 ### Queue DTOs (S5)
 
 **Proposed, not frozen** (analysis S5-M1). The frontend lead freezes this before the endpoint ships (T075).
@@ -138,7 +150,7 @@ Frozen by the frontend lead on 2026-12-20 ([approval-record.md](../approval-reco
 | `STAY_OUTSIDE_INTAKE` | 409 | Dates outside the intake's stay range (002-04) |
 | `APPLICATION_ACTIVE_EXISTS` | 409 | Another active application in the same intake (002-05) |
 | `ASSIGNMENT_STAY_OVERLAP` | 409 | Overlap with an Allocated or CheckedIn assignment (002-06) |
-| `EVIDENCE_REQUIRED` | 409 | A claim without supporting profile files (002-08, blocked) |
+| `EVIDENCE_REQUIRED` | 409 | A claim without supporting profile files (002-08, S7) |
 | `APPEAL_PENDING` | 409 | New application while an appeal for the intake is pending (002-09) |
 | `APPLICATION_REVISION_CHANGED` | 409 | Stale `revision` (005-07 and every command) |
 | `APPLICATION_STATE_CONFLICT` | 409 | Command not allowed in the current status |

@@ -416,3 +416,20 @@ Still open: S5-H1 and S6-H1 (architect), OPEN-04 / S5-H2 (lead), S6-H2 (A). T075
 | r1 (S6-H2, OPEN-09) | A | "đã duyệt" | [contracts/notification-producer.md](contracts/notification-producer.md) r1 is accepted as written; OPEN-09 is closed. |
 
 With G5 (2026-12-20), every entry criterion of T075 and T096 is now met.
+
+---
+
+# G5 for slice S7 accepted, lead and A answers relayed, 2026-12-27
+
+**Type:** two messages of the user, copied exactly. "Duyệt hết", after B's agent reported that S7 waits for G5 and for S7-H1 to S7-H3. Then "Cả hai đã đồng ý", in answer to whether the lead and A agree to S7-H1 to S7-H3. The user relays the answers of the lead and A; the original messages are not in the repository. The reviewer of this PR may ask each approver to confirm on the PR.
+
+**Approvers as stated:** the user, as reviewer (Q8-LD-3) and frontend lead; as relayed, the lead and A.
+
+| Item | Approver | Effect |
+| --- | --- | --- |
+| G5, slice S7 | User, as reviewer | G5 PASS for S7: [tasks.md](tasks.md) T106 to T115 and the S7 part of [analysis-report.md](analysis-report.md). |
+| S7-H1 | Lead and A (relayed) | A file supports disability when its slot starts with `disability`, hardship when it starts with `hardship`. The profile page uses these prefixes. No schema or DTO change. |
+| S7-H2 | Lead (relayed) | A point of 1 needs at least one accepted reference of that category; a point of 0 needs none. |
+| S7-H3 | Lead (relayed) and the user as frontend lead | The two staff evidence routes are agreed, as written in [contracts/http-api.md](contracts/http-api.md) "Evidence routes (S7)". |
+
+**Not met yet:** T106 also asks that the S5 and S6 PRs are merged. T106 stays open and no S7 code starts before that, or before the reviewer changes that criterion.
