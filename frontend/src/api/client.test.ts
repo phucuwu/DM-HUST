@@ -98,6 +98,22 @@ describe('CSRF', () => {
 })
 
 describe('refresh and session', () => {
+  it('AC-S1-F06-005-03 skips a cancelled replay without cancelling the shared refresh', async () => {
+    signInAs(STUDENT)
+    mockState.accessValid = false
+    const controller = new AbortController()
+    server.use(http.post('/api/auth/refresh', () => {
+      controller.abort()
+      // Let the normal refresh handler rotate the session for the other caller.
+    }))
+    const cancelled = request('/api/me/home', { signal: controller.signal })
+    const active = request('/api/me')
+    await expect(cancelled).rejects.toMatchObject({ name: 'AbortError' })
+    await expect(active).resolves.toMatchObject({ email: STUDENT })
+    expect(mockState.refreshCalls).toBe(1)
+    expect(seen.filter((s) => s.path === '/api/me/home')).toHaveLength(1)
+  })
+
   it('AC-S1-F06-005-03 refreshes once for parallel 401s and repeats each request', async () => {
     signInAs(STUDENT)
     mockState.accessValid = false

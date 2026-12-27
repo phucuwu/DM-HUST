@@ -6,6 +6,7 @@ type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 
 export interface RequestOptions {
   method?: Method
+  signal?: AbortSignal
   body?: unknown
   query?: Record<string, string | number | undefined>
   // Not triggered by the user (refetch on focus, start-up check): never counts as activity (SD-04).
@@ -37,8 +38,12 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
 
   if (response.status === 401 && !options.skipRefresh) {
     const first = await toError(response)
+    options.signal?.throwIfAborted()
     if (first.code !== ErrorCode.AUTH_REQUIRED) throw first
-    if (!(await refreshSession(sentAt))) {
+    // The refresh belongs to all callers. Only cancel this caller's replay.
+    const refreshed = await refreshSession(sentAt)
+    options.signal?.throwIfAborted()
+    if (!refreshed) {
       listener?.({ type: 'session-expired' })
       throw first
     }
@@ -47,6 +52,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
 
   if (response.status === 204) return undefined as T
   const envelope = await readEnvelope<T>(response)
+  options.signal?.throwIfAborted()
   if (response.ok && envelope?.success) return envelope.data
 
   const error = await toError(response, envelope)
@@ -110,11 +116,13 @@ async function send(path: string, options: RequestOptions): Promise<Response> {
     }
     return await fetch(withQuery(path, options.query), {
       method,
+      signal: options.signal,
       headers,
       credentials: 'include',
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
     })
   } catch {
+    options.signal?.throwIfAborted()
     throw new ApiError(0, ErrorCode.NETWORK_ERROR, 'Network error')
   }
 }
