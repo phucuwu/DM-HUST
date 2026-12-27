@@ -88,7 +88,11 @@ export function OccupancyPage() {
               {report.data.rooms.length === 0 ? (
                 <EmptyState>{housing.empty}</EmptyState>
               ) : (
-                <ReportTable rows={report.data.rooms} head={[housing.field.building, housing.field.floor, housing.field.roomNumber, housing.field.status, housing.field.roomType, ...measureHead, housing.occupancy.allocatable]}>
+                <ReportTable
+                  key={`${roomStatus}:${building}`}
+                  rows={report.data.rooms}
+                  head={[housing.field.building, housing.field.floor, housing.field.roomNumber, housing.field.status, housing.field.roomType, ...measureHead, housing.occupancy.allocatable]}
+                >
                   {(r) => (
                     <tr key={`${r.building}-${r.roomNumber}`} className={rowClass}>
                       <td className={cell}>{r.building}</td>

@@ -29,8 +29,11 @@ describe('US-S1-F09-005 occupancy dashboard', () => {
     expect(bodyRows(tables()[1])).toHaveLength(50)
     expect(screen.queryByText('R50')).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Trang sau' }))
+    await user.click(screen.getByRole('checkbox', { name: 'Hiển thị tất cả các dòng để tìm kiếm và in' }))
+    expect(bodyRows(tables()[1])).toHaveLength(51)
     await user.selectOptions(screen.getByLabelText('Trạng thái phòng'), 'Available')
     expect(await screen.findByText('R0')).toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByText('R50')).not.toBeInTheDocument())
     expect(app.location()).toBe('/tinh-hinh-cho-o?roomStatus=Available')
   })
 
@@ -41,6 +44,7 @@ describe('US-S1-F09-005 occupancy dashboard', () => {
     await waitFor(() => expect(tables()).toHaveLength(2))
     expect(bodyRows(tables()[0])).toHaveLength(3)
     expect(bodyRows(tables()[1])).toHaveLength(3)
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
     const b9 = within(tables()[0]).getByText('B9').closest('tr')!
     expect(within(b9).getByText('—')).toBeInTheDocument()
     const user = userEvent.setup()

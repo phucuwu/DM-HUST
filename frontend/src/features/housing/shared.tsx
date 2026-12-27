@@ -1,5 +1,5 @@
 import { ArrowLeft, SearchX } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { isApiError } from '../../api/errors'
 import { housing, pages, text } from '../../shared/messages'
@@ -57,10 +57,12 @@ export function ReportTable<T>({ head, rows, children }: {
   children: (row: T, index: number) => ReactNode
 }) {
   const [params, setParams] = useSearchParams()
+  const [showAll, setShowAll] = useState(false)
   const totalPages = Math.max(1, Math.ceil(rows.length / REPORT_PAGE_SIZE))
   const requested = Number(params.get('page'))
   const page = Number.isSafeInteger(requested) && requested > 0 ? Math.min(requested, totalPages - 1) : 0
   const start = page * REPORT_PAGE_SIZE
+  const visibleRows = showAll ? rows : rows.slice(start, start + REPORT_PAGE_SIZE)
 
   const onPage = (value: number) => {
     const next = new URLSearchParams(params)
@@ -71,8 +73,14 @@ export function ReportTable<T>({ head, rows, children }: {
 
   return (
     <>
-      <Table head={head}>{rows.slice(start, start + REPORT_PAGE_SIZE).map(children)}</Table>
-      <Pager page={page} totalPages={totalPages} onPage={onPage} />
+      {totalPages > 1 && (
+        <label className="mb-2 flex items-center gap-2 text-sm print:hidden">
+          <input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} />
+          {pages.common.showAllRows}
+        </label>
+      )}
+      <Table head={head}>{visibleRows.map(children)}</Table>
+      {!showAll && <Pager page={page} totalPages={totalPages} onPage={onPage} />}
     </>
   )
 }

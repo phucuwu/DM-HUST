@@ -6,6 +6,7 @@ import { rentHistory } from '../../mocks/fixtures'
 import { server } from '../../mocks/server'
 import { signInAs } from '../../mocks/state'
 import { renderApp } from '../../test/renderApp'
+import { setLanguage } from '../../shared/language'
 import { vi } from '../../shared/messages.vi'
 import { capture } from './testUtils'
 
@@ -14,6 +15,31 @@ afterEach(() => server.events.removeAllListeners())
 const rows = () => within(screen.getByRole('table')).getAllByRole('row').slice(1)
 
 describe('US-S1-F10-001 room rent and capacity history', () => {
+  it('AC-S1-F10-001-02 shows all filtered capacity rows on request and returns to the same page', async () => {
+    setLanguage('en')
+    const entries = Array.from({ length: 51 }, (_, i) => ({
+      building: 'B5', floor: 3, roomNumber: `C${i}`, roomType: null, effectiveFrom: '2025-09-01T00:00:00+07:00', beds: 4,
+    }))
+    server.use(
+      http.get('/api/occupancy/capacity-history', () =>
+        HttpResponse.json({ success: true, data: { source: 'SYNTHETIC_DEV_ONLY', entries }, message: null }),
+      ),
+    )
+    signInAs('ha.pt@ktx.hust.edu.vn')
+    const path = '/lich-su-phong?tab=capacity&building=B5&page=1'
+    const app = renderApp(path)
+    const user = userEvent.setup()
+    const toggle = await screen.findByRole('checkbox', { name: 'Show all rows for search and printing' })
+    expect(rows()).toHaveLength(1)
+    await user.click(toggle)
+    expect(rows()).toHaveLength(51)
+    expect(screen.queryByRole('navigation', { name: 'Pagination' })).not.toBeInTheDocument()
+    expect(app.location()).toBe(path)
+    await user.click(toggle)
+    expect(rows()).toHaveLength(1)
+    expect(screen.getByText('C50')).toBeInTheDocument()
+  })
+
   it('AC-S1-F10-001-01 pages in server order and resets the page when switching tabs', async () => {
     const entries = Array.from({ length: 52 }, (_, i) => ({ ...rentHistory.entries[0], roomNumber: `R${52 - i}` }))
     server.use(

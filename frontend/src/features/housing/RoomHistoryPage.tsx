@@ -69,6 +69,7 @@ export function RoomHistoryPage() {
           <EmptyState>{housing.empty}</EmptyState>
         ) : (
           <ReportTable
+            key={`${tab}:${building}`}
             rows={history.data.entries}
             head={[
               housing.field.building,
