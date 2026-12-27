@@ -135,6 +135,28 @@ describe('US-S1-F07-003 correction requests', () => {
     expect(calls.value).toBe(1) // the GET only
   })
 
+  it('AC-S1-F07-003-02 keeps an overlong reason for editing and trims the retry', async () => {
+    signInAs('an.nv213001@sis.hust.edu.vn')
+    const box = captureBody('POST', '/api/me/student-profile/correction-requests')
+    renderApp('/ho-so/yeu-cau-sua')
+    const user = userEvent.setup()
+    const reason = await screen.findByRole('textbox', { name: 'Lý do' })
+    await user.click(reason)
+    await user.paste('a'.repeat(501))
+    await user.click(screen.getByRole('checkbox', { name: 'Ngành học' }))
+    await user.type(screen.getByRole('textbox', { name: 'Ngành học' }), 'Tin học')
+    const send = screen.getByRole('button', { name: 'Gửi yêu cầu' })
+    await user.click(send)
+    expect(screen.getByText('Lý do tối đa 500 ký tự.')).toBeInTheDocument()
+    expect(box.body).toBeUndefined()
+    expect(reason).toHaveValue('a'.repeat(501))
+    await user.clear(reason)
+    await user.paste(`  ${'b'.repeat(500)}  `)
+    await user.click(send)
+    expect(await screen.findByText('Đang chờ xử lý')).toBeInTheDocument()
+    expect(box.body).toMatchObject({ reason: 'b'.repeat(500) })
+  })
+
   it('AC-S1-F07-003-03 replaces the form when a request is open, and on 409', async () => {
     signInAs('chau.lm214502@sis.hust.edu.vn')
     const first = renderApp('/ho-so/yeu-cau-sua')
