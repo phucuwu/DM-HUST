@@ -11,7 +11,7 @@ Tests first, named with the AC ID. **Gate**: Phase 1 and later only after T001 t
 
 ## Phase 1: Foundation
 
-- [ ] T005 [P] Types `PublishedIntake`, `Intake`, `OwnApplication`, `ApplicationSummary`, `StaffApplication`, `Appeal` and the request bodies in `frontend/src/api/types.ts`; the S2-F13 codes in `frontend/src/api/errors.ts`
+- [x] T005 [P] Types `PublishedIntake`, `Intake`, `OwnApplication`, `ApplicationSummary`, `StaffApplication`, `Appeal` and the request bodies in `frontend/src/api/types.ts`; the S2-F13 codes in `frontend/src/api/errors.ts`
 - [ ] T006 [P] MSW handlers for every route in the spec, with the contract's error codes, in `frontend/src/mocks/applications.ts` and `frontend/src/mocks/applicationHandlers.ts`
 - [ ] T007 Grants, routes and menu entries in `frontend/src/features/auth/permissions.ts` and `frontend/src/app/routes.tsx`
 - [ ] T008 Queries and mutations in `frontend/src/features/applications/api.ts`
@@ -24,8 +24,8 @@ Tests first, named with the AC ID. **Gate**: Phase 1 and later only after T001 t
 
 ## Phase 3: US-002 Follow (P1)
 
-- [ ] T012 [P] [US2] Tests AC-S2-F18-002-01 to 002-03 in `frontend/src/features/applications/mine.test.tsx`
-- [ ] T013 [US2] `frontend/src/features/applications/MyApplicationsPage.tsx` and `frontend/src/features/applications/MyApplicationPage.tsx`
+- [x] T012 [P] [US2] Tests AC-S2-F18-002-01 to 002-03 in `frontend/src/features/applications/mine.test.tsx`
+- [x] T013 [US2] `frontend/src/features/applications/MyApplicationsPage.tsx` and `frontend/src/features/applications/MyApplicationPage.tsx`
 
 ## Phase 4: US-003 Edit or withdraw (P1)
 

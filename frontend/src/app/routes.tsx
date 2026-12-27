@@ -6,6 +6,8 @@ import { ChangePasswordPage } from '../features/auth/ChangePasswordPage'
 import { GateGuard, PublicOnly, RequireAuth, RequireRole } from '../features/auth/guards'
 import { LoginPage } from '../features/auth/LoginPage'
 import { DASHBOARD_ROLES, DIRECTORY_ROLES, HISTORY_ROLES, PROFILE_REVIEWER, paths, ROOM_TYPE_READERS, STAFF_ROLES } from '../features/auth/permissions'
+import { MyApplicationPage } from '../features/applications/MyApplicationPage'
+import { MyApplicationsPage } from '../features/applications/MyApplicationsPage'
 import { BuildingPage } from '../features/housing/BuildingPage'
 import { BuildingsPage } from '../features/housing/BuildingsPage'
 import { OccupancyPage } from '../features/housing/OccupancyPage'
@@ -54,6 +56,8 @@ export function AppRoutes() {
               <Route path={paths.profile} element={<ProfilePage />} />
               <Route path={paths.correctionRequest} element={<CorrectionRequestPage />} />
               <Route path={paths.history} element={<HistoryPage />} />
+              <Route path={paths.myApplications} element={<MyApplicationsPage />} />
+              <Route path={`${paths.myApplications}/:applicationId`} element={<MyApplicationPage />} />
             </Route>
             <Route element={<RequireRole roles={[PROFILE_REVIEWER]} />}>
               <Route path={paths.review} element={<ReviewQueuePage />} />

@@ -110,6 +110,9 @@ export const roomStatusLabel = live('roomStatusLabel')
 export const occupancyStatusLabel = live('occupancyStatusLabel')
 export const housingErrorText = live('housingErrorText')
 export const housing = live('housing')
+export const applicationStatusLabel = live('applicationStatusLabel')
+export const appealStatusLabel = live('appealStatusLabel')
+export const applications = live('applications')
 
 // One text per error code; server `message` text is never shown (S1-F06 FR-003).
 export function messageFor(code: string): string {

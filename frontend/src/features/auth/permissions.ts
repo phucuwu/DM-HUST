@@ -1,5 +1,5 @@
 import type { Me, Role } from '../../api/types'
-import { housing, text } from '../../shared/messages'
+import { applications, housing, text } from '../../shared/messages'
 
 // What each role may open and see in the menu, from backend/docs/ba/access-control-matrix.md and
 // the field matrix in specs/003-student-accounts/spec.md. Only pages that exist are listed
@@ -45,6 +45,8 @@ export const paths = {
   room: (id: string) => `/phong/${id}`,
   occupancy: '/tinh-hinh-cho-o',
   roomHistory: '/lich-su-phong',
+  myApplications: '/ho-so-dang-ky',
+  myApplication: (id: string) => `/ho-so-dang-ky/${id}`,
   home: '/',
 } as const
 
@@ -62,6 +64,7 @@ const ROUTES: { path: string; roles: Rule; prefix?: boolean }[] = [
   { path: paths.profile, roles: ['STUDENT'] },
   { path: paths.correctionRequest, roles: ['STUDENT'] },
   { path: paths.history, roles: ['STUDENT'] },
+  { path: paths.myApplications, roles: ['STUDENT'], prefix: true },
   { path: paths.review, roles: [PROFILE_REVIEWER] },
   { path: paths.corrections, roles: ['SYSTEM_ADMINISTRATOR'] },
   { path: paths.students, roles: STAFF_ROLES, prefix: true },
@@ -75,6 +78,7 @@ const ROUTES: { path: string; roles: Rule; prefix?: boolean }[] = [
 const NAV: (NavItem & { roles: Rule })[] = [
   { to: paths.home, get label() { return text.nav.home }, roles: 'any' },
   { to: paths.profile, get label() { return text.nav.profile }, roles: ['STUDENT'] },
+  { to: paths.myApplications, get label() { return applications.nav.mine }, roles: ['STUDENT'] },
   { to: paths.students, get label() { return text.nav.students }, roles: STAFF_ROLES },
   { to: paths.review, get label() { return text.nav.review }, roles: [PROFILE_REVIEWER] },
   { to: paths.corrections, get label() { return text.nav.corrections }, roles: ['SYSTEM_ADMINISTRATOR'] },
