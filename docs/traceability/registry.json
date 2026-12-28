@@ -26371,6 +26371,15 @@
       "br_ids": []
     },
     {
+      "id": "CODE-S1-F03-050",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/persistence/adapter/CorrectionRequestReadRepositoryAdapter.java",
+      "symbol": "CorrectionRequestReadRepositoryAdapter#open",
+      "ac_ids": [
+        "AC-S1-F03-008-05"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "CODE-S1-F05-001",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/occupancy/domain/Occupancy.java",
       "symbol": "Occupancy#count",
