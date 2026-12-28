@@ -153,10 +153,39 @@ describe('US-S1-F07-003 correction requests', () => {
     expect(await screen.findByText('Bạn đang có một yêu cầu chờ xử lý. Mỗi lúc chỉ được có một yêu cầu.')).toBeInTheDocument()
   })
 
+  it('AC-S1-F07-003-04 keeps an older open request visible and expands in server order', async () => {
+    signInAs('chau.lm214502@sis.hust.edu.vn')
+    const items = Array.from({ length: 5 }, (_, i) => ({
+      requestId: String(i),
+      submittedAt: `2026-10-0${5 - i}T08:00:00Z`,
+      status: i === 4 ? 'OPEN' : 'REJECTED',
+      changes: { faculty: `Faculty ${i}` },
+      reason: 'Transfer',
+      decisionReason: i === 4 ? null : `Decision ${i}`,
+    }))
+    server.use(http.get('/api/me/student-profile/correction-requests', () =>
+      HttpResponse.json({ success: true, data: { items, totalElements: items.length, totalPages: 1 }, message: null }),
+    ))
+    const user = userEvent.setup()
+    renderApp('/ho-so/yeu-cau-sua')
+    const toggle = await screen.findByRole('button', { name: 'Xem tất cả 5 yêu cầu', expanded: false })
+    const values = () => screen.getAllByText(/^Faculty /).map((node) => node.textContent)
+    expect(values()).toEqual(['Faculty 0', 'Faculty 1', 'Faculty 2', 'Faculty 4'])
+    toggle.focus()
+    await user.keyboard('{Enter}')
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    expect(values()).toEqual(items.map((item) => item.changes.faculty))
+    expect(screen.getByText('Decision 3')).toBeInTheDocument()
+    await user.click(toggle)
+    expect(screen.queryByText('Decision 3')).not.toBeInTheDocument()
+    expect(screen.getByText('Faculty 4')).toBeInTheDocument()
+  })
+
   it('AC-S1-F07-003-04 lists own requests with status, values and reasons', async () => {
     signInAs('chau.lm214502@sis.hust.edu.vn')
     renderApp('/ho-so/yeu-cau-sua')
     const item = (await screen.findByText('Lê Minh Châu Anh')).closest('li')!
+    expect(screen.queryByRole('button', { name: /Xem tất cả/ })).not.toBeInTheDocument()
     expect(within(item).getByText('Đang chờ xử lý')).toBeInTheDocument()
     expect(within(item).getByText('Em đã đổi tên trong giấy khai sinh, có quyết định kèm theo.')).toBeInTheDocument()
   })

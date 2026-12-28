@@ -226,6 +226,8 @@ export const en: Dictionary = {
       noField: 'Please choose at least one detail to correct.',
       fieldsLegend: 'Details to correct',
       openExists: 'You already have a waiting request. Only one request can be open at a time.',
+      showAll: (count: number) => `Show all ${count} requests`,
+      showLess: 'Show fewer requests',
       mine: 'My requests',
       none: 'You have not sent any request.',
       decision: 'Office response',
