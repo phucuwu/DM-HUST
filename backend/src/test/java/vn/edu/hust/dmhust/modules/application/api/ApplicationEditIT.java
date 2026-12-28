@@ -85,8 +85,9 @@ class ApplicationEditIT extends ApplicationWebIT {
     assertThat(read(student, id).data().get("stayStart").asText()).isEqualTo(FEB_1.toString());
   }
 
-  /** The closure part of 004-03; the allocation part waits for the claim (S5). */
+  /** The allocation part of 004-03 with a real claim is in AllocationClaimIT. */
   @Test
+  @Tag("AC-S2-F13-004-03")
   void anEditAfterClosureOrAllocationIsRefused() {
     Student student = eligibleStudent();
     UUID intake = openIntake();
