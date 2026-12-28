@@ -77,7 +77,7 @@ One row per decision, including decisions made through an appeal.
 | `decision` | varchar(10) | `APPROVED`, `REJECTED` |
 | `reason` | varchar(1000) | Required for `REJECTED` |
 | `disability_point`, `hardship_point` | smallint | 0 or 1 each; score is their sum |
-| `evidence_refs` | jsonb | File version references used; shape waits for OPEN-02 |
+| `evidence_refs` | jsonb | File version references used: `[{fileId, version}]` of `profile_evidence_file` (S7) |
 | `via_appeal_id` | uuid FK, nullable | Set when the decision results from an upheld appeal |
 | `decided_by`, `decided_at` | uuid, timestamptz | `decided_by` empty only for the automatic rejection at the review deadline, decided by the system (AC-S2-F13-005-08) |
 | `appeal_open_until` | timestamptz | For `REJECTED`: 00:00 `Asia/Ho_Chi_Minh` of the rejection date + 8 days (AC-S2-F13-008-01) |
@@ -97,7 +97,21 @@ The current score of an application is the points of its latest `APPROVED` revie
 | `decision_note` | varchar(1000) | |
 | `decided_by`, `decided_at` | uuid, timestamptz | Set once |
 
-Appeal files (`application_appeal_file`) wait for OPEN-07.
+### `application_appeal_file`
+
+Files sent with an appeal (AC-S2-F13-008-02). G6: the architect, 2026-12-28 ([approval-record.md](approval-record.md)). Stored in the transaction that files the appeal, then never changed.
+
+| Column | Type | Rule |
+| --- | --- | --- |
+| `id` | uuid PK | |
+| `appeal_id` | uuid FK not null, indexed | `application_appeal` |
+| `content` | bytea not null | |
+| `content_type` | varchar(30) not null | `application/pdf`, `image/jpeg`, `image/png` |
+| `size_bytes` | int not null | 1 to 5242880, the length of `content` |
+| `sha256` | char(64) not null | |
+| `uploaded_at` | timestamptz not null | The filing instant |
+
+At most 5 files per appeal, checked by the command.
 
 ### `queue_calculation`
 
@@ -113,6 +127,21 @@ Retained calculation history (BR-S2-APP-01, AC-S2-F13-006-05).
 | `entries` | jsonb | Ordered `[{applicationId, revision, score, applicationTime, reference}]` |
 
 The live queue is derived on read from current rows (R-05). A row here records the inputs and order at the moments listed in `trigger`, so a past order can be shown and recomputed.
+
+### `application_outcome`
+
+The review and appeal outcomes 2.08 reads by position (AC-S2-F13-009-04, S6-H1).
+
+| Column | Type | Rule |
+| --- | --- | --- |
+| `position` | bigint PK | Gapless; from `application_outcome_sequence`, taken last in the decision transaction |
+| `event_id` | uuid unique | |
+| `kind` | varchar(30) | `APPLICATION_APPROVED`, `APPLICATION_REJECTED`, `APPEAL_DECIDED` |
+| `student_account_id` | uuid | Owner of the record |
+| `record_type`, `record_ref` | varchar | `APPLICATION` and the application id, or `APPEAL` and the appeal id |
+| `recorded_at` | timestamptz | The recorded decision time |
+
+`application_outcome_sequence` has one row (`id` = 1, `last_position`). It is the last lock of every decision transaction.
 
 ## States
 

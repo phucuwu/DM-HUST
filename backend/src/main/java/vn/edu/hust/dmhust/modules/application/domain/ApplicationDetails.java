@@ -26,4 +26,10 @@ public record ApplicationDetails(
           List.of(new ValidationError("preferences", "TOO_LONG", "At most 500 characters.")));
     }
   }
+
+  /** Whether a profile file in {@code slot} supports a category claimed here. */
+  public boolean claimSupportedBy(String slot) {
+    return claimsDisability && PriorityCategory.DISABILITY.supportedBy(slot)
+        || claimsHardship && PriorityCategory.FINANCIAL_HARDSHIP.supportedBy(slot);
+  }
 }

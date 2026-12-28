@@ -1,4 +1,5 @@
 import { accounts, type MockAccount } from './fixtures'
+import { resetApplications } from './applications'
 import { resetHousing } from './housing'
 import { resetProfiles } from './profiles'
 
@@ -34,6 +35,7 @@ export function resetMockState() {
   })
   resetProfiles()
   resetHousing()
+  resetApplications()
 }
 
 export function findAccount(email: string): MockAccount | undefined {
