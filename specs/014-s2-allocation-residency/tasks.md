@@ -322,7 +322,7 @@ Production code lives under `backend/src/main/java/vn/edu/hust/dmhust/`, tests u
 | S4 arrival, moves, departure, cancellations | 002-*, 003-*, 004-04, 004-05, 005-*, 006-01, 006-02, 006-06, 009-05 | S3; C (billing guard port, OPEN-15: on `main` since PR #62, not agreed; finance schema in the master since PR #169, so FC-1 is resolved; `student` tier lock first, FC-2); PO acceptance | S3 merged; FC-2 resolved; C's revision agreed |
 | S5 clearance | 006-03 to 006-05, 006-07, 006-08 | C (readiness query C-10, OPEN-03, FC-3; the feed is on `main` since PR #62); lead (OPEN-24 operation); G6 | C's readiness query delivered and agreed |
 | S6 corrections and reversals | 007-*, 008-04 | C (OPEN-15; `REVERSED` segments in C-09, FC-5); G6; frontend lead review of HTTP v1.1 | All recorded |
-| S7 consumers | 009-04, 009-06, 008-03, occupancy switch | PO (009-04 and 009-06; the code of 009-06 is on `main`, PR #168); A (OPEN-23, the 2.08 feed, delegated to A by [DEC11] D-2: mapping of outcome kinds, [DEC6] Q-A-2; OPEN-11 `StudentHome`); C (OPEN-15; C-09 map keys, status values and `heldPlace`, FC-5); lead (owner of `EffectiveHousingFactsPort`, FC-6) | Each part separately |
+| S7 consumers | 009-04, 009-06, 008-03, occupancy switch | PO (009-04 and 009-06; the code of 009-06 is on `main`, PR #168); A (OPEN-23, the 2.08 feed, delegated to A by [DEC11] D-2: mapping of outcome kinds, [DEC6] Q-A-2; OPEN-11 `StudentHome`); C (the map keys of `ReadMonthlyRentHandler`, FC-5; C-09 itself is implemented); lead (owner of `EffectiveHousingFactsPort`, FC-6) | Each part separately |
 
 Each slice gets its own revision of this file when its entry criteria are met. No production fake, stub endpoint or `501` placeholder is written for any of them (research R-16).
 
@@ -537,7 +537,7 @@ A ticked task below means that its code and tests exist on `main`. It does not m
 - [X] T064 [P] [US1] Write `StudentOverlapRaceIT`: two allocations for one student over overlapping stays, at most one commits (001-09).
 - [X] T065 [US1] Write the cross-owner rows of r2 §7 against B's real implementations: a failure after the claim leaves the application unallocated with the same revision (row 5); B's submit racing D's allocation on the shared key (001-09).
   - `RealQueueAllocationIT`, on the base `RealQueueIT` that `CancelledAllocationQueueIT` (T100) also uses. It also covers the claim's refusals, the cutoff, two allocations of one application, and a withdrawal racing an allocation.
-  - **2026-12-28:** four tests added after a check of each S3 AC against its tests: the student's edit and withdrawal after the allocation (001-01), an arrival after the cutoff (001-04), and an allocation racing a move and a continuation of the same student (001-09). 001-01 to 001-05, 001-08 to 001-10 and 001-12 move to `implemented` in the registry; 001-11 waits for C-09.
+  - **2026-12-28:** four tests added after a check of each S3 AC against its tests: the student's edit and withdrawal after the allocation (001-01), an arrival after the cutoff (001-04), and an allocation racing a move and a continuation of the same student (001-09). 001-01 to 001-05, 001-08 to 001-10 and 001-12 move to `implemented` in the registry; 001-11 follows with C-09 (Phase 13).
 - [X] T066 [P] [US1] Write `AllocationVsDeactivationRaceIT` (DR-39) and `AllocationVsRoomStatusRaceIT` (DR-07).
 - [X] T067 [P] [US1] Write `test/…/modules/accommodation/application/AllocationCandidateReadIT.java`:
   - B's order kept;
@@ -684,22 +684,32 @@ Both ACs are `blocked` and have no `approval_ref`. **No remaining code task of t
 - [X] T107 The student sees a reversed transfer as `REVERSED` (008-04): `ResidencyCorrectionIT`.
 - [X] T108 Endpoints T-15 and T-16 and their contract: `ResidencyApiIT`, `AccommodationContractConformanceIT`, `OpenApiContentIT`.
 - [X] T109 Registry: the S6 ACs with their spec status, and their code, test and db links.
-- [ ] T110 007-02 with C's reader of the outcome: NOT RUN, C-09 is not agreed (OPEN-15, FC-5).
+- [ ] T110 007-02 with C's reader of the outcome: NOT RUN: C's reader does not exist yet. C-09 is agreed and implemented (Phase 13).
 
 ---
 
 ## Phase 12: S7, the occupancy dashboard on real data (C-18), 2026-12-27
 
-**Status: on `main` since 2026-12-28 (PR #191).** A ticked task means that its code and tests exist there; T112 is still open.
+**Status: on `main` since 2026-12-28 (PR #191).** A ticked task means that its code and tests exist there; T118 is the frontend's.
 
 **ACs:** none of S2-F14. It gives the S1-F05 dashboard its live source: 001-01, 001-05, 001-06, 001-08, 001-09, 002-02, 002-03 and 002-05. No AC changes status. (T111 is in PR #175.)
 
 - [X] T112 Entry gate: the lead's review of the two contracts (`RoomInventoryQuery` in housing, `ResidencyOccupancyQuery`), the frontend lead's review of the value `LIVE` of `source`, and the acceptance of the `draft` and `blocked` S1-F05 ACs above.
   - **2026-12-28:** met by [DEC15]: Q16-LD-1 and Q16-FE-1. The acceptance of the S1-F05 ACs is not part of it and stays with their owner.
-  - **Update (2026-12-28):** member D reports that the lead agreed to the merge of #191. No written answer to Q16-LD-1 or Q16-FE-1 is recorded, so this task stays open.
 - [X] T113 Housing contract `RoomInventoryQuery`, in its own commit: `RoomInventoryQueryIT`.
 - [X] T114 `accommodation.contract.ResidencyOccupancyQuery` and its read side.
 - [X] T115 `LiveOccupancyReadRepositoryAdapter`, `source=LIVE` and `roomId`; the synthetic source stays opt-in for development: `OccupancySourceProfileTest`.
 - [X] T116 The dashboard over real 2.05 commands, against a tally of the stored statuses: future, present, cancelled, departed, moved, reversed, overstay, no-show, type change, scope and histories: `LiveOccupancyIT`.
 - [X] T117 `occupancy-api.yaml`, the S1-F05 plan and quickstart, and the registry links.
 - [ ] T118 Frontend: add `'LIVE'` to the two `source` types in `frontend/src/api/types.ts` (frontend lead). Nothing breaks without it: the pages only test for the two old values.
+
+---
+
+## Phase 13: C-09, the residency facts for billing, 2026-12-28
+
+**ACs:** 001-11 (its billing part). The terms are FC-5 in `contracts/dependency-contracts.md`, agreed by [DEC15] Q9-C-3.
+
+- [X] T119 [US1] `ReadResidencyFactsHandler` implements `finance.contract.ResidencyFactsPort` over one read-only statement, without locks.
+- [X] T120 [US1] `ResidencyFactsIT`: overstay, held bed, move at midnight, late correction and revision mismatch, reversed move and arrival, a running and a future period, unknown stays. The nights are counted with C's `BillableNightPolicy`.
+- [X] T121 Registry: 001-11 `implemented`; contract and plan updated.
+- [ ] T122 A whole month's rent through C's `ReadMonthlyRentHandler`: NOT RUN. It keys revisions by student (C), and `EffectiveHousingFactsPort` has no producer (FC-6, lead).
