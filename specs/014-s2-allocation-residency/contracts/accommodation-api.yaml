@@ -1,6 +1,6 @@
 openapi: 3.0.3
 x-status: MIXED
-x-approval: S-1 to S-4 frozen as v1 by backend/docs/reviews/sprint2/05-approval-record-s2-f14.md L-14 (relayed 2026-12-06, no name; http-api.md section 6); wording clarified and two existing error codes listed by backend/docs/reviews/sprint2/15-approval-record-s2-f14.md Q-FE-1, Q-FE-2 (2026-12-09), no shape change; RoomLabel corrected before release by backend/docs/reviews/sprint2/16-approval-record-s2-f14.md Q-R6-1 (buildingCode, floor as string); status wording updated by backend/docs/reviews/sprint2/17-approval-record-s2-f14.md Q7-LD-5 (2026-12-13), no shape change. Operations marked x-status PROPOSED (T-1, T-2 for S3; T-3 to T-14 for S4; T-15, T-16 for S6) are implemented on draft branches but not frozen; operations marked x-status BLOCKED are shapes for producer agreement only and are not exposed.
+x-approval: S-1 to S-4 frozen as v1 by backend/docs/reviews/sprint2/05-approval-record-s2-f14.md L-14 (relayed 2026-12-06, no name; http-api.md section 6); wording clarified and two existing error codes listed by backend/docs/reviews/sprint2/15-approval-record-s2-f14.md Q-FE-1, Q-FE-2 (2026-12-09), no shape change; RoomLabel corrected before release by backend/docs/reviews/sprint2/16-approval-record-s2-f14.md Q-R6-1 (buildingCode, floor as string); status wording updated by backend/docs/reviews/sprint2/17-approval-record-s2-f14.md Q7-LD-5 (2026-12-13), no shape change. T-1 to T-16 and the status REVERSED (v1.1) frozen as implemented by backend/docs/reviews/sprint2/26-approval-record-s2-f14.md (2026-12-28); operations marked x-status BLOCKED are shapes for producer agreement only and are not exposed.
 info:
   title: S2-F14 room allocation and residency (backend)
   version: 'v1'
@@ -129,8 +129,8 @@ paths:
   /api/allocation-candidates:
     get:
       operationId: listAllocationCandidates
-      x-status: PROPOSED
-      x-review: Implemented as proposed under D's default on Q11-FE-0 to Q11-FE-3 (backend/docs/reviews/sprint2/23-approval-record-s2-f14.md); not frozen, the frontend lead's review is pending
+      x-status: FROZEN
+      x-review: Frozen as implemented by backend/docs/reviews/sprint2/26-approval-record-s2-f14.md (2026-12-28)
       x-merge-blocked-by: [frontend lead review, G6, G5, B implementations of C-01 and C-02]
       x-operation: ROOM_ALLOCATE
       x-acs: [AC-S2-F14-001-02, AC-S2-F14-001-03]
@@ -157,8 +157,8 @@ paths:
   /api/room-assignments:
     get:
       operationId: listRoomAssignments
-      x-status: PROPOSED
-      x-review: Implemented as proposed on the draft S4 branch under D's defaults (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md); not frozen, the frontend lead's review is pending
+      x-status: FROZEN
+      x-review: Frozen as implemented by backend/docs/reviews/sprint2/26-approval-record-s2-f14.md (2026-12-28)
       x-merge-blocked-by: [frontend lead review, G4, G5, G6]
       x-operation: ASSIGNMENT_READ
       x-acs: [AC-S2-F14-009-01, AC-S2-F14-009-02]
@@ -186,8 +186,8 @@ paths:
         '403': {description: FORBIDDEN (no ASSIGNMENT_READ)}
     post:
       operationId: allocateRoom
-      x-status: PROPOSED
-      x-review: Implemented as proposed under D's default on Q11-FE-0 to Q11-FE-3 (backend/docs/reviews/sprint2/23-approval-record-s2-f14.md); not frozen, the frontend lead's review is pending
+      x-status: FROZEN
+      x-review: Frozen as implemented by backend/docs/reviews/sprint2/26-approval-record-s2-f14.md (2026-12-28)
       x-merge-blocked-by: [frontend lead review, G6, G5, B implementations of C-01 and C-02]
       x-operation: ROOM_ALLOCATE
       x-acs: [AC-S2-F14-001-01, AC-S2-F14-001-02, AC-S2-F14-001-03, AC-S2-F14-001-04, AC-S2-F14-001-05, AC-S2-F14-001-06, AC-S2-F14-001-07, AC-S2-F14-001-08, AC-S2-F14-001-09, AC-S2-F14-001-10, AC-S2-F14-001-11, AC-S2-F14-001-12]
@@ -226,8 +226,8 @@ paths:
   /api/room-assignments/{assignmentId}:
     get:
       operationId: readRoomAssignment
-      x-status: PROPOSED
-      x-review: Implemented as proposed on the draft S4 branch under D's defaults (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md); not frozen, the frontend lead's review is pending
+      x-status: FROZEN
+      x-review: Frozen as implemented by backend/docs/reviews/sprint2/26-approval-record-s2-f14.md (2026-12-28)
       x-merge-blocked-by: [frontend lead review, G4, G5, G6]
       x-operation: ASSIGNMENT_READ
       x-acs: [AC-S2-F14-009-01, AC-S2-F14-009-02, AC-S2-F14-007-01]
@@ -251,8 +251,8 @@ paths:
   /api/room-assignments/{assignmentId}/check-in:
     post:
       operationId: recordCheckIn
-      x-status: PROPOSED
-      x-review: Implemented as proposed on the draft S4 branch under D's defaults (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md); not frozen, the frontend lead's review is pending
+      x-status: FROZEN
+      x-review: Frozen as implemented by backend/docs/reviews/sprint2/26-approval-record-s2-f14.md (2026-12-28)
       x-merge-blocked-by: [frontend lead review, G4, G5, G6]
       x-operation: CHECK_IN_RECORD
       x-acs: [AC-S2-F14-002-01, AC-S2-F14-002-02, AC-S2-F14-002-03, AC-S2-F14-002-04, AC-S2-F14-002-05, AC-S2-F14-002-06, AC-S2-F14-002-07, AC-S2-F14-002-08, AC-S2-F14-007-03]
@@ -287,8 +287,8 @@ paths:
   /api/room-assignments/{assignmentId}/transfer:
     post:
       operationId: recordTransfer
-      x-status: PROPOSED
-      x-review: Implemented as proposed on the draft S4 branch under D's defaults (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md); not frozen, the frontend lead's review is pending
+      x-status: FROZEN
+      x-review: Frozen as implemented by backend/docs/reviews/sprint2/26-approval-record-s2-f14.md (2026-12-28)
       x-merge-blocked-by: [frontend lead review, G4, G5, G6]
       x-operation: ROOM_TRANSFER
       x-acs: [AC-S2-F14-003-01, AC-S2-F14-003-02, AC-S2-F14-003-03, AC-S2-F14-003-04, AC-S2-F14-003-05]
@@ -327,8 +327,8 @@ paths:
   /api/room-assignments/{assignmentId}/checkout:
     post:
       operationId: recordCheckout
-      x-status: PROPOSED
-      x-review: Implemented as proposed on the draft S4 branch under D's defaults (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md); not frozen, the frontend lead's review is pending
+      x-status: FROZEN
+      x-review: Frozen as implemented by backend/docs/reviews/sprint2/26-approval-record-s2-f14.md (2026-12-28)
       x-merge-blocked-by: [frontend lead review, G4, G5, G6]
       x-operation: CHECK_OUT_RECORD
       x-acs: [AC-S2-F14-006-01, AC-S2-F14-006-02, AC-S2-F14-006-06]
@@ -364,8 +364,8 @@ paths:
   /api/room-assignments/{assignmentId}/cancel:
     post:
       operationId: cancelRoomAssignment
-      x-status: PROPOSED
-      x-review: Implemented as proposed on the draft S4 branch under D's defaults (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md); not frozen, the frontend lead's review is pending
+      x-status: FROZEN
+      x-review: Frozen as implemented by backend/docs/reviews/sprint2/26-approval-record-s2-f14.md (2026-12-28)
       x-merge-blocked-by: [frontend lead review, G4, G5, G6]
       x-operation: ASSIGNMENT_CANCEL
       x-acs: [AC-S2-F14-005-02, AC-S2-F14-005-03]
@@ -402,8 +402,8 @@ paths:
   /api/cancellation-requests:
     get:
       operationId: listCancellationRequests
-      x-status: PROPOSED
-      x-review: Implemented as proposed on the draft S4 branch under D's defaults (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md); not frozen, the frontend lead's review is pending
+      x-status: FROZEN
+      x-review: Frozen as implemented by backend/docs/reviews/sprint2/26-approval-record-s2-f14.md (2026-12-28)
       x-merge-blocked-by: [frontend lead review, G4, G5, G6]
       x-operation: ASSIGNMENT_CANCELLATION_DECIDE
       x-acs: [AC-S2-F14-004-04, AC-S2-F14-009-02]
@@ -429,8 +429,8 @@ paths:
   /api/cancellation-requests/{requestId}/approve:
     post:
       operationId: approveCancellationRequest
-      x-status: PROPOSED
-      x-review: Implemented as proposed on the draft S4 branch under D's defaults (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md); not frozen, the frontend lead's review is pending
+      x-status: FROZEN
+      x-review: Frozen as implemented by backend/docs/reviews/sprint2/26-approval-record-s2-f14.md (2026-12-28)
       x-merge-blocked-by: [frontend lead review, G4, G5, G6]
       x-operation: ASSIGNMENT_CANCELLATION_DECIDE
       x-acs: [AC-S2-F14-004-04, AC-S2-F14-004-05]
@@ -465,8 +465,8 @@ paths:
   /api/cancellation-requests/{requestId}/reject:
     post:
       operationId: rejectCancellationRequest
-      x-status: PROPOSED
-      x-review: Implemented as proposed on the draft S4 branch under D's defaults (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md); not frozen, the frontend lead's review is pending
+      x-status: FROZEN
+      x-review: Frozen as implemented by backend/docs/reviews/sprint2/26-approval-record-s2-f14.md (2026-12-28)
       x-merge-blocked-by: [frontend lead review, G4, G5, G6]
       x-operation: ASSIGNMENT_CANCELLATION_DECIDE
       x-acs: [AC-S2-F14-004-04]
@@ -501,8 +501,8 @@ paths:
   /api/no-show-review:
     get:
       operationId: listNoShowReview
-      x-status: PROPOSED
-      x-review: Implemented as proposed on the draft S4 branch under D's defaults (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md); not frozen, the frontend lead's review is pending
+      x-status: FROZEN
+      x-review: Frozen as implemented by backend/docs/reviews/sprint2/26-approval-record-s2-f14.md (2026-12-28)
       x-merge-blocked-by: [frontend lead review, G4, G5, G6]
       x-operation: NO_SHOW_LIST_READ
       x-acs: [AC-S2-F14-005-01]
@@ -527,8 +527,8 @@ paths:
   /api/overstay-conflicts:
     get:
       operationId: listOverstayConflicts
-      x-status: PROPOSED
-      x-review: Implemented as proposed on the draft S4 branch under D's defaults (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md); not frozen, the frontend lead's review is pending
+      x-status: FROZEN
+      x-review: Frozen as implemented by backend/docs/reviews/sprint2/26-approval-record-s2-f14.md (2026-12-28)
       x-merge-blocked-by: [frontend lead review, G4, G5, G6]
       x-operation: ASSIGNMENT_READ
       x-acs: [AC-S2-F14-007-03]
@@ -552,8 +552,8 @@ paths:
   /api/enrollment-review:
     get:
       operationId: listEnrollmentReview
-      x-status: PROPOSED
-      x-review: Implemented as proposed on the draft S4 branch under D's defaults (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md); not frozen, the frontend lead's review is pending
+      x-status: FROZEN
+      x-review: Frozen as implemented by backend/docs/reviews/sprint2/26-approval-record-s2-f14.md (2026-12-28)
       x-merge-blocked-by: [frontend lead review, G4, G5, G6]
       x-operation: ASSIGNMENT_READ
       x-acs: [AC-S2-F14-002-06]
@@ -577,8 +577,8 @@ paths:
   /api/residency-events/{eventId}/corrections:
     post:
       operationId: correctResidencyEvent
-      x-status: PROPOSED
-      x-review: Implemented as proposed on the draft S6 branch under D's defaults (backend/docs/reviews/sprint2/25-approval-record-s2-f14.md); not frozen, the frontend lead's review is pending
+      x-status: FROZEN
+      x-review: Frozen as implemented by backend/docs/reviews/sprint2/26-approval-record-s2-f14.md (2026-12-28)
       x-merge-blocked-by: [frontend lead review, G4, G5, G6]
       x-operation: RESIDENCY_CORRECT
       x-acs: [AC-S2-F14-007-01, AC-S2-F14-007-02]
@@ -615,8 +615,8 @@ paths:
   /api/residency-events/{eventId}/reversal:
     post:
       operationId: reverseResidencyEvent
-      x-status: PROPOSED
-      x-review: Implemented as proposed on the draft S6 branch under D's defaults (backend/docs/reviews/sprint2/25-approval-record-s2-f14.md); not frozen, the frontend lead's review is pending
+      x-status: FROZEN
+      x-review: Frozen as implemented by backend/docs/reviews/sprint2/26-approval-record-s2-f14.md (2026-12-28)
       x-merge-blocked-by: [frontend lead review, G4, G5, G6]
       x-operation: RESIDENCY_CORRECT
       x-acs: [AC-S2-F14-007-02, AC-S2-F14-007-04, AC-S2-F14-007-05, AC-S2-F14-007-06, AC-S2-F14-007-07]
@@ -793,7 +793,7 @@ components:
           items: {$ref: '#/components/schemas/OwnCancellationRequest'}
     StudentLabel:
       type: object
-      x-status: PROPOSED
+      x-status: FROZEN
       required: [accountId, studentId, fullName]
       description: From student.contract.StudentLabels (S2-F12 C-04); studentId and fullName are null for an Unknown label
       properties:
@@ -802,7 +802,7 @@ components:
         fullName: {type: string, nullable: true}
     AllocationCandidate:
       type: object
-      x-status: PROPOSED
+      x-status: FROZEN
       required: [applicationId, applicationRevision, reference, position, score, applicationTime, stayStart, stayEnd, preferences, allocationClosesAt, student, result, skipReason]
       properties:
         applicationId: {type: string, format: uuid}
@@ -824,7 +824,7 @@ components:
           description: Set exactly when result is SKIPPED; the first that applies in this order
     AllocationCandidatePage:
       type: object
-      x-status: PROPOSED
+      x-status: FROZEN
       required: [room, evaluatedAt, firstQualifyingApplicationId, items, page, size, totalElements, totalPages]
       properties:
         room: {$ref: '#/components/schemas/RoomLabel'}
@@ -839,7 +839,7 @@ components:
         totalPages: {type: integer}
     AllocationSkip:
       type: object
-      x-status: PROPOSED
+      x-status: FROZEN
       required: [applicationId, queuePosition, reasonCode]
       properties:
         applicationId: {type: string, format: uuid}
@@ -847,7 +847,7 @@ components:
         reasonCode: {type: string, enum: [NOT_STUDYING, ACCOUNT_INACTIVE, OVERLAPPING_ASSIGNMENT, NO_CAPACITY_FOR_STAY]}
     RoomAssignment:
       type: object
-      x-status: PROPOSED
+      x-status: FROZEN
       description: Staff view of an assignment (T-2 to T-8, T-12 to T-14)
       required: [id, version, status, room, student, applicationId, previousAssignmentId, startDate, expectedEndDate, reservedFrom, reservedUntil, checkedInAt, checkedOutAt, cancelledAt, endReason, cancellationKind, skips, createdAt]
       properties:
@@ -873,7 +873,7 @@ components:
         createdAt: {type: string, format: date-time}
     RoomAssignmentPage:
       type: object
-      x-status: PROPOSED
+      x-status: FROZEN
       description: Common page
       required: [items, page, size, totalElements, totalPages]
       properties:
@@ -884,7 +884,7 @@ components:
         totalPages: {type: integer}
     ResidencyEvent:
       type: object
-      x-status: PROPOSED
+      x-status: FROZEN
       description: One entry of the residency history; oldValues and newValues are set on CORRECTED and REVERSED
       required: [id, assignmentId, stayId, stayRevision, type, effectiveAt, recordedAt, actorAccountId, reason, targetEventId, linkedEventId, oldValues, newValues]
       properties:
@@ -903,7 +903,7 @@ components:
         newValues: {type: object, nullable: true, additionalProperties: {type: string}}
     StaffCancellationRequest:
       type: object
-      x-status: PROPOSED
+      x-status: FROZEN
       description: A cancellation request with the facts staff decide on
       required: [id, assignmentId, status, reason, submittedAt, withdrawnAt, decidedAt, decidedBy, decisionReason, room, student, startDate, expectedEndDate]
       properties:
@@ -922,7 +922,7 @@ components:
         expectedEndDate: {type: string, format: date, nullable: true}
     StaffCancellationRequestPage:
       type: object
-      x-status: PROPOSED
+      x-status: FROZEN
       description: Common page
       required: [items, page, size, totalElements, totalPages]
       properties:
@@ -933,7 +933,7 @@ components:
         totalPages: {type: integer}
     RoomAssignmentDetail:
       type: object
-      x-status: PROPOSED
+      x-status: FROZEN
       description: T-4
       required: [assignment, events, cancellationRequests]
       properties:
@@ -942,7 +942,7 @@ components:
         cancellationRequests: {type: array, description: Newest first, items: {$ref: '#/components/schemas/StaffCancellationRequest'}}
     CheckInResult:
       type: object
-      x-status: PROPOSED
+      x-status: FROZEN
       description: T-5
       required: [assignment, alreadyCompleted]
       properties:
@@ -950,7 +950,7 @@ components:
         alreadyCompleted: {type: boolean}
     TransferResult:
       type: object
-      x-status: PROPOSED
+      x-status: FROZEN
       description: T-6
       required: [closed, created]
       properties:
@@ -958,7 +958,7 @@ components:
         created: {$ref: '#/components/schemas/RoomAssignment'}
     DepartureClearance:
       type: object
-      x-status: PROPOSED
+      x-status: FROZEN
       description: The clearance a checkout opened; it carries no balance or invoice data. The Clearance view of T-17 comes with S5
       required: [id, stayId, status, openedAt]
       properties:
@@ -968,7 +968,7 @@ components:
         openedAt: {type: string, format: date-time}
     CheckoutResult:
       type: object
-      x-status: PROPOSED
+      x-status: FROZEN
       description: T-7
       required: [assignment, clearance]
       properties:
@@ -976,7 +976,7 @@ components:
         clearance: {$ref: '#/components/schemas/DepartureClearance'}
     OverstayConflict:
       type: object
-      x-status: PROPOSED
+      x-status: FROZEN
       description: T-13 item; the reservations of other students that have no bed while the overstaying residents remain
       required: [room, overstaying, conflicting]
       properties:
@@ -985,7 +985,7 @@ components:
         conflicting: {type: array, items: {$ref: '#/components/schemas/RoomAssignment'}}
     OverstayConflictPage:
       type: object
-      x-status: PROPOSED
+      x-status: FROZEN
       description: Common page
       required: [items, page, size, totalElements, totalPages]
       properties:
