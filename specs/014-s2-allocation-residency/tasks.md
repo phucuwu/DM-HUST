@@ -316,7 +316,7 @@ Production code lives under `backend/src/main/java/vn/edu/hust/dmhust/`, tests u
 | Slice | ACs | Blocked by (producer) | Unblocks when |
 | --- | --- | --- | --- |
 | S2 catalog and scope | 009-01, 009-02, 003-04 | None left for 009-01 and 009-02: both `ready` ([DEC9] Q8-BA-1); operations on `main` (PR #69); A's `AccommodationScope` on `main` (PR #82), its use confirmed ([DEC9] Q8-A-2). 003-04 (transfer authority) was not in Q8-BA-1: its blocker OPEN-02 is delivered, and it waits for the PO's acceptance with S4 | D adds no code of its own; the two ACs are proved by the staff endpoints of S3 onwards |
-| S3 allocation | 001-01 to 001-12 | B (r2 text approved by the lead and D, [DEC9] Q8-LD-1, Q8-D-1; interfaces on `main` since PR #123, 2026-12-18, so 001-01 to 001-05 and 001-12 are `ready` in spec revision 12; B's implementations pending); architect (G6 of the S3 schema in a schema-only PR, Q8-LD-2); frontend lead (S3 HTTP shapes, Q8-FE-1); lead (G5 of the S3 tasks, Q8-LD-3). PO acceptance done (Q8-BA-1); A's eligibility and scope delivered | G6 passed, the HTTP shapes frozen and the S3 tasks reviewed; end-to-end proof once B's implementations are on `main`. Tasks: Phase 8 (T051 to T076), draft for G5 |
+| S3 allocation | 001-01 to 001-12 | B (r2 text approved by the lead and D, [DEC9] Q8-LD-1, Q8-D-1; interfaces on `main` since PR #123, 2026-12-18, so 001-01 to 001-05 and 001-12 are `ready` in spec revision 12; B's implementations on `main` since 2026-12-28 (PR #194 for the queue, PR #195 for the claim)); architect (G6 of the S3 schema in a schema-only PR, Q8-LD-2); frontend lead (S3 HTTP shapes, Q8-FE-1); lead (G5 of the S3 tasks, Q8-LD-3). PO acceptance done (Q8-BA-1); A's eligibility and scope delivered | G6 passed, the HTTP shapes frozen and the S3 tasks reviewed; end-to-end proof once B's implementations are on `main`. Tasks: Phase 8 (T051 to T076), draft for G5 |
 | S4 arrival, moves, departure, cancellations | 002-*, 003-*, 004-04, 004-05, 005-*, 006-01, 006-02, 006-06, 009-05 | S3; C (billing guard port, OPEN-15: on `main` since PR #62, not agreed; finance schema in the master since PR #169, so FC-1 is resolved; `student` tier lock first, FC-2); PO acceptance | S3 merged; FC-2 resolved; C's revision agreed |
 | S5 clearance | 006-03 to 006-05, 006-07, 006-08 | C (readiness query C-10, OPEN-03, FC-3; the feed is on `main` since PR #62); lead (OPEN-24 operation); G6 | C's readiness query delivered and agreed |
 | S6 corrections and reversals | 007-*, 008-04 | C (OPEN-15; `REVERSED` segments in C-09, FC-5); G6; frontend lead review of HTTP v1.1 | All recorded |
@@ -474,6 +474,8 @@ B's interface-only PR (#123) declares `application.contract.AssignmentOverlapPro
 
   **Update (2026-12-27):** the lead merged S3 (#172), S4 (#173) and S6 (#174) together. The user reports that the lead approved them; no written answer to G5, G6, the DTO review or the PO questions has been given to D, so none is recorded and T051, T089 and T101 stay open. The merge deployed `accommodation-004` to `017`: a change that an answer asks for now needs a new changeset.
 
+  **Update (2026-12-28):** B's implementations are on `main` (PRs #194 and #195) and T065 ran on them (PR #202), so that line is met. The others are not, and T051 stays open.
+
 ### Implementation notes, 2026-12-26
 
 A ticked task below means that its code and tests exist on `main`. It does not mean that a gate passed or that an AC is `implemented`. Where the code differs from the task text:
@@ -530,6 +532,7 @@ A ticked task below means that its code and tests exist on `main`. It does not m
 - [X] T064 [P] [US1] Write `StudentOverlapRaceIT`: two allocations for one student over overlapping stays, at most one commits (001-09).
 - [X] T065 [US1] Write the cross-owner rows of r2 §7 against B's real implementations: a failure after the claim leaves the application unallocated with the same revision (row 5); B's submit racing D's allocation on the shared key (001-09).
   - `RealQueueAllocationIT`, on the base `RealQueueIT` that `CancelledAllocationQueueIT` (T100) also uses. It also covers the claim's refusals, the cutoff, two allocations of one application, and a withdrawal racing an allocation.
+  - **2026-12-28:** four tests added after a check of each S3 AC against its tests: the student's edit and withdrawal after the allocation (001-01), an arrival after the cutoff (001-04), and an allocation racing a move and a continuation of the same student (001-09). 001-01 to 001-05, 001-08 to 001-10 and 001-12 move to `implemented` in the registry; 001-11 waits for C-09.
 - [X] T066 [P] [US1] Write `AllocationVsDeactivationRaceIT` (DR-39) and `AllocationVsRoomStatusRaceIT` (DR-07).
 - [X] T067 [P] [US1] Write `test/…/modules/accommodation/application/AllocationCandidateReadIT.java`:
   - B's order kept;
@@ -652,6 +655,7 @@ Both ACs are `blocked` and have no `approval_ref`. **No remaining code task of t
 - [X] T099 Registry: the S4 ACs with their spec status, and their code, test and db links.
 - [X] T100 004-05 through B's real `AllocationQueue`: `CancelledAllocationQueueIT`.
   - **2026-12-27:** written on top of B's PR #194, so it merges after that PR. The claim is still the test double, which sets the same `allocated_at` marker; the real claim is T065. The AC stays `blocked`.
+  - **2026-12-28:** merged in PR #202 and runs on the real queue and the real claim. The AC is `draft`: it waits for the PO (Q12-BA-1).
 - [X] T111 004-03: a withdrawn request can no longer be approved or rejected (`AssignmentCancellationIT#aWithdrawnRequestCanNoLongerBeDecided`). It was the last part of 004-03 without a proof, so the AC moves to `implemented` in the registry.
 
 ---
@@ -677,11 +681,12 @@ Both ACs are `blocked` and have no `approval_ref`. **No remaining code task of t
 
 ## Phase 12: S7, the occupancy dashboard on real data (C-18), 2026-12-27
 
-**Status: implemented on the draft branch `feat/s2-f14-s7-occupancy-live`, from `main`.** A ticked task means that its code and tests exist there; T112 is open, and nothing here merges before it.
+**Status: on `main` since 2026-12-28 (PR #191).** A ticked task means that its code and tests exist there; T112 is still open.
 
 **ACs:** none of S2-F14. It gives the S1-F05 dashboard its live source: 001-01, 001-05, 001-06, 001-08, 001-09, 002-02, 002-03 and 002-05. No AC changes status. (T111 is in PR #175.)
 
 - [ ] T112 Entry gate: the lead's review of the two contracts (`RoomInventoryQuery` in housing, `ResidencyOccupancyQuery`), the frontend lead's review of the value `LIVE` of `source`, and the acceptance of the `draft` and `blocked` S1-F05 ACs above.
+  - **Update (2026-12-28):** member D reports that the lead agreed to the merge of #191. No written answer to Q16-LD-1 or Q16-FE-1 is recorded, so this task stays open.
 - [X] T113 Housing contract `RoomInventoryQuery`, in its own commit: `RoomInventoryQueryIT`.
 - [X] T114 `accommodation.contract.ResidencyOccupancyQuery` and its read side.
 - [X] T115 `LiveOccupancyReadRepositoryAdapter`, `source=LIVE` and `roomId`; the synthetic source stays opt-in for development: `OccupancySourceProfileTest`.

@@ -159,7 +159,7 @@ Every staff endpoint needs the operation below and the record's building in the 
 
 | # | Method and path | Operation (proposed, L-4) | Request → response | Success | ACs | Blocked by |
 | --- | --- | --- | --- | --- | --- | --- |
-| T-1 | GET `/api/allocation-candidates?roomId=` | `ROOM_ALLOCATE` | → candidates in B's order, each with D's room-specific result (qualifies, or a skip reason code) | 200 | 001-01, 001-02 | PROPOSED (below): the review (Q8-FE-1), G6 and G5 of S3; B's implementations of C-01 and C-02 |
+| T-1 | GET `/api/allocation-candidates?roomId=` | `ROOM_ALLOCATE` | → candidates in B's order, each with D's room-specific result (qualifies, or a skip reason code) | 200 | 001-01, 001-02 | PROPOSED (below): the review (Q8-FE-1), G6 and G5 of S3 |
 | T-2 | POST `/api/room-assignments` | `ROOM_ALLOCATE` | `{roomId, applicationId, applicationRevision}` → `RoomAssignment` | 201 | 001-01 to 001-12 | PROPOSED (below): as T-1 |
 | T-3 | GET `/api/room-assignments` | `ASSIGNMENT_READ` | `roomId`, `buildingId`, `status`, `studentAccountId`; sort `startDate`, `createdAt` → page of `RoomAssignment` | 200 | 009-02 | PROPOSED (below): the review and the gates of S4 |
 | T-4 | GET `/api/room-assignments/{id}` | `ASSIGNMENT_READ` | → `RoomAssignment` with residency events and requests | 200 | 009-02, 007-01 | PROPOSED (below): the review and the gates of S4 |
@@ -191,7 +191,7 @@ Notes:
 
 **Status: PROPOSED, 2026-12-21; implemented as proposed on the draft S3 branch, 2026-12-26 ([DEC12]).** Not frozen: the frontend lead has not answered. The rest of this paragraph is as sent for the review. [DEC9] Q8-FE-1 asks D to send the S3 shapes to the frontend lead now that r2 is approved; the DTOs are frozen at that review. Until then T-1 and T-2 stay `x-status: PROPOSED` in [accommodation-api.yaml](accommodation-api.yaml), which now holds their full schemas and an `x-review` note. They are not exposed before S3 ships (section 5). The questions put to the frontend lead with this text are Q11-FE-1 to Q11-FE-3 (round 11).
 
-What is on `main` for these two endpoints: B's interfaces `AllocationQueue` and `AllocationClaim` (PR #123), but not B's implementations; A's `AccommodationScope` (PR #82); `StudentLabels` (S2-F12 C-04), for the Student ID and full name only; the operation `ROOM_ALLOCATE` (PR #69).
+What is on `main` for these two endpoints: B's interfaces `AllocationQueue` and `AllocationClaim` (PR #123) and B's implementations (PRs #194 and #195); A's `AccommodationScope` (PR #82); `StudentLabels` (S2-F12 C-04), for the Student ID and full name only; the operation `ROOM_ALLOCATE` (PR #69).
 
 #### T-1 GET `/api/allocation-candidates?roomId=` (`listAllocationCandidates`)
 
