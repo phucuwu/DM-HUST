@@ -423,21 +423,21 @@ S2 tests are partial evidence only. Those ACs change status when their handler t
 
 ## Phase 19: Entry gate (S5)
 
-- [ ] T075 Confirm each entry criterion and record the evidence in the PR. If one is missing, stop and report it.
+- [X] T075 Confirm each entry criterion and record the evidence in the PR. **Done 2026-12-22:** G5 and the queue DTO freeze (2026-12-20), S5-H1 and OPEN-04 (2026-12-22) in [approval-record.md](approval-record.md); #142 merged. If one is missing, stop and report it.
   - G5 for S5: a human reviewer accepts this part of `tasks.md` and the S5 part of [analysis-report.md](analysis-report.md).
   - The S4 PR is merged.
   - Frontend lead: `QueueEntry` and `QueueEntryPage` of [contracts/http-api.md](contracts/http-api.md) "Queue DTOs (S5)" are frozen (S5-M1, constitution §VI).
   - Architect: `queue_calculation.intake_id` (S5-H1) is accepted, or the alternative recorded there is chosen.
   - Lead: OPEN-04 is closed (contract r2 agreed, interfaces and `TransactionKeyLock` on `main`), so 004-03, 004-05, 004-07, 006-07 and 007-01 to 007-04 can leave `blocked` (S5-H2). Without it those ACs stay untagged.
-- [ ] T076 Create branch `feat/s2-applications-s5` from `main`. Stage only `application` module files, `specs/013-s2-applications/**` and B's rows in `docs/traceability/registry.json`.
-- [ ] T077 Add US-S2-F13-006 and 007 and the ACs that T075 allows to `docs/traceability/registry.json`. Run `trace.py validate --source-prefix backend/docs/ --strict`. Never run `trace.py lock`.
+- [X] T076 Create branch `feat/s2-applications-s5` from `main`. **Done** as small PRs: `feat/s2-applications-s5-queue` (queue read), then the claim, then the history. Stage only `application` module files, `specs/013-s2-applications/**` and B's rows in `docs/traceability/registry.json`.
+- [ ] T077 Add US-S2-F13-006 and 007 and the ACs that T075 allows to `docs/traceability/registry.json`. Run `trace.py validate --source-prefix backend/docs/ --strict`. Never run `trace.py lock`. **Partly done** in the queue PR: 006-02, 006-03, 006-04 and 006-06 added; US-S2-F13-007 comes with the claim PR.
 
 ## Phase 20: Queue read (US-S2-F13-006)
 
 ### Tests first
 
-- [ ] T078 [P] [US6] Extend `test/…/domain/QueueOrderTest.java` (unit) if a case is missing: equal scores order by `applicationTime`, then `reference`; positions are 1-based and contiguous; a recalculation from stored entries gives the same order (006-05).
-- [ ] T079 [P] [US6] Write `test/…/api/AllocationQueueIT.java` (PostgreSQL):
+- [X] T078 [P] [US6] Extend `test/…/domain/QueueOrderTest.java` (unit) if a case is missing: equal scores order by `applicationTime`, then `reference`; positions are 1-based and contiguous; a recalculation from stored entries gives the same order (006-05). **Already covered** by the S0 cases; contiguous positions are checked in T079.
+- [X] T079 [P] [US6] Write `test/…/api/AllocationQueueIT.java` (PostgreSQL):
   - one list ordered by score, time and reference (006-01);
   - an intake whose window is closed, with an unreviewed timely application before its review deadline, is not listed; it is listed once the last one is decided, or at the review deadline (006-02);
   - withdrawn, UNDER_REVIEW, rejected and allocated applications are not listed; the others keep their relative order (006-03);
@@ -445,15 +445,15 @@ S2 tests are partial evidence only. Those ACs change status when their handler t
   - a candidate no longer STUDYING or Inactive stays with `blocked` set (contract §2);
   - no route changes a position: PUT, PATCH and POST on `/api/allocation-queue` give 405 or 404 (006-04).
 - [ ] T080 [P] [US6] Write `test/…/application/QueueCalculationIT.java`: the first ranking writes one `INITIAL_RANKING` row with the intake, the policy and the ordered entries, once; an approval or an upheld appeal while allocation is open writes a `REVIEW_DECISION` or `APPEAL_UPHELD` row; recomputing any row's entries with `QueueOrder` gives the stored order (006-05); the `INTAKE_RANKED` audit row is written once (notification-producer r1).
-- [ ] T081 [P] [US3] Extend `test/…/api/ApplicationReadIT.java`: `queuePosition` is the position in the shared queue while the application is in it, otherwise `null` (003-01).
+- [X] T081 [P] [US3] Extend `test/…/api/ApplicationReadIT.java`: `queuePosition` is the position in the shared queue while the application is in it, otherwise `null` (003-01).
 
 ### Implementation
 
-- [ ] T082 [US6] Add the queue query to a read port `application/port/read/AllocationQueueReadRepository` and its adapter: one ordered query over `accommodation_application` joined to `intake` with the membership rule of contract r2 §2 and T079; it uses index `ix_application_queue` and takes no lock. Read `blocked` through `StudentEligibility.readAll`.
-- [ ] T083 [US6] Create `application/allocationqueue/ReadAllocationQueueHandler.java` implementing `AllocationQueue` (`rankedCandidates(at)`) and the paged staff read (`ACCOMMODATION_APPLICATION_REVIEW`); `@Transactional(readOnly = true)`.
-- [ ] T084 [US6] Create `api/AllocationQueueController.java`: GET `/api/allocation-queue` with `PageQuery`, no `@Sortable` (the order is fixed), responses `QueueEntryResponse` per file. Add the route to `OpenApiContentIT` and the conformance exclusions as for S4.
+- [X] T082 [US6] Add the queue query to a read port `application/port/read/AllocationQueueReadRepository` and its adapter: one ordered query over `accommodation_application` joined to `intake` with the membership rule of contract r2 §2 and T079; it uses index `ix_application_queue` and takes no lock. Read `blocked` through `StudentEligibility.readAll`.
+- [X] T083 [US6] Create `application/allocationqueue/ReadAllocationQueueHandler.java` implementing `AllocationQueue` (`rankedCandidates(at)`) and the paged staff read (`ACCOMMODATION_APPLICATION_REVIEW`); `@Transactional(readOnly = true)`.
+- [X] T084 [US6] Create `api/AllocationQueueController.java`: GET `/api/allocation-queue` with `PageQuery`, no `@Sortable` (the order is fixed), responses `QueueEntryResponse` per file. Add the route to `OpenApiContentIT` and the conformance exclusions as for S4.
 - [ ] T085 [US6] Add the history writer: a new changeset `010-queue-calculation-intake.xml` (only if T075 accepts S5-H1), `QueueCalculation` in the write repository, and the writes of T080. The first ranking is written by a job `application/allocationqueue/InitialRankingJob.java` (`SingleRunJobs`, `fixedDelay` as `ReviewDeadlineJob`, off in tests), which also writes `INTAKE_RANKED` with actor SYSTEM. Recalculation rows are written in the approving or upholding transaction after the decision.
-- [ ] T086 [US3] Fill `queuePosition` in `backend/src/main/java/vn/edu/hust/dmhust/modules/application/api/response/OwnApplicationResponse.java` from the queue read (003-01).
+- [X] T086 [US3] Fill `queuePosition` in `backend/src/main/java/vn/edu/hust/dmhust/modules/application/api/response/OwnApplicationResponse.java` from the queue read (003-01).
 
 ## Phase 21: Claim (US-S2-F13-007)
 
@@ -479,7 +479,7 @@ S2 tests are partial evidence only. Those ACs change status when their handler t
 
 ## Phase 23: Authorization (US-S2-F13-009)
 
-- [ ] T092 [P] [US9] Extend `backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/ReviewAuthorizationIT.java`: the queue endpoint needs `ACCOMMODATION_APPLICATION_REVIEW` (403 otherwise) and returns no profile data (009-02, 009-03).
+- [X] T092 [P] [US9] Extend `backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/ReviewAuthorizationIT.java`: the queue endpoint needs `ACCOMMODATION_APPLICATION_REVIEW` (403 otherwise) and returns no profile data (009-02, 009-03).
 
 ## Phase 24: Close-out (S5)
 
