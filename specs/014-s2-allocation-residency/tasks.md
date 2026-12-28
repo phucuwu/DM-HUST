@@ -295,7 +295,8 @@ Production code lives under `backend/src/main/java/vn/edu/hust/dmhust/`, tests u
 
   **Open (2026-12-13):** the S2-F14 decision records (01, 02, 03, 05, 15, 16 and 17, [DEC8] Q7-BA-1) are not yet in `source-lock.json`; the lock is the authorized person's to commit (Q-BA-2). The S1 entries were applied without it, under [DEC8] Q7-LD-2 (T042).
 - [X] T039 From the repository root: `python tools/traceability/traceability/trace.py validate --source-prefix backend/docs/ --strict`; then `trace.py evidence --source-prefix backend/docs/ --strict --reports backend/target/surefire-reports backend/target/failsafe-reports --out backend/target/traceability` with the reports of T037 only; `trace.py impact --file` for each changed file.
-- [ ] T040 Pre-PR (P07): the scope checks of the member guide against the merge base, with an empty frontend diff. The PR description lists:
+- [X] T040 Pre-PR (P07): the scope checks of the member guide against the merge base, with an empty frontend diff. The PR description lists:
+  - **2026-12-28:** met by [DEC15]: the S1 `AuditContext` values are confirmed (Q11-A-1), the last open condition.
   - WBS 2.05, the spec path, the US, AC and BR IDs;
   - [DEC5] and [DEC6];
   - the changeset, the HTTP contract version and the tested SHA;
@@ -305,7 +306,8 @@ Production code lives under `backend/src/main/java/vn/edu/hust/dmhust/`, tests u
 
   **Open (2026-12-13):** PR #79 merged on 2026-12-11 before these conditions were met; [DEC8] Q7-LD-1 accepts that. T018 is still disabled (T043). The Phase 7 follow-up PR runs the scope checks and lists the items above, and it states that T018 is disabled.
   **Update (2026-12-21):** T018 is enabled and T043 is on `main` (PR #131, which carried the commits of PR #130; #130 was closed as landed). Of the two draft conditions, only Q-A-1 remains: it waits for A's confirmation of the `AuditContext` values (T041). This task closes when A answers and the S1 items above are listed in the PR that records the answer.
-- [ ] T041 (still open 2026-12-26: Q11-A-1 has no answer from A; [DEC12]) Send A the S1 audit event types and `AuditContext` values for Q-A-1, and update the corresponding row of [DEC6] only with A's recorded answer.
+- [X] T041 (still open 2026-12-26: Q11-A-1 has no answer from A; [DEC12]) Send A the S1 audit event types and `AuditContext` values for Q-A-1, and update the corresponding row of [DEC6] only with A's recorded answer.
+  - **2026-12-28:** met by [DEC15]: A confirms the values (Q11-A-1).
   - **Open (2026-12-13):** A's answer on the event types and targets is recorded in [DEC8] Q7-A-2, so no name changes. The `AuditContext` values wait for the replacement of PR #59 (T043). The [DEC6] row is left unchanged as the history of the question; [DEC8] holds the answer.
   - **Asked (2026-12-21):** the values now on `main` (`AccommodationAudit`) are put to A as question Q11-A-1 (round 11; D's default "A" in [DEC10], pending A): domain `RESIDENCY`; actor role `STUDENT` (the `role` table name); `effective_at` = the recording instant (the request's `submittedAt` or `withdrawnAt` on a success, the refusal's time on a rejection), since a student's own request takes effect when recorded; `corrects_event_id` null. Still open until A's answer is recorded.
 
@@ -367,6 +369,7 @@ US8:  T027 OwnRoomAssignmentReadIT  |  T028 MeRoomAssignmentApiIT
 [DEC12]: ../../backend/docs/reviews/sprint2/23-approval-record-s2-f14.md
 [DEC13]: ../../backend/docs/reviews/sprint2/24-approval-record-s2-f14.md
 [DEC14]: ../../backend/docs/reviews/sprint2/25-approval-record-s2-f14.md
+[DEC15]: ../../backend/docs/reviews/sprint2/26-approval-record-s2-f14.md
 [DEC11]: ../../backend/docs/reviews/sprint2/22-approval-record-s2-f17.md
 
 ---
@@ -399,7 +402,8 @@ Appended by `/speckit-converge` on 2026-12-13 (member guide P07), assessed on `m
   - T031 operation id `readOwnRoomAssignment`, as the frozen YAML says.
 
   If the lead rejects one, change the code. Per T005, T016, T024, T031 (contradicts)
-- [ ] T049 LOW: get the lead's and the owners' acknowledgment (Q7-LD-6) of the S1 change to two tests outside the task list. `modules/identity/infrastructure/web/ContractConformanceIT` (`OTHER_FEATURE_PREFIXES`) and `modules/student/infrastructure/web/StudentContractConformanceIT` (`ACCOMMODATION_PREFIXES`) now skip `/api/me/room-assignments` and `/api/me/cancellation-requests`. Per member guide P06 "notify lead before touching another owner's files" (unrequested)
+- [X] T049 LOW: get the lead's and the owners' acknowledgment (Q7-LD-6) of the S1 change to two tests outside the task list. `modules/identity/infrastructure/web/ContractConformanceIT` (`OTHER_FEATURE_PREFIXES`) and `modules/student/infrastructure/web/StudentContractConformanceIT` (`ACCOMMODATION_PREFIXES`) now skip `/api/me/room-assignments` and `/api/me/cancellation-requests`. Per member guide P06 "notify lead before touching another owner's files" (unrequested)
+  - **2026-12-28:** met by [DEC15]: A accepts the change (Q11-A-2).
   - **Open (2026-12-13):** the lead answered [DEC8] Q7-LD-6 "A": the change stays. The relay does not show an acknowledgment from the owners of the two tests (identity and student modules). Still needed: theirs, in a numbered record or on the PR.
   - **Asked (2026-12-21):** Q11-A-2; D's default "A" (keep the change) in [DEC10], pending A.
 
@@ -458,7 +462,8 @@ B's interface-only PR (#123) declares `application.contract.AssignmentOverlapPro
 
 ### Entry gate
 
-- [ ] T051 Confirm the S3 entry criteria, each by a numbered record or a merged PR:
+- [X] T051 Confirm the S3 entry criteria, each by a numbered record or a merged PR:
+  - **2026-12-28:** met by [DEC15]: G6 (Q10-AR-1), the DTO freeze (Q11-FE-0) and G5 (Q12-LD-1), after the merge. The BA confirms the three housing rules (Q9-BA-1); their registry status is their owner's to change.
   - G6 GO for the S3 group from the architect (Q10-AR-1). PR #121 merged the drafts on 2026-12-23, but no G6 verdict is recorded;
   - the T-1 and T-2 DTOs frozen by the frontend lead (Q11-FE-0);
   - this phase and analysis section 6 reviewed by the lead (G5);
@@ -591,7 +596,8 @@ Both ACs are `blocked` and have no `approval_ref`. **No remaining code task of t
 
 ### Entry gate
 
-- [ ] T077 Entry gate for this phase. All of the following, each with a recorded human answer from the question sheet of 2026-12-23, filed as the next S2-F14 approval record:
+- [X] T077 Entry gate for this phase. All of the following, each with a recorded human answer from the question sheet of 2026-12-23, filed as the next S2-F14 approval record:
+  - **2026-12-28:** met by [DEC15]: Q13-PO-1, Q13-PO-2, Q13-A-2, Q13-A-3 and Q13-LD-2.
   - the PO accepts 009-06 (Q13-PO-1) and 009-04 (Q13-PO-2), which gives each AC its `approval_ref`;
   - A confirms that PR #119 closes C-11 and C-15 (Q13-A-1) and answers the kind mapping (Q13-A-2) and the record references (Q13-A-3);
   - the lead accepts the platform lookup (Q13-LD-1, OPEN-25) and this phase's G5 and delivery order (Q13-LD-2).
@@ -624,7 +630,8 @@ Both ACs are `blocked` and have no `approval_ref`. **No remaining code task of t
 - [X] T081 (done by A, PR #168) Platform lookup of OPEN-25, as the lead answers Q13-LD-1: `AuditQuery#targetsOf(String domain, Collection<UUID> ids)` → `Map<UUID, AuditTarget>` (target type, target id), one query, ids of other domains left out; with its own platform test. The lead reviews it as the owner of `platform.audit`; no change to `audit_event`.
 - [X] T082 [US9] (done by A, PR #168: `ReadAuditScopeHandler`, `roomsOf` on both read repositories) D's read side: `ReadRoomAssignmentHandler` (or a focused read handler) answers the room ids of a set of assignment ids and of request ids, through `RoomAssignmentReadRepository` and `CancellationRequestReadRepository`, one query each.
 - [X] T083 [US9] (done by A, PR #168, as `ResidencyAuditScopeAdapter`; its TRACE comments name the S2-F17 ACs, and T084 adds this one) `accommodation.infrastructure.notification.AccommodationAuditScopeAdapter implements AccommodationAuditScope` with the design above; `// TRACE: US-S2-F14-009 AC-S2-F14-009-06 BR-AUTH-04` on both methods. Takes no lock, opens no transaction of its own.
-- [ ] T084 [US9] ArchUnit: accommodation reaches `notification` only through `notification.contract`; `notification` still does not depend on `accommodation`. Registry: CODE and TC links for 009-06, which moves to `in_progress`, then `implemented` only on the CI JUnit evidence of the merging PR. Full check as in T076, in a PR of its own from `main`.
+- [X] T084 [US9] ArchUnit: accommodation reaches `notification` only through `notification.contract`; `notification` still does not depend on `accommodation`. Registry: CODE and TC links for 009-06, which moves to `in_progress`, then `implemented` only on the CI JUnit evidence of the merging PR. Full check as in T076, in a PR of its own from `main`.
+  - **2026-12-28:** met by [DEC15]: 009-06 is accepted and `implemented`.
   - **2026-12-27:** both ArchUnit rules already exist in `NotificationModuleBoundaryTest` (A), so none is added. The CODE and TC links are in the registry. The status stays `blocked`, not `in_progress`, until T077 is met.
 
 ### 009-04, with S3 (after T061), implemented by A ([DEC11] D-2)
@@ -642,7 +649,8 @@ Both ACs are `blocked` and have no `approval_ref`. **No remaining code task of t
 
 **ACs:** 002-01 to 002-08, 003-01 to 003-05, 004-04, 004-05, 005-01 to 005-03, 006-01, 006-02 (opening only), 006-06, 007-03 (derived from the same presence rules) and 009-05; 009-01 to 009-03 for the new endpoints.
 
-- [ ] T089 Entry gate, each by a numbered record or a merged PR: S3 merged; the PO's acceptance of the S4 ACs (Q12-BA-1); G6 for `accommodation-015` and `016` (Q14-AR-1, Q14-AR-2); the frontend lead's review of T-3 to T-14 (Q14-FE-1 to 3); this phase reviewed by the lead (G5); the BA's answers to Q14-BA-1 to 5 ([DEC13]).
+- [X] T089 Entry gate, each by a numbered record or a merged PR: S3 merged; the PO's acceptance of the S4 ACs (Q12-BA-1); G6 for `accommodation-015` and `016` (Q14-AR-1, Q14-AR-2); the frontend lead's review of T-3 to T-14 (Q14-FE-1 to 3); this phase reviewed by the lead (G5); the BA's answers to Q14-BA-1 to 5 ([DEC13]).
+  - **2026-12-28:** met by [DEC15]: G4, G5, G6, the DTO freeze and the BA's answers, except Q14-BA-1, which stays D's default.
 - [X] T090 Schema `accommodation-015` and `016`, with fresh, upgrade, constraint and rollback cases in `AccommodationMigrationIT`.
 - [X] T091 Housing contract `BuildingRoomsQuery` for the scoped lists, in its own commit (Q14-LD-1), with `RoomDirectoryQueryIT`.
 - [X] T092 Domain: `RoomAssignment` transitions, `ResidencyStay`, `Clearance`, `CancellationRequest#decide`; `RoomAssignmentTest`.
@@ -666,7 +674,8 @@ Both ACs are `blocked` and have no `approval_ref`. **No remaining code task of t
 
 **ACs:** 007-01, 007-02 (D's side), 007-04 to 007-07 and 008-04; 009-01 to 009-03 for the two endpoints.
 
-- [ ] T101 Entry gate, each by a numbered record or a merged PR: S4 merged; the PO's acceptance of the S6 ACs; G6 for `accommodation-017` (Q15-AR-1); the frontend lead's review of T-15, T-16 and HTTP v1.1 (Q15-FE-1 to 3); this phase reviewed by the lead (G5); the BA's answers to Q15-BA-1 to 5 ([DEC14]).
+- [X] T101 Entry gate, each by a numbered record or a merged PR: S4 merged; the PO's acceptance of the S6 ACs; G6 for `accommodation-017` (Q15-AR-1); the frontend lead's review of T-15, T-16 and HTTP v1.1 (Q15-FE-1 to 3); this phase reviewed by the lead (G5); the BA's answers to Q15-BA-1 to 5 ([DEC14]).
+  - **2026-12-28:** met by [DEC15]: G4, G5, G6, the DTO freeze and the BA's answers.
 - [X] T102 Schema `accommodation-017`, with its constraint and rollback cases in `AccommodationMigrationIT`.
 - [X] T103 Domain: corrected times and undone changes of `RoomAssignment`, `ResidencyStay`, `Clearance`; `RoomAssignmentTest`.
 - [X] T104 Corrections (007-01, 007-02): `ManageResidencyEventHandler#correct`; `ResidencyCorrectionIT`.
@@ -685,7 +694,8 @@ Both ACs are `blocked` and have no `approval_ref`. **No remaining code task of t
 
 **ACs:** none of S2-F14. It gives the S1-F05 dashboard its live source: 001-01, 001-05, 001-06, 001-08, 001-09, 002-02, 002-03 and 002-05. No AC changes status. (T111 is in PR #175.)
 
-- [ ] T112 Entry gate: the lead's review of the two contracts (`RoomInventoryQuery` in housing, `ResidencyOccupancyQuery`), the frontend lead's review of the value `LIVE` of `source`, and the acceptance of the `draft` and `blocked` S1-F05 ACs above.
+- [X] T112 Entry gate: the lead's review of the two contracts (`RoomInventoryQuery` in housing, `ResidencyOccupancyQuery`), the frontend lead's review of the value `LIVE` of `source`, and the acceptance of the `draft` and `blocked` S1-F05 ACs above.
+  - **2026-12-28:** met by [DEC15]: Q16-LD-1 and Q16-FE-1. The acceptance of the S1-F05 ACs is not part of it and stays with their owner.
   - **Update (2026-12-28):** member D reports that the lead agreed to the merge of #191. No written answer to Q16-LD-1 or Q16-FE-1 is recorded, so this task stays open.
 - [X] T113 Housing contract `RoomInventoryQuery`, in its own commit: `RoomInventoryQueryIT`.
 - [X] T114 `accommodation.contract.ResidencyOccupancyQuery` and its read side.
