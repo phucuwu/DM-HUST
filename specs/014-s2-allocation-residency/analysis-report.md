@@ -85,7 +85,7 @@ Proposed G5 verdict after the fixes: **P0 and S1 ready for the lead's review.** 
 
 ## 6 S3 analysis (2026-12-21, for G5)
 
-Read-only cross-check of spec revision 12, plan, data-model, the S3 schema draft (PR #121), http-api.md (S3 shapes), dependency-contracts.md and tasks.md Phase 8. Checked against `main` at `82cfd3d1`. `trace.py validate --strict` passes. Nothing here is decided by the analysis: every fix is a proposal for its owner.
+Read-only cross-check of spec revision 12, plan, data-model, the S3 schema draft (PR #121), http-api.md (S3 shapes), dependency-contracts.md and tasks.md Phase 8. Checked against `main` at `82cfd3d1`. `trace.py validate --strict` passes. **Update (2026-12-28):** S3-H1 is resolved by PRs #194 and #195, and T065 ran on them (PR #202); the row is kept as found. Nothing here is decided by the analysis: every fix is a proposal for its owner.
 
 | ID | Severity | Finding | Affected | Proposed fix | Owner |
 | --- | --- | --- | --- | --- | --- |

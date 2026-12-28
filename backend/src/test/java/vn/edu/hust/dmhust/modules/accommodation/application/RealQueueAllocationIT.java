@@ -62,6 +62,20 @@ class RealQueueAllocationIT extends RealQueueIT {
   }
 
   @Test
+  @Tag("AC-S2-F14-001-01")
+  void theStudentCanNoLongerChangeAnAllocatedApplication() {
+    Applied candidate = ranked(0);
+    allocate(room, candidate);
+    Map<String, Object> before = trace(room, candidate);
+    Applied current = new Applied(candidate.id(), candidate.student(), candidate.revision() + 1);
+
+    assertThat(answer(() -> edit(current))).isEqualTo("APPLICATION_ALLOCATED");
+    assertThat(answer(() -> withdraw(current))).isEqualTo("APPLICATION_ALLOCATED");
+
+    assertThat(trace(room, candidate)).isEqualTo(before);
+  }
+
+  @Test
   @Tag("AC-S2-F14-001-05")
   @Tag("AC-S2-F14-001-10")
   void theRealClaimsRefusalsKeepTheirCodesAndChangeNothing() {
@@ -114,6 +128,24 @@ class RealQueueAllocationIT extends RealQueueIT {
     clock.set(CLOSES);
 
     assertRefused(room, late, "ALLOCATION_CLOSED");
+  }
+
+  @Test
+  @Tag("AC-S2-F14-001-02")
+  @Tag("AC-S2-F14-001-04")
+  void theCutoffEndsTheQueueButNotTheAssignmentsMadeBeforeIt() {
+    Applied allocated = ranked(0);
+    Applied waiting = ranked(0);
+    clock.set(CLOSES.minusSeconds(1));
+    UUID assignment = allocate(room, allocated).assignment().id();
+    assertThat(queued(waiting)).as("queued until the cutoff").containsExactly(waiting.id());
+
+    clock.set(CLOSES);
+    assertThat(queued(waiting)).isEmpty();
+    clock.set(ARRIVAL);
+    checkIn(assignment, null);
+
+    assertThat(status(assignment)).isEqualTo("CHECKED_IN");
   }
 
   @Test
@@ -263,6 +295,55 @@ class RealQueueAllocationIT extends RealQueueIT {
 
   @Test
   @Tag("AC-S2-F14-001-09")
+  void anAllocationNeverOverlapsAMoveOfTheSameStudent() {
+    for (int i = 0; i < REPETITIONS; i++) {
+      UUID student = studying();
+      UUID current =
+          fixtures.assignment(room(1), student, "CHECKED_IN", FEB_1.minusDays(40), JUN_30);
+      Applied candidate = ranked(student, 0, JUN_30, DEC_31);
+      UUID target = room(1);
+      UUID other = room(1);
+
+      List<String> answers =
+          race(() -> transfer(current, target, null), () -> allocate(other, candidate));
+
+      assertThat(answers)
+          .as("repetition %d", i)
+          .containsExactlyInAnyOrder(DONE, "STUDENT_ASSIGNMENT_OVERLAP");
+      assertThat(status(current)).isEqualTo("CHECKED_OUT");
+      assertThat(roomsHeldBy(student)).containsExactly(target);
+      emptyRealQueue();
+    }
+  }
+
+  @Test
+  @Tag("AC-S2-F14-001-09")
+  void anAllocationNeverOverlapsAContinuationOfTheSameStudent() {
+    LocalDate today = LocalDate.of(2027, 1, 10);
+    for (int i = 0; i < REPETITIONS; i++) {
+      UUID student = studying();
+      UUID previous =
+          fixtures.assignment(
+              room(1), student, "CHECKED_IN", today.minusDays(40), today.minusDays(1));
+      UUID continued = room(1);
+      UUID next = fixtures.assignment(continued, student, "ALLOCATED", today, JUN_30);
+      Applied candidate = ranked(student, 0, JUN_30, DEC_31);
+      UUID other = room(1);
+
+      List<String> answers = race(() -> checkIn(next, null), () -> allocate(other, candidate));
+
+      assertThat(answers)
+          .as("repetition %d", i)
+          .containsExactlyInAnyOrder(DONE, "STUDENT_ASSIGNMENT_OVERLAP");
+      assertThat(status(previous)).isEqualTo("CHECKED_OUT");
+      assertThat(status(next)).isEqualTo("CHECKED_IN");
+      assertThat(roomsHeldBy(student)).containsExactly(continued);
+      emptyRealQueue();
+    }
+  }
+
+  @Test
+  @Tag("AC-S2-F14-001-09")
   void aStudentMayApplyForALaterStayAfterTheAllocation() {
     Applied candidate = ranked(0);
     UUID open = openIntake();
@@ -287,6 +368,24 @@ class RealQueueAllocationIT extends RealQueueIT {
     } catch (DomainException refused) {
       return refused.code();
     }
+  }
+
+  private List<UUID> roomsHeldBy(UUID student) {
+    return jdbc.queryForList(
+        "SELECT room_id FROM room_assignment WHERE student_account_id = ?"
+            + " AND status IN ('ALLOCATED', 'CHECKED_IN')",
+        UUID.class,
+        student);
+  }
+
+  private Object edit(Applied application) {
+    return asStudent(
+        application.student(),
+        () ->
+            applications.edit(
+                application.id(),
+                application.revision(),
+                new ApplicationInput(FEB_1, JUN_30, "Any room", false, false)));
   }
 
   private Object withdraw(Applied application) {
