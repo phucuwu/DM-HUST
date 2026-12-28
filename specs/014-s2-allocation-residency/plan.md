@@ -249,7 +249,7 @@ Merge rule: a slice merges only when every AC it claims is complete, with tests,
 | **S6** Corrections and reversals | 007-01 to 007-07, 008-04; HTTP v1.1 with `REVERSED` (DR-40) | OPEN-15 delivered; G6 re-check; the frontend lead reviews v1.1 | After S4 |
 | **S7** Consumers | 009-04 (read side), 009-06, 008-03, occupancy switch (C-18) with the housing inventory contract D writes ([DEC5] L-17), billing facts (C-09) | OPEN-23, OPEN-11, OPEN-15 | Each part independently |
 
-S4 is implemented on the draft branch `feat/s2-f14-s4-residency` (2026-12-27), on D's defaults ([record 24](../../backend/docs/reviews/sprint2/24-approval-record-s2-f14.md)). That meets none of its entry criteria. S6 is implemented the same way on `feat/s2-f14-s6-corrections` ([record 25](../../backend/docs/reviews/sprint2/25-approval-record-s2-f14.md)).
+S3, S4 and S6 are on `main` since 2026-12-27 (PRs #172 to #174). S4 was written on D's defaults ([record 24](../../backend/docs/reviews/sprint2/24-approval-record-s2-f14.md)). That meets none of its entry criteria. S6 was written the same way ([record 25](../../backend/docs/reviews/sprint2/25-approval-record-s2-f14.md)).
 
 009-01 (grants) and 009-02 (scope) are checked in every staff slice once S2 lands.
 

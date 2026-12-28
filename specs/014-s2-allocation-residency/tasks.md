@@ -450,7 +450,7 @@ B's interface-only PR (#123) declares `application.contract.AssignmentOverlapPro
 
 ## Phase 8: S3, allocation (user story 1), draft for G5, 2026-12-21
 
-**Status: implemented on a draft branch, 2026-12-26; still a DRAFT for the lead's G5 review** ([DEC9] Q8-LD-3: "S3 gets its G5 through its own tasks and analysis PR"). Nothing here merges before T051 passes. The analysis is in [analysis-report.md](analysis-report.md) section 6.
+**Status: on `main` since 2026-12-27 (PRs #172 to #174); the lead's G5 review is still not recorded** ([DEC9] Q8-LD-3: "S3 gets its G5 through its own tasks and analysis PR"). The lead merged before T051 was met. The analysis is in [analysis-report.md](analysis-report.md) section 6.
 
 **ACs:** AC-S2-F14-001-01 to 001-12, plus 009-01 and 009-02 for the two staff endpoints (S2 row of the blocked slices table). 001-06 and 001-07 are `blocked` on BR-RM-05, BR-RM-53 and BR-RM-56 (Q9-BA-1). The allocation cannot ship without the room and capacity checks they describe, so S3 merges only after the BA confirms those BRs (analysis S3-H2).
 
@@ -472,9 +472,11 @@ B's interface-only PR (#123) declares `application.contract.AssignmentOverlapPro
   - B's implementations: not on `main`. T065 is NOT RUN.
   - BR-RM-05, BR-RM-53 and BR-RM-56: the confirmation is relayed ([DEC12] Q9-BA-1). They are still `draft` in the registry until the owner of housing and room updates them.
 
+  **Update (2026-12-27):** the lead merged S3 (#172), S4 (#173) and S6 (#174) together. The user reports that the lead approved them; no written answer to G5, G6, the DTO review or the PO questions has been given to D, so none is recorded and T051, T089 and T101 stay open. The merge deployed `accommodation-004` to `017`: a change that an answer asks for now needs a new changeset.
+
 ### Implementation notes, 2026-12-26
 
-A ticked task below means that its code and tests exist on the draft branch. It does not mean that a gate passed or that an AC is `implemented`. Where the code differs from the task text:
+A ticked task below means that its code and tests exist on `main`. It does not mean that a gate passed or that an AC is `implemented`. Where the code differs from the task text:
 
 - **T061:** `RoomAssignmentEntity` gains `created` only. S3 inserts assignments and never changes one, so `apply` and `toDomain` come with S4, which does.
 - **T062 to T064, T066:** the cases are in `AllocateRoomIT` (one allocation at a time) and `AllocationRaceIT` (last unit, student overlap, deactivation, enrollment, room status, building scope), not one class per race. The claim's code mapping is in `ApplicationAllocationsTest`.
@@ -558,7 +560,8 @@ A ticked task below means that its code and tests exist on the draft branch. It 
 - [X] T073 Add ArchUnit rules: accommodation reaches application, student and housing only through their `contract` packages; no class outside housing depends on `RoomCapacityLock`'s implementation.
 - [X] T074 Regression: `RoomReservationProbeIT`, the housing Inactive-guard tests, S1's ITs and `MigrationIT` stay green.
 - [X] T075 Registry: code, test and db links for 001-01 to 001-12, 009-01 and 009-02, with the exact symbols, methods and changesets. 001-06 and 001-07 are linked only once the BA's confirmation makes them `ready`. Never run `trace.py lock`.
-- [ ] T076 Full check: `./mvnw spotless:apply`, `./mvnw -B clean verify` with Docker running; `trace.py validate --strict`, `evidence` with these reports only, and `impact --file` per changed file; an empty frontend diff. The PR description follows P07 and lists COMPLETE, PARTIAL, BLOCKED or NOT TESTED per AC. It stays draft until T051 is fully met. Do not merge.
+- [X] T076 Full check: `./mvnw spotless:apply`, `./mvnw -B clean verify` with Docker running; `trace.py validate --strict`, `evidence` with these reports only, and `impact --file` per changed file; an empty frontend diff. The PR description follows P07 and lists COMPLETE, PARTIAL, BLOCKED or NOT TESTED per AC. It stays draft until T051 is fully met. Do not merge.
+  - **2026-12-27:** done by the CI of #172 (`cd6ebc2d`), #173 (`8a09b13d`) and #174 (`65c98056`), all green. The lead merged them before T051 was met.
 
 ---
 
@@ -592,9 +595,11 @@ Both ACs are `blocked` and have no `approval_ref`. **No remaining code task of t
   If 009-06 is accepted and 009-04 is not, T078 to T084 go ahead alone. Record the outcome here.
   - **Update (2026-12-26):** PR #168 delivers the platform lookup, so Q13-LD-1 needs no answer, and implements C-15 as A declared it, which settles that half of Q13-A-1. Still needed: Q13-PO-1, Q13-PO-2, Q13-A-2, Q13-A-3 (the feed's half) and Q13-LD-2 for the tasks that remain.
 
+  - **Update (2026-12-27):** D wrote the remaining tests of 009-06 (T078 to T080) and the links of T084 before this gate was met. They change no behaviour. The gate itself stays open: 009-06 stays `blocked`, without an `approval_ref`, until Q13-PO-1 is answered.
+
 ### 009-06, tests first
 
-- [ ] T078 [P] [US9] `test/…/modules/accommodation/infrastructure/notification/AccommodationAuditScopeIT` (real PostgreSQL, fixtures of T013, audit rows written by the real S1 handlers). TC-S2-F14-009-02 onwards, method-level tags `AC-S2-F14-009-06` and `BR-AUTH-04`:
+- [X] T078 [P] [US9] `test/…/modules/accommodation/infrastructure/notification/AccommodationAuditScopeIT` (real PostgreSQL, fixtures of T013, audit rows written by the real S1 handlers). TC-S2-F14-009-02 onwards, method-level tags `AC-S2-F14-009-06` and `BR-AUTH-04`:
   - (a) staff of building A; a submitted request on a room of A → its entry is in scope; the same for a room of B → not in scope;
   - (b) a refused submit (target `ROOM_ASSIGNMENT`) is in scope by the assignment's room;
   - (c) a withdrawal entry is in scope by the request's assignment's room;
@@ -604,9 +609,12 @@ Both ACs are `blocked` and have no `approval_ref`. **No remaining code task of t
   - (g) `domain()` is `RESIDENCY`.
   Mutation check: answering "in scope" for every id must fail (a), (d) and (e).
   - **Partly done (PR #168, 2026-12-25):** A's `ResidencyAuditScopeIT` covers (a), (b), (c), (d), (f), (g) and the empty-scope half of (e), with entries written by the real S1 handler. Open: a staff account without the Accommodation Staff role in (e), the mutation check, and the tags `AC-S2-F14-009-06` and `BR-AUTH-04`.
-- [ ] T079 [P] [US9] Same class: `recordInScope` for `ROOM_ASSIGNMENT` and `CANCELLATION_REQUEST` in and out of scope; an unknown record type, a reference that is not a UUID and an unknown UUID each answer `false` without an exception.
+  - **2026-12-27:** (e) is `anAccountWithoutTheAccommodationStaffRoleSeesNone` (a Finance Staff account, and a member whose role is removed); the tags are added. All 8 tests of the class pass. Mutation check: with every id and record answered "in scope", 7 of the 8 fail, (a), (d) and (e) among them; the eighth expects every entry in scope.
+- [X] T079 [P] [US9] Same class: `recordInScope` for `ROOM_ASSIGNMENT` and `CANCELLATION_REQUEST` in and out of scope; an unknown record type, a reference that is not a UUID and an unknown UUID each answer `false` without an exception.
   - **Partly done (PR #168):** every case is in `ResidencyAuditScopeIT`, which also accepts the notice record type `ASSIGNMENT`. Open: the tag `AC-S2-F14-009-06`.
-- [ ] T080 [US9] Consumer test through 2.08's real audit-history endpoint (A's `ReadAuditHistoryHandler`, called over HTTP, A's files unchanged): Accommodation Staff of building A see D's entry for a room of A and not the entry for B, and the response reveals nothing about the B entry. Tag `AC-S2-F14-009-06`. If A prefers to own this test in its module, A says so in Q13-A-1 and the task moves to A.
+  - **2026-12-27:** the tag is added and the tests pass.
+- [X] T080 [US9] Consumer test through 2.08's real audit-history endpoint (A's `ReadAuditHistoryHandler`, called over HTTP, A's files unchanged): Accommodation Staff of building A see D's entry for a room of A and not the entry for B, and the response reveals nothing about the B entry. Tag `AC-S2-F14-009-06`. If A prefers to own this test in its module, A says so in Q13-A-1 and the task moves to A.
+  - **2026-12-27:** written as `accommodation.api.ResidencyAuditHistoryIT`, on entries of the real 2.05 commands; it also covers a move between two buildings and a building change within one session. All 4 tests pass, and all 4 fail under the mutation of T078. Requiring every room of a move in scope, instead of at least one, fails the move test.
 
 ### 009-06, implementation
 
@@ -614,6 +622,7 @@ Both ACs are `blocked` and have no `approval_ref`. **No remaining code task of t
 - [X] T082 [US9] (done by A, PR #168: `ReadAuditScopeHandler`, `roomsOf` on both read repositories) D's read side: `ReadRoomAssignmentHandler` (or a focused read handler) answers the room ids of a set of assignment ids and of request ids, through `RoomAssignmentReadRepository` and `CancellationRequestReadRepository`, one query each.
 - [X] T083 [US9] (done by A, PR #168, as `ResidencyAuditScopeAdapter`; its TRACE comments name the S2-F17 ACs, and T084 adds this one) `accommodation.infrastructure.notification.AccommodationAuditScopeAdapter implements AccommodationAuditScope` with the design above; `// TRACE: US-S2-F14-009 AC-S2-F14-009-06 BR-AUTH-04` on both methods. Takes no lock, opens no transaction of its own.
 - [ ] T084 [US9] ArchUnit: accommodation reaches `notification` only through `notification.contract`; `notification` still does not depend on `accommodation`. Registry: CODE and TC links for 009-06, which moves to `in_progress`, then `implemented` only on the CI JUnit evidence of the merging PR. Full check as in T076, in a PR of its own from `main`.
+  - **2026-12-27:** both ArchUnit rules already exist in `NotificationModuleBoundaryTest` (A), so none is added. The CODE and TC links are in the registry. The status stays `blocked`, not `in_progress`, until T077 is met.
 
 ### 009-04, with S3 (after T061), implemented by A ([DEC11] D-2)
 
@@ -626,7 +635,7 @@ Both ACs are `blocked` and have no `approval_ref`. **No remaining code task of t
 
 ## Phase 10: S4, arrival, moves, departure and cancellations, 2026-12-27
 
-**Status: implemented on the draft branch `feat/s2-f14-s4-residency`, stacked on S3.** A ticked task means that its code and tests exist there. It does not mean that a gate passed: T089 is open, and nothing here merges before it.
+**Status: on `main` since 2026-12-27 (PR #173).** A ticked task means that its code and tests exist there. It does not mean that a gate passed: T089 is open, and the lead merged before it was met.
 
 **ACs:** 002-01 to 002-08, 003-01 to 003-05, 004-04, 004-05, 005-01 to 005-03, 006-01, 006-02 (opening only), 006-06, 007-03 (derived from the same presence rules) and 009-05; 009-01 to 009-03 for the new endpoints.
 
@@ -643,12 +652,13 @@ Both ACs are `blocked` and have no `approval_ref`. **No remaining code task of t
 - [X] T099 Registry: the S4 ACs with their spec status, and their code, test and db links.
 - [X] T100 004-05 through B's real `AllocationQueue`: `CancelledAllocationQueueIT`.
   - **2026-12-27:** written on top of B's PR #194, so it merges after that PR. The claim is still the test double, which sets the same `allocated_at` marker; the real claim is T065. The AC stays `blocked`.
+- [X] T111 004-03: a withdrawn request can no longer be approved or rejected (`AssignmentCancellationIT#aWithdrawnRequestCanNoLongerBeDecided`). It was the last part of 004-03 without a proof, so the AC moves to `implemented` in the registry.
 
 ---
 
 ## Phase 11: S6, corrections and reversals, 2026-12-27
 
-**Status: implemented on the draft branch `feat/s2-f14-s6-corrections`, stacked on S4.** A ticked task means that its code and tests exist there; T101 is open, and nothing here merges before it.
+**Status: on `main` since 2026-12-27 (PR #174).** A ticked task means that its code and tests exist there; T101 is open, and the lead merged before it was met.
 
 **ACs:** 007-01, 007-02 (D's side), 007-04 to 007-07 and 008-04; 009-01 to 009-03 for the two endpoints.
 

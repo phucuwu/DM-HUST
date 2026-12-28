@@ -28,12 +28,14 @@ public class ResidencyAuditScopeAdapter implements AccommodationAuditScope {
   }
 
   // TRACE: US-S2-F17-008 AC-S2-F17-008-04
+  // TRACE: US-S2-F14-009 AC-S2-F14-009-06 BR-AUTH-04
   @Override
   public Set<UUID> inScope(UUID staffAccountId, Collection<UUID> auditEventIds) {
     return scope.inScope(staffAccountId, auditEventIds);
   }
 
   // TRACE: US-S2-F17-005 AC-S2-F17-005-03
+  // TRACE: US-S2-F14-009 AC-S2-F14-009-06 BR-AUTH-04
   @Override
   public boolean recordInScope(UUID staffAccountId, String recordType, String recordRef) {
     return scope.recordInScope(staffAccountId, recordType, recordRef);

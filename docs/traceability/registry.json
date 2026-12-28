@@ -21199,7 +21199,7 @@
           "locator": "2,2.05,"
         }
       ],
-      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1); ready since PR #123 merged B's interfaces (2026-12-18). S3 code and tests are linked, on a draft PR; 2.04 is a test-scope double until its AllocationQueue and AllocationClaim implementations are on main (T065 NOT RUN), so the AC stays in_progress."
+      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1); ready since PR #123 merged B's interfaces (2026-12-18). S3 code and tests are linked, on main since PR #172; 2.04 is a test-scope double until its AllocationQueue and AllocationClaim implementations are on main (T065 NOT RUN), so the AC stays in_progress."
     },
     {
       "id": "AC-S2-F14-001-02",
@@ -21227,7 +21227,7 @@
           "locator": "### 2.4 Rank and maintain the allocation queue"
         }
       ],
-      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1); ready since PR #123 merged B's interfaces (2026-12-18). Cites only locked sources until the S2-F14 decision records are locked (17-approval-record-s2-f14.md Q7-BA-1); spec.md also cites 02-approval-record-s2-f14.md ## BA-12. S3 code and tests are linked, on a draft PR; 2.04 is a test-scope double until its AllocationQueue and AllocationClaim implementations are on main (T065 NOT RUN), so the AC stays in_progress."
+      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1); ready since PR #123 merged B's interfaces (2026-12-18). Cites only locked sources until the S2-F14 decision records are locked (17-approval-record-s2-f14.md Q7-BA-1); spec.md also cites 02-approval-record-s2-f14.md ## BA-12. S3 code and tests are linked, on main since PR #172; 2.04 is a test-scope double until its AllocationQueue and AllocationClaim implementations are on main (T065 NOT RUN), so the AC stays in_progress."
     },
     {
       "id": "AC-S2-F14-001-03",
@@ -21252,7 +21252,7 @@
           "locator": "| The highest-ranked eligible candidate prefers a different room or has no recorded gender. |"
         }
       ],
-      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1); ready since PR #123 merged B's interfaces (2026-12-18). S3 code and tests are linked, on a draft PR; 2.04 is a test-scope double until its AllocationQueue and AllocationClaim implementations are on main (T065 NOT RUN), so the AC stays in_progress."
+      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1); ready since PR #123 merged B's interfaces (2026-12-18). S3 code and tests are linked, on main since PR #172; 2.04 is a test-scope double until its AllocationQueue and AllocationClaim implementations are on main (T065 NOT RUN), so the AC stays in_progress."
     },
     {
       "id": "AC-S2-F14-001-04",
@@ -21284,7 +21284,7 @@
           "locator": "### 1.4 Definitions and dates"
         }
       ],
-      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1); ready since PR #123 merged B's interfaces (2026-12-18). S3 code and tests are linked, on a draft PR; 2.04 is a test-scope double until its AllocationQueue and AllocationClaim implementations are on main (T065 NOT RUN), so the AC stays in_progress."
+      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1); ready since PR #123 merged B's interfaces (2026-12-18). S3 code and tests are linked, on main since PR #172; 2.04 is a test-scope double until its AllocationQueue and AllocationClaim implementations are on main (T065 NOT RUN), so the AC stays in_progress."
     },
     {
       "id": "AC-S2-F14-001-05",
@@ -21313,7 +21313,7 @@
           "locator": "### 2.4 Rank and maintain the allocation queue"
         }
       ],
-      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1); ready since PR #123 merged B's interfaces (2026-12-18). S3 code and tests are linked, on a draft PR; 2.04 is a test-scope double until its AllocationQueue and AllocationClaim implementations are on main (T065 NOT RUN), so the AC stays in_progress."
+      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1); ready since PR #123 merged B's interfaces (2026-12-18). S3 code and tests are linked, on main since PR #172; 2.04 is a test-scope double until its AllocationQueue and AllocationClaim implementations are on main (T065 NOT RUN), so the AC stays in_progress."
     },
     {
       "id": "AC-S2-F14-001-08",
@@ -21352,7 +21352,7 @@
           "locator": "## Persistence and concurrency"
         }
       ],
-      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1). S3 code and tests are linked, on a draft PR; 2.04 is a test-scope double until its AllocationQueue and AllocationClaim implementations are on main (T065 NOT RUN), so the AC stays in_progress."
+      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1). S3 code and tests are linked, on main since PR #172; 2.04 is a test-scope double until its AllocationQueue and AllocationClaim implementations are on main (T065 NOT RUN), so the AC stays in_progress."
     },
     {
       "id": "AC-S2-F14-001-09",
@@ -21387,7 +21387,7 @@
           "locator": "## 7 Constraints the diagrams cannot show"
         }
       ],
-      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1). Cites only locked sources until the S2-F14 decision records are locked (17-approval-record-s2-f14.md Q7-BA-1); spec.md also cites 01-approval-record-s2-f05.md ### AR-2., 03-approval-record-s2-f14.md | L-13 |. S3 code and tests are linked, on a draft PR; 2.04 is a test-scope double until its AllocationQueue and AllocationClaim implementations are on main (T065 NOT RUN), so the AC stays in_progress."
+      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1). Cites only locked sources until the S2-F14 decision records are locked (17-approval-record-s2-f14.md Q7-BA-1); spec.md also cites 01-approval-record-s2-f05.md ### AR-2., 03-approval-record-s2-f14.md | L-13 |. S3 code and tests are linked, on main since PR #172; 2.04 is a test-scope double until its AllocationQueue and AllocationClaim implementations are on main (T065 NOT RUN), so the AC stays in_progress."
     },
     {
       "id": "AC-S2-F14-001-10",
@@ -21409,7 +21409,7 @@
           "locator": "## 1 Conventions"
         }
       ],
-      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1). S3 code and tests are linked, on a draft PR; 2.04 is a test-scope double until its AllocationQueue and AllocationClaim implementations are on main (T065 NOT RUN), so the AC stays in_progress."
+      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1). S3 code and tests are linked, on main since PR #172; 2.04 is a test-scope double until its AllocationQueue and AllocationClaim implementations are on main (T065 NOT RUN), so the AC stays in_progress."
     },
     {
       "id": "AC-S2-F14-001-11",
@@ -21474,7 +21474,7 @@
           "locator": "### 2.2 Submit, view, edit or withdraw an application"
         }
       ],
-      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1); ready since PR #123 merged B's interfaces (2026-12-18). Cites only locked sources until the S2-F14 decision records are locked (17-approval-record-s2-f14.md Q7-BA-1); spec.md also cites 01-approval-record-s2-f05.md ### BA-5. S3 code and tests are linked, on a draft PR; 2.04 is a test-scope double until its AllocationQueue and AllocationClaim implementations are on main (T065 NOT RUN), so the AC stays in_progress."
+      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1); ready since PR #123 merged B's interfaces (2026-12-18). Cites only locked sources until the S2-F14 decision records are locked (17-approval-record-s2-f14.md Q7-BA-1); spec.md also cites 01-approval-record-s2-f05.md ### BA-5. S3 code and tests are linked, on main since PR #172; 2.04 is a test-scope double until its AllocationQueue and AllocationClaim implementations are on main (T065 NOT RUN), so the AC stays in_progress."
     },
     {
       "id": "AC-S2-F14-004-01",
@@ -21534,7 +21534,7 @@
       "story_id": "US-S2-F14-004",
       "kind": "functional",
       "given_when_then": "Given a Pending request, when the student withdraws it, then it becomes Withdrawn and is preserved, the assignment is unchanged and any later decision on it is refused.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint2/05-approval-record-s2-f14.md#po-1-accepted-acceptance-criteria",
@@ -21549,7 +21549,7 @@
           "locator": "### 5.2 Student request to cancel before arrival"
         }
       ],
-      "notes": "BA decision of RES §5.2: a student may withdraw a Pending request. RES assigns its section 5 decisions no BR ID. Slice S1 proves the withdrawal: Withdrawn, preserved, assignment unchanged, a second withdrawal refused. \"Any later decision on it is refused\" needs the staff decision command of AC-S2-F14-004-04 (slice S4), so the AC stays in_progress until that slice proves it."
+      "notes": "BA decision of RES §5.2: a student may withdraw a Pending request. RES assigns its section 5 decisions no BR ID. Slice S1 proves the withdrawal: Withdrawn, preserved, assignment unchanged, a second withdrawal refused. \"Any later decision on it is refused\" is proved with the staff decision command of slice S4 (TC-S2-F14-004-40)."
     },
     {
       "id": "AC-S2-F14-008-01",
@@ -21657,7 +21657,7 @@
           "locator": "## HTTP and security"
         }
       ],
-      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1). S3 proves it for T-1 and T-2; the other staff endpoints come with S4 to S6, so the AC stays in_progress."
+      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1). Linked tests cover the staff endpoints of S3, S4 and S6; the clearance endpoints come with S5, so the AC stays in_progress."
     },
     {
       "id": "AC-S2-F14-009-02",
@@ -21699,7 +21699,7 @@
           "locator": "| BR-AUTH-04 |"
         }
       ],
-      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1). S3 proves it for T-1 and T-2; the other staff endpoints come with S4 to S6, so the AC stays in_progress."
+      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1). Linked tests cover the staff endpoints of S3, S4 and S6; the clearance endpoints come with S5, so the AC stays in_progress."
     },
     {
       "id": "AC-S2-F14-009-03",
@@ -23196,7 +23196,7 @@
           "locator": "| BR-RM-40 |"
         }
       ],
-      "notes": "Registered with its spec status; no approval is recorded for it. S4 code and tests are linked on a draft PR (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md)."
+      "notes": "Registered with its spec status; no approval is recorded for it. S4 code and tests are linked, on main since PR #173 (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md)."
     },
     {
       "id": "AC-S2-F14-002-02",
@@ -23214,7 +23214,7 @@
           "locator": "**Check-in**"
         }
       ],
-      "notes": "Registered with its spec status; no approval is recorded for it. S4 code and tests are linked on a draft PR (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md)."
+      "notes": "Registered with its spec status; no approval is recorded for it. S4 code and tests are linked, on main since PR #173 (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md)."
     },
     {
       "id": "AC-S2-F14-002-03",
@@ -23240,7 +23240,7 @@
           "locator": "| The student arrives with a Pending cancellation request. |"
         }
       ],
-      "notes": "Registered with its spec status; no approval is recorded for it. S4 code and tests are linked on a draft PR (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md)."
+      "notes": "Registered with its spec status; no approval is recorded for it. S4 code and tests are linked, on main since PR #173 (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md)."
     },
     {
       "id": "AC-S2-F14-002-04",
@@ -23289,7 +23289,7 @@
           "locator": "### 11.2 Sprint 2 operations"
         }
       ],
-      "notes": "Registered with its spec status; no approval is recorded for it. S4 code and tests are linked on a draft PR (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md)."
+      "notes": "Registered with its spec status; no approval is recorded for it. S4 code and tests are linked, on main since PR #173 (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md)."
     },
     {
       "id": "AC-S2-F14-002-05",
@@ -23315,7 +23315,7 @@
           "locator": "| RES-Q01 |"
         }
       ],
-      "notes": "Registered with its spec status; no approval is recorded for it. S4 code and tests are linked on a draft PR (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md)."
+      "notes": "Registered with its spec status; no approval is recorded for it. S4 code and tests are linked, on main since PR #173 (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md)."
     },
     {
       "id": "AC-S2-F14-002-06",
@@ -23344,7 +23344,7 @@
       "blocked_by": [
         "OPEN-13"
       ],
-      "notes": "Registered with its spec status; no approval is recorded for it. S4 code and tests are linked on a draft PR (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md)."
+      "notes": "Registered with its spec status; no approval is recorded for it. S4 code and tests are linked, on main since PR #173 (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md)."
     },
     {
       "id": "AC-S2-F14-002-07",
@@ -23377,7 +23377,7 @@
           "locator": "| BQ-11 |"
         }
       ],
-      "notes": "Registered with its spec status; no approval is recorded for it. S4 code and tests are linked on a draft PR (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md)."
+      "notes": "Registered with its spec status; no approval is recorded for it. S4 code and tests are linked, on main since PR #173 (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md)."
     },
     {
       "id": "AC-S2-F14-002-08",
@@ -23401,7 +23401,7 @@
           "locator": "**Checkout and financial clearance**"
         }
       ],
-      "notes": "Registered with its spec status; no approval is recorded for it. S4 code and tests are linked on a draft PR (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md)."
+      "notes": "Registered with its spec status; no approval is recorded for it. S4 code and tests are linked, on main since PR #173 (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md)."
     },
     {
       "id": "AC-S2-F14-003-01",
@@ -23436,7 +23436,7 @@
           "locator": "2,2.05,"
         }
       ],
-      "notes": "Registered with its spec status; no approval is recorded for it. S4 code and tests are linked on a draft PR (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md)."
+      "notes": "Registered with its spec status; no approval is recorded for it. S4 code and tests are linked, on main since PR #173 (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md)."
     },
     {
       "id": "AC-S2-F14-003-02",
@@ -23492,7 +23492,7 @@
           "locator": "| BQ-11 |"
         }
       ],
-      "notes": "Registered with its spec status; no approval is recorded for it. S4 code and tests are linked on a draft PR (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md)."
+      "notes": "Registered with its spec status; no approval is recorded for it. S4 code and tests are linked, on main since PR #173 (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md)."
     },
     {
       "id": "AC-S2-F14-003-03",
@@ -23510,7 +23510,7 @@
           "locator": "**Transfer**"
         }
       ],
-      "notes": "Registered with its spec status; no approval is recorded for it. S4 code and tests are linked on a draft PR (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md)."
+      "notes": "Registered with its spec status; no approval is recorded for it. S4 code and tests are linked, on main since PR #173 (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md)."
     },
     {
       "id": "AC-S2-F14-003-04",
@@ -23549,7 +23549,7 @@
       "blocked_by": [
         "OPEN-02"
       ],
-      "notes": "Registered with its spec status; no approval is recorded for it. S4 code and tests are linked on a draft PR (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md)."
+      "notes": "Registered with its spec status; no approval is recorded for it. S4 code and tests are linked, on main since PR #173 (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md)."
     },
     {
       "id": "AC-S2-F14-003-05",
@@ -23585,7 +23585,7 @@
           "locator": "2,2.05,"
         }
       ],
-      "notes": "Registered with its spec status; no approval is recorded for it. S4 code and tests are linked on a draft PR (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md)."
+      "notes": "Registered with its spec status; no approval is recorded for it. S4 code and tests are linked, on main since PR #173 (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md)."
     },
     {
       "id": "AC-S2-F14-004-04",
@@ -23619,7 +23619,7 @@
           "locator": "| BR-RM-40 |"
         }
       ],
-      "notes": "Registered with its spec status; no approval is recorded for it. S4 code and tests are linked on a draft PR (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md)."
+      "notes": "Registered with its spec status; no approval is recorded for it. S4 code and tests are linked, on main since PR #173 (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md)."
     },
     {
       "id": "AC-S2-F14-004-05",
@@ -23644,7 +23644,7 @@
       "blocked_by": [
         "OPEN-01"
       ],
-      "notes": "Registered with its spec status; no approval is recorded for it. S4 code and tests are linked on a draft PR (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md)."
+      "notes": "Registered with its spec status; no approval is recorded for it. S4 code and tests are linked, on main since PR #173 (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md)."
     },
     {
       "id": "AC-S2-F14-005-01",
@@ -23676,7 +23676,7 @@
           "locator": "| BR-RM-40 |"
         }
       ],
-      "notes": "Registered with its spec status; no approval is recorded for it. S4 code and tests are linked on a draft PR (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md)."
+      "notes": "Registered with its spec status; no approval is recorded for it. S4 code and tests are linked, on main since PR #173 (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md)."
     },
     {
       "id": "AC-S2-F14-005-02",
@@ -23700,7 +23700,7 @@
           "locator": "| RES-Q01 |"
         }
       ],
-      "notes": "Registered with its spec status; no approval is recorded for it. S4 code and tests are linked on a draft PR (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md)."
+      "notes": "Registered with its spec status; no approval is recorded for it. S4 code and tests are linked, on main since PR #173 (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md)."
     },
     {
       "id": "AC-S2-F14-005-03",
@@ -23736,7 +23736,7 @@
           "locator": "| BIL-Q02 |"
         }
       ],
-      "notes": "Registered with its spec status; no approval is recorded for it. S4 code and tests are linked on a draft PR (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md)."
+      "notes": "Registered with its spec status; no approval is recorded for it. S4 code and tests are linked, on main since PR #173 (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md)."
     },
     {
       "id": "AC-S2-F14-006-01",
@@ -23776,7 +23776,7 @@
           "locator": "### 11.2 Sprint 2 operations"
         }
       ],
-      "notes": "Registered with its spec status; no approval is recorded for it. S4 code and tests are linked on a draft PR (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md)."
+      "notes": "Registered with its spec status; no approval is recorded for it. S4 code and tests are linked, on main since PR #173 (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md)."
     },
     {
       "id": "AC-S2-F14-006-02",
@@ -23811,7 +23811,7 @@
       "blocked_by": [
         "OPEN-03"
       ],
-      "notes": "Registered with its spec status; no approval is recorded for it. S4 code and tests are linked on a draft PR (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md). Only the opening of the PENDING clearance exists; its evaluation is S5 and waits for C-10."
+      "notes": "Registered with its spec status; no approval is recorded for it. S4 code and tests are linked, on main since PR #173 (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md). Only the opening of the PENDING clearance exists; its evaluation is S5 and waits for C-10."
     },
     {
       "id": "AC-S2-F14-006-06",
@@ -23833,7 +23833,7 @@
           "locator": "#### 6.3.3 Student check-in and checkout"
         }
       ],
-      "notes": "Registered with its spec status; no approval is recorded for it. S4 code and tests are linked on a draft PR (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md)."
+      "notes": "Registered with its spec status; no approval is recorded for it. S4 code and tests are linked, on main since PR #173 (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md)."
     },
     {
       "id": "AC-S2-F14-007-03",
@@ -23858,7 +23858,7 @@
           "locator": "| S4-9 |"
         }
       ],
-      "notes": "Registered with its spec status; no approval is recorded for it. S4 code and tests are linked on a draft PR (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md). \"Transferring the later student\" cannot be done: 003-03 allows a transfer from CheckedIn only. Open question for the BA in the record."
+      "notes": "Registered with its spec status; no approval is recorded for it. S4 code and tests are linked, on main since PR #173 (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md). \"Transferring the later student\" cannot be done: 003-03 allows a transfer from CheckedIn only. Open question for the BA in the record."
     },
     {
       "id": "AC-S2-F14-009-05",
@@ -23893,7 +23893,7 @@
           "locator": "## 8 Derived values"
         }
       ],
-      "notes": "Registered with its spec status; no approval is recorded for it. S4 code and tests are linked on a draft PR (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md)."
+      "notes": "Registered with its spec status; no approval is recorded for it. S4 code and tests are linked, on main since PR #173 (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md)."
     },
     {
       "id": "AC-S2-F14-009-06",
@@ -23962,7 +23962,7 @@
           "locator": "| BQ-11 |"
         }
       ],
-      "notes": "Registered with its spec status; no approval is recorded for it. S6 code and tests are linked on a draft PR (backend/docs/reviews/sprint2/25-approval-record-s2-f14.md)."
+      "notes": "Registered with its spec status; no approval is recorded for it. S6 code and tests are linked, on main since PR #174 (backend/docs/reviews/sprint2/25-approval-record-s2-f14.md)."
     },
     {
       "id": "AC-S2-F14-007-02",
@@ -23994,7 +23994,7 @@
       "blocked_by": [
         "OPEN-15"
       ],
-      "notes": "Registered with its spec status; no approval is recorded for it. S6 code and tests are linked on a draft PR (backend/docs/reviews/sprint2/25-approval-record-s2-f14.md). D's outcome is written and tested; C's reader waits for C-09 (OPEN-15)."
+      "notes": "Registered with its spec status; no approval is recorded for it. S6 code and tests are linked, on main since PR #174 (backend/docs/reviews/sprint2/25-approval-record-s2-f14.md). D's outcome is written and tested; C's reader waits for C-09 (OPEN-15)."
     },
     {
       "id": "AC-S2-F14-007-04",
@@ -24024,7 +24024,7 @@
           "locator": "| BQ-11 |"
         }
       ],
-      "notes": "Registered with its spec status; no approval is recorded for it. S6 code and tests are linked on a draft PR (backend/docs/reviews/sprint2/25-approval-record-s2-f14.md)."
+      "notes": "Registered with its spec status; no approval is recorded for it. S6 code and tests are linked, on main since PR #174 (backend/docs/reviews/sprint2/25-approval-record-s2-f14.md)."
     },
     {
       "id": "AC-S2-F14-007-05",
@@ -24054,7 +24054,7 @@
           "locator": "| BQ-11 |"
         }
       ],
-      "notes": "Registered with its spec status; no approval is recorded for it. S6 code and tests are linked on a draft PR (backend/docs/reviews/sprint2/25-approval-record-s2-f14.md)."
+      "notes": "Registered with its spec status; no approval is recorded for it. S6 code and tests are linked, on main since PR #174 (backend/docs/reviews/sprint2/25-approval-record-s2-f14.md)."
     },
     {
       "id": "AC-S2-F14-007-06",
@@ -24086,7 +24086,7 @@
           "locator": "| BR-RM-01 |"
         }
       ],
-      "notes": "Registered with its spec status; no approval is recorded for it. S6 code and tests are linked on a draft PR (backend/docs/reviews/sprint2/25-approval-record-s2-f14.md)."
+      "notes": "Registered with its spec status; no approval is recorded for it. S6 code and tests are linked, on main since PR #174 (backend/docs/reviews/sprint2/25-approval-record-s2-f14.md)."
     },
     {
       "id": "AC-S2-F14-007-07",
@@ -24113,7 +24113,7 @@
           "locator": "| BQ-11 |"
         }
       ],
-      "notes": "Registered with its spec status; no approval is recorded for it. S6 code and tests are linked on a draft PR (backend/docs/reviews/sprint2/25-approval-record-s2-f14.md)."
+      "notes": "Registered with its spec status; no approval is recorded for it. S6 code and tests are linked, on main since PR #174 (backend/docs/reviews/sprint2/25-approval-record-s2-f14.md)."
     },
     {
       "id": "AC-S2-F14-008-04",
@@ -24134,7 +24134,7 @@
           "locator": "### 1.2 Actors and access"
         }
       ],
-      "notes": "Registered with its spec status; no approval is recorded for it. S6 code and tests are linked on a draft PR (backend/docs/reviews/sprint2/25-approval-record-s2-f14.md)."
+      "notes": "Registered with its spec status; no approval is recorded for it. S6 code and tests are linked, on main since PR #174 (backend/docs/reviews/sprint2/25-approval-record-s2-f14.md)."
     }
   ],
   "code_links": [
@@ -33562,6 +33562,28 @@
       "br_ids": [
         "BR-AUTH-04",
         "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F14-094",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/notification/ResidencyAuditScopeAdapter.java",
+      "symbol": "ResidencyAuditScopeAdapter#inScope",
+      "ac_ids": [
+        "AC-S2-F14-009-06"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "CODE-S2-F14-095",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/notification/ResidencyAuditScopeAdapter.java",
+      "symbol": "ResidencyAuditScopeAdapter#recordInScope",
+      "ac_ids": [
+        "AC-S2-F14-009-06"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
       ]
     }
   ],
@@ -47879,9 +47901,12 @@
       "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.notification.ResidencyAuditScopeIT",
       "method": "staffOfTheAssignmentsBuildingSeeEveryEntryOfTheAssignmentAndItsRequest",
       "ac_ids": [
-        "AC-S2-F17-008-04"
+        "AC-S2-F17-008-04",
+        "AC-S2-F14-009-06"
       ],
-      "br_ids": []
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
     },
     {
       "id": "TC-S2-F17-008-22",
@@ -47889,9 +47914,12 @@
       "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.notification.ResidencyAuditScopeIT",
       "method": "staffWithoutThatBuildingSeeNone",
       "ac_ids": [
-        "AC-S2-F17-008-04"
+        "AC-S2-F17-008-04",
+        "AC-S2-F14-009-06"
       ],
-      "br_ids": []
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
     },
     {
       "id": "TC-S2-F17-008-23",
@@ -47899,9 +47927,12 @@
       "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.notification.ResidencyAuditScopeIT",
       "method": "anUnknownEntryIsAnsweredLikeAnOutOfScopeOne",
       "ac_ids": [
-        "AC-S2-F17-008-04"
+        "AC-S2-F17-008-04",
+        "AC-S2-F14-009-06"
       ],
-      "br_ids": []
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
     },
     {
       "id": "TC-S2-F17-008-24",
@@ -47909,9 +47940,12 @@
       "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.notification.ResidencyAuditScopeIT",
       "method": "entriesOfAnotherDomainAreNeverReturned",
       "ac_ids": [
-        "AC-S2-F17-008-04"
+        "AC-S2-F17-008-04",
+        "AC-S2-F14-009-06"
       ],
-      "br_ids": []
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
     },
     {
       "id": "TC-S2-F17-008-25",
@@ -47920,9 +47954,12 @@
       "method": "aBuildingChangeAppliesOnTheNextCall",
       "ac_ids": [
         "AC-S2-F17-008-04",
-        "AC-S2-F17-005-03"
+        "AC-S2-F17-005-03",
+        "AC-S2-F14-009-06"
       ],
-      "br_ids": []
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
     },
     {
       "id": "TC-S2-F17-005-16",
@@ -47930,9 +47967,12 @@
       "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.notification.ResidencyAuditScopeIT",
       "method": "aRecordIsInScopeOnlyForStaffOfItsBuilding",
       "ac_ids": [
-        "AC-S2-F17-005-03"
+        "AC-S2-F17-005-03",
+        "AC-S2-F14-009-06"
       ],
-      "br_ids": []
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
     },
     {
       "id": "TC-S2-F17-005-17",
@@ -47940,9 +47980,12 @@
       "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.notification.ResidencyAuditScopeIT",
       "method": "anUnknownRecordIsAnsweredLikeAnOutOfScopeOne",
       "ac_ids": [
-        "AC-S2-F17-005-03"
+        "AC-S2-F17-005-03",
+        "AC-S2-F14-009-06"
       ],
-      "br_ids": []
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
     },
     {
       "id": "TC-S2-F15-002-050",
@@ -49923,6 +49966,76 @@
         "BR-RM-40",
         "BR-RM-56"
       ]
+    },
+    {
+      "id": "TC-S2-F14-009-14",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/notification/ResidencyAuditScopeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.notification.ResidencyAuditScopeIT",
+      "method": "anAccountWithoutTheAccommodationStaffRoleSeesNone",
+      "ac_ids": [
+        "AC-S2-F14-009-06"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "TC-S2-F14-009-15",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/api/ResidencyAuditHistoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.api.ResidencyAuditHistoryIT",
+      "method": "staffSeeTheEntriesOfTheirBuildingAndNothingOfAnother",
+      "ac_ids": [
+        "AC-S2-F14-009-06"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "TC-S2-F14-009-16",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/api/ResidencyAuditHistoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.api.ResidencyAuditHistoryIT",
+      "method": "anOutOfScopeRecordIsAnsweredExactlyLikeAnUnknownOne",
+      "ac_ids": [
+        "AC-S2-F14-009-06"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "TC-S2-F14-009-17",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/api/ResidencyAuditHistoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.api.ResidencyAuditHistoryIT",
+      "method": "aMoveIsShownToStaffOfEitherBuildingOnly",
+      "ac_ids": [
+        "AC-S2-F14-009-06"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "TC-S2-F14-009-18",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/api/ResidencyAuditHistoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.api.ResidencyAuditHistoryIT",
+      "method": "aBuildingChangeAppliesToTheNextRequestOfTheSameSession",
+      "ac_ids": [
+        "AC-S2-F14-009-06"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "TC-S2-F14-004-40",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/AssignmentCancellationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.AssignmentCancellationIT",
+      "method": "aWithdrawnRequestCanNoLongerBeDecided",
+      "ac_ids": [
+        "AC-S2-F14-004-03"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
