@@ -526,8 +526,8 @@ A ticked task below means that its code and tests exist on the draft branch. It 
   - (j) every refusal leaves only the REJECTED audit (001-10).
 - [X] T063 [P] [US1] Write `AllocationLastUnitRaceIT`: two allocations for the last unit, 20 repetitions; exactly one commits; an independent count never exceeds capacity (001-08).
 - [X] T064 [P] [US1] Write `StudentOverlapRaceIT`: two allocations for one student over overlapping stays, at most one commits (001-09).
-- [ ] T065 [US1] Write the cross-owner rows of r2 §7 against B's real implementations: `AllocationRollbackIT` (a failure after the claim leaves the application unallocated with the same revision, row 5); B's submit racing D's allocation on the shared key (001-09). Reported NOT RUN until B's implementations are on `main`.
-  - **NOT RUN (2026-12-26):** `main` at `3d1d109a` has the interfaces only.
+- [X] T065 [US1] Write the cross-owner rows of r2 §7 against B's real implementations: a failure after the claim leaves the application unallocated with the same revision (row 5); B's submit racing D's allocation on the shared key (001-09).
+  - `RealQueueAllocationIT`, on the base `RealQueueIT` that `CancelledAllocationQueueIT` (T100) also uses. It also covers the claim's refusals, the cutoff, two allocations of one application, and a withdrawal racing an allocation.
 - [X] T066 [P] [US1] Write `AllocationVsDeactivationRaceIT` (DR-39) and `AllocationVsRoomStatusRaceIT` (DR-07).
 - [X] T067 [P] [US1] Write `test/…/modules/accommodation/application/AllocationCandidateReadIT.java`:
   - B's order kept;
@@ -641,7 +641,8 @@ Both ACs are `blocked` and have no `approval_ref`. **No remaining code task of t
 - [X] T097 Endpoints T-3 to T-14 and their contract: `ResidencyApiIT`, `AccommodationContractConformanceIT`, `OpenApiContentIT`.
 - [X] T098 Audit of a move visible to staff of both buildings (extends A's scope check, Q14-A-1): `TransferAndCheckoutIT`.
 - [X] T099 Registry: the S4 ACs with their spec status, and their code, test and db links.
-- [ ] T100 004-05 through B's real `AllocationQueue`: NOT RUN, B's implementation is not on `main`.
+- [X] T100 004-05 through B's real `AllocationQueue`: `CancelledAllocationQueueIT`.
+  - **2026-12-27:** written on top of B's PR #194, so it merges after that PR. The claim is still the test double, which sets the same `allocated_at` marker; the real claim is T065. The AC stays `blocked`.
 
 ---
 
