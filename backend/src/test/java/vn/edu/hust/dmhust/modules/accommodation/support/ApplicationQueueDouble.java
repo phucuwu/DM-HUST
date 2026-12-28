@@ -14,6 +14,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReference;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import vn.edu.hust.dmhust.modules.application.contract.AllocationClaim;
@@ -180,6 +181,7 @@ public final class ApplicationQueueDouble implements AllocationQueue, Allocation
   @TestConfiguration(proxyBeanMethods = false)
   public static class Config {
     @Bean
+    @Primary
     ApplicationQueueDouble applicationQueueDouble(
         JdbcTemplate jdbc, Clock clock, StudentEligibility eligibility) {
       return new ApplicationQueueDouble(jdbc, clock, eligibility);

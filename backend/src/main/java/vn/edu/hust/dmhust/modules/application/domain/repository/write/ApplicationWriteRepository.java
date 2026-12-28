@@ -41,6 +41,12 @@ public interface ApplicationWriteRepository {
    */
   Optional<Instant> reviewDeadline(UUID intakeId);
 
+  /**
+   * The allocation closing instant of an intake, read without a lock: it cannot change once the
+   * intake is published (001-02).
+   */
+  Optional<Instant> allocationClosesAt(UUID intakeId);
+
   /** Inserts a review decision (S4). */
   void createReview(ReviewDecision review);
 

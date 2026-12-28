@@ -6,7 +6,8 @@ import java.util.UUID;
 
 /**
  * One of the student's own applications with its latest review and appeal (003-01). Review and
- * appeal fields are {@code null} when there is none.
+ * appeal fields are {@code null} when there is none; {@code queuePosition} is the 1-based position
+ * in the shared queue, or {@code null} while the application is not in it.
  */
 public record OwnApplicationRow(
     UUID id,
@@ -33,4 +34,5 @@ public record OwnApplicationRow(
     String appealStatus,
     Instant appealFiledAt,
     String appealDecisionNote,
-    Instant appealDecidedAt) {}
+    Instant appealDecidedAt,
+    Integer queuePosition) {}

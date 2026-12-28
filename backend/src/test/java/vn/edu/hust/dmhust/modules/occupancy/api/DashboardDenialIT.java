@@ -67,6 +67,11 @@ public class DashboardDenialIT {
       OccupancyReadRepository trap =
           new OccupancyReadRepository() {
             @Override
+            public String source() {
+              return "TEST";
+            }
+
+            @Override
             public List<RoomFactsRow> rooms(
                 Instant reference, OccupancyScope scope, String building, String roomStatus) {
               throw new AssertionError("unauthorized source access");

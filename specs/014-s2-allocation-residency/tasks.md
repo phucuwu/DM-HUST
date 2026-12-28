@@ -528,8 +528,8 @@ A ticked task below means that its code and tests exist on `main`. It does not m
   - (j) every refusal leaves only the REJECTED audit (001-10).
 - [X] T063 [P] [US1] Write `AllocationLastUnitRaceIT`: two allocations for the last unit, 20 repetitions; exactly one commits; an independent count never exceeds capacity (001-08).
 - [X] T064 [P] [US1] Write `StudentOverlapRaceIT`: two allocations for one student over overlapping stays, at most one commits (001-09).
-- [ ] T065 [US1] Write the cross-owner rows of r2 §7 against B's real implementations: `AllocationRollbackIT` (a failure after the claim leaves the application unallocated with the same revision, row 5); B's submit racing D's allocation on the shared key (001-09). Reported NOT RUN until B's implementations are on `main`.
-  - **NOT RUN (2026-12-26):** `main` at `3d1d109a` has the interfaces only.
+- [X] T065 [US1] Write the cross-owner rows of r2 §7 against B's real implementations: a failure after the claim leaves the application unallocated with the same revision (row 5); B's submit racing D's allocation on the shared key (001-09).
+  - `RealQueueAllocationIT`, on the base `RealQueueIT` that `CancelledAllocationQueueIT` (T100) also uses. It also covers the claim's refusals, the cutoff, two allocations of one application, and a withdrawal racing an allocation.
 - [X] T066 [P] [US1] Write `AllocationVsDeactivationRaceIT` (DR-39) and `AllocationVsRoomStatusRaceIT` (DR-07).
 - [X] T067 [P] [US1] Write `test/…/modules/accommodation/application/AllocationCandidateReadIT.java`:
   - B's order kept;
@@ -650,8 +650,9 @@ Both ACs are `blocked` and have no `approval_ref`. **No remaining code task of t
 - [X] T097 Endpoints T-3 to T-14 and their contract: `ResidencyApiIT`, `AccommodationContractConformanceIT`, `OpenApiContentIT`.
 - [X] T098 Audit of a move visible to staff of both buildings (extends A's scope check, Q14-A-1): `TransferAndCheckoutIT`.
 - [X] T099 Registry: the S4 ACs with their spec status, and their code, test and db links.
+- [X] T100 004-05 through B's real `AllocationQueue`: `CancelledAllocationQueueIT`.
+  - **2026-12-27:** written on top of B's PR #194, so it merges after that PR. The claim is still the test double, which sets the same `allocated_at` marker; the real claim is T065. The AC stays `blocked`.
 - [X] T111 004-03: a withdrawn request can no longer be approved or rejected (`AssignmentCancellationIT#aWithdrawnRequestCanNoLongerBeDecided`). It was the last part of 004-03 without a proof, so the AC moves to `implemented` in the registry.
-- [ ] T100 004-05 through B's real `AllocationQueue`: NOT RUN, B's implementation is not on `main`.
 
 ---
 
@@ -671,3 +672,19 @@ Both ACs are `blocked` and have no `approval_ref`. **No remaining code task of t
 - [X] T108 Endpoints T-15 and T-16 and their contract: `ResidencyApiIT`, `AccommodationContractConformanceIT`, `OpenApiContentIT`.
 - [X] T109 Registry: the S6 ACs with their spec status, and their code, test and db links.
 - [ ] T110 007-02 with C's reader of the outcome: NOT RUN, C-09 is not agreed (OPEN-15, FC-5).
+
+---
+
+## Phase 12: S7, the occupancy dashboard on real data (C-18), 2026-12-27
+
+**Status: implemented on the draft branch `feat/s2-f14-s7-occupancy-live`, from `main`.** A ticked task means that its code and tests exist there; T112 is open, and nothing here merges before it.
+
+**ACs:** none of S2-F14. It gives the S1-F05 dashboard its live source: 001-01, 001-05, 001-06, 001-08, 001-09, 002-02, 002-03 and 002-05. No AC changes status. (T111 is in PR #175.)
+
+- [ ] T112 Entry gate: the lead's review of the two contracts (`RoomInventoryQuery` in housing, `ResidencyOccupancyQuery`), the frontend lead's review of the value `LIVE` of `source`, and the acceptance of the `draft` and `blocked` S1-F05 ACs above.
+- [X] T113 Housing contract `RoomInventoryQuery`, in its own commit: `RoomInventoryQueryIT`.
+- [X] T114 `accommodation.contract.ResidencyOccupancyQuery` and its read side.
+- [X] T115 `LiveOccupancyReadRepositoryAdapter`, `source=LIVE` and `roomId`; the synthetic source stays opt-in for development: `OccupancySourceProfileTest`.
+- [X] T116 The dashboard over real 2.05 commands, against a tally of the stored statuses: future, present, cancelled, departed, moved, reversed, overstay, no-show, type change, scope and histories: `LiveOccupancyIT`.
+- [X] T117 `occupancy-api.yaml`, the S1-F05 plan and quickstart, and the registry links.
+- [ ] T118 Frontend: add `'LIVE'` to the two `source` types in `frontend/src/api/types.ts` (frontend lead). Nothing breaks without it: the pages only test for the two old values.

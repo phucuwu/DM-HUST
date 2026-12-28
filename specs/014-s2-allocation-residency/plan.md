@@ -111,7 +111,7 @@ modules/accommodation/                     (D; exists with read-only Sprint 1 co
 │   │   ResidencyEventController, ClearanceController                  (S3 to S6)
 │   ├── request/                           one record per body
 │   └── response/                          DTOs; never JPA entities
-├── contract/                              new: ResidencyOccupancyQuery  (S7, C-18)
+├── contract/                              ResidencyOccupancyQuery  (S7, C-18)
 ├── application/
 │   ├── AccommodationActor                 like HousingActor (research R-13)
 │   ├── roomassignment/                    ManageRoomAssignmentHandler (allocate, check-in,
@@ -221,7 +221,7 @@ Every residency write (check-in, continuation, transfer, checkout, correction an
 | --- | --- | --- |
 | `housing.application.room.ManageRoomHandler.changeStatus` → `RoomReservationProbe` → `ReadRoomAssignmentHandler` (`RoomAssignmentJpaRepository.blocksInactive`) | Unchanged contract. Rows now come from D's commands. The `REVERSED` state ([DEC5] DM-10) must not block | 009-05 re-runs AC-S1-F04-008-02, 008-10 and 008-11 with command-written rows; a race between allocation and the status change |
 | `student.application.home.ReadHomeHandler` (`ObjectProvider<CurrentRoomProvider>`) | No provider bean until OPEN-11 | The existing home tests stay green; 008-03 is added later |
-| `occupancy` synthetic adapter | Unchanged; profile-gated | The switch is S7 (C-18) |
+| `occupancy` read port (`OccupancyReadRepository`) | Gains a live adapter over C-18; the synthetic one stays profile-gated and opt-in. A report runs in one `REPEATABLE READ` snapshot | S7 (C-18): `LiveOccupancyIT`; the S1-F05 tests stay green |
 | `platform.audit.AuditRecorder`, `AuditedOperations` | Reused for every write and refusal | 009-03 test per command |
 | `platform.web` envelopes, `PageQuery`, `GlobalExceptionHandler` | Reused | HTTP tests |
 | Security (`PlatformSecurityConfig`, `IdentitySecurityConfig`, cookies, CSRF) | Unchanged; new routes under `/api` | 401, 403 and `CSRF_INVALID` tests per route |
@@ -305,7 +305,7 @@ No code starts for a slice until its rows below are approved by a human and reco
 | G-2 | Student fields in staff DTOs (Student ID, name) need a read contract from A | A | Unanswered ([DEC5] G-2) |
 | G-3 | Skip reasons for higher-ranked candidates are read fresh after the room lock but without those candidates' keys. A concurrent change can make a skip record stale but cannot over-allocate. Is that acceptable? | Architect | Accepted: a skip record is a snapshot ([DEC5] G-3) |
 | G-4 | Whether a student sees an assignment that was reversed (DM-10) | PO | Yes, as reversed ([DEC5] G-4): the new 008-04, and DR-40 for the HTTP change |
-| G-5 | The occupancy switch needs a housing inventory contract, not yet designed (C-18) | D, lead | D writes it ([DEC5] L-17) |
+| G-5 | The occupancy switch needs a housing inventory contract (C-18). Written: `housing.contract.RoomInventoryQuery` | D, lead | D wrote it ([DEC5] L-17); the lead's review is open |
 | G-6 | Until L-12 is delivered, D sets no `lock_timeout` of its own | Lead | Closed: L-12 (`lock_timeout=5000`) is on `main` since PR #69 (2026-12-10, re-applying #61) |
 
 ## Complexity tracking

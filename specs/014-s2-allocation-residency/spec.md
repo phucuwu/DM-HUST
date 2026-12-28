@@ -762,7 +762,7 @@ Producer and consumer use the assignment's owner letters ([DEC3] L-1): A 2.03 ac
 | C-14 | Shared per-student lock | platform → B, D | none | advisory transaction lock on a namespace and the student id, after `room` ([DEC2] B-3, AR-2, L-2) | the first of B and D to need it ([DEC4] L-13); design accepted ([DEC5] L-15) |
 | C-15 | Scope check for accommodation audit entries | D implements → 2.08 (A) declares it in its own `contract` package ([DEC2] L-7) | none | answers whether a 2.05 audit entry is in a staff member's scope ([DEC3] L-9; proposal P-11); declared on `main` as `notification.contract.AccommodationAuditScope` (PR #119); implemented on `main` by A for D ([DEC11] D-2, PR #168) | A + D + lead (OPEN-23): D drafts, A reviews ([DEC5] A-4) |
 | C-17 | Room labels for reads, also of Inactive rooms (008-01) | housing → D | none | `housing.contract.RoomDirectoryQuery`, written by D ([DEC4] L-13; plan research R-18) | design accepted ([DEC5] L-15) |
-| C-18 | Residency counts for occupancy | D → occupancy (`accommodation.contract`) | none | `ResidencyOccupancyQuery`, a sketch that also needs a housing inventory contract, which D writes ([DEC5] L-17, plan G-5) | lead review |
+| C-18 | Residency facts for occupancy | D → occupancy (`accommodation.contract`) | the synthetic source of S1-F05 | `ResidencyOccupancyQuery`, with housing's `RoomInventoryQuery`, both written by D ([DEC5] L-17, plan G-5) | lead review; frontend lead for `source=LIVE` |
 | C-16 | Scheduler for polling consumers | platform → D, later 2.08 | none: no `@Scheduled` or `@EnableScheduling` in the backend | added by D as its first consumer ([DEC4] L-13, C-6) | design accepted ([DEC5] L-17) |
 
 ## Sprint 1 impact

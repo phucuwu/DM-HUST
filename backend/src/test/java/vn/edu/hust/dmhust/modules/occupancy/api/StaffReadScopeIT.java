@@ -30,6 +30,11 @@ class StaffReadScopeIT {
       OccupancyReadRepository source =
           new OccupancyReadRepository() {
             @Override
+            public String source() {
+              return "TEST";
+            }
+
+            @Override
             public List<RoomFactsRow> rooms(
                 Instant reference, OccupancyScope scope, String building, String roomStatus) {
               assertThat(scope.accountId()).isEqualTo(DashboardDenialIT.ACCOUNT);
@@ -38,7 +43,17 @@ class StaffReadScopeIT {
               return scope.campus()
                   ? List.of(
                       new RoomFactsRow(
-                          "B", 1, "101", "AVAILABLE", "Single", "ACTIVE", 1, true, true, List.of()))
+                          null,
+                          "B",
+                          1,
+                          "101",
+                          "AVAILABLE",
+                          "Single",
+                          "ACTIVE",
+                          1,
+                          true,
+                          true,
+                          List.of()))
                   : List.of();
             }
 
