@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import vn.edu.hust.dmhust.modules.application.application.ApplicationActor;
+import vn.edu.hust.dmhust.modules.application.application.allocationqueue.ManageQueueCalculationHandler;
 import vn.edu.hust.dmhust.modules.application.application.port.read.AppealRow;
 import vn.edu.hust.dmhust.modules.application.application.port.read.ApplicationReadRepository;
 import vn.edu.hust.dmhust.modules.application.application.port.read.OwnApplicationRow;
@@ -17,6 +18,7 @@ import vn.edu.hust.dmhust.modules.application.domain.Appeal;
 import vn.edu.hust.dmhust.modules.application.domain.Application;
 import vn.edu.hust.dmhust.modules.application.domain.ApplicationError;
 import vn.edu.hust.dmhust.modules.application.domain.ApplicationStatus;
+import vn.edu.hust.dmhust.modules.application.domain.QueueTrigger;
 import vn.edu.hust.dmhust.modules.application.domain.ReviewDecision;
 import vn.edu.hust.dmhust.modules.application.domain.ReviewDecision.Points;
 import vn.edu.hust.dmhust.modules.application.domain.ReviewResult;
@@ -41,6 +43,7 @@ public class ManageAppealHandler {
   private final ApplicationReadRepository ownReads;
   private final StaffApplicationReadRepository staffReads;
   private final StudentEligibility eligibility;
+  private final ManageQueueCalculationHandler calculations;
   private final AuditRecorder audit;
   private final TransactionTemplate transaction;
   private final Clock clock;
@@ -51,6 +54,7 @@ public class ManageAppealHandler {
       ApplicationReadRepository ownReads,
       StaffApplicationReadRepository staffReads,
       StudentEligibility eligibility,
+      ManageQueueCalculationHandler calculations,
       AuditRecorder audit,
       PlatformTransactionManager transactions,
       Clock clock) {
@@ -59,6 +63,7 @@ public class ManageAppealHandler {
     this.ownReads = ownReads;
     this.staffReads = staffReads;
     this.eligibility = eligibility;
+    this.calculations = calculations;
     this.audit = audit;
     this.transaction = new TransactionTemplate(transactions);
     this.clock = clock;
@@ -142,6 +147,7 @@ public class ManageAppealHandler {
               appealId.toString(),
               Map.of("status", "PENDING"),
               values));
+      calculations.recordDecision(application, QueueTrigger.APPEAL_UPHELD, now);
       return staffReads.appeal(appealId).orElseThrow();
     });
   }

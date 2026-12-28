@@ -7,12 +7,16 @@ import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
+import vn.edu.hust.dmhust.modules.application.contract.AllocationQueue;
 import vn.edu.hust.dmhust.modules.application.support.ApplicationWebIT;
 import vn.edu.hust.dmhust.modules.housing.support.HousingPrincipals;
 
 /** S2-F13 T067: staff decide appeals once and finally. */
 class AppealDecisionIT extends ApplicationWebIT {
+
+  @Autowired private AllocationQueue queue;
 
   @Test
   @Tag("AC-S2-F13-008-04")
@@ -57,6 +61,30 @@ class AppealDecisionIT extends ApplicationWebIT {
   }
 
   @Test
+  @Tag("AC-S2-F13-008-06")
+  void anUpholdWhileAllocationIsOpenEntersTheQueueAtItsPlace() {
+    UUID intake = openIntake();
+    Response lower = submitted(eligibleStudent(), intake);
+    approve(lower.id(), 1, 0, 0);
+    Appealed a = appealed(intake);
+    closeWindow(intake, NOW.minusSeconds(8 * 86_400), NOW.minusSeconds(86_400));
+    assertThat(queued(intake)).containsExactly(lower.id());
+
+    Response r = uphold(HousingPrincipals.ACCOMMODATION_STAFF.auth(), a.appeal(), 0, 1);
+
+    assertThat(r.status()).isEqualTo(200);
+    assertThat(queued(intake)).containsExactly(a.application(), lower.id());
+  }
+
+  private List<UUID> queued(UUID intake) {
+    return queue.rankedCandidates(NOW).stream()
+        .filter(c -> c.intakeId().equals(intake))
+        .map(AllocationQueue.RankedCandidate::applicationId)
+        .toList();
+  }
+
+  @Test
+  @Tag("AC-S2-F13-008-06")
   void anUpholdAfterAllocationClosesStillCorrectsTheRecord() {
     UUID intake = openIntake();
     Appealed a = appealed(intake);
@@ -71,6 +99,9 @@ class AppealDecisionIT extends ApplicationWebIT {
                 "SELECT count(*) FROM accommodation_application WHERE id = ?"
                     + " AND allocated_at IS NOT NULL",
                 a.application()))
+        .isZero();
+    assertThat(queued(intake)).isEmpty();
+    assertThat(count("SELECT count(*) FROM queue_calculation WHERE intake_id = ?", intake))
         .isZero();
   }
 

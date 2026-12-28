@@ -10,10 +10,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import vn.edu.hust.dmhust.modules.application.application.ApplicationActor;
+import vn.edu.hust.dmhust.modules.application.application.allocationqueue.ManageQueueCalculationHandler;
 import vn.edu.hust.dmhust.modules.application.application.port.read.StaffApplicationReadRepository;
 import vn.edu.hust.dmhust.modules.application.application.port.read.StaffApplicationRow;
 import vn.edu.hust.dmhust.modules.application.domain.Application;
 import vn.edu.hust.dmhust.modules.application.domain.ApplicationError;
+import vn.edu.hust.dmhust.modules.application.domain.QueueTrigger;
 import vn.edu.hust.dmhust.modules.application.domain.ReviewDecision;
 import vn.edu.hust.dmhust.modules.application.domain.ReviewDecision.Points;
 import vn.edu.hust.dmhust.modules.application.domain.ReviewResult;
@@ -42,6 +44,7 @@ public class ManageReviewHandler {
   private final ApplicationWriteRepository applications;
   private final StaffApplicationReadRepository reads;
   private final StudentEligibility eligibility;
+  private final ManageQueueCalculationHandler calculations;
   private final AuditRecorder audit;
   private final TransactionTemplate transaction;
   private final Clock clock;
@@ -52,6 +55,7 @@ public class ManageReviewHandler {
       ApplicationWriteRepository applications,
       StaffApplicationReadRepository reads,
       StudentEligibility eligibility,
+      ManageQueueCalculationHandler calculations,
       AuditRecorder audit,
       PlatformTransactionManager transactions,
       Clock clock,
@@ -60,6 +64,7 @@ public class ManageReviewHandler {
     this.applications = applications;
     this.reads = reads;
     this.eligibility = eligibility;
+    this.calculations = calculations;
     this.audit = audit;
     this.transaction = new TransactionTemplate(transactions);
     this.clock = clock;
@@ -83,6 +88,7 @@ public class ManageReviewHandler {
       }
       ReviewDecision review = ReviewDecision.approve(application, seen, points, by, now, null);
       record(application, review, before, by, "APPLICATION_APPROVED");
+      calculations.recordDecision(application, QueueTrigger.REVIEW_DECISION, now);
       return reads.application(id).orElseThrow();
     });
   }
