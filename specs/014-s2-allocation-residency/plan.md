@@ -135,7 +135,7 @@ modules/accommodation/                     (D; exists with read-only Sprint 1 co
 └── infrastructure/
     ├── housing/RoomReservationProbeAdapter          exists (C-12)
     ├── application/AssignmentOverlapProbeAdapter     C-13 (S3)
-    ├── finance/ResidencyFactsAdapter, FinanceFeedPoller   C-09, C-6 (S5, S6)
+    ├── finance/FinanceFeedPoller                     C-6 (S5); C-09 is application/billing/ReadResidencyFactsHandler
     ├── student/CurrentRoomProviderAdapter            C-07 (S7, after OPEN-11)
     ├── notification/…                                C-11, C-15 (S7, after OPEN-23)
     └── persistence/{adapter,entity,jpa}/             RoomAssignmentEntity made writable (S3, [DEC6] Q-LD-8)

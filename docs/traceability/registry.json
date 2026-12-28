@@ -21199,7 +21199,7 @@
           "locator": "2,2.05,"
         }
       ],
-      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1); ready since PR #123 merged B's interfaces (2026-12-18). S3 code and tests are linked, on main since PR #172; Proved on 2.04's real AllocationQueue and AllocationClaim too (PRs #194 and #195, RealQueueAllocationIT, T065). The entry gate T051 (recorded G5, G6 and DTO review) is still open."
+      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1); ready since PR #123 merged B's interfaces (2026-12-18). S3 code and tests are linked, on main since PR #172; Proved on 2.04's real AllocationQueue and AllocationClaim too (PRs #194 and #195, RealQueueAllocationIT, T065)."
     },
     {
       "id": "AC-S2-F14-001-02",
@@ -21227,7 +21227,7 @@
           "locator": "### 2.4 Rank and maintain the allocation queue"
         }
       ],
-      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1); ready since PR #123 merged B's interfaces (2026-12-18). Cites only locked sources until the S2-F14 decision records are locked (17-approval-record-s2-f14.md Q7-BA-1); spec.md also cites 02-approval-record-s2-f14.md ## BA-12. S3 code and tests are linked, on main since PR #172; Proved on 2.04's real AllocationQueue and AllocationClaim too (PRs #194 and #195, RealQueueAllocationIT, T065). The entry gate T051 (recorded G5, G6 and DTO review) is still open."
+      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1); ready since PR #123 merged B's interfaces (2026-12-18). Cites only locked sources until the S2-F14 decision records are locked (17-approval-record-s2-f14.md Q7-BA-1); spec.md also cites 02-approval-record-s2-f14.md ## BA-12. S3 code and tests are linked, on main since PR #172; Proved on 2.04's real AllocationQueue and AllocationClaim too (PRs #194 and #195, RealQueueAllocationIT, T065)."
     },
     {
       "id": "AC-S2-F14-001-03",
@@ -21252,7 +21252,7 @@
           "locator": "| The highest-ranked eligible candidate prefers a different room or has no recorded gender. |"
         }
       ],
-      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1); ready since PR #123 merged B's interfaces (2026-12-18). S3 code and tests are linked, on main since PR #172; Proved on 2.04's real AllocationQueue and AllocationClaim too (PRs #194 and #195, RealQueueAllocationIT, T065). The entry gate T051 (recorded G5, G6 and DTO review) is still open."
+      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1); ready since PR #123 merged B's interfaces (2026-12-18). S3 code and tests are linked, on main since PR #172; Proved on 2.04's real AllocationQueue and AllocationClaim too (PRs #194 and #195, RealQueueAllocationIT, T065)."
     },
     {
       "id": "AC-S2-F14-001-04",
@@ -21284,7 +21284,7 @@
           "locator": "### 1.4 Definitions and dates"
         }
       ],
-      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1); ready since PR #123 merged B's interfaces (2026-12-18). S3 code and tests are linked, on main since PR #172; Proved on 2.04's real AllocationQueue and AllocationClaim too (PRs #194 and #195, RealQueueAllocationIT, T065). The entry gate T051 (recorded G5, G6 and DTO review) is still open."
+      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1); ready since PR #123 merged B's interfaces (2026-12-18). S3 code and tests are linked, on main since PR #172; Proved on 2.04's real AllocationQueue and AllocationClaim too (PRs #194 and #195, RealQueueAllocationIT, T065)."
     },
     {
       "id": "AC-S2-F14-001-05",
@@ -21313,7 +21313,7 @@
           "locator": "### 2.4 Rank and maintain the allocation queue"
         }
       ],
-      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1); ready since PR #123 merged B's interfaces (2026-12-18). S3 code and tests are linked, on main since PR #172; Proved on 2.04's real AllocationQueue and AllocationClaim too (PRs #194 and #195, RealQueueAllocationIT, T065). The entry gate T051 (recorded G5, G6 and DTO review) is still open."
+      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1); ready since PR #123 merged B's interfaces (2026-12-18). S3 code and tests are linked, on main since PR #172; Proved on 2.04's real AllocationQueue and AllocationClaim too (PRs #194 and #195, RealQueueAllocationIT, T065)."
     },
     {
       "id": "AC-S2-F14-001-08",
@@ -21352,7 +21352,7 @@
           "locator": "## Persistence and concurrency"
         }
       ],
-      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1). S3 code and tests are linked, on main since PR #172; Proved on 2.04's real AllocationQueue and AllocationClaim too (PRs #194 and #195, RealQueueAllocationIT, T065). The entry gate T051 (recorded G5, G6 and DTO review) is still open."
+      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1). S3 code and tests are linked, on main since PR #172; Proved on 2.04's real AllocationQueue and AllocationClaim too (PRs #194 and #195, RealQueueAllocationIT, T065)."
     },
     {
       "id": "AC-S2-F14-001-09",
@@ -21387,7 +21387,7 @@
           "locator": "## 7 Constraints the diagrams cannot show"
         }
       ],
-      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1). Cites only locked sources until the S2-F14 decision records are locked (17-approval-record-s2-f14.md Q7-BA-1); spec.md also cites 01-approval-record-s2-f05.md ### AR-2., 03-approval-record-s2-f14.md | L-13 |. S3 code and tests are linked, on main since PR #172; Proved on 2.04's real AllocationQueue and AllocationClaim too (PRs #194 and #195, RealQueueAllocationIT, T065). The entry gate T051 (recorded G5, G6 and DTO review) is still open."
+      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1). Cites only locked sources until the S2-F14 decision records are locked (17-approval-record-s2-f14.md Q7-BA-1); spec.md also cites 01-approval-record-s2-f05.md ### AR-2., 03-approval-record-s2-f14.md | L-13 |. S3 code and tests are linked, on main since PR #172; Proved on 2.04's real AllocationQueue and AllocationClaim too (PRs #194 and #195, RealQueueAllocationIT, T065)."
     },
     {
       "id": "AC-S2-F14-001-10",
@@ -21409,14 +21409,14 @@
           "locator": "## 1 Conventions"
         }
       ],
-      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1). S3 code and tests are linked, on main since PR #172; Proved on 2.04's real AllocationQueue and AllocationClaim too (PRs #194 and #195, RealQueueAllocationIT, T065). The entry gate T051 (recorded G5, G6 and DTO review) is still open."
+      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1). S3 code and tests are linked, on main since PR #172; Proved on 2.04's real AllocationQueue and AllocationClaim too (PRs #194 and #195, RealQueueAllocationIT, T065)."
     },
     {
       "id": "AC-S2-F14-001-11",
       "story_id": "US-S2-F14-001",
       "kind": "temporal",
       "given_when_then": "Given a CheckedIn resident X in room R with expected end date E and no recorded checkout, when staff confirms a new allocation into R for a stay starting on E + 1 or later, or allocates X's own next stay starting on E + 1 or later, then X's assignment is counted only until 00:00 business time on E + 1, and the allocation can succeed if capacity allows. If X is still CheckedIn after that instant, X keeps counting as present for occupancy, billing, the current room and the Inactive guard, and the overstay is handled by AC-S2-F14-007-03.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-RM-01",
@@ -21449,7 +21449,7 @@
           "locator": "Current residents may apply for a non-overlapping future stay."
         }
       ],
-      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1). Cites only locked sources until the S2-F14 decision records are locked (17-approval-record-s2-f14.md Q7-BA-1); spec.md also cites 01-approval-record-s2-f05.md ### BA-1.. In progress (2026-12-18): the reservation interval is applied first by D's AssignmentOverlapProbe (contract C-13, allocation-queue.md r2 §6 and the Probe row of §7, D AC chosen by D), on the Sprint 1 columns start_date and expected_end_date. The allocation capacity count came with S3 (PR #172). Still in_progress: that an overstaying resident keeps counting for billing needs the residency facts of contract C-09, which are not agreed with 2.06 (OPEN-15)."
+      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1). Cites only locked sources until the S2-F14 decision records are locked (17-approval-record-s2-f14.md Q7-BA-1); spec.md also cites 01-approval-record-s2-f05.md ### BA-1.. In progress (2026-12-18): the reservation interval is applied first by D's AssignmentOverlapProbe (contract C-13, allocation-queue.md r2 §6 and the Probe row of §7, D AC chosen by D), on the Sprint 1 columns start_date and expected_end_date. The allocation capacity count came with S3 (PR #172). Billing reads an overstay until its recorded checkout through contract C-09 (ReadResidencyFactsHandler, ResidencyFactsIT)."
     },
     {
       "id": "AC-S2-F14-001-12",
@@ -21474,7 +21474,7 @@
           "locator": "### 2.2 Submit, view, edit or withdraw an application"
         }
       ],
-      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1); ready since PR #123 merged B's interfaces (2026-12-18). Cites only locked sources until the S2-F14 decision records are locked (17-approval-record-s2-f14.md Q7-BA-1); spec.md also cites 01-approval-record-s2-f05.md ### BA-5. S3 code and tests are linked, on main since PR #172; Proved on 2.04's real AllocationQueue and AllocationClaim too (PRs #194 and #195, RealQueueAllocationIT, T065). The entry gate T051 (recorded G5, G6 and DTO review) is still open."
+      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1); ready since PR #123 merged B's interfaces (2026-12-18). Cites only locked sources until the S2-F14 decision records are locked (17-approval-record-s2-f14.md Q7-BA-1); spec.md also cites 01-approval-record-s2-f05.md ### BA-5. S3 code and tests are linked, on main since PR #172; Proved on 2.04's real AllocationQueue and AllocationClaim too (PRs #194 and #195, RealQueueAllocationIT, T065)."
     },
     {
       "id": "AC-S2-F14-004-01",
@@ -33580,6 +33580,28 @@
       "br_ids": [
         "BR-RM-06",
         "BR-RM-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F14-097",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/billing/ReadResidencyFactsHandler.java",
+      "symbol": "ReadResidencyFactsHandler#readFacts",
+      "ac_ids": [
+        "AC-S2-F14-001-11"
+      ],
+      "br_ids": [
+        "BR-RM-40"
+      ]
+    },
+    {
+      "id": "CODE-S2-F14-098",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/adapter/ResidencyFactsReadRepositoryAdapter.java",
+      "symbol": "ResidencyFactsReadRepositoryAdapter#factsOf",
+      "ac_ids": [
+        "AC-S2-F14-001-11"
+      ],
+      "br_ids": [
+        "BR-RM-40"
       ]
     }
   ],
@@ -48950,6 +48972,18 @@
         "AC-S2-F14-001-09"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-001-55",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/ResidencyFactsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.ResidencyFactsIT",
+      "method": "anOverstayIsBilledUntilTheRecordedCheckout",
+      "ac_ids": [
+        "AC-S2-F14-001-11"
+      ],
+      "br_ids": [
+        "BR-RM-40"
+      ]
     },
     {
       "id": "TC-S2-F14-002-01",
