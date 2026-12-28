@@ -219,11 +219,11 @@ Given an own Approved application, when the student edits it, then it becomes Un
 - **Basis:** DECISION · **BR:** — · **Blocked by:** — · **Approval:** [F13R] `| PO-F13-01 |`
 - **Sources:** [APP] `### 2.2 Submit, view, edit or withdraw an application` · [APP] `## 5 Review scenarios`
 
-#### AC-S2-F13-004-03 · Refuse edits after closure or allocation · `blocked`
+#### AC-S2-F13-004-03 · Refuse edits after closure or allocation · `ready`
 
 Given an application whose window has closed or that has been allocated, when the student edits it, then the edit is refused and the application is unchanged.
 
-- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-04 (allocated marker) · **Approval:** [F13R] `| PO-F13-01 |`
+- **Basis:** DECISION · **BR:** — · **Blocked by:** — · **Approval:** [F13R] `| PO-F13-01 |`
 - **Sources:** [APP] `### 2.2 Submit, view, edit or withdraw an application` · [APP] `## 5 Review scenarios`
 
 #### AC-S2-F13-004-04 · Withdraw before allocation with an optional reason · `ready`
@@ -233,11 +233,11 @@ Given an own Submitted, UnderReview or unallocated Approved application, includi
 - **Basis:** DECISION · **BR:** — · **Blocked by:** — · **Approval:** [F13R] `| PO-F13-01 |`
 - **Sources:** [APP] `### 2.2 Submit, view, edit or withdraw an application` · [APP] `## 5 Review scenarios`
 
-#### AC-S2-F13-004-05 · Refuse withdrawal after allocation · `blocked`
+#### AC-S2-F13-004-05 · Refuse withdrawal after allocation · `ready`
 
 Given an allocated application, when the student withdraws it, then the withdrawal is refused and the application is unchanged; the 2.05 cancellation request applies instead.
 
-- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-04 · **Approval:** [F13R] `| PO-F13-01 |`
+- **Basis:** DECISION · **BR:** — · **Blocked by:** — · **Approval:** [F13R] `| PO-F13-01 |`
 - **Sources:** [APP] `### 2.2 Submit, view, edit or withdraw an application`
 
 #### AC-S2-F13-004-06 · Reapply as a new application · `ready`
@@ -247,11 +247,11 @@ Given a Withdrawn or Rejected application with no pending appeal, when the stude
 - **Basis:** DECISION · **BR:** — · **Blocked by:** — · **Approval:** [F13R] `| PO-F13-01 |`
 - **Sources:** [APP] `### 2.2 Submit, view, edit or withdraw an application` · [APP] `## 5 Review scenarios`
 
-#### AC-S2-F13-004-07 · Serialize edits and withdrawals with reviews and allocation · `blocked`
+#### AC-S2-F13-004-07 · Serialize edits and withdrawals with reviews and allocation · `ready`
 
 Given an application being edited or withdrawn by the student while staff reviews it or 2.05 allocates it, when both commit attempts run concurrently, then the outcome equals one of the serial orders: no review decision applies to content the reviewer did not see, and no allocated application is edited or withdrawn. Proven by concurrent PostgreSQL tests.
 
-- **Basis:** TECHNICAL · **BR:** — · **Blocked by:** OPEN-04 · **Approval:** [F13R] `| PO-F13-01 |`
+- **Basis:** TECHNICAL · **BR:** — · **Blocked by:** — · **Approval:** [F13R] `| PO-F13-01 |`
 - **Sources:** [APP] `## 4 Handoffs and remaining delivery refinement` · [CONST] `### VII. Quality and Independent Challenge`
 
 ### US-S2-F13-005 — Review an application (P1)
@@ -367,11 +367,11 @@ Given a candidate in the shared queue, when the allocation closing instant of th
 - **Basis:** DECISION · **BR:** — · **Blocked by:** — · **Approval:** [F13R] `| PO-F13-01 |`
 - **Sources:** [APP] `### 2.4 Rank and maintain the allocation queue` · [RES] `| RES-Q05 |` · [F13R] `| F13-BA-14 |`
 
-#### AC-S2-F13-006-07 · Do not requeue a cancelled allocation · `blocked`
+#### AC-S2-F13-006-07 · Do not requeue a cancelled allocation · `ready`
 
 Given an allocated application whose allocation 2.05 cancels, when the cancellation completes, then the application does not re-enter the queue and its history is kept.
 
-- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-04 · **Approval:** [F13R] `| PO-F13-01 |`
+- **Basis:** DECISION · **BR:** — · **Blocked by:** — · **Approval:** [F13R] `| PO-F13-01 |`
 - **Sources:** [APP] `### 2.4 Rank and maintain the allocation queue` · [APP] `## 5 Review scenarios`
 
 ### US-S2-F13-007 — Hand candidates to allocation atomically (P1)
@@ -381,32 +381,32 @@ Given an allocated application whose allocation 2.05 cancels, when the cancellat
 - **Persona:** 2.05 allocation (system consumer), acting for Accommodation Staff
 - **Sources:** [APP] `### 2.4 Rank and maintain the allocation queue` · [APP] `## 4 Handoffs and remaining delivery refinement` · [RES] `| RES-Q05 |`
 
-#### AC-S2-F13-007-01 · Claim a current candidate inside the allocating transaction · `blocked`
+#### AC-S2-F13-007-01 · Claim a current candidate inside the allocating transaction · `ready`
 
 Given an Approved, unallocated application whose revision matches the one 2.05 read, whose intake's allocation closing instant has not passed and whose student is STUDYING, when 2.05 claims it inside its transaction, then the application is marked allocated and locked against student edits in that transaction.
 
-- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-04, OPEN-13 · **Approval:** [F13R] `| PO-F13-01 |`
+- **Basis:** DECISION · **BR:** — · **Blocked by:** — · **Approval:** [F13R] `| PO-F13-01 |`
 - **Sources:** [APP] `### 2.4 Rank and maintain the allocation queue` · [RES] `| RES-Q05 |`
 
-#### AC-S2-F13-007-02 · Refuse a stale or ineligible claim without change · `blocked`
+#### AC-S2-F13-007-02 · Refuse a stale or ineligible claim without change · `ready`
 
 Given an application that is not Approved, already allocated, at a different revision, past its intake's allocation closing instant, or whose student is not STUDYING, when 2.05 claims it, then the claim is refused with a distinct reason and nothing changes. A non-STUDYING student keeps the approval.
 
-- **Basis:** DECISION · **BR:** — · **Blocked by:** OPEN-04, OPEN-13 · **Approval:** [F13R] `| PO-F13-01 |`
+- **Basis:** DECISION · **BR:** — · **Blocked by:** — · **Approval:** [F13R] `| PO-F13-01 |`
 - **Sources:** [APP] `### 2.4 Rank and maintain the allocation queue` · [APP] `## 5 Review scenarios`
 
-#### AC-S2-F13-007-03 · Never allocate one application twice · `blocked`
+#### AC-S2-F13-007-03 · Never allocate one application twice · `ready`
 
 Given two concurrent claims for the same application, when both run, then at most one succeeds. Proven by a concurrent PostgreSQL test.
 
-- **Basis:** TECHNICAL · **BR:** — · **Blocked by:** OPEN-04 · **Approval:** [F13R] `| PO-F13-01 |`
+- **Basis:** TECHNICAL · **BR:** — · **Blocked by:** — · **Approval:** [F13R] `| PO-F13-01 |`
 - **Sources:** [APP] `## 4 Handoffs and remaining delivery refinement` · [CONST] `### VII. Quality and Independent Challenge`
 
-#### AC-S2-F13-007-04 · Leave no trace when the allocating transaction rolls back · `blocked`
+#### AC-S2-F13-007-04 · Leave no trace when the allocating transaction rolls back · `ready`
 
 Given a successful claim inside a 2.05 transaction that later fails, when the transaction rolls back, then the application is unallocated, editable and in the queue as before.
 
-- **Basis:** TECHNICAL · **BR:** — · **Blocked by:** OPEN-04 · **Approval:** [F13R] `| PO-F13-01 |`
+- **Basis:** TECHNICAL · **BR:** — · **Blocked by:** — · **Approval:** [F13R] `| PO-F13-01 |`
 - **Sources:** [APP] `## 4 Handoffs and remaining delivery refinement`
 
 ### US-S2-F13-008 — File and decide a formal appeal (P2)
@@ -638,7 +638,7 @@ An AI cannot approve these. Record approver, role and date for each.
 | G4 Spec accepted | PASS for all 55 ACs: PO-F13-01 (2026-12-08), PO-F13-06 and PO-F13-08 (2026-12-09). 37 are `ready`; the others are `blocked` on other members' work |
 | G5 Plan, checklist, tasks, analyze | PASS for S3 (2026-12-19) and S4 (2026-12-20), [approval-record.md](approval-record.md); S0 to S2 tasks done; S5 and S6 tasks and analysis written 2026-12-20, waiting for G5 |
 | G6 Schema re-check | OPEN for the six tables of [data-model.md](data-model.md) (14 AR-2); appeal files pending |
-| G7 to G9 | S1 to S3 code on `main` with tests (#63, #66, #73, #74, #139); S4 review and appeals on `main` (#142); 003-01 queue position, 004-03, 004-05, 008-05 and 008-06 queue parts wait for S5 |
+| G7 to G9 | S1 to S3 code on `main` with tests (#63, #66, #73, #74, #139); S4 review and appeals on `main` (#142); S5 queue read (#194) and claim: 003-01, 004-03, 004-05, 004-07, 006-01, 006-03, 006-04, 006-06, 006-07 and 007-01 to 007-04; the ranking history (006-02, 006-05) and 008-06 come in the last S5 PR |
 
 ## Source keys
 

@@ -152,7 +152,8 @@ public class ApplicationWriteRepositoryAdapter implements ApplicationWriteReposi
     jdbc.update(
         "UPDATE accommodation_application SET status = ?, stay_start = ?, stay_end = ?,"
             + " preferences = ?, claims_disability = ?, claims_hardship = ?,"
-            + " application_time = ?, revision = ?, withdrawn_at = ?, withdrawal_reason = ?"
+            + " application_time = ?, revision = ?, allocated_at = ?, withdrawn_at = ?,"
+            + " withdrawal_reason = ?"
             + " WHERE id = ?",
         a.status().name(),
         d.stay().start(),
@@ -162,6 +163,7 @@ public class ApplicationWriteRepositoryAdapter implements ApplicationWriteReposi
         d.claimsHardship(),
         ts(a.applicationTime()),
         a.revision(),
+        ts(a.allocatedAt()),
         ts(a.withdrawnAt()),
         a.withdrawalReason(),
         a.id());
@@ -172,10 +174,19 @@ public class ApplicationWriteRepositoryAdapter implements ApplicationWriteReposi
 
   @Override
   public Optional<Instant> reviewDeadline(UUID intakeId) {
+    return intakeInstant("SELECT review_deadline FROM intake WHERE id = ?", intakeId);
+  }
+
+  @Override
+  public Optional<Instant> allocationClosesAt(UUID intakeId) {
+    return intakeInstant("SELECT allocation_closes_at FROM intake WHERE id = ?", intakeId);
+  }
+
+  private Optional<Instant> intakeInstant(String sql, UUID intakeId) {
     return jdbc
         .query(
-            "SELECT review_deadline FROM intake WHERE id = ?",
-            (rs, n) -> Optional.ofNullable(instant(rs, "review_deadline")),
+            sql,
+            (rs, n) -> Optional.ofNullable(rs.getTimestamp(1)).map(Timestamp::toInstant),
             intakeId)
         .stream()
         .findFirst()

@@ -170,6 +170,18 @@ public final class Application {
     revision++;
   }
 
+  /**
+   * Marks the application allocated by 2.05 (contract r2 §3). There is no way back: a cancelled
+   * allocation does not return the application to the queue (006-07).
+   */
+  // TRACE: US-S2-F13-007 AC-S2-F13-007-01 AC-S2-F13-007-02
+  // TRACE: US-S2-F13-006 AC-S2-F13-006-07
+  public void claim(Instant now) {
+    state = state.claim();
+    allocatedAt = Objects.requireNonNull(now, "now");
+    revision++;
+  }
+
   public UUID id() {
     return id;
   }

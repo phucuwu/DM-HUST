@@ -430,7 +430,7 @@ S2 tests are partial evidence only. Those ACs change status when their handler t
   - Architect: `queue_calculation.intake_id` (S5-H1) is accepted, or the alternative recorded there is chosen.
   - Lead: OPEN-04 is closed (contract r2 agreed, interfaces and `TransactionKeyLock` on `main`), so 004-03, 004-05, 004-07, 006-07 and 007-01 to 007-04 can leave `blocked` (S5-H2). Without it those ACs stay untagged.
 - [X] T076 Create branch `feat/s2-applications-s5` from `main`. **Done** as small PRs: `feat/s2-applications-s5-queue` (queue read), then the claim, then the history. Stage only `application` module files, `specs/013-s2-applications/**` and B's rows in `docs/traceability/registry.json`.
-- [ ] T077 Add US-S2-F13-006 and 007 and the ACs that T075 allows to `docs/traceability/registry.json`. Run `trace.py validate --source-prefix backend/docs/ --strict`. Never run `trace.py lock`. **Partly done** in the queue PR: 006-02, 006-03, 006-04 and 006-06 added; US-S2-F13-007 comes with the claim PR.
+- [X] T077 Add US-S2-F13-006 and 007 and the ACs that T075 allows to `docs/traceability/registry.json`. Run `trace.py validate --source-prefix backend/docs/ --strict`. Never run `trace.py lock`. **Done** in the queue and claim PRs.
 
 ## Phase 20: Queue read (US-S2-F13-006)
 
@@ -459,19 +459,19 @@ S2 tests are partial evidence only. Those ACs change status when their handler t
 
 ### Tests first
 
-- [ ] T087 [P] [US7] Write `test/…/application/AllocationClaimIT.java` (PostgreSQL), one test per row of contract r2 §7 that is B's:
+- [X] T087 [P] [US7] Write `test/…/application/AllocationClaimIT.java` (PostgreSQL), one test per row of contract r2 §7 that is B's:
   - a claim inside a transaction sets `allocated_at`, raises the revision and returns the claimed facts; edits and withdrawal are then refused with `APPLICATION_ALLOCATED` (007-01, 004-03, 004-05);
   - each failure code changes nothing: not found, revision, not approved, allocated, closed, Inactive, not STUDYING (007-02);
   - the clock exactly at `allocationClosesAt` after the lock is refused (007-02);
   - a claim without a transaction fails and changes nothing (007-01);
   - the caller's transaction rolls back after a claim: unallocated, same revision, in the queue (007-04);
   - a cancelled or allocated application does not return to the queue (006-07).
-- [ ] T088 [P] [US7] Write `test/…/application/AllocationClaimRaceIT.java`: two concurrent claims, one succeeds (007-03); a claim that waits for a competing claim past `allocationClosesAt` is refused (007-02); a student edit or withdrawal racing a claim gives one serial order and never an edited allocated application (004-07).
+- [X] T088 [P] [US7] Write `test/…/application/AllocationClaimRaceIT.java`: two concurrent claims, one succeeds (007-03); a claim that waits for a competing claim past `allocationClosesAt` is refused (007-02); a student edit or withdrawal racing a claim gives one serial order and never an edited allocated application (004-07).
 
 ### Implementation
 
-- [ ] T089 [US7] Create `application/allocationqueue/ClaimAllocationHandler.java` implementing `AllocationClaim` as contract r2 §3: fail at once without an active transaction (`TransactionSynchronizationManager.isActualTransactionActive()`), `findForUpdate`, read the injected `Clock` after the lock, `StudentEligibility.read` (never `readLocked`), then `Application.claim(now)`; no transaction of its own. Add `APPLICATION_NOT_APPROVED`, `APPLICATION_ALREADY_ALLOCATED`, `ALLOCATION_CLOSED` and `ACCOUNT_INACTIVE` to `ApplicationError` if missing.
-- [ ] T090 [US7] Add `Application.claim(Instant now)` in `backend/src/main/java/vn/edu/hust/dmhust/modules/application/domain/Application.java` (state check, `allocatedAt`, revision++) with a unit test in `backend/src/test/java/vn/edu/hust/dmhust/modules/application/domain/ApplicationTest.java`. Write the `APPLICATION_CLAIMED` audit row in the caller's transaction (notification-producer r1).
+- [X] T089 [US7] Create `application/allocationqueue/ManageAllocationClaimHandler.java` implementing `AllocationClaim` as contract r2 §3: fail at once without an active transaction (`TransactionSynchronizationManager.isActualTransactionActive()`), `findForUpdate`, read the injected `Clock` after the lock, `StudentEligibility.read` (never `readLocked`), then `Application.claim(now)`; no transaction of its own. Add `APPLICATION_NOT_APPROVED`, `APPLICATION_ALREADY_ALLOCATED`, `ALLOCATION_CLOSED` and `ACCOUNT_INACTIVE` to `ApplicationError` if missing.
+- [X] T090 [US7] Add `Application.claim(Instant now)` in `backend/src/main/java/vn/edu/hust/dmhust/modules/application/domain/Application.java` (state check, `allocatedAt`, revision++) with a unit test in `backend/src/test/java/vn/edu/hust/dmhust/modules/application/domain/ApplicationTest.java`. Write the `APPLICATION_CLAIMED` audit row in the caller's transaction (notification-producer r1).
 
 ## Phase 22: Upheld appeal and the queue (US-S2-F13-008)
 

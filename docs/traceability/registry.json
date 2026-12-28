@@ -6235,6 +6235,36 @@
       ]
     },
     {
+      "id": "US-S2-F13-007",
+      "feature": "S2-F13",
+      "title": "Hand candidates to allocation atomically",
+      "persona": "2.05 allocation (system consumer), acting for Accommodation Staff",
+      "wbs": [
+        "2.04"
+      ],
+      "spec_path": "specs/013-s2-applications/spec.md",
+      "status": "ready",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.04,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Rank and maintain the allocation queue"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "## 4 Handoffs and remaining delivery refinement"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| RES-Q05 |"
+        }
+      ]
+    },
+    {
       "id": "US-S2-F14-002",
       "feature": "S2-F14",
       "title": "Record a student's check-in",
@@ -18276,7 +18306,7 @@
       "story_id": "US-S2-F13-006",
       "kind": "positive",
       "given_when_then": "Given a candidate in the shared queue, when the allocation closing instant of their intake is reached, then they leave the queue and cannot be allocated.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-01 (\"A\", relayed 2026-12-08)",
@@ -22495,6 +22525,44 @@
       ]
     },
     {
+      "id": "AC-S2-F13-004-03",
+      "story_id": "US-S2-F13-004",
+      "kind": "negative",
+      "given_when_then": "Given an application whose window has closed or that has been allocated, when the student edits it, then the edit is refused and the application is unchanged.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-01 (\"A\", relayed 2026-12-08)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Submit, view, edit or withdraw an application"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "## 5 Review scenarios"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F13-004-05",
+      "story_id": "US-S2-F13-004",
+      "kind": "negative",
+      "given_when_then": "Given an allocated application, when the student withdraws it, then the withdrawal is refused and the application is unchanged; the 2.05 cancellation request applies instead.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-01 (\"A\", relayed 2026-12-08)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Submit, view, edit or withdraw an application"
+        }
+      ]
+    },
+    {
       "id": "AC-S2-F13-004-06",
       "story_id": "US-S2-F13-004",
       "kind": "positive",
@@ -22512,6 +22580,23 @@
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
           "locator": "## 5 Review scenarios"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F13-004-07",
+      "story_id": "US-S2-F13-004",
+      "kind": "positive",
+      "given_when_then": "Given an application being edited or withdrawn by the student while staff reviews it or 2.05 allocates it, when both commit attempts run concurrently, then the outcome equals one of the serial orders: no review decision applies to content the reviewer did not see, and no allocated application is edited or withdrawn. Proven by concurrent PostgreSQL tests.",
+      "status": "implemented",
+      "basis": "TECHNICAL",
+      "br_ids": [],
+      "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-01 (\"A\", relayed 2026-12-08)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "## 4 Handoffs and remaining delivery refinement"
         }
       ]
     },
@@ -22883,6 +22968,103 @@
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
           "locator": "### 2.5 Submit and review a formal appeal"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F13-006-07",
+      "story_id": "US-S2-F13-006",
+      "kind": "negative",
+      "given_when_then": "Given an allocated application whose allocation 2.05 cancels, when the cancellation completes, then the application does not re-enter the queue and its history is kept.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-01 (\"A\", relayed 2026-12-08)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Rank and maintain the allocation queue"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "## 5 Review scenarios"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F13-007-01",
+      "story_id": "US-S2-F13-007",
+      "kind": "positive",
+      "given_when_then": "Given an Approved, unallocated application whose revision matches the one 2.05 read, whose intake's allocation closing instant has not passed and whose student is STUDYING, when 2.05 claims it inside its transaction, then the application is marked allocated and locked against student edits in that transaction.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-01 (\"A\", relayed 2026-12-08)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Rank and maintain the allocation queue"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| RES-Q05 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F13-007-02",
+      "story_id": "US-S2-F13-007",
+      "kind": "negative",
+      "given_when_then": "Given an application that is not Approved, already allocated, at a different revision, past its intake's allocation closing instant, or whose student is not STUDYING, when 2.05 claims it, then the claim is refused with a distinct reason and nothing changes. A non-STUDYING student keeps the approval.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-01 (\"A\", relayed 2026-12-08)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Rank and maintain the allocation queue"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "## 5 Review scenarios"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F13-007-03",
+      "story_id": "US-S2-F13-007",
+      "kind": "negative",
+      "given_when_then": "Given two concurrent claims for the same application, when both run, then at most one succeeds. Proven by a concurrent PostgreSQL test.",
+      "status": "implemented",
+      "basis": "TECHNICAL",
+      "br_ids": [],
+      "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-01 (\"A\", relayed 2026-12-08)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "## 4 Handoffs and remaining delivery refinement"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F13-007-04",
+      "story_id": "US-S2-F13-007",
+      "kind": "negative",
+      "given_when_then": "Given a successful claim inside a 2.05 transaction that later fails, when the transaction rolls back, then the application is unallocated, editable and in the queue as before.",
+      "status": "implemented",
+      "basis": "TECHNICAL",
+      "br_ids": [],
+      "approval_ref": "specs/013-s2-applications/approval-record.md PO-F13-01 (\"A\", relayed 2026-12-08)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
+          "locator": "## 4 Handoffs and remaining delivery refinement"
         }
       ]
     },
@@ -31742,6 +31924,68 @@
       "symbol": "QueueEntryResponse#from",
       "ac_ids": [
         "AC-S2-F13-006-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-071",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/allocationqueue/ManageAllocationClaimHandler.java",
+      "symbol": "ManageAllocationClaimHandler#claim",
+      "ac_ids": [
+        "AC-S2-F13-007-01",
+        "AC-S2-F13-007-02",
+        "AC-S2-F13-007-03",
+        "AC-S2-F13-007-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-072",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/allocationqueue/ManageAllocationClaimHandler.java",
+      "symbol": "ManageAllocationClaimHandler#claim",
+      "ac_ids": [
+        "AC-S2-F13-006-06",
+        "AC-S2-F13-006-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-073",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/allocationqueue/ManageAllocationClaimHandler.java",
+      "symbol": "ManageAllocationClaimHandler#claim",
+      "ac_ids": [
+        "AC-S2-F13-004-03",
+        "AC-S2-F13-004-05",
+        "AC-S2-F13-004-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-074",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/domain/Application.java",
+      "symbol": "Application#claim",
+      "ac_ids": [
+        "AC-S2-F13-007-01",
+        "AC-S2-F13-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-075",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/domain/Application.java",
+      "symbol": "Application#claim",
+      "ac_ids": [
+        "AC-S2-F13-006-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-076",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/domain/ApplicationState.java",
+      "symbol": "ApplicationState#claim",
+      "ac_ids": [
+        "AC-S2-F13-007-01",
+        "AC-S2-F13-007-02"
       ],
       "br_ids": []
     },
@@ -46279,6 +46523,7 @@
       "class_name": "vn.edu.hust.dmhust.modules.application.api.ApplicationReviewRaceIT",
       "method": "exactlyOneOfAnEditAndAnApprovalOfTheSameRevisionCommits",
       "ac_ids": [
+        "AC-S2-F13-004-07",
         "AC-S2-F13-005-07"
       ],
       "br_ids": []
@@ -46561,6 +46806,181 @@
       "method": "theQueuePositionIsShownOnlyWhileTheApplicationIsInTheQueue",
       "ac_ids": [
         "AC-S2-F13-003-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-004-14",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/domain/ApplicationTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.domain.ApplicationTest",
+      "method": "anAllocatedApplicationCannotBeEditedOrWithdrawn",
+      "ac_ids": [
+        "AC-S2-F13-004-03",
+        "AC-S2-F13-004-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-004-15",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/ApplicationEditIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.ApplicationEditIT",
+      "method": "anEditAfterClosureOrAllocationIsRefused",
+      "ac_ids": [
+        "AC-S2-F13-004-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-004-16",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/application/AllocationClaimRaceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.application.AllocationClaimRaceIT",
+      "method": "anEditRacingAClaimGivesOneSerialOrder",
+      "ac_ids": [
+        "AC-S2-F13-004-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-004-17",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/application/AllocationClaimRaceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.application.AllocationClaimRaceIT",
+      "method": "aWithdrawalRacingAClaimGivesOneSerialOrder",
+      "ac_ids": [
+        "AC-S2-F13-004-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-004-18",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/application/AllocationClaimRaceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.application.AllocationClaimRaceIT",
+      "method": "aWithdrawalRacingAnApprovalGivesOneSerialOrder",
+      "ac_ids": [
+        "AC-S2-F13-004-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-006-15",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/application/AllocationClaimIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.application.AllocationClaimIT",
+      "method": "aCancelledAllocationDoesNotReturnToTheQueue",
+      "ac_ids": [
+        "AC-S2-F13-006-07",
+        "AC-S2-F13-007-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-007-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/domain/ApplicationTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.domain.ApplicationTest",
+      "method": "aClaimMarksAnApprovedApplicationAllocatedOnce",
+      "ac_ids": [
+        "AC-S2-F13-007-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-007-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/domain/ApplicationTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.domain.ApplicationTest",
+      "method": "onlyAnApprovedApplicationCanBeClaimed",
+      "ac_ids": [
+        "AC-S2-F13-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-007-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/application/AllocationClaimIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.application.AllocationClaimIT",
+      "method": "aClaimAllocatesTheApplicationAndLocksItAgainstTheStudent",
+      "ac_ids": [
+        "AC-S2-F13-007-01",
+        "AC-S2-F13-004-03",
+        "AC-S2-F13-004-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-007-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/application/AllocationClaimIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.application.AllocationClaimIT",
+      "method": "aClaimWritesOneAuditRowWithTheStaffMemberAsActor",
+      "ac_ids": [
+        "AC-S2-F13-007-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-007-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/application/AllocationClaimIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.application.AllocationClaimIT",
+      "method": "aClaimWithoutATransactionFailsAndChangesNothing",
+      "ac_ids": [
+        "AC-S2-F13-007-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-007-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/application/AllocationClaimIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.application.AllocationClaimIT",
+      "method": "aStaleOrUnapprovedApplicationIsRefused",
+      "ac_ids": [
+        "AC-S2-F13-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-007-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/application/AllocationClaimIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.application.AllocationClaimIT",
+      "method": "theClosingInstantItselfIsTooLate",
+      "ac_ids": [
+        "AC-S2-F13-007-02",
+        "AC-S2-F13-006-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-007-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/application/AllocationClaimIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.application.AllocationClaimIT",
+      "method": "anInactiveOrNonStudyingStudentIsRefusedAndKeepsTheApproval",
+      "ac_ids": [
+        "AC-S2-F13-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-007-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/application/AllocationClaimIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.application.AllocationClaimIT",
+      "method": "aRollbackOfTheCallerLeavesNoTraceOfTheClaim",
+      "ac_ids": [
+        "AC-S2-F13-007-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-007-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/application/AllocationClaimRaceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.application.AllocationClaimRaceIT",
+      "method": "oneOfTwoConcurrentClaimsSucceeds",
+      "ac_ids": [
+        "AC-S2-F13-007-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-007-11",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/application/AllocationClaimRaceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.application.AllocationClaimRaceIT",
+      "method": "aClaimThatWaitsPastTheClosingInstantIsRefused",
+      "ac_ids": [
+        "AC-S2-F13-007-02"
       ],
       "br_ids": []
     },
