@@ -1,6 +1,6 @@
 # S2-F14 — Room allocation and residency lifecycle (backend)
 
-**Feature branch** `docs/s2-f05-spec` · **Created** 2026-12-01 · **Revised** 2026-12-28 (revision 19) · **Feature directory** `specs/014-s2-allocation-residency/`
+**Feature branch** `docs/s2-f05-spec` · **Created** 2026-12-01 · **Revised** 2026-12-28 (revision 20) · **Feature directory** `specs/014-s2-allocation-residency/`
 
 **Input**: WBS 2.05, "Implement room approval, bed allocation and residency changes", as refined by the Allocation and Residency BSP v0.2. This assignment covers the backend only.
 
@@ -26,7 +26,8 @@ The records below are distinct.
 | **Consolidated sheet** (rounds 9 to 12) | RELAYED by the user on 2026-12-26. Q9-BA-1, Q12-BA-2 and Q12-BA-3 are answered "A", with no name or date. Every other question is blank: D works on the recommendation, **pending** the addressee. S3 was implemented on a draft branch (merged on 2026-12-27). No AC becomes `ready` and no gate passes | [DEC12] |
 | **Slice S4 on D's defaults** | INSTRUCTION of the user, member D, on 2026-12-26, to carry out the parts of S4 to S7 that wait for nobody. S4 was implemented on a draft branch (merged on 2026-12-27), on D's defaults Q14-*, each **pending** its addressee. The S4 ACs stay `draft` or `blocked`; no gate passes | [DEC13] |
 | **Slice S6 on D's defaults** | INSTRUCTION of the user, member D, on 2026-12-27. S6 was implemented on a draft branch (merged on 2026-12-27), on D's defaults Q15-*, each **pending** its addressee. The S6 ACs stay `draft` or `blocked`; no gate passes | [DEC14] |
-| **Approval of this implementation specification** (US/AC wording, scope, contracts) | **Partial.** Six ACs are `ready` by the PO's per-AC acceptance ([DEC5] PO-1 (1)): 004-01, 004-02, 004-03, 008-01, 008-02 and 009-03. The other ten ACs that were `draft` in revision 8 are reviewed with their slices ([DEC5] PO-1 (2)). The ACs unblocked or added in revision 9 have no acceptance yet, except those of S2 and S3. In revision 11 the PO accepts 001-01 to 001-12, 009-01 and 009-02 ([DEC9] Q8-BA-1). Six of them become `ready`: 001-08 to 001-11, 009-01 and 009-02. 001-01 to 001-05 and 001-12 stayed `blocked` until B's interfaces were on `main`; they are `ready` in revision 12, since PR #123 merged them on 2026-12-18, with the same approval ([DEC9] Q8-BA-1 needs no other round). 001-06 and 001-07 stay `blocked` until the BA confirms BR-RM-05, BR-RM-53 and BR-RM-56. Revision 12 has 58 ACs: 18 `ready` (spec status; `docs/traceability/registry.json` tracks the delivered ones as `in_progress` or `implemented`), 25 `draft`, 15 `blocked`. Revision 13 changes no status: it records that A declared the 2.08 contracts on `main` (PR #119) and names what 009-04 and 009-06 still wait for (OPEN-23, OPEN-25, the PO's acceptance in Q13-PO-1 and Q13-PO-2). Revision 14 changes no status either: it records that D delegated both 2.08 interfaces to A ([DEC11] D-2), that A's scope check for 009-06 is on `main` (PR #168), and that the finance schema is in the master changelog (PR #169). Revision 18 changes no spec status: it records that S3, S4 and S6 are on `main` (PRs #172 to #174). Revision 19 records that B's implementations are on `main` (PRs #194 and #195), which resolves OPEN-01. 001-01 to 001-05, 001-08 to 001-10 and 001-12 become `implemented` on their existing approval ([DEC9] Q8-BA-1); 001-11 stays `in_progress` for its billing part (OPEN-15). 004-05 moves from `blocked` to `draft`: nothing blocks it, but the PO has not accepted it (Q12-BA-1) | [DEC5] `### PO-1 accepted acceptance criteria`; [DEC9] `## PO acceptance of the S2 and S3 acceptance criteria` |
+| **Consolidated sheet after S6** (rounds 9 to 16) | RELAYED by the user on 2026-12-28; every answer "A", no name or date; the user states that each addressee answered. G5 and G6 pass for S3, S4 and S6, the DTOs of T-1 to T-16 are frozen, and the PO accepts the ACs of S4 and S6, 009-04 and 009-06. Q14-BA-1, Q13-A-1 and the source lock are not answered | [DEC15] |
+| **Approval of this implementation specification** (US/AC wording, scope, contracts) | **Partial.** Six ACs are `ready` by the PO's per-AC acceptance ([DEC5] PO-1 (1)): 004-01, 004-02, 004-03, 008-01, 008-02 and 009-03. The other ten ACs that were `draft` in revision 8 are reviewed with their slices ([DEC5] PO-1 (2)). The ACs unblocked or added in revision 9 have no acceptance yet, except those of S2 and S3. In revision 11 the PO accepts 001-01 to 001-12, 009-01 and 009-02 ([DEC9] Q8-BA-1). Six of them become `ready`: 001-08 to 001-11, 009-01 and 009-02. 001-01 to 001-05 and 001-12 stayed `blocked` until B's interfaces were on `main`; they are `ready` in revision 12, since PR #123 merged them on 2026-12-18, with the same approval ([DEC9] Q8-BA-1 needs no other round). 001-06 and 001-07 stay `blocked` until the BA confirms BR-RM-05, BR-RM-53 and BR-RM-56. Revision 12 has 58 ACs: 18 `ready` (spec status; `docs/traceability/registry.json` tracks the delivered ones as `in_progress` or `implemented`), 25 `draft`, 15 `blocked`. Revision 13 changes no status: it records that A declared the 2.08 contracts on `main` (PR #119) and names what 009-04 and 009-06 still wait for (OPEN-23, OPEN-25, the PO's acceptance in Q13-PO-1 and Q13-PO-2). Revision 14 changes no status either: it records that D delegated both 2.08 interfaces to A ([DEC11] D-2), that A's scope check for 009-06 is on `main` (PR #168), and that the finance schema is in the master changelog (PR #169). Revision 18 changes no spec status: it records that S3, S4 and S6 are on `main` (PRs #172 to #174). Revision 19 records that B's implementations are on `main` (PRs #194 and #195), which resolves OPEN-01. 001-01 to 001-05, 001-08 to 001-10 and 001-12 become `implemented` on their existing approval ([DEC9] Q8-BA-1); 001-11 stays `in_progress` for its billing part (OPEN-15). 004-05 moves from `blocked` to `draft`: nothing blocks it, but the PO has not accepted it (Q12-BA-1) Revision 20 records [DEC15]: 28 ACs of S4, S6 and the 2.08 scope check become `implemented`, 007-03 `in_progress` and 009-04 `ready`. 003-02 waits for BR-RM-56 and 006-02 for OPEN-03 | [DEC5] `### PO-1 accepted acceptance criteria`; [DEC9] `## PO acceptance of the S2 and S3 acceptance criteria` |
 
 Neither BA approval of the process nor the relayed answers to questions make an AC `ready`. Under constitution §IX an AC becomes `ready` only with an `approval_ref` to a recorded human decision on this specification; for the six ACs above that decision is [DEC5] PO-1 (1), and for the six of S2 and S3 it is [DEC9] Q8-BA-1.
 
@@ -204,69 +205,76 @@ When a student arrives, Accommodation Staff turns the reservation into residence
 - **Independent test:** Seed an Allocated assignment. Check in, then repeat the same check-in. The status is CheckedIn once, the reservation count is unchanged and the repeat reports already completed. A continuing resident's next stay checks in as one move.
 - **Sources:** [RES] `### 2.3 Record check-in or a transfer` · [RES] `**Check-in**` · [CHARTER] `#### 6.3.3 Student check-in and checkout` · [WBS] `2,2.05,` · [MATRIX] `| Record student check-in |` · [DEC2] `### BA-2.`
 
-#### AC-S2-F14-002-01 · Move a valid Allocated assignment to CheckedIn · `draft`
+#### AC-S2-F14-002-01 · Move a valid Allocated assignment to CheckedIn · `implemented`
 
 Given an in-scope Allocated assignment whose reservation interval contains actual arrival time t, with t not later than the recording time, no Pending cancellation request and an Available room, when staff records check-in, then the same assignment becomes CheckedIn, keeps its capacity reservation and stores t and the recording time separately. No identity check beyond the approved student profile is required.
 
 - **Basis:** BR · **BR:** BR-RM-40 · **Kind:** functional
+- **Approval:** [DEC15] `## PO acceptance of the S4, S6 and 2.08 acceptance criteria`
 - **Design findings:** DR-07, DR-10
 - **Sources:** [RES] `**Check-in**` · [CHARTER] `#### 6.3.3 Student check-in and checkout` · [DEC] `| BQ-29g |` · [ROOM] `| BR-RM-40 |`
 
-#### AC-S2-F14-002-02 · Treat a repeated check-in as already completed · `draft`
+#### AC-S2-F14-002-02 · Treat a repeated check-in as already completed · `implemented`
 
 Given an assignment already CheckedIn at time t, when the same check-in at t is recorded again, then the response reports it as already completed and nothing changes. A repeat with a different arrival time is refused as a conflict and referred to correction (US-S2-F14-007).
 
 - **Basis:** DECISION · **BR:** none · **Kind:** functional
+- **Approval:** [DEC15] `## PO acceptance of the S4, S6 and 2.08 acceptance criteria`
 - **Basis note:** Retry handling in the RES check-in rule. No BR covers repeated commands.
 - **Sources:** [RES] `**Check-in**`
 
-#### AC-S2-F14-002-03 · Block check-in while a cancellation request is Pending · `draft`
+#### AC-S2-F14-002-03 · Block check-in while a cancellation request is Pending · `implemented`
 
 Given an Allocated assignment with a Pending student cancellation request, when staff records check-in, then it is refused and both records are unchanged. After the student withdraws or staff rejects the request, check-in can succeed. After approval the assignment is Cancelled and cannot be checked in.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** negative
+- **Approval:** [DEC15] `## PO acceptance of the S4, S6 and 2.08 acceptance criteria`
 - **Basis note:** BA decision of RES §5.2, listed in RES `## 3 Business rules` under the BA decisions of sections 5.1 and 5.2 without a BR ID.
 - **Sources:** [RES] `**Check-in**` · [RES] `### 5.2 Student request to cancel before arrival` · [RES] `| The student arrives with a Pending cancellation request. |`
 
-#### AC-S2-F14-002-04 · Block check-in to an unavailable room without cancelling the stay · `draft`
+#### AC-S2-F14-002-04 · Block check-in to an unavailable room without cancelling the stay · `implemented`
 
 Given a valid Allocated assignment whose room is UnderMaintenance or Inactive, when staff records check-in, then it is refused and the assignment and its reservation remain. Given instead that only the room's effective type became Inactive after allocation, check-in succeeds.
 
 - **Basis:** BR · **BR:** BR-RM-09, BR-RM-52, BR-RT-22 · **Kind:** negative
+- **Approval:** [DEC15] `## PO acceptance of the S4, S6 and 2.08 acceptance criteria`
 - **Design findings:** DR-01, DR-07
 - **Sources:** [RES] `**Check-in**` · [RES] `| The type becomes Inactive after a valid allocation, or the room becomes UnderMaintenance. |` · [ROOM] `| BR-RM-09 |` · [ROOM] `| BR-RM-52 |` · [ROOM] `| BR-RT-22 |` · [CHARTER] `#### 6.3.3 Student check-in and checkout` · [ERD] `### 11.2 Sprint 2 operations`
 
-#### AC-S2-F14-002-05 · Refuse arrival outside the reservation interval · `draft`
+#### AC-S2-F14-002-05 · Refuse arrival outside the reservation interval · `implemented`
 
 Given an Allocated assignment, when staff records an arrival before its start, or at or after the date-only cutoff (00:00 business time on the day after the expected end), then check-in is refused and the assignment is unchanged. A late arrival before the cutoff is accepted. An open-ended reservation has no cutoff.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** temporal
+- **Approval:** [DEC15] `## PO acceptance of the S4, S6 and 2.08 acceptance criteria`
 - **Basis note:** RES §1.4 reservation dates and BA decision RES-Q01: valid late arrivals check in within the reservation interval. RES assigns its section 5 decisions no BR ID.
 - **Sources:** [RES] `### 1.4 Assignment states and dates` · [RES] `**Check-in**` · [RES] `| RES-Q01 |`
 
-#### AC-S2-F14-002-06 · Keep check-in available after a post-allocation enrollment change · `blocked`
+#### AC-S2-F14-002-06 · Keep check-in available after a post-allocation enrollment change · `implemented`
 
 Given an otherwise valid Allocated assignment whose student changed away from STUDYING after allocation, when staff records check-in, then it succeeds. While the student is not STUDYING, the assignment is listed in the scoped Accommodation Staff work list of assignments to review.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** functional
+- **Approval:** [DEC15] `## PO acceptance of the S4, S6 and 2.08 acceptance criteria`
 - **Basis note:** BA decision RES-Q02: a post-allocation enrollment change prompts review while an otherwise valid check-in stays available; the work list follows NOT §2.1 (OPEN-06). RES assigns its section 5 decisions no BR ID.
-- **Blocked by:** OPEN-13
 - **Sources:** [RES] `**Check-in**` · [RES] `| RES-Q02 |` · [NOT] `Use each staff workflow's scoped work list for pending reviews.`
 
-#### AC-S2-F14-002-07 · Check in a continuing resident's next stay as one move · `draft`
+#### AC-S2-F14-002-07 · Check in a continuing resident's next stay as one move · `implemented`
 
 Given student X CheckedIn in assignment P and holding an Allocated assignment N whose reservation interval contains actual arrival time t, with N otherwise valid for check-in (AC-S2-F14-002-01), when staff records the check-in of N at t, then in one transaction P becomes CheckedOut at t with reason continuation, and N becomes CheckedIn at t and records P as its previous assignment. X never holds two overlapping reservation intervals and no interval exceeds capacity. When N is in another room, the staff member needs scope over both rooms, as for a transfer. If any check fails, P and N are unchanged.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** functional
+- **Approval:** [DEC15] `## PO acceptance of the S4, S6 and 2.08 acceptance criteria`
 - **Basis note:** Relayed BA answer [DEC2] BA-2 (1), which applies the RES transfer rule and BQ-11 to a continuing resident. No BR ID exists.
 - **Design findings:** DR-19, DR-24
 - **Sources:** [RES] `### 1.4 Assignment states and dates` · [RES] `**Transfer**` · [DEC2] `### BA-2.` · [APP] `Current residents may apply for a non-overlapping future stay.` · [DEC] `| BQ-11 |`
 
-#### AC-S2-F14-002-08 · Keep one stay across a continuation · `draft`
+#### AC-S2-F14-002-08 · Keep one stay across a continuation · `implemented`
 
 Given a committed continuation (AC-S2-F14-002-07), when it commits, then N belongs to the same stay as P, no clearance record is opened for P, and the stay's clearance opens only when the student finally checks out (AC-S2-F14-006-02).
 
 - **Basis:** DECISION · **BR:** none · **Kind:** integration
+- **Approval:** [DEC15] `## PO acceptance of the S4, S6 and 2.08 acceptance criteria`
 - **Basis note:** Relayed BA answer [DEC2] BA-2 (2): a continuation keeps one stay for clearance. No BR ID exists.
 - **Design findings:** DR-24
 - **Sources:** [DEC2] `### BA-2.` · [RES] `**Transfer**` · [RES] `**Checkout and financial clearance**`
@@ -283,11 +291,12 @@ Accommodation Staff records an authorized move so that the resident has exactly 
 - **Independent test:** Move a CheckedIn resident from R1 to R2 at instant t. One CheckedOut (transfer) ends at t and one linked CheckedIn starts at t. A variant into a full room leaves R1 unchanged.
 - **Sources:** [RES] `### 2.3 Record check-in or a transfer` · [RES] `**Transfer**` · [RES] `| RES-Q02 |` · [WBS] `2,2.05,` · [MATRIX] `| Transfer a resident between authorized rooms |`
 
-#### AC-S2-F14-003-01 · Record both sides of a move at one instant · `draft`
+#### AC-S2-F14-003-01 · Record both sides of a move at one instant · `implemented`
 
 Given an in-scope CheckedIn assignment in R1 and a valid target R2, when staff records a transfer with actual move time t and a nonblank reason, then in one transaction the R1 assignment becomes CheckedOut at t with reason transfer and a new CheckedIn assignment in R2 starting exactly at t is created and linked to it. The expected end date carries over unless staff gives a revised end date that is not later than the current one and not earlier than the business date of t; any other revised end is refused and nothing changes. The student never holds zero or two effective rooms, and R2 counts the resident from t, not from the start of t's day.
 
 - **Basis:** WBS · **BR:** none · **Kind:** functional
+- **Approval:** [DEC15] `## PO acceptance of the S4, S6 and 2.08 acceptance criteria`
 - **Basis note:** WBS 2.05: a transfer records both linked room changes or leaves the prior assignment intact, restated in RES `## 3 Business rules` with WBS 2.05 as its basis. No BR ID exists. The limit on a revised end is relayed answer [DEC3] BA-11 (shortening only).
 - **Design findings:** DR-03, DR-11, DR-24, DR-36
 - **Sources:** [RES] `**Transfer**` · [RES] `## 3 Business rules` · [ROOM] `#### Assignment and occupancy definitions` · [WBS] `2,2.05,` · [DEC3] `## BA-11.`
@@ -297,30 +306,33 @@ Given an in-scope CheckedIn assignment in R1 and a valid target R2, when staff r
 Given a target room that is not Available, has an Inactive effective type, lacks capacity anywhere in the resulting stay, or would overlap another assignment of the same student, when staff records the transfer, then it is refused and the source assignment and reservation are unchanged.
 
 - **Basis:** BR · **BR:** BR-RM-01, BR-RM-52, BR-RM-56, BR-RT-11, BR-RT-22 · **Kind:** negative
+- **Approval:** [DEC15] `## PO acceptance of the S4, S6 and 2.08 acceptance criteria`. Not `ready`: BR-RM-56 is `draft` in the registry
 - **Design findings:** DR-02, DR-07, DR-18
 - **Sources:** [RES] `**Transfer**` · [RES] `| A move to another building fails its scope or capacity check. |` · [ROOM] `| BR-RM-01 |` · [ROOM] `| BR-RM-52 |` · [ROOM] `| BR-RM-56 |` · [ROOM] `| BR-RT-11 |` · [ROOM] `| BR-RT-22 |` · [DEC] `| BQ-11 |`
 
-#### AC-S2-F14-003-03 · Transfer only from CheckedIn · `draft`
+#### AC-S2-F14-003-03 · Transfer only from CheckedIn · `implemented`
 
 Given an Allocated, Cancelled or CheckedOut assignment, when staff requests a transfer from it, then the request is refused and nothing changes.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** negative
+- **Approval:** [DEC15] `## PO acceptance of the S4, S6 and 2.08 acceptance criteria`
 - **Basis note:** RES transfer rule. No BR covers the state an assignment must be in before a transfer.
 - **Sources:** [RES] `**Transfer**`
 
-#### AC-S2-F14-003-04 · Require authority over both rooms · `blocked`
+#### AC-S2-F14-003-04 · Require authority over both rooms · `implemented`
 
 Given a staff member whose building scope covers only one of R1 and R2, when they record a transfer, then it is refused without revealing the out-of-scope room and nothing changes.
 
 - **Basis:** BR · **BR:** BR-AUTH-04 · **Kind:** security
-- **Blocked by:** OPEN-02
+- **Approval:** [DEC15] `## PO acceptance of the S4, S6 and 2.08 acceptance criteria`
 - **Sources:** [RES] `### 1.2 Actors and access` · [RES] `**Transfer**` · [RES] `| RES-Q02 |` · [ACC] `### 2.7 Assign or remove Accommodation Staff building access` · [AUTH4] `| BR-AUTH-04 |`
 
-#### AC-S2-F14-003-05 · Serialize moves and allocations that compete for capacity · `draft`
+#### AC-S2-F14-003-05 · Serialize moves and allocations that compete for capacity · `implemented`
 
 Given two moves in opposite directions between the same rooms, or a move and an allocation competing for the last unit, when they run concurrently, then the locks are taken in the global order of [DEC2] L-2 (rooms in ascending id order), each operation rechecks after locking, committed state never exceeds capacity and a failed operation leaves no partial change. A real concurrent PostgreSQL test proves it.
 
 - **Basis:** BR · **BR:** BR-RM-01 · **Kind:** concurrency
+- **Approval:** [DEC15] `## PO acceptance of the S4, S6 and 2.08 acceptance criteria`
 - **Design findings:** DR-02, DR-07, DR-22
 - **Sources:** [ERD] `### 11.2 Sprint 2 operations` · [ARCH] `## Persistence and concurrency` · [ROOM] `| BR-RM-01 |` · [WBS] `2,2.05,` · [DEC2] `### L-2.`
 
@@ -362,19 +374,21 @@ Given a Pending request, when the student withdraws it, then it becomes Withdraw
 - **Basis note:** BA decision of RES §5.2: a student may withdraw a Pending request. RES assigns its section 5 decisions no BR ID.
 - **Sources:** [RES] `**Student cancellation before check-in**` · [RES] `### 5.2 Student request to cancel before arrival`
 
-#### AC-S2-F14-004-04 · Decide a request with an optional staff reason · `draft`
+#### AC-S2-F14-004-04 · Decide a request with an optional staff reason · `implemented`
 
 Given a Pending request on an assignment in the reviewer's scope, when staff approves it with or without a reason, then the request records reviewer, decision and time, and the assignment becomes Cancelled and stops reserving capacity from the effective cancellation. When staff rejects it with or without a reason, the assignment stays Allocated, the check-in block is lifted and the student may submit a new reasoned request before check-in.
 
 - **Basis:** BR · **BR:** BR-RM-40 · **Kind:** functional
+- **Approval:** [DEC15] `## PO acceptance of the S4, S6 and 2.08 acceptance criteria`
 - **Design findings:** DR-07
 - **Sources:** [RES] `**Student cancellation before check-in**` · [RES] `### 5.2 Student request to cancel before arrival` · [RES] `| Staff approves or rejects a cancellation without a staff reason. |` · [ROOM] `| BR-RM-40 |`
 
-#### AC-S2-F14-004-05 · Do not return a cancelled allocation's application to the queue · `draft`
+#### AC-S2-F14-004-05 · Do not return a cancelled allocation's application to the queue · `implemented`
 
 Given an approved cancellation, when it completes, then the source application and assignment are preserved and the application does not re-enter the unallocated queue.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** integration
+- **Approval:** [DEC15] `## PO acceptance of the S4, S6 and 2.08 acceptance criteria`
 - **Basis note:** RES student cancellation rule together with the 2.04 queue rules of APP §2.4. No BR covers the queue after a cancellation.
 - **Sources:** [RES] `**Student cancellation before check-in**` · [APP] `### 2.4 Rank and maintain the allocation queue`
 
@@ -390,27 +404,30 @@ Reservations that were never used stop holding capacity at the agreed boundary, 
 - **Independent test:** An Allocated stay ending 30 June without check-in stops counting at 00:00 on 1 July (Vietnam time) and is listed for review while still Allocated. Staff then cancels it with a reason.
 - **Sources:** [RES] `**Staff-initiated cancellation or no-show**` · [RES] `| RES-Q01 |` · [RES] `### 1.4 Assignment states and dates`
 
-#### AC-S2-F14-005-01 · Release a date-only no-show at its cutoff and list it for review · `draft`
+#### AC-S2-F14-005-01 · Release a date-only no-show at its cutoff and list it for review · `implemented`
 
 Given an Allocated assignment with expected end date D and no check-in, when the clock reaches 00:00 business time on D + 1, then the assignment stops counting against capacity from that instant, keeps status Allocated and appears in the scoped no-show review list. An open-ended Allocated reservation has no automatic cutoff.
 
 - **Basis:** BR · **BR:** BR-RM-40 · **Kind:** temporal
+- **Approval:** [DEC15] `## PO acceptance of the S4, S6 and 2.08 acceptance criteria`
 - **Sources:** [RES] `### 1.4 Assignment states and dates` · [RES] `**Staff-initiated cancellation or no-show**` · [RES] `| A date-only reservation ends on 30 June without check-in. |` · [ROOM] `| BR-RM-40 |`
 
-#### AC-S2-F14-005-02 · Cancel a documented no-show or unusable assignment · `draft`
+#### AC-S2-F14-005-02 · Cancel a documented no-show or unusable assignment · `implemented`
 
 Given an Allocated assignment in scope, when staff records a cancellation with a nonblank reason and an effective time, then the assignment becomes Cancelled and stores the effective and recorded times. If a student request is Pending, the staff cancellation is refused until that request is decided.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** functional
+- **Approval:** [DEC15] `## PO acceptance of the S4, S6 and 2.08 acceptance criteria`
 - **Basis note:** BA decision RES-Q01: scoped staff cancel documented no-shows or unusable assignments with a reason after pending requests are resolved. RES assigns its section 5 decisions no BR ID.
 - **Design findings:** DR-07
 - **Sources:** [RES] `**Staff-initiated cancellation or no-show**` · [RES] `| RES-Q01 |`
 
-#### AC-S2-F14-005-03 · Keep unavailability, fees and past ends from closing stays implicitly · `draft`
+#### AC-S2-F14-005-03 · Keep unavailability, fees and past ends from closing stays implicitly · `implemented`
 
 Given a room that becomes UnderMaintenance, its assignments are not cancelled. A cancelled or no-show reservation records no fee. Given a CheckedIn assignment past its planned end, the stay is neither ended nor cancelled, and a staff cancellation of a CheckedIn assignment is refused.
 
 - **Basis:** BR · **BR:** BR-RM-09 · **Kind:** negative
+- **Approval:** [DEC15] `## PO acceptance of the S4, S6 and 2.08 acceptance criteria`
 - **Basis note:** BR-RM-09 covers the UnderMaintenance clause. The other clauses come from BA decisions without a BR ID: RES-Q01 (no no-show fee), S4-9 (an overstaying CheckedIn row stays current) and BIL-Q02 (only CheckedIn nights are billed).
 - **Sources:** [RES] `**Staff-initiated cancellation or no-show**` · [ROOM] `| BR-RM-09 |` · [RES] `| RES-Q01 |` · [DEC] `| S4-9 |` · [BIL] `| BIL-Q02 |`
 
@@ -426,11 +443,12 @@ Accommodation Staff records departure as it actually happens. Capacity is releas
 - **Independent test:** A resident leaves at 09:00 and staff records it at 11:00 while a balance is due. Departure is at 09:00, capacity is released from 09:00 and clearance stays pending.
 - **Sources:** [RES] `**Checkout and financial clearance**` · [RES] `| RES-Q03 |` · [CHARTER] `#### 6.3.3 Student check-in and checkout` · [MATRIX] `| Record student checkout |` · [WBS] `2,2.05,` · [DEC2] `### BA-4.`
 
-#### AC-S2-F14-006-01 · Record actual departure and release capacity at its effective time · `draft`
+#### AC-S2-F14-006-01 · Record actual departure and release capacity at its effective time · `implemented`
 
 Given an in-scope CheckedIn assignment, whatever the room's current operational status, when staff records a verified checkout (early with a reason, or at the planned end) with actual departure time t not later than the recording time, then the assignment becomes CheckedOut at t, stores the recording time separately and stops reserving capacity from t, even when t is earlier than the recording time and the student owes money.
 
 - **Basis:** BR · **BR:** BR-RM-40 · **Kind:** temporal
+- **Approval:** [DEC15] `## PO acceptance of the S4, S6 and 2.08 acceptance criteria`
 - **Design findings:** DR-01, DR-03, DR-07
 - **Sources:** [RES] `**Checkout and financial clearance**` · [RES] `| A student leaves at 09:00 and staff records it at 11:00 with a balance still due. |` · [CHARTER] `#### 6.3.3 Student check-in and checkout` · [ROOM] `| BR-RM-40 |` · [ERD] `### 11.2 Sprint 2 operations`
 
@@ -439,6 +457,7 @@ Given an in-scope CheckedIn assignment, whatever the room's current operational 
 Given a recorded checkout, when the finance result is incomplete, a positive posted balance remains on any of the student's dormitory invoices or final charges are unresolved, then a clearance record linked to the departure exists in a pending state. The departure record is unaffected.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** integration
+- **Approval:** [DEC15] `## PO acceptance of the S4, S6 and 2.08 acceptance criteria`
 - **Basis note:** BA decision RES-Q03: departure is recorded at once and financial clearance is evaluated separately. RES assigns its section 5 decisions no BR ID.
 - **Blocked by:** OPEN-03
 - **Design findings:** DR-24
@@ -474,11 +493,12 @@ Given an Accommodation Staff member closing a stay in scope, when they read its 
 - **Design findings:** DR-35
 - **Sources:** [RES] `### 1.2 Actors and access` · [RES] `**Checkout and financial clearance**` · [BIL] `### 1.2 Actors and access` · [AUTH4] `| BR-AUTH-04 |` · [DEC3] `## BA-9.`
 
-#### AC-S2-F14-006-06 · Never treat checkout as payment · `draft`
+#### AC-S2-F14-006-06 · Never treat checkout as payment · `implemented`
 
 Given any checkout, when it is recorded, then no balance, invoice or payment record is created or changed by 2.05.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** negative
+- **Approval:** [DEC15] `## PO acceptance of the S4, S6 and 2.08 acceptance criteria`
 - **Basis note:** RES checkout and clearance rule and charter §6.3.3; RES-Q03 replaces the WBS wording that debt blocks checkout. No BR ID exists.
 - **Sources:** [RES] `**Checkout and financial clearance**` · [CHARTER] `#### 6.3.3 Student check-in and checkout`
 
@@ -514,65 +534,71 @@ Scoped staff fix or reverse a wrongly recorded arrival, move, continuation, depa
 - **Independent test:** Correct a checkout from 11:00 to 09:00 with a reason. The history shows both values; a correction that would overfill a room is refused.
 - **Sources:** [RES] `### 2.3 Record check-in or a transfer` · [RES] `| RES-Q02 |` · [DEC2] `### BA-3.` · [DEC2] `### BA-6.` · [DEC3] `## BA-10.`
 
-#### AC-S2-F14-007-01 · Correct an event with reason and original values kept · `draft`
+#### AC-S2-F14-007-01 · Correct an event with reason and original values kept · `implemented`
 
 Given a recorded check-in, transfer or checkout in scope, when staff corrects its effective time with a nonblank reason, then the original and corrected values, reason, actor and time are preserved and the effective history uses the corrected value. A correction that would exceed capacity in any interval, or overlap another assignment of the student, is refused with no change.
 
 - **Basis:** BR · **BR:** BR-RM-01 · **Kind:** audit
+- **Approval:** [DEC15] `## PO acceptance of the S4, S6 and 2.08 acceptance criteria`
 - **Design findings:** DR-07, DR-10
 - **Sources:** [RES] `### 2.3 Record check-in or a transfer` · [RES] `| RES-Q02 |` · [ROOM] `| BR-RM-01 |` · [DEC] `| BQ-11 |`
 
-#### AC-S2-F14-007-02 · Hand a correction affecting issued charges to billing · `blocked`
+#### AC-S2-F14-007-02 · Hand a correction affecting issued charges to billing · `implemented`
 
 Given a committed correction or reversal of a residency event, when it commits, then exactly one outcome record identifies the corrected residency fact and its new revision for 2.06. 2.05 changes no charge and does not decide whether issued charges are affected; 2.06 does.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** integration
+- **Approval:** [DEC15] `## PO acceptance of the S4, S6 and 2.08 acceptance criteria`
 - **Basis note:** RES §2.3 and the handoffs in RES and BIL `## 4 Cross-process handoffs`: 2.06 decides the billing effect of a correction. No BR ID exists.
-- **Blocked by:** OPEN-15
 - **Design findings:** DR-14, DR-21
 - **Sources:** [RES] `### 2.3 Record check-in or a transfer` · [RES] `## 4 Cross-process handoffs` · [BIL] `## 4 Cross-process handoffs`
 
-#### AC-S2-F14-007-03 · Flag an overstay that conflicts with a future reservation · `draft`
+#### AC-S2-F14-007-03 · Flag an overstay that conflicts with a future reservation · `in_progress`
 
 Given a CheckedIn resident X in room R past the end of X's reservation (AC-S2-F14-001-11), and a later reservation of another student in R that X's continued presence would push over capacity, when the conflict exists, then R is flagged for resolution, new allocations into the conflicting interval are refused and check-in of the conflicting reservation is refused until staff resolve it by checking X out, transferring the later student or cancelling. X stays visible as present. X's own next reservation is not a conflict; AC-S2-F14-002-07 handles it.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** temporal
+- **Approval:** [DEC15] `## PO acceptance of the S4, S6 and 2.08 acceptance criteria`. The BA will reword "transferring the later student" (Q14-BA-3)
 - **Basis note:** RES §2.3 overstay flag, BA decision S4-9 and relayed BA answer [DEC2] BA-6. No BR ID exists.
 - **Design findings:** DR-04, DR-19
 - **Sources:** [RES] `### 2.3 Record check-in or a transfer` · [DEC] `| S4-9 |` · [DEC2] `### BA-6.`
 
-#### AC-S2-F14-007-04 · Reverse a check-in or checkout recorded by mistake · `draft`
+#### AC-S2-F14-007-04 · Reverse a check-in or checkout recorded by mistake · `implemented`
 
 Given a check-in or checkout in scope that was recorded by mistake (wrong student, or the student never arrived or never left), when staff reverse it with a nonblank reason, then the assignment returns to its previous state, the history keeps the original event and the reversal with actor, reason and times, and one outcome record is written. A reversal that would exceed capacity in any interval or overlap another assignment of the student, for example because the released unit was allocated again, is refused with no change; staff then use a transfer or a cancellation. A reversal of an event that a later residency event of the same stay depends on is refused; the later event is reversed first (DR-38). A clearance opened by a reversed checkout is closed as void and kept in history.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** audit
+- **Approval:** [DEC15] `## PO acceptance of the S4, S6 and 2.08 acceptance criteria`
 - **Basis note:** Relayed BA answer [DEC2] BA-3, which extends BA decision RES-Q02 on reasoned corrections. No BR ID exists.
 - **Design findings:** DR-10, DR-25, DR-38
 - **Sources:** [RES] `**Check-in**` · [RES] `| RES-Q02 |` · [DEC2] `### BA-3.` · [DEC] `| BQ-11 |`
 
-#### AC-S2-F14-007-05 · Reverse a cancellation recorded by mistake · `draft`
+#### AC-S2-F14-007-05 · Reverse a cancellation recorded by mistake · `implemented`
 
 Given an assignment in scope that was Cancelled by mistake, through an approved student request or a staff cancellation, when staff reverse the cancellation with a nonblank reason, then the assignment returns to Allocated with its original reservation interval and the application stays allocated. The history keeps the cancellation, the request with its recorded decision, and the reversal with actor, reason and times, and one outcome record is written. A reversal that would exceed capacity in any interval of the restored reservation, or overlap another assignment of the student, is refused with no change.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** audit
+- **Approval:** [DEC15] `## PO acceptance of the S4, S6 and 2.08 acceptance criteria`
 - **Basis note:** Relayed BA answer [DEC3] BA-10, which extends [DEC2] BA-3 and BA decision RES-Q02 on reasoned corrections to cancellations. That the request keeps its recorded decision is proposal P-10. No BR ID exists.
 - **Design findings:** DR-10, DR-33, DR-38
 - **Sources:** [DEC3] `## BA-10.` · [RES] `| RES-Q02 |` · [RES] `**Student cancellation before check-in**` · [DEC] `| BQ-11 |`
 
-#### AC-S2-F14-007-06 · Reverse a transfer recorded by mistake · `draft`
+#### AC-S2-F14-007-06 · Reverse a transfer recorded by mistake · `implemented`
 
 Given a transfer in scope from R1 to R2 at t that was recorded by mistake, when staff with scope over both rooms reverse it with a nonblank reason, then in one transaction the R1 assignment returns to CheckedIn with its previous expected end, the R2 assignment created by the transfer stops being effective and is kept in history as reversed, and one outcome record is written. The reversal is refused with no change when the R1 assignment would exceed capacity in any interval from t, or when a later residency event of the stay depends on the transfer (DR-38).
 
 - **Basis:** DECISION · **BR:** none · **Kind:** audit
+- **Approval:** [DEC15] `## PO acceptance of the S4, S6 and 2.08 acceptance criteria`
 - **Basis note:** Relayed BA answer [DEC3] BA-10, which extends [DEC2] BA-3 and BA decision RES-Q02 to transfers; RES-Q02 also requires scope over both rooms for a transfer. No BR ID exists.
 - **Design findings:** DR-10, DR-24, DR-33, DR-38, DM-11
 - **Sources:** [DEC3] `## BA-10.` · [RES] `**Transfer**` · [RES] `| RES-Q02 |` · [ROOM] `| BR-RM-01 |`
 
-#### AC-S2-F14-007-07 · Reverse a continuation recorded by mistake · `draft`
+#### AC-S2-F14-007-07 · Reverse a continuation recorded by mistake · `implemented`
 
 Given a continuation check-in in scope at t that ended assignment P and checked in the next assignment N (AC-S2-F14-002-07) by mistake, when staff reverse it with a nonblank reason, then in one transaction P returns to CheckedIn with its previous expected end, N returns to Allocated, the two assignments no longer share a stay (AC-S2-F14-002-08), the history keeps both records, and one outcome record is written. The reversal is refused with no change when restoring P would exceed capacity in any interval or overlap another assignment of the student, or when a later residency event depends on the continuation (DR-38).
 
 - **Basis:** DECISION · **BR:** none · **Kind:** audit
+- **Approval:** [DEC15] `## PO acceptance of the S4, S6 and 2.08 acceptance criteria`
 - **Basis note:** Relayed BA answer [DEC3] BA-10 applied to the continuation check-in of [DEC2] BA-2. No BR ID exists.
 - **Design findings:** DR-19, DR-24, DR-33, DR-38
 - **Sources:** [DEC3] `## BA-10.` · [DEC2] `### BA-2.` · [RES] `| RES-Q02 |` · [DEC] `| BQ-11 |`
@@ -614,11 +640,12 @@ Given a student who is CheckedIn past their expected end without a recorded chec
 - **Design findings:** DR-05, DR-06
 - **Sources:** [RES] `### 1.4 Assignment states and dates` · [DEC] `| S4-9 |` · [ERD] `## 8 Derived values` · [ROOM] `| BR-RM-40 |`
 
-#### AC-S2-F14-008-04 · Show a reversed transfer to the student as reversed · `draft`
+#### AC-S2-F14-008-04 · Show a reversed transfer to the student as reversed · `implemented`
 
 Given a student whose transfer from R1 to R2 was reversed (AC-S2-F14-007-06), when the student lists their assignments, then the R2 assignment is still returned with a reversed status and is never marked upcoming or treated as current, and the R1 assignment is returned as CheckedIn again. No other student's data appears.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** functional
+- **Approval:** [DEC15] `## PO acceptance of the S4, S6 and 2.08 acceptance criteria`
 - **Basis note:** Relayed PO answer [DEC5] G-4 (option A), using the reversed state decided by [DEC5] DM-10. No BR ID exists.
 - **Design findings:** DR-38, DR-40
 - **Sources:** [DEC5] `### G-4. Sinh viên có thấy chỗ ở đã bị hủy bỏ do ghi nhầm không?` · [DEC5] `### DM-10. Cách ghi một chỗ ở bị hủy bỏ do ghi nhầm` · [RES] `### 1.2 Actors and access`
@@ -663,31 +690,32 @@ Given any successful 2.05 write (allocation, skip record, check-in, transfer, ca
 - **Design findings:** DR-10
 - **Sources:** [NOT] `### 2.4 Review the trail of sensitive changes` · [RES] `**Student cancellation before check-in**` · [ERD] `## 1 Conventions`
 
-#### AC-S2-F14-009-04 · Publish each recorded outcome exactly once for downstream consumers · `blocked`
+#### AC-S2-F14-009-04 · Publish each recorded outcome exactly once for downstream consumers · `ready`
 
 Given a committed allocation, cancellation decision, staff cancellation, transfer, continuation, check-in, checkout, correction or reversal, when it commits, then exactly one outcome record with an event id, outcome, references, revision and effective time is stored in the same transaction, readable through a cursor-based feed by 2.06, 2.08 and occupancy ([DEC2] L-8). A refused or rolled-back command stores none. 2.05 delivers no notification, and a failed notice or a consumer that has not read the feed never blocks or rolls back a 2.05 command.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** integration
+- **Approval:** [DEC15] `## PO acceptance of the S4, S6 and 2.08 acceptance criteria`
 - **Basis note:** Handoffs in RES, BIL and the Sprint 2 overview, delivered through the cursor feed of relayed decision [DEC2] L-8. BR-S2-NOT-01 applies to the last sentence and is cited by locator; it joins the BR list once OPEN-12 is delivered and its owner registers it.
-- **Blocked by:** OPEN-23 (A's review of D's kind mapping and record references, Q13-A-1 to Q13-A-3) and the PO's acceptance (Q13-PO-2). A declared `notification.contract.AccommodationOutcomeFeed` on `main` (PR #119, 2026-12-17). D delegated its implementation to A ([DEC11] D-2, 2026-12-25); none exists on `main` on 2026-12-26. The feed's rows are written by each slice's command, so the feed ships with the S3 schema (`assignment_outcome`, drafted in PR #121, G6 pending) and reports only the outcomes the merged slices write.
 - **Design findings:** DR-14, DR-21, DR-30
 - **Sources:** [RES] `## 4 Cross-process handoffs` · [NOT] `| Room allocated, transferred or cancelled, or cancellation request decided |` · [BIL] `## 4 Cross-process handoffs` · [S2] `## Shared handoffs` · [DEC2] `### L-8.` · [NOT] `| BA decision: BR-S2-NOT-01 |`
 
-#### AC-S2-F14-009-05 · Keep the Sprint 1 Inactive guard correct with real assignment rows · `draft`
+#### AC-S2-F14-009-05 · Keep the Sprint 1 Inactive guard correct with real assignment rows · `implemented`
 
 Given assignment rows written by 2.05 commands instead of Sprint 1 fixtures, when a Housing Manager sets a room Inactive, then the guard gives the results of AC-S1-F04-008-02, 008-10 and 008-11: current or future Allocated rows and every CheckedIn row block; an Allocated no-show past its date-only cutoff, and Cancelled or CheckedOut rows, do not.
 
 - **Basis:** BR · **BR:** BR-RM-06, BR-RM-49 · **Kind:** integration
+- **Approval:** [DEC15] `## PO acceptance of the S4, S6 and 2.08 acceptance criteria`
 - **Design findings:** DR-04
 - **Sources:** [ROOM] `| BR-RM-06 |` · [ROOM] `| BR-RM-49 |` · [DEC] `| S4-9 |` · [ERD] `## 8 Derived values`
 
-#### AC-S2-F14-009-06 · Answer 2.08's scope check for accommodation audit entries · `blocked`
+#### AC-S2-F14-009-06 · Answer 2.08's scope check for accommodation audit entries · `implemented`
 
 Given an audit entry written by a 2.05 command and an Accommodation Staff member, when 2.08 asks whether the entry is within that staff member's source-process scope, then the answer is yes only when at least one room the entry affects is in the staff member's current building scope, and no otherwise. The answer reveals nothing else about an out-of-scope entry. 2.05 serves no audit-history endpoint of its own.
 
 - **Basis:** BR · **BR:** BR-AUTH-04 · **Kind:** security
+- **Approval:** [DEC15] `## PO acceptance of the S4, S6 and 2.08 acceptance criteria`
 - **Basis note:** Relayed answer [DEC3] L-9: 2.08 serves the accommodation audit review, and B and D each supply a scope check that 2.08 declares. NOT §2.4 makes accommodation audit history follow source-process permissions. "At least one affected room" is proposal P-11.
-- **Blocked by:** the PO's acceptance only (Q13-PO-1). The code is on `main`: D delegated it to A ([DEC11] D-2), and PR #168 (2026-12-25) delivers `ResidencyAuditScopeAdapter`, `ReadAuditScopeHandler` and the platform lookup of OPEN-25, under proposal P-11. Its registry links name AC-S2-F17-008-04 and AC-S2-F17-005-03, and since 2026-12-27 this AC too. OPEN-02 is delivered (`housing.contract.AccommodationScope`, PR #82), and A declared `notification.contract.AccommodationAuditScope` on `main` (PR #119), which 2.08's audit history and failure queues already call. It needs no S3 schema.
 - **Design findings:** DR-34
 - **Sources:** [MATRIX] `| Review accommodation audit history within source-process scope |` · [NOT] `### 2.4 Review the trail of sensitive changes` · [DEC3] `## L-9.` · [AUTH4] `| BR-AUTH-04 |`
 
@@ -816,7 +844,7 @@ No Sprint 1 ID, status or wording is changed by this specification. Superseding 
 | OPEN-12 | Sprint 2 ID patterns in `trace.py`; afterwards the owner of BR-S2-NOT-01 registers it so 009-04 can list it. | Lead (2.08 owner for the registration) | Checker patch DELIVERED on `main` (PR #45); the BR-S2-NOT-01 registration is pending | registry application; BR link of 009-04 |
 | OPEN-13 | Student eligibility contract (Active account, approved profile, enrollment). | A | DELIVERED on `main` by PR #47: `student.contract.StudentEligibility` (A's C-01 r1.1) with the locked read of [DEC5] DR-39, agreed at `backend/docs/reviews/sprint2/07-approval-record-s2-f12.md` X-1. The ACs keep their status until the PO accepts them | 001-05, 001-12, 002-06 |
 | OPEN-14 | Owners for the housing, occupancy and platform changes that 2.05 needs. | — | RESOLVED: the feature that needs a change makes it under lead review. D does the room lock, the occupancy switch and the scheduler; the first of B and D adds the per-student key ([DEC3] L-1, [DEC4] L-13) | — |
-| OPEN-15 | Billing consistency: residency writes take C's billing guard, or C records fact revisions per invoice (DR-21). | C + D + lead | DECIDED: billing guard ([DEC5] C-1). The guard port is DELIVERED on `main` (PR #62, `finance.contract.FinanceBillingGuard`) but not agreed. The finance changesets are in the master since PR #169 (2026-12-25), so FC-1 is resolved; it still needs a `student` tier lock first (FC-2). `ResidencyFactsPort` is declared, and its keys and status values are still to be agreed (FC-5) | 007-02 |
+| OPEN-15 | Billing consistency: residency writes take C's billing guard, or C records fact revisions per invoice (DR-21). | C + D + lead | AGREED ([DEC15] Q12-C-1, Q9-C-3, Q15-C-1, Q9-LD-2): `FinanceBillingGuard` v1 is the agreed version, D locks `student` before it, C-09 keys revisions by stay and coverage by student, and C reads one outcome per correction. Pending: D's implementation of `ResidencyFactsPort` and C's reader | 007-02 |
 | OPEN-16 | Who finalizes clearance (DR-32). | — | RESOLVED: automatically; staff only read ([DEC3] BA-8) | — |
 | OPEN-17 | How a finance change reaches D for the clearance recheck (DR-31). | — | RESOLVED: C's cursor feed opened to D and read by a scheduled D job ([DEC4] C-6); C's delivery is tracked under OPEN-03 | — |
 | OPEN-18 | Which clearance fields Accommodation Staff may see (DR-35). | — | RESOLVED: state, blocking categories and reference time; no amounts or invoice ids ([DEC3] BA-9) | — |
@@ -824,8 +852,8 @@ No Sprint 1 ID, status or wording is changed by this specification. Superseding 
 | OPEN-20 | Which revised end a transfer may set (DR-36). | — | RESOLVED: shortening only ([DEC3] BA-11) | — |
 | OPEN-21 | Whether a mistaken cancellation, transfer or continuation can be reversed (DR-33). | — | RESOLVED: yes, with a reason, under the capacity and overlap rule ([DEC3] BA-10); 007-05 to 007-07 added | — |
 | OPEN-22 | Who serves the accommodation audit-history review (DR-34). | — | RESOLVED: 2.08 (A) serves it; D supplies a scope check ([DEC3] L-9); 009-06 added | — |
-| OPEN-23 | 2.08's contracts with D: the outcome feed's shape for notices and audit history (C-11) and the audit scope check (C-15), declared by A in 2.08's `contract` package. [DEC2] A-4 is unanswered. | A + D + lead | PARTLY DELIVERED: A declared both interfaces in 2.08's `contract` package on `main` (PR #119, merged 2026-12-17; `AccommodationOutcomeFeed`, `AccommodationAuditScope`, `OutcomeEvent`, `OutcomePage`). D delegated both implementations to A ([DEC11] D-2, 2026-12-25). C-15 is implemented on `main` (PR #168); C-11 is not. Open, for C-11 only: the mapping of D's outcome types to 2.08's four RESIDENCY kinds (Q13-A-2, refining [DEC6] Q-A-2) and the record references of the events (Q13-A-3; the scope check on `main` accepts `ASSIGNMENT`, `ROOM_ASSIGNMENT` and `CANCELLATION_REQUEST`) | 009-04 |
-| OPEN-24 | Operation for resolving a clearance review item (006-08): a new operation in the L-4 catalog change, or an existing one. [DEC5] G-1 chose the staff action but left this choice to the lead. | Lead (with A and the PO for the catalog) | OPEN; urgent, because the L-4 change is due on 2026-12-06 | 006-08 |
+| OPEN-23 | 2.08's contracts with D: the outcome feed's shape for notices and audit history (C-11) and the audit scope check (C-15), declared by A in 2.08's `contract` package. [DEC2] A-4 is unanswered. | A + D + lead | AGREED ([DEC15] Q13-A-2, Q13-A-3): the kind mapping and the record references. C-15 is implemented on `main` (PR #168). Pending: A's implementation of C-11 (T085 to T088) | 009-04 |
+| OPEN-24 | Operation for resolving a clearance review item (006-08): a new operation in the L-4 catalog change, or an existing one. [DEC5] G-1 chose the staff action but left this choice to the lead. | Lead (with A and the PO for the catalog) | DECIDED ([DEC15] Q12-LD-3): a new operation `CLEARANCE_REVIEW_RESOLVE` for Accommodation Staff, delivered with S5 | 006-08 |
 | OPEN-25 | `AccommodationAuditScope#inScope` receives audit entry ids only, and `platform.audit` had no read by id (`AuditQuery` read by target or by search criteria). D needs each entry's target to find the rooms it affects. | Lead (owner of `platform.audit`) | RESOLVED: `AuditQuery#targetsOf(String domain, Collection<UUID> ids)`, as D proposed, is on `main` (PR #168, 2026-12-25). It returns the target type and id of each entry of that domain; an id of another domain or an unknown id is left out. Q13-LD-1 needs no answer | — |
 
 **Lead actions decided in [DEC5] L-18, all on `main` when checked on 2026-12-23:** constitution §V lock order ([DEC2] L-2), Sprint 2 gate file ([DEC2] L-6), checker patterns (OPEN-12), catalog change (OPEN-04), master changelog with `application/` before `accommodation/` ([DEC3] L-10), a `platform/` changeset creating `btree_gist` ([DEC2] AR-2, [DEC3] L-11), one lock-timeout and retry policy with one contention error code ([DEC3] L-12); review of D's changes in housing, occupancy and platform ([DEC4] L-13). Where each one is: lock order in constitution §V (2.3.0 and 2.4.0, with `assignment_outcome_sequence` last); gate file `backend/docs/reviews/sprint2/04-design-gate.md` with the S2-F14 rows; checker patterns in `trace.py` (PR #45); catalog operations such as `ROOM_ALLOCATE` and `CHECK_IN_RECORD` in `identity.contract.Operation` (PR #69); master changelog with `application/` before `accommodation/`; `platform/003-btree-gist-extension.xml`; `lock_timeout=5000` with `409 CONCURRENT_RETRY` (PR #69). The review of D's housing code (L-13) is done per PR.
@@ -836,12 +864,12 @@ Design findings DR-01 to DR-40 (with the data-model points DM-1 to DM-11), their
 
 An AI cannot approve these. Record approver, role and date for each.
 
-- [ ] **Q1** PO: per-AC acceptance. Done for six ACs, relayed 2026-12-06 with no name ([DEC5] PO-1 (1)). The ten ACs that were `draft` in revision 8 are reviewed with their slices ([DEC5] PO-1 (2)). S2 and S3 accepted: 001-01 to 001-12, 009-01 and 009-02 ([DEC9] Q8-BA-1). Still to accept: the ACs of S4 to S7, including 006-08 and 008-04.
+- [ ] **Q1** PO: per-AC acceptance. Done for six ACs, relayed 2026-12-06 with no name ([DEC5] PO-1 (1)). The ten ACs that were `draft` in revision 8 are reviewed with their slices ([DEC5] PO-1 (2)). S2 and S3 accepted: 001-01 to 001-12, 009-01 and 009-02 ([DEC9] Q8-BA-1). S4, S6, 009-04 and 009-06 accepted ([DEC15]). Still to accept: 006-03 to 006-05, 006-07, 006-08 and 008-03.
 - [x] **Q2** B + lead: OPEN-01, contracts C-01, C-02, C-13. B-1, B-4 and B-5 answered ([DEC5]). r2 text approved by the lead and D ([DEC9] Q8-LD-1, Q8-D-1); B's interface-only PR merged (#123, 2026-12-18); B's implementations merged (#194 and #195, 2026-12-28).
-- [ ] **Q3** A: OPEN-02, OPEN-11, OPEN-13, OPEN-23 and contracts C-03, C-04, C-07, C-08, C-11, C-15. A-3 and A-4 answered ([DEC5]). OPEN-02 and OPEN-13 delivered; A confirms that C-01 r1.1 is final and how D uses the scope ([DEC9] Q8-A-1, Q8-A-2). A-5 and G-2 unanswered.
-- [ ] **Q4** C: OPEN-03, OPEN-15 and contracts C-09, C-10. C-1 to C-4 and C-6 answered ([DEC5]); C-5, the delivery date and C's handoff pending.
+- [ ] **Q3** A: OPEN-02, OPEN-11, OPEN-13, OPEN-23 and contracts C-03, C-04, C-07, C-08, C-11, C-15. A-3 and A-4 answered ([DEC5]). OPEN-02 and OPEN-13 delivered; A confirms that C-01 r1.1 is final and how D uses the scope ([DEC9] Q8-A-1, Q8-A-2). C-11 and C-15 agreed ([DEC15]). A-5 and G-2 unanswered.
+- [ ] **Q4** C: OPEN-03 and contract C-10; OPEN-15 and C-09 agreed ([DEC15]). C-1 to C-4 and C-6 answered ([DEC5]); C-5, the delivery date and C's handoff pending.
 - [X] **Q5** Lead: deliver OPEN-04, OPEN-12, the lock order, the gate file, the changelog order, the `btree_gist` changeset and the timeout policy, promised for 2026-12-06 ([DEC5] L-18); decide OPEN-24. On 2026-12-10, OPEN-04, the changelog order, `btree_gist` and the timeout policy are on `main` by PR #69 (2026-12-10, re-applying #61); OPEN-24 is still open. D's designs in housing and platform are accepted ([DEC5] L-15, L-17). On 2026-12-23 every delivery of this item is on `main`; OPEN-24 stays open as its own row, so the item is ticked.
-- [x] **Q6** Architect: G2 for the design review, data model and plan contracts, and G6 for `cancellation_request`, relayed 2026-12-06 ([DEC5] AR-1); no name given. The per-group G6 re-checks for S3 to S6 remain.
+- [x] **Q6** Architect: G2 for the design review, data model and plan contracts, and G6 for `cancellation_request`, relayed 2026-12-06 ([DEC5] AR-1); no name given. G6 GO for S3, S4 and S6 ([DEC15]); S5 is not drafted.
 - [x] **Q7** BA: OPEN-06, OPEN-07, OPEN-10 and the new questions BA-1 to BA-7, relayed 2026-12-05 ([DEC2]); record approved by the PO, signed 2026-12-05 ([DEC4]); no name given.
 - [x] **Q8** PO: OPEN-09, relayed 2026-12-05 ([DEC2] PO-2); record approved by the PO, signed 2026-12-05 ([DEC4]); no name given.
 - [x] **Q10** Round 2: BA-8 to BA-12 and L-9 to L-12, and L-1, relayed 2026-12-05 ([DEC3]); record approved by the PO, signed 2026-12-05 ([DEC4]); no name given.
@@ -886,10 +914,10 @@ UI-only expectations. Their source requirements stay as written; nothing here is
 | G1 Source inventory | PASS on `main` (PR #43, [RECON]). [DEC2] to [DEC5] are new source paths awaiting a human lock; the PO reviewed [DEC2] to [DEC4] ([DEC5] K-1) |
 | G2 Design gate | PASS, relayed ([DEC5] AR-1 (2)): [design-review.md](design-review.md) r7, `data-model.md` and the plan's contracts. D copies the row into `backend/docs/reviews/sprint2/04-design-gate.md` ([DEC6] Q-LD-7) |
 | G3 Registry validates | PASS (structural): the S1 and S2 entries are applied without the lock ([DEC8] Q7-LD-2) and `trace.py validate --strict` passes. The human lock of the S2-F14 records is still open (Q-BA-2, T038) |
-| G4 Spec accepted | PARTIAL: 18 ACs accepted ([DEC5] PO-1, [DEC9] Q8-BA-1), covering S1 and S3 except 001-06 and 001-07 (Q9-BA-1). 009-04 and 009-06 wait for Q13-PO-1 and Q13-PO-2 |
-| G5 Plan, checklist, tasks, analyze | PASS for S1 ([DEC9] Q8-LD-3, T001). S3 (Phase 8, PR #147) and the 2.08 handoffs (Phase 9, PR #156) wait for the lead's review (Q11-LD-2, Q13-LD-2). The 009-06 code of Phase 9 merged ahead of that review, in PR #168; S3, S4 and S6 (Phases 8, 10 and 11) in PRs #172 to #174 |
-| G6 Schema re-check | PASS for `cancellation_request` ([DEC5] AR-1 (1)). S3's 34 draft changesets are on `main` as drafts outside the changelog (PR #121, merged 2026-12-23). The merge records no G6 verdict: the architect's answer (Q10-AR-1 to Q10-AR-7) is still needed. D moved them into the changelog ([DEC12]) and added `accommodation-015` to `017` for S4 and S6. All are on `main` and deployed since 2026-12-27 (PRs #172 to #174), still without a recorded verdict (Q10-AR-1 to 7, Q14-AR-1, Q14-AR-2, Q15-AR-1). A change now needs a new changeset. S5 is not drafted |
-| G7 to G9 | S1 and C-13 are on `main` with green CI (PRs #79, #95, #131); per-AC status is in the registry: 004-01 to 004-03, 008-01, 008-02, 001-01 to 001-05, 001-08 to 001-10 and 001-12 `implemented`; 001-11 and 009-01 to 009-03 `in_progress`. The scope check of 009-06 is on `main` too (PR #168, by A); the AC stays `blocked` until the PO accepts it. S3, S4 and S6 are on `main` with green CI since 2026-12-27 (PRs #172 to #174). They merged ahead of a recorded G5, G6 and DTO review, and of 2.04's implementations, which followed on 2026-12-28 (PRs #194 and #195). S5 has no code |
+| G4 Spec accepted | PARTIAL: S1, S3, S4, S6, 009-04 and 009-06 accepted ([DEC5] PO-1, [DEC9] Q8-BA-1, [DEC15]). 001-06, 001-07 and 003-02 wait for the status of three housing rules. The ACs of S5 and 008-03 are not accepted |
+| G5 Plan, checklist, tasks, analyze | PASS for S1 ([DEC9] Q8-LD-3, T001), and for S3, S4, S6 and the 2.08 handoffs ([DEC15] Q12-LD-1, Q14-LD-2, Q13-LD-2), after their merge. S5 has no tasks |
+| G6 Schema re-check | PASS for `cancellation_request` ([DEC5] AR-1 (1)) and for `accommodation-004` to `017` ([DEC15] Q10-AR-1 to 7, Q14-AR-1, Q14-AR-2, Q15-AR-1), after their merge. A change needs a new changeset. S5 is not drafted |
+| G7 to G9 | S1 and C-13 are on `main` with green CI (PRs #79, #95, #131); per-AC status is in the registry. The scope check of 009-06 is on `main` too (PR #168, by A). S3, S4 and S6 are on `main` with green CI since 2026-12-27 (PRs #172 to #174). They merged ahead of the recorded G5, G6 and DTO review ([DEC15]), and of 2.04's implementations, which followed on 2026-12-28 (PRs #194 and #195). S5 has no code |
 
 ## Source keys
 
@@ -954,6 +982,7 @@ UI-only expectations. Their source requirements stay as written; nothing here is
 [DEC12]: ../../backend/docs/reviews/sprint2/23-approval-record-s2-f14.md
 [DEC13]: ../../backend/docs/reviews/sprint2/24-approval-record-s2-f14.md
 [DEC14]: ../../backend/docs/reviews/sprint2/25-approval-record-s2-f14.md
+[DEC15]: ../../backend/docs/reviews/sprint2/26-approval-record-s2-f14.md
 [DEC11]: ../../backend/docs/reviews/sprint2/22-approval-record-s2-f17.md
 [RECON]: ../../backend/docs/reviews/sprint2/00-source-reconciliation.md
 [APPC]: ../013-s2-applications/contracts/allocation-queue.md
