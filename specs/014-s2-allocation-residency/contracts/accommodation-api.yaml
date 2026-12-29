@@ -652,36 +652,92 @@ paths:
   /api/clearances:
     get:
       operationId: listClearances
-      x-status: BLOCKED
-      x-blocked-by: [OPEN-02, OPEN-03, OPEN-04]
+      x-status: PROPOSED
+      x-review: Proposed by D (tasks.md T124); the frontend lead's review is open (Q17-FE-1)
+      x-merge-blocked-by: [frontend lead review, G4, G5, G6]
       x-operation: CLEARANCE_READ
+      x-acs: [AC-S2-F14-006-05, AC-S2-F14-009-02]
+      parameters:
+        - {name: status, in: query, schema: {type: string, enum: [PENDING, FINAL, VOID]}}
+        - {$ref: '#/components/parameters/Page'}
+        - {$ref: '#/components/parameters/Size'}
+        - {name: sort, in: query, description: 'openedAt; default openedAt,asc; tie-breaker id', schema: {type: string}}
       responses:
-        '200': {description: 'Page of Clearance: state, blocking categories, reference time only'}
+        '200':
+          description: Clearances of the stays that ended in the caller's buildings
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - {$ref: '#/components/schemas/SuccessEnvelope'}
+                  - type: object
+                    properties:
+                      data: {$ref: '#/components/schemas/ClearancePage'}
+        '400': {$ref: '#/components/responses/ValidationFailed'}
+        '401': {$ref: '#/components/responses/AuthRequired'}
+        '403': {description: FORBIDDEN (no CLEARANCE_READ)}
   /api/clearances/{clearanceId}:
     get:
       operationId: readClearance
-      x-status: BLOCKED
-      x-blocked-by: [OPEN-02, OPEN-03, OPEN-04]
+      x-status: PROPOSED
+      x-review: Proposed by D (tasks.md T124); the frontend lead's review is open (Q17-FE-1)
+      x-merge-blocked-by: [frontend lead review, G4, G5, G6]
       x-operation: CLEARANCE_READ
-      parameters: [{name: clearanceId, in: path, required: true, schema: {type: string, format: uuid}}]
+      x-acs: [AC-S2-F14-006-05, AC-S2-F14-009-02]
+      parameters:
+        - {name: clearanceId, in: path, required: true, schema: {type: string, format: uuid}}
       responses:
-        '200': {description: Clearance}
+        '200':
+          description: The clearance
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - {$ref: '#/components/schemas/SuccessEnvelope'}
+                  - type: object
+                    properties:
+                      data: {$ref: '#/components/schemas/Clearance'}
+        '400': {$ref: '#/components/responses/ValidationFailed'}
+        '401': {$ref: '#/components/responses/AuthRequired'}
+        '403': {description: FORBIDDEN (no CLEARANCE_READ)}
+        '404': {description: 'NOT_FOUND: no such record, or it is outside the caller''s buildings'}
   /api/clearance-review-items:
     get:
       operationId: listClearanceReviewItems
-      x-status: BLOCKED
-      x-blocked-by: [OPEN-02, OPEN-03]
+      x-status: PROPOSED
+      x-review: Proposed by D (tasks.md T124); the frontend lead's review is open (Q17-FE-1)
+      x-merge-blocked-by: [frontend lead review, G4, G5, G6]
       x-operation: CLEARANCE_READ
+      x-acs: [AC-S2-F14-006-07, AC-S2-F14-006-08]
+      parameters:
+        - {$ref: '#/components/parameters/Page'}
+        - {$ref: '#/components/parameters/Size'}
+        - {name: sort, in: query, description: 'raisedAt; default raisedAt,asc; tie-breaker id', schema: {type: string}}
       responses:
-        '200': {description: Page of review items raised after a final clearance}
+        '200':
+          description: Open review items of FINAL clearances in scope
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - {$ref: '#/components/schemas/SuccessEnvelope'}
+                  - type: object
+                    properties:
+                      data: {$ref: '#/components/schemas/ClearanceReviewItemPage'}
+        '400': {$ref: '#/components/responses/ValidationFailed'}
+        '401': {$ref: '#/components/responses/AuthRequired'}
+        '403': {description: FORBIDDEN (no CLEARANCE_READ)}
   /api/clearance-review-items/{reviewItemId}/resolve:
     post:
       operationId: resolveClearanceReviewItem
-      x-status: BLOCKED
-      x-blocked-by: [OPEN-02, OPEN-03, OPEN-24]
+      x-status: PROPOSED
+      x-review: Proposed by D (tasks.md T124); the frontend lead's review is open (Q17-FE-1)
+      x-merge-blocked-by: [frontend lead review, G4, G5, G6]
+      x-operation: CLEARANCE_REVIEW_RESOLVE
       x-acs: [AC-S2-F14-006-08]
-      x-operation: open (OPEN-24)
-      parameters: [{name: reviewItemId, in: path, required: true, schema: {type: string, format: uuid}}]
+      parameters:
+        - {name: reviewItemId, in: path, required: true, schema: {type: string, format: uuid}}
+        - {$ref: '#/components/parameters/CsrfHeader'}
       requestBody:
         required: false
         content:
@@ -692,8 +748,21 @@ paths:
               properties:
                 note: {type: string, maxLength: 1000}
       responses:
-        '200': {description: The review item, resolved with actor, time and note}
-        '409': {description: CLEARANCE_REVIEW_ITEM_RESOLVED}
+        '200':
+          description: The review item, resolved; the clearance stays FINAL
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - {$ref: '#/components/schemas/SuccessEnvelope'}
+                  - type: object
+                    properties:
+                      data: {$ref: '#/components/schemas/ClearanceReviewItem'}
+        '400': {$ref: '#/components/responses/ValidationFailed'}
+        '401': {$ref: '#/components/responses/AuthRequired'}
+        '403': {description: FORBIDDEN (no CLEARANCE_REVIEW_RESOLVE) or CSRF_INVALID}
+        '404': {description: 'NOT_FOUND: no such record, or it is outside the caller''s buildings'}
+        '409': {description: 'CLEARANCE_REVIEW_ITEM_RESOLVED, CONCURRENT_RETRY'}
 
 components:
   parameters:
@@ -974,6 +1043,59 @@ components:
       properties:
         assignment: {$ref: '#/components/schemas/RoomAssignment'}
         clearance: {$ref: '#/components/schemas/DepartureClearance'}
+    Clearance:
+      type: object
+      x-status: PROPOSED
+      description: T-17; no amount, invoice, payment or finance identifier. blockingCategories and referenceTime are null before the first evaluation
+      required: [id, stayId, status, openedAt, blockingCategories, referenceTime, finalizedAt, room, student]
+      properties:
+        id: {type: string, format: uuid}
+        stayId: {type: string, format: uuid}
+        status: {type: string, enum: [PENDING, FINAL, VOID]}
+        openedAt: {type: string, format: date-time}
+        blockingCategories: {type: array, nullable: true, items: {type: string, enum: [POSITIVE_POSTED_BALANCE, UNRESOLVED_FINAL_CHARGES, FINANCE_INCOMPLETE]}}
+        referenceTime: {type: string, format: date-time, nullable: true}
+        finalizedAt: {type: string, format: date-time, nullable: true}
+        room: {$ref: '#/components/schemas/RoomLabel'}
+        student: {$ref: '#/components/schemas/StudentLabel'}
+    ClearancePage:
+      type: object
+      x-status: PROPOSED
+      description: Common page
+      required: [items, page, size, totalElements, totalPages]
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/Clearance'}}
+        page: {type: integer}
+        size: {type: integer}
+        totalElements: {type: integer, format: int64}
+        totalPages: {type: integer}
+    ClearanceReviewItem:
+      type: object
+      x-status: PROPOSED
+      description: T-18 and T-19; a finance change after the clearance became FINAL
+      required: [id, clearanceId, stayId, raisedAt, blockingCategories, resolvedAt, resolvedBy, note, room, student]
+      properties:
+        id: {type: string, format: uuid}
+        clearanceId: {type: string, format: uuid}
+        stayId: {type: string, format: uuid}
+        raisedAt: {type: string, format: date-time}
+        blockingCategories: {type: array, items: {type: string, enum: [POSITIVE_POSTED_BALANCE, UNRESOLVED_FINAL_CHARGES, FINANCE_INCOMPLETE]}}
+        resolvedAt: {type: string, format: date-time, nullable: true}
+        resolvedBy: {type: string, format: uuid, nullable: true}
+        note: {type: string, nullable: true}
+        room: {$ref: '#/components/schemas/RoomLabel'}
+        student: {$ref: '#/components/schemas/StudentLabel'}
+    ClearanceReviewItemPage:
+      type: object
+      x-status: PROPOSED
+      description: Common page
+      required: [items, page, size, totalElements, totalPages]
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/ClearanceReviewItem'}}
+        page: {type: integer}
+        size: {type: integer}
+        totalElements: {type: integer, format: int64}
+        totalPages: {type: integer}
     OverstayConflict:
       type: object
       x-status: FROZEN

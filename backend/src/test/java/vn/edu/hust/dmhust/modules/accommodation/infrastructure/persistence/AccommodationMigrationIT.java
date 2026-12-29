@@ -32,13 +32,15 @@ import vn.edu.hust.dmhust.support.SharedPostgres;
  * S2-F14 T053: the S3 changesets accommodation-004 to accommodation-014 in the master changelog, on
  * a fresh PostgreSQL 17 database per test. An upgrade starts from the changesets before them (the
  * Sprint 1 state of {@code room_assignment}) with legacy rows, then runs the rest of the master.
- * The changesets of S4 (accommodation-015, 016) and S6 (017) are tested at the end.
+ * The changesets of S4 (accommodation-015, 016), S6 (017) and S5 (018 to 020) are tested at the
+ * end.
  */
 class AccommodationMigrationIT {
 
   private static final String MASTER = "db/changelog/db.changelog-master.xml";
   private static final Pattern S3_ID = Pattern.compile("accommodation-(\\d{3})-.*");
   private static final Pattern S4_ID = Pattern.compile("accommodation-01[56]-.*");
+  private static final Pattern S5_ID = Pattern.compile("accommodation-0(18|19|20)-.*");
   private static final ZoneId ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
   private static final String[] NEW_TABLES = {
     "residency_stay",
@@ -503,6 +505,123 @@ class AccommodationMigrationIT {
                 "SELECT count(*) FROM pg_constraint WHERE conname = 'uq_room_assignment_previous'",
                 Long.class))
         .isEqualTo(1);
+  }
+
+  // --- S5: accommodation-018 to accommodation-020 ----------------------------------------------
+
+  @Test
+  @Tag("AC-S2-F14-006-03")
+  void aFinalClearanceHasAnEvaluationThatBlocksNothing() throws Exception {
+    updateAll();
+    UUID clearance = pendingClearance();
+    String evaluate =
+        "UPDATE clearance SET evaluated_at = now(), finance_reference_at = now(),"
+            + " finance_ledger_revision = 3, finance_student_revision = 2,"
+            + " blocking_categories = ?::jsonb, status = ?,"
+            + " finalized_at = CASE WHEN ? = 'FINAL' THEN now() END WHERE id = ?";
+
+    assertThat(
+            sqlState(() ->
+                jdbc.update("UPDATE clearance SET evaluated_at = now() WHERE id = ?", clearance)))
+        .as("half an evaluation")
+        .isEqualTo("23514");
+    assertThat(
+            sqlState(() ->
+                jdbc.update(
+                    "UPDATE clearance SET status = 'FINAL', finalized_at = now() WHERE id = ?",
+                    clearance)))
+        .as("final without an evaluation")
+        .isEqualTo("23514");
+    assertThat(
+            sqlState(() ->
+                jdbc.update(evaluate, "[\"FINANCE_INCOMPLETE\"]", "FINAL", "FINAL", clearance)))
+        .as("final while something blocks")
+        .isEqualTo("23514");
+    assertThat(sqlState(() -> jdbc.update(evaluate, "{}", "PENDING", "PENDING", clearance)))
+        .as("not a list")
+        .isEqualTo("23514");
+    assertThat(jdbc.update(evaluate, "[\"FINANCE_INCOMPLETE\"]", "PENDING", "PENDING", clearance))
+        .isEqualTo(1);
+    assertThat(jdbc.update(evaluate, "[]", "FINAL", "FINAL", clearance)).isEqualTo(1);
+  }
+
+  @Test
+  @Tag("AC-S2-F14-006-07")
+  @Tag("AC-S2-F14-006-08")
+  void aFinanceEventRaisesOneItemAndAResolutionIsComplete() throws Exception {
+    updateAll();
+    UUID clearance = pendingClearance();
+    UUID event = UUID.randomUUID();
+    reviewItem(clearance, event, "[\"POSITIVE_POSTED_BALANCE\"]");
+
+    assertThat(sqlState(() -> reviewItem(clearance, event, "[\"POSITIVE_POSTED_BALANCE\"]")))
+        .isEqualTo("23505");
+    assertThat(sqlState(() -> reviewItem(clearance, UUID.randomUUID(), "[]"))).isEqualTo("23514");
+    assertThat(sqlState(() -> jdbc.update("UPDATE clearance_review_item SET resolved_at = now()")))
+        .as("resolved by nobody")
+        .isEqualTo("23514");
+    assertThat(
+            sqlState(() -> jdbc.update("UPDATE clearance_review_item SET resolution_note = 'x'")))
+        .as("a note on an open item")
+        .isEqualTo("23514");
+    assertThat(
+            sqlState(() ->
+                jdbc.update(
+                    "INSERT INTO finance_feed_checkpoint (feed_name, position, updated_at)"
+                        + " VALUES ('F', 0, now())")))
+        .isEqualTo("23514");
+  }
+
+  @Test
+  void theS5ChangesetsRollBackToTheS6Schema() throws Exception {
+    upgrade();
+    runS4();
+    int s5 = (int) ids(master(null)).stream().filter(S5_ID.asMatchPredicate()).count();
+    assertThat(s5).isEqualTo(7);
+    try {
+      master(null).update(4, new Contexts(), new LabelExpression());
+      connection.setAutoCommit(true);
+      List<String> before = clearanceShape();
+      master(null).update(s5, new Contexts(), new LabelExpression());
+      connection.setAutoCommit(true);
+      assertThat(clearanceShape()).isNotEqualTo(before).contains("clearance_review_item.id");
+
+      master(null).rollback(s5, (String) null);
+      connection.setAutoCommit(true);
+      assertThat(clearanceShape()).isEqualTo(before);
+    } finally {
+      connection.setAutoCommit(true);
+    }
+  }
+
+  /** Every column and constraint of the clearance tables. */
+  private List<String> clearanceShape() {
+    return jdbc.queryForList(
+        "SELECT table_name || '.' || column_name FROM information_schema.columns"
+            + " WHERE table_name IN ('clearance', 'clearance_review_item',"
+            + " 'finance_feed_checkpoint')"
+            + " UNION ALL SELECT conname FROM pg_constraint"
+            + " WHERE conrelid = 'clearance'::regclass ORDER BY 1",
+        String.class);
+  }
+
+  private UUID pendingClearance() {
+    UUID student = fixtures.student();
+    Instant at = Instant.parse("2027-02-01T03:00:00Z");
+    UUID row = allocated(fixtures.room(), student, at.minusSeconds(86_400), null);
+    UUID departure = UUID.randomUUID();
+    event(departure, row, "ALLOCATED", at, student, null);
+    return clearance(stay(student, at), departure, "PENDING");
+  }
+
+  private int reviewItem(UUID clearance, UUID financeEvent, String blocks) {
+    return jdbc.update(
+        "INSERT INTO clearance_review_item (id, clearance_id, raised_at, finance_event_id,"
+            + " blocking_categories) VALUES (?, ?, now(), ?, ?::jsonb)",
+        UUID.randomUUID(),
+        clearance,
+        financeEvent,
+        blocks);
   }
 
   private void runS4() throws Exception {

@@ -175,15 +175,15 @@ Every staff endpoint needs the operation below and the record's building in the 
 | T-14 | GET `/api/enrollment-review` | `ASSIGNMENT_READ` | → Allocated assignments whose student is no longer STUDYING | 200 | 002-06 | FROZEN ([DEC15]) |
 | T-15 | POST `/api/residency-events/{eventId}/corrections` | `RESIDENCY_CORRECT` | `{correctedEffectiveAt, reason}` → `ResidencyEvent` | 201 | 007-01, 007-02 | FROZEN ([DEC15]) |
 | T-16 | POST `/api/residency-events/{eventId}/reversal` | `RESIDENCY_CORRECT` | `{reason}` → `ResidencyEvent` | 201 | 007-04 to 007-07 | FROZEN ([DEC15]) |
-| T-17 | GET `/api/clearances?status=` and `/api/clearances/{id}` | `CLEARANCE_READ` | → `Clearance` (state, blocking categories, reference time only, BA-9) | 200 | 006-05 | OPEN-02, OPEN-03, OPEN-04 |
-| T-18 | GET `/api/clearance-review-items` | `CLEARANCE_READ` | → page of review items | 200 | 006-07 | OPEN-02, OPEN-03 |
-| T-19 | POST `/api/clearance-review-items/{reviewItemId}/resolve` | open (OPEN-24) | `{note?}`, at most 1000 code points → the review item, resolved with actor, time and note | 200 | 006-08 | OPEN-02, OPEN-03, OPEN-24 |
+| T-17 | GET `/api/clearances?status=` and `/api/clearances/{id}` | `CLEARANCE_READ` | → `Clearance` (state, blocking categories, reference time only, BA-9) | 200 | 006-05 | PROPOSED (Q17-FE-1) |
+| T-18 | GET `/api/clearance-review-items` | `CLEARANCE_READ` | → page of review items | 200 | 006-07 | PROPOSED (Q17-FE-1) |
+| T-19 | POST `/api/clearance-review-items/{reviewItemId}/resolve` | `CLEARANCE_REVIEW_RESOLVE` | `{note?}`, at most 1000 code points → the review item, resolved with actor, time and note | 200 | 006-08 | PROPOSED (Q17-FE-1) |
 
 Notes:
 
 - **T-2.** D asks B's claim inside its own transaction and refuses with D codes (research R-14). The response never includes a candidate's profile data.
 - **T-5.** A repeat with identical facts returns `200` with `alreadyCompleted: true` and writes nothing (002-02).
-- **T-18, T-19.** Staff resolve a review item with T-19, which [DEC5] G-1 decided (AC 006-08). The lead still chooses its operation (OPEN-24). Resolving an item twice gives `409 CLEARANCE_REVIEW_ITEM_RESOLVED`.
+- **T-18, T-19.** Staff resolve a review item with T-19, which [DEC5] G-1 decided (AC 006-08). Its operation is `CLEARANCE_REVIEW_RESOLVE` ([DEC15] Q12-LD-3). Resolving an item twice gives `409 CLEARANCE_REVIEW_ITEM_RESOLVED`.
 - **Display fields.** The staff DTO's student fields (Student ID, full name) come from `student.contract.StudentLabels` (S2-F12 C-04, on `main`), agreed for staff views and limited to labels. Earlier text said they waited for A's contract (G-2 in [DEC5]); that contract is now delivered.
 - **Audit history.** 2.05 serves no audit-history endpoint. 2.08 (A) serves it and calls D's scope check (C-15, [DEC3] L-9).
 
@@ -322,6 +322,17 @@ Q14-FE-1 (the shapes), Q14-FE-2 (two codes not proposed before) and Q14-FE-3 (`4
 - **Scope.** A move needs scope over both rooms; otherwise it is `404 NOT_FOUND`.
 
 Q15-FE-1 to Q15-FE-3, with D's defaults, are in [DEC14].
+
+### S5 shapes for the frontend lead's review (T-17 to T-19)
+
+- **T-17** answers `id`, `stayId`, `status`, `openedAt`, `blockingCategories`, `referenceTime`, `finalizedAt`, `room` and `student`. `blockingCategories` and `referenceTime` are null until the first evaluation, and `blockingCategories` is empty on a `FINAL` clearance. Filter by `status`; sort by `openedAt`, oldest first by default.
+- **Categories:** `POSITIVE_POSTED_BALANCE`, `UNRESOLVED_FINAL_CHARGES`, `FINANCE_INCOMPLETE`. No amount, invoice, payment or finance event id appears in any answer.
+- **No finalize command.** A clearance becomes `FINAL` by itself; reading it never evaluates it.
+- **T-18** lists the open items only, oldest first by default. An item of a clearance that became `VOID` leaves the list.
+- **T-19** takes an optional `note`; a blank note counts as none. The answer is the item with `resolvedAt`, `resolvedBy` and `note`.
+- **Scope:** the building of the room the student left. Outside it, `404 NOT_FOUND`.
+
+These shapes are implemented as proposed; the review is Q17-FE-1 in tasks.md, Phase 14.
 
 ### Staff error codes (proposed; shapes for review, not freeze)
 

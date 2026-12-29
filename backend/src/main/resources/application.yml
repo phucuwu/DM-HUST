@@ -71,6 +71,11 @@ dms:
     rate-limit: ${DMS_REGISTRATION_RATE_LIMIT:10}
     rate-window: ${DMS_REGISTRATION_RATE_WINDOW:PT1H}
     trusted-proxies: ${DMS_TRUSTED_PROXIES:}
+  accommodation:
+    clearance:
+      # Evaluates financial clearances after checkout (S2-F14 S5). Turn on only once Finance
+      # implements FinancialReadinessQuery (T139); the application does not start without it.
+      enabled: false
   # C's finance/ changesets are in the master changelog, so 2.08's Finance consumers are on
   # (record 22 C-3). Each stays off in code when this file does not set it.
   notification:

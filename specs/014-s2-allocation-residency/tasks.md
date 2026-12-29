@@ -739,50 +739,52 @@ Both ACs are `blocked` and have no `approval_ref`. **No remaining code task of t
 ### Gate and foundation
 
 - [ ] T123 Entry gate, before the S5 PR leaves draft, each by a numbered record or a merged PR: C's agreement to [DEC16] and its implementation (Q17-C-1, Q17-C-2); the lead on this phase (G5, Q17-LD-1) and R-5 (Q17-LD-2); G6 for `accommodation-018` to `020` (Q17-AR-1); the PO's acceptance of the five ACs (Q17-PO-1); the BA on Q17-BA-1 and Q17-BA-2; the DTOs of T-17 to T-19 (Q17-FE-1); A on the new operation and the audit events (Q17-A-1, Q17-A-2).
-- [ ] T124 Bring `data-model.md` (sections 3, 4 and 7), `plan.md` (lock order, files) and `research.md` R-07 in line with S5-D1 to S5-D5. Propose the DTOs of T-17 to T-19 in `http-api.md` and `accommodation-api.yaml` as `PROPOSED`.
-- [ ] T125 Schema, with fresh, upgrade, constraint and rollback cases in `AccommodationMigrationIT`. New files only; `accommodation-016` is applied and is never edited.
+- [x] T124 Bring `data-model.md` (sections 3, 4 and 7), `plan.md` (lock order, files) and `research.md` R-07 in line with S5-D1 to S5-D5. Propose the DTOs of T-17 to T-19 in `http-api.md` and `accommodation-api.yaml` as `PROPOSED`.
+- [x] T125 Schema, with fresh, upgrade, constraint and rollback cases in `AccommodationMigrationIT`. New files only; `accommodation-016` is applied and is never edited.
   - `accommodation-018`: the columns of S5-D1, all null or all set; no category on a FINAL clearance.
   - `accommodation-019`: `clearance_review_item` (`clearance_id`, `raised_at`, `finance_event_id`, `blocking_categories`, `resolved_at`, `resolved_by`, `resolution_note` up to 1000), `UNIQUE (clearance_id, finance_event_id)`, resolved time and actor set together, a note only when resolved, an index for the open list.
   - `accommodation-020`: `finance_feed_checkpoint` (S5-D2).
-- [ ] T126 [P] Test support: `FinancialReadinessDouble` in `src/test` only. It answers ready, each blocking category, a stay-revision mismatch and a failure. No production class answers readiness without C.
+- [x] T126 [P] Test support: `FinancialReadinessDouble` in `src/test` only. It answers ready, each blocking category, a stay-revision mismatch and a failure. No production class answers readiness without C.
 
 ### 006-03 and 006-02, evaluate and finalize
 
-- [ ] T127 [US6] Domain test, then code: `Clearance#evaluated` and `Clearance#finalized` (PENDING only; FINAL and VOID refuse; `openedAt` never changes) and `ClearanceReviewItem#resolve`. `ClearanceTest`, `ClearanceReviewItemTest`.
-- [ ] T128 [US6] `ClearanceEvaluationIT` (real PostgreSQL), written to fail first:
+- [x] T127 [US6] Domain test, then code: `Clearance#evaluated` (PENDING only; FINAL when nothing blocks; FINAL and VOID refuse; `openedAt` never changes) and `ClearanceReviewItem#resolve`. Both in `ClearanceTest`.
+- [x] T128 [US6] `ClearanceEvaluationIT` (real PostgreSQL):
   - each blocking category keeps the clearance PENDING and stores the category and reference time;
   - ready for the current stay revision → FINAL with `finalized_at` and one audit entry; ready for another revision → PENDING;
   - a failing query rolls back, and neither the clearance nor the departure changes;
   - a student with two stays: each clearance is evaluated on its own stay;
   - no finance row is created or changed.
-- [ ] T129 [US6] `ManageClearanceHandler#evaluate(student)` with the locks of S5-D5. It finalizes only on `readyFor(stay revision)`. The actor is `SYSTEM`. No row is written to `assignment_outcome`: 009-04 lists no clearance outcome.
+- [x] T129 [US6] `ManageClearanceHandler#evaluate(student)` with the locks of S5-D5. It finalizes only on `readyFor(stay revision)`. The actor is `SYSTEM`. No row is written to `assignment_outcome`: 009-04 lists no clearance outcome.
 
 ### 006-04 and 006-07, finance changes
 
-- [ ] T130 [US6] `FinanceFeedIT`, written to fail first:
+- [x] T130 [US6] `FinanceFeedIT`:
   - a payment event turns PENDING into FINAL after one poll; the same event again changes nothing;
   - after FINAL, a change that leaves a block raises one item and keeps the state and `finalized_at`; a change that leaves none raises nothing;
   - an event of a student without a clearance only advances the position;
   - a failure leaves the position where it was, and the next poll retries.
-- [ ] T131 [US6] `ClearanceJobs` with `SingleRunJobs`: the feed poll and the sweep of S5-D4. Both are off unless `dms.accommodation.clearance.enabled=true`; the default stays `false` until T139, because every push to `main` deploys. A failed event is logged with its position only, without student or finance data.
-- [ ] T132 [US6] `ClearanceRaceIT`: a poll against a reversal of the checkout (VOID wins or follows, never a FINAL clearance on an open stay); a poll against a residency correction (no FINAL on an old revision); two pollers, one effect; evaluation against a holder of C's guard, with no deadlock.
+- [x] T131 [US6] `ClearanceJobs` with `SingleRunJobs`: the feed poll and the sweep of S5-D4. Both are off unless `dms.accommodation.clearance.enabled=true`; the default stays `false` until T139, because every push to `main` deploys. A failure is logged without student or finance data.
+- [x] T132 [US6] `ClearanceRaceIT`: a poll against a reversal of the checkout (VOID wins or follows, never a FINAL clearance on an open stay); a poll against a residency correction (no FINAL on an old revision); two pollers, one effect; evaluation against a holder of C's guard, with no deadlock.
 
 ### 006-05, 006-07 and 006-08, staff endpoints
 
-- [ ] T133 [US6] Operation `CLEARANCE_REVIEW_RESOLVE` for Accommodation Staff ([DEC15] Q12-LD-3) in `Operation`, `OperationPermissions` and `OperationPermissionsTest`, in its own commit for A's review. The access matrix is a locked BA source and is not edited.
-- [ ] T134 [US6] `ClearanceApiIT` and `ClearanceReviewItemIT`, written to fail first:
+- [x] T133 [US6] Operation `CLEARANCE_REVIEW_RESOLVE` for Accommodation Staff ([DEC15] Q12-LD-3) in `Operation`, `OperationPermissions` and `OperationPermissionsTest`, in its own commit for A's review. The access matrix is a locked BA source and is not edited.
+- [x] T134 [US6] `ClearanceApiIT` (and the concurrent resolve in `ClearanceRaceIT`):
   - T-17 shows the state, the categories and the reference time, and a response-field check finds no amount, invoice id or payment, also when the debt belongs to another building;
   - scope is the building of the stay's last room; another building's record answers 404 and never appears in a list; a changed building assignment applies to the next request;
   - other staff roles, students and signed-out callers are refused;
   - T-18 lists open items only; T-19 resolves with and without a note; a note of 1001 code points → 400; a second resolve, also a concurrent one → `409 CLEARANCE_REVIEW_ITEM_RESOLVED` with nothing changed.
-- [ ] T135 [US6] `ReadClearanceHandler`, `ManageClearanceHandler#resolveReviewItem` and `ClearanceController` for T-17 to T-19.
-- [ ] T136 [US9] Audit `CLEARANCE_FINALIZED` and `CLEARANCE_REVIEW_ITEM_RAISED` (actor `SYSTEM`) and `CLEARANCE_REVIEW_ITEM_RESOLVED` (staff), target `CLEARANCE`. `ReadAuditScopeHandler` resolves that target to the stay's last room, with cases in `ResidencyAuditScopeIT`. An evaluation that leaves the clearance PENDING writes no audit entry.
+- [x] T135 [US6] `ReadClearanceHandler`, `ManageClearanceReviewItemHandler#resolve` and `ClearanceController` for T-17 to T-19.
+- [x] T136 [US9] Audit `CLEARANCE_FINALIZED` and `CLEARANCE_REVIEW_ITEM_RAISED` (actor `SYSTEM`) and `CLEARANCE_REVIEW_ITEM_RESOLVED` (staff), target `CLEARANCE`. `ReadAuditScopeHandler` resolves that target to the stay's last room, with the case in `ClearanceApiIT`. An evaluation that leaves the clearance PENDING writes no audit entry.
 
 ### Closing
 
-- [ ] T137 `AccommodationContractConformanceIT`, `OpenApiContentIT` and the architecture tests cover the three endpoints. Registry: code, test and db links; an AC becomes `implemented` only after T123 and T139.
+- [x] T137 `AccommodationContractConformanceIT`, `OpenApiContentIT` and the architecture tests cover the three endpoints. Registry: code, test and db links; an AC becomes `implemented` only after T123 and T139.
 - [ ] T138 Full check: `./mvnw spotless:apply`, `./mvnw -B clean verify` with Docker, and `trace.py validate --strict`.
 - [ ] T139 `RealReadinessClearanceIT` on C's implementation, with no double: an unpaid invoice, its payment, FINAL, then a later charge that raises one item; a month with only a held place ends as `NO_CHARGE` and does not block ([DEC16] R-2). Only then set `dms.accommodation.clearance.enabled=true`. NOT RUN until C delivers.
+
+**Not test-first:** T127 to T136 were written code first, then tests, in one draft PR; the tests were not seen failing before the code.
 
 **Order:** T124 to T126, then T127 to T129, T130 to T132, T133 to T136, T137 and T138. T133 and T126 depend on nothing else in the phase.
 
