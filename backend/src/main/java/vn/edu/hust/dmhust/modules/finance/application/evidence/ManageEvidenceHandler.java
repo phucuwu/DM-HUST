@@ -51,42 +51,62 @@ public final class ManageEvidenceHandler {
   public EvidenceRow store(
       UUID actor, UUID request, FinanceEvidence.Kind kind, String mediaType, InputStream content) {
     return transaction.execute(status -> {
-      if (!TransactionSynchronizationManager.isActualTransactionActive()
-          || TransactionSynchronizationManager.isCurrentTransactionReadOnly())
-        throw new IllegalStateException(
-            "Evidence upload requires an authorized caller write transaction");
-      byte[] bytes;
-      try {
-        bytes = Objects.requireNonNull(content).readNBytes(5242881);
-      } catch (IOException error) {
-        throw new UncheckedIOException("Cannot read evidence source", error);
-      }
-      var at = clock.instant().truncatedTo(ChronoUnit.MICROS);
-      var value = FinanceEvidence.create(UUID.randomUUID(), kind, mediaType, bytes, actor, at);
-      var key =
-          new FinanceRequest(actor, "EVIDENCE_STORE_V1", "evidence", request, digest(value), at);
-      var saved = claim.apply(key);
-      if (saved.isPresent()) {
-        EvidenceRow row = Objects.requireNonNull(reader.readValue(saved.get()));
-        if (row.id() == null
-            || row.createdAt() == null
-            || row.createdAt().getNano() % 1000 != 0
-            || !actor.equals(row.actorId())
-            || row.kind() != kind
-            || !mediaType.equals(row.mediaType())
-            || !value.sha256().equals(row.sha256())
-            || value.sizeBytes() != row.sizeBytes()
-            || row.retentionHeld())
-          throw new IllegalStateException("Invalid original evidence response snapshot");
-        return row;
-      }
-      store.accept(value);
-      var row =
-          new EvidenceRow(
-              value.id(), kind, value.sha256(), value.sizeBytes(), mediaType, actor, at, false);
-      complete.accept(key, writer.writeValueAsString(row));
-      return row;
+      requireActiveWriteTransaction();
+      var verified = FinanceEvidence.Content.read(Objects.requireNonNull(content));
+      return storeVerified(actor, request, kind, mediaType, verified);
     });
+  }
+
+  EvidenceRow store(
+      UUID actor,
+      UUID request,
+      FinanceEvidence.Kind kind,
+      String mediaType,
+      FinanceEvidence.Content content) {
+    return transaction.execute(status -> {
+      requireActiveWriteTransaction();
+      return storeVerified(actor, request, kind, mediaType, Objects.requireNonNull(content));
+    });
+  }
+
+  private static void requireActiveWriteTransaction() {
+    if (!TransactionSynchronizationManager.isActualTransactionActive()
+        || TransactionSynchronizationManager.isCurrentTransactionReadOnly())
+      throw new IllegalStateException(
+          "Evidence upload requires an authorized caller write transaction");
+  }
+
+  private EvidenceRow storeVerified(
+      UUID actor,
+      UUID request,
+      FinanceEvidence.Kind kind,
+      String mediaType,
+      FinanceEvidence.Content content) {
+    var at = clock.instant().truncatedTo(ChronoUnit.MICROS);
+    var value = FinanceEvidence.create(UUID.randomUUID(), kind, mediaType, content, actor, at);
+    var key =
+        new FinanceRequest(actor, "EVIDENCE_STORE_V1", "evidence", request, digest(value), at);
+    var saved = claim.apply(key);
+    if (saved.isPresent()) {
+      EvidenceRow row = Objects.requireNonNull(reader.readValue(saved.get()));
+      if (row.id() == null
+          || row.createdAt() == null
+          || row.createdAt().getNano() % 1000 != 0
+          || !actor.equals(row.actorId())
+          || row.kind() != kind
+          || !mediaType.equals(row.mediaType())
+          || !value.sha256().equals(row.sha256())
+          || value.sizeBytes() != row.sizeBytes()
+          || row.retentionHeld())
+        throw new IllegalStateException("Invalid original evidence response snapshot");
+      return row;
+    }
+    store.accept(value);
+    var row =
+        new EvidenceRow(
+            value.id(), kind, value.sha256(), value.sizeBytes(), mediaType, actor, at, false);
+    complete.accept(key, writer.writeValueAsString(row));
+    return row;
   }
 
   private static String digest(FinanceEvidence evidence) {
