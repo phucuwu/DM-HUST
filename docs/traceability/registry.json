@@ -6887,7 +6887,7 @@
       "id": "AC-S2-F16-001-03",
       "story_id": "US-S2-F16-001",
       "title": "Owned invoice collection",
-      "status": "ready",
+      "status": "in_progress",
       "kind": "functional",
       "basis": "BR",
       "br_ids": [

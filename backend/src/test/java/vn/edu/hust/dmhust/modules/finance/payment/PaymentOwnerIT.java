@@ -70,6 +70,7 @@ class PaymentOwnerIT {
 
   private TestSessions sessions;
   private UUID finance;
+  private UUID profileReviewer;
   private Instant issuedAt;
 
   @BeforeEach
@@ -84,6 +85,8 @@ class PaymentOwnerIT {
     clock.set(issuedAt.plusSeconds(60));
     sessions = new TestSessions(jdbc, signIn, codec);
     finance = sessions.staff("f16-finance", RoleCode.FINANCE_STAFF).accountId();
+    profileReviewer =
+        sessions.staff("f16-profile-review", RoleCode.ACCOMMODATION_STAFF).accountId();
   }
 
   @Test
@@ -187,13 +190,13 @@ class PaymentOwnerIT {
     jdbc.update(
         """
         INSERT INTO student(account_id, student_id, full_name, profile_status, enrollment_status,
-                            submitted_at, reviewed_at, reviewed_by, created_at, updated_at)
-        VALUES (?, ?, 'Synthetic invoice owner', 'APPROVED', ?, now(), now(), ?, now(), now())
+                            submitted_at, reviewed_at, reviewed_by, reviewed_by_role, created_at, updated_at)
+        VALUES (?, ?, 'Synthetic invoice owner', 'APPROVED', ?, now(), now(), ?, 'ACCOMMODATION_STAFF', now(), now())
         """,
         student.accountId(),
         student.accountId().toString().substring(0, 20),
         enrollment,
-        finance);
+        profileReviewer);
     return student;
   }
 

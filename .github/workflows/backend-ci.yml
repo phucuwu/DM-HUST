@@ -32,6 +32,14 @@ jobs:
           cache: maven
       - name: Build, format check, unit, integration tests, and SpotBugs
         run: ./mvnw -B verify -Dit.test='*IT,!ContainerImageIT'
+      - name: Retain invoice collection JUnit evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: invoice-collection-junit
+          path: backend/target/failsafe-reports/TEST-vn.edu.hust.dmhust.modules.finance.payment.PaymentOwnerIT.xml
+          retention-days: 7
+          if-no-files-found: ignore
       - name: Set up Node.js for OpenAPI lint
         uses: actions/setup-node@v4
         with:
