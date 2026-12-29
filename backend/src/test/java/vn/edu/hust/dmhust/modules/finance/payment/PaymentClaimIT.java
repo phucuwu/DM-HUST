@@ -1,0 +1,588 @@
+package vn.edu.hust.dmhust.modules.finance.payment;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+
+import jakarta.servlet.http.Cookie;
+import java.io.ByteArrayOutputStream;
+import java.math.BigDecimal;
+import java.math.BigInteger;
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.Arrays;
+import java.util.Base64;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.zip.CRC32;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.PDPage;
+import org.apache.pdfbox.pdmodel.encryption.AccessPermission;
+import org.apache.pdfbox.pdmodel.encryption.StandardProtectionPolicy;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.mock.web.MockPart;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.support.TransactionTemplate;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import vn.edu.hust.dmhust.modules.finance.contract.FinanceBillingGuard;
+import vn.edu.hust.dmhust.modules.finance.domain.BillingIssueRecord;
+import vn.edu.hust.dmhust.modules.finance.domain.repository.write.BillingIssueWriteRepository;
+import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWriteRepository;
+import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
+import vn.edu.hust.dmhust.modules.identity.application.session.ManageSessionHandler;
+import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
+import vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsJwtCodec;
+import vn.edu.hust.dmhust.support.MutableClock;
+import vn.edu.hust.dmhust.support.MutableClockConfig;
+import vn.edu.hust.dmhust.support.OpenApiContractSupport;
+import vn.edu.hust.dmhust.support.SharedPostgres;
+import vn.edu.hust.dmhust.support.TestSessions;
+
+@SpringBootTest(
+    properties = {
+      "spring.liquibase.change-log=classpath:db/changelog/db.changelog-master.xml",
+      "dms.docs.public=true"
+    })
+@ActiveProfiles("test")
+@AutoConfigureMockMvc
+@Import(MutableClockConfig.class)
+class PaymentClaimIT {
+  private static final String URL = SharedPostgres.freshDatabase();
+  private static final String INVOICES = "/api/me/invoices";
+
+  @DynamicPropertySource
+  static void database(DynamicPropertyRegistry properties) {
+    properties.add("DB_URL", () -> URL);
+    properties.add("DB_USERNAME", SharedPostgres.CONTAINER::getUsername);
+    properties.add("DB_PASSWORD", SharedPostgres.CONTAINER::getPassword);
+  }
+
+  @Autowired MockMvc mvc;
+  @Autowired JdbcTemplate jdbc;
+  @Autowired ObjectMapper json;
+  @Autowired ManageSessionHandler signIn;
+  @Autowired DmsJwtCodec codec;
+  @Autowired MutableClock clock;
+  @Autowired TransactionTemplate tx;
+  @Autowired FinanceBillingGuard guards;
+  @Autowired BillingIssueWriteRepository issues;
+  @Autowired PublicationWriteRepository publication;
+
+  private TestSessions sessions;
+  private UUID finance;
+  private UUID profileReviewer;
+  private Instant issuedAt;
+
+  @BeforeEach
+  void setup() {
+    var lastPosted =
+        jdbc.queryForObject(
+            "SELECT last_posted_at FROM finance_publication_fence WHERE id=1", Timestamp.class);
+    issuedAt =
+        lastPosted == null
+            ? Instant.parse("2026-12-29T00:00:00Z")
+            : lastPosted.toInstant().plusSeconds(120);
+    clock.set(issuedAt.plusSeconds(60));
+    sessions = new TestSessions(jdbc, signIn, codec);
+    finance = sessions.staff("f16-finance", RoleCode.FINANCE_STAFF).accountId();
+    profileReviewer =
+        sessions.staff("f16-profile-review", RoleCode.ACCOMMODATION_STAFF).accountId();
+  }
+
+  private static final byte[] PNG =
+      Base64.getDecoder()
+          .decode(
+              "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4//8/AAX+Av4N70a4AAAAAElFTkSuQmCC");
+  private static final String CSRF = "f16-csrf-fixture";
+
+  @Test
+  @Tag("AC-S2-F16-003-01")
+  @Tag("BR-S2-PAY-02")
+  void replaysOwnSubmissionAndValidatesEvidence() throws Exception {
+    var owner = approvedStudent("f16-claim-submit", "GRADUATED");
+    var invoice = issue(owner, LocalDate.of(2026, 11, 1), 100);
+    var requestId = UUID.randomUUID();
+    var original = data(submit(owner, invoice, requestId, "25", null, png()), 200);
+    assertThat(original.path("invoiceId").asText()).isEqualTo(invoice.toString());
+    assertThat(original.path("status").asText()).isEqualTo("PENDING");
+    assertThat(original.path("reportedAmountVnd").asText()).isEqualTo("25");
+    assertThat(data(submit(owner, invoice, requestId, "25", null, png()), 200)).isEqualTo(original);
+    assertThat(data(submit(owner, invoice, UUID.randomUUID(), "25", null, png()), 200))
+        .isEqualTo(original);
+    assertThat(submit(owner, invoice, requestId, "26", null, png()).getStatus()).isEqualTo(409);
+    var distinct = data(submit(owner, invoice, UUID.randomUUID(), "26", null, png()), 200);
+    assertThat(distinct.path("id").asText()).isNotEqualTo(original.path("id").asText());
+    assertThat(submit(owner, invoice, UUID.randomUUID(), "25", null, png(), png()).getStatus())
+        .isEqualTo(400);
+    assertThat(
+            submit(
+                    owner,
+                    invoice,
+                    UUID.randomUUID(),
+                    "25",
+                    null,
+                    new MockMultipartFile("evidence", "bad.png", "image/png", new byte[] {1, 2, 3}))
+                .getStatus())
+        .isEqualTo(400);
+    assertThat(
+            submit(
+                    owner,
+                    invoice,
+                    UUID.randomUUID(),
+                    "25",
+                    null,
+                    new MockMultipartFile(
+                        "evidence", "bad.txt", "text/plain", new byte[] {1, 2, 3}))
+                .getStatus())
+        .isEqualTo(415);
+    assertThat(
+            submit(
+                    owner,
+                    invoice,
+                    UUID.randomUUID(),
+                    "25",
+                    null,
+                    new MockMultipartFile("evidence", "big.png", "image/png", new byte[5_242_881]))
+                .getStatus())
+        .isEqualTo(413);
+    assertThat(submit(owner, invoice, UUID.randomUUID(), "25", null, encryptedPdf()).getStatus())
+        .isEqualTo(400);
+    assertThat(
+            data(submit(owner, invoice, UUID.randomUUID(), "25", null, maximumPng()), 200)
+                .path("status")
+                .asText())
+        .isEqualTo("PENDING");
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT count(*) FROM finance_payment_claim WHERE invoice_id=?",
+                Long.class,
+                invoice))
+        .isEqualTo(3L);
+    assertThat(
+            jdbc.queryForObject(
+                """
+                SELECT count(*) FROM finance_payment_claim_evidence e
+                  JOIN finance_payment_claim c ON c.id=e.id
+                WHERE c.invoice_id=?
+                """,
+                Long.class,
+                invoice))
+        .isEqualTo(3L);
+  }
+
+  @Test
+  @Tag("AC-S2-F16-003-01")
+  @Tag("BR-S2-PAY-02")
+  void concurrentExactSubmissionsReturnTheSameClaim() throws Exception {
+    var owner = approvedStudent("f16-claim-concurrent", "STUDYING");
+    var invoice = issue(owner, LocalDate.of(2026, 11, 1), 100);
+    Callable<MockHttpServletResponse> submit =
+        () -> submit(owner, invoice, UUID.randomUUID(), "25", null, png());
+    var responses = race(submit, submit);
+    assertThat(data(responses.get(0), 200)).isEqualTo(data(responses.get(1), 200));
+  }
+
+  @Test
+  @Tag("AC-S2-F16-003-02")
+  @Tag("BR-S2-PAY-02")
+  void keepsPendingAfterDueMidnight() throws Exception {
+    var owner = approvedStudent("f16-claim-overdue", "STUDYING");
+    var invoice = issue(owner, LocalDate.of(2026, 11, 1), 100);
+    var requestId = UUID.randomUUID();
+    var original = data(submit(owner, invoice, requestId, "100", null, png()), 200);
+    var before = data(read(INVOICES, owner), 200).path("items").get(0);
+    assertThat(before.path("outstandingVnd").asText()).isEqualTo("100");
+    assertThat(before.path("overdue").asBoolean()).isFalse();
+    clock.set(Instant.parse("2027-02-01T17:00:00Z"));
+    owner = reauthenticate(owner);
+    var after = data(read(INVOICES, owner), 200).path("items").get(0);
+    assertThat(after.path("outstandingVnd").asText()).isEqualTo("100");
+    assertThat(after.path("netConfirmedVnd").asText()).isEqualTo("0");
+    assertThat(after.path("overdue").asBoolean()).isTrue();
+    var withdrawn = data(withdraw(owner, claimId(original), UUID.randomUUID()), 200);
+    assertThat(withdrawn.path("status").asText()).isEqualTo("WITHDRAWN");
+  }
+
+  @Test
+  @Tag("AC-S2-F16-003-05")
+  @Tag("BR-S2-PAY-02")
+  @Tag("BR-AUTH-03")
+  @Tag("BR-AUTH-04")
+  void withdrawsOnlyAnOwnedPendingClaim() throws Exception {
+    var owner = approvedStudent("f16-claim-withdraw", "STUDYING");
+    var foreign = approvedStudent("f16-claim-outsider", "STUDYING");
+    var invoice = issue(owner, LocalDate.of(2026, 11, 1), 100);
+    var claim = claimId(data(submit(owner, invoice, UUID.randomUUID(), "25", null, png()), 200));
+    assertThat(withdraw(foreign, claim, UUID.randomUUID()).getStatus()).isEqualTo(404);
+    var requestId = UUID.randomUUID();
+    var withdrawn = data(withdraw(owner, claim, requestId), 200);
+    assertThat(withdrawn.path("status").asText()).isEqualTo("WITHDRAWN");
+    assertThat(withdrawn.path("decisionAt").isString()).isTrue();
+    assertThat(data(withdraw(owner, claim, requestId), 200)).isEqualTo(withdrawn);
+    assertThat(withdraw(owner, claim, UUID.randomUUID()).getStatus()).isEqualTo(409);
+    assertThat(
+            data(read(INVOICES, owner), 200).path("items").get(0).path("outstandingVnd").asText())
+        .isEqualTo("100");
+  }
+
+  @Test
+  @Tag("AC-S2-F16-003-05")
+  @Tag("BR-S2-PAY-02")
+  @Tag("BR-AUTH-03")
+  @Tag("BR-AUTH-04")
+  void concurrentWithdrawalsRecordOneDecision() throws Exception {
+    var owner = approvedStudent("f16-claim-withdraw-race", "STUDYING");
+    var invoice = issue(owner, LocalDate.of(2026, 11, 1), 100);
+    var claim = claimId(data(submit(owner, invoice, UUID.randomUUID(), "25", null, png()), 200));
+    Callable<MockHttpServletResponse> withdraw = () -> withdraw(owner, claim, UUID.randomUUID());
+    var responses = race(withdraw, withdraw);
+    assertThat(responses.stream().map(MockHttpServletResponse::getStatus))
+        .containsExactlyInAnyOrder(200, 409);
+    assertThat(
+            jdbc.queryForObject(
+                """
+                SELECT count(*) FROM finance_payment_claim_decision
+                WHERE claim_id=? AND status='WITHDRAWN'
+                """,
+                Long.class,
+                claim))
+        .isOne();
+  }
+
+  @Test
+  @Tag("AC-S2-F16-003-06")
+  @Tag("BR-S2-PAY-01")
+  @Tag("BR-S2-PAY-02")
+  void linksNewClaimAndAcceptsAlreadySentTransfer() throws Exception {
+    var owner = approvedStudent("f16-claim-linked", "STUDYING");
+    var invoice = issue(owner, LocalDate.of(2026, 11, 1), 100);
+    var other = issue(owner, LocalDate.of(2026, 12, 1), 200);
+    var originalId =
+        claimId(data(submit(owner, invoice, UUID.randomUUID(), "20", null, png()), 200));
+    var withdrawalId = UUID.randomUUID();
+    var original = data(withdraw(owner, originalId, withdrawalId), 200);
+    assertThat(submit(owner, other, UUID.randomUUID(), "20", originalId, png()).getStatus())
+        .isEqualTo(404);
+    tx.executeWithoutResult(status -> {
+      guards.lock(Set.of(owner.accountId()));
+      jdbc.queryForList("SELECT id FROM finance_invoice WHERE id=? FOR UPDATE", invoice);
+      publication.publish(
+          List.of(
+              new PublicationWriteRepository.Posting(
+                  UUID.randomUUID(),
+                  invoice,
+                  PublicationWriteRepository.Kind.RECEIPT,
+                  BigInteger.valueOf(-100),
+                  UUID.randomUUID(),
+                  finance)),
+          List.of(),
+          issuedAt.plusSeconds(1));
+    });
+    var child = data(submit(owner, invoice, UUID.randomUUID(), "30", originalId, png()), 200);
+    assertThat(claimId(child)).isNotEqualTo(originalId);
+    assertThat(child.path("priorClaimId").asText()).isEqualTo(originalId.toString());
+    assertThat(child.path("status").asText()).isEqualTo("PENDING");
+    assertThat(data(withdraw(owner, originalId, withdrawalId), 200)).isEqualTo(original);
+  }
+
+  @Test
+  @Tag("AC-S2-F16-001-04")
+  @Tag("BR-AUTH-03")
+  @Tag("BR-AUTH-04")
+  @Tag("BR-AUTH-195")
+  @Tag("BR-S2-NOT-02")
+  void hidesForeignClaimAndAttachment() throws Exception {
+    var owner = approvedStudent("f16-claim-private", "STUDYING");
+    var outsider = approvedStudent("f16-claim-foreign", "STUDYING");
+    var invoice = issue(owner, LocalDate.of(2026, 11, 1), 100);
+    var absent = submit(outsider, UUID.randomUUID(), UUID.randomUUID(), "25", null, png());
+    var forbidden = submit(outsider, invoice, UUID.randomUUID(), "25", null, png());
+    assertScopedNotFound(forbidden, absent);
+    var id = claimId(data(submit(owner, invoice, UUID.randomUUID(), "25", null, png()), 200));
+    var path = "/api/me/payment-claims/" + id + "/evidence";
+    var file = read(path, owner);
+    assertThat(file.getStatus()).isEqualTo(200);
+    assertThat(file.getContentType()).isEqualTo("image/png");
+    assertThat(file.getContentAsByteArray()).isEqualTo(PNG);
+    assertThat(file.getHeader("Cache-Control")).contains("no-store");
+    assertThat(file.getHeader("Content-Disposition")).startsWith("attachment");
+    assertThat(file.getHeader("X-Content-Type-Options")).isEqualTo("nosniff");
+    assertScopedNotFound(
+        read(path, outsider),
+        read("/api/me/payment-claims/" + UUID.randomUUID() + "/evidence", outsider));
+  }
+
+  @Test
+  @Tag("AC-S2-F16-003-01")
+  @Tag("AC-S2-F16-003-05")
+  @Tag("AC-S2-F16-001-04")
+  @Tag("BR-S2-PAY-02")
+  @Tag("BR-AUTH-03")
+  @Tag("BR-AUTH-04")
+  @Tag("BR-AUTH-195")
+  @Tag("BR-S2-NOT-02")
+  void publishesAgreedClaimOperationsAndResponses() throws Exception {
+    var contract =
+        OpenApiContractSupport.repoPath(
+            "specs", "016-s2-invoice-payments", "contracts", "openapi.proposed.json");
+    var paths =
+        Set.of(
+            INVOICES + "/{id}/payment-claims",
+            "/api/me/payment-claims/{id}/withdraw",
+            "/api/me/payment-claims/{id}/evidence");
+    var expected =
+        OpenApiContractSupport.retainPaths(
+            json.readTree(Files.readString(contract)), paths::contains);
+    var actual =
+        OpenApiContractSupport.retainPaths(
+            OpenApiContractSupport.fetchApiDocs(mvc, json), paths::contains);
+    assertThat(OpenApiContractSupport.operations(actual))
+        .isEqualTo(OpenApiContractSupport.operations(expected));
+    assertThat(OpenApiContractSupport.responseCodes(actual))
+        .isEqualTo(OpenApiContractSupport.responseCodes(expected));
+  }
+
+  private static void assertScopedNotFound(
+      MockHttpServletResponse foreign, MockHttpServletResponse absent) throws Exception {
+    assertThat(foreign.getStatus()).isEqualTo(404);
+    assertThat(absent.getStatus()).isEqualTo(404);
+    assertThat(foreign.getContentAsString()).isEqualTo(absent.getContentAsString());
+  }
+
+  private static UUID claimId(JsonNode claim) {
+    return UUID.fromString(claim.path("id").asText());
+  }
+
+  private static MockMultipartFile png() {
+    return new MockMultipartFile("evidence", "receipt.png", "image/png", PNG);
+  }
+
+  private static MockMultipartFile maximumPng() {
+    int maximum = 5_242_880;
+    int endChunkStart = PNG.length - 12;
+    byte[] text = new byte[maximum - PNG.length - 12];
+    Arrays.fill(text, (byte) 'x');
+    text[0] = 'K';
+    text[1] = 0;
+    byte[] type = "tEXt".getBytes(StandardCharsets.US_ASCII);
+    var crc = new CRC32();
+    crc.update(type);
+    crc.update(text);
+    byte[] content =
+        ByteBuffer.allocate(maximum)
+            .put(PNG, 0, endChunkStart)
+            .putInt(text.length)
+            .put(type)
+            .put(text)
+            .putInt((int) crc.getValue())
+            .put(PNG, endChunkStart, PNG.length - endChunkStart)
+            .array();
+    return new MockMultipartFile("evidence", "large-valid.png", "image/png", content);
+  }
+
+  private static MockMultipartFile encryptedPdf() throws Exception {
+    try (var pdf = new PDDocument();
+        var output = new ByteArrayOutputStream()) {
+      pdf.addPage(new PDPage());
+      pdf.protect(
+          new StandardProtectionPolicy("test-owner", "test-reader", new AccessPermission()));
+      pdf.save(output);
+      return new MockMultipartFile(
+          "evidence", "locked.pdf", "application/pdf", output.toByteArray());
+    }
+  }
+
+  private static List<MockHttpServletResponse> race(
+      Callable<MockHttpServletResponse> first, Callable<MockHttpServletResponse> second)
+      throws Exception {
+    var ready = new CountDownLatch(2);
+    var start = new CountDownLatch(1);
+    try (var executor = Executors.newFixedThreadPool(2)) {
+      var results =
+          List.of(first, second).stream()
+              .map(command ->
+                  executor.submit(() -> {
+                    ready.countDown();
+                    assertThat(start.await(10, TimeUnit.SECONDS)).isTrue();
+                    return command.call();
+                  }))
+              .toList();
+      assertThat(ready.await(10, TimeUnit.SECONDS)).isTrue();
+      start.countDown();
+      return List.of(
+          results.get(0).get(20, TimeUnit.SECONDS), results.get(1).get(20, TimeUnit.SECONDS));
+    }
+  }
+
+  private MockHttpServletResponse submit(
+      TestSessions.Session actor,
+      UUID invoice,
+      UUID requestId,
+      String amount,
+      UUID prior,
+      MockMultipartFile... files)
+      throws Exception {
+    var request = multipart(INVOICES + "/" + invoice + "/payment-claims");
+    for (var file : files) {
+      var part = new MockPart(file.getName(), file.getOriginalFilename(), file.getBytes());
+      part.getHeaders().setContentType(MediaType.parseMediaType(file.getContentType()));
+      request.part(part);
+    }
+    request
+        .part(
+            text("requestId", requestId.toString()),
+            text("reportedDate", "2026-11-29"),
+            text("reportedAmountVnd", amount),
+            text("reportedReference", "BA-TEST-REF"))
+        .cookie(actor.cookie(), new Cookie("XSRF-TOKEN", CSRF))
+        .header("X-XSRF-TOKEN", CSRF);
+    if (prior != null) request.part(text("priorClaimId", prior.toString()));
+    return mvc.perform(request).andReturn().getResponse();
+  }
+
+  private static MockPart text(String field, String value) {
+    return new MockPart(field, value.getBytes(StandardCharsets.UTF_8));
+  }
+
+  private MockHttpServletResponse withdraw(TestSessions.Session actor, UUID claim, UUID requestId)
+      throws Exception {
+    return mvc.perform(
+            post("/api/me/payment-claims/" + claim + "/withdraw")
+                .cookie(actor.cookie(), new Cookie("XSRF-TOKEN", CSRF))
+                .header("X-XSRF-TOKEN", CSRF)
+                .contentType("application/json")
+                .content(
+                    json.writeValueAsString(java.util.Map.of("requestId", requestId.toString()))))
+        .andReturn()
+        .getResponse();
+  }
+
+  private TestSessions.Session reauthenticate(TestSessions.Session actor) {
+    var email =
+        jdbc.queryForObject(
+            "SELECT login_email FROM user_account WHERE id=?", String.class, actor.accountId());
+    var session = signIn.signIn(email, TestSessions.PASSWORD);
+    return new TestSessions.Session(
+        session.accountId(),
+        session.sessionId(),
+        new Cookie("access_token", codec.encode(session.accountId(), session.sessionId())));
+  }
+
+  private TestSessions.Session approvedStudent(String prefix, String enrollment) {
+    var student = sessions.student(prefix);
+    jdbc.update(
+        """
+        INSERT INTO student(account_id, student_id, full_name, profile_status, enrollment_status,
+                            submitted_at, reviewed_at, reviewed_by, reviewed_by_role, created_at, updated_at)
+        VALUES (?, ?, 'Synthetic invoice owner', 'APPROVED', ?, now(), now(), ?, 'ACCOMMODATION_STAFF', now(), now())
+        """,
+        student.accountId(),
+        student.accountId().toString().substring(0, 20),
+        enrollment,
+        profileReviewer);
+    return student;
+  }
+
+  private UUID issue(TestSessions.Session owner, LocalDate month, int amount) {
+    var invoice = UUID.randomUUID();
+    var result = UUID.randomUUID();
+    var basis = UUID.randomUUID();
+    var housing = new HousingFixtures(jdbc);
+    var start = LocalDate.of(2026, 1, 1);
+    var building = housing.building(1);
+    var type = housing.roomType("F16-" + invoice, 1, 100, "ACTIVE", start);
+    var room = housing.room(building, "1", type, start);
+    var total = BigInteger.valueOf(amount);
+    var line =
+        new BillingIssueRecord.Line(
+            UUID.randomUUID(),
+            room,
+            type.id(),
+            month,
+            BillingIssueRecord.Kind.RENT,
+            1,
+            month.lengthOfMonth(),
+            BigDecimal.ONE,
+            "{}",
+            total,
+            "S2-F15-VND-HALFUP-LR-UUID-BYTE-V1",
+            "synthetic-stay",
+            "{}",
+            "synthetic-rent",
+            null,
+            null);
+    tx.executeWithoutResult(status -> {
+      jdbc.update(
+          """
+          INSERT INTO finance_month_result
+            (id, student_account_id, billing_month, revision, state, current_revision_id)
+          VALUES (?, ?, ?, 1, 'PREVIEW', ?)
+          """,
+          result,
+          owner.accountId(),
+          month,
+          basis);
+      jdbc.update(
+          """
+          INSERT INTO finance_month_result_revision
+            (id, result_id, revision, state, basis_json, source_coverage_json, recorded_at, actor_id)
+          VALUES (?, ?, 1, 'PREVIEW', '{}', '{"complete":true}', ?, ?)
+          """,
+          basis,
+          result,
+          Timestamp.from(issuedAt.minusSeconds(1)),
+          finance);
+      guards.lock(Set.of(owner.accountId()));
+      issues.issue(
+          List.of(
+              new BillingIssueRecord(
+                  invoice,
+                  result,
+                  basis,
+                  owner.accountId(),
+                  month,
+                  LocalDate.of(2027, 2, 1),
+                  total,
+                  List.of(line))),
+          List.of(),
+          finance,
+          issuedAt);
+    });
+    return invoice;
+  }
+
+  private MockHttpServletResponse read(String path, TestSessions.Session actor) throws Exception {
+    var request = get(path);
+    if (actor != null) request.cookie(actor.cookie());
+    return mvc.perform(request).andReturn().getResponse();
+  }
+
+  private JsonNode data(MockHttpServletResponse response, int status) throws Exception {
+    assertThat(response.getStatus()).as(response.getContentAsString()).isEqualTo(status);
+    return json.readTree(response.getContentAsString()).get("data");
+  }
+}
