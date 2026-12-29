@@ -103,9 +103,27 @@ Read-only cross-check of spec revision 12, plan, data-model, the S3 schema draft
 
 **Proposed G5 verdict:** the S3 tasks are ready for the lead's review. Code waits for T051. The S3 PR stays draft until S3-H1 and S3-H2 are resolved.
 
+## 7 S5 analysis (2026-12-30, for G5)
+
+Read-only cross-check of the S5 ACs, plan, data-model, http-api.md and tasks.md Phase 14 against the code on `main` at `4d01dd21`. Every fix is a proposal for its owner.
+
+| ID | Severity | Finding | Affected | Proposed fix | Owner |
+| --- | --- | --- | --- | --- | --- |
+| S5-H1 | HIGH | `FinancialReadinessQuery` is an interface without an implementation | 006-02 to 006-05, 006-07; T139 | Build on a test-scope double; the jobs stay off and the PR stays draft until C delivers | C |
+| S5-H2 | HIGH | A month with only a held place needs `NO_CHARGE` ([DEC16] R-2). If billing never prepares it, the clearance stays PENDING for good | 006-03 | Q17-C-2 | C |
+| S5-M1 | MEDIUM | `clearance.finance_reference_id` is a uuid and C's reference is a time and a revision. The reference time that 006-05 shows has no column | 006-05 | New columns in `accommodation-018` (S5-D1) | Architect |
+| S5-M2 | MEDIUM | Debt is per student, so the invoices of a later stay raise items on an earlier FINAL clearance | 006-07 | Q17-BA-1 | BA |
+| S5-M3 | MEDIUM | With the feed alone, a clearance whose finance results were complete before the checkout is never evaluated | 006-03 | The sweep of S5-D4 | D |
+| S5-M4 | MEDIUM | The five ACs have no PO acceptance; T-17 to T-19 have no agreed DTO | all | Q17-PO-1, Q17-FE-1 | PO, frontend lead |
+| S5-L1 | LOW | The plan adds a scheduler that already exists | T131 | Reuse it (S5-D3) | D |
+
+**Coverage.** 006-02 and 006-03: T127 to T129, T139. 006-04: T130 to T132. 006-05: T134, T135. 006-07: T130, T134. 006-08: T127, T134, T135. 009-01 and 009-02: T133, T134. 009-03: T128, T136. No task touches `frontend/`, a finance file or `source-lock.json`.
+
+**Proposed G5 verdict:** ready for the lead's review. Code may start on the double in a draft PR; the merge waits for T123.
 
 [DEC5]: ../../backend/docs/reviews/sprint2/05-approval-record-s2-f14.md
 [DEC6]: ../../backend/docs/reviews/sprint2/15-approval-record-s2-f14.md
 [DEC7]: ../../backend/docs/reviews/sprint2/16-approval-record-s2-f14.md
 [DEC9]: ../../backend/docs/reviews/sprint2/18-approval-record-s2-f14.md
 [DEC10]: ../../backend/docs/reviews/sprint2/20-approval-record-s2-f14.md
+[DEC16]: ../../backend/docs/reviews/sprint2/28-approval-record-s2-f14.md
