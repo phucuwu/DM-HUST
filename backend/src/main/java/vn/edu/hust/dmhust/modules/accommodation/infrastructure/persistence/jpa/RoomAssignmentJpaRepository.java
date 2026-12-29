@@ -1,14 +1,26 @@
 package vn.edu.hust.dmhust.modules.accommodation.infrastructure.persistence.jpa;
 
+import jakarta.persistence.LockModeType;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Optional;
 import java.util.UUID;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
 import vn.edu.hust.dmhust.modules.accommodation.infrastructure.persistence.entity.RoomAssignmentEntity;
 
-/** Reads of {@code room_assignment}. It has no save or delete method: Sprint 1 never writes. */
+/** {@code room_assignment}. It has no delete method: rows are never deleted. */
 public interface RoomAssignmentJpaRepository extends Repository<RoomAssignmentEntity, UUID> {
+
+  RoomAssignmentEntity saveAndFlush(RoomAssignmentEntity entity);
+
+  Optional<RoomAssignmentEntity> findById(UUID id);
+
+  @Lock(LockModeType.PESSIMISTIC_WRITE)
+  @Query("select a from RoomAssignmentEntity a where a.id = :id")
+  Optional<RoomAssignmentEntity> findForUpdate(@Param("id") UUID id);
 
   /**
    * The Inactive guard (research R5; ERD v1 §8 revision 3.1): a CHECKED_IN row, whatever its dates,
@@ -23,17 +35,16 @@ public interface RoomAssignmentJpaRepository extends Repository<RoomAssignmentEn
 
   /**
    * B's overlap question (contract r2 §6): an ALLOCATED or CHECKED_IN row of the student whose
-   * reservation days, from {@code start_date} through {@code expected_end_date}, share a day with
-   * {@code [start, end]}. An unknown expected end overlaps every later day.
+   * reservation interval shares an instant with {@code [from, until)}.
    */
   @Query(
       "select count(a) > 0 from RoomAssignmentEntity a where a.studentAccountId = :student"
           + " and a.status in (vn.edu.hust.dmhust.modules.accommodation.domain.AssignmentStatus"
           + ".ALLOCATED, vn.edu.hust.dmhust.modules.accommodation.domain.AssignmentStatus"
-          + ".CHECKED_IN) and a.startDate <= :end"
-          + " and (a.expectedEndDate is null or a.expectedEndDate >= :start)")
+          + ".CHECKED_IN) and a.effectiveStartAt < :until"
+          + " and (a.reservedUntil is null or a.reservedUntil > :from)")
   boolean overlapsStay(
       @Param("student") UUID studentAccountId,
-      @Param("start") LocalDate start,
-      @Param("end") LocalDate endInclusive);
+      @Param("from") Instant from,
+      @Param("until") Instant until);
 }

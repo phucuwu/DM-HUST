@@ -14,6 +14,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 import vn.edu.hust.dmhust.modules.accommodation.support.AccommodationIT;
+import vn.edu.hust.dmhust.modules.housing.contract.BuildingRoomsQuery;
 import vn.edu.hust.dmhust.modules.housing.contract.RoomDirectoryQuery;
 import vn.edu.hust.dmhust.modules.housing.contract.RoomDirectoryQuery.RoomLabel;
 import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
@@ -24,6 +25,7 @@ class RoomDirectoryQueryIT extends AccommodationIT {
   private static final LocalDate SINCE = LocalDate.of(2026, 1, 1);
 
   @Autowired private RoomDirectoryQuery directory;
+  @Autowired private BuildingRoomsQuery buildingRooms;
   @Autowired private PlatformTransactionManager transactions;
 
   private HousingFixtures housing;
@@ -59,6 +61,19 @@ class RoomDirectoryQueryIT extends AccommodationIT {
 
     assertThat(directory.labels(Set.of(room)).get(room))
         .isEqualTo(new RoomLabel(room, building, code, "2", "201", "INACTIVE"));
+  }
+
+  @Test
+  @Tag("AC-S2-F14-009-02")
+  void theRoomsOfABuildingIncludeInactiveOnesAndNoOthers() {
+    HousingFixtures.Type type = housing.roomType(4, SINCE);
+    UUID open = housing.room(building, "3", type, SINCE);
+    UUID inactive = housing.room(building, "2", "201", type, "INACTIVE", SINCE);
+    housing.room(housing.building(5), "3", type, SINCE);
+
+    assertThat(buildingRooms.roomsIn(Set.of(building))).containsExactlyInAnyOrder(open, inactive);
+    assertThat(buildingRooms.roomsIn(Set.of(UUID.randomUUID()))).isEmpty();
+    assertThat(buildingRooms.roomsIn(Set.of())).isEmpty();
   }
 
   @Test

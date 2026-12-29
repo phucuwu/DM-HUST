@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TRACE: US-S2-F14-002 AC-S2-F14-002-07
+  G6 for the S4 group: D's default, pending the architect
+  (backend/docs/reviews/sprint2/24-approval-record-s2-f14.md).
+  Append only: never edit this file once applied; add a new changeset.
+
+  A continuation records the ended assignment P as the previous assignment of N (AC-S2-F14-002-07),
+  and N comes from an application, so N has both application_id and previous_assignment_id. The
+  check of accommodation-008 forbade that. Both are now allowed once N has arrived; before arrival
+  an application's assignment still has no predecessor.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="accommodation-015-drop-origin-check" author="dms-accommodation">
+    <sql>ALTER TABLE room_assignment DROP CONSTRAINT ck_room_assignment_origin;</sql>
+    <rollback>
+      ALTER TABLE room_assignment ADD CONSTRAINT ck_room_assignment_origin
+        CHECK (application_id IS NULL OR previous_assignment_id IS NULL);
+    </rollback>
+  </changeSet>
+
+  <changeSet id="accommodation-015-continuation-origin-check" author="dms-accommodation">
+    <sql>
+      ALTER TABLE room_assignment ADD CONSTRAINT ck_room_assignment_origin
+        CHECK (application_id IS NULL OR previous_assignment_id IS NULL
+               OR status IN ('CHECKED_IN', 'CHECKED_OUT'));
+    </sql>
+    <rollback>ALTER TABLE room_assignment DROP CONSTRAINT ck_room_assignment_origin;</rollback>
+  </changeSet>
+
+</databaseChangeLog>

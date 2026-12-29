@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-17",
+  "scope": "Conservative typed refusal on unissued utility correction scope; no successful recomputation claim",
+  "source_hashes": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/UnissuedUtilityCorrectionTargetReadRepositoryAdapter.java": "bedb83e68dab11e12682ac03d022becf469842f8cdf2daacbb9a501f4ab7162f",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/UnissuedUtilityCorrectionTargetReadRepositoryAdapterTest.java": "d20bfcf7e94232fbbd814752700fec721a3ef2caa4005f6004c5155c7caa7594",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/UnissuedUtilityCorrectionTargetRepositoryIT.java": "928b5fa625d3eb4f78d9e13001ea79527b5474b3dd1d471cb4f58068f43cf40c"
+  },
+  "unit_report": {
+    "path": "backend/target/surefire-reports/TEST-vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.UnissuedUtilityCorrectionTargetReadRepositoryAdapterTest.xml",
+    "sha256": "1f530a2a7c56ac7ea5c75e243e26aae01e1fc388c137c776c5a25002597f9147",
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "postgres": "Two authored PostgreSQL methods; runtime verification requires exact-head CI; local Docker unavailable",
+  "static": "SpotBugs passed with zero findings after constructor fix",
+  "ci": "Pending exact feature-head CI; no original AC promotion"
+}

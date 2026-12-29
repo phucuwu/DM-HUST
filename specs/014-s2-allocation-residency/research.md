@@ -125,7 +125,7 @@ Code facts are from the tree at `5b7b187` (`backend/`); paths are relative to `b
   - **Building scope:** read per request from A's contract (C-04).
   - **Students:** the caller must be classified STUDENT (`IdentityQueries.current()`). Records are filtered by `student_account_id` with no operation, as P-08 proposes. The existing pre-approval restriction (`StudentAccessGate`) applies unchanged.
 - **Rationale.** The code has no method security. Student annotations are enforced by an interceptor inside the student module, which accommodation must not import.
-- **Open:** where A publishes building scope (C-04, OPEN-02). Until then every staff endpoint is blocked; no production fake of the scope is allowed.
+- **Delivered:** A publishes building scope as `housing.contract.AccommodationScope` (`of`, `lockedOf`; PR #82, OPEN-02). Staff endpoints read it per request; no production fake of the scope is allowed.
 
 ## R-14 Error mapping of other modules' failures
 

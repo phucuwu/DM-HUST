@@ -32,16 +32,20 @@ spring:
       ddl-auto: validate
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.xml
+    parameters:
+      # The zone of the 2.05 date backfills (S2-F14 DM-4); the same setting as dms.business-timezone.
+      "[dms.businessTimezone]": ${DMS_BUSINESS_TIMEZONE:Asia/Ho_Chi_Minh}
   mvc:
     problemdetails:
       enabled: false
   # S2-F12 slice S9: supporting files are at most 5 MB ([DEC12] L-3). The multipart limit sits a
   # little above, so a file just over 5 MB gets the handler's 400 TOO_LARGE; a larger request is
   # refused with 413 before it is read into memory.
+  # The request limit holds the 5 files of an appeal and its text (S2-F13 slice S8).
   servlet:
     multipart:
       max-file-size: 6MB
-      max-request-size: 7MB
+      max-request-size: 31MB
   # A JSON field the request type does not declare is refused, never silently ignored
   # (S1-F04 research R3 step 2, decision D-3; GlobalExceptionHandler answers UNKNOWN_FIELD).
   jackson:

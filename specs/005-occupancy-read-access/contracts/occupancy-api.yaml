@@ -14,7 +14,7 @@ paths:
         - {name: roomStatus, in: query, schema: {type: string, enum: [Available, UnderMaintenance, Inactive]}}
       responses:
         '200':
-          description: The standard success envelope contains the server reference instant, source, rooms and building totals. UNAVAILABLE identifies an absent source. SYNTHETIC_DEV_ONLY identifies development data. Individual unknown measures are null.
+          description: The standard success envelope contains the server reference instant, source, rooms and building totals. UNAVAILABLE identifies an absent source. LIVE identifies real housing and residency data. SYNTHETIC_DEV_ONLY identifies development data. Individual unknown measures are null.
           content:
             application/json:
               schema:
@@ -28,7 +28,7 @@ paths:
                     required: [reference, source, rooms, buildings]
                     properties:
                       reference: {type: string, format: date-time}
-                      source: {type: string, enum: [SYNTHETIC_DEV_ONLY, UNAVAILABLE]}
+                      source: {type: string, enum: [LIVE, SYNTHETIC_DEV_ONLY, UNAVAILABLE]}
                       rooms:
                         type: array
                         items: {$ref: '#/components/schemas/Room'}
@@ -83,7 +83,7 @@ components:
               type: string
               format: uuid
               nullable: true
-              description: Housing UUID for navigation. Always null for SYNTHETIC_DEV_ONLY; FE enables navigation only when non-null.
+              description: Housing UUID for navigation. Set for LIVE. Always null for SYNTHETIC_DEV_ONLY; FE enables navigation only when non-null.
             floor: {type: integer}
             roomNumber: {type: string}
             roomStatus: {type: string, enum: [Available, UnderMaintenance, Inactive]}

@@ -1,6 +1,69 @@
 # Tasks: S2-F15 backend metering, billing and debt
 
+Latest dependency inventory: [2026-12-24 audit](dependency-status-20261224.md).
+See T240–T245 at the end for the refreshed C work and remaining D/F16 handoffs.
+
+
+2026-12-24 T241 preparation: [audit emission handoff](contracts/audit-emission-handoff.md)
+maps existing command transaction/replay boundaries to source-linked audit rows.
+Emission remains open: record11 X-5 requests C's event-type catalog but supplies
+no actual Finance names; Finance reasons allow1000 code points while AuditEntry
+allows500; `correctsEventId` requires an audit UUID that the current void recorder
+does not return. Do not invent catalog agreement, truncate reasons or substitute
+a Finance correction UUID. A platform capability is delivered; this is the
+remaining concrete contract integration work, not a blanket missing-A claim.
+
+2026-12-24 source-correction inventory:
+[remaining delivery sequence](contracts/reading-correction-delivery-sequence.md)
+identifies the missing committed correction command and complete generated-result
+discovery. An empty issued-invoice target set does not prove an unprotected
+reading: PREVIEW/NO_CHARGE can still depend on it. Existing meter replacement HTTP
+is delivered; protected correction/recalculation and the reading correction POST
+remain open. Independent internal admission/discovery components can proceed,
+but end-to-end correction still requires complete stable source facts.
+
+## Independent invoice reads — 2026-12-24
+
+2026-12-27 PR164 CI repair: collection requests now use the offered exact
+`/api/finance/invoices` path; the resource-detail prefix retains its slash.
+The adjustment-history OpenAPI regression now recognizes the newly delivered
+invoice read paths. Invoice HTTP tests use the real production migration master
+introduced by PR169. These changes preserve strict routing and test the actual
+activated schema; they do not relax status/error assertions. Fresh commit CI
+must verify the repaired PostgreSQL HTTP cases before Ready for review.
+
+- [ ] T246 [S2-F15:T246] [US-S2-F15-008][AC-S2-F15-008-03][AC-S2-F15-008-04][TECHNICAL] Deliver the offered invoice detail/list GETs with original typed retained calculations, exact posted balances at one FinancialReference, all offered filters/sorts and stable SQL page/count. Finance authorization precedes parsing; default activation follows the existing reference/adjustment-read candidate. Owned InvoiceSnapshotReadRepository/adapter, ReadInvoiceHandler, FinanceInvoiceController, unit/real PostgreSQL HTTP tests and contracts/invoice-read-http-candidate.md are implemented; exact new-commit CI is required before component completion. No external source producer, original issuance workflow or production activation is inferred.
+
+- [ ] T247 [S2-F15:T247] [US-S2-F15-002][AC-S2-F15-002-08][AC-S2-F15-002-06] Deliver the internal actual-source correction validator ReadReadingCorrectionSourceHandler over current reading, CORRECTION evidence, retained snapshot and touched-interval policy. Local six behavioral unit tests pass with no failures/errors/skips; all tests compile, SpotBugs0 and strict trace pass. New-SHA CI remains required. This bounded task does not deliver source writes, full-room financial admission, generated-result correction or the public correction endpoint.
+
+2026-12-24 correction source component: ReadReadingCorrectionSourceHandler
+assembles the existing current-reading/evidence/snapshot repositories with the
+actual interval policy under the caller's source-guarded write transaction.
+Contract: contracts/reading-correction-source-validation.md. Stale identity,
+wrong-purpose/future/unverified evidence and retained-context failures cannot
+produce successful partial consumption. This removes a C-owned validation
+assembly gap, not financial admission or the correction POST: complete D facts,
+unissued result scope, atomic correction/adjustment orchestration and HTTP remain
+separate open work. Local tests and new-SHA CI must be recorded before completion.
+
+## T245 retained component delivery to main — 2026-12-24
+
+The main delivery branch integrates existing PR135/PR136 history over main
+`c81aafdf`: prerequisite unissued correction-scope refusal (`ecb6c679`), strict
+invoice-line basis decoder (`f0820ea9`, integral-quota repair `321bd7e8`), and
+verified rollover correction context (`fc283346`). The registry merge preserves
+all current main records and adds the 25 missing component links; strict trace
+passes. This integration does not provide D/housing facts, a successful correction
+workflow or production activation. Local and new-commit CI results are recorded
+below; T245 is complete only when this delivery reaches main.
+
 ## Independent continuation from current upstream — 2026-12-17
+
+- [ ] T232 [S2-F15:T232] [US-S2-F15-002][AC-S2-F15-002-06][AC-S2-F15-002-08] Preserve actual retained rollover proofs when loading reading-correction context. Resolve target and touched successor current-revision evidence, validate immutable identities/bytes/hash/size/closing facts, retain proofs even when a replacement edge must be refused, exclude unrelated latest proofs, and fail with typed generic unavailable for corrupt/unknown retained context. Ordinary import behavior remains unchanged. Behavioral RED3 cases (2 failures) preceded implementation; six focused unit cases and actual PostgreSQL increasing-register/full-cycle regression are required. No schema, correction command/API, source producer or original AC promotion.
+
+- [ ] T231 [S2-F15:T231] [US-S2-F15-005][US-S2-F15-008][AC-S2-F15-005-03][AC-S2-F15-008-03] Supply an independent strict retained invoice-line basis decoder for the offered exact calculation/source-reference fields. Technical v1 envelopes bind retained room/type/month/kind and exact quantities, nights, month length, rational amount and rounding adjustment; references are closed typed records. Legacy, unknown, malformed or inconsistent formats return typed unavailable, never guessed rates/night denominators or private raw JSON. Preserve immutable original lines and require real producer adoption separately. Unit behavioral RED precedes implementation; register real code/tests and leave whole invoice HTTP/calculation/AC delivery pending. No schema, source producer, route, permission or activation change.
+
+- [ ] T230 [S2-F15:T230] [US-S2-F15-007][AC-S2-F15-007-01][AC-S2-F15-007-02][BR-RT-03] Supply independent typed refusal for PREVIEW/NO_CHARGE utility correction candidates when persisted basis does not establish complete room dependency scope. One committed SQL snapshot verifies current result/revision identity within a half-open month interval, ordered and bounded251. Existing candidates are UNKNOWN_PERSISTED_SCOPE, overflow is TARGET_LIMIT_EXCEEDED, never inferred unaffected/default-zero. Empty room scope never expands globally. Unit RED4 preceded implementation, then GREEN4; two PostgreSQL fixtures require exact-head runner verification. This separate read capability is not wired as a successful correction/recalculation workflow and does not close original ACs or producer admission. Owned port/adapter/test/contract links are included in this PR; no schema/source-lock/foreign module edits.
 
 The current user requests continued independent C implementation, commit/push and draft PR publication; Ready for review requires successful exact-head CI and no conflicts. Current upstream936b159e supersedes the stale localf7d8cdcb implementation inventory. Main59a54cbe is integrated on PR116; no source-lock, original BA or approval lifecycle is changed. Older local candidates are retained separately and are not shipped over newer producer/API delivery.
 
@@ -1681,3 +1744,17 @@ PR109 review correction: a stale source at the replacement boundary now maps the
 PR116 integration preserves PR108 evidence handling in the newer future-amendment endpoint: the known missing/wrong-purpose/later-created correction evidence returns 409 EVIDENCE_CONFLICT, while unknown Spring-translated repository failures propagate. The regression is linked to AC-S2-F15-003-02; original AC status remains unchanged.
 
 PR116 CI correction at a3eb75b5: the real PostgreSQL tariff amendment test still expected 400 for wrong-purpose correction evidence, while the reviewed contract and handler now correctly return 409 EVIDENCE_CONFLICT. The existing no-effects assertions remain; the test now checks the 409 code. Fresh exact-head CI is required.
+# Dependency refresh — 2026-12-24
+
+Current upstream audit: [dependency-status-20261224.md](dependency-status-20261224.md),
+against fetched main `c81aafdf`. A notice/report/reminder consumers and real C-adapter
+reminder regression are delivered. D residency/housing billing facts and F16
+receipt integration remain open. Original AC approvals and whole-task checkboxes
+are not promoted by this source audit.
+
+- [x] T240 [S2-F15:T240] [WBS 2.06][TECHNICAL] Refresh the A/D/F16 dependency inventory against main and inspect actual contracts, implementations and tests. Evidence: dependency-status-20261224.md; PR159/99c84e6f supplies the real reminder adapter regression. This task closes the inventory update only.
+- [ ] T241 [S2-F15:T241] [WBS 2.06][TECHNICAL] Audit approved Finance mutation event obligations and integrate the available platform AuditContext/AuditRecorder into the applicable commands. Verify atomic success emission, rollback/no false success, authorized actor, safe reason and consumer retrieval. Depends on the actual event catalog/source mapping; do not invent event names, grants or approvals. A infrastructure is available; C emission is not delivered.
+- [x] T242 [S2-F15:T242] [WBS 2.06][TECHNICAL] Reconcile Finance schema activation and consumer configuration. Record 22 C-3 delegates delivery to A. Merged PR169 (`f5672cf3`) adds Finance before notification in the master, enables the three Finance consumers and supplies fresh and upgrade coverage in FinanceMasterActivationIT. PR170 closes the F17 reminder criteria. T140–T142 retain their broader verification scope.
+- [ ] T243 [S2-F15:T243] [WBS 2.06][TECHNICAL] Close the D/housing source handoff with concrete producer revisions for ResidencyFactsPort, EffectiveHousingFactsPort, full-room contributors, FC-5 locks/heldPlace and FC-6 rent history ownership. Then implement MonthlyChargeAdmission and real prepare/issue/full-room races for T063–T097/T214/T216. BLOCKED on actual upstream facts; RoomDirectoryQuery and AssignmentOverlapProbe do not satisfy this handoff.
+- [ ] T244 [S2-F15:T244] [WBS 2.06][TECHNICAL] Integrate actual D clearance/readiness consumers and F16 receipt/claim/reversal writers when delivered; prove publication-cut consistency and real correction/payment/clearance races for T098–T138. BLOCKED on those consumers/producers; A reminder completion is not proof of F16 delivery.
+- [ ] T245 [S2-F15:T245] [WBS 2.06][TECHNICAL] Integrate PR135/PR136 retained-line decoder and retained-rollover correction from their stacked feature branches into main through a reviewable PR. Verify their dependencies, registry union and current CI. Prior merges into feature bases did not deliver these commits to main; do not reimplement them.

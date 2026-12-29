@@ -22,6 +22,7 @@ import vn.edu.hust.dmhust.modules.accommodation.application.port.read.Cancellati
 import vn.edu.hust.dmhust.modules.accommodation.application.port.read.OwnAssignmentRow;
 import vn.edu.hust.dmhust.modules.accommodation.application.port.read.RoomAssignmentReadRepository;
 import vn.edu.hust.dmhust.modules.accommodation.domain.AssignmentStatus;
+import vn.edu.hust.dmhust.modules.accommodation.domain.ReservationInterval;
 import vn.edu.hust.dmhust.modules.housing.contract.RoomDirectoryQuery;
 import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
 import vn.edu.hust.dmhust.modules.identity.contract.IdentityQueries;
@@ -72,9 +73,8 @@ public class ReadRoomAssignmentHandler {
    * per-student key (C-14), which every 2.05 write of that student also takes, so the answer cannot
    * change before B commits.
    *
-   * <p>Until S3 adds the reservation interval columns, the days come from {@code start_date} and
-   * {@code expected_end_date}. Comparing business dates is the same as comparing the business-zone
-   * instants of r2 §6, because both ranges are whole days in one zone.
+   * <p>The requested days are converted to business-zone instants and compared with the reservation
+   * interval columns.
    */
   // TRACE: US-S2-F14-001 AC-S2-F14-001-11 BR-RM-40
   public boolean hasOverlappingAssignment(
@@ -85,11 +85,13 @@ public class ReadRoomAssignmentHandler {
     if (endInclusive.isBefore(start)) {
       throw new IllegalArgumentException("endInclusive is before start");
     }
-    return assignments.overlapsStay(studentAccountId, start, endInclusive);
+    ReservationInterval stay = ReservationInterval.ofStay(start, endInclusive, calendar.zone());
+    return assignments.overlapsStay(studentAccountId, stay.from(), stay.until());
   }
 
   /** One page of the caller's own assignments; without a sort key, newest start date first. */
   // TRACE: US-S2-F14-008 AC-S2-F14-008-01 AC-S2-F14-008-02 BR-AUTH-04 BR-RM-15 BR-RM-40
+  // TRACE: US-S2-F14-008 AC-S2-F14-008-04
   @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
   public Page<OwnRoomAssignmentResult> listOwn(Pageable page) {
     UUID student = student();
@@ -100,6 +102,7 @@ public class ReadRoomAssignmentHandler {
 
   /** The caller's own assignment; another student's id is not found, as a missing one is. */
   // TRACE: US-S2-F14-008 AC-S2-F14-008-01 AC-S2-F14-008-02 BR-AUTH-04 BR-RM-15 BR-RM-40
+  // TRACE: US-S2-F14-008 AC-S2-F14-008-04
   @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
   public OwnRoomAssignmentResult readOwn(UUID assignmentId) {
     OwnAssignmentRow row =

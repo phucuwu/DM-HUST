@@ -70,7 +70,8 @@ class RoomAssignmentSchemaIT extends PostgresIT {
         () ->
             jdbc.update(
                 "INSERT INTO room_assignment (id, room_id, student_account_id, status, start_date,"
-                    + " created_at, updated_at) VALUES (?, ?, ?, 'ALLOCATED', ?, now(), now())",
+                    + " effective_start_at, created_at, updated_at)"
+                    + " VALUES (?, ?, ?, 'ALLOCATED', ?, now(), now(), now())",
                 UUID.randomUUID(),
                 room,
                 UUID.randomUUID(),
