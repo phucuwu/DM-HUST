@@ -58,10 +58,11 @@ public class StudentPaymentHistoryController {
   // TRACE: US-S2-F16-001 AC-S2-F16-001-03 BR-AUTH-03 BR-AUTH-04 BR-AUTH-195 BR-S2-PAY-02
   @GetMapping(path = "/api/me/invoices", produces = "application/json")
   public ApiResponse<PageResponse<Summary>> listMyInvoices(
-      @Parameter(schema = @Schema(minimum = "0", defaultValue = "0"))
+      @Parameter(schema = @Schema(type = "integer", minimum = "0", defaultValue = "0"))
           @RequestParam(defaultValue = "0")
           int page,
-      @Parameter(schema = @Schema(minimum = "1", maximum = "100", defaultValue = "20"))
+      @Parameter(
+          schema = @Schema(type = "integer", minimum = "1", maximum = "100", defaultValue = "20"))
           @RequestParam(defaultValue = "20")
           int size,
       @Parameter(
