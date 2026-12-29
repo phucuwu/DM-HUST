@@ -130,16 +130,25 @@ public final class ManageReadingCorrectionHandler {
     }
   }
 
+  @FunctionalInterface
+  private interface CorrectReading {
+    void apply(
+        UUID readingId,
+        long expectedRevision,
+        MeterReadingPolicy.Reading replacement,
+        SourceCorrection origin);
+  }
+
   private final TransactionTemplate transaction;
   private final Clock clock;
   private final RequestWriteRepository requests;
   private final FinanceBillingGuard billingGuard;
-  private final MeterWriteRepository meters;
+  private final java.util.function.Function<Set<UUID>, Set<UUID>> lockMeters;
   private final ReadingReadRepository readings;
   private final ReadReadingCorrectionSourceHandler sources;
   private final ReadCorrectionResultScopeHandler scopes;
-  private final SourceCorrectionWriteRepository origins;
-  private final ReadingWriteRepository readingWrites;
+  private final java.util.function.Consumer<SourceCorrection> insertOrigin;
+  private final CorrectReading correctReading;
   private final ObjectReader reader;
   private final ObjectWriter writer;
 
@@ -160,12 +169,12 @@ public final class ManageReadingCorrectionHandler {
     this.clock = Objects.requireNonNull(clock);
     this.requests = Objects.requireNonNull(requests);
     this.billingGuard = Objects.requireNonNull(billingGuard);
-    this.meters = Objects.requireNonNull(meters);
+    lockMeters = Objects.requireNonNull(meters)::lock;
     this.readings = Objects.requireNonNull(readings);
     this.sources = Objects.requireNonNull(sources);
     this.scopes = Objects.requireNonNull(scopes);
-    this.origins = Objects.requireNonNull(origins);
-    this.readingWrites = Objects.requireNonNull(readingWrites);
+    insertOrigin = Objects.requireNonNull(origins)::insert;
+    correctReading = Objects.requireNonNull(readingWrites)::correct;
     reader =
         Objects.requireNonNull(json)
             .readerFor(Outcome.class)
@@ -213,7 +222,7 @@ public final class ManageReadingCorrectionHandler {
       var students = new HashSet<UUID>();
       admitted.forEach(k -> students.add(k.studentAccountId()));
       billingGuard.lock(Set.copyOf(students));
-      if (!meters.lock(Set.of(meterId)).equals(Set.of(meterId)))
+      if (!lockMeters.apply(Set.of(meterId)).equals(Set.of(meterId)))
         throw new IllegalArgumentException("Missing meter");
       var current =
           readings
@@ -247,8 +256,8 @@ public final class ManageReadingCorrectionHandler {
               command.reason(),
               command.actor(),
               at);
-      origins.insert(origin);
-      readingWrites.correct(
+      insertOrigin.accept(origin);
+      correctReading.apply(
           command.readingId(), command.expectedRevision(), replacement.reading(), origin);
       if (effect != null) effect.apply(new Admitted(origin, source, scope));
 
