@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-13",
+  "baseline": "daec06f1",
+  "domain_fix": "cf5db765",
+  "source_hashes": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceMeterController.java": "8fe395d8c2cd62e821ea59e8992ad0f355553933444dd5ff7a0d1c19a72f5f5a",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceMeterCreateHttpIT.java": "7516c49409ea03967ee584a299368de85be5b232630d668e00dc90b9bec2e49a",
+    "backend/src/test/resources/finance-meter-http-test.xml": "881f0f617681c66955004855e22d7fbd3d5d1c184094ff451faa6077ae75a776"
+  },
+  "reports": [
+    {
+      "name": "FinanceMeterCreateHttpIT",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "FinanceMeterReadHttpIT",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    }
+  ],
+  "build": "SUCCESS",
+  "spotbugs": 0,
+  "ci": "Pending candidate SHA",
+  "scope": "Actual cookie/CSRF create zero rejection, no writes, same-request positive retry/replay; no original AC approval promotion"
+}

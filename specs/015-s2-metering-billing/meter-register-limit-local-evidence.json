@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-13",
+  "baseline": "b2a535a3",
+  "review": "https://github.com/phucuwu/DM-HUST/pull/62#discussion_r4892809205",
+  "source_hashes": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/Meter.java": "2f743a858366ef5585ca654a910d756c18100b77306d91864e411877bb67ad94",
+    "backend/src/main/resources/db/changelog/finance/017-finance-meter-register-limit.xml": "3454819c7bb87849e221fa2282ecc82ef266845ed2f6bb9a5227c0fea1ba3b72",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/FinanceMeterPolicyTest.java": "b18479102413760b76c6f9f8a17b9c01bf0d019b99c6cd339b0d202776ec6eba",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/MeterSchemaIT.java": "f8cae09e8d1b125d8d37198bf717babaf78e4eac031817bb3dfb6280111efed6",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/FinanceSchemaFixtureSupport.java": "74a1a732d78fe546b9a662b000dfee6a661dcce01fc6a4fe9d697d7ec91a2908"
+  },
+  "reports": [
+    {
+      "name": "FinanceMeterPolicyTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "MeterReadingPolicyTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "MeterSchemaIT",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "MeterRepositoryIT",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    }
+  ],
+  "red": "New domain method failed because zero factory input was accepted",
+  "build": "SUCCESS",
+  "spotbugs": 0,
+  "ci": "Pending candidate SHA",
+  "legacy_data": "Invalid existing zero blocks constraint validation; no guessed/null replacement or deletion",
+  "approval": "Current user requested correction; no lead/BA/consumer approval invented"
+}

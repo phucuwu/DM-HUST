@@ -31,6 +31,28 @@ import vn.edu.hust.dmhust.support.*;
 @ActiveProfiles("test")
 @AutoConfigureMockMvc
 class FinanceMeterCreateHttpIT {
+  @Test
+  @Tag("AC-S2-F15-002-01")
+  void zeroConfiguredLimitsFailWithoutAnEffectAndTheSameRequestCanRetryWithARealLimit()
+      throws Exception {
+    var request = UUID.randomUUID();
+    var original = body(request, "E-zero");
+    for (var zero : List.of("0", "0.0", "0.000000")) {
+      var invalid = create(finance, original.replace("999999999999.999999", zero), true);
+      assertThat(invalid.getStatus()).as(invalid.getContentAsString()).isEqualTo(400);
+      assertThat(json.readTree(invalid.getContentAsString()).get("error").get("code").asText())
+          .isEqualTo("VALIDATION_FAILED");
+      assertThat(count("finance_request")).isZero();
+      assertThat(count("finance_meter")).isZero();
+    }
+    var positive = data(create(finance, original.replace("999999999999.999999", "0.000001"), true));
+    assertThat(positive.get("registerLimit").asText()).isEqualTo("0.000001");
+    assertThat(data(create(finance, original.replace("999999999999.999999", "0.000001"), true)))
+        .isEqualTo(positive);
+    assertThat(count("finance_request")).isEqualTo(1);
+    assertThat(count("finance_meter")).isEqualTo(1);
+  }
+
   private static final String URL = SharedPostgres.freshDatabase();
   private static final String PATH = "/api/finance/meters";
 

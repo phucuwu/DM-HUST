@@ -68,7 +68,8 @@ public class FinanceMeterController {
       @Schema(
               requiredMode = Schema.RequiredMode.REQUIRED,
               types = {"string", "null"},
-              pattern = "^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,6})?$")
+              pattern = "^(?=.*[1-9])(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,6})?$",
+              description = "Positive configured limit; null means unknown/unconfigured.")
           String registerLimit) {
     static MeterResponse from(Meter meter, long revision) {
       if (revision < 0) throw new IllegalStateException("Invalid persisted meter revision");
@@ -254,7 +255,8 @@ public class FinanceMeterController {
           String identifier,
       @Schema(
               types = {"string", "null"},
-              pattern = "^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,6})?$")
+              pattern = "^(?=.*[1-9])(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,6})?$",
+              description = "Positive configured limit; null means unknown/unconfigured.")
           String registerLimit) {}
 
   @Operation(

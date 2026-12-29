@@ -1,0 +1,9 @@
+# Configured meter limit correction
+
+Confirmed review: PR62 discussion4892809205, Meter compact constructor versus ReadingBatchPolicy.problem and MeterReadingPolicy.consumption. These existing consumers reject a configured zero limit for every reading, including0. The previous constructor accepted0, creating an unusable meter. AC-S2-F15-002-01, TECHNICAL basis: consistent usable register range; no new BR or invented approval.
+
+Configured limits must be strictly positive and fit the existing exact NUMERIC(18,6) bound. null remains the explicit unknown/unconfigured value. Factory and direct record construction enforce the same invariant. Zero readings and zero utility prices are unchanged. The owned proposed Meter/MeterCreate schemas reflect this semantic correction; field names, status codes, enums and precision remain compatible. A consumer previously sending0 for unknown must send null, or a verified positive physical limit. No frontend artifact is edited and consumer/production activation review remains required.
+
+Append-only Finance017 adds one check constraint. No applied changeset or production master is edited. Fresh schemas reject direct zero inserts. If a pre017 database contains zero, validation fails and preserves the original record; no guessed positive value, automatic0-to-null conversion or deletion occurs. A human must resolve that data from actual evidence before activation. Production Finance inclusion remains lead coordinated.
+
+Tests cover factory/direct-constructor decimal zero, both utilities, null/minimum positive, direct SQL and a pre017 legacy-zero upgrade that preserves the original value on failure. Existing normalization coverage retains its128-code-point assertion with a valid positive test limit. PR90 adds actual HTTP rollback/retry coverage for malformed zero input once this correction is propagated. Original requirement statuses and approval refs remain unchanged.

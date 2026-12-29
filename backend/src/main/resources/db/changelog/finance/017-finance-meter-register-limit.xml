@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TRACE: US-S2-F15-002 AC-S2-F15-002-01 -->
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+ xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+ xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+  <changeSet id="finance-meter-positive-register-limit" author="dms-finance">
+    <sql>ALTER TABLE finance_meter ADD CONSTRAINT ck_finance_meter_positive_register_limit CHECK (register_limit IS NULL OR register_limit &gt; 0)</sql>
+  </changeSet>
+</databaseChangeLog>

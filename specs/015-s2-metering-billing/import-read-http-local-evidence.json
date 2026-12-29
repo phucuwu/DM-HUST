@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-13",
+  "baseline": "81db3531c11f01b6fe5642862ca5a3cf9be8d53c",
+  "source_hashes": {
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceMeterImportController.java": "6e37b99076ad9b773712457d70f246762a37f3c1b864e00345412e0aa9bfc2ae",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/config/FinanceImportReadApiConfiguration.java": "46c20901b656710951538b0ff5aeefee3b7a94fc81c1b3a8ac411bca9a847cc8",
+    "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/metering/ReadMeteringHandler.java": "32b5b7443705d8af08ed324a186885d30aeb98e3d9feeaaa04f8813dada5b7f4",
+    "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceImportReadHttpIT.java": "cd903add2ac89c9280ea898ba573dee4d4128708b4b63d92e776a1b73b307d28"
+  },
+  "reports": [
+    {
+      "path": "backend/target/failsafe-reports/TEST-vn.edu.hust.dmhust.modules.finance.api.FinanceImportReadHttpIT.xml",
+      "sha256": "c98dd64d01038751ab2d63181bfd9a784bce3492c41d0347b20827f53b34afc6",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "path": "backend/target/failsafe-reports/TEST-vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ReadingImportProcessorIT.xml",
+      "sha256": "62f071982a8500b5d0e59732a62ca284a7f1addddf03e22955c07660fd8a7ff4",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "path": "backend/target/failsafe-reports/TEST-vn.edu.hust.dmhust.platform.web.OpenApiContentIT.xml",
+      "sha256": "89e4a4799d2e8d1281cc52105026650cdc1c3ebd00a6dcaed14d6ece148eb26a",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    }
+  ],
+  "behavioral_red": {
+    "tests": 4,
+    "failures": 4,
+    "errors": 0,
+    "reason": "Offered GET routes absent"
+  },
+  "local": {
+    "unit_architecture": 36,
+    "postgres": 16,
+    "spotbugs": 0,
+    "build": "SUCCESS"
+  },
+  "ci": "Pending new candidate SHA; isolated verification on parent81db3531: 36 unit/architecture +16 PostgreSQL methods, SpotBugs0. No current-SHA CI inferred.",
+  "scope": "Real stored diagnostic reads with synthetic fixture; producer regression is separate, no acceptance endpoint/fake facts",
+  "runtime_gate": "Default disabled pending actual consumer/lead review and Finance production schema activation; no approval inferred"
+}

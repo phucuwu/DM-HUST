@@ -12,6 +12,53 @@ import org.junit.jupiter.api.Test;
 class MeterSchemaIT {
   @Test
   @Tag("AC-S2-F15-002-01")
+  void upgradingAnInvalidLegacyLimitFailsWithoutInventingOrDeletingItsValue() throws Exception {
+    String url = vn.edu.hust.dmhust.support.SharedPostgres.freshDatabase();
+    FinanceSchemaFixtureSupport.migrate(url, "db/changelog/db.changelog-master.xml");
+    for (String file : FinanceSchemaFixtureSupport.FILES) {
+      if (file.startsWith("017-")) break;
+      FinanceSchemaFixtureSupport.migrate(url, "db/changelog/finance/" + file);
+    }
+    try (var c = FinanceSchemaFixtureSupport.connect(url);
+        var s = c.createStatement()) {
+      s.executeUpdate(
+          "INSERT INTO finance_meter(id,utility,unit,register_identity,normalized_identity,register_limit,revision) VALUES ('00000000-0000-0000-0000-000000000096','WATER','m3','legacy-zero','legacy-zero',0,0)");
+    }
+    assertThatThrownBy(() ->
+            FinanceSchemaFixtureSupport.migrate(
+                url, "db/changelog/finance/017-finance-meter-register-limit.xml"))
+        .isInstanceOf(liquibase.exception.LiquibaseException.class);
+    try (var c = FinanceSchemaFixtureSupport.connect(url);
+        var s = c.createStatement();
+        var r =
+            s.executeQuery(
+                "SELECT register_limit FROM finance_meter WHERE normalized_identity='legacy-zero'")) {
+      assertThat(r.next()).isTrue();
+      assertThat(r.getBigDecimal(1)).isEqualByComparingTo("0");
+    }
+  }
+
+  @Test
+  @Tag("AC-S2-F15-002-01")
+  void rejectsConfiguredZeroAtTheDatabaseBoundary() throws Exception {
+    var url = FinanceSchemaFixtureSupport.database();
+    try (var c = FinanceSchemaFixtureSupport.connect(url);
+        var s = c.createStatement()) {
+      assertThatThrownBy(() ->
+              s.executeUpdate(
+                  "INSERT INTO finance_meter(id,utility,unit,register_identity,normalized_identity,register_limit,revision) VALUES ('00000000-0000-0000-0000-000000000099','WATER','m3','zero','zero',0,0)"))
+          .isInstanceOf(SQLException.class)
+          .extracting("SQLState")
+          .isEqualTo("23514");
+      s.executeUpdate(
+          "INSERT INTO finance_meter(id,utility,unit,register_identity,normalized_identity,register_limit,revision) VALUES ('00000000-0000-0000-0000-000000000098','WATER','m3','positive','positive',0.000001,0)");
+      s.executeUpdate(
+          "INSERT INTO finance_meter(id,utility,unit,register_identity,normalized_identity,register_limit,revision) VALUES ('00000000-0000-0000-0000-000000000097','WATER','m3','unknown','unknown',NULL,0)");
+    }
+  }
+
+  @Test
+  @Tag("AC-S2-F15-002-01")
   void createsOnlyOwnedTablesAndTechnicalSeedAndRerunsWithoutChanges() throws Exception {
     String url = FinanceSchemaFixtureSupport.database();
     try (Connection c = FinanceSchemaFixtureSupport.connect(url);
