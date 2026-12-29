@@ -3388,7 +3388,7 @@
     },
     {
       "id": "BR-S2-PAY-02",
-      "status": "draft",
+      "status": "confirmed",
       "source_refs": [
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
@@ -6883,6 +6883,48 @@
     }
   ],
   "acceptance_criteria": [
+    {
+      "id": "AC-S2-F16-001-03",
+      "story_id": "US-S2-F16-001",
+      "title": "Owned invoice collection",
+      "status": "ready",
+      "kind": "functional",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-195",
+        "BR-S2-PAY-02"
+      ],
+      "given_when_then": "Given an active student with an approved profile, including after their stay, when they request the invoice collection, then return a stably ordered page of their issued invoice summaries at one complete posted cut. Deny other subjects and return 503 for unavailable authoritative balance data.",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.2 Actors and access"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "PR-S2-PAY-01"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "BR-AUTH-03"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "BR-AUTH-04"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "BR-AUTH-195"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "BR-S2-PAY-02"
+        }
+      ],
+      "approval_ref": "specs/016-s2-invoice-payments/plan-gate.md#student-invoice-read-contract-confirmation"
+    },
     {
       "id": "AC-S2-F16-001-01",
       "story_id": "US-S2-F16-001",
