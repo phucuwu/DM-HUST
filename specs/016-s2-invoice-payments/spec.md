@@ -22,7 +22,7 @@ For AC-S2-F16-004-02/04, use the whole VND amount that the receiving bank confir
 
 For AC-S2-F16-002-02/03, the backend generates the QR locally using the receiving bank's confirmed transfer format. Decode a bank-validated example and compare the destination, beneficiary, suggested amount and stable invoice reference with the readable instruction snapshot. If encoding fails, return those readable fields. Finance must supply the accepted format and example for C/lead review.
 
-For AC-S2-F16-003-01 the proposed student input is exactly one JPEG, PNG or PDF up to and including 5,242,880 bytes. Reject a second file, excess length, password-protected PDF or mismatched content type without creating a claim. This choice applies to student uploads; Finance proof has a separate access and retention policy.
+For AC-S2-F16-003-01 the approved student input is exactly one JPEG, PNG or PDF up to and including 5,242,880 bytes. JPEG and PNG also have an [approved decoded size limit of 20,000,000 pixels](plan-gate.md#student-image-decoding-bound). Reject a second file, excess length, password-protected PDF or mismatched content type without creating a claim. This choice applies to student uploads; Finance proof has a separate access and retention policy.
 
 For AC-S2-F16-004-03 and the linked corrections in story 005, the requester selected one Finance-verified canonical bank field per receiving account. Preserve its identifier exactly. If that field cannot be established, keep the receipt in exceptions without posting. Finance must identify the actual field and C/lead must review its representation before implementation.
 

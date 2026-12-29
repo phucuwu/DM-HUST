@@ -63,3 +63,24 @@ The list projection can use the retained invoice and its authoritative posted ba
 ## Pending claim contract confirmation
 
 The requester relayed the approval of the relevant owners on 2026-12-29 with “các bên liên quan đó đã xác nhận cho tôi rồi nhé, làm tiếp cho tôi đi, đẩy nhanh tiến độ lên”, responding to the request for the student Pending claim slice. Scope is OpenAPI 0.2.0 submit, withdraw and own evidence download, with the student operation and row scope, exact retries, one private JPEG/PNG/PDF attachment up to 5 MiB and atomic claim/evidence persistence. Preserve the existing meter evidence policy. This approval covers the student routes and the migration required by those routes. Finance confirmation, the real confirm/withdraw race, Finance evidence access and the composite full-detail projection retain their respective gates.
+
+### Student image decoding bound
+
+On 2026-12-29 the requester confirmed ?Ch?t gi?i h?n 20 megapixel b?n c?nh 5 MiB?. JPEG and PNG evidence must satisfy both limits. The backend returns 400 INVALID_CONTENT when the image exceeds 20,000,000 decoded pixels and creates no claim. The 5,242,880-byte limit continues to apply to all three allowed media types.
+
+### Student claim test and migration evidence
+
+The [tests-first backend-verify job](https://github.com/phucuwu/DM-HUST/actions/runs/52560674361/job/162627206860) on `5508b1e3a60d6db1ad8a142b4be8bad83b120813` ran 1,133 integration tests against PostgreSQL. It reported eight expected failures with zero errors or skips. The seven behavioral cases reached the intended HTTP assertions and got 404 on the absent claim routes. The OpenAPI case reported the absent operations.
+
+The [backend-verify job](https://github.com/phucuwu/DM-HUST/actions/runs/52561413291/job/162632380833) on `545e12e6270446774531e5bc247fb4000ec2b481` emitted PASS from Failsafe JUnit XML for the following task cases.
+
+| Task | Passing method in `PaymentClaimIT` |
+| --- | --- |
+| T014 | `replaysOwnSubmissionAndValidatesEvidence`, `concurrentExactSubmissionsReturnTheSameClaim` |
+| T015 | `keepsPendingAfterDueMidnight` |
+| T016 | `withdrawsOnlyAnOwnedPendingClaim`, `concurrentWithdrawalsRecordOneDecision` |
+| T017 | `linksNewClaimAndAcceptsAlreadySentTransfer` |
+| T018 | `databaseEnforcesPrivateEvidenceAndImmutableClaimHistory` |
+| T038 | `hidesForeignClaimAndAttachment` |
+
+The job also emitted PASS for all three `FinanceMasterActivationIT` methods covering the fresh master and upgrades from pre-Finance and pre-F16 databases. The job had one failure out of 1,135 integration tests. `PaymentClaimIT#publishesAgreedClaimOperationsAndResponses` reached the new response assertion and found the success envelope missing its typed data schema. T019 and its AC delivery status require a successful backend workflow.

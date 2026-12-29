@@ -107,6 +107,15 @@ public class PaymentClaimController {
   }
 
   @Schema(
+      name = "PaymentClaimEnvelope",
+      requiredProperties = {"success", "data", "message"},
+      additionalProperties = Schema.AdditionalPropertiesValue.FALSE)
+  public record ClaimEnvelope(
+      @Schema(allowableValues = {"true"}) boolean success,
+      ClaimResponse data,
+      @Schema(types = {"string", "null"}) String message) {}
+
+  @Schema(
       name = "SubmitPaymentClaim",
       additionalProperties = Schema.AdditionalPropertiesValue.FALSE,
       requiredProperties = {
@@ -137,7 +146,8 @@ public class PaymentClaimController {
       responses = {
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
             responseCode = "200",
-            description = "Claim result"),
+            description = "Claim result",
+            content = @Content(schema = @Schema(implementation = ClaimEnvelope.class))),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
             responseCode = "400",
             description = "Invalid request",
@@ -217,7 +227,8 @@ public class PaymentClaimController {
       responses = {
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
             responseCode = "200",
-            description = "Claim result"),
+            description = "Claim result",
+            content = @Content(schema = @Schema(implementation = ClaimEnvelope.class))),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
             responseCode = "400",
             description = "Invalid request",

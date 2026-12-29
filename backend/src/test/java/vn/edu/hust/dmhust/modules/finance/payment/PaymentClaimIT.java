@@ -304,6 +304,7 @@ class PaymentClaimIT {
           List.of(),
           issuedAt.plusSeconds(1));
     });
+    var settledBalances = data(read(INVOICES, owner), 200);
     var child = data(submit(owner, invoice, UUID.randomUUID(), "30", originalId, png()), 200);
     assertThat(claimId(child)).isNotEqualTo(originalId);
     assertThat(child.path("priorClaimId").asText()).isEqualTo(originalId.toString());
@@ -328,6 +329,7 @@ class PaymentClaimIT {
                 String.class,
                 claimId(child)))
         .isEqualTo("REJECTED");
+    assertThat(data(read(INVOICES, owner), 200)).isEqualTo(settledBalances);
   }
 
   @Test

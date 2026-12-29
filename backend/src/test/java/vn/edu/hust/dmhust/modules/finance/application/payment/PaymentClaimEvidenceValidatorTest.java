@@ -53,6 +53,18 @@ class PaymentClaimEvidenceValidatorTest {
     assertRejected("application/pdf", pdf(""), Reason.INVALID_CONTENT);
   }
 
+  @Test
+  @Tag("AC-S2-F16-003-01")
+  @Tag("BR-S2-PAY-02")
+  void enforcesDecodedImageLimitIndependentlyOfFileSize() throws IOException {
+    var atLimit = image("PNG", new BufferedImage(5000, 4000, BufferedImage.TYPE_BYTE_BINARY));
+    var overLimit = image("PNG", new BufferedImage(5001, 4000, BufferedImage.TYPE_BYTE_BINARY));
+    assertThat(atLimit.length).isLessThan(PaymentClaimEvidenceValidator.MAX_BYTES);
+    assertThat(overLimit.length).isLessThan(PaymentClaimEvidenceValidator.MAX_BYTES);
+    validator.validate("image/png", atLimit);
+    assertRejected("image/png", overLimit, Reason.INVALID_CONTENT);
+  }
+
   private void assertRejected(String type, byte[] content, Reason reason) {
     assertThatThrownBy(() -> validator.validate(type, content))
         .isInstanceOfSatisfying(
@@ -60,7 +72,10 @@ class PaymentClaimEvidenceValidatorTest {
   }
 
   private static byte[] image(String format) throws IOException {
-    var image = new BufferedImage(4, 4, BufferedImage.TYPE_INT_RGB);
+    return image(format, new BufferedImage(4, 4, BufferedImage.TYPE_INT_RGB));
+  }
+
+  private static byte[] image(String format, BufferedImage image) throws IOException {
     var bytes = new ByteArrayOutputStream();
     assertThat(ImageIO.write(image, format, bytes)).isTrue();
     return bytes.toByteArray();
