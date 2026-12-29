@@ -4,7 +4,7 @@
 
 On 2026-12-29, after the review request covering the six US, 19 AC and technical gates G1–G5 at `bcdbcdbc`, the requester reported verbatim: “lead đã duyệt hết rồi nhé”. This records the lead's approval as relayed by the requester. It supersedes the earlier pending-lead statements below. The original review findings document the rationale and proposed tests.
 
-The remaining handoffs are the receiving bank's validated QR example and canonical transaction field from Finance, and the relevant owners' contract review for identity, evidence/audit, postings, events and clearance. Their separate confirmations and runtime evidence have not been supplied in this message. The feature-specific registry delta retains the existing implementation blockers.
+The remaining handoffs are the receiving bank's validated QR example and canonical transaction field from Finance, and the relevant owners' contract review for identity, evidence/audit, postings, events and clearance. Their separate confirmations and runtime evidence have not been supplied in this message. See the latest status in [the planning gate and analysis record](plan-gate.md#analysis-remediation-record).
 
 Baseline: `f9bf06ca3eb8443dc3ba461153c197871fd304c6` on main. C owns WBS 2.07 and its WBS 2.06 financial basis. The WBS CSV row `2,2.07,` describes planned work. `backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md` (§ Decision) and PAY-Q04 assign payment authority to Active Finance Staff. The BSP index (§ Approval record) records the process decision. `backend/docs/reviews/sprint2/04-design-gate.md` (F16 row) records the historical gate. This proposal confers no approval.
 
@@ -38,7 +38,7 @@ References for the existing decisions: `backend/docs/reviews/sprint2/26-approval
 - **Original IDs.** US-S1-F01-002/003/005/006 supply module, HTTP, audit and business-calendar constraints. US-S1-F02-005/013 continue to govern authorization and profile approval. US-S1-F05-001/002 own occupancy reads. BR-RM-05/09/15/40/52/53 and BR-RT-22 remain upstream room/room-type constraints (see `specs/005-occupancy-read-access/spec.md`, US-S1-F05-002); payment review acquires no room-management permissions. No historical ID or reviewed decision is superseded.
 - **Deferred.** PAY §2.4 and BIL-Q05 defer refunds, reassignment of credit and write-off. External disputes use Finance exceptions. A dedicated dispute workflow requires later scope.
 
-The feature-specific registry delta proposes additions only. BR-S2-PAY-02 already exists; BR-S2-PAY-01 is proposed from the original BSP. Drafts carry no delivery links or approval reference. Human review must settle affected findings and explicitly authorize derived requirements before implementation.
+The feature-specific registry delta records the original additions, now registered with their draft or blocked status. The reviewed source set is unchanged. See the planning gate for the current contract and implementation prerequisites.
 
 ## Clarification handoff for the lead
 

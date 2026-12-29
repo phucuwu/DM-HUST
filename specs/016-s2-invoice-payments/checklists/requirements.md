@@ -19,7 +19,7 @@ Review baseline `f8b3dbdd`, 2026-12-29. The earlier markers retain their origina
 
 - [ ] CHK001 Can each of the 19 ACs be traced to one story, its original BRs, a method-level test and a task that changes the owning backend files? [spec.md; tasks.md]
 - [ ] CHK002 Do the requirements distinguish current Finance authority, active approved student ownership after checkout, administrator-only denial and identical responses for missing and foreign references? [001-01/02, 004-01; G1]
-- [ ] CHK003 Do all 16 candidate operations define accepted fields, success and error bodies, binary exceptions, replay, operation scope and compatibility with cookie/CSRF/CORS and existing staff invoice reads? [contracts/openapi.proposed.json 0.1.0; contracts/http-handoff.md]
+- [ ] CHK003 Do all 16 candidate operations define accepted fields, success and error bodies, binary exceptions, replay, operation scope and compatibility with cookie/CSRF/CORS and existing staff invoice reads? [contracts/openapi.proposed.json 0.2.0; contracts/http-handoff.md]
 - [ ] CHK004 Are pagination bounds, tie ordering, empty pages and freshness explicit enough for consumer review without adding a client deliverable? [contracts/http-handoff.md §Page and wire examples]
 
 ### Instructions, claims and bank verification

@@ -36,6 +36,14 @@
   "trace_root": "repository root; run trace.py with --source-prefix backend/docs/ (TRC-LAYOUT option B, chosen by the user 2026-11-21)",
   "features": [
     {
+      "id": "S2-F16",
+      "title": "Invoice payments",
+      "wbs": [
+        "2.07"
+      ],
+      "spec_path": "specs/016-s2-invoice-payments/spec.md"
+    },
+    {
       "id": "S1-F01",
       "title": "Backend foundation, reliable database bootstrap, shared API/security foundations and CI",
       "wbs": [
@@ -182,6 +190,16 @@
     }
   ],
   "business_rules": [
+    {
+      "id": "BR-S2-PAY-01",
+      "status": "draft",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| BA decision: BR-S2-PAY-01 |"
+        }
+      ]
+    },
     {
       "id": "BR-AUTH-01",
       "status": "retired",
@@ -3381,6 +3399,256 @@
     }
   ],
   "stories": [
+    {
+      "id": "US-S2-F16-001",
+      "feature": "S2-F16",
+      "title": "Read my issued invoices",
+      "persona": "Student",
+      "wbs": [
+        "2.07"
+      ],
+      "spec_path": "specs/016-s2-invoice-payments/spec.md",
+      "status": "draft",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "PR-S2-PAY-01"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.2 Actors and access"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.4 Payment and settlement states"
+        },
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "BR-AUTH-03"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "BR-AUTH-04"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "BR-AUTH-195"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "BR-S2-PAY-02"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F16-002",
+      "feature": "S2-F16",
+      "title": "Obtain current transfer instructions",
+      "persona": "Student and Active Finance Staff",
+      "wbs": [
+        "2.07"
+      ],
+      "spec_path": "specs/016-s2-invoice-payments/spec.md",
+      "status": "draft",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "PR-S2-PAY-01"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q02 |"
+        },
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "BR-S2-PAY-02"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "BR-AUTH-03"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "BR-AUTH-04"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F16-003",
+      "feature": "S2-F16",
+      "title": "Report and withdraw my transfer",
+      "persona": "Student",
+      "wbs": [
+        "2.07"
+      ],
+      "spec_path": "specs/016-s2-invoice-payments/spec.md",
+      "status": "draft",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "PR-S2-PAY-02"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q01 |"
+        },
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "BR-S2-PAY-02"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "BR-AUTH-03"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "BR-AUTH-04"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "BR-AUTH-195"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F16-004",
+      "feature": "S2-F16",
+      "title": "Verify actual bank receipts",
+      "persona": "Active Finance Staff",
+      "wbs": [
+        "2.07"
+      ],
+      "spec_path": "specs/016-s2-invoice-payments/spec.md",
+      "status": "draft",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "PR-S2-PAY-03"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q02 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q04 |"
+        },
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "BR-S2-PAY-01"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "BR-AUTH-03"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "BR-AUTH-04"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "BR-AUTH-49"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F16-005",
+      "feature": "S2-F16",
+      "title": "Correct an erroneous posting",
+      "persona": "Active Finance Staff",
+      "wbs": [
+        "2.07"
+      ],
+      "spec_path": "specs/016-s2-invoice-payments/spec.md",
+      "status": "draft",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "PR-S2-PAY-04"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q03 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q05 |"
+        },
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "BR-S2-PAY-01"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "BR-AUTH-03"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "BR-AUTH-04"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F16-006",
+      "feature": "S2-F16",
+      "title": "Reconcile downstream financial facts",
+      "persona": "Finance Staff, checkout reviewer and authorized report consumer",
+      "wbs": [
+        "2.07"
+      ],
+      "spec_path": "specs/016-s2-invoice-payments/spec.md",
+      "status": "draft",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "## 4 Cross-process handoffs"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q05 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| NOT-Q04 |"
+        },
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "BR-S2-PAY-02"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "BR-S2-NOT-01"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "BR-S2-NOT-02"
+        }
+      ]
+    },
     {
       "id": "US-S1-F01-001",
       "feature": "S1-F01",
@@ -6615,6 +6883,679 @@
     }
   ],
   "acceptance_criteria": [
+    {
+      "id": "AC-S2-F16-001-01",
+      "story_id": "US-S2-F16-001",
+      "title": "Owned history",
+      "status": "blocked",
+      "kind": "functional",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-195",
+        "BR-S2-PAY-02"
+      ],
+      "given_when_then": "Given an Active student with an approved profile and issued invoices across past and current stays, when they list invoices or open their own detail, then return only their issued records with issue and due dates, original charges, adjustments, confirmed transactions, claim outcomes, outstanding and separate credit, including after their stay ends.",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.2 Actors and access"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "PR-S2-PAY-01"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "BR-AUTH-03"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "BR-AUTH-04"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "BR-AUTH-195"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "BR-S2-PAY-02"
+        }
+      ],
+      "blocked_by": [
+        "G1"
+      ]
+    },
+    {
+      "id": "AC-S2-F16-001-02",
+      "story_id": "US-S2-F16-001",
+      "title": "Protected references",
+      "status": "blocked",
+      "kind": "functional",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-195",
+        "BR-S2-NOT-02"
+      ],
+      "given_when_then": "Given another student's invoice, claim or evidence reference and an unknown reference, when a student requests either directly or follows a notice link, then both denials conceal existence and contents. Deny inactive accounts and students awaiting profile approval on all payment operations.",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "PR-S2-PAY-01"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.2 Actors and access"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "BR-AUTH-03"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "BR-AUTH-04"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "BR-AUTH-195"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "BR-S2-NOT-02"
+        }
+      ],
+      "blocked_by": [
+        "G1"
+      ]
+    },
+    {
+      "id": "AC-S2-F16-002-01",
+      "story_id": "US-S2-F16-002",
+      "title": "Historical account changes",
+      "status": "blocked",
+      "kind": "functional",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04"
+      ],
+      "given_when_then": "Given one effective dormitory receiving account, when Finance changes destination with an effective time and reason, including concurrent changes, then expose only one active account at a time and retain the earlier instructions and reason for verification at the transfer time.",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "PR-S2-PAY-01"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q02 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "BR-AUTH-03"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "BR-AUTH-04"
+        }
+      ],
+      "blocked_by": [
+        "G2"
+      ]
+    },
+    {
+      "id": "AC-S2-F16-002-02",
+      "story_id": "US-S2-F16-002",
+      "title": "One coherent instruction set",
+      "status": "blocked",
+      "kind": "functional",
+      "basis": "BR",
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ],
+      "given_when_then": "Given a positive outstanding amount, when the owner requests instructions before and after an installment, then return bank, beneficiary, account, stable invoice reference and current outstanding as suggested amount. QR encodes the same fields. Indicate one invoice per transfer and permit further distinct installments.",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "PR-S2-PAY-01"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q02 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "BR-S2-PAY-02"
+        }
+      ],
+      "blocked_by": [
+        "G2"
+      ]
+    },
+    {
+      "id": "AC-S2-F16-002-03",
+      "story_id": "US-S2-F16-002",
+      "title": "Fallback and settlement",
+      "status": "blocked",
+      "kind": "functional",
+      "basis": "BR",
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ],
+      "given_when_then": "Given unavailable QR, unavailable authorized destination, or a settled invoice, when the owner requests instructions, then return readable approved fields when only QR fails, keep invoice detail readable when the destination is unavailable, and withhold new instructions after settlement. Reading or scanning changes neither claims nor settlement.",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "PR-S2-PAY-01"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q01 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "BR-S2-PAY-02"
+        }
+      ],
+      "blocked_by": [
+        "G2"
+      ]
+    },
+    {
+      "id": "AC-S2-F16-003-01",
+      "story_id": "US-S2-F16-003",
+      "title": "Submit and retry",
+      "status": "blocked",
+      "kind": "functional",
+      "basis": "BR",
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ],
+      "given_when_then": "Given an owned issued invoice and readable evidence with reported date, amount and bank reference, when the owner submits, retries the exact submission or reports a second distinct transfer, then create one Pending claim per distinct submission with its own reference, invoice, evidence and submission time. Return the existing claim on exact replay. Queue each new claim for Finance. Invalid data, disallowed evidence or failed ownership creates none.",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "PR-S2-PAY-02"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q01 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "BR-S2-PAY-02"
+        }
+      ],
+      "blocked_by": [
+        "G1",
+        "G3"
+      ]
+    },
+    {
+      "id": "AC-S2-F16-003-02",
+      "story_id": "US-S2-F16-003",
+      "title": "Pending across due date",
+      "status": "draft",
+      "kind": "functional",
+      "basis": "BR",
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ],
+      "given_when_then": "Given an undecided claim and positive posted debt, when the Vietnam due date ends and the next day begins, then keep the claim Pending without automatic expiry or financial effect. Mark the outstanding balance overdue only after the due date ends.",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "PR-S2-PAY-02"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.4 Payment and settlement states"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "BR-S2-PAY-02"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F16-003-03",
+      "story_id": "US-S2-F16-003",
+      "title": "Withdraw or race a decision",
+      "status": "blocked",
+      "kind": "functional",
+      "basis": "BR",
+      "br_ids": [
+        "BR-S2-PAY-02",
+        "BR-AUTH-03",
+        "BR-AUTH-04"
+      ],
+      "given_when_then": "Given an owner withdrawal and Finance decision targeting the same Pending claim, when both attempt to complete concurrently, then allow only one transition. Withdrawal retains the history, removes the claim from pending review and posts nothing. A completed decision survives a later withdrawal. Deny another student's withdrawal.",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "PR-S2-PAY-02"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "PR-S2-PAY-03"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q01 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "BR-S2-PAY-02"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "BR-AUTH-03"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "BR-AUTH-04"
+        }
+      ],
+      "blocked_by": [
+        "G1",
+        "G4"
+      ]
+    },
+    {
+      "id": "AC-S2-F16-003-04",
+      "story_id": "US-S2-F16-003",
+      "title": "Resubmit or report after settlement",
+      "status": "draft",
+      "kind": "functional",
+      "basis": "BR",
+      "br_ids": [
+        "BR-S2-PAY-01",
+        "BR-S2-PAY-02"
+      ],
+      "given_when_then": "Given a rejected or withdrawn claim, or a distinct transfer sent before the invoice became settled, when the owner reports corrected information or the already-sent transfer, then link a fresh submission to the prior claim for corrections on that same invoice, retain original outcomes and reasons, and allow a distinct already-sent transfer to enter ordinary verification after settlement.",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "PR-S2-PAY-02"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "PR-S2-PAY-04"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q01 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "BR-S2-PAY-01"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "BR-S2-PAY-02"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F16-004-01",
+      "story_id": "US-S2-F16-004",
+      "title": "Finance authority and verification",
+      "status": "blocked",
+      "kind": "functional",
+      "basis": "BR",
+      "br_ids": [
+        "BR-S2-PAY-01",
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ],
+      "given_when_then": "Given an Active Finance member reviewing a claim from any building, when they compare it with independently accessed receiving-bank evidence, then permit direct confirmation only after verifying actual amount and currency, bank identity, received date, destination effective at that time and a valid single obligation. Record actor, receipt identity and confirmation time. Deny inactive Finance and an administrator holding only the administrator role.",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "PR-S2-PAY-03"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "BR-S2-PAY-01"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "BR-AUTH-03"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "BR-AUTH-04"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "BR-AUTH-49"
+        }
+      ],
+      "blocked_by": [
+        "G1",
+        "G3",
+        "G4"
+      ]
+    },
+    {
+      "id": "AC-S2-F16-004-02",
+      "story_id": "US-S2-F16-004",
+      "title": "Unverified and exception cases",
+      "status": "blocked",
+      "kind": "functional",
+      "basis": "BR",
+      "br_ids": [
+        "BR-S2-PAY-01",
+        "BR-S2-PAY-02"
+      ],
+      "given_when_then": "Given a screenshot alone, verified unclaimed funds, ambiguous destination linkage or a split transfer, when Finance reviews the item, then keep an unverified claim Pending or reject it with a reason. Hold unclaimed, unidentified or split receipts in Finance exceptions until a valid single-invoice link and required claim are verified. None affects posted balances.",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "PR-S2-PAY-03"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "BR-S2-PAY-01"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "BR-S2-PAY-02"
+        }
+      ],
+      "blocked_by": [
+        "G4"
+      ]
+    },
+    {
+      "id": "AC-S2-F16-004-03",
+      "story_id": "US-S2-F16-004",
+      "title": "Concurrent duplicates",
+      "status": "blocked",
+      "kind": "functional",
+      "basis": "BR",
+      "br_ids": [
+        "BR-S2-PAY-01"
+      ],
+      "given_when_then": "Given two confirmations of one bank transaction in its receiving account, on the same or different invoices, when requests race or replay, then commit at most one active posting and matching claim decision and balance. Leave a competing cross-invoice claim unresolved for Finance without disclosing the credited invoice to its claimant.",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "PR-S2-PAY-03"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q02 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "BR-S2-PAY-01"
+        }
+      ],
+      "blocked_by": [
+        "G4"
+      ]
+    },
+    {
+      "id": "AC-S2-F16-004-04",
+      "story_id": "US-S2-F16-004",
+      "title": "Distinct receipts and actual amounts",
+      "status": "blocked",
+      "kind": "functional",
+      "basis": "BR",
+      "br_ids": [
+        "BR-S2-PAY-01",
+        "BR-S2-PAY-02"
+      ],
+      "given_when_then": "Given a 1,000,000 VND adjusted charge and two verified receipts with distinct bank identities but the same submitted reference, when Finance confirms actual amounts of 400,000 and 700,000 VND against their respective claims, then leave 600,000 outstanding after the first and 100,000 credit on this invoice after the second. Preserve positive debt on other invoices.",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "PR-S2-PAY-03"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q03 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q05 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "BR-S2-PAY-01"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "BR-S2-PAY-02"
+        }
+      ],
+      "blocked_by": [
+        "G4"
+      ]
+    },
+    {
+      "id": "AC-S2-F16-005-01",
+      "story_id": "US-S2-F16-005",
+      "title": "Reverse with an explanation",
+      "status": "blocked",
+      "kind": "functional",
+      "basis": "BR",
+      "br_ids": [
+        "BR-S2-PAY-01",
+        "BR-AUTH-03",
+        "BR-AUTH-04"
+      ],
+      "given_when_then": "Given an erroneous posting with its original evidence and bank record available, when Finance verifies the error and reverses it, then require a reason and time, link the reversal to the original identity and posting, preserve prior actor and decision, and expose only the permitted correction to affected owners. An unexplained reversal has no effect.",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "PR-S2-PAY-04"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q03 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "BR-S2-PAY-01"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "BR-AUTH-03"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "BR-AUTH-04"
+        }
+      ],
+      "blocked_by": [
+        "G4"
+      ]
+    },
+    {
+      "id": "AC-S2-F16-005-02",
+      "story_id": "US-S2-F16-005",
+      "title": "Eligible move or rollback",
+      "status": "blocked",
+      "kind": "functional",
+      "basis": "BR",
+      "br_ids": [
+        "BR-S2-PAY-01"
+      ],
+      "given_when_then": "Given a wrong-invoice posting and a verified correct obligation and its required claim, when Finance moves the receipt, including an attempt that fails between the two changes, then commit linked reversal and corrected posting under one receipt identity with both balances, or retain the entire pre-attempt state. Retry yields at most one active effect.",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "PR-S2-PAY-04"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q03 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "BR-S2-PAY-01"
+        }
+      ],
+      "blocked_by": [
+        "G4"
+      ]
+    },
+    {
+      "id": "AC-S2-F16-005-03",
+      "story_id": "US-S2-F16-005",
+      "title": "Ineligible target",
+      "status": "blocked",
+      "kind": "functional",
+      "basis": "BR",
+      "br_ids": [
+        "BR-S2-PAY-01"
+      ],
+      "given_when_then": "Given a verified wrong-invoice error whose target claim or single link is missing, when Finance reverses the error, then recompute the source balance, retain the receipt in Finance exceptions with its history and zero active postings, and allow linked reposting only after both prerequisites hold.",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "PR-S2-PAY-04"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q03 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "BR-S2-PAY-01"
+        }
+      ],
+      "blocked_by": [
+        "G4"
+      ]
+    },
+    {
+      "id": "AC-S2-F16-006-01",
+      "story_id": "US-S2-F16-006",
+      "title": "Clearance and historical reporting",
+      "status": "blocked",
+      "kind": "functional",
+      "basis": "BR",
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ],
+      "given_when_then": "Given partial, fully paid and zero-adjusted invoices, a later adjustment or reversal, and a selected report time, when Finance supplies balance facts for checkout and reporting, then derive Unpaid, Partially Paid, Paid or Settled by adjustment from adjusted charges and net posted receipts. Keep credit and overdue separate. Use original due date, only events posted by the selected time, and preserve service period. Clearance needs all positive debts settled and final charges complete.",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "## 4 Cross-process handoffs"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q05 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.4 Payment and settlement states"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "BR-S2-PAY-02"
+        }
+      ],
+      "blocked_by": [
+        "G5"
+      ]
+    },
+    {
+      "id": "AC-S2-F16-006-02",
+      "story_id": "US-S2-F16-006",
+      "title": "Scoped decision events",
+      "status": "blocked",
+      "kind": "functional",
+      "basis": "BR",
+      "br_ids": [
+        "BR-S2-NOT-01",
+        "BR-S2-NOT-02"
+      ],
+      "given_when_then": "Given a confirmed or rejected claim or permitted posting correction, when the outcome becomes available to notifications, then supply A with recorded time, outcome, invoice reference and allowed recipient context, excluding private bank evidence. A correction preserves the prior decision. Notice delivery or read status never changes settlement.",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "## 4 Cross-process handoffs"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "PR-S2-PAY-03"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "PR-S2-PAY-04"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "BR-S2-NOT-01"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "BR-S2-NOT-02"
+        }
+      ],
+      "blocked_by": [
+        "G5"
+      ]
+    },
+    {
+      "id": "AC-S2-F16-006-03",
+      "story_id": "US-S2-F16-006",
+      "title": "Financial evidence and audit",
+      "status": "blocked",
+      "kind": "functional",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-04",
+        "BR-S2-NOT-02"
+      ],
+      "given_when_then": "Given financial evidence and its linked audit trail, including a correction or unresolved case, when authorized Finance reviews history or a record reaches its retention boundary, then retain evidence and linked audit for at least ten years from accounting year-end and longer for applicable dependencies or unresolved cases. Preserve actor, time, reason and links. Deny unauthorized evidence access and keep raw attachments out of general audit and notice payloads.",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| NOT-Q04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "PR-S2-PAY-04"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "BR-AUTH-04"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "BR-S2-NOT-02"
+        }
+      ],
+      "blocked_by": [
+        "G3",
+        "G5"
+      ]
+    },
     {
       "id": "AC-S1-F01-001-01",
       "story_id": "US-S1-F01-001",
