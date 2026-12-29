@@ -121,7 +121,8 @@ modules/accommodation/                     (D; exists with read-only Sprint 1 co
 │   │                                      decide), ReadCancellationRequestHandler
 │   ├── residencyevent/                    ManageResidencyEventHandler (correct, reverse),
 │   │                                      ReadResidencyEventHandler
-│   ├── clearance/                         ManageClearanceHandler (open, evaluate),
+│   ├── clearance/                         ManageClearanceHandler (evaluate, feed),
+│   │                                      ClearanceJobs, ManageClearanceReviewItemHandler,
 │   │                                      ReadClearanceHandler
 │   ├── outcome/                           ReadAssignmentOutcomeHandler (feed source)
 │   └── port/read/                         *ReadRepository + *Row records, one per file
@@ -135,7 +136,7 @@ modules/accommodation/                     (D; exists with read-only Sprint 1 co
 └── infrastructure/
     ├── housing/RoomReservationProbeAdapter          exists (C-12)
     ├── application/AssignmentOverlapProbeAdapter     C-13 (S3)
-    ├── finance/FinanceFeedPoller                     C-6 (S5); C-09 is application/billing/ReadResidencyFactsHandler
+    ├── (C-6 is read by application/clearance/ClearanceJobs, S5) C-09 is application/billing/ReadResidencyFactsHandler
     ├── student/CurrentRoomProviderAdapter            C-07 (S7, after OPEN-11)
     ├── notification/…                                C-11, C-15 (S7, after OPEN-23)
     └── persistence/{adapter,entity,jpa}/             RoomAssignmentEntity made writable (S3, [DEC6] Q-LD-8)
@@ -173,7 +174,7 @@ The module dependency graph, and the rule for who declares which interface, are 
 - **Commands:** one `TransactionTemplate` transaction per command, as in `ManageRoomHandler`. The actor check runs before it.
 - **Refusals:** `AuditedOperations.run` writes the `REJECTED` audit after the rollback (001-10, 009-03).
 - **Reads:** `@Transactional(readOnly = true, isolation = REPEATABLE_READ)`.
-- **Clearance evaluation:** never inside the checkout transaction. Checkout commits a PENDING clearance; evaluation runs later in its own transaction (poller or first read). A finance failure therefore never blocks a departure (006-06, SC-006).
+- **Clearance evaluation:** never inside the checkout transaction. Checkout commits a PENDING clearance; evaluation runs later in its own transaction, by a job only (the feed poll or the sweep of PENDING clearances); a read never evaluates (S5-D4). A finance failure therefore never blocks a departure (006-06, SC-006).
 
 ### Lock order per command
 
@@ -195,7 +196,7 @@ Each listed lock is taken in this order, and every check is a fresh query after 
 | Reject request | key → request | Request PENDING | Request, audit, outcome | S4 |
 | Staff cancellation | room tiers → key → requests | ALLOCATED; no PENDING request | Assignment, event, audit, outcome | S4 |
 | Checkout | room tiers → key → stay | CHECKED_IN; effective time not in the future | Assignment, stay, PENDING clearance, event, audit, outcome | S4 |
-| Clearance evaluation | key → stay → clearance → C's read path (C's tiers) | Clearance PENDING or FINAL; C's result | Clearance or review item, audit | S5 |
+| Clearance evaluation | account and student (A's locked read) → key → stays → clearances → C's guard → C's reference and `evaluate` | Clearance PENDING or FINAL; C's result | Clearance or review item, audit | S5 |
 | Correction or reversal | every affected room's tiers → key → stay → events | Latest event (DR-38); capacity; overlap | Events, assignments, audit, outcome | S6 |
 | Housing status change (existing) | building (share) → room (update) → probe reads | Unchanged | Unchanged | — |
 | B's submit (B) | key → C-13 probe reads | B's rules | B's rows | B |
