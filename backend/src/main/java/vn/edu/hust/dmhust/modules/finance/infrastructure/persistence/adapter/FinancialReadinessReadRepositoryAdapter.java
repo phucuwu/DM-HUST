@@ -1,5 +1,7 @@
 package vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter;
 
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,7 +21,9 @@ public class FinancialReadinessReadRepositoryAdapter implements FinancialReadine
   /*
    * One statement, so the head, the student's revisions and the month results share one snapshot.
    * A student's finance revision is the highest ledger revision of a readiness outcome owned by the
-   * student or of a ledger event on one of the student's invoices. No lock is taken.
+   * student or of a ledger event on one of the student's invoices. A change inside the reference
+   * revision but posted after the reference timestamp is reported, because the balance read leaves
+   * it out. No lock is taken.
    */
   private static final String SQL =
       """
@@ -27,20 +31,21 @@ public class FinancialReadinessReadRepositoryAdapter implements FinancialReadine
         SELECT ledger_revision AS committed FROM finance_publication_fence WHERE id=1
       ),
       revisions AS (
-        SELECT o.ledger_revision FROM finance_outcome o
+        SELECT o.ledger_revision,o.posted_at FROM finance_outcome o
         WHERE o.owner=:student AND o.stream='READINESS'
         UNION ALL
-        SELECT e.ledger_revision FROM finance_ledger_event e
+        SELECT e.ledger_revision,e.posted_at FROM finance_ledger_event e
         JOIN finance_invoice i ON i.id=e.invoice_id
         JOIN finance_month_result r ON r.id=i.month_result_id
         WHERE r.student_account_id=:student
       ),
       student_revision AS (
         SELECT COALESCE(max(ledger_revision) FILTER (WHERE ledger_revision<=:reference),0) AS at_reference,
-               COALESCE(max(ledger_revision),0) AS latest
+               COALESCE(max(ledger_revision),0) AS latest,
+               COALESCE(bool_or(ledger_revision<=:reference AND posted_at>:asOf),false) AS after_as_of
         FROM revisions
       )
-      SELECT f.committed,s.at_reference,s.latest,m.billing_month,m.state,
+      SELECT f.committed,s.at_reference,s.latest,s.after_as_of,m.billing_month,m.state,
         EXISTS(SELECT 1 FROM finance_invoice i WHERE i.month_result_id=m.id) AS has_invoice,
         EXISTS(SELECT 1 FROM finance_month_result_revision v
                WHERE v.id=m.current_revision_id AND v.result_id=m.id
@@ -60,14 +65,19 @@ public class FinancialReadinessReadRepositoryAdapter implements FinancialReadine
   // TRACE: US-S2-F15-009 AC-S2-F15-009-02 AC-S2-F15-009-03
   @Override
   public FinancialReadinessSourceRow read(
-      UUID studentAccountId, Set<LocalDate> requiredMonths, long referenceRevision) {
+      UUID studentAccountId,
+      Set<LocalDate> requiredMonths,
+      long referenceRevision,
+      Instant referenceAsOf) {
     Objects.requireNonNull(studentAccountId);
+    Objects.requireNonNull(referenceAsOf);
     if (requiredMonths.isEmpty() || referenceRevision < 0)
       throw new IllegalArgumentException("Invalid readiness source request");
     var p =
         new MapSqlParameterSource("student", studentAccountId)
             .addValue("months", List.copyOf(requiredMonths))
-            .addValue("reference", referenceRevision);
+            .addValue("reference", referenceRevision)
+            .addValue("asOf", Timestamp.from(referenceAsOf));
     FinancialReadinessSourceRow row =
         jdbc.query(
             SQL,
@@ -78,6 +88,7 @@ public class FinancialReadinessReadRepositoryAdapter implements FinancialReadine
                   long committed = rs.getLong("committed");
                   long atReference = rs.getLong("at_reference");
                   long latest = rs.getLong("latest");
+                  boolean afterAsOf = rs.getBoolean("after_as_of");
                   var months = new ArrayList<MonthRow>();
                   do {
                     var month = rs.getDate("billing_month");
@@ -89,7 +100,8 @@ public class FinancialReadinessReadRepositoryAdapter implements FinancialReadine
                               rs.getBoolean("has_invoice"),
                               rs.getBoolean("current_revision")));
                   } while (rs.next());
-                  return new FinancialReadinessSourceRow(committed, atReference, latest, months);
+                  return new FinancialReadinessSourceRow(
+                      committed, atReference, latest, afterAsOf, months);
                 });
     if (row == null) throw new IllegalStateException("Missing publication fence");
     if (referenceRevision > row.committedRevision())

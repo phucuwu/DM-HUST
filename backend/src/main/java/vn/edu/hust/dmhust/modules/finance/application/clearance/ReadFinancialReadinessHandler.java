@@ -25,7 +25,8 @@ import vn.edu.hust.dmhust.modules.finance.domain.FinancialReadinessPolicy;
  *
  * <p>Lock-free reads in the caller's transaction; nothing is written. The debt is read at the
  * reference first, then one later statement reads the month results and the student's latest
- * finance revision. Any change to the student committed after the reference therefore shows as
+ * finance revision. Any change to the student committed after the reference revision, or inside it
+ * but posted after the reference timestamp (which the balance read excludes), therefore shows as
  * {@code STALE_REFERENCE}, so a stale reference can never read as debt-free.
  */
 public final class ReadFinancialReadinessHandler {
@@ -65,14 +66,16 @@ public final class ReadFinancialReadinessHandler {
             ? Optional.of(page.totals().positiveOutstanding())
             : Optional.empty();
 
-    var source = sources.read(studentAccountId, months, reference.ledgerRevision());
+    var source =
+        sources.read(studentAccountId, months, reference.ledgerRevision(), reference.asOf());
     var result =
         finalCharges.evaluate(
             months, source.months().stream().map(ReadFinancialReadinessHandler::month).toList());
 
     var reasons = EnumSet.noneOf(FinancialReadinessResult.IncompleteReason.class);
     if (debt.isEmpty()) reasons.add(FinancialReadinessResult.IncompleteReason.BALANCE_INCOMPLETE);
-    if (source.studentLatestRevision() > reference.ledgerRevision())
+    if (source.studentLatestRevision() > reference.ledgerRevision()
+        || source.studentChangedAfterReferenceTime())
       reasons.add(FinancialReadinessResult.IncompleteReason.STALE_REFERENCE);
     if (!result.inconsistent().isEmpty())
       reasons.add(FinancialReadinessResult.IncompleteReason.INCONSISTENT_RESULT);

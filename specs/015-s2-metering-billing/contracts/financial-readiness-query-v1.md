@@ -50,7 +50,7 @@ C computes, in this order:
 
 **Student finance revision** = highest ledger revision of a `READINESS` outcome owned by the student or of a ledger event on one of the student's invoices. `financeRevision` returned is the value at the reference; D compares it with `ReadinessEvent.financeRevision` it has consumed.
 
-**Stale reference rule.** If the student's latest revision is greater than `reference.ledgerRevision`, the answer is `FINANCE_INCOMPLETE` with unknown debt. Because step 2 runs after step 1 and after the reference was captured, any change committed between them is caught; a stale cut can never read debt-free (proved by `FinancialReadinessIT#incompleteStaleOrInconsistentSourcesNeverReadAsDebtFree` and the reopen case). Under D's billing guard no C writer for that student can commit, so a reference captured after the guard is never stale.
+**Stale reference rule.** A reference has two components, `asOf` and `ledgerRevision`, and the balance read applies both (a posting counts only if its revision is at or below `ledgerRevision` **and** it was posted at or before `asOf`). Freshness is therefore checked against both: if the student's latest revision is greater than `reference.ledgerRevision`, **or** any change of the student at or below `reference.ledgerRevision` was posted after `reference.asOf`, the answer is `FINANCE_INCOMPLETE` with unknown debt (`STALE_REFERENCE`). The second case covers a reference captured with a past `asOf`: `captureReadReference` pairs it with the current head, so the balance read would leave out an issued invoice whose `ISSUED` month result the source read still sees, and the answer would otherwise read debt-free (proved by `FinancialReadinessIT#aPastTimestampThatExcludesTheStudentsCommittedChangesNeverReadsAsDebtFree`). Because step 2 runs after step 1 and after the reference was captured, any change committed between them is caught; a stale cut can never read debt-free (proved by `FinancialReadinessIT#incompleteStaleOrInconsistentSourcesNeverReadAsDebtFree` and the reopen case). Under D's billing guard no C writer for that student can commit, so a reference captured after the guard is never stale.
 
 | Situation | hasPositivePostedDebt | Blocks |
 | --- | --- | --- |
@@ -58,7 +58,7 @@ C computes, in this order:
 | Any invoice positive, even not yet due | `true` | `POSITIVE_POSTED_BALANCE` |
 | Month missing / preview / reopened | (as computed) | `UNRESOLVED_FINAL_CHARGES` |
 | Balance incomplete (missing lines, unreconciled ledger) | empty | `FINANCE_INCOMPLETE` |
-| Change after the reference | empty | `FINANCE_INCOMPLETE` |
+| Change after the reference revision, or inside it but posted after `reference.asOf` | empty | `FINANCE_INCOMPLETE` |
 | ISSUED without invoice / NO_CHARGE with invoice / missing current revision | (as computed) | `FINANCE_INCOMPLETE` + `UNRESOLVED_FINAL_CHARGES` |
 | Reference beyond the committed head | — | `IllegalArgumentException` before any effect |
 
@@ -98,7 +98,7 @@ Open sub-questions: whether held-place (`Allocated`) months need a final result;
 | --- | --- | --- |
 | R-1 | Stay scope: option A (D passes interval) or B (C reads #233 facts with the expected stay revision)? | D + C (A for C), lead if disputed |
 | R-2 | Required months: do held-place (`Allocated`, before arrival) months need an ISSUED/NO_CHARGE result? Zero-segment stays: no months (ready on debt alone) or refuse? | D + C; BA/lead if rule unclear |
-| R-3 | Accept the stale-reference rule (any student finance change after the reference → `FINANCE_INCOMPLETE`) and "capture reference after the billing guard" for finalize? | D |
+| R-3 | Accept the stale-reference rule (any student finance change after the reference revision, or posted after the reference time → `FINANCE_INCOMPLETE`) and "capture reference after the billing guard" for finalize? | D |
 | R-4 | `hasPositivePostedDebt` as `Optional<Boolean>`; `readyFor(expected)` as the predicate | D |
 | R-5 | No actor parameter (D authorizes before the trusted call), versus D's C-10 row "trusted actor" | D + lead |
 | R-6 | May D (or its staff UI) see which months are unresolved, or only the category? | D + BA-9 owner (lead) |

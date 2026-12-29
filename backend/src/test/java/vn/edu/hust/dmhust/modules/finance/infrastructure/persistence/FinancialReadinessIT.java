@@ -157,6 +157,31 @@ class FinancialReadinessIT {
   }
 
   @Test
+  @Tag("AC-S2-F15-009-03")
+  void aPastTimestampThatExcludesTheStudentsCommittedChangesNeverReadsAsDebtFree()
+      throws Exception {
+    var f = fixture();
+    original(f, f.student, 10, DUE, true); // issued and posted at ISSUE, unpaid
+    // The head includes the issue, but the timestamp predates it, so the balance read leaves the
+    // original posting out while the month source still sees the ISSUED result.
+    var past = f.balances.captureReadReference(ISSUE.minusSeconds(86400));
+
+    var result = f.handler.evaluate(f.student, Set.of(OCT), past);
+    assertThat(result.ready()).isFalse();
+    assertThat(result.hasPositivePostedDebt()).isEmpty();
+    assertThat(result.sourceComplete()).isFalse();
+    assertThat(result.incompleteReasons()).containsExactly(IncompleteReason.STALE_REFERENCE);
+    assertThat(result.blockingCategories()).containsExactly(ReadinessBlock.FINANCE_INCOMPLETE);
+
+    var atIssue =
+        f.handler.evaluate(f.student, Set.of(OCT), f.balances.captureReadReference(ISSUE));
+    assertThat(atIssue.sourceComplete()).isTrue();
+    assertThat(atIssue.hasPositivePostedDebt()).contains(true);
+    assertThat(atIssue.blockingCategories())
+        .containsExactly(ReadinessBlock.POSITIVE_POSTED_BALANCE);
+  }
+
+  @Test
   @Tag("AC-S2-F15-009-04")
   void evaluationWritesNothingAndDoesNotWaitForAHeldFinanceWriter() throws Exception {
     var f = fixture();
