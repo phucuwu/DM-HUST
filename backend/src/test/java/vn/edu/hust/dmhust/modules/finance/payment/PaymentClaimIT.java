@@ -1,6 +1,7 @@
 package vn.edu.hust.dmhust.modules.finance.payment;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -36,6 +37,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletResponse;
@@ -307,6 +309,86 @@ class PaymentClaimIT {
     assertThat(child.path("priorClaimId").asText()).isEqualTo(originalId.toString());
     assertThat(child.path("status").asText()).isEqualTo("PENDING");
     assertThat(data(withdraw(owner, originalId, withdrawalId), 200)).isEqualTo(original);
+
+    jdbc.update(
+        """
+        INSERT INTO finance_payment_claim_decision(claim_id,status,decided_at,decided_by,permitted_reason)
+        VALUES (?,'REJECTED',?,?,'Synthetic review reason')
+        """,
+        claimId(child),
+        Timestamp.from(clock.instant()),
+        finance);
+    var afterRejection =
+        data(submit(owner, invoice, UUID.randomUUID(), "35", claimId(child), png()), 200);
+    assertThat(afterRejection.path("priorClaimId").asText()).isEqualTo(claimId(child).toString());
+    assertThat(afterRejection.path("status").asText()).isEqualTo("PENDING");
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT status FROM finance_payment_claim_decision WHERE claim_id=?",
+                String.class,
+                claimId(child)))
+        .isEqualTo("REJECTED");
+  }
+
+  @Test
+  @Tag("AC-S2-F16-003-01")
+  @Tag("BR-S2-PAY-02")
+  void databaseEnforcesPrivateEvidenceAndImmutableClaimHistory() throws Exception {
+    var owner = approvedStudent("f16-claim-history", "STUDYING");
+    var invoice = issue(owner, LocalDate.of(2026, 11, 1), 100);
+    var claim = claimId(data(submit(owner, invoice, UUID.randomUUID(), "25", null, png()), 200));
+    assertThatThrownBy(() ->
+            jdbc.update(
+                "INSERT INTO finance_payment_claim_evidence(id,content_type,content) VALUES (?,'text/plain',?)",
+                UUID.randomUUID(),
+                new byte[] {1}))
+        .isInstanceOf(DataIntegrityViolationException.class)
+        .hasMessageContaining("ck_payment_claim_evidence_type");
+    assertThatThrownBy(() ->
+            jdbc.update(
+                "INSERT INTO finance_payment_claim_evidence(id,content_type,content) VALUES (?,'image/png',NULL)",
+                UUID.randomUUID()))
+        .isInstanceOf(DataIntegrityViolationException.class)
+        .hasMessageContaining("null value in column \"content\"");
+    var anotherInvoice = issue(owner, LocalDate.of(2026, 10, 1), 100);
+    assertThatThrownBy(() ->
+            jdbc.update(
+                """
+                WITH evidence AS (
+                  INSERT INTO finance_payment_claim_evidence(id,content_type,content)
+                  VALUES (?,'image/png',?) RETURNING id
+                )
+                INSERT INTO finance_payment_claim(id,invoice_id,prior_claim_id,reported_date,
+                  reported_amount_vnd,reported_reference,submitted_at)
+                SELECT id,?,?,DATE '2026-11-30',25,'different invoice',CURRENT_TIMESTAMP FROM evidence
+                """,
+                UUID.randomUUID(),
+                PNG,
+                anotherInvoice,
+                claim))
+        .isInstanceOf(DataIntegrityViolationException.class)
+        .hasMessageContaining("fk_payment_claim_prior_invoice");
+    assertThatThrownBy(() ->
+            jdbc.update(
+                "UPDATE finance_payment_claim SET reported_reference='changed' WHERE id=?", claim))
+        .isInstanceOf(DataIntegrityViolationException.class)
+        .hasMessageContaining("Finance history is append-only");
+    var terminal = data(withdraw(owner, claim, UUID.randomUUID()), 200);
+    assertThat(terminal.path("status").asText()).isEqualTo("WITHDRAWN");
+    assertThatThrownBy(() ->
+            jdbc.update(
+                """
+                INSERT INTO finance_payment_claim_decision(claim_id,status,decided_at,decided_by)
+                VALUES (?,'CONFIRMED',CURRENT_TIMESTAMP,?)
+                """,
+                claim,
+                finance))
+        .isInstanceOf(DataIntegrityViolationException.class)
+        .hasMessageContaining("finance_payment_claim_decision_pkey");
+    assertThatThrownBy(
+            () -> jdbc.update("DELETE FROM finance_payment_claim_decision WHERE claim_id=?", claim))
+        .isInstanceOf(DataIntegrityViolationException.class)
+        .hasMessageContaining("Finance history is append-only");
   }
 
   @Test

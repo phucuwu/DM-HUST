@@ -13,6 +13,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import org.springframework.dao.InvalidDataAccessApiUsageException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
@@ -195,8 +196,11 @@ public final class ManagePaymentClaimHandler {
   private Claim replay(FinanceRequest request) {
     try {
       return requests.claim(request).map(decodeClaim).orElse(null);
-    } catch (IllegalArgumentException failure) {
-      if ("IDEMPOTENCY_CONFLICT".equals(failure.getMessage()))
+    } catch (InvalidDataAccessApiUsageException | IllegalArgumentException failure) {
+      var cause =
+          failure instanceof InvalidDataAccessApiUsageException ? failure.getCause() : failure;
+      if (cause instanceof IllegalArgumentException invalid
+          && "IDEMPOTENCY_CONFLICT".equals(invalid.getMessage()))
         throw DomainException.conflict("IDEMPOTENCY_CONFLICT", "Request ID already used.");
       throw failure;
     }
