@@ -2,6 +2,7 @@ package vn.edu.hust.dmhust.modules.application.application.review;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -116,6 +117,12 @@ public class ManageReviewHandler {
     Integer done =
         transaction.execute(status -> {
           List<Overdue> due = applications.overdueForUpdate(clock.instant(), limit);
+          if (due.isEmpty()) {
+            return 0;
+          }
+          List<Application> rejected = new ArrayList<>(due.size());
+          List<ReviewDecision> reviews = new ArrayList<>(due.size());
+          List<AuditEntry> entries = new ArrayList<>(due.size());
           for (Overdue o : due) {
             Application application = o.application();
             long seen = application.revision();
@@ -123,9 +130,9 @@ public class ManageReviewHandler {
             application.decide(ReviewResult.REJECTED);
             ReviewDecision review =
                 ReviewDecision.rejectAtDeadline(application, seen, o.reviewDeadline(), calendar);
-            applications.save(application, null, false);
-            applications.createReview(review);
-            audit.record(
+            rejected.add(application);
+            reviews.add(review);
+            entries.add(
                 AuditEntry.withoutAccount(
                     ActorType.SYSTEM,
                     "APPLICATION_REJECTED",
@@ -134,6 +141,9 @@ public class ManageReviewHandler {
                     Map.of("status", before),
                     values(application, review)));
           }
+          applications.saveRejectedBatch(rejected);
+          applications.createReviewsBatch(reviews);
+          audit.recordBatch(entries);
           return due.size();
         });
     return done == null ? 0 : done;

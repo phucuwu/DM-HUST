@@ -2,12 +2,18 @@ package vn.edu.hust.dmhust.modules.application.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import vn.edu.hust.dmhust.modules.application.application.review.ManageReviewHandler;
 import vn.edu.hust.dmhust.modules.application.support.ApplicationWebIT;
+import vn.edu.hust.dmhust.modules.housing.support.HousingPrincipals;
 
 /** S2-F13 T062: applications left unreviewed at the review deadline are rejected. */
 class ReviewDeadlineJobIT extends ApplicationWebIT {
@@ -80,5 +86,161 @@ class ReviewDeadlineJobIT extends ApplicationWebIT {
     Response appeal = fileAppeal(student, s.id(), "Tôi chưa được xét");
     assertThat(appeal.status()).isEqualTo(201);
     assertThat(appeal.data().get("appeal").get("status").asText()).isEqualTo("PENDING");
+  }
+
+  @Test
+  @Tag("AC-S2-F13-005-08")
+  @Tag("AC-S2-F13-009-03")
+  void moreThanOneBatchOfOverdueApplicationsIsRejectedWithParityToSingleRejection() {
+    UUID intake = openIntake();
+    UUID manualIntake = openIntake();
+    Instant deadline = NOW.minusSeconds(3_600);
+
+    // One manual rejection as the parity reference for JSON audit keys and column shape.
+    Response manual = submitted(eligibleStudent(), manualIntake);
+    assertThat(reject(manual.id(), 1, "Quá hạn xét duyệt").status()).isEqualTo(200);
+    Map<String, Object> manualAudit =
+        jdbc.queryForMap(
+            "SELECT old_values::text AS old_values, new_values::text AS new_values"
+                + " FROM audit_event WHERE event_type = 'APPLICATION_REJECTED' AND target_id = ?",
+            manual.id().toString());
+    List<String> manualOldKeys =
+        jdbc.queryForList(
+            "SELECT k FROM audit_event, jsonb_object_keys(old_values) k"
+                + " WHERE event_type = 'APPLICATION_REJECTED' AND target_id = ? ORDER BY k",
+            String.class,
+            manual.id().toString());
+    List<String> manualNewKeys =
+        jdbc.queryForList(
+            "SELECT k FROM audit_event, jsonb_object_keys(new_values) k"
+                + " WHERE event_type = 'APPLICATION_REJECTED' AND target_id = ? ORDER BY k",
+            String.class,
+            manual.id().toString());
+    assertThat(manualAudit.get("old_values")).isNotNull();
+
+    // Seed 105 overdue applications (55 SUBMITTED rev=1, 50 UNDER_REVIEW rev=2) directly for speed.
+    UUID staff = HousingPrincipals.ACCOMMODATION_STAFF.accountId();
+    List<UUID> overdueIds = new ArrayList<>(105);
+    for (int i = 0; i < 105; i++) {
+      UUID studentId = UUID.randomUUID();
+      UUID appId = UUID.randomUUID();
+      overdueIds.add(appId);
+      boolean underReview = i >= 55;
+      jdbc.update(
+          "INSERT INTO user_account (id, login_email, classification, password_hash,"
+              + " must_change_password, is_active, created_at, updated_at, version)"
+              + " VALUES (?, ?, 'STUDENT', 'fixture-not-a-hash', false, true, now(), now(), 0)",
+          studentId,
+          "batch-" + studentId + "@example.test");
+      jdbc.update(
+          "INSERT INTO student (account_id, student_id, full_name, enrollment_status,"
+              + " profile_status, submitted_at, reviewed_at, reviewed_by, reviewed_by_role,"
+              + " created_at, updated_at)"
+              + " VALUES (?, ?, 'Batch Student', 'STUDYING', 'APPROVED', now(), now(), ?,"
+              + " 'HOUSING_MANAGER', now(), now())",
+          studentId,
+          String.format("BT%06d", i),
+          staff);
+      jdbc.update(
+          "INSERT INTO accommodation_application (id, reference, intake_id, student_account_id,"
+              + " status, stay_start, stay_end, preferences, claims_disability, claims_hardship,"
+              + " declaration_accepted, submitted_at, application_time, revision)"
+              + " VALUES (?, ?, ?, ?, ?, ?, ?, 'Batch pref', false, true, true, ?, ?, ?)",
+          appId,
+          String.format("APP-B-%06d", i),
+          intake,
+          studentId,
+          underReview ? "UNDER_REVIEW" : "SUBMITTED",
+          STAY_START,
+          STAY_END,
+          Timestamp.from(NOW.minusSeconds(20 * 86_400L - i)),
+          Timestamp.from(NOW.minusSeconds(20 * 86_400L - i)),
+          underReview ? 2L : 1L);
+    }
+
+    closeWindow(intake, deadline.minusSeconds(7 * 86_400), deadline);
+
+    int firstBatch = reviews.rejectOverdue(100);
+    int secondBatch = reviews.rejectOverdue(100);
+    int thirdBatch = reviews.rejectOverdue(100);
+    assertThat(firstBatch).isEqualTo(100);
+    assertThat(secondBatch).isEqualTo(5);
+    assertThat(thirdBatch).isZero();
+
+    // Verify all 105 applications updated with exact revision increment.
+    assertThat(
+            count(
+                "SELECT count(*) FROM accommodation_application"
+                    + " WHERE intake_id = ? AND status = 'REJECTED'",
+                intake))
+        .isEqualTo(105);
+    assertThat(
+            count(
+                "SELECT count(*) FROM accommodation_application"
+                    + " WHERE intake_id = ? AND revision IN (2, 3)",
+                intake))
+        .isEqualTo(105);
+
+    // Verify all 105 review rows match deadline rejection invariants.
+    assertThat(
+            count(
+                "SELECT count(*) FROM application_review r"
+                    + " JOIN accommodation_application a ON a.id = r.application_id"
+                    + " WHERE a.intake_id = ?"
+                    + " AND r.decision = 'REJECTED'"
+                    + " AND r.reason = 'Quá hạn xét duyệt'"
+                    + " AND r.disability_point = 0 AND r.hardship_point = 0"
+                    + " AND r.evidence_refs = '[]'::jsonb"
+                    + " AND r.via_appeal_id IS NULL"
+                    + " AND r.decided_by IS NULL"
+                    + " AND r.decided_at = ?"
+                    + " AND r.appeal_open_until = ?"
+                    + " AND r.application_revision = a.revision - 1",
+                intake,
+                Timestamp.from(deadline),
+                Timestamp.from(Instant.parse("2026-11-28T17:00:00Z"))))
+        .isEqualTo(105);
+
+    // Verify all 105 audit rows match SYSTEM actor and exact JSON key parity with single reject.
+    long auditCount =
+        count(
+            "SELECT count(*) FROM audit_event e"
+                + " JOIN accommodation_application a ON a.id::text = e.target_id"
+                + " WHERE a.intake_id = ?"
+                + " AND e.event_type = 'APPLICATION_REJECTED'"
+                + " AND e.target_type = 'APPLICATION'"
+                + " AND e.actor_type = 'SYSTEM'"
+                + " AND e.actor_account_id IS NULL"
+                + " AND e.outcome = 'SUCCESS'",
+            intake);
+    assertThat(auditCount).isEqualTo(105);
+
+    UUID sample = overdueIds.get(104);
+    List<String> sampleOldKeys =
+        jdbc.queryForList(
+            "SELECT k FROM audit_event, jsonb_object_keys(old_values) k"
+                + " WHERE event_type = 'APPLICATION_REJECTED' AND target_id = ? ORDER BY k",
+            String.class,
+            sample.toString());
+    List<String> sampleNewKeys =
+        jdbc.queryForList(
+            "SELECT k FROM audit_event, jsonb_object_keys(new_values) k"
+                + " WHERE event_type = 'APPLICATION_REJECTED' AND target_id = ? ORDER BY k",
+            String.class,
+            sample.toString());
+    assertThat(sampleOldKeys).isEqualTo(manualOldKeys);
+    assertThat(sampleNewKeys).isEqualTo(manualNewKeys);
+    assertThat(
+            scalar(
+                "SELECT old_values->>'status' FROM audit_event"
+                    + " WHERE event_type = 'APPLICATION_REJECTED' AND target_id = ?",
+                sample.toString()))
+        .isEqualTo("UNDER_REVIEW");
+    assertThat(
+            scalar(
+                "SELECT new_values->>'status' FROM audit_event"
+                    + " WHERE event_type = 'APPLICATION_REJECTED' AND target_id = ?",
+                sample.toString()))
+        .isEqualTo("REJECTED");
   }
 }

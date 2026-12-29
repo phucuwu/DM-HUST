@@ -33115,6 +33115,33 @@
         "AC-S2-F14-008-04"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F01-033",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/audit/AuditRecorder.java",
+      "symbol": "AuditRecorder#recordBatch",
+      "ac_ids": [
+        "AC-S1-F01-005-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-066",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/infrastructure/persistence/adapter/ApplicationWriteRepositoryAdapter.java",
+      "symbol": "ApplicationWriteRepositoryAdapter#saveRejectedBatch",
+      "ac_ids": [
+        "AC-S2-F13-005-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-067",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/infrastructure/persistence/adapter/ApplicationWriteRepositoryAdapter.java",
+      "symbol": "ApplicationWriteRepositoryAdapter#createReviewsBatch",
+      "ac_ids": [
+        "AC-S2-F13-005-08"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -48958,6 +48985,48 @@
       "method": "aReversedAssignmentHoldsNoTimeAndLeavesRoomForAnotherSuccessor",
       "ac_ids": [
         "AC-S2-F14-007-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-005-13",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.audit.AuditIT",
+      "method": "recordBatchWritesAllColumnsMatchesSingleRecordAndRollsBack",
+      "ac_ids": [
+        "AC-S1-F01-005-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-005-11",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/application/review/ManageReviewHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.application.review.ManageReviewHandlerTest",
+      "method": "rejectOverdueSkipsAllWritesWhenNothingIsOverdue",
+      "ac_ids": [
+        "AC-S2-F13-005-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-005-12",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/application/review/ManageReviewHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.application.review.ManageReviewHandlerTest",
+      "method": "rejectOverdueBatchesUpdatesReviewsAndAuditEntriesInOrder",
+      "ac_ids": [
+        "AC-S2-F13-005-08",
+        "AC-S2-F13-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-005-13",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/application/ReviewDeadlineJobIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.application.ReviewDeadlineJobIT",
+      "method": "moreThanOneBatchOfOverdueApplicationsIsRejectedWithParityToSingleRejection",
+      "ac_ids": [
+        "AC-S2-F13-005-08",
+        "AC-S2-F13-009-03"
       ],
       "br_ids": []
     }

@@ -35,6 +35,9 @@ public interface ApplicationWriteRepository {
   /** Updates the application; with {@code newRevisionRow}, also adds a revision row (004-01). */
   void save(Application application, UUID changedBy, boolean newRevisionRow);
 
+  /** Updates the status and revision of rejected applications in one batch (005-08). */
+  void saveRejectedBatch(List<Application> applications);
+
   /**
    * The review deadline of an intake, read without a lock: it cannot change once the intake is
    * published (001-02).
@@ -43,6 +46,9 @@ public interface ApplicationWriteRepository {
 
   /** Inserts a review decision (S4). */
   void createReview(ReviewDecision review);
+
+  /** Inserts review decisions in one batch (005-08). */
+  void createReviewsBatch(List<ReviewDecision> reviews);
 
   /** The latest review decision of an application: the one on the highest revision. */
   Optional<ReviewDecision> latestReview(UUID applicationId);
