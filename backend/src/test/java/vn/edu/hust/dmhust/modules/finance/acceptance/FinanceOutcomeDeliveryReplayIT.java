@@ -289,10 +289,30 @@ class FinanceOutcomeDeliveryReplayIT {
     assertThat(jdbc.queryForObject("SELECT count(*) FROM notice", Long.class)).isZero();
     assertThat(cState(jdbc)).isEqualTo(before);
 
-    // Retry, then a repeated delivery: one notice per outcome, keyed by C's stable event ID.
+    // Retry: one notice per outcome, keyed by C's stable event ID.
     var notices = consumer(realNotices, named, feed, manager);
     assertThat(notices.poll(NoticeSource.FINANCE, 200)).isEqualTo(2);
     assertThat(notices.poll(NoticeSource.FINANCE, 200)).isZero();
+    long noticeCount = jdbc.queryForObject("SELECT count(*) FROM notice", Long.class);
+    long deliveryCount = jdbc.queryForObject("SELECT count(*) FROM notice_delivery", Long.class);
+    assertThat(noticeCount).isEqualTo(2);
+    assertThat(deliveryCount).isPositive();
+
+    // Duplicate delivery: rewind A's consumer position so C's same two events are delivered
+    // again. A re-reads both events but creates no second notice or delivery.
+    jdbc.update(
+        "UPDATE notification_feed_position SET last_position = 0 WHERE source = ?",
+        NoticeSource.FINANCE.name());
+    assertThat(notices.poll(NoticeSource.FINANCE, 200))
+        .as("both events are redelivered to A")
+        .isEqualTo(2);
+    assertThat(jdbc.queryForObject("SELECT count(*) FROM notice", Long.class))
+        .as("a redelivered event creates no second notice")
+        .isEqualTo(noticeCount);
+    assertThat(jdbc.queryForObject("SELECT count(*) FROM notice_delivery", Long.class))
+        .as("a redelivered event creates no second delivery")
+        .isEqualTo(deliveryCount);
+    assertThat(cState(jdbc)).isEqualTo(before);
     Map<String, String> byEvent = new LinkedHashMap<>();
     jdbc.queryForList(
             "SELECT source_event_id, kind FROM notice WHERE recipient_account_id=? ORDER BY outcome_recorded_at, kind DESC",

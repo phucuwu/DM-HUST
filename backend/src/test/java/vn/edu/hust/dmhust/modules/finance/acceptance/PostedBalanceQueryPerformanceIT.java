@@ -26,6 +26,7 @@ import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
 import java.util.regex.Pattern;
 import liquibase.Contexts;
@@ -359,6 +360,7 @@ class PostedBalanceQueryPerformanceIT {
     try {
       var writer =
           executor.submit(() -> {
+            var released = new AtomicBoolean(false);
             tx.executeWithoutResult(s -> {
               publisher.publish(
                   List.of(
@@ -373,13 +375,13 @@ class PostedBalanceQueryPerformanceIT {
                   CURRENT);
               held.countDown();
               try {
-                release.await(2, TimeUnit.MINUTES);
+                released.set(release.await(2, TimeUnit.MINUTES));
               } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
               }
               s.setRollbackOnly();
             });
-            return null;
+            return released.get();
           });
       assertThat(held.await(1, TimeUnit.MINUTES)).isTrue();
       long start = System.nanoTime();
@@ -387,10 +389,18 @@ class PostedBalanceQueryPerformanceIT {
       BalancePage during =
           query.readReportAt(reference, BalanceFilter.all(), Optional.empty(), 15_000);
       double millis = (System.nanoTime() - start) / 1e6;
+      // The publisher must still hold its fence lock and uncommitted receipt when the read
+      // returns. A reader that waited for the lock would only return after the publisher's wait
+      // expired and it rolled back, so the writer would already be done here.
+      assertThat(writer.isDone())
+          .as("publisher still holds its transaction when the read completes")
+          .isFalse();
       assertThat(reference).isEqualTo(current);
       assertThat(during.totals()).isEqualTo(before.totals());
       release.countDown();
-      writer.get(1, TimeUnit.MINUTES);
+      assertThat(writer.get(1, TimeUnit.MINUTES))
+          .as("publisher was released by the reader, not by its own wait expiring")
+          .isTrue();
       return millis;
     } finally {
       release.countDown();
