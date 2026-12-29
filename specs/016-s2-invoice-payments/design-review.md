@@ -63,6 +63,8 @@ The following field boundaries and failure examples are proposals. They do not a
 
 ### Candidate HTTP surface for A/C review
 
+**G2 update, 2026-12-29.** The requester selected local backend QR generation in the clarification record in `spec.md`. The exact bank format, sample and field mapping remain open. Finance supplies a verified example; C/lead review decoded field parity and the text fallback before clearing AC-S2-F16-002-02/03.
+
 All paths below use the existing `/api` prefix (TD-016). Keep the F15 staff-only `GET /api/finance/invoices` contract and its filters. Adding a student grant to that operation would expose a staff choice of student scope.
 
 | Proposed method and path | Authorization, field boundary and observable failure |

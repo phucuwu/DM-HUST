@@ -14,6 +14,10 @@ The invoice-payment BSP (filename v0.1, internal v0.2) records BA approval of PA
 
 - Q: Với chứng từ sinh viên gửi cho một claim, backend nên chấp nhận tệp nào và giới hạn bao nhiêu? (G3) → A (requester, verbatim): “A — Một tệp JPEG, PNG hoặc PDF, tối đa 5 MiB”
 
+- Q: DMS nên tự tạo QR cho từng hóa đơn hay nhận QR từ dịch vụ do trường phê duyệt? (G2) → A (requester, verbatim): “A — Backend tạo QR theo quy cách ngân hàng nhận xác nhận”
+
+For AC-S2-F16-002-02/03, the backend generates the QR locally using the receiving bank's confirmed transfer format. Decode a bank-validated example and compare the destination, beneficiary, suggested amount and stable invoice reference with the readable instruction snapshot. If encoding fails, return those readable fields. Finance must supply the accepted format and example for C/lead review.
+
 For AC-S2-F16-003-01 the proposed student input is exactly one JPEG, PNG or PDF up to and including 5,242,880 bytes. Reject a second file, excess length, password-protected PDF or mismatched content type without creating a claim. This choice applies to student uploads; Finance proof has a separate access and retention policy.
 
 For AC-S2-F16-004-03 and the linked corrections in story 005, the requester selected one Finance-verified canonical bank field per receiving account. Preserve its identifier exactly. If that field cannot be established, keep the receipt in exceptions without posting. Finance must identify the actual field and C/lead must review its representation before implementation.
