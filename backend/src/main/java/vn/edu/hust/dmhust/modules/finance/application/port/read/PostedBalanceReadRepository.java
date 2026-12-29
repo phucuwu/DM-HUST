@@ -14,4 +14,11 @@ public interface PostedBalanceReadRepository {
       Optional<InvoiceKey> after,
       int limit,
       Optional<LocalDate> dueDate);
+
+  BalanceSlice readRows(
+      BalanceReference reference,
+      BalanceFilter filter,
+      Optional<InvoiceKey> after,
+      int limit,
+      Optional<LocalDate> dueDate);
 }

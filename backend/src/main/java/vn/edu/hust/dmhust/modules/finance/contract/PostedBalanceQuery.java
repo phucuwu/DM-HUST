@@ -21,4 +21,23 @@ public interface PostedBalanceQuery {
 
   BalancePage firstOverdueOn(
       LocalDate date, BalanceReference reference, Optional<InvoiceKey> after, int limit);
+
+  /**
+   * Same posted basis as {@link #dueOn} without computing full-set totals or cursor validation.
+   * Intended for trusted sequential keyset callers such as reminder jobs.
+   */
+  default BalanceSlice dueRowsOn(
+      LocalDate date, BalanceReference reference, Optional<InvoiceKey> after, int limit) {
+    BalancePage page = dueOn(date, reference, after, Math.min(limit, 100));
+    return new BalanceSlice(page.rows(), page.reference(), page.nextKey());
+  }
+
+  /**
+   * Same posted basis as {@link #firstOverdueOn} without computing full-set totals or cursor
+   * validation.
+   */
+  default BalanceSlice firstOverdueRowsOn(
+      LocalDate date, BalanceReference reference, Optional<InvoiceKey> after, int limit) {
+    return dueRowsOn(date.minusDays(1), reference, after, limit);
+  }
 }

@@ -46,6 +46,85 @@ public class PostedBalanceReadRepositoryAdapter implements PostedBalanceReadRepo
       Optional<InvoiceKey> after,
       int limit,
       Optional<LocalDate> due) {
+    var query = prepare(ref, filter, after, limit, due, PostedBalanceSql.query(), true);
+    return jdbc.query(
+        query.sql(),
+        query.params(),
+        (ResultSetExtractor<BalancePage>)
+            rs -> {
+              if (!rs.next())
+                throw new IllegalStateException("Missing Finance publication producer");
+              if (ref.ledgerRevision() > rs.getLong("committed_revision"))
+                throw new IllegalArgumentException("Reference exceeds committed ledger cut");
+              if (!rs.getBoolean("cursor_valid"))
+                throw new IllegalArgumentException("Cursor is outside the reference/filter result");
+              boolean complete = rs.getBoolean("producer_complete");
+              var reasons =
+                  reasons(rs.getBoolean("totals_missing"), rs.getBoolean("totals_inconsistent"));
+              var totals =
+                  new BalanceTotals(
+                      rs.getLong("invoice_count"),
+                      complete ? amount(rs, "total_original") : null,
+                      complete ? amount(rs, "total_adjustments") : null,
+                      complete ? amount(rs, "total_charges") : null,
+                      complete ? amount(rs, "total_receipts") : null,
+                      complete ? amount(rs, "total_outstanding") : null,
+                      complete ? amount(rs, "total_credit") : null,
+                      new KnownBalanceTotals(
+                          amount(rs, "total_original"),
+                          amount(rs, "known_outstanding"),
+                          amount(rs, "known_credit")),
+                      complete);
+              var rows = readRows(rs, ref);
+              boolean more = rows.size() > limit;
+              if (more) rows.removeLast();
+              return new BalancePage(
+                  rows,
+                  totals,
+                  complete,
+                  reasons,
+                  ref,
+                  more ? Optional.of(rows.getLast().key()) : Optional.empty());
+            });
+  }
+
+  // TRACE: US-S2-F15-008 AC-S2-F15-008-01 BR-S2-PAY-02
+  // TRACE: US-S2-F15-008 AC-S2-F15-008-03 AC-S2-F15-008-04
+  @Override
+  public BalanceSlice readRows(
+      BalanceReference ref,
+      BalanceFilter filter,
+      Optional<InvoiceKey> after,
+      int limit,
+      Optional<LocalDate> due) {
+    var query = prepare(ref, filter, after, limit, due, PostedBalanceSql.rowsQuery(), false);
+    return jdbc.query(
+        query.sql(),
+        query.params(),
+        (ResultSetExtractor<BalanceSlice>)
+            rs -> {
+              if (!rs.next())
+                throw new IllegalStateException("Missing Finance publication producer");
+              if (ref.ledgerRevision() > rs.getLong("committed_revision"))
+                throw new IllegalArgumentException("Reference exceeds committed ledger cut");
+              var rows = readRows(rs, ref);
+              boolean more = rows.size() > limit;
+              if (more) rows.removeLast();
+              return new BalanceSlice(
+                  rows, ref, more ? Optional.of(rows.getLast().key()) : Optional.empty());
+            });
+  }
+
+  private record Prepared(String sql, MapSqlParameterSource params) {}
+
+  private Prepared prepare(
+      BalanceReference ref,
+      BalanceFilter filter,
+      Optional<InvoiceKey> after,
+      int limit,
+      Optional<LocalDate> due,
+      String template,
+      boolean validateCursor) {
     Objects.requireNonNull(filter);
     Objects.requireNonNull(after);
     Objects.requireNonNull(due);
@@ -90,77 +169,46 @@ public class PostedBalanceReadRepositoryAdapter implements PostedBalanceReadRepo
           .addValue("afterId", key.invoiceId());
       String tuple = "(billing_month,student_account_id,id)";
       String values = "(:afterMonth,:afterStudent,:afterId)";
-      cursor = "EXISTS(SELECT 1 FROM filtered WHERE " + tuple + "=" + values + ")";
+      if (validateCursor) {
+        cursor = "EXISTS(SELECT 1 FROM filtered WHERE " + tuple + "=" + values + ")";
+      }
       afterClause = tuple + ">" + values;
     }
     var sql =
-        PostedBalanceSql.query()
+        template
             .replace("/*SCOPE*/", predicate)
             .replace("/*CURSOR*/", cursor)
             .replace("/*AFTER*/", afterClause);
-    return jdbc.query(
-        sql,
-        p,
-        (ResultSetExtractor<BalancePage>)
-            rs -> {
-              if (!rs.next())
-                throw new IllegalStateException("Missing Finance publication producer");
-              if (ref.ledgerRevision() > rs.getLong("committed_revision"))
-                throw new IllegalArgumentException("Reference exceeds committed ledger cut");
-              if (!rs.getBoolean("cursor_valid"))
-                throw new IllegalArgumentException("Cursor is outside the reference/filter result");
-              boolean complete = rs.getBoolean("producer_complete");
-              var reasons =
-                  reasons(rs.getBoolean("totals_missing"), rs.getBoolean("totals_inconsistent"));
-              var totals =
-                  new BalanceTotals(
-                      rs.getLong("invoice_count"),
-                      complete ? amount(rs, "total_original") : null,
-                      complete ? amount(rs, "total_adjustments") : null,
-                      complete ? amount(rs, "total_charges") : null,
-                      complete ? amount(rs, "total_receipts") : null,
-                      complete ? amount(rs, "total_outstanding") : null,
-                      complete ? amount(rs, "total_credit") : null,
-                      new KnownBalanceTotals(
-                          amount(rs, "total_original"),
-                          amount(rs, "known_outstanding"),
-                          amount(rs, "known_credit")),
-                      complete);
-              var rows = new ArrayList<BalanceRow>();
-              do {
-                if (rs.getObject("id") == null) continue;
-                boolean ready = rs.getBoolean("row_complete");
-                rows.add(
-                    new BalanceRow(
-                        rs.getObject("id", UUID.class),
-                        rs.getString("invoice_reference"),
-                        rs.getObject("student_account_id", UUID.class),
-                        rs.getObject("billing_month", LocalDate.class),
-                        rs.getObject("due_date", LocalDate.class),
-                        amount(rs, "original_total"),
-                        ready ? amount(rs, "net_adjustments") : null,
-                        ready ? amount(rs, "charges") : null,
-                        ready ? amount(rs, "net_receipts") : null,
-                        ready ? amount(rs, "outstanding") : null,
-                        ready ? amount(rs, "credit") : null,
-                        ready,
-                        reasons(rs.getBoolean("row_missing"), rs.getBoolean("row_inconsistent")),
-                        new KnownPostedAmounts(
-                            amount(rs, "original_postings"),
-                            amount(rs, "net_adjustments"),
-                            amount(rs, "net_receipts")),
-                        ref));
-              } while (rs.next());
-              boolean more = rows.size() > limit;
-              if (more) rows.removeLast();
-              return new BalancePage(
-                  rows,
-                  totals,
-                  complete,
-                  reasons,
-                  ref,
-                  more ? Optional.of(rows.getLast().key()) : Optional.empty());
-            });
+    return new Prepared(sql, p);
+  }
+
+  private static List<BalanceRow> readRows(ResultSet rs, BalanceReference ref) throws SQLException {
+    var rows = new ArrayList<BalanceRow>();
+    do {
+      if (rs.getObject("id") == null) continue;
+      boolean ready = rs.getBoolean("row_complete");
+      rows.add(
+          new BalanceRow(
+              rs.getObject("id", UUID.class),
+              rs.getString("invoice_reference"),
+              rs.getObject("student_account_id", UUID.class),
+              rs.getObject("billing_month", LocalDate.class),
+              rs.getObject("due_date", LocalDate.class),
+              amount(rs, "original_total"),
+              ready ? amount(rs, "net_adjustments") : null,
+              ready ? amount(rs, "charges") : null,
+              ready ? amount(rs, "net_receipts") : null,
+              ready ? amount(rs, "outstanding") : null,
+              ready ? amount(rs, "credit") : null,
+              ready,
+              reasons(rs.getBoolean("row_missing"), rs.getBoolean("row_inconsistent")),
+              new KnownPostedAmounts(
+                  amount(rs, "original_postings"),
+                  amount(rs, "net_adjustments"),
+                  amount(rs, "net_receipts")),
+              ref));
+    } while (rs.next());
+    return rows;
   }
 
   private void time(Instant asOf) {

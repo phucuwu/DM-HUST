@@ -593,6 +593,129 @@ class PostedBalanceQueryIT {
             read(f, new BalanceReference(NOW, 999), BalanceFilter.all(), Optional.empty(), 100));
   }
 
+  @Test
+  @Tag("AC-S2-F15-008-01")
+  @Tag("AC-S2-F15-008-03")
+  @Tag("BR-S2-PAY-02")
+  void reminderRowsMatchFullBalanceQueryAcrossAdjustedUnpostedAndIncompleteInvoices()
+      throws Exception {
+    var f = fixture();
+    // All invoices in this fixture share DUE.
+    original(f, f.student, 12, ISSUE, true); // unpaid (100)
+    UUID partial = original(f, f.student, 11, ISSUE, true);
+    post(f, partial, Kind.RECEIPT, -40, UUID.randomUUID(), LATE); // partial (60)
+    UUID paid = original(f, f.student, 10, ISSUE, true);
+    post(f, paid, Kind.RECEIPT, -100, UUID.randomUUID(), LATE); // settled (0)
+    UUID credit = original(f, f.student, 9, ISSUE, true);
+    post(f, credit, Kind.RECEIPT, -150, UUID.randomUUID(), LATE); // credit (50)
+    UUID adjusted = original(f, f.student, 8, ISSUE, true);
+    adjustment(f, adjusted, 25, LATE, true); // adjusted (125)
+    UUID unposted = original(f, f.student, 7, ISSUE, true);
+    adjustment(f, unposted, 20, LATE, false); // unposted adjustment -> INCONSISTENT
+    UUID orphan = original(f, f.student, 6, ISSUE, true);
+    post(f, orphan, Kind.ADJUSTMENT, 15, UUID.randomUUID(), LATE); // orphan -> INCONSISTENT
+    UUID missingLines = original(f, f.student, 5, ISSUE, false); // missing lines -> MISSING
+    UUID mismatchedAdj = original(f, f.student, 4, ISSUE, true);
+    adjustment(f, mismatchedAdj, 10, LATE, true);
+    // Corrupt ledger event actor/amount match via an extra mismatched adjustment event on another
+    // invoice.
+    UUID badAdjInvoice = original(f, f.student, 3, ISSUE, true);
+    var badId = UUID.randomUUID();
+    f.tx.executeWithoutResult(s -> {
+      UUID evidence = UUID.randomUUID(), correction = UUID.randomUUID();
+      new EvidenceWriteRepositoryAdapter(new NamedParameterJdbcTemplate(f.jdbc))
+          .store(
+              FinanceEvidence.create(
+                  evidence,
+                  FinanceEvidence.Kind.CORRECTION,
+                  "text/plain",
+                  "Synthetic mismatched adjustment evidence".getBytes(StandardCharsets.UTF_8),
+                  f.student,
+                  LATE));
+      f.jdbc.update(
+          "INSERT INTO finance_source_correction(id,source_kind,source_id,previous_revision,corrected_revision,evidence_reference,reason,actor_id,recorded_at) VALUES (?,'READING',?,'1','2',?,'Synthetic mismatch',?,?)",
+          correction,
+          UUID.randomUUID(),
+          evidence,
+          f.student,
+          Timestamp.from(LATE));
+      lock(f, badAdjInvoice);
+      var p =
+          f.publisher.publish(
+              List.of(posting(f, badAdjInvoice, Kind.ADJUSTMENT, 30, badId)), List.of(), LATE);
+      f.jdbc.update(
+          "INSERT INTO finance_adjustment(id,invoice_id,amount,reason,actor,posted_at,service_period,source_correction_identity,ledger_revision) VALUES (?,?,31,'Synthetic amount mismatch',?,?,'2026-03-01',?,?)",
+          badId,
+          badAdjInvoice,
+          f.student,
+          Timestamp.from(p.postedAt()),
+          correction,
+          p.revision());
+    });
+
+    var ref = f.query.captureReadReference(NOW);
+    var expected = f.query.dueOn(DUE, ref, Optional.empty(), 100);
+    var expectedOverdue = f.query.firstOverdueOn(DUE.plusDays(1), ref, Optional.empty(), 100);
+    var actual = f.query.dueRowsOn(DUE, ref, Optional.empty(), 5000);
+    var actualOverdue = f.query.firstOverdueRowsOn(DUE.plusDays(1), ref, Optional.empty(), 5000);
+
+    assertThat(actual.rows()).isEqualTo(expected.rows());
+    assertThat(actual.nextKey()).isEmpty();
+    assertThat(actualOverdue.rows()).isEqualTo(expectedOverdue.rows());
+    assertThat(f.query.firstOverdueRowsOn(DUE, ref, Optional.empty(), 5000).rows()).isEmpty();
+    // Multi-page keyset traversal matches single-page slice exactly.
+    var paged = new ArrayList<BalanceRow>();
+    Optional<InvoiceKey> after = Optional.empty();
+    do {
+      var slice = f.query.dueRowsOn(DUE, ref, after, 2);
+      paged.addAll(slice.rows());
+      after = slice.nextKey();
+    } while (after.isPresent());
+    assertThat(paged).isEqualTo(expected.rows());
+    // Explicit checks for incomplete/adjusted/partial rows.
+    assertThat(actual.rows())
+        .filteredOn(r -> r.invoiceId().equals(adjusted))
+        .singleElement()
+        .satisfies(r -> {
+          assertThat(r.complete()).isTrue();
+          assertThat(r.positiveOutstanding()).isEqualTo(BigInteger.valueOf(125));
+        });
+    assertThat(actual.rows())
+        .filteredOn(r -> r.invoiceId().equals(partial))
+        .singleElement()
+        .satisfies(r -> {
+          assertThat(r.complete()).isTrue();
+          assertThat(r.positiveOutstanding()).isEqualTo(BigInteger.valueOf(60));
+        });
+    assertThat(actual.rows())
+        .filteredOn(r -> Set.of(unposted, orphan, badAdjInvoice).contains(r.invoiceId()))
+        .hasSize(3)
+        .allSatisfy(r -> {
+          assertThat(r.complete()).isFalse();
+          assertThat(r.completenessReasons()).contains(Coverage.SourceProblem.INCONSISTENT);
+          assertThat(r.positiveOutstanding()).isNull();
+        });
+    assertThat(actual.rows())
+        .filteredOn(r -> r.invoiceId().equals(missingLines))
+        .singleElement()
+        .satisfies(r -> {
+          assertThat(r.complete()).isFalse();
+          assertThat(r.completenessReasons()).contains(Coverage.SourceProblem.MISSING);
+        });
+    assertThat(actual.rows()).extracting(BalanceRow::invoiceId).doesNotContain(paid, credit);
+    assertThat(actual.rows())
+        .filteredOn(r -> r.invoiceId().equals(mismatchedAdj))
+        .singleElement()
+        .satisfies(r -> {
+          assertThat(r.complete()).isTrue();
+          assertThat(r.positiveOutstanding()).isEqualTo(BigInteger.valueOf(110));
+        });
+    // Reference beyond committed fence is still rejected.
+    assertThatIllegalArgumentException()
+        .isThrownBy(
+            () -> f.query.dueRowsOn(DUE, new BalanceReference(NOW, 999), Optional.empty(), 10));
+  }
+
   private record Fixture(
       JdbcTemplate jdbc,
       TransactionTemplate tx,

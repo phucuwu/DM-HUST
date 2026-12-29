@@ -184,6 +184,85 @@ class ReminderPostedBalanceIT {
     assertThat(noticesOf(student)).isEqualTo(2);
   }
 
+  @Test
+  @Tag("AC-S2-F17-004-03")
+  void adjustedAndUnpostedAdjustmentInvoicesFollowPostedBalanceCompleteness() {
+    UUID student = student();
+    LocalDate due = TODAY.plusDays(3);
+    UUID reducedToZero = original(student, due, true);
+    adjustment(reducedToZero, -AMOUNT, ISSUED.plusSeconds(3600), true);
+    UUID increased = original(student, due, true);
+    post(increased, -AMOUNT, ISSUED.plusSeconds(1800));
+    adjustment(increased, 50_000, ISSUED.plusSeconds(3600), true);
+    UUID unposted = original(student, due, true);
+    adjustment(unposted, 25_000, ISSUED.plusSeconds(3600), false);
+
+    assertThat(reminders.remind(TODAY)).isEqualTo(1);
+
+    assertThat(notices(reducedToZero, ReminderOccurrence.BEFORE_DUE)).isZero();
+    assertThat(notices(increased, ReminderOccurrence.BEFORE_DUE)).isEqualTo(1);
+    assertThat(notices(unposted, ReminderOccurrence.BEFORE_DUE)).isZero();
+    assertThat(noticesOf(student)).isEqualTo(1);
+  }
+
+  private void adjustment(UUID invoice, long amount, Instant when, boolean publish) {
+    tx.executeWithoutResult(s -> {
+      UUID actor =
+          jdbc.queryForObject(
+              "SELECT r.student_account_id FROM finance_invoice i JOIN finance_month_result r ON r.id=i.month_result_id WHERE i.id=?",
+              UUID.class,
+              invoice);
+      UUID evidence = UUID.randomUUID();
+      UUID correction = UUID.randomUUID();
+      UUID adjustment = UUID.randomUUID();
+      jdbc.update(
+          "INSERT INTO finance_evidence(id,kind,content,sha256,size_bytes,media_type,actor_id,created_at,retention_held) VALUES (?,'CORRECTION','synthetic'::bytea,encode(sha256('synthetic'::bytea),'hex'),9,'text/plain',?,?,false)",
+          evidence,
+          actor,
+          Timestamp.from(when));
+      jdbc.update(
+          "INSERT INTO finance_source_correction(id,source_kind,source_id,previous_revision,corrected_revision,evidence_reference,reason,actor_id,recorded_at) VALUES (?,'READING',?,'1','2',?,'Synthetic adjustment',?,?)",
+          correction,
+          UUID.randomUUID(),
+          evidence,
+          actor,
+          Timestamp.from(when));
+      lock(actor, invoice);
+      long ledgerRevision;
+      Instant postedAt;
+      if (publish) {
+        var published =
+            publisher.publish(
+                List.of(
+                    new Posting(
+                        UUID.randomUUID(),
+                        invoice,
+                        Kind.ADJUSTMENT,
+                        BigInteger.valueOf(amount),
+                        adjustment,
+                        actor)),
+                List.of(),
+                when);
+        ledgerRevision = published.revision();
+        postedAt = published.postedAt();
+      } else {
+        ledgerRevision =
+            jdbc.queryForObject(
+                "SELECT ledger_revision FROM finance_publication_fence WHERE id=1", Long.class);
+        postedAt = when;
+      }
+      jdbc.update(
+          "INSERT INTO finance_adjustment(id,invoice_id,amount,reason,actor,posted_at,service_period,source_correction_identity,ledger_revision) VALUES (?,?,?,'Synthetic adjustment',?,?,'2033-05-01',?,?)",
+          adjustment,
+          invoice,
+          amount,
+          actor,
+          Timestamp.from(postedAt),
+          correction,
+          ledgerRevision);
+    });
+  }
+
   private long notices(UUID invoice, ReminderOccurrence occurrence) {
     return jdbc.queryForObject(
         "SELECT count(*) FROM notice WHERE source = 'REMINDER' AND source_event_id = ?",

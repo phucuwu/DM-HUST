@@ -52,6 +52,21 @@ public class PostedBalanceQueryAdapter implements PostedBalanceQuery {
     return dueOn(date.minusDays(1), ref, after, limit);
   }
 
+  // TRACE: US-S2-F15-008 AC-S2-F15-008-01 BR-S2-PAY-02
+  @Override
+  public BalanceSlice dueRowsOn(
+      LocalDate date, BalanceReference ref, Optional<InvoiceKey> after, int limit) {
+    limit(limit, 15000);
+    return balances.readRows(ref, BalanceFilter.outstanding(), after, limit, Optional.of(date));
+  }
+
+  // TRACE: US-S2-F15-008 AC-S2-F15-008-01 BR-S2-PAY-02
+  @Override
+  public BalanceSlice firstOverdueRowsOn(
+      LocalDate date, BalanceReference ref, Optional<InvoiceKey> after, int limit) {
+    return dueRowsOn(date.minusDays(1), ref, after, limit);
+  }
+
   private void limit(int value, int maximum) {
     if (value < 1 || value > maximum)
       throw new IllegalArgumentException("Invalid balance page limit");
