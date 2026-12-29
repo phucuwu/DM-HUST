@@ -24,7 +24,7 @@ import org.springframework.stereotype.Component;
     name = "dms.notification.polling.enabled",
     havingValue = "true",
     matchIfMissing = true)
-public class DeliveryJobs {
+public final class DeliveryJobs {
 
   /** The most deliveries one claim takes. */
   public static final int BATCH = 50;
