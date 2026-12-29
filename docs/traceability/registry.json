@@ -26175,6 +26175,52 @@
           "locator": "### 2.2 Submit, view, edit or withdraw an application"
         }
       ]
+    },
+    {
+      "id": "AC-S2-F16-004-05",
+      "story_id": "US-S2-F16-004",
+      "title": "Finance reads pending submissions and student evidence",
+      "status": "in_progress",
+      "approval_ref": "specs/016-s2-invoice-payments/plan-gate.md#finance-claim-reads-contract-confirmation",
+      "kind": "functional",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49",
+        "BR-S2-PAY-02"
+      ],
+      "given_when_then": "Given a current active Finance Staff member, when they list claims or open a retained student attachment, then return only Pending claims in a stable page across all buildings and privately return the requested submitted file. Deny unauthorized actors. A missing attachment returns not found. Reads do not change any posted balance.",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.2 Actors and access"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "PR-S2-PAY-02"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "PR-S2-PAY-03"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "BR-S2-PAY-02"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "BR-AUTH-03"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "BR-AUTH-04"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "BR-AUTH-49"
+        }
+      ]
     }
   ],
   "code_links": [
@@ -53420,6 +53466,51 @@
       "br_ids": [
         "BR-S2-PAY-02"
       ]
+    },
+    {
+      "id": "TC-S2-F16-004-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/payment/PaymentClaimIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.payment.PaymentClaimIT",
+      "method": "listsOnlyPendingClaimsAcrossBuildingsWithStablePaging",
+      "ac_ids": [
+        "AC-S2-F16-004-05"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49",
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "TC-S2-F16-004-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/payment/PaymentClaimIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.payment.PaymentClaimIT",
+      "method": "downloadsSubmittedEvidenceOnlyWithCurrentFinanceAccess",
+      "ac_ids": [
+        "AC-S2-F16-004-05"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49",
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "TC-S2-F16-004-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/payment/PaymentClaimIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.payment.PaymentClaimIT",
+      "method": "publishesAgreedFinanceClaimReadOperationsAndResponses",
+      "ac_ids": [
+        "AC-S2-F16-004-05"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49",
+        "BR-S2-PAY-02"
+      ]
     }
   ],
   "db_links": [
@@ -57915,6 +58006,34 @@
         "BR-AUTH-49"
       ],
       "notes": "Existing offered adjustment history with canonical posted cut/basis; standalone implicit metadata capture requires consumer/lead activation review, no source recalculation/fake consumer."
+    },
+    {
+      "id": "DESIGN-S2-F16-004-05",
+      "path": "specs/016-s2-invoice-payments/contracts/openapi.proposed.json",
+      "locator": "listPendingClaims",
+      "ac_ids": [
+        "AC-S2-F16-004-05"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49",
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "DESIGN-S2-F16-004-05-EVIDENCE",
+      "path": "specs/016-s2-invoice-payments/contracts/openapi.proposed.json",
+      "locator": "readSubmittedEvidence",
+      "ac_ids": [
+        "AC-S2-F16-004-05"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49",
+        "BR-S2-PAY-02"
+      ]
     }
   ],
   "delivery_links": [

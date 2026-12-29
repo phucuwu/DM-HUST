@@ -6,6 +6,8 @@ The [student read confirmation](../plan-gate.md#student-invoice-read-contract-co
 
 The [Pending claim confirmation](../plan-gate.md#pending-claim-contract-confirmation) covers the student submit, withdraw and evidence download operations. The attachment uses separate private Finance storage from metering evidence. JPEG/PNG must also meet the [approved 20,000,000 decoded pixel limit](../plan-gate.md#student-image-decoding-bound). An image exceeding that limit yields HTTP 400 INVALID_CONTENT and creates no claim. Media validation parses PDF without accepting encryption. Claim storage preserves the immutable submitted record and one terminal decision. Finance review and the confirm/withdraw race require the later posting integration.
 
+The [Finance claim reads confirmation](../plan-gate.md#finance-claim-reads-contract-confirmation) freezes the Pending queue and student attachment download for Finance Staff. The other Finance review operations retain their posting and evidence gates.
+
 [OpenAPI 3.1 candidate](openapi.proposed.json) specifies request parts, field names, formats, responses and operation-level errors. All paths are additive. Existing F15 staff `GET /api/finance/invoices`, its selectors, guards, feature switches and historical reference behavior retain their contract. A blocked operation stays unpublished until its complete behavior and source dependencies are verified.
 
 | Method | Path | Proposed operation grant | Success payload |

@@ -75,6 +75,7 @@ import vn.edu.hust.dmhust.support.TestSessions;
 class PaymentClaimIT {
   private static final String URL = SharedPostgres.freshDatabase();
   private static final String INVOICES = "/api/me/invoices";
+  private static final String FINANCE_CLAIMS = "/api/finance/payment-claims";
 
   @DynamicPropertySource
   static void database(DynamicPropertyRegistry properties) {
@@ -477,6 +478,181 @@ class PaymentClaimIT {
   }
 
   private static void assertSchemaFields(
+      JsonNode actual, JsonNode actualSchema, JsonNode expected, JsonNode expectedSchema) {
+    assertThat(OpenApiContractSupport.schemaProperties(actual, actualSchema))
+        .isEqualTo(OpenApiContractSupport.schemaProperties(expected, expectedSchema));
+    assertThat(OpenApiContractSupport.requiredProperties(actual, actualSchema))
+        .isEqualTo(OpenApiContractSupport.requiredProperties(expected, expectedSchema));
+  }
+
+  @Test
+  @Tag("AC-S2-F16-004-05")
+  @Tag("BR-AUTH-03")
+  @Tag("BR-AUTH-04")
+  @Tag("BR-AUTH-49")
+  @Tag("BR-S2-PAY-02")
+  void listsOnlyPendingClaimsAcrossBuildingsWithStablePaging() throws Exception {
+    var latest = jdbc.queryForObject("SELECT max(submitted_at) FROM finance_payment_claim", Timestamp.class);
+    if (latest != null && !clock.instant().isAfter(latest.toInstant())) {
+      clock.set(latest.toInstant().plusSeconds(1));
+    }
+    var reviewer = sessions.staff("f16-queue-finance", RoleCode.FINANCE_STAFF);
+    var owner = approvedStudent("f16-queue-first", "STUDYING");
+    var other = approvedStudent("f16-queue-second", "GRADUATED");
+    var firstInvoice = issue(owner, LocalDate.of(2026, 11, 1), 100);
+    var secondInvoice = issue(other, LocalDate.of(2026, 11, 1), 100);
+    long baseline =
+        jdbc.queryForObject(
+            """
+            SELECT count(*) FROM finance_payment_claim c
+            WHERE NOT EXISTS (SELECT 1 FROM finance_payment_claim_decision d WHERE d.claim_id=c.id)
+            """,
+            Long.class);
+    var first = data(submit(owner, firstInvoice, UUID.randomUUID(), "11", null, png()), 200);
+    var second = data(submit(other, secondInvoice, UUID.randomUUID(), "22", null, png()), 200);
+    assertThat(first.path("submittedAt")).isEqualTo(second.path("submittedAt"));
+    var withdrawn = claimId(data(submit(owner, firstInvoice, UUID.randomUUID(), "33", null, png()), 200));
+    data(withdraw(owner, withdrawn, UUID.randomUUID()), 200);
+    var rejected = claimId(data(submit(owner, firstInvoice, UUID.randomUUID(), "44", null, png()), 200));
+    var confirmed = claimId(data(submit(owner, firstInvoice, UUID.randomUUID(), "55", null, png()), 200));
+    jdbc.update(
+        """
+        INSERT INTO finance_payment_claim_decision(claim_id,status,decided_at,decided_by,permitted_reason)
+        VALUES (?,'REJECTED',?,?,'Synthetic review reason'), (?,'CONFIRMED',?,?,NULL)
+        """,
+        rejected,
+        Timestamp.from(clock.instant()),
+        finance,
+        confirmed,
+        Timestamp.from(clock.instant()),
+        finance);
+
+    var pageZero = data(read(FINANCE_CLAIMS + "?page=0&size=1", reviewer), 200);
+    var pageOne = data(read(FINANCE_CLAIMS + "?page=1&size=1", reviewer), 200);
+    var actualFirst = pageZero.path("items").get(0);
+    var actualSecond = pageOne.path("items").get(0);
+    assertThat(List.of(claimId(actualFirst).toString(), claimId(actualSecond).toString()))
+        .containsExactlyElementsOf(
+            List.of(claimId(first).toString(), claimId(second).toString()).stream().sorted().toList());
+    for (var item : List.of(actualFirst, actualSecond)) {
+      boolean fromFirstInvoice = claimId(item).equals(claimId(first));
+      var submitted = fromFirstInvoice ? first : second;
+      assertThat(item.path("studentAccountId").asText())
+          .isEqualTo((fromFirstInvoice ? owner : other).accountId().toString());
+      assertThat(item.path("status").asText()).isEqualTo("PENDING");
+      assertThat(item.path("invoiceId")).isEqualTo(submitted.path("invoiceId"));
+      assertThat(item.path("reportedAmountVnd")).isEqualTo(submitted.path("reportedAmountVnd"));
+      assertThat(item.path("reportedReference")).isEqualTo(submitted.path("reportedReference"));
+      assertThat(item.path("decisionAt").isNull()).isTrue();
+      assertThat(item.path("permittedReason").isNull()).isTrue();
+      assertThat(item.has("evidence")).isFalse();
+    }
+    assertThat(pageZero.path("totalElements").asLong()).isEqualTo(baseline + 2);
+    assertThat(pageOne.path("totalElements").asLong()).isEqualTo(baseline + 2);
+    var deep = data(read(FINANCE_CLAIMS + "?page=999&size=1", reviewer), 200);
+    assertThat(deep.path("items").isArray()).isTrue();
+    assertThat(deep.path("items").size()).isZero();
+    assertThat(deep.path("page").asInt()).isEqualTo(999);
+    assertThat(deep.path("size").asInt()).isEqualTo(1);
+    assertThat(deep.path("totalElements").asLong()).isEqualTo(baseline + 2);
+    assertThat(deep.path("totalPages").asLong()).isEqualTo(baseline + 2);
+    for (var query : List.of("?page=-1", "?size=0", "?size=101", "?sort=reportedAmountVnd,asc")) {
+      assertThat(read(FINANCE_CLAIMS + query, reviewer).getStatus()).isEqualTo(400);
+    }
+    assertThat(data(read(INVOICES, owner), 200).path("items").get(0).path("outstandingVnd").asText())
+        .isEqualTo("100");
+    assertThat(data(read(INVOICES, other), 200).path("items").get(0).path("netConfirmedVnd").asText())
+        .isEqualTo("0");
+  }
+
+  @Test
+  @Tag("AC-S2-F16-004-05")
+  @Tag("BR-AUTH-03")
+  @Tag("BR-AUTH-04")
+  @Tag("BR-AUTH-49")
+  @Tag("BR-S2-PAY-02")
+  void downloadsSubmittedEvidenceOnlyWithCurrentFinanceAccess() throws Exception {
+    var reviewer = sessions.staff("f16-queue-evidence-finance", RoleCode.FINANCE_STAFF);
+    var administrator = sessions.staff("f16-queue-admin", RoleCode.SYSTEM_ADMINISTRATOR);
+    var owner = approvedStudent("f16-queue-evidence-owner", "STUDYING");
+    var invoice = issue(owner, LocalDate.of(2026, 11, 1), 100);
+    var claim = claimId(data(submit(owner, invoice, UUID.randomUUID(), "25", null, png()), 200));
+    var path = FINANCE_CLAIMS + "/" + claim + "/evidence";
+    var missingPath = FINANCE_CLAIMS + "/" + UUID.randomUUID() + "/evidence";
+    var file = read(path, reviewer);
+    assertThat(file.getStatus()).isEqualTo(200);
+    assertThat(file.getContentType()).isEqualTo("image/png");
+    assertThat(file.getContentAsByteArray()).isEqualTo(PNG);
+    assertThat(file.getHeader("Cache-Control")).contains("no-store");
+    assertThat(file.getHeader("Content-Disposition")).startsWith("attachment");
+    assertThat(file.getHeader("X-Content-Type-Options")).isEqualTo("nosniff");
+    assertThat(data(read(INVOICES, owner), 200).path("items").get(0).path("outstandingVnd").asText())
+        .isEqualTo("100");
+    var missing = read(missingPath, reviewer);
+    assertThat(missing.getStatus()).isEqualTo(404);
+    assertThat(missing.getContentType()).startsWith("application/json");
+    assertThat(missing.getContentAsString()).doesNotContain("image/png", Base64.getEncoder().encodeToString(PNG));
+    assertThat(read(FINANCE_CLAIMS + "/invalid-uuid/evidence", reviewer).getStatus()).isEqualTo(400);
+
+    jdbc.update(
+        "DELETE FROM account_role WHERE account_id=? AND role_code='FINANCE_STAFF'",
+        reviewer.accountId());
+    for (var actor : List.of(owner, administrator, reviewer)) {
+      assertThat(read(FINANCE_CLAIMS, actor).getStatus()).isEqualTo(403);
+      var denied = read(path, actor);
+      assertThat(denied.getStatus()).isEqualTo(403);
+      assertThat(denied.getContentAsString()).isEqualTo(read(missingPath, actor).getContentAsString());
+      assertThat(denied.getContentType()).startsWith("application/json");
+    }
+    assertThat(read(FINANCE_CLAIMS, null).getStatus()).isEqualTo(401);
+    assertThat(read(path, null).getStatus()).isEqualTo(401);
+  }
+
+  @Test
+  @Tag("AC-S2-F16-004-05")
+  @Tag("BR-AUTH-03")
+  @Tag("BR-AUTH-04")
+  @Tag("BR-AUTH-49")
+  @Tag("BR-S2-PAY-02")
+  void publishesAgreedFinanceClaimReadOperationsAndResponses() throws Exception {
+    var contract =
+        OpenApiContractSupport.repoPath(
+            "specs", "016-s2-invoice-payments", "contracts", "openapi.proposed.json");
+    var evidencePath = FINANCE_CLAIMS + "/{id}/evidence";
+    var paths = Set.of(FINANCE_CLAIMS, evidencePath);
+    var expected =
+        OpenApiContractSupport.retainPaths(
+            json.readTree(Files.readString(contract)), paths::contains);
+    var actual =
+        OpenApiContractSupport.retainPaths(
+            OpenApiContractSupport.fetchApiDocs(mvc, json), paths::contains);
+    assertThat(OpenApiContractSupport.operations(actual))
+        .isEqualTo(OpenApiContractSupport.operations(expected));
+    assertThat(OpenApiContractSupport.responseCodes(actual))
+        .isEqualTo(OpenApiContractSupport.responseCodes(expected));
+    assertThat(OpenApiContractSupport.queryAndPathParameters(actual))
+        .isEqualTo(OpenApiContractSupport.queryAndPathParameters(expected));
+    var pagePointer = "/responses/200/content/application~1json/schema";
+    var actualEnvelope = actual.path("paths").path(FINANCE_CLAIMS).path("get").at(pagePointer);
+    var expectedEnvelope = expected.path("paths").path(FINANCE_CLAIMS).path("get").at(pagePointer);
+    var actualPage = OpenApiContractSupport.resolveSchema(actual, actualEnvelope).at("/properties/data");
+    var expectedPage = OpenApiContractSupport.resolveSchema(expected, expectedEnvelope).at("/properties/data");
+    assertClaimProperties(actual, actualPage, expected, expectedPage);
+    assertClaimProperties(
+        actual,
+        OpenApiContractSupport.resolveSchema(actual, actualPage).at("/properties/items/items"),
+        expected,
+        OpenApiContractSupport.resolveSchema(expected, expectedPage).at("/properties/items/items"));
+    var downloadPointer = "/responses/200/content";
+    var actualMedia = actual.path("paths").path(evidencePath).path("get").at(downloadPointer);
+    var expectedMedia = expected.path("paths").path(evidencePath).path("get").at(downloadPointer);
+    assertThat(actualMedia.propertyNames()).containsExactlyInAnyOrderElementsOf(expectedMedia.propertyNames());
+    for (String media : expectedMedia.propertyNames()) {
+      assertThat(actualMedia.path(media).at("/schema/format")).isEqualTo(expectedMedia.path(media).at("/schema/format"));
+    }
+  }
+
+  private static void assertClaimProperties(
       JsonNode actual, JsonNode actualSchema, JsonNode expected, JsonNode expectedSchema) {
     assertThat(OpenApiContractSupport.schemaProperties(actual, actualSchema))
         .isEqualTo(OpenApiContractSupport.schemaProperties(expected, expectedSchema));

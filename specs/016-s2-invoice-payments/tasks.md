@@ -82,6 +82,14 @@ Slice gate **BLOCKED until G4/G5 · exact bank identifier, real F15 ReceiptPosti
 
 - [ ] T039 [S2-F16:T039] [US3] [US-S2-F16-003][AC-S2-F16-003-03][BR-S2-PAY-02][BR-AUTH-03][BR-AUTH-04] Before T025 write `TC-S2-F16-003-05` in `IT/payment/PaymentDecisionRaceIT.java#serializesWithdrawalAgainstConfirmation`. Depends on T019's withdrawal command and G4 review of the real F15 posting seam. Race both commands on separate PostgreSQL connections. Assert one terminal claim, one consistent queue disposition and ledger/audit matching the winning command. Evidence: failing then passing method-tagged PostgreSQL reports. Keep race evidence open until both real paths exist.
 
+### Finance claim reads
+
+The [scoped review](plan-gate.md#finance-claim-reads-contract-confirmation) approves these two reads independently of receipt posting.
+
+- [ ] T041 [S2-F16:T041] [US4] [US-S2-F16-004][AC-S2-F16-004-05][BR-AUTH-03][BR-AUTH-04][BR-AUTH-49][BR-S2-PAY-02] Write tests first in `IT/payment/PaymentClaimIT.java` for Finance Pending queue, private student file and live OpenAPI. Depends on T019's real student claim records and the scoped T002/T037 review. Assert current Finance permission across buildings, status and row scope, truthful counts, allowed sorts, safe denial, private headers and unchanged posted balances. Evidence: TC-S2-F16-004-05 through TC-S2-F16-004-07 with actual PostgreSQL RED and GREEN verdicts.
+
+- [ ] T042 [S2-F16:T042] [US4] [US-S2-F16-004][AC-S2-F16-004-05][BR-AUTH-03][BR-AUTH-04][BR-AUTH-49][BR-S2-PAY-02] Implement the two approved reads in `F/api/FinancePaymentClaimReviewController.java`, `F/application/payment/ReadPaymentClaimReviewHandler.java` and the focused read repository and adapter. Depends on T041 and the scoped per-route T005 comparison. Apply the reviewed Finance-only operation grant and read the existing 019 tables in one snapshot per page. Evidence: same-SHA backend CI, scope and OpenAPI tests, and registry links.
+
 ## Story 5 · Correct an erroneous posting
 
 Slice gate **BLOCKED until G4/G5 · F15 transactional MOVE/REVERSE and reviewed owner-specific correction events**. Its tests below define the independent acceptance evidence. Upstream implementation dependency: T025.
