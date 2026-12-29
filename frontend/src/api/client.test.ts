@@ -4,7 +4,7 @@ import { login, logout } from '../features/auth/api'
 import { MOCK_PASSWORD } from '../mocks/fixtures'
 import { server } from '../mocks/server'
 import { mockState, signInAs } from '../mocks/state'
-import { configureApiTimeouts, DEFAULT_AUTH_TIMEOUT_MS, DEFAULT_REQUEST_TIMEOUT_MS, request, setApiListener, type ApiEvent } from './client'
+import { configureApiTimeouts, DEFAULT_AUTH_TIMEOUT_MS, DEFAULT_REQUEST_TIMEOUT_MS, request, requestFile, setApiListener, type ApiEvent } from './client'
 import { DEFAULT_CSRF_TIMEOUT_MS } from './csrf'
 import { ApiError } from './errors'
 
@@ -297,5 +297,29 @@ describe('resilience under stalls, 500s, and races', () => {
       code: 'NETWORK_ERROR',
     })
     expect(seen).toHaveLength(0)
+  })
+})
+
+describe('files', () => {
+  const PATH = '/api/applications/x/evidence/y'
+
+  it('returns the bytes after refreshing an expired session', async () => {
+    signInAs('huy.dq@ktx.hust.edu.vn')
+    mockState.accessValid = false
+    server.use(
+      http.get(PATH, () =>
+        mockState.accessValid
+          ? new HttpResponse('pdf bytes', { headers: { 'Content-Type': 'application/pdf' } })
+          : HttpResponse.json({ success: false, data: null, error: { code: 'AUTH_REQUIRED', message: '', details: [] } }, { status: 401 }),
+      ),
+    )
+    const file = await requestFile(PATH)
+    expect(file.size).toBe('pdf bytes'.length)
+    expect(seen.filter((r) => r.path === '/api/auth/refresh')).toHaveLength(1)
+  })
+
+  it('throws the backend code when the file is refused', async () => {
+    signInAs('huy.dq@ktx.hust.edu.vn')
+    await expect(requestFile(PATH)).rejects.toMatchObject({ status: 404, code: 'NOT_FOUND' })
   })
 })
