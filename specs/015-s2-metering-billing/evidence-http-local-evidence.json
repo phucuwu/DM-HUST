@@ -68,7 +68,7 @@
     "release_actual_http": 8,
     "release": "SUCCESS with CSRF header OpenAPI assertion"
   },
-  "ci": "Pending this candidate SHA; synchronized parent checks are being rerun after Maven download setup failures",
+  "ci": "Actual f7d8cdcb PASS4/4; backend49092785764 job151013948088 success",
   "scope": "Private artifact storage/integrity only; not accepted readings, invoice readiness or A profile-evidence storage",
   "runtime_gate": "Default disabled pending actual lead/consumer HTTP review and Finance schema activation; no approval inferred"
 }

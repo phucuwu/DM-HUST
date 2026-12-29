@@ -141,6 +141,38 @@ public class MeterAssignmentReadRepositoryAdapter implements MeterAssignmentRead
             });
   }
 
+  // TRACE: US-S2-F15-002 AC-S2-F15-002-01 AC-S2-F15-002-06
+  @Override
+  public List<Assignment> remainingForReplacement(
+      UUID roomId, Set<UUID> meterIds, UUID excludedAssignmentId) {
+    Objects.requireNonNull(roomId);
+    Objects.requireNonNull(excludedAssignmentId);
+    var meters = Set.copyOf(meterIds).stream().sorted().toList();
+    if (meters.isEmpty()) throw new IllegalArgumentException("Missing replacement meters");
+    var p =
+        new MapSqlParameterSource("excluded", excludedAssignmentId)
+            .addValue("room", roomId)
+            .addValue("meters", meters);
+    return List.copyOf(
+        jdbc.query(
+            """
+            SELECT meter_id,room_id,utility,effective_from,effective_to
+            FROM finance_meter_assignment
+            WHERE id<>:excluded AND (room_id=:room OR meter_id IN (:meters))
+            ORDER BY effective_from,id
+            """,
+            p,
+            (rs, n) -> {
+              Timestamp to = rs.getTimestamp("effective_to");
+              return new Assignment(
+                  rs.getObject("meter_id", UUID.class),
+                  rs.getObject("room_id", UUID.class),
+                  Meter.Utility.valueOf(rs.getString("utility")),
+                  rs.getTimestamp("effective_from").toInstant(),
+                  to == null ? null : to.toInstant());
+            }));
+  }
+
   private Revision revision(ResultSet rs) throws SQLException {
     Timestamp to = rs.getTimestamp("effective_to");
     return new Revision(

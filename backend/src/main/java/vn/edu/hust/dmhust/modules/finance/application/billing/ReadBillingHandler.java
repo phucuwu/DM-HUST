@@ -1,12 +1,15 @@
 package vn.edu.hust.dmhust.modules.finance.application.billing;
 
 import java.util.*;
+import java.util.function.Supplier;
 import vn.edu.hust.dmhust.modules.finance.application.authorization.FinanceActorGuard;
 import vn.edu.hust.dmhust.modules.finance.application.port.read.*;
 import vn.edu.hust.dmhust.modules.identity.contract.Operation;
 
 /** Internal month-result and invoice-adjustment history reader after caller authorization. */
 public final class ReadBillingHandler {
+  public record HistoryQuery(UUID resultId, int page, int size) {}
+
   private final FinanceActorGuard actors;
   private final MonthResultReadRepository results;
   private final AdjustmentReadRepository adjustments;
@@ -24,6 +27,26 @@ public final class ReadBillingHandler {
   public Optional<MonthResultReadRepository.Current> findMonthResult(UUID resultId) {
     actors.requireRead(Operation.FINANCE_BILLING_READ);
     return results.find(Objects.requireNonNull(resultId));
+  }
+
+  // TRACE: US-S2-F15-001 US-S2-F15-006 AC-S2-F15-001-01 AC-S2-F15-001-03 AC-S2-F15-006-04
+  // BR-AUTH-03 BR-AUTH-04 BR-AUTH-49
+  // TRACE: AC-S2-F15-001-01 AC-S2-F15-001-03 BR-AUTH-03 BR-AUTH-04 BR-AUTH-49
+  // TRACE: AC-S2-F15-006-04
+  public Optional<MonthResultReadRepository.Current> findMonthResultRequest(
+      Supplier<UUID> request) {
+    actors.requireRead(Operation.FINANCE_BILLING_READ);
+    return results.find(Objects.requireNonNull(Objects.requireNonNull(request).get()));
+  }
+
+  // TRACE: US-S2-F15-001 US-S2-F15-006 AC-S2-F15-001-01 AC-S2-F15-001-03 AC-S2-F15-006-04
+  // BR-AUTH-03 BR-AUTH-04 BR-AUTH-49
+  public Optional<MonthResultReadRepository.Page> readMonthResultHistoryRequest(
+      Supplier<HistoryQuery> request) {
+    actors.requireRead(Operation.FINANCE_BILLING_READ);
+    var query = Objects.requireNonNull(Objects.requireNonNull(request).get());
+    validatePage(query.page(), query.size());
+    return results.history(Objects.requireNonNull(query.resultId()), query.page(), query.size());
   }
 
   // TRACE: US-S2-F15-006 AC-S2-F15-006-04

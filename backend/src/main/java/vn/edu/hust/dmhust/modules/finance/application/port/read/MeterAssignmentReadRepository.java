@@ -20,6 +20,9 @@ public interface MeterAssignmentReadRepository {
 
   Optional<MeterPage> forMeter(UUID meterId, int page, int size, String sort);
 
+  List<Assignment> remainingForReplacement(
+      UUID roomId, Set<UUID> meterIds, UUID excludedAssignmentId);
+
   record Revision(
       UUID id,
       long revision,

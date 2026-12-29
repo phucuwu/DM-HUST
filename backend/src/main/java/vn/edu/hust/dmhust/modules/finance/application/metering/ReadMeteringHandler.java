@@ -1,6 +1,7 @@
 package vn.edu.hust.dmhust.modules.finance.application.metering;
 
 import java.util.*;
+import java.util.function.Supplier;
 import vn.edu.hust.dmhust.modules.finance.application.authorization.FinanceActorGuard;
 import vn.edu.hust.dmhust.modules.finance.application.port.read.*;
 import vn.edu.hust.dmhust.modules.finance.domain.ReadingImport;
@@ -33,9 +34,32 @@ public final class ReadMeteringHandler {
     return imports.find(Objects.requireNonNull(importId));
   }
 
+  // TRACE: US-S2-F15-001
+  // TRACE: AC-S2-F15-001-01 AC-S2-F15-001-03 BR-AUTH-03 BR-AUTH-04 BR-AUTH-49
+  // TRACE: US-S2-F15-002 AC-S2-F15-002-02 AC-S2-F15-002-07
+  public Optional<ReadingImport> findImportRequest(Supplier<UUID> importId) {
+    actors.requireRead(Operation.FINANCE_READING_READ);
+    return imports.find(Objects.requireNonNull(importId.get()));
+  }
+
+  public record ImportQuery(UUID importId, int page, int size) {}
+
+  // TRACE: US-S2-F15-001
+  // TRACE: AC-S2-F15-001-01 AC-S2-F15-001-03 BR-AUTH-03 BR-AUTH-04 BR-AUTH-49
+  // TRACE: US-S2-F15-002 AC-S2-F15-002-02 AC-S2-F15-002-07
+  public Optional<ImportRowPage> readImportRows(Supplier<ImportQuery> query) {
+    actors.requireRead(Operation.FINANCE_READING_READ);
+    var value = Objects.requireNonNull(query.get());
+    return importRows(value.importId(), value.page(), value.size());
+  }
+
   // TRACE: US-S2-F15-002 AC-S2-F15-002-02 AC-S2-F15-002-07
   public Optional<ImportRowPage> readImportRows(UUID importId, int page, int size) {
     actors.requireRead(Operation.FINANCE_READING_READ);
+    return importRows(importId, page, size);
+  }
+
+  private Optional<ImportRowPage> importRows(UUID importId, int page, int size) {
     Objects.requireNonNull(importId);
     if (page < 0 || size < 1 || size > 100)
       throw new IllegalArgumentException("Invalid import row diagnostic page");

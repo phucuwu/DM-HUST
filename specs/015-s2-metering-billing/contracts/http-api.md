@@ -6,6 +6,8 @@ The user delegates engineering choices in [engineering-resolutions.md](../engine
 
 ## Authentication, permission, row and field scope
 
+Candidate read refinement, 2026-12-17: retained cancelled tariff revisions expose `unitPrice:null`, distinct from explicit zero and previous effective fallback. ReadingHistory/TariffHistory items allow empty beyond-last pages (0..100 items). See reading-tariff-read-http-candidate.md. The proposed JSON reflects these technical candidate corrections; consumer review/production activation and original AC lifecycle remain unchanged.
+
 Reuse access_token HttpOnly /api cookie, rotating refresh/session rules, XSRF-TOKEN/X-XSRF-TOKEN unsafe-method protection, existing CORS allowlist, activity/revocation/forced-password/profile gates. No bearer alternative, JWT role trust or Admin inheritance. All listed finance operations require Active Finance Staff, across buildings; role union preserved. Target permission is checked before validation/disclosure, then row/field scope. Not-found/scope-hidden resource uses safe existing denial; unauthorized operation uses 403. D uses trusted purpose-scoped published Java contract, not these HTTP routes. Student self-service/QR/receipt screens/APIs belong to F16, reports/CSV/notifications endpoints to A.
 
 ## Exact operations

@@ -4917,9 +4917,12 @@
             "format": "date"
           },
           "unitPrice": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "pattern": "^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,6})?$",
-            "description": "NUMERIC(18,6): exact 0..999999999999.999999, no exponent/binary float."
+            "description": "NUMERIC(18,6): exact 0..999999999999.999999, no exponent/binary float. Explicit null denotes a retained CANCEL_FUTURE revision; never substitute the prior effective rate. Candidate refinement 2026-12-17, consumer review pending."
           },
           "revision": {
             "type": "string",
@@ -6354,7 +6357,8 @@
             "items": {
               "$ref": "#/components/schemas/ReadingRevision"
             },
-            "minItems": 1
+            "minItems": 0,
+            "maxItems": 100
           },
           "page": {
             "type": "integer",
@@ -6396,7 +6400,8 @@
             "items": {
               "$ref": "#/components/schemas/Tariff"
             },
-            "minItems": 1
+            "minItems": 0,
+            "maxItems": 100
           },
           "page": {
             "type": "integer",

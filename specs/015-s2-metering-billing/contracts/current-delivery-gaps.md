@@ -52,3 +52,8 @@ The catalog candidate adds only the already-offered GET meter/{id}/assignments p
 ## Private evidence HTTP candidate and baseline synchronization
 
 POST evidence plus metadata/content GET now use real C storage and real Identity, bounded UTF-8/private bytes, fresh final authorization, exact replay, actual concurrent duplicates and storage rollback/retry. Metadata/download verify retained integrity; file claims remain unaccepted until the separate metering/import workflow. This is independent of A ProfileEvidence and D/F16 facts. Feature switch remains off until reviewed activation. Eight actual HTTP methods and supporting authorization/IO regressions pass locally; new-SHA CI remains pending. PR62 main conflict was only registry: merge b2a535a3 preserves all reviewed main records and C deltas. Normal parent merges propagate to87/fa38dbc0,88/81862937,89/5c2ea5f4,90/e1edc5fe,91/a3818517, with strict validation at each step.62 and88 passed4/4; failed jobs on other synchronized SHAs were traced to Maven download setup/image dependency failures and rerun unchanged. No shared gate/source-lock/BA/frontend change was made.
+
+
+## Stored import diagnostic HTTP candidate
+
+The offered summary/rows GET now reads actual C persisted outcomes with real Identity scope, full-report counters despite the100-row preview, and bounded stable ordinal pages. New HTTP4, real producer8 and default OpenAPI4 pass along with36 unit/architecture and SpotBugs0. These GETs do not accept imports or substitute for whole-file validation. Evidence PR92/f7d8cdcb has actual4/4 CI proof; this next candidate still needs its own SHA checks and reviewed activation. Other C read/write/source orchestration work remains open; no frontend or unavailable producer is implemented here.
