@@ -126,7 +126,7 @@ public final class OperationPermissions {
             STAFF_ACCOUNT_CREATE,
             STAFF_ROLE_CHANGE,
             STAFF_DIRECTORY_READ));
-    GRANTS.put(RoleCode.STUDENT, EnumSet.of(STUDENT_PAYMENT_OWN_READ));
+    GRANTS.put(RoleCode.STUDENT, EnumSet.of(STUDENT_PAYMENT_OWN_READ, STUDENT_PAYMENT_OWN_CLAIM));
   }
 
   // TRACE: US-S1-F02-005 AC-S1-F02-005-01 AC-S1-F02-005-03 AC-S1-F02-005-04

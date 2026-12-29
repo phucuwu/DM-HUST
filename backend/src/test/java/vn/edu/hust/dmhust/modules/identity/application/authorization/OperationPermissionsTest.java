@@ -30,7 +30,8 @@ class OperationPermissionsTest {
   @Tag("BR-AUTH-04")
   void aStudentHoldsNoStaffOrAdministratorOperation() {
     assertThat(OperationPermissions.of(RoleCode.STUDENT))
-        .containsExactly(Operation.STUDENT_PAYMENT_OWN_READ);
+        .containsExactlyInAnyOrder(
+            Operation.STUDENT_PAYMENT_OWN_READ, Operation.STUDENT_PAYMENT_OWN_CLAIM);
   }
 
   @Test

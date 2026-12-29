@@ -96,6 +96,9 @@ class ContractConformanceIT extends PostgresIT {
             path ->
                 OTHER_FEATURE_PREFIXES.stream().noneMatch(path::startsWith)
                     && !path.equals("/api/me/invoices")
+                    && !path.equals("/api/me/invoices/{id}/payment-claims")
+                    && !path.equals("/api/me/payment-claims/{id}/withdraw")
+                    && !path.equals("/api/me/payment-claims/{id}/evidence")
                     && !studentPaths.contains(path));
   }
 

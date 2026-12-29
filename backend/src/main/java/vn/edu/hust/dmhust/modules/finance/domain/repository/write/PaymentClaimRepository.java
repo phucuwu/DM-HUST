@@ -1,0 +1,65 @@
+package vn.edu.hust.dmhust.modules.finance.domain.repository.write;
+
+import java.math.BigInteger;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.Optional;
+import java.util.UUID;
+
+/** Own-claim commands use an existing caller transaction and Finance's lock order. */
+public interface PaymentClaimRepository {
+  enum Status {
+    PENDING,
+    WITHDRAWN,
+    REJECTED,
+    CONFIRMED
+  }
+
+  record Claim(
+      UUID id,
+      UUID invoiceId,
+      UUID priorClaimId,
+      LocalDate reportedDate,
+      BigInteger reportedAmountVnd,
+      String reportedReference,
+      Instant submittedAt,
+      Status status,
+      Instant decisionAt,
+      String permittedReason) {}
+
+  record Submission(
+      UUID invoiceId,
+      UUID priorClaimId,
+      LocalDate reportedDate,
+      BigInteger reportedAmountVnd,
+      String reportedReference) {}
+
+  record Evidence(String contentType, byte[] content) {
+    public Evidence {
+      content = content.clone();
+    }
+
+    @Override
+    public byte[] content() {
+      return content.clone();
+    }
+  }
+
+  boolean ownsInvoice(UUID invoiceId, UUID ownerId);
+
+  boolean ownsClaim(UUID claimId, UUID ownerId);
+
+  boolean lockOwnedInvoice(UUID invoiceId, UUID ownerId);
+
+  Optional<Claim> lockOwnedClaim(UUID claimId, UUID ownerId);
+
+  /** Caller holds the owned invoice lock, including when the submission is new. */
+  Optional<Claim> findExactSubmission(Submission submission, Evidence evidence);
+
+  Claim insert(UUID id, Submission submission, Evidence evidence, Instant submittedAt);
+
+  /** Caller holds the claim lock and has rechecked the current state. */
+  Claim withdraw(Claim pending, UUID ownerId, Instant decisionAt);
+
+  Optional<Evidence> findOwnedEvidence(UUID claimId, UUID ownerId);
+}

@@ -32,7 +32,7 @@ jobs:
           cache: maven
       - name: Build, format check, unit, integration tests, and SpotBugs
         run: ./mvnw -B verify -Dit.test='*IT,!ContainerImageIT'
-      - name: Record invoice collection JUnit verdicts
+      - name: Record F16 invoice and claim JUnit verdicts
         if: ${{ !cancelled() }}
         shell: bash
         run: |
@@ -40,13 +40,17 @@ jobs:
           from pathlib import Path
           from xml.etree import ElementTree
 
-          report = Path("target/failsafe-reports/TEST-vn.edu.hust.dmhust.modules.finance.payment.PaymentOwnerIT.xml")
-          if not report.exists():
-              print("PaymentOwnerIT JUnit report unavailable")
-          else:
+          suites = ("payment.PaymentOwnerIT", "payment.PaymentClaimIT",
+                    "infrastructure.persistence.FinanceMasterActivationIT")
+          for qualified in suites:
+              suite = qualified.split(".")[-1]
+              report = Path(f"target/failsafe-reports/TEST-vn.edu.hust.dmhust.modules.finance.{qualified}.xml")
+              if not report.exists():
+                  print(f"{suite} JUnit report unavailable")
+                  continue
               for case in ElementTree.parse(report).getroot().findall("testcase"):
                   verdict = next((node.tag for node in case if node.tag in {"error", "failure", "skipped"}), "pass")
-                  print(f"PaymentOwnerIT {case.attrib['name']} {verdict}")
+                  print(f"{suite} {case.attrib['name']} {verdict}")
           PY
       - name: Set up Node.js for OpenAPI lint
         uses: actions/setup-node@v4

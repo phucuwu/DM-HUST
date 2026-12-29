@@ -40,6 +40,52 @@ class FinanceMasterActivationIT {
           "notification");
 
   @Test
+  @Tag("AC-S2-F16-003-01")
+  @Tag("BR-S2-PAY-02")
+  void upgradesExistingFinanceAndPreservesMeterEvidence() throws Exception {
+    String url = FinanceSchemaFixtureSupport.upgradeFrom("019-finance-payment-claims.xml");
+    var previous = history(url);
+    UUID actor = UUID.randomUUID();
+    UUID evidence = UUID.randomUUID();
+    try (var c = FinanceSchemaFixtureSupport.connect(url);
+        var account =
+            c.prepareStatement(
+                """
+                INSERT INTO user_account(id,login_email,classification,full_name,password_hash,created_at,updated_at)
+                VALUES (?,?,'STAFF','Synthetic upgrade','synthetic',now(),now())
+                """);
+        var file =
+            c.prepareStatement(
+                """
+                INSERT INTO finance_evidence(id,kind,content,sha256,size_bytes,media_type,actor_id,created_at,retention_held)
+                VALUES (?,'READING_SOURCE',decode('61','hex'),?,1,'text/plain',?,now(),false)
+                """)) {
+      account.setObject(1, actor);
+      account.setString(2, actor + "@example.invalid");
+      account.executeUpdate();
+      file.setObject(1, evidence);
+      file.setString(2, "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb");
+      file.setObject(3, actor);
+      file.executeUpdate();
+    }
+
+    FinanceSchemaFixtureSupport.migrate(url, FinanceSchemaFixtureSupport.MASTER);
+    assertThat(
+            rows(
+                url,
+                "SELECT encode(content,'hex') FROM finance_evidence WHERE id='" + evidence + "'"))
+        .containsExactly("61");
+    assertThat(rows(url, "SELECT count(*)::text FROM finance_payment_claim")).containsExactly("0");
+    var migrated = history(url);
+    assertThat(migrated.subList(0, previous.size())).isEqualTo(previous);
+    assertThat(migrated.subList(previous.size(), migrated.size()))
+        .hasSize(6)
+        .allMatch(row -> row.contains("019-finance-payment-claims.xml"));
+    FinanceSchemaFixtureSupport.migrate(url, FinanceSchemaFixtureSupport.MASTER);
+    assertThat(history(url)).isEqualTo(migrated);
+  }
+
+  @Test
   @Tag("AC-S2-F15-002-01")
   void freshMasterAppliesEveryFinanceChangesetBetweenAccommodationAndNotification()
       throws Exception {

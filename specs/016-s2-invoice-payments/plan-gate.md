@@ -59,3 +59,7 @@ The list projection can use the retained invoice and its authoritative posted ba
 ### Invoice collection delivery evidence
 
 [Backend CI run 52546428790](https://github.com/phucuwu/DM-HUST/actions/runs/52546428790) passed on PR head `c01ce80eef781009a56b888ca9cda7a4b5e59424`. The [backend-verify job](https://github.com/phucuwu/DM-HUST/actions/runs/52546428790/job/162579355061) ran 1,125 integration tests with zero failures, errors or skips. Its JUnit XML verdict step reported PASS for TC-S2-F16-001-04 through TC-S2-F16-001-07, covering an approved owner after checkout, denied actors, incomplete balance isolation and live OpenAPI conformance. SpotBugs, exported OpenAPI lint, trace validation and the full backend workflow passed. This evidence covers T040 and AC-S2-F16-001-03.
+
+## Pending claim contract confirmation
+
+The requester relayed the approval of the relevant owners on 2026-12-29 with “các bên liên quan đó đã xác nhận cho tôi rồi nhé, làm tiếp cho tôi đi, đẩy nhanh tiến độ lên”, responding to the request for the student Pending claim slice. Scope is OpenAPI 0.2.0 submit, withdraw and own evidence download, with the student operation and row scope, exact retries, one private JPEG/PNG/PDF attachment up to 5 MiB and atomic claim/evidence persistence. Preserve the existing meter evidence policy. This approval covers the student routes and the migration required by those routes. Finance confirmation, the real confirm/withdraw race, Finance evidence access and the composite full-detail projection retain their respective gates.
