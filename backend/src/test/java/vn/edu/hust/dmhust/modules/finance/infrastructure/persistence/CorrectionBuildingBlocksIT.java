@@ -482,6 +482,44 @@ class CorrectionBuildingBlocksIT {
     assertThat(outcome.correctedRevision()).isEqualTo(2);
   }
 
+  @Test
+  @Tag("AC-S2-F15-002-08")
+  @Tag("AC-S2-F15-002-06")
+  void correctingAReadingThatClosesARetainedRolloverIsRefusedBeforeBillingLosesTheCycle()
+      throws Exception {
+    var f = fixture(true);
+    var november = window(Set.of(f.room), MONTH, NEXT);
+    // T2 closes the documented 10 -> 20 full cycle (limit 100, 110 units). Re-recording it with
+    // the same time and value passes the interval policy, but the corrected revision would
+    // reference CORRECTION evidence and the billing source would no longer see the cycle.
+    var attempt =
+        catchThrowable(() ->
+            f.tx.execute(s ->
+                f.command.correct(
+                    correctOne(f, 2, T2, "20", november, discover(f, november).token()), null)));
+    var source =
+        new RoomUtilitySourceReadRepositoryAdapter(f.named, f.json)
+            .read(f.room, Meter.Utility.WATER, YearMonth.from(MONTH), AT);
+    assertThat(source.segments())
+        .singleElement()
+        .satisfies(segment ->
+            assertThat(segment.observations())
+                .filteredOn(o -> o.at().equals(T2))
+                .singleElement()
+                .satisfies(o -> assertThat(o.rolloverEvidence()).isNotNull()));
+    assertThat(attempt).isInstanceOf(CorrectionRefusedException.class);
+    assertThat(((CorrectionRefusedException) attempt).reason())
+        .isEqualTo(Reason.ROLLOVER_LINEAGE_UNSUPPORTED);
+    assertThat(count(f, "SELECT count(*) FROM finance_source_correction")).isZero();
+    assertThat(count(f, "SELECT count(*) FROM finance_reading_revision")).isEqualTo(3);
+    assertThat(
+            count(
+                f,
+                "SELECT count(*) FROM finance_request WHERE operation=?",
+                ManageReadingCorrectionHandler.OPERATION))
+        .isZero();
+  }
+
   private int count(Fixture f, String sql, Object... args) {
     return f.jdbc.queryForObject(sql, Integer.class, args);
   }

@@ -107,7 +107,8 @@ public final class ManageReadingCorrectionHandler {
     STALE_REVISION,
     SOURCE_REFUSED,
     SCOPE_MISMATCH,
-    FINANCIAL_EFFECT_REQUIRED
+    FINANCIAL_EFFECT_REQUIRED,
+    ROLLOVER_LINEAGE_UNSUPPORTED
   }
 
   /** Typed refusal before any source write; {@code detail} is an internal policy token. */
@@ -241,6 +242,13 @@ public final class ManageReadingCorrectionHandler {
       var source = sources.read(command.readingId(), command.expectedRevision(), replacement);
       if (!source.intervals().ready())
         throw new CorrectionRefusedException(Reason.SOURCE_REFUSED, source.intervals().reason());
+      // The corrected revision references CORRECTION evidence, and the billing source recognises
+      // a full cycle only through ROLLOVER evidence on the closing revision. Re-recording the
+      // closing observation of a retained cycle would silently drop it, so refuse before writing.
+      if (source.intervals().consumption().stream()
+          .anyMatch(c ->
+              c.rolloverEvidence() != null && c.to().equals(replacement.reading().observedAt())))
+        throw new CorrectionRefusedException(Reason.ROLLOVER_LINEAGE_UNSUPPORTED, null);
       requireInsideScope(source, command.scope());
       if (!scope.generated().isEmpty() && effect == null)
         throw new CorrectionRefusedException(Reason.FINANCIAL_EFFECT_REQUIRED, null);

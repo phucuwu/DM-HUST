@@ -125,6 +125,19 @@ method (RED: 1 failure, 2 errors), then fixed:
 
 Registry: TC-S2-F15-002-129..131.
 
+Round 2 (commit cb50e1f6). A correction that re-records the closing observation of
+a retained full cycle, with the same time and value, passed the policy. But the
+corrected revision references CORRECTION evidence, and
+`RoomUtilitySourceReadRepositoryAdapter` recognises a cycle only through ROLLOVER
+evidence on the current revision. Billing would then lose the cycle: 110 units would
+become 10. RED: after the correction, the billing source showed no rollover evidence
+at the closing point. Preserving the lineage would need a writer and source-reader
+(or schema) change beyond this slice. The command therefore refuses fail-closed with
+`ROLLOVER_LINEAGE_UNSUPPORTED` before any write, when a recalculated interval with
+rollover evidence closes at the corrected observation.
+Test: `correctingAReadingThatClosesARetainedRolloverIsRefusedBeforeBillingLosesTheCycle`
+(TC-S2-F15-002-132).
+
 ## Schema
 
 No schema need was found. All persistence uses existing Finance tables
@@ -146,6 +159,11 @@ ledger and publication fence).
   boundary. Audit emission. The public `POST /readings/{id}/corrections`,
   adjustment and reopen routes, with HTTP authorization, CSRF and OpenAPI.
   Races with F16 receipts.
+- Correcting the closing observation of a retained rollover is refused
+  (`ROLLOVER_LINEAGE_UNSUPPORTED`). Supporting it needs a lineage form that both the
+  writer and the billing source reader consume: the corrected revision would have to
+  keep a link to the ROLLOVER proof next to its CORRECTION evidence. That may need a
+  reviewed schema change (G6).
 - An issued invoice for a resident of the room that has no utility line for
   that room is outside the room-scoped issued reader. Admission must supply
   such keys explicitly.
