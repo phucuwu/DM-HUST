@@ -61,7 +61,8 @@ record PostingResult(UUID actionId, UUID receiptId, long ledgerRevision, Instant
 
 ### Replay and request identity
 
-- Same `actionId` + same payload → the original `PostingResult` (from a Finance request row in namespace `RECEIPT_POSTING_V1`, fingerprint over every command field), no second ledger row.
+- Same `actionId` + same payload → the original `PostingResult` (from a Finance request row in namespace `RECEIPT_POSTING_V1`), no second ledger row.
+- The fingerprint covers the stable action inputs and the actor identity: `actionId`, `receiptId`, `action`, `sourceInvoiceId`, `targetInvoiceId`, `amountVnd`, `expectedReceiptRevision`, `correctsActionId` and `actor.accountId`. It **excludes `actor.checkedAt`**: that timestamp comes from a fresh authorization receipt and changes on every invocation, so including it would turn a retry after reauthorization into a conflict instead of returning the original result. A retry still needs a fresh authorization; C checks it on every call and does not store it in the fingerprint.
 - Same `actionId` + different payload → conflict, no effect.
 - `expectedReceiptRevision` is compared by F16 under F16's receipt lock; C stores it in the fingerprint only.
 
