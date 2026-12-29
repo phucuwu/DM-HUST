@@ -6,26 +6,28 @@ Write the answer after `==>`. While a question is unanswered, its contract stays
 
 ## D (2.05, residency)
 
+Answered by D on 2026-12-30: `backend/docs/reviews/sprint2/28-approval-record-s2-f14.md`.
+
 **R-1.** Stay scope for the financial readiness query (C-10): (A) D passes `stayId`, the revision and the charge period; or (B, proposed) C reads `ResidencyFactsPort` (#233) itself, with the stay revision D expects, to verify the revision and derive the months?
-==>
+==> B. C reads `ResidencyFactsPort` with the stay revision D expects, verifies the revision and derives the months.
 
 **R-2.** Must a month that is only "reserved" (an `Allocated` segment, before check-in) have an ISSUED/NO_CHARGE result? A stay with no segment at all (no-show, cancelled before check-in): treat it as having no months (debt check only), or refuse?
-==>
+==> Yes, a month that is only reserved needs a final result, and `NO_CHARGE` satisfies it. A held place is never billed (record 26, Q9-C-3), so C must record `NO_CHARGE` for such a month; otherwise the clearance stays PENDING. A stay with no segment: refuse. A clearance opens only at a recorded checkout, so such a stay never reaches the query.
 
 **R-3.** Does D agree to the rule: any financial change for the student after the reference point → `FINANCE_INCOMPLETE`; and when finalizing FINAL, D takes the reference point **after** acquiring the student's `FinanceBillingGuard`?
-==>
+==> Agreed, both parts.
 
 **R-4.** Accept `hasPositivePostedDebt` as `Optional<Boolean>` and the method `readyFor(expectedStayRevision)`?
-==>
+==> Agreed.
 
 **R-5.** The query takes no actor parameter (D checks authorization itself before calling), unlike D's C-10 line, which says "trusted actor". Agreed?
-==>
+==> Agreed by D: D authorizes before the call. The lead's answer is still needed.
 
 **R-6.** May D (or the staff UI) see the list of unfinalized months, or only the `UNRESOLVED_FINAL_CHARGES` block group?
-==>
+==> Only the `UNRESOLVED_FINAL_CHARGES` category (AC-S2-F14-006-05).
 
 **G-4.** D's room transfers and allocation corrections use `FinanceBillingGuard` plus the adjustment flow and do not call `GeneratedObligationGuard`. Agreed?
-==>
+==> Agreed.
 
 ## Housing owner
 
