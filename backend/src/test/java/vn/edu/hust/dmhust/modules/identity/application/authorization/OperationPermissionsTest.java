@@ -29,7 +29,8 @@ class OperationPermissionsTest {
   @Tag("AC-S1-F02-005-01")
   @Tag("BR-AUTH-04")
   void aStudentHoldsNoStaffOrAdministratorOperation() {
-    assertThat(OperationPermissions.of(RoleCode.STUDENT)).isEmpty();
+    assertThat(OperationPermissions.of(RoleCode.STUDENT))
+        .containsExactly(Operation.STUDENT_PAYMENT_OWN_READ);
   }
 
   @Test

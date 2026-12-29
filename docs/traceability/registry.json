@@ -26062,6 +26062,34 @@
   ],
   "code_links": [
     {
+      "id": "CODE-S2-F16-001-03-01",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadPaymentHistoryHandler.java",
+      "symbol": "ReadPaymentHistoryHandler#list",
+      "ac_ids": [
+        "AC-S2-F16-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-195",
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F16-001-03-02",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/StudentPaymentHistoryController.java",
+      "symbol": "StudentPaymentHistoryController#listMyInvoices",
+      "ac_ids": [
+        "AC-S2-F16-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-195",
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
       "id": "CODE-S1-F01-001",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/DmsApplication.java",
       "symbol": "DmsApplication#main",
@@ -35878,6 +35906,51 @@
     }
   ],
   "test_links": [
+    {
+      "id": "TC-S2-F16-001-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/payment/PaymentOwnerIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.payment.PaymentOwnerIT",
+      "method": "listsOnlyOwnIssuedBalancesInStableOrder",
+      "ac_ids": [
+        "AC-S2-F16-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-195",
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "TC-S2-F16-001-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/payment/PaymentOwnerIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.payment.PaymentOwnerIT",
+      "method": "deniesUnapprovedAndStaffAndInactiveSessions",
+      "ac_ids": [
+        "AC-S2-F16-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-195",
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "TC-S2-F16-001-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/payment/PaymentOwnerIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.payment.PaymentOwnerIT",
+      "method": "refusesIncompleteOwnedLedgerWithoutLeakingItToOtherOwners",
+      "ac_ids": [
+        "AC-S2-F16-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-195",
+        "BR-S2-PAY-02"
+      ]
+    },
     {
       "id": "TC-S1-F01-001-01",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/ApplicationContextIT.java",
@@ -56052,6 +56125,20 @@
     }
   ],
   "design_links": [
+    {
+      "id": "DESIGN-S2-F16-001-03",
+      "path": "specs/016-s2-invoice-payments/contracts/openapi.proposed.json",
+      "locator": "listMyInvoices",
+      "ac_ids": [
+        "AC-S2-F16-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-195",
+        "BR-S2-PAY-02"
+      ]
+    },
     {
       "id": "DESIGN-S1-001",
       "path": "backend/docs/design/erd-v1.md",

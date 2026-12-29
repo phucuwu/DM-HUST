@@ -77,6 +77,8 @@ public enum Operation {
   FINANCE_BILLING_ISSUE,
   FINANCE_CHARGE_ADJUST,
   FINANCE_INVOICE_READ,
+  // F16 owner collection (specs/016-s2-invoice-payments/plan-gate.md).
+  STUDENT_PAYMENT_OWN_READ,
   FINANCE_EVIDENCE_READ,
   FINANCE_EVIDENCE_MANAGE,
   FINANCE_AUDIT_READ,

@@ -174,6 +174,7 @@ class PaymentOwnerIT {
     }
     var unavailable = read(INVOICES, owner);
     assertThat(unavailable.getStatus()).isEqualTo(503);
+    assertThat(read(INVOICES + "?page=99", owner).getStatus()).isEqualTo(503);
     assertThat(unavailable.getContentAsString())
         .doesNotContain(invoice.toString(), "finance_ledger_event");
     var otherList = data(read(INVOICES, foreign), 200);

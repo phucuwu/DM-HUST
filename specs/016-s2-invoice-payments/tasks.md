@@ -30,6 +30,8 @@ Slice gate **BLOCKED until G1 · A identity/catalog, HTTP consumer and F15 Poste
 
 - [ ] T008 [S2-F16:T008] [US1] [US-S2-F16-001][AC-S2-F16-001-01][BR-AUTH-03][BR-AUTH-04][BR-AUTH-195][BR-S2-PAY-02][AC-S2-F16-001-02][BR-S2-NOT-02] BLOCKED on G1 · A identity/catalog, HTTP consumer and F15 PostedBalanceQuery v1. Implement in `F/application/ReadPaymentHistoryHandler.java`, `F/api/StudentPaymentHistoryController.java`, `F/application/port/read/PaymentHistoryReadRepository.java` with focused Finance adapters as needed. Depends on T037 readiness for the delivered scope, the per-route T005 red contract cases, T006, T007 and T002. Use F15 PostedBalanceQuery v1 and A's authenticated owner/profile. Filter at query time, keep current F15 staff paths. Assert every method in PaymentOwnerIT passes against real wiring. Evidence: green test XML, implementation diff, AC/BR TRACE and matching registry links.
 
+- [ ] T040 [S2-F16:T040] [US1] [US-S2-F16-001][AC-S2-F16-001-03][BR-AUTH-03][BR-AUTH-04][BR-AUTH-195][BR-S2-PAY-02] Verify the delivered invoice collection independently of detail. Depends on the recorded student list contract confirmation. Exercise `PaymentOwnerIT` TC-S2-F16-001-04/05/06 with checked-out owner, foreign rows, incomplete source and stable pagination. Evidence: passing real PostgreSQL JUnit XML and backend CI for the applicable SHA. Detail T008 continues to depend on the real linked history producer.
+
 ## Story 2 · Obtain current transfer instructions
 
 Slice gate **BLOCKED until G2 · Finance QR specimen, effective account mapping and consumer freeze**. Its tests below define the independent acceptance evidence. Upstream implementation dependency: T008.
