@@ -299,9 +299,11 @@ public final class ManageReadingCorrectionHandler {
         || source.touchedRooms().isEmpty()
         || !scope.roomIds().containsAll(source.touchedRooms()))
       throw new CorrectionRefusedException(Reason.SCOPE_MISMATCH, "ROOM_OR_UTILITY");
-    for (var interval : source.intervals().consumption()) {
-      var first = month(interval.from());
-      var last = month(interval.to());
+    // Half-open intervals: a closing observation at the first instant of a Vietnam month belongs
+    // to the previous month, matching RoomUtilityCharge's month window.
+    for (var dependency : source.dependencies()) {
+      var first = month(dependency.from());
+      var last = dependency.point() ? first : month(dependency.to().minus(1, ChronoUnit.MICROS));
       if (first.isBefore(scope.fromMonth()) || !last.isBefore(scope.untilMonthExclusive()))
         throw new CorrectionRefusedException(Reason.SCOPE_MISMATCH, "MONTH");
     }

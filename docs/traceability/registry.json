@@ -52472,6 +52472,39 @@
         "AC-S2-F15-007-02"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-129",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/CorrectionBuildingBlocksIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.CorrectionBuildingBlocksIT",
+      "method": "movingAnEndpointPastItsNeighbourStillRequiresTheVacatedIntervalMonth",
+      "ac_ids": [
+        "AC-S2-F15-002-08",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-130",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/CorrectionBuildingBlocksIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.CorrectionBuildingBlocksIT",
+      "method": "anIntervalClosingAtTheNextVietnamMonthStartDoesNotRequireThatMonth",
+      "ac_ids": [
+        "AC-S2-F15-002-08",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-131",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/CorrectionBuildingBlocksIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.CorrectionBuildingBlocksIT",
+      "method": "aMetersOnlyObservationIsScopedByTheAssignmentCoveringIt",
+      "ac_ids": [
+        "AC-S2-F15-002-08",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [

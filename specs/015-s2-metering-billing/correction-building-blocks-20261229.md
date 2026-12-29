@@ -102,6 +102,29 @@ the unknown-scope check in discovery disabled and the effect requirement in the
 command disabled, `ReadCorrectionResultScopeHandlerTest` failed 1 of 3 and the
 two targeted IT methods failed 2 of 2. All pass with the code restored.
 
+## Review fixes (PR #250, Codex findings on 67ba8b5e)
+
+All three findings were confirmed by a failing-first `CorrectionBuildingBlocksIT`
+method (RED: 1 failure, 2 errors), then fixed:
+
+1. **Vacated interval.** The scope check used only the replacement intervals. Moving
+   the first observation (Sep 1) past its neighbour (to Oct 15) dropped the September
+   interval, so an October–November scope was wrongly accepted.
+   `ReadReadingCorrectionSourceHandler.Source` now carries `dependencies`: the
+   replacement intervals plus the original intervals on both sides of the vacated
+   observation, taken from the correction snapshot. Rooms come from assignments
+   overlapping each dependency, and months are checked over all of them.
+   Test: `movingAnEndpointPastItsNeighbourStillRequiresTheVacatedIntervalMonth`.
+2. **Half-open month.** An interval closing at the first instant of a Vietnam month
+   no longer requires that month, matching `RoomUtilityCharge`'s `[opening,closing)`
+   window. Test: `anIntervalClosingAtTheNextVietnamMonthStartDoesNotRequireThatMonth`.
+3. **Only observation.** A meter's only observation has no interval. Its dependency
+   is now the original and replacement instants, scoped by the assignments covering
+   them, so the correction no longer fails `SCOPE_MISMATCH`.
+   Test: `aMetersOnlyObservationIsScopedByTheAssignmentCoveringIt`.
+
+Registry: TC-S2-F15-002-129..131.
+
 ## Schema
 
 No schema need was found. All persistence uses existing Finance tables

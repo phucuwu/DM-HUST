@@ -65,6 +65,15 @@ class CorrectionBuildingBlocksIT {
       ManageReadingCorrectionHandler command) {}
 
   private Fixture fixture(boolean rollover) throws Exception {
+    return fixture(
+        rollover,
+        List.of(T0, T1, T2),
+        rollover ? List.of("1", "10", "20") : List.of("10", "20", "30"));
+  }
+
+  /** Readings at the given ascending instants; the retained cycle applies to the default ones. */
+  private Fixture fixture(boolean rollover, List<Instant> times, List<String> values)
+      throws Exception {
     var ds =
         new DriverManagerDataSource(
             FinanceSchemaFixtureSupport.database(),
@@ -92,7 +101,6 @@ class CorrectionBuildingBlocksIT {
     var otherRoom = housing.room(building, "102", type, date);
     var evidence = new EvidenceWriteRepositoryAdapter(named);
     var readingWrites = new ReadingWriteRepositoryAdapter(named);
-    var values = rollover ? List.of("1", "10", "20") : List.of("10", "20", "30");
     var ids =
         tx.execute(s -> {
           evidence.store(
@@ -102,7 +110,7 @@ class CorrectionBuildingBlocksIT {
                   "text/plain",
                   "Synthetic original readings".getBytes(StandardCharsets.UTF_8),
                   actor,
-                  T0));
+                  times.getFirst()));
           evidence.store(
               FinanceEvidence.create(
                   correction,
@@ -119,10 +127,10 @@ class CorrectionBuildingBlocksIT {
               .insert(
                   UUID.randomUUID(),
                   new MeterAssignmentPolicy.Assignment(
-                      meter, room, Meter.Utility.WATER, T0.minusSeconds(86400), null),
+                      meter, room, Meter.Utility.WATER, times.getFirst().minusSeconds(86400), null),
                   source,
                   actor,
-                  T0);
+                  times.getFirst());
           UUID last = source;
           if (rollover) {
             var text =
@@ -143,12 +151,16 @@ class CorrectionBuildingBlocksIT {
                     T2));
             last = proof;
           }
-          var accepted = T2.plusSeconds(3600);
-          return readingWrites.insertAll(
-              List.of(
-                  new AcceptedReading(reading(meter, T0, values.get(0)), source, actor, accepted),
-                  new AcceptedReading(reading(meter, T1, values.get(1)), source, actor, accepted),
-                  new AcceptedReading(reading(meter, T2, values.get(2)), last, actor, accepted)));
+          var accepted = times.getLast().plusSeconds(3600);
+          var rows = new ArrayList<AcceptedReading>();
+          for (int i = 0; i < times.size(); i++)
+            rows.add(
+                new AcceptedReading(
+                    reading(meter, times.get(i), values.get(i)),
+                    i == times.size() - 1 ? last : source,
+                    actor,
+                    accepted));
+          return readingWrites.insertAll(rows);
         });
     var clock = Clock.fixed(AT, ZoneOffset.UTC);
     var scopes =
@@ -360,6 +372,114 @@ class CorrectionBuildingBlocksIT {
         "Synthetic first point",
         scope,
         token);
+  }
+
+  private static final Instant SEP_VN = Instant.parse("2026-08-31T17:00:00Z");
+  private static final Instant OCT_VN = Instant.parse("2026-09-30T17:00:00Z");
+  private static final Instant OCT_15_VN = Instant.parse("2026-10-14T17:00:00Z");
+  private static final Instant NOV_VN = Instant.parse("2026-10-31T17:00:00Z");
+
+  private ReadCorrectionResultScopeHandler.Request window(
+      Set<UUID> rooms, LocalDate from, LocalDate until) {
+    return new ReadCorrectionResultScopeHandler.Request(
+        rooms, Meter.Utility.WATER, from, until, Set.of());
+  }
+
+  private Command correctOne(
+      Fixture f,
+      int index,
+      Instant observed,
+      String value,
+      ReadCorrectionResultScopeHandler.Request scope,
+      String token) {
+    return new Command(
+        f.actor,
+        UUID.randomUUID(),
+        f.readings.get(index),
+        1,
+        observed,
+        new BigDecimal(value),
+        f.correctionEvidence,
+        "Synthetic dependency scope",
+        scope,
+        token);
+  }
+
+  private CorrectionRefusedException refusedCorrection(Fixture f, Command command) {
+    var thrown = catchThrowable(() -> f.tx.execute(s -> f.command.correct(command, null)));
+    assertThat(thrown).isInstanceOf(CorrectionRefusedException.class);
+    return (CorrectionRefusedException) thrown;
+  }
+
+  @Test
+  @Tag("AC-S2-F15-002-08")
+  @Tag("AC-S2-F15-007-02")
+  void movingAnEndpointPastItsNeighbourStillRequiresTheVacatedIntervalMonth() throws Exception {
+    var f = fixture(false, List.of(SEP_VN, OCT_VN, NOV_VN), List.of("10", "20", "30"));
+    // Sep 1 moves to Oct 15: the September interval disappears and must still be admitted.
+    var withoutSeptember =
+        window(Set.of(f.room), LocalDate.of(2026, 10, 1), LocalDate.of(2026, 12, 1));
+    var refused =
+        refusedCorrection(
+            f,
+            correctOne(
+                f, 0, OCT_15_VN, "25", withoutSeptember, discover(f, withoutSeptember).token()));
+    assertThat(refused.reason()).isEqualTo(Reason.SCOPE_MISMATCH);
+    assertThat(refused.detail()).contains("MONTH");
+    assertThat(count(f, "SELECT count(*) FROM finance_source_correction")).isZero();
+    var withSeptember = window(Set.of(f.room), LocalDate.of(2026, 9, 1), LocalDate.of(2026, 12, 1));
+    var outcome =
+        f.tx.execute(s ->
+            f.command.correct(
+                correctOne(
+                    f, 0, OCT_15_VN, "25", withSeptember, discover(f, withSeptember).token()),
+                null));
+    assertThat(outcome.intervals())
+        .extracting(Interval::from, Interval::to)
+        .containsExactly(tuple(OCT_VN, OCT_15_VN), tuple(OCT_15_VN, NOV_VN));
+  }
+
+  @Test
+  @Tag("AC-S2-F15-002-08")
+  @Tag("AC-S2-F15-007-02")
+  void anIntervalClosingAtTheNextVietnamMonthStartDoesNotRequireThatMonth() throws Exception {
+    var f = fixture(false, List.of(SEP_VN, OCT_VN, NOV_VN), List.of("10", "20", "30"));
+    var septemberAndOctober =
+        window(Set.of(f.room), LocalDate.of(2026, 9, 1), LocalDate.of(2026, 11, 1));
+    var outcome =
+        f.tx.execute(s ->
+            f.command.correct(
+                correctOne(
+                    f,
+                    1,
+                    OCT_VN,
+                    "21",
+                    septemberAndOctober,
+                    discover(f, septemberAndOctober).token()),
+                null));
+    assertThat(outcome.intervals())
+        .extracting(Interval::from, Interval::to, Interval::quantity)
+        .containsExactly(tuple(SEP_VN, OCT_VN, "11.000000"), tuple(OCT_VN, NOV_VN, "9.000000"));
+  }
+
+  @Test
+  @Tag("AC-S2-F15-002-08")
+  @Tag("AC-S2-F15-007-02")
+  void aMetersOnlyObservationIsScopedByTheAssignmentCoveringIt() throws Exception {
+    var only = Instant.parse("2026-10-10T00:00:00Z");
+    var f = fixture(false, List.of(only), List.of("10"));
+    var october = LocalDate.of(2026, 10, 1);
+    var otherRoom = window(Set.of(f.otherRoom), october, october.plusMonths(1));
+    var refused =
+        refusedCorrection(
+            f, correctOne(f, 0, only, "12", otherRoom, discover(f, otherRoom).token()));
+    assertThat(refused.reason()).isEqualTo(Reason.SCOPE_MISMATCH);
+    var room = window(Set.of(f.room), october, october.plusMonths(1));
+    var outcome =
+        f.tx.execute(s ->
+            f.command.correct(correctOne(f, 0, only, "12", room, discover(f, room).token()), null));
+    assertThat(outcome.intervals()).isEmpty();
+    assertThat(outcome.correctedRevision()).isEqualTo(2);
   }
 
   private int count(Fixture f, String sql, Object... args) {
