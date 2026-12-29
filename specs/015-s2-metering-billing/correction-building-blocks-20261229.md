@@ -138,6 +138,23 @@ rollover evidence closes at the corrected observation.
 Test: `correctingAReadingThatClosesARetainedRolloverIsRefusedBeforeBillingLosesTheCycle`
 (TC-S2-F15-002-132).
 
+Round 3 (commit 540f22d7). After one successful correction, the current revision
+carries CORRECTION evidence. `ReadingSnapshotReadRepositoryAdapter` rejected that as
+`EVIDENCE_PURPOSE_UNSUPPORTED`, so neither the same reading nor its predecessor could
+be corrected again. RED: both new IT methods failed with
+`CorrectionContextUnavailableException`. Fix, code-only: the snapshot reader now
+accepts CORRECTION evidence on a touched current revision only when that revision is
+the retained output of a reading correction. Its `source_correction` must name this
+reading, `corrected_revision` must equal the current source revision, and the
+evidence reference, actor and recording time must all match. The evidence integrity
+and creation-time checks still apply. Every other CORRECTION reference and every
+other purpose stays fail-closed. Such a revision never closes a retained cycle,
+because the round-2 refusal stays in place, so no rollover is lost. The billing
+source reads it as an ordinary value; both tests assert the billed value and no
+rollover evidence.
+Tests: `aCorrectedReadingCanBeCorrectedAgainAtItsNewRevision` and
+`thePredecessorOfACorrectedReadingCanStillBeCorrected` (TC-S2-F15-002-133/134).
+
 ## Schema
 
 No schema need was found. All persistence uses existing Finance tables

@@ -109,9 +109,14 @@ public class ReadingSnapshotReadRepositoryAdapter implements ReadingSnapshotRead
         SELECT t.id AS reading_id,t.observed_at,t.register_value,r.evidence_reference,r.recorded_at,
                (r.id IS NOT NULL AND r.reading_id=t.id AND r.revision=t.source_revision
                 AND r.observed_at=t.observed_at AND r.register_value=t.register_value) AS consistent,
+               (c.id IS NOT NULL AND c.source_kind='READING' AND c.source_id=t.id
+                AND c.corrected_revision=CAST(t.source_revision AS varchar)
+                AND c.evidence_reference=r.evidence_reference AND c.actor_id=r.actor_id
+                AND c.recorded_at=r.recorded_at) AS correction_lineage,
                e.id AS evidence_id,e.kind,e.content,e.sha256,e.size_bytes,e.media_type,e.actor_id,e.created_at
         FROM finance_reading t
         LEFT JOIN finance_reading_revision r ON r.id=t.current_revision
+        LEFT JOIN finance_source_correction c ON c.id=r.source_correction_id
         LEFT JOIN finance_evidence e ON e.id=r.evidence_reference
         WHERE t.meter_id=:meter AND t.observed_at IN (:times)
         ORDER BY t.observed_at,t.id
@@ -154,6 +159,14 @@ public class ReadingSnapshotReadRepositoryAdapter implements ReadingSnapshotRead
                     || proof.closing().compareTo(rs.getBigDecimal("register_value")) != 0)
                   throw context(CorrectionContextProblem.ROLLOVER_PROOF_UNAVAILABLE, reference);
                 proofs.put(reference, proof);
+              } else if (file.kind() == FinanceEvidence.Kind.CORRECTION) {
+                // Only the current revision of a retained reading correction may carry CORRECTION
+                // evidence: its origin must name this reading, this revision, the same evidence,
+                // actor and recording time. The correction command refuses to re-record the
+                // closing observation of a retained cycle, so such a revision closes an ordinary
+                // interval and no full cycle is lost. Any other CORRECTION reference stays opaque.
+                if (!rs.getBoolean("correction_lineage"))
+                  throw context(CorrectionContextProblem.EVIDENCE_PURPOSE_UNSUPPORTED, reference);
               } else if (file.kind() != FinanceEvidence.Kind.READING_SOURCE
                   && file.kind() != FinanceEvidence.Kind.REPLACEMENT) {
                 // An opaque correction/attachment does not establish how an older full cycle

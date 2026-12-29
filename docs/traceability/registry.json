@@ -52516,6 +52516,28 @@
         "AC-S2-F15-002-06"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-133",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/CorrectionBuildingBlocksIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.CorrectionBuildingBlocksIT",
+      "method": "aCorrectedReadingCanBeCorrectedAgainAtItsNewRevision",
+      "ac_ids": [
+        "AC-S2-F15-002-08",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-134",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/CorrectionBuildingBlocksIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.CorrectionBuildingBlocksIT",
+      "method": "thePredecessorOfACorrectedReadingCanStillBeCorrected",
+      "ac_ids": [
+        "AC-S2-F15-002-08",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [

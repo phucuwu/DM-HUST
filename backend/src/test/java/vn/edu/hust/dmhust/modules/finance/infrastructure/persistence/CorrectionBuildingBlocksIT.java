@@ -520,6 +520,85 @@ class CorrectionBuildingBlocksIT {
         .isZero();
   }
 
+  private Command correctAt(
+      Fixture f,
+      int index,
+      long revision,
+      Instant observed,
+      String value,
+      ReadCorrectionResultScopeHandler.Request scope,
+      String token) {
+    return new Command(
+        f.actor,
+        UUID.randomUUID(),
+        f.readings.get(index),
+        revision,
+        observed,
+        new BigDecimal(value),
+        f.correctionEvidence,
+        "Synthetic repeated correction",
+        scope,
+        token);
+  }
+
+  private RoomUtilityCharge.Observation billed(Fixture f, Instant at) {
+    var source =
+        new RoomUtilitySourceReadRepositoryAdapter(f.named, f.json)
+            .read(f.room, Meter.Utility.WATER, YearMonth.from(MONTH), AT);
+    return source.segments().getFirst().observations().stream()
+        .filter(o -> o.at().equals(at))
+        .findFirst()
+        .orElseThrow();
+  }
+
+  @Test
+  @Tag("AC-S2-F15-002-08")
+  @Tag("AC-S2-F15-007-02")
+  void aCorrectedReadingCanBeCorrectedAgainAtItsNewRevision() throws Exception {
+    var f = fixture(false);
+    var november = window(Set.of(f.room), MONTH, NEXT);
+    f.tx.execute(s ->
+        f.command.correct(
+            correctAt(f, 1, 1, T1, "21", november, discover(f, november).token()), null));
+    var second =
+        f.tx.execute(s ->
+            f.command.correct(
+                correctAt(f, 1, 2, T1, "22", november, discover(f, november).token()), null));
+    assertThat(second.correctedRevision()).isEqualTo(3);
+    assertThat(second.intervals())
+        .extracting(Interval::quantity)
+        .containsExactly("12.000000", "8.000000");
+    // The billing source reads the CORRECTION-evidenced current revision as an ordinary value.
+    assertThat(billed(f, T1))
+        .satisfies(o -> {
+          assertThat(o.value()).isEqualByComparingTo("22");
+          assertThat(o.rolloverEvidence()).isNull();
+        });
+  }
+
+  @Test
+  @Tag("AC-S2-F15-002-08")
+  @Tag("AC-S2-F15-007-02")
+  void thePredecessorOfACorrectedReadingCanStillBeCorrected() throws Exception {
+    var f = fixture(false);
+    var november = window(Set.of(f.room), MONTH, NEXT);
+    f.tx.execute(s ->
+        f.command.correct(
+            correctAt(f, 2, 1, T2, "31", november, discover(f, november).token()), null));
+    var predecessor =
+        f.tx.execute(s ->
+            f.command.correct(
+                correctAt(f, 1, 1, T1, "21", november, discover(f, november).token()), null));
+    assertThat(predecessor.intervals())
+        .extracting(Interval::from, Interval::to, Interval::quantity)
+        .containsExactly(tuple(T0, T1, "11.000000"), tuple(T1, T2, "10.000000"));
+    assertThat(billed(f, T2))
+        .satisfies(o -> {
+          assertThat(o.value()).isEqualByComparingTo("31");
+          assertThat(o.rolloverEvidence()).isNull();
+        });
+  }
+
   private int count(Fixture f, String sql, Object... args) {
     return f.jdbc.queryForObject(sql, Integer.class, args);
   }
