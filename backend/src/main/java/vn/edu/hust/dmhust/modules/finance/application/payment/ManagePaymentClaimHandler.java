@@ -34,7 +34,7 @@ import vn.edu.hust.dmhust.platform.audit.AuditRecorder;
 import vn.edu.hust.dmhust.platform.error.DomainException;
 
 @Service
-public class ManagePaymentClaimHandler {
+public final class ManagePaymentClaimHandler {
   private final TransactionTemplate transaction;
   private final IdentityQueries identity;
   private final Permissions permissions;
