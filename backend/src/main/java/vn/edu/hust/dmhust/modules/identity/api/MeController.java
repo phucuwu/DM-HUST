@@ -65,6 +65,6 @@ public class MeController {
   public ApiResponse<MeResponse> getMe() {
     CurrentAccount account =
         identity.current().orElseThrow(IdentityErrorCode.AUTH_REQUIRED::toException);
-    return ApiResponse.ok(MeResponse.of(readAccounts.describe(account.accountId())));
+    return ApiResponse.ok(MeResponse.of(readAccounts.describe(account)));
   }
 }

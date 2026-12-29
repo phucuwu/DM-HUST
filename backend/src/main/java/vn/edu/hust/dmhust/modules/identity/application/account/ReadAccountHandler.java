@@ -9,11 +9,13 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.edu.hust.dmhust.modules.identity.application.error.IdentityErrorCode;
+import vn.edu.hust.dmhust.modules.identity.application.port.read.AccountContactRow;
 import vn.edu.hust.dmhust.modules.identity.application.port.read.AccountReadRepository;
+import vn.edu.hust.dmhust.modules.identity.application.port.read.AccountSummaryRow;
 import vn.edu.hust.dmhust.modules.identity.contract.AccountDirectory;
+import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
 import vn.edu.hust.dmhust.modules.identity.contract.StudentAccessGate;
 import vn.edu.hust.dmhust.modules.identity.contract.StudentAccessGate.ProfileGateState;
-import vn.edu.hust.dmhust.modules.identity.domain.AccountRole;
 import vn.edu.hust.dmhust.modules.identity.domain.Classification;
 import vn.edu.hust.dmhust.modules.identity.domain.UserAccount;
 import vn.edu.hust.dmhust.platform.error.DomainException;
@@ -35,34 +37,53 @@ public class ReadAccountHandler implements AccountDirectory {
 
   /**
    * The signed-in user's own account as the {@code Me} schema shows it: never a hash, token, lock
-   * or counter.
+   * or counter. Projects only non-secret columns and sorted role codes in one query.
    *
    * @throws DomainException {@code AUTH_REQUIRED} when the account no longer exists
    */
   public AccountViewResult describe(UUID accountId) {
-    UserAccount account =
-        accounts.findById(accountId).orElseThrow(IdentityErrorCode.AUTH_REQUIRED::toException);
-    List<String> roleCodes =
-        accounts.findRolesByAccountId(accountId).stream()
-            .map(AccountRole::roleCode)
-            .map(Enum::name)
-            .sorted()
-            .toList();
-    String profileStatus = null;
-    if (account.classification() == Classification.STUDENT) {
-      StudentAccessGate studentGate = gate.getIfAvailable();
-      profileStatus =
-          (studentGate == null ? ProfileGateState.NOT_SUBMITTED : studentGate.stateFor(accountId))
-              .name();
-    }
+    AccountSummaryRow account =
+        accounts
+            .findSummaryById(accountId)
+            .orElseThrow(IdentityErrorCode.AUTH_REQUIRED::toException);
     return new AccountViewResult(
-        accountId,
+        account.id(),
         account.loginEmail(),
         account.classification(),
         account.fullName(),
+        account.roleCodes(),
+        account.mustChangePassword(),
+        profileStatusOf(account.id(), account.classification()));
+  }
+
+  /**
+   * Same {@code Me} view, reusing the classification, roles and {@code mustChangePassword} already
+   * loaded by session authentication on this request.
+   */
+  public AccountViewResult describe(CurrentAccount account) {
+    AccountContactRow contact =
+        accounts
+            .findContactById(account.accountId())
+            .orElseThrow(IdentityErrorCode.AUTH_REQUIRED::toException);
+    Classification classification = Classification.valueOf(account.classification().name());
+    List<String> roleCodes = account.roles().stream().map(Enum::name).sorted().toList();
+    return new AccountViewResult(
+        account.accountId(),
+        contact.loginEmail(),
+        classification,
+        contact.fullName(),
         roleCodes,
         account.mustChangePassword(),
-        profileStatus);
+        profileStatusOf(account.accountId(), classification));
+  }
+
+  private String profileStatusOf(UUID accountId, Classification classification) {
+    if (classification != Classification.STUDENT) {
+      return null;
+    }
+    StudentAccessGate studentGate = gate.getIfAvailable();
+    return (studentGate == null ? ProfileGateState.NOT_SUBMITTED : studentGate.stateFor(accountId))
+        .name();
   }
 
   @Override

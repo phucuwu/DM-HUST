@@ -39,7 +39,13 @@ public class StudentProfileReadRepositoryAdapter implements StudentProfileReadRe
 
   @Override
   public Optional<ProfileStatus> statusOf(UUID accountId) {
-    return jpa.findByAccountId(accountId).map(StudentEntity::getProfileStatus);
+    return jdbc
+        .query(
+            "SELECT profile_status FROM student WHERE account_id = :id",
+            Map.of("id", accountId),
+            (rs, i) -> ProfileStatus.valueOf(rs.getString("profile_status")))
+        .stream()
+        .findFirst();
   }
 
   @Override

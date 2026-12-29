@@ -37,6 +37,7 @@ import vn.edu.hust.dmhust.modules.identity.application.account.ManageAccountHand
 import vn.edu.hust.dmhust.modules.identity.application.account.ReadAccountHandler;
 import vn.edu.hust.dmhust.modules.identity.application.audit.IdentityAuditEvents;
 import vn.edu.hust.dmhust.modules.identity.application.port.read.AccountReadRepository;
+import vn.edu.hust.dmhust.modules.identity.application.port.read.AccountSummaryRow;
 import vn.edu.hust.dmhust.modules.identity.application.port.read.SessionReadRepository;
 import vn.edu.hust.dmhust.modules.identity.application.session.ManageSessionHandler;
 import vn.edu.hust.dmhust.modules.identity.application.session.ReadSessionHandler;
@@ -110,6 +111,16 @@ class LoginWebTest {
     when(accounts.findByLoginEmail(anyString())).thenReturn(Optional.empty());
     when(accounts.findByLoginEmail(EMAIL)).thenReturn(Optional.of(account));
     when(accounts.findById(id)).thenReturn(Optional.of(account));
+    when(accounts.findSummaryById(id))
+        .thenReturn(
+            Optional.of(
+                new AccountSummaryRow(
+                    id,
+                    EMAIL,
+                    account.classification(),
+                    account.fullName(),
+                    account.mustChangePassword(),
+                    List.of("STUDENT"))));
     when(accounts.findRolesByAccountId(id))
         .thenReturn(List.of(AccountRole.assign(id, RoleCode.STUDENT, Instant.now(), null)));
     when(writeAccounts.lockForSignIn(id))
