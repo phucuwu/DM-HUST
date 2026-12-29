@@ -19,7 +19,14 @@ public final class ReadReadingCorrectionSourceHandler {
       ReadingReadRepository.Current original,
       ReadingBatchPolicy.SourceRow replacement,
       Instant evaluatedAt,
-      ReadingCorrectionPolicy.Result intervals) {}
+      ReadingCorrectionPolicy.Result intervals,
+      Meter.Utility utility,
+      Set<UUID> touchedRooms) {
+    public Source {
+      Objects.requireNonNull(utility);
+      touchedRooms = Set.copyOf(touchedRooms);
+    }
+  }
 
   private final Function<UUID, Optional<ReadingReadRepository.Current>> readings;
   private final Function<UUID, Optional<EvidenceRow>> evidence;
@@ -79,6 +86,17 @@ public final class ReadReadingCorrectionSourceHandler {
     var intervals =
         new ReadingCorrectionPolicy(Clock.fixed(at, ZoneOffset.UTC))
             .validate(original, replacement, sources);
-    return new Source(current, replacement, at, intervals);
+    var meter = sources.meters().get(current.meterId());
+    if (meter == null) throw new IllegalStateException("Correction snapshot lacks its meter");
+    // Rooms whose single effective assignment carries a recalculated interval; refused results
+    // carry no interval and therefore no room.
+    var rooms = new HashSet<UUID>();
+    for (var interval : intervals.consumption())
+      for (var assignment : sources.assignments())
+        if (assignment.meterId().equals(current.meterId())
+            && !interval.from().isBefore(assignment.from())
+            && (assignment.to() == null || !interval.to().isAfter(assignment.to())))
+          rooms.add(assignment.roomId());
+    return new Source(current, replacement, at, intervals, meter.utility(), rooms);
   }
 }
