@@ -138,7 +138,7 @@ S2 tests are partial evidence only. Those ACs change status when their handler t
   - no session gives 401;
   - `GET /api/me/intakes` is refused for staff.
 
-  The role-grant AC 009-01 stays `blocked` until the catalog is on `main`. When it is, add its tag here.
+  The role-grant AC 009-01 waited for the catalog. **Done:** the catalog is on `main`; the tag is added, with the queue routes and the union of roles (BR-AUTH-49) in `ReviewAuthorizationIT`.
 - [x] T018 [US9] Write `test/…/modules/application/application/intake/IntakeAuditIT.java`, tagged `AC-S2-F13-009-03`:
   - one audit entry per successful create, edit and publish, with actor, time, target and previous and new values;
   - a refused publish changes no business row.
@@ -244,7 +244,7 @@ S2 tests are partial evidence only. Those ACs change status when their handler t
   - a second active application in the intake gives `APPLICATION_ACTIVE_EXISTS`; after withdrawal or rejection a new one is accepted (002-05);
   - a pending appeal in the intake gives `APPEAL_PENDING` (002-09; the appeal row is inserted by the test, appeals are filed in S4).
 - [x] T037 [US2] Write `test/…/modules/application/api/ApplicationSubmitRaceIT.java`, tagged `AC-S2-F13-002-07`: two threads behind a latch submit for the same student and intake; exactly one 201 and one `APPLICATION_ACTIVE_EXISTS` (or `CONCURRENT_RETRY`), and one row.
-- [x] T038 [US2] Write the probe wiring test with a test-scope `AssignmentOverlapProbe` double: when the double answers `true`, the submission gives `ASSIGNMENT_STAY_OVERLAP` and writes nothing. Do not tag 002-06; it stays `blocked` until it runs against D's implementation. **Changed:** #131 was on `main` first, so the test (`ApplicationSubmitIT`) runs against D's real probe; still untagged.
+- [x] T038 [US2] Write the probe wiring test with a test-scope `AssignmentOverlapProbe` double: when the double answers `true`, the submission gives `ASSIGNMENT_STAY_OVERLAP` and writes nothing. Do not tag 002-06; it stays `blocked` until it runs against D's implementation. **Changed:** #131 was on `main` first, so the tests (`ApplicationSubmitIT`) run against D's real probe and carry the 002-06 tag: both ends, CHECKED_IN, ended assignments and an edit.
 
 ### Implementation
 
@@ -423,69 +423,69 @@ S2 tests are partial evidence only. Those ACs change status when their handler t
 
 ## Phase 19: Entry gate (S5)
 
-- [ ] T075 Confirm each entry criterion and record the evidence in the PR. If one is missing, stop and report it.
+- [X] T075 Confirm each entry criterion and record the evidence in the PR. **Done 2026-12-22:** G5 and the queue DTO freeze (2026-12-20), S5-H1 and OPEN-04 (2026-12-22) in [approval-record.md](approval-record.md); #142 merged. If one is missing, stop and report it.
   - G5 for S5: a human reviewer accepts this part of `tasks.md` and the S5 part of [analysis-report.md](analysis-report.md).
   - The S4 PR is merged.
   - Frontend lead: `QueueEntry` and `QueueEntryPage` of [contracts/http-api.md](contracts/http-api.md) "Queue DTOs (S5)" are frozen (S5-M1, constitution §VI).
   - Architect: `queue_calculation.intake_id` (S5-H1) is accepted, or the alternative recorded there is chosen.
   - Lead: OPEN-04 is closed (contract r2 agreed, interfaces and `TransactionKeyLock` on `main`), so 004-03, 004-05, 004-07, 006-07 and 007-01 to 007-04 can leave `blocked` (S5-H2). Without it those ACs stay untagged.
-- [ ] T076 Create branch `feat/s2-applications-s5` from `main`. Stage only `application` module files, `specs/013-s2-applications/**` and B's rows in `docs/traceability/registry.json`.
-- [ ] T077 Add US-S2-F13-006 and 007 and the ACs that T075 allows to `docs/traceability/registry.json`. Run `trace.py validate --source-prefix backend/docs/ --strict`. Never run `trace.py lock`.
+- [X] T076 Create branch `feat/s2-applications-s5` from `main`. **Done** as small PRs: `feat/s2-applications-s5-queue` (queue read), then the claim, then the history. Stage only `application` module files, `specs/013-s2-applications/**` and B's rows in `docs/traceability/registry.json`.
+- [X] T077 Add US-S2-F13-006 and 007 and the ACs that T075 allows to `docs/traceability/registry.json`. Run `trace.py validate --source-prefix backend/docs/ --strict`. Never run `trace.py lock`. **Done** in the queue and claim PRs.
 
 ## Phase 20: Queue read (US-S2-F13-006)
 
 ### Tests first
 
-- [ ] T078 [P] [US6] Extend `test/…/domain/QueueOrderTest.java` (unit) if a case is missing: equal scores order by `applicationTime`, then `reference`; positions are 1-based and contiguous; a recalculation from stored entries gives the same order (006-05).
-- [ ] T079 [P] [US6] Write `test/…/api/AllocationQueueIT.java` (PostgreSQL):
+- [X] T078 [P] [US6] Extend `test/…/domain/QueueOrderTest.java` (unit) if a case is missing: equal scores order by `applicationTime`, then `reference`; positions are 1-based and contiguous; a recalculation from stored entries gives the same order (006-05). **Already covered** by the S0 cases; contiguous positions are checked in T079.
+- [X] T079 [P] [US6] Write `test/…/api/AllocationQueueIT.java` (PostgreSQL):
   - one list ordered by score, time and reference (006-01);
   - an intake whose window is closed, with an unreviewed timely application before its review deadline, is not listed; it is listed once the last one is decided, or at the review deadline (006-02);
   - withdrawn, UNDER_REVIEW, rejected and allocated applications are not listed; the others keep their relative order (006-03);
   - candidates leave at `allocationClosesAt`, exactly at the instant (006-06);
   - a candidate no longer STUDYING or Inactive stays with `blocked` set (contract §2);
   - no route changes a position: PUT, PATCH and POST on `/api/allocation-queue` give 405 or 404 (006-04).
-- [ ] T080 [P] [US6] Write `test/…/application/QueueCalculationIT.java`: the first ranking writes one `INITIAL_RANKING` row with the intake, the policy and the ordered entries, once; an approval or an upheld appeal while allocation is open writes a `REVIEW_DECISION` or `APPEAL_UPHELD` row; recomputing any row's entries with `QueueOrder` gives the stored order (006-05); the `INTAKE_RANKED` audit row is written once (notification-producer r1).
-- [ ] T081 [P] [US3] Extend `test/…/api/ApplicationReadIT.java`: `queuePosition` is the position in the shared queue while the application is in it, otherwise `null` (003-01).
+- [X] T080 [P] [US6] Write `test/…/application/QueueCalculationIT.java`: the first ranking writes one `INITIAL_RANKING` row with the intake, the policy and the ordered entries, once; an approval or an upheld appeal while allocation is open writes a `REVIEW_DECISION` or `APPEAL_UPHELD` row; recomputing any row's entries with `QueueOrder` gives the stored order (006-05); the `INTAKE_RANKED` audit row is written once (notification-producer r1).
+- [X] T081 [P] [US3] Extend `test/…/api/ApplicationReadIT.java`: `queuePosition` is the position in the shared queue while the application is in it, otherwise `null` (003-01).
 
 ### Implementation
 
-- [ ] T082 [US6] Add the queue query to a read port `application/port/read/AllocationQueueReadRepository` and its adapter: one ordered query over `accommodation_application` joined to `intake` with the membership rule of contract r2 §2 and T079; it uses index `ix_application_queue` and takes no lock. Read `blocked` through `StudentEligibility.readAll`.
-- [ ] T083 [US6] Create `application/allocationqueue/ReadAllocationQueueHandler.java` implementing `AllocationQueue` (`rankedCandidates(at)`) and the paged staff read (`ACCOMMODATION_APPLICATION_REVIEW`); `@Transactional(readOnly = true)`.
-- [ ] T084 [US6] Create `api/AllocationQueueController.java`: GET `/api/allocation-queue` with `PageQuery`, no `@Sortable` (the order is fixed), responses `QueueEntryResponse` per file. Add the route to `OpenApiContentIT` and the conformance exclusions as for S4.
-- [ ] T085 [US6] Add the history writer: a new changeset `010-queue-calculation-intake.xml` (only if T075 accepts S5-H1), `QueueCalculation` in the write repository, and the writes of T080. The first ranking is written by a job `application/allocationqueue/InitialRankingJob.java` (`SingleRunJobs`, `fixedDelay` as `ReviewDeadlineJob`, off in tests), which also writes `INTAKE_RANKED` with actor SYSTEM. Recalculation rows are written in the approving or upholding transaction after the decision.
-- [ ] T086 [US3] Fill `queuePosition` in `backend/src/main/java/vn/edu/hust/dmhust/modules/application/api/response/OwnApplicationResponse.java` from the queue read (003-01).
+- [X] T082 [US6] Add the queue query to a read port `application/port/read/AllocationQueueReadRepository` and its adapter: one ordered query over `accommodation_application` joined to `intake` with the membership rule of contract r2 §2 and T079; it uses index `ix_application_queue` and takes no lock. Read `blocked` through `StudentEligibility.readAll`.
+- [X] T083 [US6] Create `application/allocationqueue/ReadAllocationQueueHandler.java` implementing `AllocationQueue` (`rankedCandidates(at)`) and the paged staff read (`ACCOMMODATION_APPLICATION_REVIEW`); `@Transactional(readOnly = true)`.
+- [X] T084 [US6] Create `api/AllocationQueueController.java`: GET `/api/allocation-queue` with `PageQuery`, no `@Sortable` (the order is fixed), responses `QueueEntryResponse` per file. Add the route to `OpenApiContentIT` and the conformance exclusions as for S4.
+- [X] T085 [US6] Add the history writer: a new changeset `010-queue-calculation-intake.xml` (only if T075 accepts S5-H1), `QueueCalculation` in the write repository, and the writes of T080. The first ranking is written by a job `application/allocationqueue/InitialRankingJob.java` (`SingleRunJobs`, `fixedDelay` as `ReviewDeadlineJob`, off in tests), which also writes `INTAKE_RANKED` with actor SYSTEM. Recalculation rows are written in the approving or upholding transaction after the decision.
+- [X] T086 [US3] Fill `queuePosition` in `backend/src/main/java/vn/edu/hust/dmhust/modules/application/api/response/OwnApplicationResponse.java` from the queue read (003-01).
 
 ## Phase 21: Claim (US-S2-F13-007)
 
 ### Tests first
 
-- [ ] T087 [P] [US7] Write `test/…/application/AllocationClaimIT.java` (PostgreSQL), one test per row of contract r2 §7 that is B's:
+- [X] T087 [P] [US7] Write `test/…/application/AllocationClaimIT.java` (PostgreSQL), one test per row of contract r2 §7 that is B's:
   - a claim inside a transaction sets `allocated_at`, raises the revision and returns the claimed facts; edits and withdrawal are then refused with `APPLICATION_ALLOCATED` (007-01, 004-03, 004-05);
   - each failure code changes nothing: not found, revision, not approved, allocated, closed, Inactive, not STUDYING (007-02);
   - the clock exactly at `allocationClosesAt` after the lock is refused (007-02);
   - a claim without a transaction fails and changes nothing (007-01);
   - the caller's transaction rolls back after a claim: unallocated, same revision, in the queue (007-04);
   - a cancelled or allocated application does not return to the queue (006-07).
-- [ ] T088 [P] [US7] Write `test/…/application/AllocationClaimRaceIT.java`: two concurrent claims, one succeeds (007-03); a claim that waits for a competing claim past `allocationClosesAt` is refused (007-02); a student edit or withdrawal racing a claim gives one serial order and never an edited allocated application (004-07).
+- [X] T088 [P] [US7] Write `test/…/application/AllocationClaimRaceIT.java`: two concurrent claims, one succeeds (007-03); a claim that waits for a competing claim past `allocationClosesAt` is refused (007-02); a student edit or withdrawal racing a claim gives one serial order and never an edited allocated application (004-07).
 
 ### Implementation
 
-- [ ] T089 [US7] Create `application/allocationqueue/ClaimAllocationHandler.java` implementing `AllocationClaim` as contract r2 §3: fail at once without an active transaction (`TransactionSynchronizationManager.isActualTransactionActive()`), `findForUpdate`, read the injected `Clock` after the lock, `StudentEligibility.read` (never `readLocked`), then `Application.claim(now)`; no transaction of its own. Add `APPLICATION_NOT_APPROVED`, `APPLICATION_ALREADY_ALLOCATED`, `ALLOCATION_CLOSED` and `ACCOUNT_INACTIVE` to `ApplicationError` if missing.
-- [ ] T090 [US7] Add `Application.claim(Instant now)` in `backend/src/main/java/vn/edu/hust/dmhust/modules/application/domain/Application.java` (state check, `allocatedAt`, revision++) with a unit test in `backend/src/test/java/vn/edu/hust/dmhust/modules/application/domain/ApplicationTest.java`. Write the `APPLICATION_CLAIMED` audit row in the caller's transaction (notification-producer r1).
+- [X] T089 [US7] Create `application/allocationqueue/ManageAllocationClaimHandler.java` implementing `AllocationClaim` as contract r2 §3: fail at once without an active transaction (`TransactionSynchronizationManager.isActualTransactionActive()`), `findForUpdate`, read the injected `Clock` after the lock, `StudentEligibility.read` (never `readLocked`), then `Application.claim(now)`; no transaction of its own. Add `APPLICATION_NOT_APPROVED`, `APPLICATION_ALREADY_ALLOCATED`, `ALLOCATION_CLOSED` and `ACCOUNT_INACTIVE` to `ApplicationError` if missing.
+- [X] T090 [US7] Add `Application.claim(Instant now)` in `backend/src/main/java/vn/edu/hust/dmhust/modules/application/domain/Application.java` (state check, `allocatedAt`, revision++) with a unit test in `backend/src/test/java/vn/edu/hust/dmhust/modules/application/domain/ApplicationTest.java`. Write the `APPLICATION_CLAIMED` audit row in the caller's transaction (notification-producer r1).
 
 ## Phase 22: Upheld appeal and the queue (US-S2-F13-008)
 
-- [ ] T091 [US8] Extend `backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/AppealDecisionIT.java`: an appeal upheld while allocation is open puts the application in the queue at its recalculated position; upheld after `allocationClosesAt`, the record is corrected and the application is not listed (008-06).
+- [X] T091 [US8] Extend `backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/AppealDecisionIT.java`: an appeal upheld while allocation is open puts the application in the queue at its recalculated position; upheld after `allocationClosesAt`, the record is corrected and the application is not listed (008-06).
 
 ## Phase 23: Authorization (US-S2-F13-009)
 
-- [ ] T092 [P] [US9] Extend `backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/ReviewAuthorizationIT.java`: the queue endpoint needs `ACCOMMODATION_APPLICATION_REVIEW` (403 otherwise) and returns no profile data (009-02, 009-03).
+- [X] T092 [P] [US9] Extend `backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/ReviewAuthorizationIT.java`: the queue endpoint needs `ACCOMMODATION_APPLICATION_REVIEW` (403 otherwise) and returns no profile data (009-02, 009-03).
 
 ## Phase 24: Close-out (S5)
 
-- [ ] T093 Update `docs/traceability/registry.json` code and test links for S5. Run `trace.py validate --source-prefix backend/docs/ --strict`.
-- [ ] T094 Run `./mvnw spotless:apply`, then `./mvnw verify` with Docker; record the counts in the PR. Report each check as PASS, BLOCKED or NOT TESTED.
-- [ ] T095 Update `spec.md` (G7 to G9 rows, OPEN-04 if closed) and `plan.md` (S5 row).
+- [X] T093 Update `docs/traceability/registry.json` code and test links for S5. Run `trace.py validate --source-prefix backend/docs/ --strict`.
+- [X] T094 Run `./mvnw spotless:apply`, then `./mvnw verify` with Docker; record the counts in the PR. Report each check as PASS, BLOCKED or NOT TESTED.
+- [X] T095 Update `spec.md` (G7 to G9 rows, OPEN-04 if closed) and `plan.md` (S5 row).
 
 ## Dependencies (S5)
 
@@ -510,39 +510,125 @@ A's interfaces are on `main` (`notification.contract.ApplicationOutcomeFeed`, `A
 
 ## Phase 25: Entry gate (S6)
 
-- [ ] T096 Confirm each entry criterion and record the evidence in the PR. If one is missing, stop and report it.
+- [X] T096 Confirm each entry criterion and record the evidence in the PR. If one is missing, stop and report it.
   - G5 for S6: a human reviewer accepts this part of `tasks.md` and the S6 part of [analysis-report.md](analysis-report.md).
   - S4 is merged (#142).
   - A accepts notification-producer r1, or names the changes (S6-H2).
   - Architect: the outcome table and the place of its position lock in the global order (S6-H1).
-- [ ] T097 Create branch `feat/s2-applications-s6` from `main`. Stage only `application` module files, `specs/013-s2-applications/**` and B's rows in `docs/traceability/registry.json`.
+- [X] T097 Create branch `feat/s2-applications-s6` from `main` (as built: `-s6-audit`, then `-s6-outcomes`, stacked on the S5 PRs). Stage only `application` module files, `specs/013-s2-applications/**` and B's rows in `docs/traceability/registry.json`.
 
 ## Phase 26: Audit context (US-S2-F13-009)
 
-- [ ] T098 [P] [US9] Extend `backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/ReviewAuditIT.java` and the S3 audit tests: every 2.04 audit row has domain `APPLICATION` and the role the actor used (`ACCOMMODATION_STAFF`, `STUDENT`, or `SYSTEM` for the job); `APPEAL_UPHELD` has `corrects_event_id` = the `APPLICATION_REJECTED` row it overturns (r1 §2).
-- [ ] T099 [US9] Add `application/ApplicationAudit.java`, as 2.05's `AccommodationAudit`, and write every 2.04 audit row through it with `AuditContext("APPLICATION", role, null, corrects)`.
+- [X] T098 [P] [US9] Extend `backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/ReviewAuditIT.java` and the S3 audit tests: every 2.04 audit row has domain `APPLICATION` and the role the actor used (`ACCOMMODATION_STAFF`, `STUDENT`, or `SYSTEM` for the job); `APPEAL_UPHELD` has `corrects_event_id` = the `APPLICATION_REJECTED` row it overturns (r1 §2).
+- [X] T099 [US9] Add `application/ApplicationAudit.java`, as 2.05's `AccommodationAudit`, and write every 2.04 audit row through it with `AuditContext("APPLICATION", role, null, corrects)`.
 
 ## Phase 27: Audit scope (US-S2-F13-009)
 
-- [ ] T100 [P] [US9] Write `test/…/application/ApplicationAuditScopeIT.java`: `domain()` is `APPLICATION`; `inScope` returns exactly the ids of `APPLICATION` rows for any Active Accommodation Staff member (rule "all", F13-BA-01); `recordInScope` is true for an existing `APPLICATION`, `APPEAL` or `INTAKE` and false otherwise.
-- [ ] T101 [US9] Implement `infrastructure/notification/ApplicationAuditScopeAdapter.java` (`AccommodationAuditScope`), read only, no lock.
+- [X] T100 [P] [US9] Write `test/…/application/ApplicationAuditScopeIT.java`: `domain()` is `APPLICATION`; `inScope` returns exactly the ids of `APPLICATION` rows for any Active Accommodation Staff member (rule "all", F13-BA-01); `recordInScope` is true for an existing `APPLICATION`, `APPEAL` or `INTAKE` and false otherwise.
+- [X] T101 [US9] Implement `infrastructure/notification/ApplicationAuditScopeAdapter.java` (`AccommodationAuditScope`), read only, no lock.
 
 ## Phase 28: Outcome feed (US-S2-F13-009)
 
-- [ ] T102 [P] [US9] Write `test/…/application/ApplicationOutcomeFeedIT.java`:
+- [X] T102 [P] [US9] Write `test/…/application/ApplicationOutcomeFeedIT.java`:
   - an approval, a rejection, the automatic rejection and an appeal decision each write one event in their own transaction, with `recordedAt` = the decision time (009-04);
   - the kinds are exactly those of the producer contract (`specs/017-s2-notifications-reports/contracts/producer-contracts.md`, [DEC17] X-1): `APPLICATION_APPROVED`, `APPLICATION_REJECTED` (also for the automatic rejection) and `APPEAL_DECIDED` (uphold or dismiss); `studentAccountId` is the owner, `recordType` and `recordRef` point at the application or appeal, and no event carries a reason or score;
   - a refused or rolled-back command writes none;
   - `readAfter` returns events above a position, ascending, at most `limit`, and `highestPosition` as the contract says;
   - positions are gapless under concurrent decisions (two threads, many rounds).
-- [ ] T103 [US9] Add the outcome table in a new changeset (only after S6-H1), the writer in `backend/src/main/java/vn/edu/hust/dmhust/modules/application/domain/repository/write/ApplicationWriteRepository.java` and its adapter, and the calls in `ManageReviewHandler` and `ManageAppealHandler` as the last write of each transaction.
-- [ ] T104 [US9] Implement `infrastructure/notification/ApplicationOutcomeFeedAdapter.java` (`ApplicationOutcomeFeed`): a snapshot read, no lock.
+- [X] T103 [US9] Add the outcome table in a new changeset (only after S6-H1), the writer in `backend/src/main/java/vn/edu/hust/dmhust/modules/application/domain/repository/write/ApplicationWriteRepository.java` and its adapter, and the calls in `ManageReviewHandler` and `ManageAppealHandler` as the last write of each transaction.
+- [X] T104 [US9] Implement `infrastructure/notification/ApplicationOutcomeFeedAdapter.java` (`ApplicationOutcomeFeed`): a snapshot read, no lock.
 
 ## Phase 29: Close-out (S6)
 
-- [ ] T105 Update the registry, run `trace.py validate --source-prefix backend/docs/ --strict`, `./mvnw spotless:apply` and `./mvnw verify`; record the counts in the PR. Update `spec.md` (OPEN-09) and `plan.md` (S6 row).
+- [X] T105 Update the registry, run `trace.py validate --source-prefix backend/docs/ --strict`, `./mvnw spotless:apply` and `./mvnw verify`; record the counts in the PR. Update `spec.md` (OPEN-09) and `plan.md` (S6 row).
 
 ## Dependencies (S6)
 
 - T096 blocks every S6 task. Phase 26 and Phase 27 need no schema change and can ship before Phase 28 if S6-H1 is late.
 - T105 comes last.
+
+---
+
+# Tasks, slice S7: profile evidence (002-08, 005-01, 005-03, 005-05, 008-05)
+
+**G5 PASS 2026-12-27**, with the recommended answers to S7-H1 to S7-H3 ([approval-record.md](approval-record.md)). T106 passed 2026-12-28.
+
+| Story | ACs that S7 proves | Partly, or later |
+| --- | --- | --- |
+| US-S2-F13-002 `[US2]` | 002-08 | — |
+| US-S2-F13-005 `[US5]` | 005-01, 005-03, 005-05 | 005-04 stays `blocked` (S4-H2, a change notice from A) |
+| US-S2-F13-008 `[US8]` | 008-05 | 008-02 stays `blocked` (OPEN-07, appeal files) |
+
+**No new table.** `application_review.evidence_refs` exists. Files are read only through A's `student.contract.ProfileEvidence`.
+
+## Phase 30: Entry gate (S7)
+
+- [X] T106 Confirm each entry criterion and record the evidence in the PR. If one is missing, stop and report it. **Done 2026-12-28** ([approval-record.md](approval-record.md)).
+  - G5 for S7: a human reviewer accepts this part of `tasks.md` and the S7 part of [analysis-report.md](analysis-report.md).
+  - Lead: the five ACs leave `blocked` (S4-H1) and the evidence rule for a point (S7-H2).
+  - Lead and frontend lead: the category of a file (S7-H1) and the two staff evidence routes (S7-H3) are frozen in [contracts/http-api.md](contracts/http-api.md).
+  - ~~The S5 and S6 PRs are merged.~~ Changed 2026-12-28 by the reviewer: they are open with green CI and S7 is stacked on them (#194 to #199).
+- [X] T107 Add 002-08, 005-01, 005-03, 005-05 and 008-05 to `docs/traceability/registry.json` as `ready` with their `approval_ref`; run `trace.py validate --source-prefix backend/docs/ --strict`.
+
+## Phase 31: Evidence at submission (US-S2-F13-002)
+
+- [X] T108 [P] [US2] Extend `backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/ApplicationSubmitIT.java` and `ApplicationEditIT.java`: each claimed category needs a current file; a missing one gives the frozen error and writes nothing; a removed file does not count; no claim needs no file (002-08).
+- [X] T109 [US2] Check `ProfileEvidence.asOf(student, now)` in `ManageApplicationHandler.submit` and `edit`, right after `readLocked`, so the student row stays the first lock. As built: the files are read there and compared with the claims after the window and stay checks (`ApplicationEvidence`).
+
+## Phase 32: Evidence in decisions (US-S2-F13-005, US-S2-F13-008)
+
+- [X] T110 [P] [US5] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/ReviewEvidenceIT.java`:
+  - the review keeps the file references and versions used, and still names them after the student replaces the files (005-01);
+  - each supported category gives one point, an unsupported claim gives zero and does not reject by itself (005-03);
+  - after the window closes only versions current at the closing instant are accepted; before it, versions current now (005-05);
+  - a reference of another student, or not current at the cutoff, is refused and writes nothing.
+- [X] T111 [P] [US8] Extend `AppealDecisionIT.java`: an uphold may use files saved after the window closed; the first decision and its references are kept, the position is recalculated and no allocation changes (008-05).
+- [X] T112 [US5] Check references against `asOf(student, cutoff)` in `ManageReviewHandler.approve` (cutoff = the earlier of now and `closes_at`) and `ManageAppealHandler.uphold` (cutoff = now), after `readLocked`.
+
+## Phase 33: Staff read of the files (US-S2-F13-005)
+
+- [X] T113 [P] [US5] Write `ReviewEvidenceReadIT.java`: staff list and open the files of an application they review; other roles get 403; a file of another student gives 404; the content is sent as an attachment with its stored type and `nosniff`.
+- [X] T114 [US5] Add the two routes of S7-H3 to the staff controller, over a `ReadApplicationEvidenceHandler`.
+
+## Phase 34: Close-out (S7)
+
+- [X] T115 Update the registry, `spec.md` (OPEN-02), `plan.md` and `data-model.md` (`evidence_refs`); run `trace.py validate --source-prefix backend/docs/ --strict`, `./mvnw spotless:apply` and `./mvnw verify`; record the counts in the PR.
+
+## Dependencies (S7)
+
+- T106 blocks every S7 task. Phases 31 and 32 are independent; Phase 33 needs only S7-H3. T115 comes last.
+
+---
+
+# Tasks: S2-F13 slice S8 (2026-12-28)
+
+| Story | ACs that S8 proves |
+| --- | --- |
+| US-S2-F13-005 `[US5]` | 005-04 |
+| US-S2-F13-008 `[US8]` | 008-02 |
+
+## Phase 35: Entry gate (S8)
+
+- [X] T116 Record A's answer (S4-H2), the architect's G6 and the reviewer's word in [approval-record.md](approval-record.md); add 005-04 and 008-02 to `docs/traceability/registry.json` as `ready`.
+
+## Phase 36: Review again after a file changes (US-S2-F13-005)
+
+- [X] T117 [P] [US5] Write `backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/EvidenceChangeIT.java`, through the profile routes: an upload, a replacement and a removal in a claimed category send an Approved, unallocated application of an open window back to UnderReview with a new application time and revision; the review and its references stay; an unclaimed category, another status, an allocated application and a closed window change nothing; a refused upload changes nothing.
+- [X] T118 [US5] Add `student.contract.ProfileEvidenceChanged` and call it from `ManageProfileEvidenceHandler.upload` and `withdraw`.
+- [X] T119 [US5] Implement it in `application` (`ManageEvidenceChangeHandler`), with the `APPLICATION_RETURNED_TO_REVIEW` audit row of [contracts/notification-producer.md](contracts/notification-producer.md).
+
+## Phase 37: Files with an appeal (US-S2-F13-008)
+
+- [X] T120 Changeset `backend/src/main/resources/db/changelog/application/012-appeal-file.xml`.
+- [X] T121 [P] [US8] Write `AppealAttachmentIT.java`: with and without files; count, size, type and empty file refused with nothing stored; staff list and open them; other roles 403; a file of another appeal 404.
+- [X] T122 [US8] Store the files in `ManageAppealHandler.file`; the multipart form of the student route.
+- [X] T123 [US8] The two staff routes over a `ReadAppealFileHandler`.
+- [X] T124 Raise `spring.servlet.multipart.max-request-size` to hold 5 files; the size of one file stays.
+
+## Phase 38: Close-out (S8)
+
+- [x] T125 Registry, `spec.md`, `plan.md`; `trace.py validate --source-prefix backend/docs/ --strict`, `./mvnw spotless:apply` and `./mvnw verify`.
+
+## Dependencies (S8)
+
+- T116 blocks every S8 task. Phases 36 and 37 are independent, one PR each.

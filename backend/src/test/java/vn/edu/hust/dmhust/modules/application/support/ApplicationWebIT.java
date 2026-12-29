@@ -1,13 +1,19 @@
 package vn.edu.hust.dmhust.modules.application.support;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 
+import java.nio.charset.StandardCharsets;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.http.HttpMethod;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
 import vn.edu.hust.dmhust.modules.housing.support.HousingPrincipals;
@@ -31,9 +37,86 @@ public abstract class ApplicationWebIT extends IntakeWebIT {
   /** A student test caller. */
   protected record Student(UUID id, RequestPostProcessor auth) {}
 
-  /** An Active student with an approved profile and enrollment STUDYING. */
+  /** As {@link #studentWithoutFiles()}, with a file for each priority category. */
   protected Student eligibleStudent() {
+    Student student = studentWithoutFiles();
+    addFile(student.id(), "disability", NOW.minusSeconds(90 * 86_400));
+    addFile(student.id(), "hardship", NOW.minusSeconds(90 * 86_400));
+    return student;
+  }
+
+  /** An Active student with an approved profile and enrollment STUDYING. */
+  protected Student studentWithoutFiles() {
     return student("STUDYING", "APPROVED", true);
+  }
+
+  /** The next version in {@code slot}; it replaces the current one, as an upload does. */
+  protected UUID addFile(UUID student, String slot, Instant uploadedAt) {
+    jdbc.update(
+        "UPDATE profile_evidence_file SET superseded_at = ? WHERE account_id = ? AND slot = ?"
+            + " AND superseded_at IS NULL AND removed_at IS NULL",
+        Timestamp.from(uploadedAt),
+        student,
+        slot);
+    long version =
+        1
+            + count(
+                "SELECT count(*) FROM profile_evidence_file WHERE account_id = ? AND slot = ?",
+                student,
+                slot);
+    byte[] content = ("%PDF-1.4 " + slot + version).getBytes(StandardCharsets.US_ASCII);
+    UUID id = UUID.randomUUID();
+    jdbc.update(
+        "INSERT INTO profile_evidence_file (id, account_id, slot, version, content, content_type,"
+            + " size_bytes, sha256, uploaded_at)"
+            + " VALUES (?, ?, ?, ?, ?, 'application/pdf', ?, repeat('0', 64), ?)",
+        id,
+        student,
+        slot,
+        version,
+        content,
+        content.length,
+        Timestamp.from(uploadedAt));
+    return id;
+  }
+
+  /** Uploads a PDF to {@code slot} through the profile route of 2.03. */
+  protected Response upload(Student student, String slot) {
+    return upload(student, slot, "%PDF-1.4 new".getBytes(StandardCharsets.US_ASCII));
+  }
+
+  protected Response upload(Student student, String slot, byte[] content) {
+    return multipart(
+        "/api/me/profile/evidence-files",
+        student,
+        Map.of("slot", slot),
+        List.of(new MockMultipartFile("file", "giay-to.pdf", "application/pdf", content)));
+  }
+
+  /** A multipart request of {@code student}. */
+  protected Response multipart(
+      String path, Student student, Map<String, String> texts, List<MockMultipartFile> files) {
+    var request = MockMvcRequestBuilders.multipart(path);
+    files.forEach(request::file);
+    texts.forEach(request::param);
+    request.with(csrf()).with(student.auth());
+    try {
+      var response = mvc.perform(request).andReturn().getResponse();
+      return new Response(
+          response.getStatus(), json.readTree(response.getContentAsString(StandardCharsets.UTF_8)));
+    } catch (Exception e) {
+      throw new IllegalStateException("POST " + path, e);
+    }
+  }
+
+  /** Removes the current file of {@code slot}. */
+  protected void removeFile(UUID student, String slot, Instant removedAt) {
+    jdbc.update(
+        "UPDATE profile_evidence_file SET removed_at = ? WHERE account_id = ? AND slot = ?"
+            + " AND superseded_at IS NULL AND removed_at IS NULL",
+        Timestamp.from(removedAt),
+        student,
+        slot);
   }
 
   /**
@@ -212,6 +295,34 @@ public abstract class ApplicationWebIT extends IntakeWebIT {
 
   protected Response approve(
       RequestPostProcessor staff, UUID application, long revision, int disability, int hardship) {
+    return approve(
+        staff,
+        application,
+        revision,
+        disability,
+        hardship,
+        currentRefs(application, disability, hardship));
+  }
+
+  /** An approval with the given {@link #ref references}. */
+  protected Response approve(
+      UUID application, long revision, int disability, int hardship, String refs) {
+    return approve(
+        HousingPrincipals.ACCOMMODATION_STAFF.auth(),
+        application,
+        revision,
+        disability,
+        hardship,
+        refs);
+  }
+
+  private Response approve(
+      RequestPostProcessor staff,
+      UUID application,
+      long revision,
+      int disability,
+      int hardship,
+      String refs) {
     return call(
         HttpMethod.POST,
         "/api/applications/" + application + "/approve",
@@ -221,8 +332,31 @@ public abstract class ApplicationWebIT extends IntakeWebIT {
             + disability
             + ",\"hardshipPoint\":"
             + hardship
-            + "}",
+            + ",\"evidenceRefs\":["
+            + refs
+            + "]}",
         staff);
+  }
+
+  /** One element of {@code evidenceRefs}. */
+  protected static String ref(UUID file, int version) {
+    return "{\"fileId\":\"" + file + "\",\"version\":" + version + "}";
+  }
+
+  /** The student's current files of each category that gets a point. */
+  private String currentRefs(UUID application, int disability, int hardship) {
+    return String.join(
+        ",",
+        jdbc.query(
+            "SELECT f.id, f.version FROM profile_evidence_file f"
+                + " JOIN accommodation_application a ON a.student_account_id = f.account_id"
+                + " WHERE a.id = ? AND f.superseded_at IS NULL AND f.removed_at IS NULL"
+                + " AND ((? = 1 AND f.slot LIKE 'disability%')"
+                + " OR (? = 1 AND f.slot LIKE 'hardship%'))",
+            (rs, n) -> ref(rs.getObject(1, UUID.class), rs.getInt(2)),
+            application,
+            disability,
+            hardship));
   }
 
   protected Response reject(UUID application, long revision, String reason) {
@@ -244,6 +378,15 @@ public abstract class ApplicationWebIT extends IntakeWebIT {
   }
 
   protected Response uphold(RequestPostProcessor staff, UUID appeal, int disability, int hardship) {
+    UUID application =
+        jdbc.queryForObject(
+            "SELECT application_id FROM application_appeal WHERE id = ?", UUID.class, appeal);
+    return uphold(
+        staff, appeal, disability, hardship, currentRefs(application, disability, hardship));
+  }
+
+  protected Response uphold(
+      RequestPostProcessor staff, UUID appeal, int disability, int hardship, String refs) {
     return call(
         HttpMethod.POST,
         "/api/appeals/" + appeal + "/uphold",
@@ -251,7 +394,9 @@ public abstract class ApplicationWebIT extends IntakeWebIT {
             + disability
             + ",\"hardshipPoint\":"
             + hardship
-            + "}",
+            + ",\"evidenceRefs\":["
+            + refs
+            + "]}",
         staff);
   }
 

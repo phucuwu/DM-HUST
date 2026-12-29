@@ -21,6 +21,7 @@ import vn.edu.hust.dmhust.modules.student.application.ProfileAudit;
 import vn.edu.hust.dmhust.modules.student.application.error.ProfileErrors;
 import vn.edu.hust.dmhust.modules.student.application.port.read.EvidenceRow;
 import vn.edu.hust.dmhust.modules.student.application.port.read.ProfileEvidenceReadRepository;
+import vn.edu.hust.dmhust.modules.student.contract.ProfileEvidenceChanged;
 import vn.edu.hust.dmhust.modules.student.domain.repository.write.ProfileEvidenceWriteRepository;
 import vn.edu.hust.dmhust.modules.student.domain.repository.write.ProfileEvidenceWriteRepository.CurrentVersion;
 import vn.edu.hust.dmhust.platform.audit.AuditEntry;
@@ -54,6 +55,7 @@ public class ManageProfileEvidenceHandler {
   private final ProfileEvidenceWriteRepository files;
   private final ProfileEvidenceReadRepository reads;
   private final AuditRecorder audit;
+  private final List<ProfileEvidenceChanged> listeners;
   private final TransactionTemplate transaction;
   private final Clock clock;
 
@@ -62,12 +64,14 @@ public class ManageProfileEvidenceHandler {
       ProfileEvidenceWriteRepository files,
       ProfileEvidenceReadRepository reads,
       AuditRecorder audit,
+      List<ProfileEvidenceChanged> listeners,
       PlatformTransactionManager transactions,
       Clock clock) {
     this.identity = identity;
     this.files = files;
     this.reads = reads;
     this.audit = audit;
+    this.listeners = List.copyOf(listeners);
     this.transaction = new TransactionTemplate(transactions);
     this.clock = clock;
   }
@@ -129,6 +133,7 @@ public class ManageProfileEvidenceHandler {
                   .map(c -> Map.<String, Object>of("slot", name, "version", c.version()))
                   .orElse(null),
               values));
+      listeners.forEach(l -> l.changed(student, name, now));
       return EvidenceResult.of(one(student, fileId));
     });
   }
@@ -147,7 +152,8 @@ public class ManageProfileEvidenceHandler {
         throw DomainException.notFound();
       }
       CurrentVersion current = files.current(student, name).orElseThrow(DomainException::notFound);
-      files.retire(current.fileId(), now());
+      Instant now = now();
+      files.retire(current.fileId(), now);
       audit.record(
           AuditEntry.byUser(
               student,
@@ -162,6 +168,7 @@ public class ManageProfileEvidenceHandler {
                   "version",
                   current.version()),
               null));
+      listeners.forEach(l -> l.changed(student, name, now));
     });
   }
 

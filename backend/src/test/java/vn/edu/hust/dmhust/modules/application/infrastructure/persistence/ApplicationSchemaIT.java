@@ -248,6 +248,26 @@ class ApplicationSchemaIT extends PostgresIT {
   }
 
   @Test
+  @Tag("AC-S2-F13-006-02")
+  void anIntakeHasOneFirstRankingAndAnyNumberOfRecalculations() {
+    UUID intake = intake(actor(new HousingFixtures(jdbc)));
+    calculation(intake, "INITIAL_RANKING");
+    refused(() -> calculation(intake, "INITIAL_RANKING"), "uq_queue_calculation_initial_ranking");
+    calculation(intake, "REVIEW_DECISION");
+    calculation(intake, "REVIEW_DECISION");
+    refused(() -> calculation(UUID.randomUUID(), "APPEAL_UPHELD"), "fk_queue_calculation_intake");
+  }
+
+  private void calculation(UUID intake, String trigger) {
+    jdbc.update(
+        "INSERT INTO queue_calculation (id, calculated_at, trigger, intake_id, policy, entries)"
+            + " VALUES (?, now(), ?, ?, 'S2-APP-V1', '[]'::jsonb)",
+        UUID.randomUUID(),
+        trigger,
+        intake);
+  }
+
+  @Test
   void theReviewDeadlineLiesBetweenClosingAndAllocationClosing() {
     UUID intake = intake(actor(new HousingFixtures(jdbc)));
     String set = "UPDATE intake SET review_deadline = ? WHERE id = ?";
