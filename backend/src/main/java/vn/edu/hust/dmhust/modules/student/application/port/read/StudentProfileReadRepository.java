@@ -1,6 +1,5 @@
 package vn.edu.hust.dmhust.modules.student.application.port.read;
 
-import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -15,7 +14,7 @@ public interface StudentProfileReadRepository {
 
   Optional<ProfileStatus> statusOf(UUID accountId);
 
-  Optional<Instant> historyLastViewedAt(UUID accountId);
+  Optional<HomeProfileRow> findHomeProfile(UUID accountId);
 
   List<ProfileRow> pending(int page, int size);
 

@@ -11,9 +11,9 @@ import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
 import vn.edu.hust.dmhust.modules.identity.contract.IdentityQueries;
 import vn.edu.hust.dmhust.modules.student.application.ProfileAudit;
 import vn.edu.hust.dmhust.modules.student.application.error.ProfileErrors;
+import vn.edu.hust.dmhust.modules.student.application.port.read.HomeProfileRow;
 import vn.edu.hust.dmhust.modules.student.application.port.read.StudentProfileReadRepository;
 import vn.edu.hust.dmhust.modules.student.contract.CurrentRoomProvider;
-import vn.edu.hust.dmhust.modules.student.domain.ProfileRow;
 import vn.edu.hust.dmhust.platform.audit.AuditQuery;
 import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
 
@@ -57,24 +57,24 @@ public class ReadHomeHandler {
       throw ProfileErrors.forbidden("Only a Student account has a home");
     }
     UUID id = account.accountId();
-    Optional<ProfileRow> profile = profiles.find(id);
+    Optional<HomeProfileRow> profile = profiles.findHomeProfile(id);
     HomeProfileSummaryResult summary =
         profile
             .map(p ->
-                new HomeProfileSummaryResult(
-                    p.fields().studentId(), p.fields().fullName(), p.status().name()))
+                new HomeProfileSummaryResult(p.studentId(), p.fullName(), p.profileStatus().name()))
             .orElse(new HomeProfileSummaryResult(null, null, "NOT_SUBMITTED"));
     CurrentRoomProvider provider = rooms.getIfAvailable();
     boolean assigned = provider != null && provider.forAccount(id, calendar.today()).isPresent();
     return new HomeResult(
-        summary, new HomeRoomResult(assigned ? "ASSIGNED" : "UNASSIGNED"), notice(id));
+        summary,
+        new HomeRoomResult(assigned ? "ASSIGNED" : "UNASSIGNED"),
+        notice(id, profile.map(HomeProfileRow::historyLastViewedAt)));
   }
 
   // TRACE: US-S1-F03-010 AC-S1-F03-010-01 AC-S1-F03-010-03
-  private HomeNoticeResult notice(UUID id) {
+  private HomeNoticeResult notice(UUID id, Optional<Instant> viewed) {
     Optional<Instant> latest =
         auditQuery.latest(ProfileAudit.TARGET, id.toString(), ADMINISTRATOR_CHANGES);
-    Optional<Instant> viewed = profiles.historyLastViewedAt(id);
     return latest
         .filter(changed -> viewed.isEmpty() || changed.isAfter(viewed.get()))
         .map(HomeNoticeResult::new)
