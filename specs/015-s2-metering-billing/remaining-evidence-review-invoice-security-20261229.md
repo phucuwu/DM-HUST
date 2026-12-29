@@ -227,4 +227,11 @@ Status is the current registry status, unchanged.
 - `FinanceRouteSecurityMatrixHttpIT`: 3/3 pass (targeted run).
 - `FinanceInvoiceBalanceReconciliationHttpIT`: 5/5 pass (targeted run).
 - `trace.py validate --source-prefix backend/docs/ --strict`: PASSED.
-- Full `./mvnw verify -Dit.test='*IT,!ContainerImageIT'`: VERIFY_RESULT_PLACEHOLDER
+- Full `./mvnw clean verify -Dit.test='*IT,!ContainerImageIT'` on `origin/main` `cb3991f0` plus this branch:
+  - Unit tests: 731 run, 0 failures. Integration tests: 1129 run, 1 failure and 1 error. Both new classes passed in this run.
+  - The two failing tests are outside this change, and each passed when rerun alone (`failsafe:integration-test -Dit.test=ProfileSubmissionConcurrencyIT,DocumentationExposureIT`: 6/6):
+    - `ProfileSubmissionConcurrencyIT#oneStudentSubmittingTwiceTogetherEndsWithOneRowAtTheHigherVersion` (student module)
+    - `DocumentationExposureIT#documentationIsPublicUnderDevelopmentProfiles[2]` (platform)
+
+    The machine was running five parallel verifies at the time, so these look like load-related flakes. CI runs the clean full verify.
+- `spotbugs:check`: passed.
