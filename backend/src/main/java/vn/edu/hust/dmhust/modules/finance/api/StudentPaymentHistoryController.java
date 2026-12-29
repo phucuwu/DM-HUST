@@ -1,6 +1,10 @@
 package vn.edu.hust.dmhust.modules.finance.api;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -25,13 +29,48 @@ public class StudentPaymentHistoryController {
     this.history = history;
   }
 
-  // TRACE: US-S2-F16-001 AC-S2-F16-001-03 BR-AUTH-03 BR-AUTH-04 BR-AUTH-195 BR-S2-PAY-02
   @Operation(operationId = "listMyInvoices")
+  @ApiResponses({
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(
+        responseCode = "200",
+        description = "Owned invoice page"),
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(
+        responseCode = "400",
+        description = "Invalid query",
+        content = @Content(schema = @Schema(implementation = ApiErrorResponse.class))),
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(
+        responseCode = "401",
+        description = "Authentication required",
+        content = @Content(schema = @Schema(implementation = ApiErrorResponse.class))),
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(
+        responseCode = "403",
+        description = "Active approved student required",
+        content = @Content(schema = @Schema(implementation = ApiErrorResponse.class))),
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(
+        responseCode = "500",
+        description = "Unexpected server error",
+        content = @Content(schema = @Schema(implementation = ApiErrorResponse.class))),
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(
+        responseCode = "503",
+        description = "Authoritative balance unavailable",
+        content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
+  })
+  // TRACE: US-S2-F16-001 AC-S2-F16-001-03 BR-AUTH-03 BR-AUTH-04 BR-AUTH-195 BR-S2-PAY-02
   @GetMapping(path = "/api/me/invoices", produces = "application/json")
   public ApiResponse<PageResponse<Summary>> listMyInvoices(
-      @RequestParam(defaultValue = "0") int page,
-      @RequestParam(defaultValue = "20") int size,
-      @RequestParam(defaultValue = "issuedAt,desc") String sort) {
+      @Parameter(schema = @Schema(minimum = "0", defaultValue = "0"))
+          @RequestParam(defaultValue = "0")
+          int page,
+      @Parameter(schema = @Schema(minimum = "1", maximum = "100", defaultValue = "20"))
+          @RequestParam(defaultValue = "20")
+          int size,
+      @Parameter(
+              schema =
+                  @Schema(
+                      defaultValue = "issuedAt,desc",
+                      allowableValues = {"issuedAt,asc", "issuedAt,desc", "id,asc", "id,desc"}))
+          @RequestParam(defaultValue = "issuedAt,desc")
+          String sort) {
     if (page < 0 || size < 1 || size > 100) {
       throw DomainException.validation(List.of());
     }

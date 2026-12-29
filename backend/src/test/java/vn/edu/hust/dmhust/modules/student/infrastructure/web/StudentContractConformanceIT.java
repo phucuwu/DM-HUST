@@ -95,6 +95,7 @@ class StudentContractConformanceIT extends StudentApiIT {
             fullDocs,
             path ->
                 !excludedPaths.contains(path)
+                    && !path.equals("/api/me/invoices")
                     && HOUSING_PREFIXES.stream().noneMatch(path::startsWith)
                     && ACCOMMODATION_PREFIXES.stream().noneMatch(path::startsWith));
   }

@@ -5,6 +5,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.nio.file.Files;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -38,6 +39,7 @@ import vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsJwtCodec;
 import vn.edu.hust.dmhust.support.IdentityFixtures;
 import vn.edu.hust.dmhust.support.MutableClock;
 import vn.edu.hust.dmhust.support.MutableClockConfig;
+import vn.edu.hust.dmhust.support.OpenApiContractSupport;
 import vn.edu.hust.dmhust.support.SharedPostgres;
 import vn.edu.hust.dmhust.support.TestSessions;
 
@@ -183,6 +185,30 @@ class PaymentOwnerIT {
     var otherList = data(read(INVOICES, foreign), 200);
     assertThat(otherList.get("items").isEmpty()).isTrue();
     assertThat(otherList.get("totalElements").asInt()).isZero();
+  }
+
+  @Test
+  @Tag("AC-S2-F16-001-03")
+  @Tag("BR-AUTH-03")
+  @Tag("BR-AUTH-04")
+  @Tag("BR-AUTH-195")
+  @Tag("BR-S2-PAY-02")
+  void publishesOnlyTheAgreedCollectionOperation() throws Exception {
+    var contract =
+        OpenApiContractSupport.repoPath(
+            "specs", "016-s2-invoice-payments", "contracts", "openapi.proposed.json");
+    var expected =
+        OpenApiContractSupport.retainPaths(
+            json.readTree(Files.readString(contract)), INVOICES::equals);
+    var generated = OpenApiContractSupport.fetchApiDocs(mvc, json);
+    assertThat(generated.path("paths").has(INVOICES + "/{id}")).isFalse();
+    var actual = OpenApiContractSupport.retainPaths(generated, INVOICES::equals);
+    assertThat(OpenApiContractSupport.operations(actual))
+        .isEqualTo(OpenApiContractSupport.operations(expected));
+    assertThat(OpenApiContractSupport.responseCodes(actual))
+        .isEqualTo(OpenApiContractSupport.responseCodes(expected));
+    assertThat(OpenApiContractSupport.queryAndPathParameters(actual))
+        .isEqualTo(OpenApiContractSupport.queryAndPathParameters(expected));
   }
 
   private TestSessions.Session approvedStudent(String prefix, String enrollment) {
