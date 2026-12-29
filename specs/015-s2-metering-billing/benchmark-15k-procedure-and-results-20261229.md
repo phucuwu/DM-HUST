@@ -1,8 +1,8 @@
 # S2-F15 posted-balance benchmark at 15,000 invoices: procedure and results (2026-12-29)
 
-Tasks: T141 and T142 (`tasks.md`), AC-S2-F15-008-05, `F15-remaining-tasks.md` section 1.4 item 1. A did this for C under the delegation in record 27. Base: `main` at `f9bf06ca`. Branch: `test/s2-f15-benchmark-consumers`.
+Tasks: T141 and T142 (`tasks.md`), AC-S2-F15-008-05, `F15-remaining-tasks.md` section 1.4 item 1. A did this for C under the delegation in record 27. Base: `main` at `f9bf06ca` (measured there), later rebased onto `cb3991f0`, which adds documentation commits only and no `backend/src` change. Branch: `test/s2-f15-benchmark-consumers`.
 
-**The three-second budget is not claimed.** The task needs a reference environment agreed by the lead and A (Q08: "5 warm-ups / 20 samples / p95 = sample 19 ≤ 3 s on the chosen 4 vCPU / 8 GiB runner"). No such environment was used here: the database ran in a 2 vCPU / 3.8 GiB Docker Desktop VM shared with other agents' builds. These numbers are measurements under the stated conditions, not acceptance evidence. T141 and T142 stay open, and AC-S2-F15-008-05 stays `blocked`.
+**The three-second budget is not claimed.** The task needs a reference environment agreed by the lead and A (Q08: "5 warm-ups / 20 samples / p95 = sample 19 ≤ 3 s on the chosen 4 vCPU / 8 GiB runner"). No such environment was used here: the database ran in a 2 vCPU / 3.8 GiB Docker Desktop VM shared with other agents' builds. **All timings below were measured on an overloaded shared machine (up to five parallel Maven/Testcontainers verifies and a nearly full disk), so they are not representative.** They are measurements under the stated conditions, not acceptance evidence. T141 and T142 stay open, and AC-S2-F15-008-05 stays `blocked`.
 
 ## 1. What is measured
 

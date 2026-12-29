@@ -1,6 +1,6 @@
 # S2-F15 consumer and retention evidence (2026-12-29)
 
-Scope: `F15-remaining-tasks.md` section 1.4, items 2 and 3, done by A for C under the delegation in record 27 (`backend/docs/reviews/sprint2/27-approval-record-s2-f15.md`). Base: `main` at `f9bf06ca`. Branch: `test/s2-f15-benchmark-consumers`.
+Scope: `F15-remaining-tasks.md` section 1.4, items 2 and 3, done by A for C under the delegation in record 27 (`backend/docs/reviews/sprint2/27-approval-record-s2-f15.md`). Base: `main` at `f9bf06ca` (measured there), later rebased onto `cb3991f0`, which adds documentation commits only and no `backend/src` change. Branch: `test/s2-f15-benchmark-consumers`.
 
 This is an evidence inventory. It changes no production code, no task checkbox in `tasks.md` and no AC status in the registry. Every AC named here stays `blocked`. Where this document proposes a tick, a reviewer or the lead makes the decision. No approval or review ID is invented.
 

@@ -1,6 +1,6 @@
 # PostedBalanceQuery 15k benchmark: run 1 raw output
 
-Apart from this note, this is the unedited output of `PostedBalanceQueryPerformanceIT` (run 1, least loaded). The procedure, conditions and caveats are in `benchmark-15k-procedure-and-results-20261229.md`. Table row counts below are `n_live_tup` estimates; exact counts are 27,965 ledger events, 15,000 invoices, 45,000 lines and 1,500 adjustments. The three-second budget is not evaluated here.
+Apart from this note, this is the unedited output of `PostedBalanceQueryPerformanceIT` (run 1, least loaded; measured on an overloaded shared machine, so the timings are not representative). The procedure, conditions and caveats are in `benchmark-15k-procedure-and-results-20261229.md`. Table row counts below are `n_live_tup` estimates; exact counts are 27,965 ledger events, 15,000 invoices, 45,000 lines and 1,500 adjustments. The three-second budget is not evaluated here.
 
 ## Environment
 
