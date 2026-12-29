@@ -1,6 +1,6 @@
 # ReceiptPosting handoff v1 (C-F15 side) — PROPOSED
 
-**Status:** PROPOSED by A acting for C (record 27, PR #242, pending merge). Document only; **no interface or adapter is added** — the production adapter waits for C-F16's authoritative claim/receipt records. Not agreed by C-F16 or the lead.
+**Status:** PROPOSED by A acting for C (record 27, PR #242, merged). Document only; **no interface or adapter is added** — the production adapter waits for C-F16's authoritative claim/receipt records. Not agreed by C-F16 or the lead.
 **Scope:** F15-remaining-tasks §1.3 item 3; T109–T119 (posted balance), T244 (F16 integration).
 **Builds on:** [integration-v1.md](integration-v1.md) (`ReceiptPosting / C-F15 → C-F16`, `ReceiptPostingCommand`, `PostingResult`, receipt command constraints), [posted-balance-v1.md](posted-balance-v1.md), [external-handoff.md](external-handoff.md) §6, `PublicationWriteRepository` (Finance010/011).
 

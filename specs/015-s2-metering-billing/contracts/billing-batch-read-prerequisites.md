@@ -1,6 +1,6 @@
 # Billing batch read prerequisites — PROPOSED
 
-**Status:** PROPOSED by A acting for C (record 27, PR #242, pending merge). Design note only; no code, schema or route on this branch.
+**Status:** PROPOSED by A acting for C (record 27, PR #242, merged). Design note only; no code, schema or route on this branch.
 **Scope:** F15-remaining-tasks §1.3 item 5; T085–T097, T139; offered routes `POST /api/finance/billing-batches`, `GET /api/finance/billing-batches/{batchId}`, `POST …/{batchId}/issue` ([http-api.md](http-api.md)); schemas `BatchCreate`, `Batch`, `IssueBatch`, `IssueResult` in [openapi.proposed.json](openapi.proposed.json).
 **Builds on:** [server-preparation-v1.md](server-preparation-v1.md), [issue-selection-read.md](issue-selection-read.md), [issue-persistence.md](issue-persistence.md), [admitted-issue-v1.md](admitted-issue-v1.md).
 

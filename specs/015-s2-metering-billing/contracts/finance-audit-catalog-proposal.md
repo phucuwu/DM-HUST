@@ -1,6 +1,6 @@
 # Finance audit catalog — PROPOSED
 
-**Status:** PROPOSED by A acting for C (record 27, PR #242, pending merge). Event names below are **proposals for review**, not registered values; no `AuditEntry` is emitted by this branch and `AuditDeclarations` is unchanged.
+**Status:** PROPOSED by A acting for C (record 27, PR #242, merged). Event names below are **proposals for review**, not registered values; no `AuditEntry` is emitted by this branch and `AuditDeclarations` is unchanged.
 **Scope:** F15-remaining-tasks §1.3 item 4; T129, T133, T137, T241; AC-S2-F15-010-01.
 **Builds on:** [audit-emission-handoff.md](audit-emission-handoff.md) (PR #160's command-to-audit map and constraints), record 11 X-5, **record 22 X-6** (B, C and D delegated to A the list of audit event types with outcome and record type for gap marking, AC-S2-F17-008-06), `specs/017-s2-notifications-reports/contracts/audit-event-catalog.md` §2.3 (FINANCE today: only A's `DEBT_REPORT_EXPORTED`; C writes no row), `notification/application/audithistory/AuditDeclarations.java` (declares no FINANCE kind), PR #165 (`AuditEntry.MAX_REASON = 1000` code points).
 

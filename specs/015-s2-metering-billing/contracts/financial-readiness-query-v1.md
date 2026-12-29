@@ -1,6 +1,6 @@
 # FinancialReadinessQuery v1 (C-10) — PROPOSED
 
-**Status:** PROPOSED by A acting for C (delegation: record 27, PR #242, pending merge). Not agreed by D or the lead. No approval is recorded or implied.
+**Status:** PROPOSED by A acting for C (delegation: record 27, PR #242, merged). Not agreed by D or the lead. No approval is recorded or implied.
 **Scope:** F15-remaining-tasks §1.3 item 1; tasks T120–T128, T244; D's finding FC-3 and contract row C-10 in `specs/014-s2-allocation-residency/contracts/dependency-contracts.md` §3.
 **Builds on:** [integration-v1.md](integration-v1.md) (`FinancialReadinessQuery / C → D`, `FinancialReadiness`, `ReadinessBlock`), [external-handoff.md](external-handoff.md) §3, [posted-balance-v1.md](posted-balance-v1.md), D's [DEC5] C-2 to C-4 and C-6.
 

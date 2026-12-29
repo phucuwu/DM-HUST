@@ -1,122 +1,122 @@
-# Câu hỏi bàn giao S2-F15 (2026-12-29) — hợp đồng C phải công bố
+# S2-F15 handoff questions (2026-12-29): contracts C must publish
 
-A làm thay C (biên bản 27, PR #242). Mỗi câu có mã trỏ về tài liệu đề xuất trong `specs/015-s2-metering-billing/contracts/`:
+A acts for C (record 27, PR #242, merged). Each question carries a code that points to its proposal document in `specs/015-s2-metering-billing/contracts/`:
 R = `financial-readiness-query-v1.md`, G = `generated-obligation-guard-v1.md`, P = `receipt-posting-handoff-v1.md`, AU = `finance-audit-catalog-proposal.md`, B = `billing-batch-read-prerequisites.md`.
-Ghi câu trả lời sau `==>`. Câu nào chưa trả lời thì hợp đồng vẫn là PROPOSED.
+Write the answer after `==>`. While a question is unanswered, its contract stays PROPOSED.
 
-## D (2.05, cư trú)
+## D (2.05, residency)
 
-**R-1.** Phạm vi stay cho truy vấn sẵn sàng tài chính (C-10): (A) D truyền `stayId`, revision và khoảng thời gian tính phí; hay (B, đề xuất) C tự đọc `ResidencyFactsPort` (#233) với revision stay D mong đợi để xác minh revision và suy ra các tháng?
+**R-1.** Stay scope for the financial readiness query (C-10): (A) D passes `stayId`, the revision and the charge period; or (B, proposed) C reads `ResidencyFactsPort` (#233) itself, with the stay revision D expects, to verify the revision and derive the months?
 ==>
 
-**R-2.** Tháng chỉ "giữ chỗ" (segment `Allocated`, trước khi nhận phòng) có bắt buộc phải có kết quả ISSUED/NO_CHARGE không? Stay không có segment nào (no-show, hủy trước nhận phòng) thì coi là không có tháng nào (chỉ xét nợ) hay từ chối?
+**R-2.** Must a month that is only "reserved" (an `Allocated` segment, before check-in) have an ISSUED/NO_CHARGE result? A stay with no segment at all (no-show, cancelled before check-in): treat it as having no months (debt check only), or refuse?
 ==>
 
-**R-3.** D đồng ý quy tắc: có thay đổi tài chính của sinh viên sau mốc tham chiếu → `FINANCE_INCOMPLETE`; khi chốt FINAL, D lấy mốc tham chiếu **sau** khi giữ `FinanceBillingGuard` của sinh viên?
+**R-3.** Does D agree to the rule: any financial change for the student after the reference point → `FINANCE_INCOMPLETE`; and when finalizing FINAL, D takes the reference point **after** acquiring the student's `FinanceBillingGuard`?
 ==>
 
-**R-4.** Chấp nhận `hasPositivePostedDebt` kiểu `Optional<Boolean>` và hàm `readyFor(expectedStayRevision)`?
+**R-4.** Accept `hasPositivePostedDebt` as `Optional<Boolean>` and the method `readyFor(expectedStayRevision)`?
 ==>
 
-**R-5.** Truy vấn không nhận tham số actor (D tự kiểm quyền trước khi gọi), khác dòng C-10 của D ghi "trusted actor" — đồng ý?
+**R-5.** The query takes no actor parameter (D checks authorization itself before calling), unlike D's C-10 line, which says "trusted actor". Agreed?
 ==>
 
-**R-6.** D (hoặc giao diện nhân viên) có được thấy danh sách tháng chưa chốt, hay chỉ thấy nhóm chặn `UNRESOLVED_FINAL_CHARGES`?
+**R-6.** May D (or the staff UI) see the list of unfinalized months, or only the `UNRESOLVED_FINAL_CHARGES` block group?
 ==>
 
-**G-4.** Chuyển phòng / sửa phân bổ của D dùng `FinanceBillingGuard` + luồng điều chỉnh, không gọi `GeneratedObligationGuard` — đồng ý?
+**G-4.** D's room transfers and allocation corrections use `FinanceBillingGuard` plus the adjustment flow and do not call `GeneratedObligationGuard`. Agreed?
 ==>
 
-## Chủ sở hữu housing
+## Housing owner
 
-**G-1.** Ai là bên gọi `GeneratedObligationGuard` (housing hay D theo FC-6 / Q9-LD-3), và những thay đổi housing nào phải gọi (giá thuê, loại phòng, sức chứa)?
+**G-1.** Who calls `GeneratedObligationGuard` (housing, or D per FC-6 / Q9-LD-3), and which housing changes must call it (rent, room type, capacity)?
 ==>
 
-**G-2.** Chấp nhận chữ ký đề xuất (thêm `roomTypeIds`, phòng/loại trong xung đột, `financeRevision`)?
+**G-2.** Accept the proposed signature (adding `roomTypeIds`, the conflicting rooms/types, and `financeRevision`)?
 ==>
 
-**G-6.** Thời điểm hiệu lực tính theo instant hay ngày nghiệp vụ; ánh xạ sang tháng theo giờ Việt Nam?
+**G-6.** Is the effective time an instant or a business date, and is it mapped to months in Vietnam time?
 ==>
 
-**G-7.** Housing có cần danh sách hóa đơn xung đột, hay chỉ cần `allowed` và các tháng bị chặn?
+**G-7.** Does housing need the list of conflicting invoices, or only `allowed` and the blocked months?
 ==>
 
 ## Lead / architect
 
-**G-3.** Giao thức chống race giữa thay đổi housing và phát hành hóa đơn: (a)+(c) như đề xuất, hay (b) thêm hàng khóa phòng phía Finance (cần changeset, G6)?
+**G-3.** Race protocol between housing changes and invoice issue: (a)+(c) as proposed, or (b) add a room lock row on the Finance side (needs a changeset, G6)?
 ==>
 
-**G-5.** Tháng NO_CHARGE có thể thành dương sau thay đổi giá: chặn thay đổi, hay chỉ báo để tính lại?
+**G-5.** A NO_CHARGE month can become positive after a price change: block the change, or only flag it for recalculation?
 ==>
 
-**R-7.** Một điều chỉnh nguồn đã chấp nhận nhưng chưa mở lại kết quả thì đánh dấu tháng "chưa chốt" bằng cách nào?
+**R-7.** How is a month marked "unfinalized" when a source correction has been accepted but has not yet reopened the result?
 ==>
 
-**R-8 / G-8.** Đồng ý thêm chỉ mục (`finance_outcome(owner, stream)`, đường loại phòng/sinh viên của dòng hóa đơn) qua changeset được duyệt nếu đo thấy chậm?
+**R-8 / G-8.** Agree to add indexes (`finance_outcome(owner, stream)`, the room-type/student path of invoice lines) through an approved changeset if measurements show it is slow?
 ==>
 
-**B-1.** Lưu lô chuẩn bị (batch) trong cặp bảng bất biến riêng `finance_billing_batch` / `finance_billing_batch_case` — duyệt changeset theo G6?
+**B-1.** Store preparation batches in a dedicated pair of immutable tables `finance_billing_batch` / `finance_billing_batch_case`, with the changeset reviewed under G6?
 ==>
 
-**B-2.** `batchId` giữ nguyên khi phát lại cùng request; một lần chuẩn bị mới cho cùng tháng là một batch mới — đồng ý?
+**B-2.** `batchId` stays the same when the same request is replayed; a new preparation for the same month is a new batch. Agreed?
 ==>
 
-**B-5.** Sau khi phát hành hoặc mở lại, GET batch hiển thị theo lúc chuẩn bị (kèm cờ `stale`) hay theo kết quả hiện tại?
+**B-5.** After issue or reopen, does GET batch show the state at preparation time (with a `stale` flag) or the current results?
 ==>
 
-**B-6.** Thời hạn lưu batch giống hồ sơ tài chính (tối thiểu 10 năm)?
+**B-6.** Is batch retention the same as for financial records (at least 10 years)?
 ==>
 
-## A (2.08, audit) — kèm lead
+## A (2.08, audit), with the lead
 
-**AU-1.** Duyệt tên sự kiện, `target_type` và payload ở §2 (`READING_IMPORT_ACCEPTED`, `TARIFF_SCHEDULED`, `TARIFF_AMENDED`, `TARIFF_CANCELLED`, `INVOICE_ISSUED`, `MONTH_RESULT_NO_CHARGE`, `CHARGE_ADJUSTED`)?
+**AU-1.** Approve the event names, `target_type` and payloads in §2 (`READING_IMPORT_ACCEPTED`, `TARIFF_SCHEDULED`, `TARIFF_AMENDED`, `TARIFF_CANCELLED`, `INVOICE_ISSUED`, `MONTH_RESULT_NO_CHARGE`, `CHARGE_ADJUSTED`)?
 ==>
 
-**AU-2.** Có đưa sự kiện đồng hồ (`METER_CREATED/ASSIGNED/REPLACED`) và sửa chỉ số (`READING_CORRECTED`, `MONTH_RESULT_REOPENED`) vào Sprint 2?
+**AU-2.** Bring meter events (`METER_CREATED/ASSIGNED/REPLACED`) and reading corrections (`READING_CORRECTED`, `MONTH_RESULT_REOPENED`) into Sprint 2?
 ==>
 
-**AU-3.** `actorRole` = `FINANCE_STAFF` lấy từ lần kiểm quyền mới nhất?
+**AU-3.** `actorRole` = `FINANCE_STAFF`, taken from the most recent authorization check?
 ==>
 
-**AU-4.** Lệnh Finance bị từ chối/thất bại: không ghi audit (đề xuất), hay cần cơ chế ghi REJECTED dùng được trong giao dịch của bên gọi?
+**AU-4.** Rejected or failed Finance commands: write no audit entry (proposed), or is a REJECTED-recording mechanism needed that works inside the caller's transaction?
 ==>
 
-**AU-5.** `AuditEntry` cắt khoảng trắng đầu/cuối của lý do; Finance lưu nguyên văn. Chấp nhận khác biệt này?
+**AU-5.** `AuditEntry` trims leading and trailing whitespace from the reason; Finance stores it verbatim. Accept this difference?
 ==>
 
-**AU-6.** Liên kết UUID sự kiện audit gốc: L-a (recorder trả UUID, cần đổi platform + changeset), L-b (A cung cấp contract tra cứu), hay L-c (đề xuất: không dùng `correctsEventId`, liên kết qua target và origin id)?
+**AU-6.** Linking to the UUID of the original audit event: L-a (the recorder returns the UUID; needs a platform change and a changeset), L-b (A provides a lookup contract), or L-c (proposed: do not use `correctsEventId`; link through the target and origin id)?
 ==>
 
-**AU-7.** Khai báo `INVOICE_ISSUED` / `CHARGE_ADJUSTED` trong `AuditDeclarations` đi cùng PR phát audit của C?
+**AU-7.** Declare `INVOICE_ISSUED` / `CHARGE_ADJUSTED` in `AuditDeclarations` in the same PR as C's audit emission?
 ==>
 
-**B-3.** Ai được đọc batch: mọi Finance Staff đang hoạt động (đề xuất) hay chỉ người chuẩn bị?
+**B-3.** Who may read a batch: every active Finance Staff member (proposed), or only the person who prepared it?
 ==>
 
-## C-F16 (thanh toán)
+## C-F16 (payments)
 
-**P-1.** Chấp nhận `ReceiptPosting.apply`, `source_id = actionId`, và các trường thêm của `PostingResult` (`postedAt`, `affectedStudentIds`)?
+**P-1.** Accept `ReceiptPosting.apply`, `source_id = actionId`, and the extra `PostingResult` fields (`postedAt`, `affectedStudentIds`)?
 ==>
 
-**P-2.** Thứ tự khóa: C khóa guard + hóa đơn rồi gọi lại để F16 khóa receipt, hay F16 sắp xếp các tầng quanh hai lần gọi C?
+**P-2.** Lock order: C locks the guard and invoices and then calls back so F16 locks the receipt, or F16 orders the layers around two calls to C?
 ==>
 
-**P-3.** Cho phép đảo một phần (partial reversal) hay chỉ đảo toàn bộ một action?
+**P-3.** Allow partial reversal, or only reversal of a whole action?
 ==>
 
-**P-4.** Có được ghi nhận thanh toán vào hóa đơn có kết quả đang mở lại (PREVIEW) hoặc hóa đơn của sinh viên khác không?
+**P-4.** May a payment be posted to an invoice whose result is currently reopened (PREVIEW), or to another student's invoice?
 ==>
 
-**P-5 / AU-8.** Loại thông báo, record type/ref và khai báo audit cho các sự kiện thanh toán?
+**P-5 / AU-8.** Notification type, record type/ref and audit declarations for payment events?
 ==>
 
-**P-6.** Thêm kiểm tra hai chiều sổ cái `RECEIPT/REVERSAL` ↔ bản ghi action của F16 vào `PostedBalanceSql`?
+**P-6.** Add a two-way check between `RECEIPT/REVERSAL` ledger rows and F16's action records to `PostedBalanceSql`?
 ==>
 
-**P-7 / R-9.** Namespace replay và thời hạn lưu cho action thanh toán; mỗi action phát một sự kiện `FINANCIAL_READINESS_CHANGED` cho từng sinh viên bị ảnh hưởng — đồng ý?
+**P-7 / R-9.** Replay namespace and retention for payment actions; each action publishes one `FINANCIAL_READINESS_CHANGED` event per affected student. Agreed?
 ==>
 
-## Frontend lead (kèm lead)
+## Frontend lead (with the lead)
 
-**B-4.** Mở rộng DTO `Batch` với `billingMonth`, `preparedAt`, `stale` và `state` từng case?
+**B-4.** Extend the `Batch` DTO with `billingMonth`, `preparedAt`, `stale` and a per-case `state`?
 ==>
