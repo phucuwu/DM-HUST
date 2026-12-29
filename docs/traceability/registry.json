@@ -52033,6 +52033,77 @@
         "AC-S2-F15-008-03"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-862",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/MeteringScheduleConstraintIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.MeteringScheduleConstraintIT",
+      "method": "assignmentHistoryIsAppendOnlyAndCurrentRevisionMustBelongToItsAssignment",
+      "ac_ids": [
+        "AC-S2-F15-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-863",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/MeteringScheduleConstraintIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.MeteringScheduleConstraintIT",
+      "method": "oneObservationPerMeterInstantKeepsTheAcceptedValueAndTheMeterUnit",
+      "ac_ids": [
+        "AC-S2-F15-002-03",
+        "AC-S2-F15-002-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-864",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/MeteringScheduleConstraintIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.MeteringScheduleConstraintIT",
+      "method": "importAcceptanceIsOneValidatedTransitionAndItsAcceptedRowsAreRetained",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-003-992",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/MeteringScheduleConstraintIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.MeteringScheduleConstraintIT",
+      "method": "tariffScheduleStartsOnAMonthAndKeepsAClosedAppendOnlyActionHistory",
+      "ac_ids": [
+        "AC-S2-F15-003-01",
+        "AC-S2-F15-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-003-993",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/MeteringScheduleConstraintIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.MeteringScheduleConstraintIT",
+      "method": "tariffPersistenceHasNoRoomRentOrCapacityColumnToOverride",
+      "ac_ids": [
+        "AC-S2-F15-003-03"
+      ],
+      "br_ids": [
+        "BR-RM-39",
+        "BR-RT-01",
+        "BR-RT-09"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-003-994",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceTariffRentOverrideHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceTariffRentOverrideHttpIT",
+      "method": "roomRentAndCapacityOverridesAreRejectedWithoutTariffOrHousingEffects",
+      "ac_ids": [
+        "AC-S2-F15-003-03"
+      ],
+      "br_ids": [
+        "BR-RM-39",
+        "BR-RT-01",
+        "BR-RT-09"
+      ]
     }
   ],
   "db_links": [
