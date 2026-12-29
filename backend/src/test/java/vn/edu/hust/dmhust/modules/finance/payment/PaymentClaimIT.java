@@ -492,7 +492,8 @@ class PaymentClaimIT {
   @Tag("BR-AUTH-49")
   @Tag("BR-S2-PAY-02")
   void listsOnlyPendingClaimsAcrossBuildingsWithStablePaging() throws Exception {
-    var latest = jdbc.queryForObject("SELECT max(submitted_at) FROM finance_payment_claim", Timestamp.class);
+    var latest =
+        jdbc.queryForObject("SELECT max(submitted_at) FROM finance_payment_claim", Timestamp.class);
     if (latest != null && !clock.instant().isAfter(latest.toInstant())) {
       clock.set(latest.toInstant().plusSeconds(1));
     }
@@ -511,10 +512,13 @@ class PaymentClaimIT {
     var first = data(submit(owner, firstInvoice, UUID.randomUUID(), "11", null, png()), 200);
     var second = data(submit(other, secondInvoice, UUID.randomUUID(), "22", null, png()), 200);
     assertThat(first.path("submittedAt")).isEqualTo(second.path("submittedAt"));
-    var withdrawn = claimId(data(submit(owner, firstInvoice, UUID.randomUUID(), "33", null, png()), 200));
+    var withdrawn =
+        claimId(data(submit(owner, firstInvoice, UUID.randomUUID(), "33", null, png()), 200));
     data(withdraw(owner, withdrawn, UUID.randomUUID()), 200);
-    var rejected = claimId(data(submit(owner, firstInvoice, UUID.randomUUID(), "44", null, png()), 200));
-    var confirmed = claimId(data(submit(owner, firstInvoice, UUID.randomUUID(), "55", null, png()), 200));
+    var rejected =
+        claimId(data(submit(owner, firstInvoice, UUID.randomUUID(), "44", null, png()), 200));
+    var confirmed =
+        claimId(data(submit(owner, firstInvoice, UUID.randomUUID(), "55", null, png()), 200));
     jdbc.update(
         """
         INSERT INTO finance_payment_claim_decision(claim_id,status,decided_at,decided_by,permitted_reason)
@@ -533,7 +537,9 @@ class PaymentClaimIT {
     var actualSecond = pageOne.path("items").get(0);
     assertThat(List.of(claimId(actualFirst).toString(), claimId(actualSecond).toString()))
         .containsExactlyElementsOf(
-            List.of(claimId(first).toString(), claimId(second).toString()).stream().sorted().toList());
+            List.of(claimId(first).toString(), claimId(second).toString()).stream()
+                .sorted()
+                .toList());
     for (var item : List.of(actualFirst, actualSecond)) {
       boolean fromFirstInvoice = claimId(item).equals(claimId(first));
       var submitted = fromFirstInvoice ? first : second;
@@ -559,9 +565,11 @@ class PaymentClaimIT {
     for (var query : List.of("?page=-1", "?size=0", "?size=101", "?sort=reportedAmountVnd,asc")) {
       assertThat(read(FINANCE_CLAIMS + query, reviewer).getStatus()).isEqualTo(400);
     }
-    assertThat(data(read(INVOICES, owner), 200).path("items").get(0).path("outstandingVnd").asText())
+    assertThat(
+            data(read(INVOICES, owner), 200).path("items").get(0).path("outstandingVnd").asText())
         .isEqualTo("100");
-    assertThat(data(read(INVOICES, other), 200).path("items").get(0).path("netConfirmedVnd").asText())
+    assertThat(
+            data(read(INVOICES, other), 200).path("items").get(0).path("netConfirmedVnd").asText())
         .isEqualTo("0");
   }
 
@@ -586,13 +594,16 @@ class PaymentClaimIT {
     assertThat(file.getHeader("Cache-Control")).contains("no-store");
     assertThat(file.getHeader("Content-Disposition")).startsWith("attachment");
     assertThat(file.getHeader("X-Content-Type-Options")).isEqualTo("nosniff");
-    assertThat(data(read(INVOICES, owner), 200).path("items").get(0).path("outstandingVnd").asText())
+    assertThat(
+            data(read(INVOICES, owner), 200).path("items").get(0).path("outstandingVnd").asText())
         .isEqualTo("100");
     var missing = read(missingPath, reviewer);
     assertThat(missing.getStatus()).isEqualTo(404);
     assertThat(missing.getContentType()).startsWith("application/json");
-    assertThat(missing.getContentAsString()).doesNotContain("image/png", Base64.getEncoder().encodeToString(PNG));
-    assertThat(read(FINANCE_CLAIMS + "/invalid-uuid/evidence", reviewer).getStatus()).isEqualTo(400);
+    assertThat(missing.getContentAsString())
+        .doesNotContain("image/png", Base64.getEncoder().encodeToString(PNG));
+    assertThat(read(FINANCE_CLAIMS + "/invalid-uuid/evidence", reviewer).getStatus())
+        .isEqualTo(400);
 
     jdbc.update(
         "DELETE FROM account_role WHERE account_id=? AND role_code='FINANCE_STAFF'",
@@ -601,7 +612,8 @@ class PaymentClaimIT {
       assertThat(read(FINANCE_CLAIMS, actor).getStatus()).isEqualTo(403);
       var denied = read(path, actor);
       assertThat(denied.getStatus()).isEqualTo(403);
-      assertThat(denied.getContentAsString()).isEqualTo(read(missingPath, actor).getContentAsString());
+      assertThat(denied.getContentAsString())
+          .isEqualTo(read(missingPath, actor).getContentAsString());
       assertThat(denied.getContentType()).startsWith("application/json");
     }
     assertThat(read(FINANCE_CLAIMS, null).getStatus()).isEqualTo(401);
@@ -635,8 +647,10 @@ class PaymentClaimIT {
     var pagePointer = "/responses/200/content/application~1json/schema";
     var actualEnvelope = actual.path("paths").path(FINANCE_CLAIMS).path("get").at(pagePointer);
     var expectedEnvelope = expected.path("paths").path(FINANCE_CLAIMS).path("get").at(pagePointer);
-    var actualPage = OpenApiContractSupport.resolveSchema(actual, actualEnvelope).at("/properties/data");
-    var expectedPage = OpenApiContractSupport.resolveSchema(expected, expectedEnvelope).at("/properties/data");
+    var actualPage =
+        OpenApiContractSupport.resolveSchema(actual, actualEnvelope).at("/properties/data");
+    var expectedPage =
+        OpenApiContractSupport.resolveSchema(expected, expectedEnvelope).at("/properties/data");
     assertClaimProperties(actual, actualPage, expected, expectedPage);
     assertClaimProperties(
         actual,
@@ -646,9 +660,11 @@ class PaymentClaimIT {
     var downloadPointer = "/responses/200/content";
     var actualMedia = actual.path("paths").path(evidencePath).path("get").at(downloadPointer);
     var expectedMedia = expected.path("paths").path(evidencePath).path("get").at(downloadPointer);
-    assertThat(actualMedia.propertyNames()).containsExactlyInAnyOrderElementsOf(expectedMedia.propertyNames());
+    assertThat(actualMedia.propertyNames())
+        .containsExactlyInAnyOrderElementsOf(expectedMedia.propertyNames());
     for (String media : expectedMedia.propertyNames()) {
-      assertThat(actualMedia.path(media).at("/schema/format")).isEqualTo(expectedMedia.path(media).at("/schema/format"));
+      assertThat(actualMedia.path(media).at("/schema/format"))
+          .isEqualTo(expectedMedia.path(media).at("/schema/format"));
     }
   }
 
