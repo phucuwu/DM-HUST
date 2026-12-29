@@ -19,7 +19,32 @@ public final class ReadReadingCorrectionSourceHandler {
       ReadingReadRepository.Current original,
       ReadingBatchPolicy.SourceRow replacement,
       Instant evaluatedAt,
-      ReadingCorrectionPolicy.Result intervals) {}
+      ReadingCorrectionPolicy.Result intervals,
+      Meter.Utility utility,
+      Set<UUID> touchedRooms,
+      List<Dependency> dependencies) {
+    public Source {
+      Objects.requireNonNull(utility);
+      touchedRooms = Set.copyOf(touchedRooms);
+      dependencies = List.copyOf(dependencies);
+    }
+  }
+
+  /**
+   * A consumption interval whose generated charges depend on this correction: half-open {@code
+   * [from,to)}, or the observation instant itself when {@code from} equals {@code to}.
+   */
+  public record Dependency(Instant from, Instant to) {
+    public Dependency {
+      Objects.requireNonNull(from);
+      if (Objects.requireNonNull(to).isBefore(from))
+        throw new IllegalArgumentException("Invalid correction dependency");
+    }
+
+    public boolean point() {
+      return from.equals(to);
+    }
+  }
 
   private final Function<UUID, Optional<ReadingReadRepository.Current>> readings;
   private final Function<UUID, Optional<EvidenceRow>> evidence;
@@ -79,6 +104,44 @@ public final class ReadReadingCorrectionSourceHandler {
     var intervals =
         new ReadingCorrectionPolicy(Clock.fixed(at, ZoneOffset.UTC))
             .validate(original, replacement, sources);
-    return new Source(current, replacement, at, intervals);
+    var meter = sources.meters().get(current.meterId());
+    if (meter == null) throw new IllegalStateException("Correction snapshot lacks its meter");
+    // Every interval the correction changes: the recalculated replacement intervals plus the
+    // original intervals around the vacated observation (they disappear or change when the
+    // observation moves past a neighbour). A meter's only observation has no interval; then the
+    // observation instants themselves carry the dependency. Refused results carry none.
+    var dependencies = new LinkedHashSet<Dependency>();
+    if (intervals.ready()) {
+      for (var interval : intervals.consumption())
+        dependencies.add(new Dependency(interval.from(), interval.to()));
+      Instant before = null, after = null;
+      var vacated = revision.observedAt();
+      for (var reading : sources.accepted()) {
+        if (!reading.meterId().equals(current.meterId())) continue;
+        var t = reading.observedAt();
+        if (t.isBefore(vacated) && (before == null || t.isAfter(before))) before = t;
+        if (t.isAfter(vacated) && (after == null || t.isBefore(after))) after = t;
+      }
+      if (before != null) dependencies.add(new Dependency(before, vacated));
+      if (after != null) dependencies.add(new Dependency(vacated, after));
+      if (dependencies.isEmpty()) {
+        dependencies.add(new Dependency(vacated, vacated));
+        dependencies.add(new Dependency(next.observedAt(), next.observedAt()));
+      }
+    }
+    var rooms = new HashSet<UUID>();
+    for (var dependency : dependencies)
+      for (var assignment : sources.assignments()) {
+        if (!assignment.meterId().equals(current.meterId())) continue;
+        boolean covers =
+            dependency.point()
+                ? !dependency.from().isBefore(assignment.from())
+                    && (assignment.to() == null || !dependency.from().isAfter(assignment.to()))
+                : assignment.from().isBefore(dependency.to())
+                    && (assignment.to() == null || assignment.to().isAfter(dependency.from()));
+        if (covers) rooms.add(assignment.roomId());
+      }
+    return new Source(
+        current, replacement, at, intervals, meter.utility(), rooms, List.copyOf(dependencies));
   }
 }

@@ -34934,6 +34934,40 @@
         "AC-S2-F15-009-04"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1201",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadCorrectionResultScopeHandler.java",
+      "symbol": "ReadCorrectionResultScopeHandler#discover",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": [
+        "BR-RT-03"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1202",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadCorrectionResultScopeHandler.java",
+      "symbol": "ReadCorrectionResultScopeHandler#recheck",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": [
+        "BR-RT-03"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1203",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/metering/ManageReadingCorrectionHandler.java",
+      "symbol": "ManageReadingCorrectionHandler#correct",
+      "ac_ids": [
+        "AC-S2-F15-002-08",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -52270,6 +52304,240 @@
       "br_ids": [
         "BR-S2-NOT-01"
       ]
+    },
+    {
+      "id": "TC-S2-F15-007-120",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadCorrectionResultScopeHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.ReadCorrectionResultScopeHandlerTest",
+      "method": "discoveryNeedsAWriteTransactionAndRefusesOversizedScopeBeforeAnyRead",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": [
+        "BR-RT-03"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-007-121",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadCorrectionResultScopeHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.ReadCorrectionResultScopeHandlerTest",
+      "method": "admittedReopenedPreviewAndAbsentKeyFormAStableTokenedScope",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": [
+        "BR-RT-03"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-007-122",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadCorrectionResultScopeHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.ReadCorrectionResultScopeHandlerTest",
+      "method": "unadmittedCandidatesMismatchedIdentitiesAndOverflowAreTypedRefusals",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": [
+        "BR-RT-03"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-007-123",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/CorrectionBuildingBlocksIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.CorrectionBuildingBlocksIT",
+      "method": "discoveryReadsIssuedPreviewNoChargeReopenedAndAbsentAdmittedResults",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": [
+        "BR-RT-03"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-007-124",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/CorrectionBuildingBlocksIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.CorrectionBuildingBlocksIT",
+      "method": "discoveryRefusesUnknownStaleAndOversizedScopeWithTypedReasons",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": [
+        "BR-RT-03"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-007-125",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/CorrectionBuildingBlocksIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.CorrectionBuildingBlocksIT",
+      "method": "adjustmentFromAdmittedTargetsPostsExactDeltasOncePerInvoiceAndOrigin",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": [
+        "BR-RT-03"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-007-126",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/CorrectionBuildingBlocksIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.CorrectionBuildingBlocksIT",
+      "method": "failedCorrectionRollsBackItsLinkedAdjustmentAndRetryPostsExactlyOnce",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": [
+        "BR-RT-03"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-002-122",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/metering/ManageReadingCorrectionHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.ManageReadingCorrectionHandlerTest",
+      "method": "commandRequiresCallerTransactionAndValidatesInputBeforeAnyRepository",
+      "ac_ids": [
+        "AC-S2-F15-002-08",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-123",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/metering/ManageReadingCorrectionHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.ManageReadingCorrectionHandlerTest",
+      "method": "replayReturnsTheOriginalOutcomeBeforeGuardsSourcesOrEffects",
+      "ac_ids": [
+        "AC-S2-F15-002-08",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-124",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/metering/ManageReadingCorrectionHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.ManageReadingCorrectionHandlerTest",
+      "method": "fingerprintBindsReplacementFactsAndOversizedScopeIsRefusedBeforeGuards",
+      "ac_ids": [
+        "AC-S2-F15-002-08",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-125",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/CorrectionBuildingBlocksIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.CorrectionBuildingBlocksIT",
+      "method": "correctionMovesObservationAppendsHistoryAndReplaysOnlyTheOriginalOutcome",
+      "ac_ids": [
+        "AC-S2-F15-002-08",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-126",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/CorrectionBuildingBlocksIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.CorrectionBuildingBlocksIT",
+      "method": "evidencePurposeTimeRolloverAndScopeRefusalsLeaveNoRequestOriginOrHistory",
+      "ac_ids": [
+        "AC-S2-F15-002-08",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-127",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/CorrectionBuildingBlocksIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.CorrectionBuildingBlocksIT",
+      "method": "generatedResultsNeedAdmittedEffectAndFailedEffectRollsBackThenRetrySucceeds",
+      "ac_ids": [
+        "AC-S2-F15-002-08",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-128",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/CorrectionBuildingBlocksIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.CorrectionBuildingBlocksIT",
+      "method": "competingSameRevisionCorrectionsSerializeOnTheGuardAndTheLaterOneIsStale",
+      "ac_ids": [
+        "AC-S2-F15-002-08",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-129",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/CorrectionBuildingBlocksIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.CorrectionBuildingBlocksIT",
+      "method": "movingAnEndpointPastItsNeighbourStillRequiresTheVacatedIntervalMonth",
+      "ac_ids": [
+        "AC-S2-F15-002-08",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-130",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/CorrectionBuildingBlocksIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.CorrectionBuildingBlocksIT",
+      "method": "anIntervalClosingAtTheNextVietnamMonthStartDoesNotRequireThatMonth",
+      "ac_ids": [
+        "AC-S2-F15-002-08",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-131",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/CorrectionBuildingBlocksIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.CorrectionBuildingBlocksIT",
+      "method": "aMetersOnlyObservationIsScopedByTheAssignmentCoveringIt",
+      "ac_ids": [
+        "AC-S2-F15-002-08",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-132",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/CorrectionBuildingBlocksIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.CorrectionBuildingBlocksIT",
+      "method": "correctingAReadingThatClosesARetainedRolloverIsRefusedBeforeBillingLosesTheCycle",
+      "ac_ids": [
+        "AC-S2-F15-002-08",
+        "AC-S2-F15-002-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-133",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/CorrectionBuildingBlocksIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.CorrectionBuildingBlocksIT",
+      "method": "aCorrectedReadingCanBeCorrectedAgainAtItsNewRevision",
+      "ac_ids": [
+        "AC-S2-F15-002-08",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-134",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/CorrectionBuildingBlocksIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.CorrectionBuildingBlocksIT",
+      "method": "thePredecessorOfACorrectedReadingCanStillBeCorrected",
+      "ac_ids": [
+        "AC-S2-F15-002-08",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
