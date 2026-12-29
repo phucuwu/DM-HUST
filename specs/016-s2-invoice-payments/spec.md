@@ -2,7 +2,7 @@
 
 **Feature** S2-F16 · WBS 2.07 · Backend Finance (C) · `feat/s2-invoice-payments` · 2026-12-29 · **Draft for human review**
 
-The invoice-payment BSP (filename v0.1, internal v0.2) records BA approval of PAY-Q01–04 on 29 November. The draft below derives backend requirements from that decision. The WBS row establishes planning scope. Review of this specification, its API contracts and its technical gates is pending.
+The invoice-payment BSP (filename v0.1, internal v0.2) records BA approval of PAY-Q01–04 on 29 November. The WBS row establishes planning scope. On 2026-12-29 the requester confirmed lead approval of the six stories, 19 criteria and G1–G5 as presented after clarification. See the [review record](design-review.md#lead-review-record) for provenance and outstanding evidence.
 
 ## Clarifications
 
@@ -18,7 +18,7 @@ The invoice-payment BSP (filename v0.1, internal v0.2) records BA approval of PA
 
 - Q: Nếu sinh viên gửi 10 USD và ngân hàng xác nhận tài khoản KTX thực nhận 249.000 VND, Finance xử lý thế nào? (G4) → A (requester, verbatim): “chốt A”
 
-For AC-S2-F16-004-02/04, use the whole VND amount that the receiving bank confirms it credited. Given a transfer sent as USD 10 and credited as VND 249,000, once Finance verifies the receipt, claim and single invoice link, post VND 249,000 exactly once. If the statement shows only USD 10 or gives a fractional VND credit, hold the receipt in Finance exceptions with no posting. DMS performs no currency conversion or rounding. Finance/BA and C/lead review remains pending under G4.
+For AC-S2-F16-004-02/04, use the whole VND amount that the receiving bank confirms it credited. Given a transfer sent as USD 10 and credited as VND 249,000, once Finance verifies the receipt, claim and single invoice link, post VND 249,000 exactly once. If the statement shows only USD 10 or gives a fractional VND credit, hold the receipt in Finance exceptions with no posting. DMS performs no currency conversion or rounding. See the lead review record for G4.
 
 For AC-S2-F16-002-02/03, the backend generates the QR locally using the receiving bank's confirmed transfer format. Decode a bank-validated example and compare the destination, beneficiary, suggested amount and stable invoice reference with the readable instruction snapshot. If encoding fails, return those readable fields. Finance must supply the accepted format and example for C/lead review.
 

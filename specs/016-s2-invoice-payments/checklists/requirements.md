@@ -9,4 +9,4 @@ Created 2026-12-29 for [the backend specification](../spec.md).
 - [x] Success criteria can be measured without choosing a framework, schema or QR format.
 - [x] Technical alternatives and dependencies are identified in the separate design gate.
 - [ ] Lead and relevant producers/consumers have reviewed G1–G5 and authorized the affected implementation contracts.
-- [ ] A human has approved the derived US/AC. No runtime tests or acceptance outcomes are claimed at specification time.
+- [x] A human has approved the derived US/AC. No runtime tests or acceptance outcomes are claimed at specification time.

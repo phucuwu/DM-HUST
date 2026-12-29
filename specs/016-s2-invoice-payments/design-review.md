@@ -1,5 +1,11 @@
 # Proposed backend design gate · S2-F16
 
+## Lead review record
+
+On 2026-12-29, after the review request covering the six US, 19 AC and technical gates G1–G5 at `bcdbcdbc`, the requester reported verbatim: “lead đã duyệt hết rồi nhé”. This records the lead's approval as relayed by the requester. It supersedes the earlier pending-lead statements below. The original review findings document the rationale and proposed tests.
+
+The remaining handoffs are the receiving bank's validated QR example and canonical transaction field from Finance, and the relevant owners' contract review for identity, evidence/audit, postings, events and clearance. Their separate confirmations and runtime evidence have not been supplied in this message. The feature-specific registry delta retains the existing implementation blockers.
+
 Baseline: `f9bf06ca3eb8443dc3ba461153c197871fd304c6` on main. C owns WBS 2.07 and its WBS 2.06 financial basis. The WBS CSV row `2,2.07,` describes planned work. `backend/docs/ba/Business Process Specification/Sprint_2_Role_Responsibilities_Decision.md` (§ Decision) and PAY-Q04 assign payment authority to Active Finance Staff. The BSP index (§ Approval record) records the process decision. `backend/docs/reviews/sprint2/04-design-gate.md` (F16 row) records the historical gate. This proposal confers no approval.
 
 **GO for owner review of the stories, fixtures and own-invoice read contract. BLOCKED for implementation until the derived ACs are approved.** The findings below identify additional decisions for individual slices. G1–G5 are local finding labels only. The module path prefix below is `backend/src/main/java/vn/edu/hust/dmhust/modules/`. AC suffixes refer to the corresponding IDs in spec.md.
