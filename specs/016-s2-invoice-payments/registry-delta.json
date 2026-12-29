@@ -146,7 +146,7 @@
       "id": "AC-S2-F16-001-01",
       "story_id": "US-S2-F16-001",
       "title": "Owned history",
-      "status": "draft",
+      "status": "blocked",
       "kind": "functional",
       "basis": "BR",
       "br_ids": [
@@ -163,13 +163,16 @@
         {"path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md", "locator": "BR-AUTH-04"},
         {"path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md", "locator": "BR-AUTH-195"},
         {"path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md", "locator": "BR-S2-PAY-02"}
+      ],
+      "blocked_by": [
+        "G1"
       ]
     },
     {
       "id": "AC-S2-F16-001-02",
       "story_id": "US-S2-F16-001",
       "title": "Protected references",
-      "status": "draft",
+      "status": "blocked",
       "kind": "functional",
       "basis": "BR",
       "br_ids": [
@@ -186,6 +189,9 @@
         {"path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md", "locator": "BR-AUTH-04"},
         {"path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md", "locator": "BR-AUTH-195"},
         {"path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md", "locator": "BR-S2-NOT-02"}
+      ],
+      "blocked_by": [
+        "G1"
       ]
     },
     {
@@ -234,7 +240,7 @@
       "id": "AC-S2-F16-002-03",
       "story_id": "US-S2-F16-002",
       "title": "Fallback and settlement",
-      "status": "draft",
+      "status": "blocked",
       "kind": "functional",
       "basis": "BR",
       "br_ids": [
@@ -245,6 +251,9 @@
         {"path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md", "locator": "PR-S2-PAY-01"},
         {"path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md", "locator": "| PAY-Q01 |"},
         {"path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md", "locator": "BR-S2-PAY-02"}
+      ],
+      "blocked_by": [
+        "G2"
       ]
     },
     {
@@ -264,6 +273,7 @@
         {"path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md", "locator": "BR-S2-PAY-02"}
       ],
       "blocked_by": [
+        "G1",
         "G3"
       ]
     },
@@ -306,6 +316,7 @@
         {"path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md", "locator": "BR-AUTH-04"}
       ],
       "blocked_by": [
+        "G1",
         "G4"
       ]
     },
@@ -352,14 +363,16 @@
         {"path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md", "locator": "BR-AUTH-49"}
       ],
       "blocked_by": [
-        "G1"
+        "G1",
+        "G3",
+        "G4"
       ]
     },
     {
       "id": "AC-S2-F16-004-02",
       "story_id": "US-S2-F16-004",
       "title": "Unverified and exception cases",
-      "status": "draft",
+      "status": "blocked",
       "kind": "functional",
       "basis": "BR",
       "br_ids": [
@@ -372,6 +385,9 @@
         {"path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md", "locator": "| PAY-Q04 |"},
         {"path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md", "locator": "BR-S2-PAY-01"},
         {"path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md", "locator": "BR-S2-PAY-02"}
+      ],
+      "blocked_by": [
+        "G4"
       ]
     },
     {

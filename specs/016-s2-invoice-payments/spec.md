@@ -4,6 +4,22 @@
 
 The invoice-payment BSP (filename v0.1, internal v0.2) records BA approval of PAY-Q01–04 on 29 November. The draft below derives backend requirements from that decision. The WBS row establishes planning scope. Review of this specification, its API contracts and its technical gates is pending.
 
+## Clarifications
+
+### Session 2026-12-29
+
+- Q: Nếu mã giao dịch trên sao kê và trên chi tiết giao dịch khác nhau về chữ hoa, dấu phân cách hoặc số 0 đầu, Finance được dùng quy tắc nào để xác nhận cùng một khoản tiền? (G4) → A (requester, verbatim): “A — Một trường mã chuẩn; chưa xác định thì giữ ngoại lệ”
+
+- Q: Khi Finance đối soát, DMS cần lưu bằng chứng nào để người có quyền kiểm tra lại giao dịch mà vẫn bảo vệ thông tin của người chuyển khác? (G3) → A (requester, verbatim): “A — Lưu bản trích riêng của giao dịch trong DMS”
+
+- Q: Với chứng từ sinh viên gửi cho một claim, backend nên chấp nhận tệp nào và giới hạn bao nhiêu? (G3) → A (requester, verbatim): “A — Một tệp JPEG, PNG hoặc PDF, tối đa 5 MiB”
+
+For AC-S2-F16-003-01 the proposed student input is exactly one JPEG, PNG or PDF up to and including 5,242,880 bytes. Reject a second file, excess length, password-protected PDF or mismatched content type without creating a claim. This choice applies to student uploads; Finance proof has a separate access and retention policy.
+
+For AC-S2-F16-004-03 and the linked corrections in story 005, the requester selected one Finance-verified canonical bank field per receiving account. Preserve its identifier exactly. If that field cannot be established, keep the receipt in exceptions without posting. Finance must identify the actual field and C/lead must review its representation before implementation.
+
+For AC-S2-F16-004-01 and 006-03, retain the verified fields and a Finance-only extract of the individual transaction in DMS. Exclude unrelated statement rows. Test that Finance can retrieve past proof under NOT-Q04 and that a student cannot retrieve the extract through an invoice, claim or notice. Evidence formats and operational controls remain subject to owner review.
+
 ## User Scenarios & Testing
 
 Each scenario belongs to the story heading above it. Source keys resolve to repository paths and literal search strings in the source table. Story priorities indicate review order. Scenarios can be exercised independently with the stated starting facts. All draft items await owner review. Blocked items also require the named decisions in [the gate](design-review.md).
@@ -12,9 +28,9 @@ Each scenario belongs to the story heading above it. Source keys resolve to repo
 
 **Student.** See what I owe and what Finance has recorded, including after checkout. Sources: P1 A S, W. Rules: BR-AUTH-03, BR-AUTH-04, BR-AUTH-195, BR-S2-PAY-02.
 
-- **AC-S2-F16-001-01 · Owned history** (draft). Given an Active student with an approved profile and issued invoices across past and current stays, when they list invoices or open their own detail, then return only their issued records with issue and due dates, original charges, adjustments, confirmed transactions, claim outcomes, outstanding and separate credit, including after their stay ends. Sources: A P1. Rules: BR-AUTH-03, BR-AUTH-04, BR-AUTH-195, BR-S2-PAY-02.
+- **AC-S2-F16-001-01 · Owned history** (blocked · G1). Given an Active student with an approved profile and issued invoices across past and current stays, when they list invoices or open their own detail, then return only their issued records with issue and due dates, original charges, adjustments, confirmed transactions, claim outcomes, outstanding and separate credit, including after their stay ends. Sources: A P1. Rules: BR-AUTH-03, BR-AUTH-04, BR-AUTH-195, BR-S2-PAY-02.
 
-- **AC-S2-F16-001-02 · Protected references** (draft). Given another student's invoice, claim or evidence reference and an unknown reference, when a student requests either directly or follows a notice link, then both denials conceal existence and contents. Deny inactive accounts and students awaiting profile approval on all payment operations. Sources: P1 A. Rules: BR-AUTH-03, BR-AUTH-04, BR-AUTH-195, BR-S2-NOT-02.
+- **AC-S2-F16-001-02 · Protected references** (blocked · G1). Given another student's invoice, claim or evidence reference and an unknown reference, when a student requests either directly or follows a notice link, then both denials conceal existence and contents. Deny inactive accounts and students awaiting profile approval on all payment operations. Sources: P1 A. Rules: BR-AUTH-03, BR-AUTH-04, BR-AUTH-195, BR-S2-NOT-02.
 
 ### US-S2-F16-002 — Obtain current transfer instructions (P1, draft)
 
@@ -24,17 +40,17 @@ Each scenario belongs to the story heading above it. Source keys resolve to repo
 
 - **AC-S2-F16-002-02 · One coherent instruction set** (blocked · G2). Given a positive outstanding amount, when the owner requests instructions before and after an installment, then return bank, beneficiary, account, stable invoice reference and current outstanding as suggested amount. QR encodes the same fields. Indicate one invoice per transfer and permit further distinct installments. Sources: P1 Q2. Rules: BR-S2-PAY-02.
 
-- **AC-S2-F16-002-03 · Fallback and settlement** (draft). Given unavailable QR, unavailable authorized destination, or a settled invoice, when the owner requests instructions, then return readable approved fields when only QR fails, keep invoice detail readable when the destination is unavailable, and withhold new instructions after settlement. Reading or scanning changes neither claims nor settlement. Sources: P1 Q1. Rules: BR-S2-PAY-02.
+- **AC-S2-F16-002-03 · Fallback and settlement** (blocked · G2). Given unavailable QR, unavailable authorized destination, or a settled invoice, when the owner requests instructions, then return readable approved fields when only QR fails, keep invoice detail readable when the destination is unavailable, and withhold new instructions after settlement. Reading or scanning changes neither claims nor settlement. Sources: P1 Q1. Rules: BR-S2-PAY-02.
 
 ### US-S2-F16-003 — Report and withdraw my transfer (P1, draft)
 
 **Student.** Record a transfer for review and follow its outcome without changing posted debt. Sources: P2 Q1, W. Rules: BR-S2-PAY-02, BR-AUTH-03, BR-AUTH-04, BR-AUTH-195.
 
-- **AC-S2-F16-003-01 · Submit and retry** (blocked · G3). Given an owned issued invoice and readable evidence with reported date, amount and bank reference, when the owner submits, retries the exact submission or reports a second distinct transfer, then create one Pending claim per distinct submission with its own reference, invoice, evidence and submission time. Return the existing claim on exact replay. Queue each new claim for Finance. Invalid data, disallowed evidence or failed ownership creates none. Sources: P2 Q1. Rules: BR-S2-PAY-02.
+- **AC-S2-F16-003-01 · Submit and retry** (blocked · G1/G3). Given an owned issued invoice and readable evidence with reported date, amount and bank reference, when the owner submits, retries the exact submission or reports a second distinct transfer, then create one Pending claim per distinct submission with its own reference, invoice, evidence and submission time. Return the existing claim on exact replay. Queue each new claim for Finance. Invalid data, disallowed evidence or failed ownership creates none. Sources: P2 Q1. Rules: BR-S2-PAY-02.
 
 - **AC-S2-F16-003-02 · Pending across due date** (draft). Given an undecided claim and positive posted debt, when the Vietnam due date ends and the next day begins, then keep the claim Pending without automatic expiry or financial effect. Mark the outstanding balance overdue only after the due date ends. Sources: P2 S. Rules: BR-S2-PAY-02.
 
-- **AC-S2-F16-003-03 · Withdraw or race a decision** (blocked · G4). Given an owner withdrawal and Finance decision targeting the same Pending claim, when both attempt to complete concurrently, then allow only one transition. Withdrawal retains the history, removes the claim from pending review and posts nothing. A completed decision survives a later withdrawal. Deny another student's withdrawal. Sources: P2 P3 Q1. Rules: BR-S2-PAY-02, BR-AUTH-03, BR-AUTH-04.
+- **AC-S2-F16-003-03 · Withdraw or race a decision** (blocked · G1/G4). Given an owner withdrawal and Finance decision targeting the same Pending claim, when both attempt to complete concurrently, then allow only one transition. Withdrawal retains the history, removes the claim from pending review and posts nothing. A completed decision survives a later withdrawal. Deny another student's withdrawal. Sources: P2 P3 Q1. Rules: BR-S2-PAY-02, BR-AUTH-03, BR-AUTH-04.
 
 - **AC-S2-F16-003-04 · Resubmit or report after settlement** (draft). Given a rejected or withdrawn claim, or a distinct transfer sent before the invoice became settled, when the owner reports corrected information or the already-sent transfer, then link a fresh submission to the prior claim for corrections on that same invoice, retain original outcomes and reasons, and allow a distinct already-sent transfer to enter ordinary verification after settlement. Sources: P2 P4 Q1. Rules: BR-S2-PAY-01, BR-S2-PAY-02.
 
@@ -42,9 +58,9 @@ Each scenario belongs to the story heading above it. Source keys resolve to repo
 
 **Active Finance Staff.** Post independently verified funds once, even when reviewers act concurrently. Sources: P3 Q2 Q4, W. Rules: BR-S2-PAY-01, BR-AUTH-03, BR-AUTH-04, BR-AUTH-49.
 
-- **AC-S2-F16-004-01 · Finance authority and verification** (blocked · G1). Given an Active Finance member reviewing a claim from any building, when they compare it with independently accessed receiving-bank evidence, then permit direct confirmation only after verifying actual amount and currency, bank identity, received date, destination effective at that time and a valid single obligation. Record actor, receipt identity and confirmation time. Deny inactive Finance and an administrator holding only the administrator role. Sources: P3 Q4. Rules: BR-S2-PAY-01, BR-AUTH-03, BR-AUTH-04, BR-AUTH-49.
+- **AC-S2-F16-004-01 · Finance authority and verification** (blocked · G1/G3/G4). Given an Active Finance member reviewing a claim from any building, when they compare it with independently accessed receiving-bank evidence, then permit direct confirmation only after verifying actual amount and currency, bank identity, received date, destination effective at that time and a valid single obligation. Record actor, receipt identity and confirmation time. Deny inactive Finance and an administrator holding only the administrator role. Sources: P3 Q4. Rules: BR-S2-PAY-01, BR-AUTH-03, BR-AUTH-04, BR-AUTH-49.
 
-- **AC-S2-F16-004-02 · Unverified and exception cases** (draft). Given a screenshot alone, verified unclaimed funds, ambiguous destination linkage or a split transfer, when Finance reviews the item, then keep an unverified claim Pending or reject it with a reason. Hold unclaimed, unidentified or split receipts in Finance exceptions until a valid single-invoice link and required claim are verified. None affects posted balances. Sources: P3 Q4. Rules: BR-S2-PAY-01, BR-S2-PAY-02.
+- **AC-S2-F16-004-02 · Unverified and exception cases** (blocked · G4). Given a screenshot alone, verified unclaimed funds, ambiguous destination linkage or a split transfer, when Finance reviews the item, then keep an unverified claim Pending or reject it with a reason. Hold unclaimed, unidentified or split receipts in Finance exceptions until a valid single-invoice link and required claim are verified. None affects posted balances. Sources: P3 Q4. Rules: BR-S2-PAY-01, BR-S2-PAY-02.
 
 - **AC-S2-F16-004-03 · Concurrent duplicates** (blocked · G4). Given two confirmations of one bank transaction in its receiving account, on the same or different invoices, when requests race or replay, then commit at most one active posting and matching claim decision and balance. Leave a competing cross-invoice claim unresolved for Finance without disclosing the credited invoice to its claimant. Sources: P3 Q2 Q4. Rules: BR-S2-PAY-01.
 
