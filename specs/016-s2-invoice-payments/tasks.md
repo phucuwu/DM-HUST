@@ -8,7 +8,7 @@ Baseline `f8b3dbdd`. Read [spec](spec.md), [plan](plan.md), [contract dependenci
 
 ## Setup and contract PRs
 
-- [ ] T001 [S2-F16:T001] Inventory the review base in `plan-gate.md`. Depends on plan PR #246. TECHNICAL basis: constitution IX and registry-delta.json. Assert six stories and 19 unique ACs resolve to original sources. Evidence: strict trace output, reviewed base SHA and scope diff.
+- [x] T001 [S2-F16:T001] Inventory the review base in `plan-gate.md`. Depends on plan PR #246. TECHNICAL basis: constitution IX and registry-delta.json. Assert six stories and 19 unique ACs resolve to original sources. Evidence: [implementation entry record](plan-gate.md#implementation-entry-review) includes the checked SHA, scope diff and strict trace result.
 
 - [ ] T002 [S2-F16:T002] Request lead and consuming-owner review of `contracts/openapi.proposed.json`, `contracts/http-handoff.md` and `contracts/dependency-contract.md`. Depends on T001. TECHNICAL basis: backend/docs/architecture.md and plan-gate.md. Assert each slice has a pinned schema, operation grant, denial contract and real producer revision or an explicit blocker. Evidence: dated review with owner, SHA and covered routes. Track G1–G5 separately; approval of one slice unlocks only that slice.
 
