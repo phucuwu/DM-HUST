@@ -446,6 +446,40 @@ class PaymentClaimIT {
         .isEqualTo(OpenApiContractSupport.operations(expected));
     assertThat(OpenApiContractSupport.responseCodes(actual))
         .isEqualTo(OpenApiContractSupport.responseCodes(expected));
+    assertThat(OpenApiContractSupport.requestFields(actual))
+        .isEqualTo(OpenApiContractSupport.requestFields(expected));
+    assertThat(OpenApiContractSupport.requestRequiredFields(actual))
+        .isEqualTo(OpenApiContractSupport.requestRequiredFields(expected));
+
+    var submitPath = INVOICES + "/{id}/payment-claims";
+    var withdrawPath = "/api/me/payment-claims/{id}/withdraw";
+    var multipart = "/requestBody/content/multipart~1form-data/schema";
+    var actualForm =
+        OpenApiContractSupport.resolveSchema(
+            actual, actual.path("paths").path(submitPath).path("post").at(multipart));
+    var expectedForm =
+        OpenApiContractSupport.resolveSchema(
+            expected, expected.path("paths").path(submitPath).path("post").at(multipart));
+    assertSchemaFields(actual, actualForm, expected, expectedForm);
+    assertThat(actualForm.at("/properties/reportedAmountVnd/pattern"))
+        .isEqualTo(expectedForm.at("/properties/reportedAmountVnd/pattern"));
+    assertThat(actualForm.at("/properties/evidence/format").asText()).isEqualTo("binary");
+    for (String path : List.of(submitPath, withdrawPath)) {
+      var actualClaim = OpenApiContractSupport.responseDataSchema(actual, "POST " + path, "200");
+      var expectedClaim =
+          OpenApiContractSupport.responseDataSchema(expected, "POST " + path, "200");
+      assertSchemaFields(actual, actualClaim, expected, expectedClaim);
+      assertThat(actualClaim.at("/properties/reportedAmountVnd/pattern"))
+          .isEqualTo(expectedClaim.at("/properties/reportedAmountVnd/pattern"));
+    }
+  }
+
+  private static void assertSchemaFields(
+      JsonNode actual, JsonNode actualSchema, JsonNode expected, JsonNode expectedSchema) {
+    assertThat(OpenApiContractSupport.schemaProperties(actual, actualSchema))
+        .isEqualTo(OpenApiContractSupport.schemaProperties(expected, expectedSchema));
+    assertThat(OpenApiContractSupport.requiredProperties(actual, actualSchema))
+        .isEqualTo(OpenApiContractSupport.requiredProperties(expected, expectedSchema));
   }
 
   private static void assertScopedNotFound(

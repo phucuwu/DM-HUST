@@ -1,5 +1,6 @@
 package vn.edu.hust.dmhust.modules.finance.api;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
@@ -51,19 +52,45 @@ public class PaymentClaimController {
     this.claims = claims;
   }
 
+  @Schema(
+      name = "WithdrawPaymentClaim",
+      requiredProperties = {"requestId"},
+      additionalProperties = Schema.AdditionalPropertiesValue.FALSE)
   public record Command(UUID requestId) {}
 
+  @Schema(
+      name = "PaymentClaimResult",
+      requiredProperties = {
+        "id",
+        "invoiceId",
+        "priorClaimId",
+        "status",
+        "submittedAt",
+        "reportedDate",
+        "reportedAmountVnd",
+        "reportedReference",
+        "decisionAt",
+        "permittedReason"
+      },
+      additionalProperties = Schema.AdditionalPropertiesValue.FALSE)
+  @JsonInclude(JsonInclude.Include.ALWAYS)
   public record ClaimResponse(
       UUID id,
       UUID invoiceId,
-      UUID priorClaimId,
+      @Schema(
+              types = {"string", "null"},
+              format = "uuid")
+          UUID priorClaimId,
       Status status,
       Instant submittedAt,
       LocalDate reportedDate,
-      String reportedAmountVnd,
+      @Schema(pattern = "^[1-9][0-9]{0,27}$") String reportedAmountVnd,
       String reportedReference,
-      Instant decisionAt,
-      String permittedReason) {
+      @Schema(
+              types = {"string", "null"},
+              format = "date-time")
+          Instant decisionAt,
+      @Schema(types = {"string", "null"}) String permittedReason) {
     static ClaimResponse from(Claim claim) {
       return new ClaimResponse(
           claim.id(),
@@ -81,6 +108,7 @@ public class PaymentClaimController {
 
   @Schema(
       name = "SubmitPaymentClaim",
+      additionalProperties = Schema.AdditionalPropertiesValue.FALSE,
       requiredProperties = {
         "requestId",
         "reportedDate",
@@ -92,7 +120,7 @@ public class PaymentClaimController {
       UUID requestId,
       LocalDate reportedDate,
       @Schema(pattern = "^[1-9][0-9]{0,27}$") String reportedAmountVnd,
-      String reportedReference,
+      @Schema(minLength = 1) String reportedReference,
       UUID priorClaimId,
       @Schema(type = "string", format = "binary") MultipartFile evidence) {}
 
