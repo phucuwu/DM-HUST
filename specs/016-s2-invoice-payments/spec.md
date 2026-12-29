@@ -16,6 +16,10 @@ The invoice-payment BSP (filename v0.1, internal v0.2) records BA approval of PA
 
 - Q: DMS nên tự tạo QR cho từng hóa đơn hay nhận QR từ dịch vụ do trường phê duyệt? (G2) → A (requester, verbatim): “A — Backend tạo QR theo quy cách ngân hàng nhận xác nhận”
 
+- Q: Nếu sinh viên gửi 10 USD và ngân hàng xác nhận tài khoản KTX thực nhận 249.000 VND, Finance xử lý thế nào? (G4) → A (requester, verbatim): “chốt A”
+
+For AC-S2-F16-004-02/04, use the whole VND amount that the receiving bank confirms it credited. Given a transfer sent as USD 10 and credited as VND 249,000, once Finance verifies the receipt, claim and single invoice link, post VND 249,000 exactly once. If the statement shows only USD 10 or gives a fractional VND credit, hold the receipt in Finance exceptions with no posting. DMS performs no currency conversion or rounding. Finance/BA and C/lead review remains pending under G4.
+
 For AC-S2-F16-002-02/03, the backend generates the QR locally using the receiving bank's confirmed transfer format. Decode a bank-validated example and compare the destination, beneficiary, suggested amount and stable invoice reference with the readable instruction snapshot. If encoding fails, return those readable fields. Finance must supply the accepted format and example for C/lead review.
 
 For AC-S2-F16-003-01 the proposed student input is exactly one JPEG, PNG or PDF up to and including 5,242,880 bytes. Reject a second file, excess length, password-protected PDF or mismatched content type without creating a claim. This choice applies to student uploads; Finance proof has a separate access and retention policy.
