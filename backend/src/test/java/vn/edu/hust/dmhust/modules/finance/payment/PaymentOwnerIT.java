@@ -44,7 +44,10 @@ import vn.edu.hust.dmhust.support.SharedPostgres;
 import vn.edu.hust.dmhust.support.TestSessions;
 
 @SpringBootTest(
-    properties = "spring.liquibase.change-log=classpath:db/changelog/db.changelog-master.xml")
+    properties = {
+      "spring.liquibase.change-log=classpath:db/changelog/db.changelog-master.xml",
+      "dms.docs.public=true"
+    })
 @ActiveProfiles("test")
 @AutoConfigureMockMvc
 @Import(MutableClockConfig.class)
