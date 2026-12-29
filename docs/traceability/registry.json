@@ -51937,6 +51937,102 @@
         "AC-S2-F14-004-03"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-001-110",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceRouteSecurityMatrixHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceRouteSecurityMatrixHttpIT",
+      "method": "everyUnrelatedRoleIsDeniedOnEveryFinanceRouteBeforeParsingLookupOrBodyRead",
+      "ac_ids": [
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-001-111",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceRouteSecurityMatrixHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceRouteSecurityMatrixHttpIT",
+      "method": "anonymousBearerRevokedSessionCsrfAndUntrustedOriginKeepExistingDenialsOnEveryRoute",
+      "ac_ids": [
+        "AC-S2-F15-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-001-112",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceRouteSecurityMatrixHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceRouteSecurityMatrixHttpIT",
+      "method": "oneUnassignedFinanceActorAndRoleUnionsPassAuthorizationUntilRoleOrAccountIsRevoked",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-02",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-008-115",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceInvoiceBalanceReconciliationHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceInvoiceBalanceReconciliationHttpIT",
+      "method": "postingTimeNotServiceMonthSelectsTheCutWhileOriginalAmountDueDateAndLinesStayStable",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-116",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceInvoiceBalanceReconciliationHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceInvoiceBalanceReconciliationHttpIT",
+      "method": "postedCreditStaysOnItsInvoiceAndOldReferencesKeepTheirAmountsAfterReversal",
+      "ac_ids": [
+        "AC-S2-F15-008-01",
+        "AC-S2-F15-008-02"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-001-113",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceInvoiceBalanceReconciliationHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceInvoiceBalanceReconciliationHttpIT",
+      "method": "unassignedFinanceReadsInvoicesAcrossBuildingsWhileBuildingScopedStaffStayDenied",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-001-114",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceInvoiceBalanceReconciliationHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceInvoiceBalanceReconciliationHttpIT",
+      "method": "invoiceAndAdjustmentViewsDiscloseNoProfileEvidenceBytesOrRawRetainedJson",
+      "ac_ids": [
+        "AC-S2-F15-001-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-117",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceInvoiceBalanceReconciliationHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceInvoiceBalanceReconciliationHttpIT",
+      "method": "olderRetainedLineVersionFailsDetailAndCollectionSafelyWithoutPartialAmounts",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
