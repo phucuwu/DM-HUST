@@ -188,5 +188,6 @@ Both classes are new, use real PostgreSQL, change no production code and add no 
 ## 8. Verification
 
 - `./mvnw spotless:apply`, then targeted `MeteringScheduleConstraintIT` (5/5) and `FinanceTariffRentOverrideHttpIT` (1/1) passed on local Docker PostgreSQL.
-- Full `./mvnw verify -Dit.test='*IT,!ContainerImageIT'`: see the commit message for the result at this commit.
+- Full `./mvnw verify -Dit.test='*IT,!ContainerImageIT'` at `0e5294de` (rebased on `origin/main` `cb3991f0`): unit tests 731/731 passed. Integration tests: 1127 run, 1 error, in `DocumentationExposureIT` (`GET /v3/api-docs` request timeout while five verifies shared the machine). That class is outside this change and passed 4/4 when rerun alone. `MeteringScheduleConstraintIT` (5/5) and `FinanceTariffRentOverrideHttpIT` (1/1) passed inside the full run.
+- `./mvnw spotbugs:check -DskipTests`: passed.
 - `python tools/traceability/traceability/trace.py validate --source-prefix backend/docs/ --strict`: PASS.
