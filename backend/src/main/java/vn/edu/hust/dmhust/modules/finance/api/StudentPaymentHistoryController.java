@@ -62,7 +62,8 @@ public class StudentPaymentHistoryController {
           @RequestParam(defaultValue = "0")
           int page,
       @Parameter(
-          schema = @Schema(type = "integer", minimum = "1", maximum = "100", defaultValue = "20"))
+          schema =
+              @Schema(type = "integer", minimum = "1", maximum = "100", defaultValue = "20"))
           @RequestParam(defaultValue = "20")
           int size,
       @Parameter(
