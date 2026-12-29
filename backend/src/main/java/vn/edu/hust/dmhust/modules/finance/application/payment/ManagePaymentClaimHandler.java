@@ -19,11 +19,11 @@ import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.ObjectMapper;
 import vn.edu.hust.dmhust.modules.finance.domain.FinanceRequest;
-import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PaymentClaimRepository;
-import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PaymentClaimRepository.Claim;
-import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PaymentClaimRepository.Evidence;
-import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PaymentClaimRepository.Status;
-import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PaymentClaimRepository.Submission;
+import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PaymentClaimWriteRepository;
+import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PaymentClaimWriteRepository.Claim;
+import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PaymentClaimWriteRepository.Evidence;
+import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PaymentClaimWriteRepository.Status;
+import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PaymentClaimWriteRepository.Submission;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.RequestWriteRepository;
 import vn.edu.hust.dmhust.modules.identity.contract.IdentityQueries;
 import vn.edu.hust.dmhust.modules.identity.contract.Operation;
@@ -69,7 +69,7 @@ public final class ManagePaymentClaimHandler {
       IdentityQueries identity,
       Permissions permissions,
       StudentEligibility students,
-      PaymentClaimRepository claims,
+      PaymentClaimWriteRepository claims,
       RequestWriteRepository requests,
       AuditRecorder audit,
       Clock clock,

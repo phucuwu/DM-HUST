@@ -7,7 +7,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 /** Own-claim commands use an existing caller transaction and Finance's lock order. */
-public interface PaymentClaimRepository {
+public interface PaymentClaimWriteRepository {
   enum Status {
     PENDING,
     WITHDRAWN,

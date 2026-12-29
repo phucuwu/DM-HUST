@@ -13,10 +13,10 @@ import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcOperations;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
-import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PaymentClaimRepository;
+import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PaymentClaimWriteRepository;
 
 @Repository
-public class PaymentClaimRepositoryAdapter implements PaymentClaimRepository {
+public class PaymentClaimWriteRepositoryAdapter implements PaymentClaimWriteRepository {
   private static final String INVOICE_OWNER =
       """
       FROM finance_invoice i
@@ -36,7 +36,7 @@ public class PaymentClaimRepositoryAdapter implements PaymentClaimRepository {
   private static final RowMapper<Claim> CLAIM_MAPPER = (rs, row) -> claim(rs);
   private final NamedParameterJdbcOperations jdbc;
 
-  public PaymentClaimRepositoryAdapter(NamedParameterJdbcOperations jdbc) {
+  public PaymentClaimWriteRepositoryAdapter(NamedParameterJdbcOperations jdbc) {
     this.jdbc = jdbc;
   }
 
