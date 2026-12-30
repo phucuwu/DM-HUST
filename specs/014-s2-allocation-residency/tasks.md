@@ -824,4 +824,4 @@ The user confirmed these defaults for D on 2026-12-30 ([DEC17]). Later that day 
 **ACs:** 008-03. It stays `blocked`: the PO has not accepted it, and A has not changed the `StudentHome` response (OPEN-11).
 
 - [X] T140 [US8] `CurrentRoomProviderAdapter` implements `student.contract.CurrentRoomProvider` (C-07): the room of a CHECKED_IN assignment, also past its expected end, else of an ALLOCATED one whose dates include today. It is off by default (`dms.accommodation.current-room.enabled`), so `GET /api/me/home` still answers `UNASSIGNED` ([DEC5] A-3): `CurrentRoomProviderAdapterIT`.
-- [ ] T141 A turns the adapter on in the change that adds the new `StudentHome.room` values, with a test of `GET /api/me/home` on a real assignment. Registry: 008-03 with its links, once the PO accepts it.
+- [X] T141 A turns the adapter on in the change that adds the new `StudentHome.room` values, with a test of `GET /api/me/home` on a real assignment. `StudentHomeRoomApiIT`. Still open: registry entry of 008-03 with its links, once the PO accepts it.

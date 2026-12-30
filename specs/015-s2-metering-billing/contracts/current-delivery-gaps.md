@@ -1,16 +1,31 @@
-# Current delivery gaps — reconciliation 2026-12-13
+# Current delivery gaps — reconciliation 2026-12-31
 
-This inventory distinguishes unfinished C work from missing producer delivery. It does not approve contracts or change AC lifecycle statuses.
+State of main at `147c4e87` plus the route activation (record 31). It changes no approval.
 
-| Work | Current evidence | Next action / owner |
+## Open
+
+| Gap | Effect | Owner |
 | --- | --- | --- |
-| Authoritative source admission before original issuance | Committed ManageBillingIssueHandler and ManageBillingPrepareHandler accept identities only and require guarded server calculation; their PostgreSQL preparation-to-issue path is tested. The old untracked ManageBillingBatchHandler accepting client totals/complete is excluded. `ReadMonthlyRentHandler` calls `ResidencyFactsPort` and `EffectiveHousingFactsPort`; no production implementation of either port exists in the current tree. | C must build admitted calculation and fresh revision checks under the agreed guards. D and the housing contract owner must deliver reviewed real snapshots before runtime integration; do not accept client totals as authoritative or wire default adapters. |
-| Whole-room utility calculation and resident allocation | Pure policies exist; the draft issuance command does not derive its lines from verified monthly readings, tariff segments and complete occupancy. | C owns calculation orchestration and source checks; actual occupancy snapshot delivery depends on D. This is unfinished C work as well as an integration dependency. |
-| Replacement command | Retained evidence decoder is committed; compound command and tests remain worktree drafts. | C must prove protected-result effects, lock ordering, current revisions, boundary-reading conflicts, rollback and concurrent commands before committing the full workflow. |
-| Linked corrections and adjustments | Draft application handlers remain untracked. Focused persistence and policies already exist. | C must connect actual source correction to affected charges and preserve original invoices, due dates and historical cuts. F16 receipt integration remains a separate dependency. |
-| HTTP delivery | A disabled-by-default meter directory/detail HTTP candidate now has actual cookie/session/role, CORS, CSRF and OpenAPI tests. Other proposed Finance routes remain unfinished. Identity permission contracts exist, but actual cookie/CSRF, row scope and error mapping have not been proven for Finance routes. | C owns controllers and HTTP tests for reviewed contracts; consumer review remains required before exposing unreviewed contracts. |
-| PostgreSQL and global CI evidence | GitHub backend runs49070262886 at752aebcc and49071269879 at8a43b7ec passed all global gates; 581 integration cases, zero failures/errors and one unchanged upstream skip. Each SHA passed all four GitHub checks. | Billing-capacity blocker is resolved for these runs. Later commits need their own CI; no automatic whole-AC promotion. |
-| Production Finance schema activation | `backend/src/main/resources/db/changelog/db.changelog-master.xml` currently includes platform, identity, student, housing, application and accommodation; it does not include Finance. Finance integration fixtures apply the owned prefix explicitly. | Lead coordinates the shared master include order and migration review. C supplies Finance changesets and fresh/upgrade proof; do not expose a route that assumes nonexistent production tables or change the shared master without coordination. |
+| A residency correction after issuance has no Finance origin. `finance_source_correction` rows come only from reading corrections and future tariff amendments, and the adjustment and reopen routes require one. | Finance can recalculate the month but cannot post the difference for a late or corrected check-in, transfer or checkout (AC-S2-F15-004-06, 007-02). | Finance with D |
+| An effective or past tariff cannot be corrected (`409 TARIFF_CONFLICT`). | A wrong price already in force has no correction path. | Finance |
+| The reading-correction, adjustment and reopen writes do not lock the `student` rows before the Finance tiers, as FC-2 (record 31) asks. | When a student has no guard row yet, inserting it takes the parent lock late; a deadlock with a writer that holds the student row is possible. PostgreSQL would abort one of the two. | Finance |
+| A reading correction admits every current PREVIEW and NO_CHARGE result of the month, in any room, up to 250. | With more than 250 of them, or one incomplete preview in another room, the correction is refused (`409`). The room roster of PR #284 could narrow the scope. | Finance |
+| F16's claims, bank receipts and payment views are not on main. | AC-S2-F15-008-01, 008-05 and 009-01 cannot be proven for pending claims or for the payment view. | F16 |
+| No test shows a debit adjustment making a paid invoice overdue at once. | AC-S2-F15-007-03 has code but no linked test. | Finance |
+
+## Delivered since the inventory of 2026-12-13
+
+| Work | Where |
+| --- | --- |
+| Admitted preparation and issuance over real sources, whole-room utility | PRs #279 and #284; batch routes (#285 content, merged with #293) |
+| Meter replacement, reading correction, linked adjustment, reopen | PRs #250, #265 and #286 |
+| All offered HTTP routes, switched on in `application.yml` | `backend/README.md`, "Finance HTTP routes" |
+| Finance schema in the production master | PR #169 |
+| Finance audit, receipt posting, readiness query, obligation guard | PRs #264, #270, #287, #262, #266 and #269 |
+
+## History
+
+The notes below are dated records of earlier deliveries. Where they call something missing, pending or disabled, the tables above replace them.
 
 The replay fingerprint draft now includes invoice reference and complete line content, with local regression checks for changed reference and changed exact basis at unchanged total. This improves replay correctness but does not resolve source admission and is not a shipped issuance endpoint.
 

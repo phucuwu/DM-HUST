@@ -73,9 +73,7 @@ export function AppealsPage() {
                   <dl className="mt-4 grid gap-x-4 gap-y-3 sm:grid-cols-2">
                     <Field label={applications.review.student} value={a.studentName} />
                     <Field label={applications.mine.filedAt} value={formatDateTime(a.filedAt)} />
-                    <div className="sm:col-span-2">
-                      <Field label={applications.appealForm.reason} value={a.reason} />
-                    </div>
+                    <Field className="sm:col-span-2" label={applications.appealForm.reason} value={a.reason} />
                     {a.decidedAt && <Field label={applications.mine.decidedAt} value={formatDateTime(a.decidedAt)} />}
                     {a.decisionNote && <Field label={applications.mine.note} value={a.decisionNote} />}
                   </dl>

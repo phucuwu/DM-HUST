@@ -356,7 +356,7 @@ public class FinanceTariffController {
   @PostMapping(consumes = "application/json", produces = "application/json")
   @ResponseStatus(HttpStatus.CREATED)
   // TRACE: AC-S2-F15-001-01 AC-S2-F15-001-03 BR-AUTH-03 BR-AUTH-04 BR-AUTH-49
-  // TRACE: US-S2-F15-003 AC-S2-F15-003-01 AC-S2-F15-003-02
+  // TRACE: AC-S2-F15-003-01 AC-S2-F15-003-02 AC-S2-F15-003-03 BR-RM-39 BR-RT-01 BR-RT-09
   public ApiResponse<Tariff> create(@Parameter(hidden = true) HttpServletRequest request) {
     var v = writes.createStream(request::getInputStream, this::parseCreate);
     return ApiResponse.ok(Tariff.from(new TariffReadRepository.Entry(v.tariffId(), v.rate())));
@@ -451,7 +451,7 @@ public class FinanceTariffController {
       produces = "application/json")
   @ResponseStatus(HttpStatus.CREATED)
   // TRACE: AC-S2-F15-001-01 AC-S2-F15-001-03 BR-AUTH-03 BR-AUTH-04 BR-AUTH-49
-  // TRACE: US-S2-F15-003 AC-S2-F15-003-01 AC-S2-F15-003-02
+  // TRACE: AC-S2-F15-003-01 AC-S2-F15-003-02 AC-S2-F15-003-03 BR-RM-39 BR-RT-01 BR-RT-09
   public ApiResponse<Tariff> amend(
       @PathVariable String tariffId, @Parameter(hidden = true) HttpServletRequest request) {
     var value = writes.amendStream(request::getInputStream, body -> parseAmendment(tariffId, body));

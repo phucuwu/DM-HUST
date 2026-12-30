@@ -25,6 +25,14 @@ import { RoomTypePage } from '../features/housing/RoomTypePage'
 import { RoomTypesPage } from '../features/housing/RoomTypesPage'
 import { RegisterPage } from '../features/auth/RegisterPage'
 import { useCurrentUser } from '../features/auth/useAuth'
+import { MyAssignmentPage } from '../features/residency/MyAssignmentPage'
+import { MyRoomPage } from '../features/residency/MyRoomPage'
+import { AllocationPage } from '../features/residency/staff/AllocationPage'
+import { AssignmentPage } from '../features/residency/staff/AssignmentPage'
+import { AssignmentsPage } from '../features/residency/staff/AssignmentsPage'
+import { CancellationRequestsPage } from '../features/residency/staff/CancellationRequestsPage'
+import { ClearancesPage } from '../features/residency/staff/ClearancesPage'
+import { WorkListsPage } from '../features/residency/staff/WorkListsPage'
 import { StaffHomePage } from '../features/home/StaffHomePage'
 import { StudentHomePage } from '../features/home/StudentHomePage'
 import { CorrectionRequestPage } from '../features/profile/CorrectionRequestPage'
@@ -67,6 +75,8 @@ export function AppRoutes() {
               <Route path={paths.intakes} element={<IntakesPage />} />
               <Route path={paths.myApplications} element={<MyApplicationsPage />} />
               <Route path={`${paths.myApplications}/:applicationId`} element={<MyApplicationPage />} />
+              <Route path={paths.myRoom} element={<MyRoomPage />} />
+              <Route path={`${paths.myRoom}/:assignmentId`} element={<MyAssignmentPage />} />
             </Route>
             <Route element={<RequireRole roles={[PROFILE_REVIEWER]} />}>
               <Route path={paths.review} element={<ReviewQueuePage />} />
@@ -94,6 +104,12 @@ export function AppRoutes() {
               <Route path={paths.reviewList} element={<ReviewListPage />} />
               <Route path={`${paths.reviewList}/:applicationId`} element={<ReviewDetailPage />} />
               <Route path={paths.appeals} element={<AppealsPage />} />
+              <Route path={paths.allocation} element={<AllocationPage />} />
+              <Route path={paths.assignments} element={<AssignmentsPage />} />
+              <Route path={`${paths.assignments}/:assignmentId`} element={<AssignmentPage />} />
+              <Route path={paths.cancellationRequests} element={<CancellationRequestsPage />} />
+              <Route path={paths.workLists} element={<WorkListsPage />} />
+              <Route path={paths.clearances} element={<ClearancesPage />} />
             </Route>
             <Route element={<RequireRole roles={DASHBOARD_ROLES} />}>
               <Route path={paths.occupancy} element={<OccupancyPage />} />

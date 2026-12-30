@@ -54,7 +54,7 @@ export interface AccountSummary {
 
 export interface StudentHome {
   profile: { studentId: string | null; fullName: string | null; profileStatus: ProfileStatus | null }
-  room: { state: 'UNASSIGNED' }
+  room: { state: 'UNASSIGNED' | 'ASSIGNED' }
   adminChangeNotice: { changedAt: string } | null
 }
 
@@ -125,7 +125,7 @@ export type HistoryEvent =
 export interface HistoryEntry {
   occurredAt: string
   event: HistoryEvent
-  actorRole: 'STUDENT' | 'HOUSING_MANAGER' | 'SYSTEM_ADMINISTRATOR' | 'UNKNOWN'
+  actorRole: 'STUDENT' | 'HOUSING_MANAGER' | 'ACCOMMODATION_STAFF' | 'SYSTEM_ADMINISTRATOR' | 'UNKNOWN'
   changes: { field: string; oldValue: string | null; newValue: string | null }[]
   reason: string | null
 }
@@ -394,4 +394,174 @@ export interface StaffApplication extends ApplicationSummary {
   revisions: ApplicationRevision[]
   reviews: ApplicationReview[]
   appeal: Appeal | null
+}
+
+// S2-F24: specs/014-s2-allocation-residency/contracts (S-1 to S-4, T-1 to T-19)
+
+export type AssignmentStatus = 'ALLOCATED' | 'CHECKED_IN' | 'CHECKED_OUT' | 'CANCELLED' | 'REVERSED'
+export type CancellationRequestStatus = 'PENDING' | 'WITHDRAWN' | 'APPROVED' | 'REJECTED'
+export type SkipReason = 'NOT_STUDYING' | 'ACCOUNT_INACTIVE' | 'OVERLAPPING_ASSIGNMENT' | 'NO_CAPACITY_FOR_STAY'
+export type ClearanceStatus = 'PENDING' | 'FINAL' | 'VOID'
+export type BlockingCategory = 'POSITIVE_POSTED_BALANCE' | 'UNRESOLVED_FINAL_CHARGES' | 'FINANCE_INCOMPLETE'
+
+export interface RoomLabel {
+  roomId: string
+  buildingId: string
+  buildingCode: string
+  floor: string
+  roomNumber: string
+}
+
+export interface StudentLabel {
+  accountId: string
+  studentId: string | null
+  fullName: string | null
+}
+
+export interface OwnCancellationRequest {
+  id: string
+  assignmentId: string
+  status: CancellationRequestStatus
+  reason: string
+  submittedAt: string
+  withdrawnAt: string | null
+  decidedAt: string | null
+  decisionReason: string | null
+}
+
+export interface OwnRoomAssignment {
+  id: string
+  status: AssignmentStatus
+  room: RoomLabel
+  startDate: string
+  expectedEndDate: string | null
+  upcoming: boolean
+  checkedInAt: string | null
+  checkedOutAt: string | null
+  cancelledAt: string | null
+  cancellationRequests: OwnCancellationRequest[]
+}
+
+export interface StaffCancellationRequest extends OwnCancellationRequest {
+  decidedBy: string | null
+  room: RoomLabel
+  student: StudentLabel
+  startDate: string
+  expectedEndDate: string | null
+}
+
+export interface AllocationCandidate {
+  applicationId: string
+  applicationRevision: number
+  reference: string
+  position: number
+  score: number
+  applicationTime: string
+  stayStart: string
+  stayEnd: string
+  preferences: string | null
+  allocationClosesAt: string
+  student: StudentLabel
+  result: 'QUALIFIES' | 'SKIPPED'
+  skipReason: SkipReason | null
+}
+
+export interface CandidatePage extends Page<AllocationCandidate> {
+  room: RoomLabel
+  evaluatedAt: string
+  firstQualifyingApplicationId: string | null
+}
+
+export interface RoomAssignment {
+  id: string
+  version: number
+  status: AssignmentStatus
+  room: RoomLabel
+  student: StudentLabel
+  applicationId: string | null
+  previousAssignmentId: string | null
+  startDate: string
+  expectedEndDate: string | null
+  reservedFrom: string
+  reservedUntil: string | null
+  checkedInAt: string | null
+  checkedOutAt: string | null
+  cancelledAt: string | null
+  endReason: 'DEPARTURE' | 'TRANSFER' | 'CONTINUATION' | null
+  cancellationKind: 'STUDENT_REQUEST' | 'STAFF' | null
+  skips: { applicationId: string; queuePosition: number; reasonCode: SkipReason }[]
+  createdAt: string
+}
+
+export type ResidencyEventType =
+  | 'ALLOCATED'
+  | 'CHECKED_IN'
+  | 'TRANSFERRED_OUT'
+  | 'TRANSFERRED_IN'
+  | 'CONTINUED_OUT'
+  | 'CONTINUED_IN'
+  | 'CHECKED_OUT'
+  | 'CANCELLED'
+  | 'CORRECTED'
+  | 'REVERSED'
+
+export interface ResidencyValues {
+  effectiveAt?: string | null
+  status?: AssignmentStatus | null
+  reservedUntil?: string | null
+  [name: string]: unknown
+}
+
+export interface ResidencyEvent {
+  id: string
+  assignmentId: string
+  stayId: string | null
+  stayRevision: number | null
+  type: ResidencyEventType
+  effectiveAt: string
+  recordedAt: string
+  actorAccountId: string
+  reason: string | null
+  targetEventId: string | null
+  linkedEventId: string | null
+  oldValues: ResidencyValues | null
+  newValues: ResidencyValues | null
+}
+
+export interface AssignmentDetail {
+  assignment: RoomAssignment
+  events: ResidencyEvent[]
+  cancellationRequests: StaffCancellationRequest[]
+}
+
+export interface OverstayConflict {
+  room: RoomLabel
+  overstaying: RoomAssignment[]
+  conflicting: RoomAssignment[]
+}
+
+export interface Clearance {
+  id: string
+  stayId: string
+  status: ClearanceStatus
+  openedAt: string
+  // Null before the first evaluation by finance.
+  blockingCategories: BlockingCategory[] | null
+  referenceTime: string | null
+  finalizedAt: string | null
+  room: RoomLabel
+  student: StudentLabel
+}
+
+export interface ClearanceReviewItem {
+  id: string
+  clearanceId: string
+  stayId: string
+  raisedAt: string
+  blockingCategories: BlockingCategory[]
+  resolvedAt: string | null
+  resolvedBy: string | null
+  note: string | null
+  room: RoomLabel
+  student: StudentLabel
 }

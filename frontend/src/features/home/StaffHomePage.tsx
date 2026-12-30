@@ -52,11 +52,11 @@ export function StaffHomePage() {
   const corrections = useOpenCorrectionCount(isAdmin)
 
   const blocks = user.roles.flatMap((role) => {
-    if (role === PROFILE_REVIEWER) return [<CountBlock key={role} icon={ClipboardCheck} label={text.home.pendingProfiles} query={pending} to={paths.review} />]
     if (role === 'SYSTEM_ADMINISTRATOR') return [<CountBlock key={role} icon={FilePen} label={text.home.openCorrections} query={corrections} to={paths.corrections} />]
     if (role === 'ACCOMMODATION_STAFF') return [<OccupancyBlock key={role} />]
     return []
   })
+  if (isReviewer) blocks.unshift(<CountBlock key="review" icon={ClipboardCheck} label={text.home.pendingProfiles} query={pending} to={paths.review} />)
 
   return (
     <>

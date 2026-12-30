@@ -1,14 +1,12 @@
 import type { Me, Role } from '../../api/types'
-import { applications, housing, text } from '../../shared/messages'
+import { applications, housing, residency, text } from '../../shared/messages'
 
 // What each role may open and see in the menu, from backend/docs/ba/access-control-matrix.md and
 // the field matrix in specs/003-student-accounts/spec.md. Only pages that exist are listed
 // (AC-S1-F06-004-02). The backend still checks every call.
 
-// The identity contract lets only the Housing Manager review profiles. The BA has moved this to
-// Accommodation Staff (Sprint_2_Role_Responsibilities_Decision.md); change it here together with
-// the backend (OPEN-F07-3, OPEN-F06-7).
-export const PROFILE_REVIEWER: Role = 'HOUSING_MANAGER'
+// Profile review belongs to Accommodation Staff since S2-F12 S8 (AC-S2-F12-009-01).
+export const PROFILE_REVIEWER: Role = 'ACCOMMODATION_STAFF'
 
 export const STAFF_ROLES: Role[] = [
   'HOUSING_MANAGER',
@@ -56,6 +54,14 @@ export const paths = {
   reviewList: '/xet-duyet',
   reviewApplication: (id: string) => `/xet-duyet/${id}`,
   appeals: '/khieu-nai',
+  myRoom: '/phong-cua-toi',
+  myAssignment: (id: string) => `/phong-cua-toi/${id}`,
+  allocation: '/xep-phong',
+  assignments: '/luu-tru',
+  assignment: (id: string) => `/luu-tru/${id}`,
+  cancellationRequests: '/yeu-cau-huy-cho',
+  workLists: '/can-xu-ly',
+  clearances: '/hoan-tat-tra-phong',
   home: '/',
 } as const
 
@@ -79,6 +85,12 @@ const ROUTES: { path: string; roles: Rule; prefix?: boolean }[] = [
   { path: paths.intakeAdmin, roles: ACCOMMODATION_STAFF_ROLES, prefix: true },
   { path: paths.reviewList, roles: ACCOMMODATION_STAFF_ROLES, prefix: true },
   { path: paths.appeals, roles: ACCOMMODATION_STAFF_ROLES },
+  { path: paths.myRoom, roles: ['STUDENT'], prefix: true },
+  { path: paths.allocation, roles: ACCOMMODATION_STAFF_ROLES },
+  { path: paths.assignments, roles: ACCOMMODATION_STAFF_ROLES, prefix: true },
+  { path: paths.cancellationRequests, roles: ACCOMMODATION_STAFF_ROLES },
+  { path: paths.workLists, roles: ACCOMMODATION_STAFF_ROLES },
+  { path: paths.clearances, roles: ACCOMMODATION_STAFF_ROLES },
   { path: paths.review, roles: [PROFILE_REVIEWER] },
   { path: paths.corrections, roles: ['SYSTEM_ADMINISTRATOR'] },
   { path: paths.students, roles: STAFF_ROLES, prefix: true },
@@ -94,12 +106,18 @@ const NAV: (NavItem & { roles: Rule })[] = [
   { to: paths.profile, get label() { return text.nav.profile }, roles: ['STUDENT'] },
   { to: paths.intakes, get label() { return applications.nav.intakes }, roles: ['STUDENT'] },
   { to: paths.myApplications, get label() { return applications.nav.mine }, roles: ['STUDENT'] },
+  { to: paths.myRoom, get label() { return residency.nav.myRoom }, roles: ['STUDENT'] },
   { to: paths.students, get label() { return text.nav.students }, roles: STAFF_ROLES },
   { to: paths.review, get label() { return text.nav.review }, roles: [PROFILE_REVIEWER] },
   { to: paths.corrections, get label() { return text.nav.corrections }, roles: ['SYSTEM_ADMINISTRATOR'] },
   { to: paths.intakeAdmin, get label() { return applications.nav.intakeAdmin }, roles: ACCOMMODATION_STAFF_ROLES },
   { to: paths.reviewList, get label() { return applications.nav.review }, roles: ACCOMMODATION_STAFF_ROLES },
   { to: paths.appeals, get label() { return applications.nav.appeals }, roles: ACCOMMODATION_STAFF_ROLES },
+  { to: paths.allocation, get label() { return residency.nav.allocation }, roles: ACCOMMODATION_STAFF_ROLES },
+  { to: paths.assignments, get label() { return residency.nav.assignments }, roles: ACCOMMODATION_STAFF_ROLES },
+  { to: paths.cancellationRequests, get label() { return residency.nav.requests }, roles: ACCOMMODATION_STAFF_ROLES },
+  { to: paths.workLists, get label() { return residency.nav.workLists }, roles: ACCOMMODATION_STAFF_ROLES },
+  { to: paths.clearances, get label() { return residency.nav.clearances }, roles: ACCOMMODATION_STAFF_ROLES },
   { to: paths.occupancy, get label() { return housing.nav.occupancy }, roles: DASHBOARD_ROLES },
   { to: paths.buildings, get label() { return housing.nav.buildings }, roles: DIRECTORY_ROLES },
   { to: paths.roomTypes, get label() { return housing.nav.roomTypes }, roles: ROOM_TYPE_READERS },

@@ -1,5 +1,5 @@
 import { text } from '../messages'
-import { BedDouble, Building2, CalendarCog, CalendarDays, ChartColumnBig, ClipboardCheck, ClipboardList, DoorOpen, FilePen, FileText, History, House, MessageSquareWarning, UserRound, Users, type LucideIcon } from 'lucide-react'
+import { BadgeCheck, BedDouble, BedSingle, Building2, CalendarCog, CalendarDays, CalendarX, ChartColumnBig, ClipboardCheck, ClipboardList, DoorOpen, FilePen, FileText, History, House, KeyRound, LogIn, MessageSquareWarning, TriangleAlert, UserRound, Users, type LucideIcon } from 'lucide-react'
 import { NavLink } from 'react-router'
 import { paths, type NavItem } from '../../features/auth/permissions'
 
@@ -19,6 +19,12 @@ const icons: Record<string, LucideIcon> = {
   [paths.reviewList]: ClipboardList,
   [paths.appeals]: MessageSquareWarning,
   [paths.myApplications]: FileText,
+  [paths.myRoom]: BedSingle,
+  [paths.allocation]: KeyRound,
+  [paths.assignments]: LogIn,
+  [paths.cancellationRequests]: CalendarX,
+  [paths.workLists]: TriangleAlert,
+  [paths.clearances]: BadgeCheck,
 }
 
 export function NavList({ items, onNavigate, onDark = false }: { items: NavItem[]; onNavigate?: () => void; onDark?: boolean }) {
@@ -33,7 +39,7 @@ export function NavList({ items, onNavigate, onDark = false }: { items: NavItem[
             end={item.to === paths.home}
             onClick={onNavigate}
             className={({ isActive }) =>
-              `flex h-10 items-center gap-3 rounded-xl px-3 text-sm transition-colors ${
+              `flex h-10 max-md:h-11 items-center gap-3 rounded-xl px-3 text-sm transition-colors ${
                 isActive
                   ? onDark
                     ? 'bg-white font-medium text-primary'
