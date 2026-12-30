@@ -292,3 +292,14 @@ T037. The registry holds 25 F16 criteria. All 25 are `implemented`, name a recor
 AC-S2-F16-003-04 was the last draft. The lead's approval of the original 19 criteria covers it, and its text has not changed since the reviewed `bcdbcdbc`. What was missing was a test that Finance can post a transfer reported after settlement. `ReceiptVerificationIT#verifiesACorrectedClaimAndATransferReportedAfterSettlement` (TC-S2-F16-003-20) now covers both halves of the criterion: a rejected claim corrected on the same invoice, and a later transfer that becomes credit on that invoice. The behaviour already existed, so the test has no failing first run.
 
 **T037 stays open** because it depends on T002 and T003.
+
+### Working decision on the review request
+
+On 2026-12-31 the requester (member D, finishing F16 for its owner) answered the four proposals in [the review request](review-request.md) with “làm theo propose luôn đi nhé”. F16 therefore goes ahead with all four:
+
+1. changelog 027 extends the shared action table;
+2. a posting receipt keeps its first student, and ownership is read from the invoices;
+3. the nine-step lock schedule;
+4. the 18 operations of OpenAPI 0.3.0.
+
+This is a decision about how to proceed. It is not a review by the architect, the lead, A or C-F16, and none of them has replied on PR #316. T002, T003 and T037 ask for those reviews, so they stay open. If a reviewer disagrees before the merge, the proposal changes.

@@ -2,7 +2,7 @@
 
 Four decisions are needed before F16 goes into `main` in [PR #316](https://github.com/phucuwu/DM-HUST/pull/316).
 
-**Status: proposed, 2026-12-31.** The code already follows every proposal below. Nothing here is an approval. Reply on the PR with the number and "agree", or say what to change. A reply is recorded in [plan-gate.md](plan-gate.md) with its author, date and commit.
+**Status: working decision, 2026-12-31.** The requester chose to go ahead with all four proposals ([record](plan-gate.md#working-decision-on-the-review-request)). The code follows them. The people named below have not replied yet, and this is not their approval. Reply on the PR with the number and "agree", or say what to change. A reply is recorded in [plan-gate.md](plan-gate.md) with its author, date and commit.
 
 | # | Question | Who decides | Proposal |
 | --- | --- | --- | --- |
