@@ -166,21 +166,45 @@ export function CorrectionRequestPage() {
         ) : (
           <>
             {open ? <Notice tone="info">{pages.correction.openExists}</Notice> : <RequestForm />}
-            <div>
-              <h2 className="text-sm font-medium text-muted">{pages.correction.mine}</h2>
-              {items.length === 0 ? (
-                <p className="mt-2 text-sm text-muted">{pages.correction.none}</p>
-              ) : (
-                <ul className="mt-2 grid gap-3">
-                  {items.map((r) => (
-                    <RequestCard key={r.requestId} request={r} />
-                  ))}
-                </ul>
-              )}
-            </div>
+            <RequestHistory items={items} />
           </>
         )}
       </div>
     </section>
+  )
+}
+
+const RECENT_COUNT = 3
+
+function RequestHistory({ items }: { items: CorrectionRequest[] }) {
+  const [expanded, setExpanded] = useState(false)
+  const recent = items.filter((request, index) => index < RECENT_COUNT || request.status === 'OPEN')
+
+  return (
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-sm font-medium text-muted">{pages.correction.mine}</h2>
+        {recent.length < items.length && (
+          <button
+            type="button"
+            className="min-h-10 text-sm font-medium text-primary underline"
+            aria-expanded={expanded}
+            aria-controls="correction-history"
+            onClick={() => setExpanded(!expanded)}
+          >
+            {expanded ? pages.correction.showLess : pages.correction.showAll(items.length)}
+          </button>
+        )}
+      </div>
+      {items.length === 0 ? (
+        <p className="mt-2 text-sm text-muted">{pages.correction.none}</p>
+      ) : (
+        <ul id="correction-history" className="mt-2 grid gap-3">
+          {(expanded ? items : recent).map((request) => (
+            <RequestCard key={request.requestId} request={request} />
+          ))}
+        </ul>
+      )}
+    </div>
   )
 }
