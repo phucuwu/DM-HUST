@@ -25497,7 +25497,7 @@
       "story_id": "US-S3-F19-003",
       "kind": "negative",
       "given_when_then": "Given the private uuid( helpers in the Finance controllers listed in B-7, when they are replaced by one shared parser, then a malformed or missing identifier gets the same HTTP status, error code and body as before on every affected route, proven by the existing HTTP tests plus one test per distinct error shape found.",
-      "status": "ready",
+      "status": "in_progress",
       "basis": "TECHNICAL",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
@@ -36304,6 +36304,15 @@
       "symbol": "Sha256#hex",
       "ac_ids": [
         "AC-S3-F19-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S3-F19-003",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceRequestValues.java",
+      "symbol": "FinanceRequestValues#uuid",
+      "ac_ids": [
+        "AC-S3-F19-003-03"
       ],
       "br_ids": []
     }
@@ -55507,6 +55516,26 @@
       "method": "sha256MatchesTheStandardVectors",
       "ac_ids": [
         "AC-S3-F19-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F19-003-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceRequestValuesTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceRequestValuesTest",
+      "method": "aCanonicalUuidInEitherCaseIsAccepted",
+      "ac_ids": [
+        "AC-S3-F19-003-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F19-003-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceRequestValuesTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceRequestValuesTest",
+      "method": "aMalformedOrMissingIdentifierIsTheSameValidationErrorAsBefore",
+      "ac_ids": [
+        "AC-S3-F19-003-03"
       ],
       "br_ids": []
     }

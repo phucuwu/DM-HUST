@@ -178,24 +178,16 @@ public final class FinanceMeterReplacementController {
       var boundary = Instant.parse(text(node, "boundary"));
       if (boundary.getNano() % 1000 != 0) throw invalid("boundary");
       return new ManageMeterReplacementResourceHandler.Replace(
-          uuid(node, "requestId"),
-          uuid(node, "assignmentId"),
+          FinanceRequestValues.uuid(text(node, "requestId"), "requestId"),
+          FinanceRequestValues.uuid(text(node, "assignmentId"), "assignmentId"),
           revision,
-          uuid(node, "newMeterId"),
+          FinanceRequestValues.uuid(text(node, "newMeterId"), "newMeterId"),
           boundary,
-          uuid(node, "evidenceReference"),
+          FinanceRequestValues.uuid(text(node, "evidenceReference"), "evidenceReference"),
           reason);
     } catch (JacksonException | java.time.DateTimeException malformed) {
       throw invalid("body");
     }
-  }
-
-  private static UUID uuid(JsonNode node, String field) {
-    String value = text(node, field);
-    if (!value.matches(
-        "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"))
-      throw invalid(field);
-    return UUID.fromString(value);
   }
 
   private static String text(JsonNode node, String field) {

@@ -198,7 +198,15 @@ public class FinanceInvoiceController {
       @RequestParam(required = false) String asOf) {
     var result =
         invoices.read(() ->
-            query(uuid(invoiceId, "invoiceId"), null, null, "0", "1", "id,asc", referenceId, asOf));
+            query(
+                FinanceRequestValues.uuid(invoiceId, "invoiceId"),
+                null,
+                null,
+                "0",
+                "1",
+                "id,asc",
+                referenceId,
+                asOf));
     return ApiResponse.ok(invoice(result.items().getFirst(), result.reference()));
   }
 
@@ -251,12 +259,12 @@ public class FinanceInvoiceController {
     try {
       return new ReadInvoiceHandler.Query(
           id,
-          student == null ? null : uuid(student, "studentAccountId"),
+          student == null ? null : FinanceRequestValues.uuid(student, "studentAccountId"),
           month == null ? null : LocalDate.parse(month),
           number(page, "page", 0, Integer.MAX_VALUE),
           number(size, "size", 1, 100),
           order,
-          ref == null ? null : uuid(ref, "referenceId"),
+          ref == null ? null : FinanceRequestValues.uuid(ref, "referenceId"),
           asOf == null ? null : Instant.parse(asOf));
     } catch (java.time.DateTimeException bad) {
       throw invalid("date");
@@ -395,11 +403,13 @@ public class FinanceInvoiceController {
     var value =
         reads.read(() ->
             new ReadInvoiceAdjustmentHandler.Query(
-                uuid(invoiceId, "invoiceId"),
+                FinanceRequestValues.uuid(invoiceId, "invoiceId"),
                 number(page, "page", 0, Integer.MAX_VALUE),
                 number(size, "size", 1, 100),
                 sort(sort),
-                referenceId == null ? null : uuid(referenceId, "referenceId")));
+                referenceId == null
+                    ? null
+                    : FinanceRequestValues.uuid(referenceId, "referenceId")));
     var p = value.page();
     var r = value.reference();
     return ApiResponse.ok(
@@ -429,13 +439,6 @@ public class FinanceInvoiceController {
       case "id,asc" -> AdjustmentAtReadRepository.Sort.ID_ASC;
       default -> throw invalid("sort");
     };
-  }
-
-  private static UUID uuid(String value, String field) {
-    if (!value.matches(
-        "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"))
-      throw invalid(field);
-    return UUID.fromString(value);
   }
 
   private static int number(String text, String field, int min, int max) {

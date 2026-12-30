@@ -165,23 +165,16 @@ public final class FinanceMeterAssignmentController {
           || (to != null && (to.getNano() % 1000 != 0 || !to.isAfter(from))))
         throw invalid("effectiveTo");
       return new ManageMeterAssignmentResourceHandler.Draft(
-          uuid(text(n, "requestId")),
-          uuid(meterId),
-          uuid(text(n, "roomId")),
+          FinanceRequestValues.uuid(text(n, "requestId"), "id"),
+          FinanceRequestValues.uuid(meterId, "id"),
+          FinanceRequestValues.uuid(text(n, "roomId"), "id"),
           from,
           to,
-          uuid(text(n, "evidenceReference")),
+          FinanceRequestValues.uuid(text(n, "evidenceReference"), "id"),
           revision);
     } catch (JacksonException | java.time.DateTimeException malformed) {
       throw invalid("body");
     }
-  }
-
-  private static UUID uuid(String value) {
-    if (!value.matches(
-        "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"))
-      throw invalid("id");
-    return UUID.fromString(value);
   }
 
   private static String text(JsonNode n, String key) {

@@ -236,7 +236,7 @@ public class FinanceReadingController {
               int n = number(page, "page"), s = number(size, "size");
               if (s < 1 || s > 100) throw invalid("size");
               return new ReadReadingDirectoryHandler.HistoryQuery(
-                  uuid(readingId, "readingId"), n, s);
+                  FinanceRequestValues.uuid(readingId, "readingId"), n, s);
             })
             .orElseThrow(DomainException::notFound);
     return ApiResponse.ok(
@@ -253,7 +253,7 @@ public class FinanceReadingController {
       String page, String size, String sort, String meter, String from, String to) {
     try {
       return new ReadingDirectoryReadRepository.Query(
-          meter == null ? null : uuid(meter, "meterId"),
+          meter == null ? null : FinanceRequestValues.uuid(meter, "meterId"),
           from == null ? null : OffsetDateTime.parse(from).toInstant(),
           to == null ? null : OffsetDateTime.parse(to).toInstant(),
           number(page, "page"),
@@ -262,13 +262,6 @@ public class FinanceReadingController {
     } catch (IllegalArgumentException | DateTimeException invalid) {
       throw invalid("query");
     }
-  }
-
-  private static UUID uuid(String value, String field) {
-    if (!value.matches(
-        "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"))
-      throw invalid(field);
-    return UUID.fromString(value);
   }
 
   private static int number(String value, String field) {
