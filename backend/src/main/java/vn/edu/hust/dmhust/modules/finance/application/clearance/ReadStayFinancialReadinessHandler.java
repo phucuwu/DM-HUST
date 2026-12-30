@@ -63,6 +63,7 @@ public final class ReadStayFinancialReadinessHandler implements FinancialReadine
   }
 
   // TRACE: US-S2-F15-009 AC-S2-F15-009-01 AC-S2-F15-009-02 AC-S2-F15-009-03 AC-S2-F15-009-04
+  // TRACE: US-S2-F16-006 AC-S2-F16-006-01 BR-S2-PAY-02
   @Override
   public FinancialReadiness evaluate(
       UUID studentId,

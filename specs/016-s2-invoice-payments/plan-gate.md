@@ -185,3 +185,27 @@ The requester confirmed the proposed owner-filtered route on 2026-12-30. The not
 
 Record 31 closes R-5 in [the C-10 contract](../015-s2-metering-billing/contracts/financial-readiness-query-v1.md). D authorizes the caller before the trusted Finance query. The D implementation is included from PR #260. On integration SHA `f7cf5437e2b0371e0d09a35f708c3166b4d2049b` the [PostgreSQL backend job](https://github.com/phucuwu/DM-HUST/actions/runs/52775510120/job/163353981487) recorded passing JUnit results for PaymentReconciliationIT.reconcilesPinnedCutsAndLiveClearance, clearanceWaitsForCommittedReceiptAndFinalizesOnThatReference and clearanceRemainsPendingWhenConcurrentReceiptRollsBack. The two transactions race on the real billing guard. The full T031 record still requires its failing behavioral baseline.
 
+### Clearance, outcomes and retention evidence
+
+This closes T031 to T034. The tests are split by subject instead of one PaymentIntegrationIT class: PaymentReconciliationIT (T031), ReceiptVerificationIT and PaymentOwnerIT (T032) and PaymentRetentionIT (T033).
+
+**Failing baseline.** The behaviour existed before the tests were completed, so no tests-first commit can show them failing. On 2026-12-31 each behaviour was removed in a scratch copy of the tree at `9d89299a` and the tests were run against PostgreSQL 17. The copy was discarded.
+
+| Task | Behaviour removed | Result |
+| --- | --- | --- |
+| T031 | Clearance no longer takes the billing guard. The balance cut ignores the pinned ledger revision. | All three PaymentReconciliationIT cases fail. |
+| T032 | A posting announces its outcome to one affected owner only. | `publishesPrivateReplaySafeOutcomes` and `movesBothBalancesOrRollsBack` fail. |
+| T033 | The bank extract is served without the Finance permission. | `retainsFinancialEvidenceAcrossHolds` and `requiresIndependentBankPdfAndProtectsItFromStudents` fail. |
+| T034 | The balance no longer compares payment actions with ledger rows (P-6). | `orphanReceiptCannotReduceAuthoritativeDebt` and `retainedActionWithoutLedgerLegInvalidatesOnlyTheAffectedCut` fail in PostedBalanceQueryIT. |
+
+With the behaviour in place all of these pass.
+
+**Recorded human decisions used.** No approval is added here. The lead's approval of the 19 ACs and G1 to G5 is in [the lead review record](design-review.md#lead-review-record). The owners' separate agreements that G3 and G5 asked for are:
+
+| Criterion | Agreement |
+| --- | --- |
+| AC-S2-F16-006-01 | C and D agree the readiness contract (record 29, C-R0). The lead closes its last point, R-5 (record 31). |
+| AC-S2-F16-006-02 | Payment notice types and record references (record 29, P-5 and AU-8), one signal per affected student (P-7), and the [rejection](#finance-claim-rejection-confirmation), [correction](#posting-correction-route-confirmation) and [notice link](#payment-action-invoice-link-confirmation) confirmations above. |
+| AC-S2-F16-006-03 | The [bank extract](#bank-receipt-field-proof-and-api-confirmation) and [student evidence](#pending-claim-contract-confirmation) confirmations above, and the audit declarations and linkage (record 29, AU-6 and P-5/AU-8). |
+
+Nothing in the service deletes financial evidence, and database triggers refuse changes to it, so it outlives the ten-year floor. Any later clean-up job needs its own review.

@@ -409,6 +409,7 @@ public final class ManageReceiptHandler {
   }
 
   // TRACE: US-S2-F16-004 AC-S2-F16-004-01 BR-S2-PAY-01 BR-AUTH-03 BR-AUTH-04 BR-AUTH-49
+  // TRACE: US-S2-F16-006 AC-S2-F16-006-03 BR-AUTH-04 BR-S2-NOT-02
   public byte[] evidence(UUID receiptId) {
     actors.requireRead(Operation.FINANCE_PAYMENT_REVIEW);
     return queries.bankEvidence(receiptId).orElseThrow(ManageReceiptHandler::hidden);
