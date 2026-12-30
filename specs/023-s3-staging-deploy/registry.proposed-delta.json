@@ -1,0 +1,578 @@
+{
+  "proposal_type": "feature-specific-registry-append-proposal",
+  "schema_version": 1,
+  "target_registry": "docs/traceability/registry.json",
+  "status": "applied",
+  "feature_id": "S3-F23",
+  "review_note": "Applied to docs/traceability/registry.json on 2026-12-30 after record S3-02 (backend/docs/reviews/sprint3/02-approval-record-s3.md#effect): feature, 6 stories and 19 ACs as ready; AC-S1-F01-010-02 superseded by AC-S3-F23-001-02 (Q-13). delivery_links_planned and test_links_planned are added in the implementation PR once the files and tests exist. Source refs cite only the WBS CSV row and already-locked sources; the Sprint 3 records are cited through approval_ref only, because they are not in the human-reviewed source lock.",
+  "proposed_additions": {
+    "features": [
+      {
+        "id": "S3-F23",
+        "title": "Deploy to staging environment (Render + Neon)",
+        "wbs": [
+          "3.05"
+        ],
+        "spec_path": "specs/023-s3-staging-deploy/spec.md"
+      }
+    ],
+    "stories": [
+      {
+        "id": "US-S3-F23-001",
+        "feature": "S3-F23",
+        "title": "Every merge to main reaches staging automatically, with evidence",
+        "persona": "Operator",
+        "wbs": [
+          "3.05"
+        ],
+        "spec_path": "specs/023-s3-staging-deploy/spec.md",
+        "status": "draft",
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.05,"
+          }
+        ]
+      },
+      {
+        "id": "US-S3-F23-002",
+        "feature": "S3-F23",
+        "title": "Schema changes are applied safely on deploy",
+        "persona": "Operator",
+        "wbs": [
+          "3.05"
+        ],
+        "spec_path": "specs/023-s3-staging-deploy/spec.md",
+        "status": "draft",
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.05,"
+          }
+        ]
+      },
+      {
+        "id": "US-S3-F23-003",
+        "feature": "S3-F23",
+        "title": "Staging is pre-loaded with realistic, synthetic demo data",
+        "persona": "Team member / UAT tester",
+        "wbs": [
+          "3.05"
+        ],
+        "spec_path": "specs/023-s3-staging-deploy/spec.md",
+        "status": "draft",
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.05,"
+          }
+        ]
+      },
+      {
+        "id": "US-S3-F23-004",
+        "feature": "S3-F23",
+        "title": "Staging is reachable around the clock and recoverable",
+        "persona": "Tester / Operator",
+        "wbs": [
+          "3.05"
+        ],
+        "spec_path": "specs/023-s3-staging-deploy/spec.md",
+        "status": "draft",
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.05,"
+          }
+        ]
+      },
+      {
+        "id": "US-S3-F23-005",
+        "feature": "S3-F23",
+        "title": "Email and Google sign-in work on staging",
+        "persona": "Tester",
+        "wbs": [
+          "3.05"
+        ],
+        "spec_path": "specs/023-s3-staging-deploy/spec.md",
+        "status": "draft",
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.05,"
+          }
+        ]
+      },
+      {
+        "id": "US-S3-F23-006",
+        "feature": "S3-F23",
+        "title": "The Operator can run staging from a runbook",
+        "persona": "Operator",
+        "wbs": [
+          "3.05"
+        ],
+        "spec_path": "specs/023-s3-staging-deploy/spec.md",
+        "status": "draft",
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.05,"
+          }
+        ]
+      }
+    ],
+    "acceptance_criteria": [
+      {
+        "id": "AC-S3-F23-001-01",
+        "story_id": "US-S3-F23-001",
+        "kind": "positive",
+        "title": "Tip of main is released to staging automatically",
+        "given_when_then": "See specs/023-s3-staging-deploy/spec.md heading 'AC-S3-F23-001-01'.",
+        "status": "draft",
+        "basis": "WBS",
+        "br_ids": [],
+        "approval_ref": null,
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.05,"
+          },
+          {
+            "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+            "locator": "| BQ-14 |"
+          }
+        ]
+      },
+      {
+        "id": "AC-S3-F23-001-02",
+        "story_id": "US-S3-F23-001",
+        "kind": "positive",
+        "title": "Post-deploy smoke evidence",
+        "given_when_then": "See specs/023-s3-staging-deploy/spec.md heading 'AC-S3-F23-001-02'.",
+        "status": "draft",
+        "basis": "WBS",
+        "br_ids": [],
+        "approval_ref": null,
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.05,"
+          },
+          {
+            "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+            "locator": "| BQ-14 |"
+          }
+        ]
+      },
+      {
+        "id": "AC-S3-F23-001-03",
+        "story_id": "US-S3-F23-001",
+        "kind": "negative",
+        "title": "A failed release leaves the previous one serving",
+        "given_when_then": "See specs/023-s3-staging-deploy/spec.md heading 'AC-S3-F23-001-03'.",
+        "status": "draft",
+        "basis": "WBS",
+        "br_ids": [],
+        "approval_ref": null,
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.05,"
+          },
+          {
+            "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+            "locator": "| BQ-14 |"
+          }
+        ]
+      },
+      {
+        "id": "AC-S3-F23-001-04",
+        "story_id": "US-S3-F23-001",
+        "kind": "positive",
+        "title": "HTTPS only, single origin",
+        "given_when_then": "See specs/023-s3-staging-deploy/spec.md heading 'AC-S3-F23-001-04'.",
+        "status": "draft",
+        "basis": "WBS",
+        "br_ids": [],
+        "approval_ref": null,
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.05,"
+          },
+          {
+            "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+            "locator": "| BQ-14 |"
+          }
+        ]
+      },
+      {
+        "id": "AC-S3-F23-001-05",
+        "story_id": "US-S3-F23-001",
+        "kind": "positive",
+        "title": "No secret in the repository, the image or the log",
+        "given_when_then": "See specs/023-s3-staging-deploy/spec.md heading 'AC-S3-F23-001-05'.",
+        "status": "draft",
+        "basis": "WBS",
+        "br_ids": [],
+        "approval_ref": null,
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.05,"
+          },
+          {
+            "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+            "locator": "| BQ-14 |"
+          }
+        ]
+      },
+      {
+        "id": "AC-S3-F23-002-01",
+        "story_id": "US-S3-F23-002",
+        "kind": "positive",
+        "title": "First release creates the schema and the first administrator once",
+        "given_when_then": "See specs/023-s3-staging-deploy/spec.md heading 'AC-S3-F23-002-01'.",
+        "status": "draft",
+        "basis": "TECHNICAL",
+        "br_ids": [],
+        "approval_ref": null,
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.05,"
+          }
+        ]
+      },
+      {
+        "id": "AC-S3-F23-002-02",
+        "story_id": "US-S3-F23-002",
+        "kind": "positive",
+        "title": "Only new migrations run; a failing one is not left half-applied",
+        "given_when_then": "See specs/023-s3-staging-deploy/spec.md heading 'AC-S3-F23-002-02'.",
+        "status": "draft",
+        "basis": "TECHNICAL",
+        "br_ids": [],
+        "approval_ref": null,
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.05,"
+          }
+        ]
+      },
+      {
+        "id": "AC-S3-F23-002-03",
+        "story_id": "US-S3-F23-002",
+        "kind": "negative",
+        "title": "Migrations never create demo rows",
+        "given_when_then": "See specs/023-s3-staging-deploy/spec.md heading 'AC-S3-F23-002-03'.",
+        "status": "draft",
+        "basis": "TECHNICAL",
+        "br_ids": [],
+        "approval_ref": null,
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.05,"
+          }
+        ]
+      },
+      {
+        "id": "AC-S3-F23-003-01",
+        "story_id": "US-S3-F23-003",
+        "kind": "positive",
+        "title": "Demo data set covers every role and the main flows",
+        "given_when_then": "See specs/023-s3-staging-deploy/spec.md heading 'AC-S3-F23-003-01'.",
+        "status": "draft",
+        "basis": "WBS",
+        "br_ids": [],
+        "approval_ref": null,
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.05,"
+          }
+        ]
+      },
+      {
+        "id": "AC-S3-F23-003-02",
+        "story_id": "US-S3-F23-003",
+        "kind": "positive",
+        "title": "Only synthetic personal data",
+        "given_when_then": "See specs/023-s3-staging-deploy/spec.md heading 'AC-S3-F23-003-02'.",
+        "status": "draft",
+        "basis": "WBS",
+        "br_ids": [],
+        "approval_ref": null,
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.05,"
+          }
+        ]
+      },
+      {
+        "id": "AC-S3-F23-003-03",
+        "story_id": "US-S3-F23-003",
+        "kind": "positive",
+        "title": "Seeding is repeatable",
+        "given_when_then": "See specs/023-s3-staging-deploy/spec.md heading 'AC-S3-F23-003-03'.",
+        "status": "draft",
+        "basis": "WBS",
+        "br_ids": [],
+        "approval_ref": null,
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.05,"
+          }
+        ]
+      },
+      {
+        "id": "AC-S3-F23-003-04",
+        "story_id": "US-S3-F23-003",
+        "kind": "negative",
+        "title": "Seeding is refused outside staging",
+        "given_when_then": "See specs/023-s3-staging-deploy/spec.md heading 'AC-S3-F23-003-04'.",
+        "status": "draft",
+        "basis": "WBS",
+        "br_ids": [],
+        "approval_ref": null,
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.05,"
+          }
+        ]
+      },
+      {
+        "id": "AC-S3-F23-003-05",
+        "story_id": "US-S3-F23-003",
+        "kind": "positive",
+        "title": "Demo credentials stay out of the repository",
+        "given_when_then": "See specs/023-s3-staging-deploy/spec.md heading 'AC-S3-F23-003-05'.",
+        "status": "draft",
+        "basis": "WBS",
+        "br_ids": [],
+        "approval_ref": null,
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.05,"
+          }
+        ]
+      },
+      {
+        "id": "AC-S3-F23-004-01",
+        "story_id": "US-S3-F23-004",
+        "kind": "positive",
+        "title": "Availability is measured and meets the agreed target",
+        "given_when_then": "See specs/023-s3-staging-deploy/spec.md heading 'AC-S3-F23-004-01'.",
+        "status": "draft",
+        "basis": "WBS",
+        "br_ids": [],
+        "approval_ref": null,
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.05,"
+          }
+        ]
+      },
+      {
+        "id": "AC-S3-F23-004-02",
+        "story_id": "US-S3-F23-004",
+        "kind": "positive",
+        "title": "First response after a quiet period",
+        "given_when_then": "See specs/023-s3-staging-deploy/spec.md heading 'AC-S3-F23-004-02'.",
+        "status": "draft",
+        "basis": "WBS",
+        "br_ids": [],
+        "approval_ref": null,
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.05,"
+          }
+        ]
+      },
+      {
+        "id": "AC-S3-F23-004-03",
+        "story_id": "US-S3-F23-004",
+        "kind": "positive",
+        "title": "Data can be restored or rebuilt",
+        "given_when_then": "See specs/023-s3-staging-deploy/spec.md heading 'AC-S3-F23-004-03'.",
+        "status": "draft",
+        "basis": "WBS",
+        "br_ids": [],
+        "approval_ref": null,
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.05,"
+          }
+        ]
+      },
+      {
+        "id": "AC-S3-F23-005-01",
+        "story_id": "US-S3-F23-005",
+        "kind": "positive",
+        "title": "Email leaves staging",
+        "given_when_then": "See specs/023-s3-staging-deploy/spec.md heading 'AC-S3-F23-005-01'.",
+        "status": "draft",
+        "basis": "TECHNICAL",
+        "br_ids": [],
+        "approval_ref": null,
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.05,"
+          }
+        ]
+      },
+      {
+        "id": "AC-S3-F23-005-02",
+        "story_id": "US-S3-F23-005",
+        "kind": "positive",
+        "title": "Google sign-in round trip on the staging origin",
+        "given_when_then": "See specs/023-s3-staging-deploy/spec.md heading 'AC-S3-F23-005-02'.",
+        "status": "draft",
+        "basis": "TECHNICAL",
+        "br_ids": [],
+        "approval_ref": null,
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.05,"
+          }
+        ]
+      },
+      {
+        "id": "AC-S3-F23-006-01",
+        "story_id": "US-S3-F23-006",
+        "kind": "positive",
+        "title": "Runbook is complete",
+        "given_when_then": "See specs/023-s3-staging-deploy/spec.md heading 'AC-S3-F23-006-01'.",
+        "status": "draft",
+        "basis": "TECHNICAL",
+        "br_ids": [],
+        "approval_ref": null,
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.05,"
+          }
+        ]
+      }
+    ],
+    "delivery_links_planned": [
+      {
+        "path": ".github/workflows/staging-deploy.yml",
+        "kind": "cd-workflow",
+        "ac_ids": [
+          "AC-S3-F23-001-01",
+          "AC-S3-F23-001-02",
+          "AC-S3-F23-001-03",
+          "AC-S3-F23-001-05"
+        ]
+      },
+      {
+        "path": "deploy/render/smoke.sh",
+        "kind": "smoke-script",
+        "ac_ids": [
+          "AC-S3-F23-001-02"
+        ]
+      },
+      {
+        "path": "render.yaml",
+        "kind": "render-blueprint",
+        "ac_ids": [
+          "AC-S3-F23-001-04",
+          "AC-S3-F23-001-05",
+          "AC-S3-F23-006-01"
+        ]
+      },
+      {
+        "path": "Dockerfile",
+        "kind": "container-image",
+        "ac_ids": [
+          "AC-S3-F23-001-02"
+        ]
+      },
+      {
+        "path": ".github/workflows/staging-seed.yml",
+        "kind": "seed-workflow",
+        "ac_ids": [
+          "AC-S3-F23-003-01",
+          "AC-S3-F23-003-04",
+          "AC-S3-F23-003-05"
+        ]
+      },
+      {
+        "path": "deploy/staging/seed/seed_staging.py",
+        "kind": "seed-script",
+        "ac_ids": [
+          "AC-S3-F23-003-01",
+          "AC-S3-F23-003-02",
+          "AC-S3-F23-003-03",
+          "AC-S3-F23-003-04"
+        ]
+      },
+      {
+        "path": "deploy/render/README.md",
+        "kind": "runbook",
+        "ac_ids": [
+          "AC-S3-F23-004-03",
+          "AC-S3-F23-006-01"
+        ]
+      }
+    ],
+    "test_links_planned": [
+      {
+        "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/ContainerImageIT.java",
+        "symbol": "(new method asserting /version.json)",
+        "ac_ids": [
+          "AC-S3-F23-001-02"
+        ]
+      },
+      {
+        "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/persistence/MigrationIT.java",
+        "symbol": "existing methods incl. defaultMigrationsCreateNoSampleRows",
+        "ac_ids": [
+          "AC-S3-F23-002-01",
+          "AC-S3-F23-002-02",
+          "AC-S3-F23-002-03"
+        ],
+        "note": "existing tests; method-level @Tag for the new ACs to be added at implementation"
+      }
+    ]
+  },
+  "proposed_changes": [
+    {
+      "id": "AC-S1-F01-010-02",
+      "from_status": "deferred",
+      "to_status": "superseded",
+      "superseded_by": "AC-S3-F23-001-02",
+      "requires": "PO/BA confirmation (Q-13 in ask-s3-f23.md); not applied"
+    }
+  ]
+}
