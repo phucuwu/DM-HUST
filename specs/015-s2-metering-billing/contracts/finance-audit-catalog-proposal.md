@@ -1,6 +1,6 @@
-# Finance audit catalog — PROPOSED
+# Finance audit catalog — AGREED
 
-**Status:** PROPOSED by A acting for C (record 27, PR #242, merged). Event names below are **proposals for review**, not registered values; no `AuditEntry` is emitted by this branch and `AuditDeclarations` is unchanged.
+**Status:** AGREED (record 29; decisions AU-1 to AU-7 by A and the lead, relayed 2026-12-30). Proposed by A acting for C (record 27, PR #242). The event types, target types and payloads below are the registered Finance catalog; §8 lists the answers and §9 what each command emits.
 **Scope:** F15-remaining-tasks §1.3 item 4; T129, T133, T137, T241; AC-S2-F15-010-01.
 **Builds on:** [audit-emission-handoff.md](audit-emission-handoff.md) (PR #160's command-to-audit map and constraints), record 11 X-5, **record 22 X-6** (B, C and D delegated to A the list of audit event types with outcome and record type for gap marking, AC-S2-F17-008-06), `specs/017-s2-notifications-reports/contracts/audit-event-catalog.md` §2.3 (FINANCE today: only A's `DEBT_REPORT_EXPORTED`; C writes no row), `notification/application/audithistory/AuditDeclarations.java` (declares no FINANCE kind), PR #165 (`AuditEntry.MAX_REASON = 1000` code points).
 
@@ -23,8 +23,8 @@
 | `INVOICE_ISSUED` | `ManageBillingIssueHandler.issue` (positive) | `INVOICE` / invoice id | service month start | `{}` → `{resultId, studentAccountId, billingMonth, originalTotal, dueDate, basisRevision, ledgerRevision}` | — | `INVOICE_ISSUED` |
 | `MONTH_RESULT_NO_CHARGE` | same, zero result | `MONTH_RESULT` / result id | service month start | `{}` → `{studentAccountId, billingMonth, revision}` | — | — (no notice by design) |
 | `CHARGE_ADJUSTED` | `ManageAdjustmentHandler` | `ADJUSTMENT` / adjustment id | service month start | `{invoiceId, adjustedBefore}` → `{delta, adjustedAfter, sourceCorrectionId, ledgerRevision}` | required | `CHARGE_ADJUSTED` |
-| *optional:* `METER_CREATED`, `METER_ASSIGNED`, `METER_REPLACED` | meter create / assignment / replacement commands | `METER` / meter id | install/replace instant | identity, register limit, assignment interval, replacement readings | replacement: required | — |
-| *optional:* `READING_CORRECTED`, `MONTH_RESULT_REOPENED` | correction workflow (not yet public) | `READING` / reading id; `MONTH_RESULT` / result id | observation instant / service month | before/after revision and value, origin id | required | — |
+| `METER_CREATED`, `METER_ASSIGNED`, `METER_REPLACED` (AU-2: in Sprint 2) | meter create / assignment / replacement commands | `METER` / meter id (replacement: the old meter) | create: none (effective when recorded); assignment: interval start; replacement: boundary | identity, register limit, assignment interval, replacement readings | replacement: required | — |
+| `READING_CORRECTED`, `MONTH_RESULT_REOPENED` (AU-2: in Sprint 2) | internal correction command (`ManageReadingCorrectionHandler`, PR #250); reopen: not yet a command, see §9 | `READING` / reading id; `MONTH_RESULT` / result id | observation instant / service month | before/after revision and value, origin id | required | — |
 
 Payload rules (from #160, unchanged): ids, exact amounts as decimal strings, revisions; never file bytes, receipt copies, credentials, session tokens or profile data. Evidence is referenced by id and fetched under owner access.
 
@@ -75,3 +75,33 @@ C recommends **L-c for Sprint 2** (no schema or platform change, source linkage 
 | AU-6 | Original audit UUID linkage: L-a, L-b or L-c (recommended) | A + lead (architect for L-a) |
 | AU-7 | Declarations for `INVOICE_ISSUED`/`CHARGE_ADJUSTED` land with C's emission PR | A |
 | AU-8 | C-F16's receipt events and their declarations | C-F16 + A |
+
+## 8 Answers (record 29)
+
+| # | Answer |
+| --- | --- |
+| AU-1 | Approved as written in §2: `READING_IMPORT_ACCEPTED`, `TARIFF_SCHEDULED`, `TARIFF_AMENDED`, `TARIFF_CANCELLED`, `INVOICE_ISSUED`, `MONTH_RESULT_NO_CHARGE`, `CHARGE_ADJUSTED`, with their target types and payloads. |
+| AU-2 | Yes: `METER_CREATED`, `METER_ASSIGNED`, `METER_REPLACED`, `READING_CORRECTED` and `MONTH_RESULT_REOPENED` join Sprint 2. Emit them from the commands that exist; declare the rest and say where they will be emitted. |
+| AU-3 | `actorRole` = `FINANCE_STAFF`, from the command's most recent authorization check. |
+| AU-4 | A: a rejected or failed Finance command writes no audit entry. |
+| AU-5 | Accepted: `AuditEntry` strips the reason's surrounding whitespace; Finance keeps it verbatim. |
+| AU-6 | L-c: no `correctsEventId`; link through the target and the Finance origin id in `newValues`. |
+| AU-7 | `INVOICE_ISSUED` and `CHARGE_ADJUSTED` are declared in `AuditDeclarations` in the emission PR. |
+
+Rules kept: success is a committed business effect, written inside the same transaction (audit failure rolls the command back); a replay of an idempotent request returns the same result and writes no second entry; a full valid reason (1,000 code points, PR #165) is preserved.
+
+## 9 What is wired (branch `feat/s2-f15-audit-emission`)
+
+Constants and the entry builder: `backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/audit/FinanceAudit.java`. Each command takes a `Consumer<AuditEntry>`; the Spring configurations pass `AuditRecorder::record`.
+
+| Event type | Written by | In production today |
+| --- | --- | --- |
+| `METER_CREATED` | `ManageMeterHandler.create` | yes, through `FinanceMeterReadApiConfiguration` (`POST /api/finance/meters`, opt-in property) |
+| `METER_ASSIGNED` | `ManageMeterAssignmentHandler.assign` / `assignVerified` | yes, through `FinanceMeterAssignmentApiConfiguration` (opt-in property) |
+| `METER_REPLACED` | `ManageMeterReplacementHandler.replace` | yes, through `FinanceMeterReplacementApiConfiguration` (opt-in property) |
+| `READING_IMPORT_ACCEPTED` | `ReadingImportProcessor.accept` (called by `ReadingImportCommands.accept` only for a new request) | yes, through `FinanceImportReadApiConfiguration` (opt-in property) |
+| `TARIFF_SCHEDULED`, `TARIFF_AMENDED`, `TARIFF_CANCELLED` | `ManageTariffHandler.schedule` / `amendFuture` | yes, through `FinanceTariffReadApiConfiguration` (opt-in property) |
+| `INVOICE_ISSUED`, `MONTH_RESULT_NO_CHARGE` | `ManageBillingIssueHandler.issue`, one entry per invoice and per no-charge result | internal command only; no Spring bean or HTTP route builds it yet, so its future caller passes `AuditRecorder::record` |
+| `CHARGE_ADJUSTED` | `ManageAdjustmentHandler.apply`, one entry per posted adjustment (none for a zero delta) | internal command only, as above |
+| `READING_CORRECTED` | `ManageReadingCorrectionHandler.correct` | internal command only, as above |
+| `MONTH_RESULT_REOPENED` | declared, not written | no command reopens a result: `MonthResultWriteRepository.reopen` is called only by the caller-supplied financial effect of a reading correction (tests today). The command that wraps the reopen effect writes it, target `MONTH_RESULT` / result id, effective at the service month, reason required. |

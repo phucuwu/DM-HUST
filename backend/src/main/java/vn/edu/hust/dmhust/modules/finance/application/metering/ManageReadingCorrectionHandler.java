@@ -11,12 +11,14 @@ import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.*;
 import tools.jackson.core.StreamReadFeature;
 import tools.jackson.databind.*;
+import vn.edu.hust.dmhust.modules.finance.application.audit.FinanceAudit;
 import vn.edu.hust.dmhust.modules.finance.application.billing.ReadCorrectionResultScopeHandler;
 import vn.edu.hust.dmhust.modules.finance.application.billing.ReadCorrectionResultScopeHandler.Scope;
 import vn.edu.hust.dmhust.modules.finance.application.port.read.ReadingReadRepository;
 import vn.edu.hust.dmhust.modules.finance.contract.FinanceBillingGuard;
 import vn.edu.hust.dmhust.modules.finance.domain.*;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.*;
+import vn.edu.hust.dmhust.platform.audit.AuditEntry;
 
 /**
  * Internal reading-correction command boundary. It is not an HTTP adapter: the caller supplies
@@ -186,6 +188,7 @@ public final class ManageReadingCorrectionHandler {
   private final ReadCorrectionResultScopeHandler scopes;
   private final java.util.function.Consumer<SourceCorrection> insertOrigin;
   private final CorrectReading correctReading;
+  private final java.util.function.Consumer<AuditEntry> audit;
   private final ObjectReader reader;
   private final ObjectWriter writer;
 
@@ -200,7 +203,8 @@ public final class ManageReadingCorrectionHandler {
       ReadCorrectionResultScopeHandler scopes,
       SourceCorrectionWriteRepository origins,
       ReadingWriteRepository readingWrites,
-      ObjectMapper json) {
+      ObjectMapper json,
+      java.util.function.Consumer<AuditEntry> audit) {
     transaction = new TransactionTemplate(Objects.requireNonNull(manager));
     transaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_MANDATORY);
     this.clock = Objects.requireNonNull(clock);
@@ -212,6 +216,7 @@ public final class ManageReadingCorrectionHandler {
     this.scopes = Objects.requireNonNull(scopes);
     insertOrigin = Objects.requireNonNull(origins)::insert;
     correctReading = Objects.requireNonNull(readingWrites)::correct;
+    this.audit = Objects.requireNonNull(audit);
     reader =
         Objects.requireNonNull(json)
             .readerFor(Outcome.class)
@@ -222,6 +227,7 @@ public final class ManageReadingCorrectionHandler {
   }
 
   // TRACE: US-S2-F15-002 US-S2-F15-007 AC-S2-F15-002-08 AC-S2-F15-007-02
+  // TRACE: US-S2-F15-010 AC-S2-F15-010-01
   public Outcome correct(Command command, FinancialEffect effect) {
     Objects.requireNonNull(command);
     var at = clock.instant().truncatedTo(ChronoUnit.MICROS);
@@ -306,6 +312,24 @@ public final class ManageReadingCorrectionHandler {
           replacement.reading(),
           origin,
           revisionEvidence);
+      audit.accept(
+          FinanceAudit.byFinanceStaff(
+              command.actor(),
+              FinanceAudit.READING_CORRECTED,
+              FinanceAudit.TARGET_READING,
+              command.readingId(),
+              FinanceAudit.values(
+                  "revision", current.revision().revision(),
+                  "observedAt", current.revision().observedAt(),
+                  "value", current.revision().value()),
+              FinanceAudit.values(
+                  "revision", command.expectedRevision() + 1,
+                  "observedAt", command.observedAt(),
+                  "value", command.value(),
+                  "sourceCorrectionId", origin.id(),
+                  "evidenceId", command.evidenceReference()),
+              command.reason(),
+              command.observedAt()));
       if (effect != null) effect.apply(new Admitted(origin, source, scope));
 
       var outcome =

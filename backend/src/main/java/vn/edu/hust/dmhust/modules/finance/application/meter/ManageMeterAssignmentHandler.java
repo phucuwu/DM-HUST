@@ -10,10 +10,12 @@ import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.*;
 import tools.jackson.core.StreamReadFeature;
 import tools.jackson.databind.*;
+import vn.edu.hust.dmhust.modules.finance.application.audit.FinanceAudit;
 import vn.edu.hust.dmhust.modules.finance.application.port.read.*;
 import vn.edu.hust.dmhust.modules.finance.domain.*;
 import vn.edu.hust.dmhust.modules.finance.domain.MeterAssignmentPolicy.Assignment;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.*;
+import vn.edu.hust.dmhust.platform.audit.AuditEntry;
 
 /** Internal command; the caller must hold fresh actor authorization in its write transaction. */
 public final class ManageMeterAssignmentHandler {
@@ -35,6 +37,7 @@ public final class ManageMeterAssignmentHandler {
   }
 
   private final InsertAssignment insertAssignment;
+  private final java.util.function.Consumer<AuditEntry> audit;
   private final ObjectReader reader;
   private final ObjectWriter writer;
 
@@ -43,12 +46,14 @@ public final class ManageMeterAssignmentHandler {
       Clock clock,
       RequestWriteRepository requests,
       MeterAssignmentWriteRepository assignments,
-      ObjectMapper json) {
+      ObjectMapper json,
+      java.util.function.Consumer<AuditEntry> audit) {
     transaction = new TransactionTemplate(Objects.requireNonNull(manager));
     transaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_MANDATORY);
     this.clock = Objects.requireNonNull(clock);
     this.requests = Objects.requireNonNull(requests);
     insertAssignment = Objects.requireNonNull(assignments)::insert;
+    this.audit = Objects.requireNonNull(audit);
     reader =
         Objects.requireNonNull(json)
             .readerFor(Outcome.class)
@@ -90,6 +95,7 @@ public final class ManageMeterAssignmentHandler {
         evidenceReads);
   }
 
+  // TRACE: US-S2-F15-010 AC-S2-F15-010-01
   private Outcome assign(
       UUID actor,
       UUID requestId,
@@ -172,6 +178,22 @@ public final class ManageMeterAssignmentHandler {
       var outcome = new Outcome(UUID.randomUUID(), assignment, evidenceReference);
       insertAssignment.apply(
           outcome.assignmentId(), assignment, evidenceReference, actor, recordedAt);
+      audit.accept(
+          FinanceAudit.byFinanceStaff(
+              actor,
+              FinanceAudit.METER_ASSIGNED,
+              FinanceAudit.TARGET_METER,
+              assignment.meterId(),
+              java.util.Map.of(),
+              FinanceAudit.values(
+                  "assignmentId", outcome.assignmentId(),
+                  "roomId", assignment.roomId(),
+                  "utility", assignment.utility().name(),
+                  "from", assignment.from(),
+                  "to", assignment.to(),
+                  "evidenceId", evidenceReference),
+              null,
+              assignment.from()));
       requests.complete(request, writer.writeValueAsString(outcome));
       return outcome;
     });

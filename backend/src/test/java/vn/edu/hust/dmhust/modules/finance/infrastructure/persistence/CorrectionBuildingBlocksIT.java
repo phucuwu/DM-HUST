@@ -31,6 +31,7 @@ import vn.edu.hust.dmhust.modules.finance.domain.repository.write.BillingIssueWr
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.ReadingWriteRepository.AcceptedReading;
 import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.*;
 import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
+import vn.edu.hust.dmhust.platform.audit.AuditEntry;
 import vn.edu.hust.dmhust.support.LockWaits;
 import vn.edu.hust.dmhust.support.SharedPostgres;
 
@@ -64,7 +65,9 @@ class CorrectionBuildingBlocksIT {
       UUID sourceEvidence,
       PublicationWriteRepositoryAdapter publication,
       ReadCorrectionResultScopeHandler scopes,
-      ManageReadingCorrectionHandler command) {}
+      ManageReadingCorrectionHandler command,
+      List<AuditEntry> audit,
+      java.util.concurrent.atomic.AtomicBoolean failAudit) {}
 
   private Fixture fixture(boolean rollover) throws Exception {
     return fixture(
@@ -171,6 +174,8 @@ class CorrectionBuildingBlocksIT {
             new UtilityCorrectionTargetReadRepositoryAdapter(named),
             new UnissuedUtilityCorrectionTargetReadRepositoryAdapter(named));
     var readingReads = new ReadingReadRepositoryAdapter(named);
+    var audit = new java.util.concurrent.CopyOnWriteArrayList<AuditEntry>();
+    var failAudit = new java.util.concurrent.atomic.AtomicBoolean();
     var command =
         new ManageReadingCorrectionHandler(
             manager,
@@ -187,7 +192,11 @@ class CorrectionBuildingBlocksIT {
             scopes,
             new SourceCorrectionWriteRepositoryAdapter(named),
             readingWrites,
-            json);
+            json,
+            entry -> {
+              if (failAudit.get()) throw new IllegalStateException("Synthetic audit store failure");
+              audit.add(entry);
+            });
     return new Fixture(
         jdbc,
         named,
@@ -204,7 +213,9 @@ class CorrectionBuildingBlocksIT {
         source,
         new PublicationWriteRepositoryAdapter(named),
         scopes,
-        command);
+        command,
+        audit,
+        failAudit);
   }
 
   private static MeterReadingPolicy.Reading reading(UUID meter, Instant at, String value) {
@@ -972,12 +983,24 @@ class CorrectionBuildingBlocksIT {
   @Test
   @Tag("AC-S2-F15-002-08")
   @Tag("AC-S2-F15-007-02")
+  @Tag("AC-S2-F15-010-01")
   void correctionMovesObservationAppendsHistoryAndReplaysOnlyTheOriginalOutcome() throws Exception {
     var f = fixture(false);
     var scopeRequest = request(f, Set.of(f.room), Set.of());
     var token = discover(f, scopeRequest).token();
     var requestId = UUID.randomUUID();
     var moved = T1.plus(Duration.ofDays(5));
+    // An audit failure rolls back the origin, the reading revision and the request.
+    f.failAudit().set(true);
+    assertThatIllegalStateException()
+        .isThrownBy(() ->
+            f.tx.execute(
+                s -> f.command.correct(move(f, requestId, moved, "22", scopeRequest, token), null)))
+        .withMessage("Synthetic audit store failure");
+    assertThat(count(f, "SELECT count(*) FROM finance_source_correction")).isZero();
+    assertThat(count(f, "SELECT count(*) FROM finance_reading_revision")).isEqualTo(3);
+    assertThat(count(f, "SELECT count(*) FROM finance_request")).isZero();
+    f.failAudit().set(false);
     var outcome =
         f.tx.execute(
             s -> f.command.correct(move(f, requestId, moved, "22", scopeRequest, token), null));
@@ -1028,6 +1051,28 @@ class CorrectionBuildingBlocksIT {
     assertThat(stale).isInstanceOf(CorrectionRefusedException.class);
     assertThat(((CorrectionRefusedException) stale).reason()).isEqualTo(Reason.STALE_REVISION);
     assertThat(count(f, "SELECT count(*) FROM finance_reading_revision")).isEqualTo(4);
+    // One entry for the committed correction; the replay, conflict and refusal add none.
+    assertThat(f.audit()).hasSize(1);
+    var entry = f.audit().getFirst();
+    assertThat(entry.eventType()).isEqualTo("READING_CORRECTED");
+    assertThat(entry.targetType()).isEqualTo("READING");
+    assertThat(entry.targetId()).isEqualTo(f.readings().get(1).toString());
+    assertThat(entry.actorAccountId()).isEqualTo(f.actor());
+    assertThat(entry.reason()).isEqualTo("Synthetic misread meter");
+    assertThat(entry.context().domain()).isEqualTo("FINANCE");
+    assertThat(entry.context().actorRole()).isEqualTo("FINANCE_STAFF");
+    assertThat(entry.context().effectiveAt()).isEqualTo(moved);
+    assertThat(entry.context().correctsEventId()).isNull();
+    assertThat(entry.oldValues())
+        .containsEntry("revision", 1L)
+        .containsEntry("observedAt", T1.toString());
+    assertThat(new BigDecimal((String) entry.oldValues().get("value"))).isEqualByComparingTo("20");
+    assertThat(entry.newValues())
+        .containsEntry("revision", 2L)
+        .containsEntry("observedAt", moved.toString())
+        .containsEntry("value", "22")
+        .containsEntry("sourceCorrectionId", outcome.sourceCorrectionId().toString())
+        .containsEntry("evidenceId", f.correctionEvidence().toString());
   }
 
   @Test
@@ -1309,7 +1354,8 @@ class CorrectionBuildingBlocksIT {
             balances,
             f.publication,
             new AdjustmentWriteRepositoryAdapter(f.named),
-            f.json);
+            f.json,
+            entry -> {});
     var adjustmentRequest = UUID.randomUUID();
     var posted = new AtomicReference<ManageAdjustmentHandler.Outcome>();
     ManageReadingCorrectionHandler.FinancialEffect adjust =
@@ -1423,7 +1469,8 @@ class CorrectionBuildingBlocksIT {
                 f.named, Clock.fixed(AT.plusSeconds(300), ZoneOffset.UTC)),
             f.publication,
             new AdjustmentWriteRepositoryAdapter(f.named),
-            f.json);
+            f.json,
+            entry -> {});
     var correctionRequest = UUID.randomUUID();
     var adjustmentRequest = UUID.randomUUID();
     assertThatIllegalStateException()
