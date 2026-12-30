@@ -33918,7 +33918,6 @@
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadInvoiceHandler.java",
       "symbol": "ReadInvoiceHandler#read",
       "ac_ids": [
-        "AC-S2-F15-001-04",
         "AC-S2-F15-008-03",
         "AC-S2-F15-008-04"
       ],
@@ -35129,7 +35128,6 @@
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/clearance/ReadStayFinancialReadinessHandler.java",
       "symbol": "ReadStayFinancialReadinessHandler#evaluate",
       "ac_ids": [
-        "AC-S2-F15-001-04",
         "AC-S2-F15-009-01",
         "AC-S2-F15-009-02",
         "AC-S2-F15-009-03",
@@ -36216,6 +36214,24 @@
       "symbol": "ManageCorrectionEffectHandler#apply",
       "ac_ids": [
         "AC-S2-F15-007-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1851",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadInvoiceHandler.java",
+      "symbol": "ReadInvoiceHandler#read",
+      "ac_ids": [
+        "AC-S2-F15-001-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1852",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/clearance/ReadStayFinancialReadinessHandler.java",
+      "symbol": "ReadStayFinancialReadinessHandler#evaluate",
+      "ac_ids": [
+        "AC-S2-F15-001-04"
       ],
       "br_ids": []
     }
