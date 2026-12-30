@@ -68599,6 +68599,80 @@
         "AC-S2-F17-005-01"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-26",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/audithistory/ReadAuditHistoryHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.audithistory.ReadAuditHistoryHandlerTest",
+      "method": "financePageOf100ItemsUsesOneSliceAndOneBatchedCorrectionQuery",
+      "ac_ids": [
+        "AC-S2-F17-008-01",
+        "AC-S2-F17-008-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-27",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/audithistory/ReadAuditHistoryHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.audithistory.ReadAuditHistoryHandlerTest",
+      "method": "emptyPageSkipsCorrectionLookup",
+      "ac_ids": [
+        "AC-S2-F17-008-01",
+        "AC-S2-F17-008-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-28",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/audithistory/ReadAuditHistoryHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.audithistory.ReadAuditHistoryHandlerTest",
+      "method": "accommodationFiltersBatchedCorrectionsAndChecksGapsWithExists",
+      "ac_ids": [
+        "AC-S2-F17-008-04",
+        "AC-S2-F17-008-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-29",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditSearchIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.audit.AuditSearchIT",
+      "method": "searchSliceMatchesSearchAndDetectsNextWithoutCounting",
+      "ac_ids": [
+        "AC-S2-F17-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-30",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditSearchIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.audit.AuditSearchIT",
+      "method": "correctionsForBatchesAcrossOriginalsOrdersNewestFirstAndCapsPerOriginal",
+      "ac_ids": [
+        "AC-S2-F17-008-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-31",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditSearchIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.audit.AuditSearchIT",
+      "method": "existsChecksSuccessRowsInDomainOnly",
+      "ac_ids": [
+        "AC-S2-F17-008-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-32",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditSearchIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.audit.AuditSearchIT",
+      "method": "auditHistoryPartialIndexesExist",
+      "ac_ids": [
+        "AC-S2-F17-008-01",
+        "AC-S2-F17-008-02"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
@@ -72158,6 +72232,26 @@
       "ac_ids": [
         "AC-S2-F17-003-01",
         "AC-S2-F17-005-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F17-019",
+      "path": "backend/src/main/resources/db/changelog/platform/012-audit-event-corrects-index.xml",
+      "changeset": "platform-012-audit-event-corrects-index",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F17-008-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F17-020",
+      "path": "backend/src/main/resources/db/changelog/platform/013-audit-event-domain-success-index.xml",
+      "changeset": "platform-013-audit-event-domain-success-index",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F17-008-01"
       ],
       "br_ids": []
     }
