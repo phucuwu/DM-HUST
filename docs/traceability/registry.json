@@ -40720,6 +40720,24 @@
       "br_ids": []
     },
     {
+      "id": "CODE-S2-F17-114",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeFeedJobs.java",
+      "symbol": "NoticeFeedJobs#pollApplications",
+      "ac_ids": [
+        "AC-S2-F17-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-115",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeFeedJobs.java",
+      "symbol": "NoticeFeedJobs#pollResidency",
+      "ac_ids": [
+        "AC-S2-F17-001-01"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "CODE-S2-F17-028",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeFeedJobs.java",
       "symbol": "NoticeFeedJobs#pollFinance",
@@ -56962,6 +56980,26 @@
       "method": "outcomesCommittedWhileStoppedAreAllNotifiedOnceAfterRestart",
       "ac_ids": [
         "AC-S2-F17-001-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-001-21",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeCreationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.NoticeCreationIT",
+      "method": "missingFeedsSkipLocksUntilRegistered",
+      "ac_ids": [
+        "AC-S2-F17-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-001-22",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeCreationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.NoticeCreationIT",
+      "method": "scheduledFeedsDrainFullBatchesAndDeliverBothSources",
+      "ac_ids": [
+        "AC-S2-F17-001-01"
       ],
       "br_ids": []
     },
