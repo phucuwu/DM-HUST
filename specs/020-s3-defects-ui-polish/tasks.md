@@ -138,12 +138,12 @@
 
 ## Progress (2026-12-30, branch `feat/s3-f20-defects`)
 
-- Done: T001 to T005, T007, T008, T016 to T018, T020 to T029, T031 to T034. Commits `8119bbfd` (backend tests), `c16076b0` (client), `85f5e730` (messages), `414101da` (accessibility), then the register and log commit.
+- Done: T001 to T005, T007, T008, T016 to T018, T020 to T029, T031 to T034. Commits `196bd675` (backend tests), `c16076b0` (client), `85f5e730` (messages), `414101da` (accessibility), then the register and log commit.
 - T006: DEF-08 and DEF-09 applied (`not_a_defect`, S3-02); DEF-15 confirmed a defect by the contract (T027); DEF-14 stays `candidate` until A decides (FR-002).
 - T009: #189 and #288 are open; tracked.
 - T010: not done; D has not been asked.
 - T011 to T015, T036: human browser and device runs; RUN-01 and RUN-02 are recorded as pending in `ui-test-log.md`. RUN-00 (automated jsdom axe layer) is recorded there.
-- T019: NOT TESTED. Five full `./mvnw verify` runs were not allowed on the shared machine; the two classes passed alone, and `verify -DskipITs` ran (see the commit notes).
+- T019: NOT TESTED. Five full `./mvnw verify` runs were not allowed on the shared machine; the two classes passed alone, and `./mvnw verify -DskipITs` passed on 2026-12-30 (format check, 775 unit tests, SpotBugs 0 findings).
 - T030: blocked on OPEN-F20-1 (housing contract owner).
 - T035: the `AC-S3-F20-005-04` test is in `frontend/src/shared/ui/a11yPolish.test.tsx` (not a separate `touchTargets.test.tsx`); fixing RUN-01's C7/C8/C9 FAIL rows waits for RUN-01.
 - T037 to T039: after the PR is merged and the runs are done.
