@@ -112,7 +112,6 @@ export const text = {
   sessionLoadFailed: 'Không tải được thông tin đăng nhập',
   checkNetwork: 'Kiểm tra kết nối mạng rồi thử lại.',
   sessionExpired: 'Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.',
-  forgotPassword: 'Quên mật khẩu? Liên hệ Ban quản lý ký túc xá để được cấp mật khẩu tạm.',
   registered: 'Đã tạo tài khoản. Hãy đăng nhập.',
   signOut: 'Đăng xuất',
   signingOut: 'Đang đăng xuất…',

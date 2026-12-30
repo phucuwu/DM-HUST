@@ -61,6 +61,15 @@ export const paths = {
   workLists: '/can-xu-ly',
   clearances: '/hoan-tat-tra-phong',
   home: '/',
+  // S2-F25. The reset, confirmation and Google result paths are fixed by the backend.
+  forgotPassword: '/quen-mat-khau',
+  temporaryPasswordRequest: '/yeu-cau-mat-khau-tam',
+  resetPassword: '/reset-password',
+  temporaryPasswordConfirm: '/temporary-password/confirm',
+  googleResult: '/google/result',
+  googleAccount: '/tai-khoan-google',
+  staffAccounts: '/tai-khoan-can-bo',
+  buildingAccess: '/phan-cong-toa-nha',
 } as const
 
 export interface NavItem {

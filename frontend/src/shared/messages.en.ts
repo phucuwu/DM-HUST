@@ -105,7 +105,6 @@ export const en: Dictionary = {
     sessionLoadFailed: 'Could not load your sign-in',
     checkNetwork: 'Check your connection and try again.',
     sessionExpired: 'Your session has expired. Please sign in again.',
-    forgotPassword: 'Forgot your password? Contact the dormitory office for a temporary password.',
     registered: 'Account created. Please sign in.',
     signOut: 'Sign out',
     signingOut: 'Signing out…',

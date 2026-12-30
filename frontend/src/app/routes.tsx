@@ -25,6 +25,10 @@ import { RoomTypePage } from '../features/housing/RoomTypePage'
 import { RoomTypesPage } from '../features/housing/RoomTypesPage'
 import { RegisterPage } from '../features/auth/RegisterPage'
 import { useCurrentUser } from '../features/auth/useAuth'
+import { ConfirmReplacementPage } from '../features/recovery/ConfirmReplacementPage'
+import { ForgotPasswordPage } from '../features/recovery/ForgotPasswordPage'
+import { ReplacementRequestPage } from '../features/recovery/ReplacementRequestPage'
+import { ResetPasswordPage } from '../features/recovery/ResetPasswordPage'
 import { AllocationPage } from '../features/residency/staff/AllocationPage'
 import { AssignmentPage } from '../features/residency/staff/AssignmentPage'
 import { AssignmentsPage } from '../features/residency/staff/AssignmentsPage'
@@ -59,6 +63,12 @@ export function AppRoutes() {
         <Route path={paths.login} element={<LoginPage />} />
         <Route path={paths.register} element={<RegisterPage />} />
       </Route>
+
+      {/* Open to everyone, so an email link also works in a signed-in browser. */}
+      <Route path={paths.forgotPassword} element={<ForgotPasswordPage />} />
+      <Route path={paths.temporaryPasswordRequest} element={<ReplacementRequestPage />} />
+      <Route path={paths.resetPassword} element={<ResetPasswordPage />} />
+      <Route path={paths.temporaryPasswordConfirm} element={<ConfirmReplacementPage />} />
 
       <Route element={<RequireAuth />}>
         <Route element={<GateGuard />}>

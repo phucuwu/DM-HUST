@@ -19,10 +19,10 @@ Tests first, named with the AC ID. **Gate**: no code before T001 to T003. One sm
 
 **Independent test**: with mock tokens, a password is reset and a temporary password is requested and confirmed; the address never keeps a token.
 
-- [ ] T008 [P] Tests AC-S2-F25-001-01 to 001-04 in `features/recovery/forgotPassword.test.tsx`
-- [ ] T009 [P] Tests AC-S2-F25-002-01 to 002-03 in `features/recovery/temporaryPassword.test.tsx`; 002-04 in `features/auth/ChangePasswordPage.test.tsx`
-- [ ] T010 `features/recovery/` (api, `useLinkToken`, four pages); routes [S]
-- [ ] T011 Links in `features/auth/LoginPage.tsx`; expired case in `ChangePasswordPage.tsx`
+- [x] T008 [P] Tests AC-S2-F25-001-01 to 001-04 in `features/recovery/forgotPassword.test.tsx`
+- [x] T009 [P] Tests AC-S2-F25-002-01 to 002-03 in `features/recovery/temporaryPassword.test.tsx`; 002-04 in `features/auth/ChangePasswordPage.test.tsx`
+- [x] T010 `features/recovery/` (api, `useLinkToken`, four pages); routes [S]
+- [x] T011 Links in `features/auth/LoginPage.tsx`; expired case in `ChangePasswordPage.tsx`
 
 ## Phase 3: US-005 and US-006 Directory and create
 
