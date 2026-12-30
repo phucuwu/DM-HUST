@@ -43,9 +43,12 @@ class NotificationModuleBoundaryTest {
                             ROOT + ".modules.notification..",
                             ROOT + ".modules.finance.contract..",
                             ROOT + ".modules.identity.contract..",
+                            // the debt report's Student ID and name (record 34, AC 006-01)
+                            ROOT + ".modules.student.contract..",
                             ROOT + ".platform.."))))
         .as(
-            "notification depends only on notification, finance.contract, identity.contract, platform")
+            "notification depends only on notification, finance.contract, identity.contract,"
+                + " student.contract, platform")
         .check(production);
   }
 

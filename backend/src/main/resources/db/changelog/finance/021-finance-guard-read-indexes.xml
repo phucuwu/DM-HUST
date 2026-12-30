@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- R-8 read indexes (G6 PASS, record 31). The generated-obligation guard's room-type and NO_CHARGE
+     paths (GeneratedObligationReadRepositoryAdapter) and the outcome feed by owner and stream.
+     The issued room path has its own index in open PR #187 (ix_finance_line_room_kind_month) and
+     is not repeated here; the student path uses uq_finance_month_result_student_month,
+     uq_finance_invoice_result and ix_finance_line_invoice, which already exist.
+     TRACE: US-S2-F15-004 AC-S2-F15-004-05 BR-RT-03
+     Append only. -->
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+ xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+ xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+  <changeSet id="finance-index-line-room-type-month" author="dms-finance">
+    <createIndex tableName="finance_invoice_line" indexName="ix_finance_line_room_type_month">
+      <column name="room_type_id"/>
+      <column name="service_month"/>
+      <column name="invoice_id"/>
+    </createIndex>
+  </changeSet>
+
+  <changeSet id="finance-index-month-result-no-charge" author="dms-finance">
+    <sql>CREATE INDEX ix_finance_month_result_no_charge ON finance_month_result (billing_month, student_account_id) WHERE state='NO_CHARGE'</sql>
+    <rollback>
+      <dropIndex tableName="finance_month_result" indexName="ix_finance_month_result_no_charge"/>
+    </rollback>
+  </changeSet>
+
+  <changeSet id="finance-index-outcome-owner-stream" author="dms-finance">
+    <createIndex tableName="finance_outcome" indexName="ix_finance_outcome_owner_stream">
+      <column name="owner"/>
+      <column name="stream"/>
+    </createIndex>
+  </changeSet>
+</databaseChangeLog>

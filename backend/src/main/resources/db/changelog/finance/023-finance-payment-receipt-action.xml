@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TRACE: US-S2-F15-008 AC-S2-F15-008-01 AC-S2-F15-008-03 BR-S2-PAY-02 -->
+<!-- The minimal F16 part F15 needs (record 31, G6 PASS through A): a canonical receipt to lock and
+     the immutable posting actions that the ledger's RECEIPT/REVERSAL rows reconcile with (P-6).
+     Names follow the F16 drafts (finance_payment_posting_action, amount_vnd, actor_id, posted_at)
+     so C-F16 can extend these tables with new changesets instead of creating their own. -->
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+  <changeSet id="finance-create-payment-receipt" author="dms-finance">
+    <sql>
+      CREATE TABLE finance_payment_receipt (
+        id uuid CONSTRAINT pk_finance_payment_receipt PRIMARY KEY,
+        student_account_id uuid NOT NULL
+          CONSTRAINT fk_finance_payment_receipt_student REFERENCES student(account_id),
+        amount_vnd numeric(28,0) NOT NULL,
+        recorded_by uuid NOT NULL
+          CONSTRAINT fk_finance_payment_receipt_actor REFERENCES user_account(id),
+        recorded_at timestamptz(6) NOT NULL,
+        CONSTRAINT ck_finance_payment_receipt_values CHECK (
+          amount_vnd &gt; 0 AND amount_vnd &lt; 10000000000000000000000000000 AND isfinite(recorded_at))
+      )
+    </sql>
+  </changeSet>
+
+  <changeSet id="finance-create-payment-posting-action" author="dms-finance">
+    <sql>
+      CREATE TABLE finance_payment_posting_action (
+        id uuid CONSTRAINT pk_finance_payment_posting_action PRIMARY KEY,
+        receipt_id uuid NOT NULL
+          CONSTRAINT fk_finance_payment_posting_action_receipt REFERENCES finance_payment_receipt(id),
+        kind varchar(16) NOT NULL,
+        source_invoice_id uuid
+          CONSTRAINT fk_finance_payment_posting_action_source REFERENCES finance_invoice(id),
+        target_invoice_id uuid
+          CONSTRAINT fk_finance_payment_posting_action_target REFERENCES finance_invoice(id),
+        amount_vnd numeric(28,0) NOT NULL,
+        corrects_action_id uuid,
+        expected_receipt_revision varchar(128) NOT NULL,
+        actor_id uuid NOT NULL
+          CONSTRAINT fk_finance_payment_posting_action_actor REFERENCES user_account(id),
+        ledger_revision bigint NOT NULL,
+        posted_at timestamptz(6) NOT NULL,
+        CONSTRAINT uq_finance_payment_posting_action_receipt UNIQUE (receipt_id, id),
+        CONSTRAINT fk_finance_payment_posting_action_correction FOREIGN KEY (receipt_id, corrects_action_id)
+          REFERENCES finance_payment_posting_action(receipt_id, id),
+        CONSTRAINT ck_finance_payment_posting_action_values CHECK (
+          amount_vnd &gt; 0 AND amount_vnd &lt; 10000000000000000000000000000
+          AND ledger_revision &gt;= 1 AND isfinite(posted_at)
+          AND length(btrim(expected_receipt_revision)) &gt; 0),
+        CONSTRAINT ck_finance_payment_posting_action_shape CHECK (
+          (kind = 'CONFIRM' AND target_invoice_id IS NOT NULL AND source_invoice_id IS NULL
+            AND corrects_action_id IS NULL)
+          OR (kind = 'REVERSE' AND source_invoice_id IS NOT NULL AND target_invoice_id IS NULL
+            AND corrects_action_id IS NOT NULL AND corrects_action_id &lt;&gt; id)
+          OR (kind = 'MOVE' AND source_invoice_id IS NOT NULL AND target_invoice_id IS NOT NULL
+            AND source_invoice_id &lt;&gt; target_invoice_id
+            AND corrects_action_id IS NOT NULL AND corrects_action_id &lt;&gt; id))
+      )
+    </sql>
+  </changeSet>
+
+  <changeSet id="finance-immutable-payment-receipt" author="dms-finance">
+    <sql>CREATE TRIGGER immutable_finance_payment_receipt BEFORE UPDATE OR DELETE ON finance_payment_receipt FOR EACH ROW EXECUTE FUNCTION finance_reject_history_change()</sql>
+  </changeSet>
+
+  <changeSet id="finance-immutable-payment-posting-action" author="dms-finance">
+    <sql>CREATE TRIGGER immutable_finance_payment_posting_action BEFORE UPDATE OR DELETE ON finance_payment_posting_action FOR EACH ROW EXECUTE FUNCTION finance_reject_history_change()</sql>
+  </changeSet>
+
+  <changeSet id="finance-index-payment-posting-action-target" author="dms-finance">
+    <sql>CREATE INDEX ix_finance_payment_posting_action_target ON finance_payment_posting_action(target_invoice_id) WHERE target_invoice_id IS NOT NULL</sql>
+  </changeSet>
+
+  <changeSet id="finance-index-payment-posting-action-source" author="dms-finance">
+    <sql>CREATE INDEX ix_finance_payment_posting_action_source ON finance_payment_posting_action(source_invoice_id) WHERE source_invoice_id IS NOT NULL</sql>
+  </changeSet>
+
+  <changeSet id="finance-index-payment-posting-action-corrects" author="dms-finance">
+    <sql>CREATE INDEX ix_finance_payment_posting_action_corrects ON finance_payment_posting_action(corrects_action_id) WHERE corrects_action_id IS NOT NULL</sql>
+  </changeSet>
+</databaseChangeLog>
