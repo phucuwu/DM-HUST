@@ -41946,6 +41946,67 @@
       "br_ids": []
     },
     {
+      "id": "TC-S2-F15-005-701",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadMonthlyRentHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.ReadMonthlyRentHandlerTest",
+      "method": "revisionsAreKeyedByStayAndAStudentKeyOrAnUnpinnedStayIsRefused",
+      "ac_ids": [
+        "AC-S2-F15-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-004-701",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/MonthlyRentResidencyIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.MonthlyRentResidencyIT",
+      "method": "aStayWithAMidMonthArrivalAMidnightTransferAndACheckoutIsBilledPerNightAndRoom",
+      "ac_ids": [
+        "AC-S2-F15-004-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-004-702",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/MonthlyRentResidencyIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.MonthlyRentResidencyIT",
+      "method": "aHeldOnlyMonthHasNoBillableNight",
+      "ac_ids": [
+        "AC-S2-F15-004-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-004-703",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/MonthlyRentResidencyIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.MonthlyRentResidencyIT",
+      "method": "twoStaysOfOneStudentInOneMonthArePinnedEachByItsOwnRevision",
+      "ac_ids": [
+        "AC-S2-F15-004-04",
+        "AC-S2-F15-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-702",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/MonthlyRentResidencyIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.MonthlyRentResidencyIT",
+      "method": "aChangedCorrectedOrReversedStayRevisionIsRefused",
+      "ac_ids": [
+        "AC-S2-F15-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-703",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/MonthlyRentResidencyIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.MonthlyRentResidencyIT",
+      "method": "incompleteCoverageIsRefusedNeverZeroRent",
+      "ac_ids": [
+        "AC-S2-F15-005-03"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "TC-S2-F15-003-989",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/MeterAssignmentRepositoryIT.java",
       "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.MeterAssignmentRepositoryIT",
