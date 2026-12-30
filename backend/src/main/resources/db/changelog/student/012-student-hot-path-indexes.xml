@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Hot-path indexes for student search, pending review queue, and correction request history.
+  PostgreSQL 13 and later mark pg_trgm as trusted, matching platform/003-btree-gist-extension.xml,
+  so the database owner can create it. IF NOT EXISTS keeps the change idempotent where an operator
+  has already created it. GIN expressions match StudentReadRepositoryAdapter SQL exactly.
+  One change per changeset with rollback. Append only.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="student-012-student-id-account-index" author="dms-student">
+    <sql>CREATE INDEX ix_student_student_id_account
+      ON student (student_id, account_id)</sql>
+    <rollback>
+      <dropIndex tableName="student" indexName="ix_student_student_id_account"/>
+    </rollback>
+  </changeSet>
+
+  <changeSet id="student-012-student-pending-queue-index" author="dms-student">
+    <sql>CREATE INDEX ix_student_pending_queue
+      ON student (submitted_at, account_id) WHERE profile_status = 'PENDING'</sql>
+    <rollback>
+      <dropIndex tableName="student" indexName="ix_student_pending_queue"/>
+    </rollback>
+  </changeSet>
+
+  <changeSet id="student-012-profile-correction-request-student-submitted-index" author="dms-student">
+    <sql>CREATE INDEX ix_profile_correction_request_student_submitted
+      ON profile_correction_request (account_id, submitted_at DESC, id)</sql>
+    <rollback>
+      <dropIndex tableName="profile_correction_request" indexName="ix_profile_correction_request_student_submitted"/>
+    </rollback>
+  </changeSet>
+
+  <changeSet id="student-012-pg-trgm-extension" author="dms-student">
+    <sql>CREATE EXTENSION IF NOT EXISTS pg_trgm</sql>
+    <rollback>
+      <sql>DROP EXTENSION IF EXISTS pg_trgm</sql>
+    </rollback>
+  </changeSet>
+
+  <changeSet id="student-012-user-account-login-email-trgm-index" author="dms-student">
+    <sql>CREATE INDEX ix_user_account_login_email_trgm
+      ON user_account USING gin (lower(login_email) gin_trgm_ops)</sql>
+    <rollback>
+      <dropIndex tableName="user_account" indexName="ix_user_account_login_email_trgm"/>
+    </rollback>
+  </changeSet>
+
+  <changeSet id="student-012-student-phone-trgm-index" author="dms-student">
+    <sql>CREATE INDEX ix_student_phone_trgm
+      ON student USING gin (lower(phone) gin_trgm_ops)</sql>
+    <rollback>
+      <dropIndex tableName="student" indexName="ix_student_phone_trgm"/>
+    </rollback>
+  </changeSet>
+
+  <changeSet id="student-012-student-full-name-search-trgm-index" author="dms-student">
+    <sql>CREATE INDEX ix_student_full_name_search_trgm
+      ON student USING gin (full_name_search gin_trgm_ops)</sql>
+    <rollback>
+      <dropIndex tableName="student" indexName="ix_student_full_name_search_trgm"/>
+    </rollback>
+  </changeSet>
+
+</databaseChangeLog>
