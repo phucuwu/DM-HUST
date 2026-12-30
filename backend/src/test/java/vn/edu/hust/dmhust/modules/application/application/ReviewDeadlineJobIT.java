@@ -92,6 +92,8 @@ class ReviewDeadlineJobIT extends ApplicationWebIT {
   @Tag("AC-S2-F13-005-08")
   @Tag("AC-S2-F13-009-03")
   void moreThanOneBatchOfOverdueApplicationsIsRejectedWithParityToSingleRejection() {
+    // The job scans all intakes. Drain overdue rows left by other tests before seeding this batch.
+    runJob();
     UUID intake = openIntake();
     UUID manualIntake = openIntake();
     Instant deadline = NOW.minusSeconds(3_600);
