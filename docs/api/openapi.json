@@ -82,16 +82,6 @@
                 }
               }
             }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ {
@@ -171,16 +161,6 @@
                 }
               }
             }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ {
@@ -209,26 +189,6 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponse"
-                }
-              }
-            }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -291,16 +251,6 @@
                 }
               }
             }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ {
@@ -320,26 +270,6 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponse"
-                }
-              }
-            }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -370,36 +300,6 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponse"
-                }
-              }
-            }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -473,26 +373,6 @@
                 }
               }
             }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "No such record, or one the caller may not see.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ {
@@ -550,36 +430,6 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponse"
-                }
-              }
-            }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "No such record, or one the caller may not see.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -666,16 +516,6 @@
                 }
               }
             }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ {
@@ -734,16 +574,6 @@
                 }
               }
             }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ {
@@ -796,36 +626,6 @@
                 }
               }
             }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ {
@@ -853,36 +653,6 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponse"
-                }
-              }
-            }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -927,46 +697,6 @@
                 }
               }
             }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "No such record, or one the caller may not see.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ {
@@ -1004,36 +734,6 @@
                 }
               }
             }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ {
@@ -1061,36 +761,6 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponse"
-                }
-              }
-            }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -1125,46 +795,6 @@
                 }
               }
             }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "No such record, or one the caller may not see.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ {
@@ -1193,46 +823,6 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponse"
-                }
-              }
-            }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "No such record, or one the caller may not see.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -1274,46 +864,6 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponse"
-                }
-              }
-            }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "No such record, or one the caller may not see.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -2084,46 +1634,6 @@
                 }
               }
             }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "No such record, or one the caller may not see.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ {
@@ -2150,36 +1660,6 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponse"
-                }
-              }
-            }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -2239,16 +1719,6 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponse"
-                }
-              }
-            }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -2372,36 +1842,6 @@
                 }
               }
             }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ {
@@ -2474,26 +1914,6 @@
                 }
               }
             }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ {
@@ -2522,26 +1942,6 @@
           },
           "404" : {
             "description" : "The slot has no current file"
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ {
@@ -2572,16 +1972,6 @@
           },
           "401" : {
             "description" : "AUTH_REQUIRED"
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ {
@@ -2606,46 +1996,6 @@
         "responses" : {
           "204" : {
             "description" : "No Content"
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "No such record, or one the caller may not see.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ {
@@ -2674,46 +2024,6 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponse"
-                }
-              }
-            }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "No such record, or one the caller may not see.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -2755,16 +2065,6 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -2879,36 +2179,6 @@
                 }
               }
             }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ {
@@ -2936,36 +2206,6 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponse"
-                }
-              }
-            }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -3007,46 +2247,6 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponse"
-                }
-              }
-            }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "No such record, or one the caller may not see.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -3096,46 +2296,6 @@
                 }
               }
             }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "No such record, or one the caller may not see.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ {
@@ -3173,36 +2333,6 @@
                 }
               }
             }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ {
@@ -3230,36 +2360,6 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponse"
-                }
-              }
-            }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -3304,46 +2404,6 @@
                 }
               }
             }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "No such record, or one the caller may not see.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ {
@@ -3382,46 +2442,6 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponse"
-                }
-              }
-            }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "No such record, or one the caller may not see.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -5197,16 +4217,6 @@
                 }
               }
             }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ {
@@ -5264,26 +4274,6 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponse"
-                }
-              }
-            }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -5594,36 +4584,6 @@
                 }
               }
             }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ {
@@ -5651,36 +4611,6 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponse"
-                }
-              }
-            }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -5715,46 +4645,6 @@
                 }
               }
             }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "No such record, or one the caller may not see.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ {
@@ -5783,46 +4673,6 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponse"
-                }
-              }
-            }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "No such record, or one the caller may not see.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -5873,16 +4723,6 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -5942,16 +4782,6 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -6049,16 +4879,6 @@
           },
           "401" : {
             "description" : "AUTH_REQUIRED"
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ ],
@@ -6142,16 +4962,6 @@
                 }
               }
             }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ ],
@@ -6171,16 +4981,6 @@
           },
           "500" : {
             "description" : "The session end could not be recorded"
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ {
@@ -6332,46 +5132,6 @@
                 }
               }
             }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "No such record, or one the caller may not see.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ {
@@ -6410,46 +5170,6 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponse"
-                }
-              }
-            }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "No such record, or one the caller may not see.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -6494,46 +5214,6 @@
                 }
               }
             }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "No such record, or one the caller may not see.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ {
@@ -6572,46 +5252,6 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponse"
-                }
-              }
-            }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "No such record, or one the caller may not see.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -6684,16 +5324,6 @@
                 }
               }
             }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ {
@@ -6760,16 +5390,6 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponse"
-                }
-              }
-            }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -6852,16 +5472,6 @@
                 }
               }
             }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ {
@@ -6909,26 +5519,6 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponse"
-                }
-              }
-            }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -7010,16 +5600,6 @@
                 }
               }
             }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ {
@@ -7047,46 +5627,6 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponse"
-                }
-              }
-            }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "No such record, or one the caller may not see.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -7129,46 +5669,6 @@
                 }
               }
             }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "No such record, or one the caller may not see.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ {
@@ -7196,46 +5696,6 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponse"
-                }
-              }
-            }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "No such record, or one the caller may not see.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -7278,46 +5738,6 @@
                 }
               }
             }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "No such record, or one the caller may not see.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ {
@@ -7346,46 +5766,6 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponse"
-                }
-              }
-            }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "No such record, or one the caller may not see.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -7428,46 +5808,6 @@
                 }
               }
             }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "No such record, or one the caller may not see.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ {
@@ -7496,46 +5836,6 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponse"
-                }
-              }
-            }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "No such record, or one the caller may not see.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -7578,46 +5878,6 @@
                 }
               }
             }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "No such record, or one the caller may not see.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ {
@@ -7648,46 +5908,6 @@
                 }
               }
             }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "No such record, or one the caller may not see.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ {
@@ -7710,46 +5930,6 @@
         "responses" : {
           "204" : {
             "description" : "No Content"
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "No such record, or one the caller may not see.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ {
@@ -7786,46 +5966,6 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponse"
-                }
-              }
-            }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "No such record, or one the caller may not see.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -7867,16 +6007,6 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponse"
-                }
-              }
-            }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -7923,26 +6053,6 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponse"
-                }
-              }
-            }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -8027,16 +6137,6 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponse"
-                }
-              }
-            }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -8297,16 +6397,6 @@
                 }
               }
             }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ {
@@ -8356,16 +6446,6 @@
                 }
               }
             }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ {
@@ -8400,36 +6480,6 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponse"
-                }
-              }
-            }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -8541,16 +6591,6 @@
                 }
               }
             }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ {
@@ -8577,36 +6617,6 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponse"
-                }
-              }
-            }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -8800,36 +6810,6 @@
                 }
               }
             }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ {
@@ -8860,36 +6840,6 @@
                 }
               }
             }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ {
@@ -8917,36 +6867,6 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponse"
-                }
-              }
-            }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -8991,16 +6911,6 @@
                 }
               }
             }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ {
@@ -9029,16 +6939,6 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -10159,36 +8059,6 @@
                 }
               }
             }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ {
@@ -10252,36 +8122,6 @@
                 "schema" : {
                   "type" : "string",
                   "format" : "byte"
-                }
-              }
-            }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -10565,26 +8405,6 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponse"
-                }
-              }
-            }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -10942,16 +8762,6 @@
         "responses" : {
           "302" : {
             "description" : "To {DMS_FRONTEND_BASE_URL}/google/result?outcome=linked|signed-in|failed[&reason=...]; on sign-in the session cookies are set"
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ ],
@@ -10973,16 +8783,6 @@
         "responses" : {
           "204" : {
             "description" : "XSRF-TOKEN cookie set"
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ ],
@@ -11072,36 +8872,6 @@
                 }
               }
             }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ {
@@ -11148,36 +8918,6 @@
                 }
               }
             }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ {
@@ -11209,46 +8949,6 @@
                 }
               }
             }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "No such record, or one the caller may not see.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ {
@@ -11277,46 +8977,6 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponse"
-                }
-              }
-            }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "No such record, or one the caller may not see.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -11360,46 +9020,6 @@
                 }
               }
             }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "No such record, or one the caller may not see.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ {
@@ -11438,36 +9058,6 @@
                 }
               }
             }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ {
@@ -11496,46 +9086,6 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponse"
-                }
-              }
-            }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "No such record, or one the caller may not see.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -11579,46 +9129,6 @@
                 }
               }
             }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "No such record, or one the caller may not see.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ {
@@ -11646,36 +9156,6 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponse"
-                }
-              }
-            }
-          },
-          "401" : {
-            "description" : "Not signed in, or the session expired (`AUTH_REQUIRED`).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Refused: the caller lacks the operation permission or the record scope, an unsafe request has no valid CSRF token, or an account gate is open (forced password change, student profile not yet approved).",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Invalid input; the error envelope names the fields.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -14344,10 +11824,10 @@
           "headerName" : {
             "type" : "string"
           },
-          "token" : {
+          "parameterName" : {
             "type" : "string"
           },
-          "parameterName" : {
+          "token" : {
             "type" : "string"
           }
         }

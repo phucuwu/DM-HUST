@@ -12,9 +12,9 @@ import org.springframework.web.servlet.HandlerMapping;
 
 /**
  * Writes one JSON line per MockMvc request: the running test, the method, the matched route pattern
- * (or {@code UNMATCHED} when a filter answered before any handler matched, as for 401 and 403),
- * the status, the request content type and the request URI (S3-F21, data-model "Recorded
- * call"). The report generator keeps only the lines of tests that passed (AC-S3-F21-002-04).
+ * (or {@code UNMATCHED} when a filter answered before any handler matched, as for 401 and 403), the
+ * status, the request content type and the request URI (S3-F21, data-model "Recorded call"). The
+ * report generator keeps only the lines of tests that passed (AC-S3-F21-002-04).
  */
 // TRACE: US-S3-F21-002 AC-S3-F21-002-01 AC-S3-F21-002-04
 public final class ApiCallRecorder implements ResultHandler {
