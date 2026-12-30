@@ -163,3 +163,7 @@ The producer is the real F15 ReceiptPosting v1 from #270, record 29. The caller 
 PR #296 builds on the reviewed student read contract above and the retained Finance claim, receipt and correction records in PRs #281, #290 and #292. The detail reads the owner's issued invoice and its financial history at one database snapshot. A corrected posting linking different owners exposes only the current owner's posting. Student evidence and receiving-bank extracts remain outside this response.
 
 T006 and T007 exercise the real issuance, claim, verification and correction paths before opening the invoice. The foreign/missing checks cover the invoice route. The broader AC-S2-F16-001-02 remains blocked for notice-link integration under T032. T008 and release status require successful backend CI for the delivery SHA.
+
+### Payment action invoice link confirmation
+
+The requester confirmed the proposed owner-filtered route on 2026-12-30. The notice keeps its PAYMENT_ACTION UUID. Finance resolves committed legs by the authenticated invoice owner. A move can return both REVERSED and CREDITED to one owner, or one effect to each of two owners. Unknown and foreign actions return the same scoped 404. Cookie authentication and read permissions match invoice detail. A successful response contains only invoiceId and effect for each leg.

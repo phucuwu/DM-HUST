@@ -144,6 +144,7 @@ class OpenApiContentIT extends PostgresIT {
           "GET /api/me/intakes",
           "GET /api/me/invoices",
           "GET /api/me/invoices/{id}",
+          "GET /api/me/payment-actions/{actionId}/invoices",
           "POST /api/me/invoices/{id}/payment-claims",
           "POST /api/me/payment-claims/{id}/withdraw",
           "GET /api/me/payment-claims/{id}/evidence",

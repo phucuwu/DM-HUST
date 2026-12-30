@@ -35,6 +35,99 @@
         }
       }
     },
+    "/api/me/payment-actions/{actionId}/invoices": {
+      "get": {
+        "operationId": "readMyPaymentActionInvoices",
+        "description": "Return invoice effects of this payment action visible to the authenticated invoice owner, ordered by invoice ID.",
+        "x-proposed-permission": "STUDENT_PAYMENT_OWN_READ",
+        "x-row-scope": "authenticated approved student owner",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "actionId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Complete result, including exact command replay",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "success",
+                    "data",
+                    "message"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "invoiceId",
+                          "effect"
+                        ],
+                        "properties": {
+                          "invoiceId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "effect": {
+                            "enum": [
+                              "REVERSED",
+                              "CREDITED"
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    "message": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
     "/api/me/invoices/{id}": {
       "get": {
         "operationId": "readMyInvoice",

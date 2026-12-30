@@ -41,6 +41,27 @@ public class PaymentHistoryReadRepositoryAdapter implements PaymentHistoryReadRe
     return new History(adjustments(parameters), postings(parameters), claims(parameters));
   }
 
+  @Override
+  public List<InvoiceEffect> findOwnedEffects(UUID actionId, UUID owner) {
+    return jdbc.query(
+        """
+        SELECT l.invoice_id, l.kind
+        FROM finance_payment_posting_action a
+        JOIN finance_ledger_event l ON l.source_id=a.id
+          AND l.ledger_revision=a.ledger_revision
+        JOIN finance_invoice i ON i.id=l.invoice_id
+        JOIN finance_month_result m ON m.id=i.month_result_id
+        WHERE a.id=:action AND m.student_account_id=:owner
+          AND l.kind IN ('RECEIPT','REVERSAL')
+        ORDER BY l.invoice_id, l.kind
+        """,
+        new MapSqlParameterSource("action", actionId).addValue("owner", owner),
+        (row, index) ->
+            new InvoiceEffect(
+                row.getObject("invoice_id", UUID.class),
+                "REVERSAL".equals(row.getString("kind")) ? Effect.REVERSED : Effect.CREDITED));
+  }
+
   private List<Adjustment> adjustments(MapSqlParameterSource scope) {
     return jdbc.query(
         OWN_INVOICE
