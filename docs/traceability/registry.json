@@ -25457,7 +25457,7 @@
       "title": "Test the refusal of every protected operation",
       "kind": "security",
       "given_when_then": "Given an operation that needs an authenticated caller, then at least one passing test shows an anonymous call (carrying a valid CSRF token, so that the refusal is about authentication) answered 401, and, when the operation needs a permission some role lacks, at least one passing test shows a signed-in caller without it answered 403. Nothing changes in either case.",
-      "status": "ready",
+      "status": "in_progress",
       "basis": "WBS",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
@@ -25475,7 +25475,7 @@
       "title": "Test invalid input for every operation that takes input",
       "kind": "negative",
       "given_when_then": "Given an operation with a path variable, query parameter or body, then at least one passing test sends an invalid value and asserts 400 with the error envelope.",
-      "status": "ready",
+      "status": "in_progress",
       "basis": "WBS",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
@@ -55870,6 +55870,26 @@
       "method": "slugsFollowGitHub",
       "ac_ids": [
         "AC-S3-F21-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F21-002-02-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/web/ApiRefusalIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.web.ApiRefusalIT",
+      "method": "anAnonymousCallToAProtectedOperationIs401",
+      "ac_ids": [
+        "AC-S3-F21-002-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F21-002-03-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/web/ApiRefusalIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.web.ApiRefusalIT",
+      "method": "aMalformedInputIs400",
+      "ac_ids": [
+        "AC-S3-F21-002-03"
       ],
       "br_ids": []
     }
