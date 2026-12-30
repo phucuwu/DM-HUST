@@ -48,9 +48,9 @@ public final class FinanceAudit {
   public static final String MONTH_RESULT_NO_CHARGE = "MONTH_RESULT_NO_CHARGE";
 
   /**
-   * Declared for the reopen effect a reading correction's caller-supplied financial effect commits
-   * through {@code MonthResultWriteRepository.reopen}. No Finance command reopens a result on its
-   * own today, so no entry of this type is written yet.
+   * A completed month result reopened as a PREVIEW: by the reopen route ({@code
+   * ManageMonthResultReopenResourceHandler}) or by a correction whose recalculated NO_CHARGE month
+   * became positive ({@code ManageCorrectionEffectHandler}).
    */
   public static final String MONTH_RESULT_REOPENED = "MONTH_RESULT_REOPENED";
 
