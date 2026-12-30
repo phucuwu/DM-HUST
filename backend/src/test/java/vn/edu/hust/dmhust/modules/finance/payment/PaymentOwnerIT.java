@@ -41,8 +41,14 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import vn.edu.hust.dmhust.modules.finance.contract.FinanceBillingGuard;
 import vn.edu.hust.dmhust.modules.finance.domain.BillingIssueRecord;
+import vn.edu.hust.dmhust.modules.finance.domain.ChargeAdjustment;
+import vn.edu.hust.dmhust.modules.finance.domain.FinanceEvidence;
+import vn.edu.hust.dmhust.modules.finance.domain.SourceCorrection;
+import vn.edu.hust.dmhust.modules.finance.domain.repository.write.AdjustmentWriteRepository;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.BillingIssueWriteRepository;
+import vn.edu.hust.dmhust.modules.finance.domain.repository.write.EvidenceWriteRepository;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWriteRepository;
+import vn.edu.hust.dmhust.modules.finance.domain.repository.write.SourceCorrectionWriteRepository;
 import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
 import vn.edu.hust.dmhust.modules.identity.application.session.ManageSessionHandler;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
@@ -84,6 +90,9 @@ class PaymentOwnerIT {
   @Autowired FinanceBillingGuard guards;
   @Autowired BillingIssueWriteRepository issues;
   @Autowired PublicationWriteRepository publication;
+  @Autowired AdjustmentWriteRepository adjustments;
+  @Autowired EvidenceWriteRepository evidence;
+  @Autowired SourceCorrectionWriteRepository adjustmentOrigins;
 
   private TestSessions sessions;
   private UUID finance;
@@ -216,7 +225,6 @@ class PaymentOwnerIT {
         OpenApiContractSupport.retainPaths(
             json.readTree(Files.readString(contract)), INVOICES::equals);
     var generated = OpenApiContractSupport.fetchApiDocs(mvc, json);
-    assertThat(generated.path("paths").has(INVOICES + "/{id}")).isFalse();
     var actual = OpenApiContractSupport.retainPaths(generated, INVOICES::equals);
     assertThat(OpenApiContractSupport.operations(actual))
         .isEqualTo(OpenApiContractSupport.operations(expected));
@@ -261,6 +269,7 @@ class PaymentOwnerIT {
                     ownClaim)),
             200);
     UUID pending = historyClaim(owner, oldInvoice, "15");
+    var adjustment = adjustHistoryInvoice(owner.accountId(), oldInvoice, LocalDate.of(2026, 11, 1));
 
     var detail = data(read(INVOICES + "/" + oldInvoice, owner), 200);
     assertThat(detail.path("id").asText()).isEqualTo(oldInvoice.toString());
@@ -269,9 +278,9 @@ class PaymentOwnerIT {
     assertThat(detail.path("dueDate").asText()).isEqualTo("2027-02-01");
     assertThat(detail.path("settlement").asText()).isEqualTo("PARTIALLY_PAID");
     assertThat(detail.path("originalVnd").asText()).isEqualTo("100");
-    assertThat(detail.path("adjustedVnd").asText()).isEqualTo("100");
+    assertThat(detail.path("adjustedVnd").asText()).isEqualTo("90");
     assertThat(detail.path("netConfirmedVnd").asText()).isEqualTo("30");
-    assertThat(detail.path("outstandingVnd").asText()).isEqualTo("70");
+    assertThat(detail.path("outstandingVnd").asText()).isEqualTo("60");
     assertThat(detail.path("creditVnd").asText()).isEqualTo("0");
     assertThat(detail.path("overdue").asBoolean()).isFalse();
     assertThat(detail.path("lines").values())
@@ -281,7 +290,17 @@ class PaymentOwnerIT {
           assertThat(line.path("amountVnd").asText()).isEqualTo("100");
         });
     assertThat(detail.path("adjustments").isArray()).isTrue();
-    assertThat(detail.path("adjustments").values()).isEmpty();
+    assertThat(detail.path("adjustments").values())
+        .singleElement()
+        .satisfies(record -> {
+          assertThat(record.path("id").asText()).isEqualTo(adjustment.id().toString());
+          assertThat(Instant.parse(record.path("postedAt").asText()))
+              .isEqualTo(adjustment.postedAt());
+          assertThat(record.path("deltaVnd").asText()).isEqualTo("-10");
+          assertThat(record.path("reason").asText()).isEqualTo(adjustment.reason());
+        });
+    assertThat(detail.toString())
+        .doesNotContain(adjustment.sourceCorrectionId().toString(), "Private adjustment evidence");
     assertThat(detail.path("postings").values())
         .singleElement()
         .satisfies(posting -> {
@@ -363,6 +382,63 @@ class PaymentOwnerIT {
     assertThat(read(resource, owner).getStatus()).isEqualTo(200);
     new IdentityFixtures(jdbc).deactivate(owner.accountId());
     assertThat(read(resource, owner).getStatus()).isIn(401, 403);
+  }
+
+  private ChargeAdjustment adjustHistoryInvoice(UUID owner, UUID invoice, LocalDate month) {
+    Instant at = clock.instant().plusSeconds(1);
+    clock.set(at);
+    return tx.execute(status -> {
+      guards.lock(Set.of(owner));
+      jdbc.queryForList("SELECT id FROM finance_invoice WHERE id=? FOR UPDATE", invoice);
+      UUID evidenceId = UUID.randomUUID();
+      evidence.store(
+          FinanceEvidence.create(
+              evidenceId,
+              FinanceEvidence.Kind.CORRECTION,
+              "text/plain",
+              "Private adjustment evidence".getBytes(StandardCharsets.UTF_8),
+              finance,
+              at));
+      UUID originId = UUID.randomUUID();
+      adjustmentOrigins.insert(
+          new SourceCorrection(
+              originId,
+              "SYNTHETIC_TARGET",
+              invoice,
+              "1",
+              "2",
+              evidenceId,
+              "Verified charge source correction",
+              finance,
+              at));
+      UUID adjustmentId = UUID.randomUUID();
+      BigInteger delta = BigInteger.valueOf(-10);
+      var posted =
+          publication.publish(
+              List.of(
+                  new PublicationWriteRepository.Posting(
+                      UUID.randomUUID(),
+                      invoice,
+                      PublicationWriteRepository.Kind.ADJUSTMENT,
+                      delta,
+                      adjustmentId,
+                      finance)),
+              List.of(),
+              at);
+      var adjustment =
+          new ChargeAdjustment(
+              adjustmentId,
+              invoice,
+              delta,
+              "Corrected service charge",
+              finance,
+              posted.postedAt(),
+              month,
+              originId,
+              posted.revision());
+      adjustments.insert(adjustment, BigInteger.valueOf(100));
+      return adjustment;
+    });
   }
 
   private UUID historyReceivingAccount() {
