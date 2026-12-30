@@ -2,11 +2,31 @@ import { text } from '../messages'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { useFocusTrap } from './useFocusTrap'
 
+// The `md` breakpoint of Tailwind, where the sidebar replaces this drawer.
+const DESKTOP = '(min-width: 768px)'
+
 // Slide-in panel from the left for phones. Closes on overlay click, Escape or a link click.
 // No visible close button, like most app nav drawers; there is one for screen readers.
 export function MobileNav({ open, onClose, children }: { open: boolean; onClose: () => void; children: ReactNode }) {
   const panelRef = useRef<HTMLDivElement>(null)
   useFocusTrap(panelRef, open)
+
+  // The drawer exists only below md (768px). When the window grows past it while open, the
+  // drawer is hidden by CSS, so it is closed too; otherwise its focus trap would keep Tab inside
+  // a hidden panel (S3-F20, PR #298 review).
+  useEffect(() => {
+    if (!open || typeof window.matchMedia !== 'function') return
+    const desktop = window.matchMedia(DESKTOP)
+    if (desktop.matches) {
+      onClose()
+      return
+    }
+    const onChange = (e: MediaQueryListEvent) => {
+      if (e.matches) onClose()
+    }
+    desktop.addEventListener('change', onChange)
+    return () => desktop.removeEventListener('change', onChange)
+  }, [open, onClose])
 
   useEffect(() => {
     if (!open) return

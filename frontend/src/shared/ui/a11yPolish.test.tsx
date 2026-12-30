@@ -1,7 +1,7 @@
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { signInAs } from '../../mocks/state'
 import { renderApp } from '../../test/renderApp'
 import { setLanguage } from '../language'
@@ -27,6 +27,28 @@ function DialogHarness() {
     </>
   )
 }
+
+// A controllable `matchMedia` for the md breakpoint (jsdom has none).
+function fakeViewport(desktop: boolean) {
+  const listeners = new Set<(e: MediaQueryListEvent) => void>()
+  const query = {
+    matches: desktop,
+    media: '(min-width: 768px)',
+    addEventListener: (_: string, l: (e: MediaQueryListEvent) => void) => listeners.add(l),
+    removeEventListener: (_: string, l: (e: MediaQueryListEvent) => void) => listeners.delete(l),
+  }
+  Object.defineProperty(window, 'matchMedia', { value: () => query, configurable: true, writable: true })
+  return {
+    grow() {
+      query.matches = true
+      act(() => listeners.forEach((l) => l({ matches: true } as MediaQueryListEvent)))
+    },
+  }
+}
+
+afterEach(() => {
+  Reflect.deleteProperty(window, 'matchMedia')
+})
 
 describe('US-S3-F20-005 use the app with a keyboard and a screen reader', () => {
   it('AC-S3-F20-005-01 names the phone menu in the selected language', async () => {
@@ -93,5 +115,27 @@ describe('US-S3-F20-005 use the app with a keyboard and a screen reader', () => 
     for (const name of [vi.pages.common.cancel, 'Đồng ý']) {
       expect(screen.getByRole('button', { name }).className).toMatch(/max-md:h-11/)
     }
+  })
+
+  it('AC-S3-F20-005-03 closes the phone menu and releases Tab when the window grows to desktop width', async () => {
+    const viewport = fakeViewport(false)
+    signInAs('an.nv213001@sis.hust.edu.vn')
+    renderApp('/')
+    await screen.findByRole('heading', { level: 1 })
+    const user = userEvent.setup()
+    const button = screen.getByRole('button', { name: vi.text.openMenu })
+    await user.click(button)
+    expect(button).toHaveAttribute('aria-expanded', 'true')
+
+    viewport.grow()
+
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+    const panel = menuPanel()
+    let leftPanel = false
+    for (let i = 0; i < 12; i++) {
+      await user.tab()
+      if (!panel.contains(document.activeElement)) leftPanel = true
+    }
+    expect(leftPanel).toBe(true)
   })
 })

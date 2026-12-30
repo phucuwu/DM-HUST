@@ -9,6 +9,7 @@ import {
   DEFAULT_AUTH_TIMEOUT_MS,
   DEFAULT_REQUEST_TIMEOUT_MS,
   request,
+  requestFile,
   setApiListener,
   type ApiEvent,
 } from './client'
@@ -23,6 +24,17 @@ function stallUntilAborted(signal: AbortSignal) {
   return new Promise<Response>((resolve) => {
     signal.addEventListener('abort', () => resolve(new HttpResponse(null, { status: 204 })), { once: true })
   })
+}
+
+// Sends the status and headers, one byte of body, then nothing more until the request is aborted.
+function stalledBody(signal: AbortSignal, status = 200, type = 'application/json') {
+  const body = new ReadableStream<Uint8Array>({
+    start(stream) {
+      stream.enqueue(new TextEncoder().encode('{'))
+      signal.addEventListener('abort', () => stream.error(new DOMException('aborted', 'AbortError')), { once: true })
+    },
+  })
+  return new HttpResponse(body, { status, headers: { 'Content-Type': type } })
 }
 
 afterEach(() => {
@@ -93,5 +105,59 @@ describe('US-S3-F20-003 keep the web client usable when the network or server fa
 
     expect(refreshes).toBe(1)
     server.events.removeAllListeners()
+  })
+
+  it('AC-S3-F20-003-01 stops a response whose headers arrived but whose JSON body stalls', async () => {
+    configureApiTimeouts({ requestMs: 50 })
+    server.use(http.get('/api/buildings', ({ request: req }) => stalledBody(req.signal)))
+    signInAs(MANAGER)
+    const started = performance.now()
+    await expect(request('/api/buildings')).rejects.toMatchObject({ status: 0, code: 'NETWORK_ERROR' })
+    expect(performance.now() - started).toBeLessThan(1500)
+  })
+
+  it('AC-S3-F20-003-01 stops a stalled error body and a stalled file body', async () => {
+    configureApiTimeouts({ requestMs: 50 })
+    server.use(
+      http.get('/api/buildings', ({ request: req }) => stalledBody(req.signal, 409)),
+      http.get('/api/files/x', ({ request: req }) => stalledBody(req.signal, 200, 'application/pdf')),
+    )
+    signInAs(MANAGER)
+    await expect(request('/api/buildings')).rejects.toMatchObject({ status: 0, code: 'NETWORK_ERROR' })
+    await expect(requestFile('/api/files/x')).rejects.toMatchObject({ status: 0, code: 'NETWORK_ERROR' })
+  })
+
+  it('AC-S3-F20-003-01 lets the caller cancel while the body is still arriving', async () => {
+    server.use(http.get('/api/buildings', ({ request: req }) => stalledBody(req.signal)))
+    signInAs(MANAGER)
+    const caller = new AbortController()
+    const pending = request('/api/buildings', { signal: caller.signal })
+    setTimeout(() => caller.abort(), 50)
+    await expect(pending).rejects.toMatchObject({ status: 0, code: 'NETWORK_ERROR' })
+  })
+
+  it('AC-S3-F20-003-04 releases the refresh lock when the refresh body stalls', async () => {
+    configureApiTimeouts({ authMs: 50 })
+    const events: ApiEvent[] = []
+    setApiListener((event) => events.push(event))
+    let released = false
+    Object.defineProperty(navigator, 'locks', {
+      value: {
+        request: async (_name: string, _options: LockOptions, task: () => Promise<unknown>) => {
+          try {
+            return await task()
+          } finally {
+            released = true
+          }
+        },
+      },
+      configurable: true,
+    })
+    server.use(http.post('/api/auth/refresh', ({ request: req }) => stalledBody(req.signal, 500)))
+    signInAs(MANAGER)
+    mockState.accessValid = false
+    await expect(request('/api/me')).rejects.toMatchObject({ status: 0, code: 'NETWORK_ERROR' })
+    expect(released).toBe(true)
+    expect(events).toEqual([])
   })
 })

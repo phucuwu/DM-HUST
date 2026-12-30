@@ -199,13 +199,16 @@ async function send(path: string, options: RequestOptions): Promise<Response> {
       const token = await csrfToken()
       if (token) headers['X-XSRF-TOKEN'] = token
     }
-    return await fetch(withQuery(path, options.query), {
+    const response = await fetch(withQuery(path, options.query), {
       method,
       headers,
       credentials: 'include',
       signal: controller.signal,
       body: form ?? (options.body === undefined ? undefined : JSON.stringify(options.body)),
     })
+    // The body is read here, while the time limit and the caller's signal still apply: a server
+    // that sends headers and then stalls must not hang the page or hold the refresh lock.
+    return await buffered(response)
   } catch (cause) {
     if (cause instanceof ApiError) throw cause
     throw new ApiError(0, ErrorCode.NETWORK_ERROR, 'Network error')
@@ -213,6 +216,13 @@ async function send(path: string, options: RequestOptions): Promise<Response> {
     clearTimeout(timer)
     options.signal?.removeEventListener('abort', onCallerAbort)
   }
+}
+
+// A copy of the response whose body is already in memory. Statuses without a body keep none.
+async function buffered(response: Response): Promise<Response> {
+  const init = { status: response.status, statusText: response.statusText, headers: response.headers }
+  if ([204, 205, 304].includes(response.status)) return new Response(null, init)
+  return new Response(await response.arrayBuffer(), init)
 }
 
 function withQuery(path: string, query: RequestOptions['query']): string {
