@@ -78,7 +78,14 @@ export function mockClaim(seed: Partial<MockClaim> = {}): MockClaim {
   }
 }
 
-export const claimView = ({ studentAccountId: _owner, evidenceType: _type, ...claim }: MockClaim): PaymentClaim => claim
+// A record without the fields that only the mock store keeps.
+export function without<T extends object, K extends keyof T>(record: T, ...keys: K[]): Omit<T, K> {
+  const copy = { ...record }
+  for (const key of keys) delete copy[key]
+  return copy
+}
+
+export const claimView = (claim: MockClaim): PaymentClaim => without(claim, 'studentAccountId', 'evidenceType')
 
 export function currentVersion(now = Date.now()) {
   return paymentData.accounts.find((v) => Date.parse(v.effectiveFrom) <= now && (!v.effectiveUntil || Date.parse(v.effectiveUntil) > now))

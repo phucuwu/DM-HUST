@@ -22,19 +22,19 @@ Tests first, one Vitest test per AC named with its ID. No code before T001 to T0
 
 ## Phase 2: Student invoices (US-001, US-002)
 
-- [ ] T005 [US1] Tests AC-S2-F28-001-01 to 001-03 in `features/invoices/list.test.tsx`
-- [ ] T006 [US2] Tests AC-S2-F28-002-01 and 002-02 in `features/invoices/detail.test.tsx`
-- [ ] T007 [US1] [US2] `InvoiceListPage.tsx`, `InvoicePage.tsx`, `ClaimList.tsx` with mocks
+- [x] T005 [US1] Tests AC-S2-F28-001-01 to 001-03 in `features/invoices/list.test.tsx`
+- [x] T006 [US2] Tests AC-S2-F28-002-01 and 002-02 in `features/invoices/detail.test.tsx`
+- [x] T007 [US1] [US2] `InvoiceListPage.tsx`, `InvoicePage.tsx`, `ClaimList.tsx` with mocks
 
 ## Phase 3: Transfer instructions (US-003)
 
-- [ ] T008 [US3] Tests AC-S2-F28-003-01 to 003-03 in `features/invoices/transfer.test.tsx`; `TransferBlock.tsx`
+- [x] T008 [US3] Tests AC-S2-F28-003-01 to 003-03 in `features/invoices/transfer.test.tsx`; `TransferBlock.tsx`
 
 ## Phase 4: Student claims (US-004, US-005)
 
-- [ ] T009 [US4] Tests AC-S2-F28-004-01 to 004-04 in `features/invoices/claim.test.tsx`
-- [ ] T010 [US5] Tests AC-S2-F28-005-01 to 005-03 in `features/invoices/withdraw.test.tsx`
-- [ ] T011 [US4] [US5] `ClaimForm.tsx`, withdraw dialog, proof download
+- [x] T009 [US4] Tests AC-S2-F28-004-01 to 004-04 in `features/invoices/claim.test.tsx`
+- [x] T010 [US5] Tests AC-S2-F28-005-01 to 005-03 in `features/invoices/withdraw.test.tsx`
+- [x] T011 [US4] [US5] `ClaimForm.tsx`, withdraw dialog, proof download
 
 ## Phase 5: Claim queue and rejection (US-006, US-007)
 

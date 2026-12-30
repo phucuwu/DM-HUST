@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { APP_REJECTED } from '../../mocks/applications'
+import { addPaymentsDemo, INVOICE_OPEN } from '../../mocks/payments'
 import { addNoticesDemo, NOTICE_APPROVED, NOTICE_INVOICE, NOTICE_ROOM, noticeData } from '../../mocks/notices'
 import { server } from '../../mocks/server'
 import { signInAs } from '../../mocks/state'
@@ -136,12 +137,21 @@ describe('US-S2-F26-002 open a notice and mark it read', () => {
     await waitFor(async () => expect(await menuEntry()).toHaveTextContent('2 thông báo chưa đọc'))
   })
 
-  it.each([
-    [INVOICE_TEXT, NOTICE_INVOICE, 'Hóa đơn INV-2026-12-0001'],
-  ])('AC-S2-F26-002-03 keeps the student on the list for "%s", which has no page', async (label, id, record) => {
+  it('AC-S2-F26-002-01 opens the invoice from a notice about an invoice', async () => {
     const { app, user } = open('/thong-bao', AN)
+    addPaymentsDemo()
+    await user.click((await screen.findAllByRole('button', { name: new RegExp(`^${INVOICE_TEXT}`) }))[0])
+    await waitFor(() => expect(app.location()).toBe(`/hoa-don/${INVOICE_OPEN}`))
+    expect(of('POST', `/api/me/notices/${NOTICE_INVOICE}/open`)).toHaveLength(1)
+  })
+
+  it.each([
+    [INVOICE_TEXT, NOTICE_INVOICE, 'Điều chỉnh phí ADJ-2026-12-0001'],
+  ])('AC-S2-F26-002-03 keeps the student on the list for "%s" when the record has no page', async (label, id, ref) => {
+    const { app, user } = open('/thong-bao', AN)
+    Object.assign(noticeData.notices.find((n) => n.id === id)!, { recordType: 'ADJUSTMENT', recordRef: ref.split(' ').pop()! })
     await user.click((await screen.findAllByRole('button', { name: new RegExp(`^${label}`) }))[0])
-    expect(await screen.findByText(`Nội dung này chưa có trang riêng. Mã tham chiếu: ${record}.`)).toBeInTheDocument()
+    expect(await screen.findByText(`Nội dung này chưa có trang riêng. Mã tham chiếu: ${ref}.`)).toBeInTheDocument()
     expect(of('POST', `/api/me/notices/${id}/open`)).toHaveLength(1)
     expect(app.location()).toBe('/thong-bao')
     await waitFor(() => expect(noticeData.notices.find((n) => n.id === id)!.read).toBe(true))

@@ -16,6 +16,8 @@ export function noticeTarget({ recordType, recordRef }: NoticeTarget): string | 
     case 'CANCELLATION_REQUEST':
     case 'RESIDENCY_EVENT':
       return paths.myRoom
+    case 'INVOICE':
+      return paths.myInvoice(ref)
     default:
       return null
   }
