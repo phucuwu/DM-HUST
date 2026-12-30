@@ -54295,6 +54295,36 @@
       "br_ids": []
     },
     {
+      "id": "TC-S2-F15-002-869",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/metering/MeterReadingCsvParserTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.MeterReadingCsvParserTest",
+      "method": "wideRowKeepsOneOverflowMarkerAndPreservesLogicalIndexes",
+      "ac_ids": [
+        "AC-S2-F15-002-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-867",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/metering/MeterReadingCsvParserTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.MeterReadingCsvParserTest",
+      "method": "onlyReadingImportsDiscardColumnsFromWiderEvidenceRecords",
+      "ac_ids": [
+        "AC-S2-F15-002-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-868",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/metering/MeterReadingCsvParserTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.MeterReadingCsvParserTest",
+      "method": "fileErrorsTakePrecedenceOverExcessColumns",
+      "ac_ids": [
+        "AC-S2-F15-002-02"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "TC-S2-F15-002-964",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/metering/MeterReadingCsvParserTest.java",
       "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.MeterReadingCsvParserTest",
