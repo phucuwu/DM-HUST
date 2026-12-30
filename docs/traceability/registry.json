@@ -2620,7 +2620,7 @@
     },
     {
       "id": "BR-RT-04",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 2.6 Cross-process business rules",
       "source_refs": [
         {
@@ -2628,7 +2628,7 @@
           "locator": "| BR-RT-04 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Confirmed 2026-12-31 by the BA through A (record 35, backend/docs/reviews/sprint2/35-approval-record-s2-f15.md). The BR wording stays owned by the BA file."
     },
     {
       "id": "BR-RT-05",
@@ -3370,14 +3370,14 @@
     },
     {
       "id": "BR-S2-PAY-02",
-      "status": "draft",
+      "status": "confirmed",
       "source_refs": [
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
           "locator": "| BA decision: BR-S2-PAY-02 |"
         }
       ],
-      "notes": "Real source BR; proposed registration only. No approval or implementation claimed."
+      "notes": "Confirmed 2026-12-31 by the BA through A (record 35, backend/docs/reviews/sprint2/35-approval-record-s2-f15.md). The BR wording stays owned by the BA file."
     }
   ],
   "stories": [
@@ -19664,7 +19664,7 @@
       "title": "Purpose-limited disclosure",
       "kind": "security",
       "given_when_then": "Given Finance needs billing facts or Accommodation Staff needs clearance, When information is requested, Then provide only authorized information for that purpose; Finance receives no unrestricted profile/evidence access, and the D clearance projection exposes only state/blocking categories/reference time to staff, with no amounts, invoice identifiers or raw receipt evidence.",
-      "status": "blocked",
+      "status": "implemented",
       "basis": "DECISION",
       "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
       "br_ids": [],
@@ -19686,12 +19686,9 @@
           "locator": "## 4 Cross-process handoffs"
         }
       ],
-      "blocked_by": [
-        "F15-P00-05",
-        "F15-P00-07"
-      ],
+      "blocked_by": [],
       "notes": "P07 explicit refinement of unaccepted blocked draft for D BA-9 / C-2..C-4 at pinned upstream source, recorded in upstream-reconciliation.md. Core positive-debt calculation unchanged; D transport is boolean/categories/reference, not amounts. No ready/approval_ref or historical approved AC supersession claimed.",
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria"
     },
     {
       "id": "AC-S2-F15-001-05",
@@ -19893,7 +19890,7 @@
       "title": "Correction before and after issuance",
       "kind": "positive",
       "given_when_then": "Given an accepted reading is corrected, When its charge is unissued, Then require a new preview; Given its charge has issued, When correction proceeds, Then preserve original billing inputs and use the linked adjustment process.",
-      "status": "blocked",
+      "status": "implemented",
       "basis": "DECISION",
       "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
       "br_ids": [],
@@ -19915,11 +19912,8 @@
           "locator": "| BIL-Q05 |"
         }
       ],
-      "blocked_by": [
-        "F15-P00-04",
-        "F15-P00-05"
-      ],
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "blocked_by": [],
+      "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria"
     },
     {
       "id": "AC-S2-F15-003-01",
@@ -19953,7 +19947,7 @@
       "title": "Unique applicable monthly tariff",
       "kind": "positive",
       "given_when_then": "Given accepted consumption and tariff history, When preparing a room utility charge, Then use one effective tariff per utility/meter assignment for the billing month, retain the historical rate and hold missing/inconsistent tariffs before issuance.",
-      "status": "blocked",
+      "status": "implemented",
       "basis": "DECISION",
       "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
       "br_ids": [],
@@ -19971,11 +19965,8 @@
           "locator": "| BIL-Q03 |"
         }
       ],
-      "blocked_by": [
-        "F15-P00-03",
-        "F15-P00-08"
-      ],
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "blocked_by": [],
+      "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria"
     },
     {
       "id": "AC-S2-F15-003-03",
@@ -20023,7 +20014,7 @@
       "title": "Day-ending midnight reference",
       "kind": "boundary",
       "given_when_then": "Given an effective CheckedIn stay, When each day is billed in Vietnam time, Then count one night only if CheckedIn immediately before the midnight ending that day; check-in exactly at that midnight adds no preceding night.",
-      "status": "blocked",
+      "status": "implemented",
       "basis": "DECISION",
       "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
       "br_ids": [],
@@ -20044,10 +20035,8 @@
           "locator": "### 1.4 Definitions"
         }
       ],
-      "blocked_by": [
-        "F15-P00-01"
-      ],
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "blocked_by": [],
+      "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria"
     },
     {
       "id": "AC-S2-F15-004-02",
@@ -20055,7 +20044,7 @@
       "title": "Transfer exactly at midnight",
       "kind": "boundary",
       "given_when_then": "Given a linked transfer A to B at local midnight, When billing the night ending at that instant, Then attribute it once to A, occupied immediately before midnight; subsequent nights use effective destination facts.",
-      "status": "blocked",
+      "status": "implemented",
       "basis": "DECISION",
       "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
       "br_ids": [],
@@ -20080,10 +20069,8 @@
           "locator": "### 1.4 Definitions"
         }
       ],
-      "blocked_by": [
-        "F15-P00-01"
-      ],
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "blocked_by": [],
+      "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria"
     },
     {
       "id": "AC-S2-F15-004-03",
@@ -20091,7 +20078,7 @@
       "title": "Same-day, allocation and temporary absence",
       "kind": "boundary",
       "given_when_then": "Given arrival/departure before the same day-ending midnight, an Allocated/no-show stay, or a temporarily absent CheckedIn student retaining the place, When nights are counted, Then the first two contribute zero nights with no separate no-show fee, while the retained CheckedIn place remains billable until actual effective checkout/transfer.",
-      "status": "blocked",
+      "status": "implemented",
       "basis": "DECISION",
       "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
       "br_ids": [],
@@ -20112,10 +20099,8 @@
           "locator": "### 2.4 Cancel before check-in or record checkout"
         }
       ],
-      "blocked_by": [
-        "F15-P00-01"
-      ],
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "blocked_by": [],
+      "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria"
     },
     {
       "id": "AC-S2-F15-004-04",
@@ -20123,7 +20108,7 @@
       "title": "Actual month length and rent segment",
       "kind": "boundary",
       "given_when_then": "Given known nights and effective room/type monthly rents, When rent is prepared, Then exact segment rent is monthly rent multiplied by segment nights divided by actual days in the billed month, including leap/non-leap February and 30/31-day months.",
-      "status": "blocked",
+      "status": "implemented",
       "basis": "BR",
       "basis_reason": "Existing source BRs constrain this scenario; BSP decisions refine Sprint 2 behavior.",
       "br_ids": [
@@ -20158,12 +20143,8 @@
           "locator": "| BR-RT-14 |"
         }
       ],
-      "blocked_by": [
-        "F15-P00-01",
-        "F15-P00-02",
-        "F15-P00-03"
-      ],
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "blocked_by": [],
+      "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria"
     },
     {
       "id": "AC-S2-F15-004-05",
@@ -20171,7 +20152,7 @@
       "title": "Historical prices and generated-obligation protection",
       "kind": "positive",
       "given_when_then": "Given a later price/type change and previously generated paid/unpaid obligations including later months beyond a gap, When billing selects source facts or supplies scheduling attribution, Then use billed-period type/rent history, preserve existing obligations and retain room/type/month attribution protecting the latest affected billed month.",
-      "status": "blocked",
+      "status": "in_progress",
       "basis": "BR",
       "basis_reason": "Existing source BRs constrain this scenario; BSP decisions refine Sprint 2 behavior.",
       "br_ids": [
@@ -20259,11 +20240,8 @@
           "locator": "| BR-RM-55 |"
         }
       ],
-      "blocked_by": [
-        "F15-P00-02",
-        "F15-P00-06"
-      ],
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "blocked_by": [],
+      "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria"
     },
     {
       "id": "AC-S2-F15-004-06",
@@ -20271,7 +20249,7 @@
       "title": "Late residency correction and continuing overstay",
       "kind": "positive",
       "given_when_then": "Given late-recorded residency or a correction, When charges are prepared/revisited, Then use D-owned effective facts and retain recorded-time/source basis; expected end alone does not end CheckedIn residence, and issued differences use adjustments rather than overwritten originals.",
-      "status": "blocked",
+      "status": "in_progress",
       "basis": "DECISION",
       "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
       "br_ids": [],
@@ -20297,11 +20275,8 @@
           "locator": "### 2.4 Cancel before check-in or record checkout"
         }
       ],
-      "blocked_by": [
-        "F15-P00-01",
-        "F15-P00-05"
-      ],
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "blocked_by": [],
+      "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria"
     },
     {
       "id": "AC-S2-F15-005-01",
@@ -20309,7 +20284,7 @@
       "title": "All-resident proportional denominator",
       "kind": "positive",
       "given_when_then": "Given room utility charges and billable resident nights, When a selected student/batch is calculated, Then share each charge by resident nights divided by all billable resident nights in that room; selection or scope filtering must not shrink that denominator.",
-      "status": "blocked",
+      "status": "implemented",
       "basis": "DECISION",
       "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
       "br_ids": [],
@@ -20327,11 +20302,8 @@
           "locator": "| BIL-Q03 |"
         }
       ],
-      "blocked_by": [
-        "F15-P00-01",
-        "F15-P00-03"
-      ],
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "blocked_by": [],
+      "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria"
     },
     {
       "id": "AC-S2-F15-005-02",
@@ -20339,7 +20311,7 @@
       "title": "Deterministic exact reconciliation",
       "kind": "boundary",
       "given_when_then": "Given approved precision and remainder/tie rules with complete inputs, When preparing rent segments and utility shares, Then exact/decimal arithmetic yields shares reconciling to room charges and lines reconciling to invoice totals; repeat calculation and ties produce identical outcomes under the approved rule.",
-      "status": "blocked",
+      "status": "implemented",
       "basis": "DECISION",
       "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
       "br_ids": [],
@@ -20360,10 +20332,8 @@
           "locator": "2,2.06,"
         }
       ],
-      "blocked_by": [
-        "F15-P00-03"
-      ],
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "blocked_by": [],
+      "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria"
     },
     {
       "id": "AC-S2-F15-005-03",
@@ -20371,7 +20341,7 @@
       "title": "Explain exceptions and hold selected batch",
       "kind": "negative",
       "given_when_then": "Given missing/unverified reading, residency or tariff data, unsupported segments or unreconciled shares, When Finance previews selected cases, Then expose authorized source periods, units, rates, nights, rounding and exceptions and hold affected invoices and the entire selected issuance batch.",
-      "status": "blocked",
+      "status": "implemented",
       "basis": "DECISION",
       "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
       "br_ids": [],
@@ -20394,13 +20364,9 @@
           "locator": "| BIL-Q04 |"
         }
       ],
-      "blocked_by": [
-        "F15-P00-01",
-        "F15-P00-03",
-        "F15-P00-08"
-      ],
+      "blocked_by": [],
       "notes": "P05: preview calculation/sourceReferences explain periods, units, rates, nights, rational exact basis, rounding. Same original GWT; see spec.md P05 observable refinements. R01/R09 and relevant producer dependencies remain.",
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria"
     },
     {
       "id": "AC-S2-F15-005-04",
@@ -20408,7 +20374,7 @@
       "title": "Zero resident nights",
       "kind": "boundary",
       "given_when_then": "Given a resident has zero billable nights in a room with other billable residents, When utilities are allocated, Then that resident receives zero share there; a whole month with no billable residents is a deferred case, not silently charged as zero.",
-      "status": "blocked",
+      "status": "implemented",
       "basis": "DECISION",
       "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
       "br_ids": [],
@@ -20434,11 +20400,8 @@
           "locator": "### 5.2 Deferred case and technical refinement"
         }
       ],
-      "blocked_by": [
-        "F15-P00-01",
-        "F15-P00-03"
-      ],
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "blocked_by": [],
+      "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria"
     },
     {
       "id": "AC-S2-F15-006-01",
@@ -20446,7 +20409,7 @@
       "title": "Month-end and due-date boundary",
       "kind": "boundary",
       "given_when_then": "Given selected month and Finance-selected due date, When issuing, Then reject advance issuance and due dates before issuance; after month-end allow a due date on/after issuance, with payment on time through the end of that Vietnam date.",
-      "status": "blocked",
+      "status": "implemented",
       "basis": "DECISION",
       "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
       "br_ids": [],
@@ -20463,10 +20426,8 @@
           "locator": "| BIL-Q04 |"
         }
       ],
-      "blocked_by": [
-        "F15-P00-04"
-      ],
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "blocked_by": [],
+      "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria"
     },
     {
       "id": "AC-S2-F15-006-02",
@@ -20474,7 +20435,7 @@
       "title": "Whole selected batch and stale previews",
       "kind": "concurrency",
       "given_when_then": "Given one selected case is incomplete or a preview changed due to newer facts, When issuing, Then create no new invoice for that unready selected batch; refresh unissued stale calculations and require every selected case to pass before issue.",
-      "status": "blocked",
+      "status": "implemented",
       "basis": "DECISION",
       "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
       "br_ids": [],
@@ -20496,11 +20457,8 @@
           "locator": "| BIL-Q04 |"
         }
       ],
-      "blocked_by": [
-        "F15-P00-01",
-        "F15-P00-04"
-      ],
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "blocked_by": [],
+      "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria"
     },
     {
       "id": "AC-S2-F15-006-03",
@@ -20508,7 +20466,7 @@
       "title": "One original invoice and preserved basis",
       "kind": "positive",
       "given_when_then": "Given ready eligible student-months, When issuing, Then create at most one original invoice per student-month with stable reference, issuance/due dates, original lines and total; retain residency, room/type/rent, reading, tariff and rounding attribution.",
-      "status": "blocked",
+      "status": "implemented",
       "basis": "BR",
       "basis_reason": "Existing source BRs constrain this scenario; BSP decisions refine Sprint 2 behavior.",
       "br_ids": [
@@ -20536,10 +20494,8 @@
           "locator": "| BR-RM-55 |"
         }
       ],
-      "blocked_by": [
-        "F15-P00-04"
-      ],
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "blocked_by": [],
+      "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria"
     },
     {
       "id": "AC-S2-F15-006-04",
@@ -20547,7 +20503,7 @@
       "title": "Completed no-charge result",
       "kind": "boundary",
       "given_when_then": "Given a fully reconciled zero total, When the case completes, Then retain a completed no-charge student-month result and basis without a collectible invoice; reruns find that completed result.",
-      "status": "blocked",
+      "status": "implemented",
       "basis": "DECISION",
       "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
       "br_ids": [],
@@ -20564,10 +20520,8 @@
           "locator": "### 2.4 Adjust issued charges and calculate debt"
         }
       ],
-      "blocked_by": [
-        "F15-P00-04"
-      ],
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "blocked_by": [],
+      "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria"
     },
     {
       "id": "AC-S2-F15-006-05",
@@ -20575,7 +20529,7 @@
       "title": "Concurrent rerun and interruption recovery",
       "kind": "concurrency",
       "given_when_then": "Given overlapping concurrent batches, repeated requests or technical interruption, When recovering, Then preserve completed invoices/no-charge results, revalidate pending work and prevent duplicate originals, lost issued outputs and newly issued unready cases; exact atomic/recovery boundaries await design review.",
-      "status": "blocked",
+      "status": "implemented",
       "basis": "DECISION",
       "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
       "br_ids": [],
@@ -20596,10 +20550,8 @@
           "locator": "### 5.2 Deferred case and technical refinement"
         }
       ],
-      "blocked_by": [
-        "F15-P00-04"
-      ],
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "blocked_by": [],
+      "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria"
     },
     {
       "id": "AC-S2-F15-006-06",
@@ -20607,7 +20559,7 @@
       "title": "Publish recorded issuance once",
       "kind": "positive",
       "given_when_then": "Given issuance succeeds or rolls back, When outcomes reach the owner and 2.08, Then each issued invoice is published to its owner once, retries create no second logical issuance outcome and rolled-back issuance produces no success outcome.",
-      "status": "blocked",
+      "status": "implemented",
       "basis": "BR",
       "basis_reason": "Existing source BRs constrain this scenario; BSP decisions refine Sprint 2 behavior.",
       "br_ids": [
@@ -20631,11 +20583,8 @@
           "locator": "| BA decision: BR-S2-NOT-01 |"
         }
       ],
-      "blocked_by": [
-        "F15-P00-04",
-        "F15-P00-06"
-      ],
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "blocked_by": [],
+      "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria"
     },
     {
       "id": "AC-S2-F15-007-01",
@@ -20643,7 +20592,7 @@
       "title": "Reasoned positive and negative adjustments",
       "kind": "positive",
       "given_when_then": "Given an issued obligation and authorized correction, When Finance posts an adjustment, Then retain amount, nonblank reason, actor, affected period, recorded time and source linkage with original lines and prior adjustments unchanged; missing reason or adjusted charges below zero is rejected without financial effect.",
-      "status": "blocked",
+      "status": "implemented",
       "basis": "BR",
       "basis_reason": "Existing source BRs constrain this scenario; BSP decisions refine Sprint 2 behavior.",
       "br_ids": [
@@ -20666,10 +20615,8 @@
           "locator": "| BR-RT-03 |"
         }
       ],
-      "blocked_by": [
-        "F15-P00-05"
-      ],
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "blocked_by": [],
+      "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria"
     },
     {
       "id": "AC-S2-F15-007-02",
@@ -20677,7 +20624,7 @@
       "title": "Correction delta applied once",
       "kind": "concurrency",
       "given_when_then": "Given corrected residency/reading inputs and existing linked adjustments, When correction repeats or races, Then show and apply only the difference against the already-posted basis once; correction of a prior adjustment remains a linked audited entry.",
-      "status": "blocked",
+      "status": "in_progress",
       "basis": "DECISION",
       "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
       "br_ids": [],
@@ -20690,10 +20637,8 @@
           "locator": "### 2.4 Adjust issued charges and calculate debt"
         }
       ],
-      "blocked_by": [
-        "F15-P00-05"
-      ],
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "blocked_by": [],
+      "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria"
     },
     {
       "id": "AC-S2-F15-007-03",
@@ -20701,7 +20646,7 @@
       "title": "Original due date and immediate overdue debit",
       "kind": "boundary",
       "given_when_then": "Given the original due date ended in Vietnam time, When a debit adjustment creates positive outstanding, Then retain that due date and show the positive amount overdue immediately; no new payment period is granted.",
-      "status": "blocked",
+      "status": "in_progress",
       "basis": "DECISION",
       "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
       "br_ids": [],
@@ -20722,10 +20667,8 @@
           "locator": "### 1.4 Payment and settlement states"
         }
       ],
-      "blocked_by": [
-        "F15-P00-05"
-      ],
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "blocked_by": [],
+      "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria"
     },
     {
       "id": "AC-S2-F15-007-04",
@@ -20733,7 +20676,7 @@
       "title": "Credit stays on source invoice",
       "kind": "positive",
       "given_when_then": "Given confirmed receipts exceed charges after a downward adjustment, When recalculating, Then report invoice credit separately without offsetting another invoice, transferring credit, refunding or writing off genuine debt.",
-      "status": "blocked",
+      "status": "in_progress",
       "basis": "DECISION",
       "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
       "br_ids": [],
@@ -20750,10 +20693,8 @@
           "locator": "| BIL-Q05 |"
         }
       ],
-      "blocked_by": [
-        "F15-P00-05"
-      ],
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "blocked_by": [],
+      "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria"
     },
     {
       "id": "AC-S2-F15-007-05",
@@ -20761,7 +20702,7 @@
       "title": "Corrected no-charge first issuance",
       "kind": "positive",
       "given_when_then": "Given a closed no-charge month becomes chargeable after authorized correction, When reopened for controlled first issuance, Then preserve the old no-charge result and correction trail with the same student-month key; rerun alone does not reopen it.",
-      "status": "blocked",
+      "status": "implemented",
       "basis": "DECISION",
       "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
       "br_ids": [],
@@ -20779,11 +20720,8 @@
           "locator": "### 5.2 Deferred case and technical refinement"
         }
       ],
-      "blocked_by": [
-        "F15-P00-04",
-        "F15-P00-05"
-      ],
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "blocked_by": [],
+      "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria"
     },
     {
       "id": "AC-S2-F15-008-01",
@@ -20791,7 +20729,7 @@
       "title": "Net verified postings only",
       "kind": "positive",
       "given_when_then": "Given original charges, debit/credit adjustments and net confirmed receipt postings with authorized reversals, When calculating an invoice, Then adjusted charges are original charges plus net adjustments and balance is adjusted charges minus net confirmed receipts; Pending/rejected/withdrawn claims have no financial effect.",
-      "status": "blocked",
+      "status": "in_progress",
       "basis": "BR",
       "basis_reason": "Existing source BRs constrain this scenario; BSP decisions refine Sprint 2 behavior.",
       "br_ids": [
@@ -20818,10 +20756,8 @@
           "locator": "| BA decision: BR-S2-PAY-02 |"
         }
       ],
-      "blocked_by": [
-        "F15-P00-05"
-      ],
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "blocked_by": [],
+      "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria"
     },
     {
       "id": "AC-S2-F15-008-02",
@@ -20829,7 +20765,7 @@
       "title": "Positive balances aggregate before credits",
       "kind": "positive",
       "given_when_then": "Given invoice A owes 600000 VND and B has 700000 VND credit, When returning student totals, Then positive outstanding is 600000 VND and credit is separate; netting the invoices must not produce a debt-free result.",
-      "status": "blocked",
+      "status": "implemented",
       "basis": "DECISION",
       "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
       "br_ids": [],
@@ -20850,10 +20786,8 @@
           "locator": "### 2.3 Generate, reconcile and export a debt report"
         }
       ],
-      "blocked_by": [
-        "F15-P00-05"
-      ],
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "blocked_by": [],
+      "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria"
     },
     {
       "id": "AC-S2-F15-008-03",
@@ -20861,7 +20795,7 @@
       "title": "Posting time distinct from service month",
       "kind": "boundary",
       "given_when_then": "Given a correction posted later for an earlier service month, When querying before, at and after its posting reference, Then include only issued invoices/events posted at or before each reference and preserve service attribution without changing earlier posted balances.",
-      "status": "blocked",
+      "status": "implemented",
       "basis": "DECISION",
       "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
       "br_ids": [],
@@ -20882,10 +20816,8 @@
           "locator": "### 2.3 Generate, reconcile and export a debt report"
         }
       ],
-      "blocked_by": [
-        "F15-P00-05"
-      ],
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "blocked_by": [],
+      "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria"
     },
     {
       "id": "AC-S2-F15-008-04",
@@ -20893,7 +20825,7 @@
       "title": "Incomplete input never becomes zero",
       "kind": "negative",
       "given_when_then": "Given an unavailable/incomplete financial input, When totals are requested, Then flag affected results incomplete and retain known amounts separately; only a complete set proving zero returns zero, and no final reconciled total is supplied for incomplete results.",
-      "status": "blocked",
+      "status": "implemented",
       "basis": "DECISION",
       "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
       "br_ids": [],
@@ -20910,11 +20842,9 @@
           "locator": "### 2.3 Generate, reconcile and export a debt report"
         }
       ],
-      "blocked_by": [
-        "F15-P00-05"
-      ],
+      "blocked_by": [],
       "notes": "P05: incomplete authoritative totals null; knownAmounts partial and completenessReasons separate, never final reconciled zero. Same original GWT; affected-consumer freeze remains R09.",
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria"
     },
     {
       "id": "AC-S2-F15-008-05",
@@ -20922,7 +20852,7 @@
       "title": "Payment and report consumers reconcile",
       "kind": "positive",
       "given_when_then": "Given the same authorized records and reference, When payment, report/export and clearance consumers obtain balances, Then original/adjusted charges, net receipts, outstanding, credit and due interpretation agree with the finance query; consumers do not invent an independent balance basis.",
-      "status": "blocked",
+      "status": "in_progress",
       "basis": "DECISION",
       "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
       "br_ids": [],
@@ -20944,11 +20874,8 @@
           "locator": "### 2.3 Generate, reconcile and export a debt report"
         }
       ],
-      "blocked_by": [
-        "F15-P00-05",
-        "F15-P00-06"
-      ],
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "blocked_by": [],
+      "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria"
     },
     {
       "id": "AC-S2-F15-009-01",
@@ -20956,7 +20883,7 @@
       "title": "All positive posted debt including not-yet-due",
       "kind": "positive",
       "given_when_then": "Given positive dormitory invoice balances after departure, including amounts still within due date, When D requests clearance information, Then evaluate total positive posted outstanding across all student invoices using the authoritative finance basis and return a debt-present/completeness/reference projection to D without monetary amounts; Pending claims and other-invoice credits do not clear it.",
-      "status": "blocked",
+      "status": "in_progress",
       "basis": "DECISION",
       "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
       "br_ids": [],
@@ -20978,12 +20905,9 @@
           "locator": "| RES-Q03 |"
         }
       ],
-      "blocked_by": [
-        "F15-P00-05",
-        "F15-P00-06"
-      ],
+      "blocked_by": [],
       "notes": "P07 explicit refinement of unaccepted blocked draft for D BA-9 / C-2..C-4 at pinned upstream source, recorded in upstream-reconciliation.md. Core positive-debt calculation unchanged; D transport is boolean/categories/reference, not amounts. No ready/approval_ref or historical approved AC supersession claimed.",
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria"
     },
     {
       "id": "AC-S2-F15-009-02",
@@ -20991,7 +20915,7 @@
       "title": "Resolve every final student-month",
       "kind": "positive",
       "given_when_then": "Given all applicable student-months for a stay, When final-charge readiness is evaluated, Then complete only when each month has a reconciled issued invoice or no-charge result and known corrections are resolved; awaiting normal final month-end billing remains incomplete despite departure.",
-      "status": "blocked",
+      "status": "implemented",
       "basis": "DECISION",
       "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
       "br_ids": [],
@@ -21014,12 +20938,8 @@
           "locator": "| BIL-Q04 |"
         }
       ],
-      "blocked_by": [
-        "F15-P00-01",
-        "F15-P00-04",
-        "F15-P00-05"
-      ],
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "blocked_by": [],
+      "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria"
     },
     {
       "id": "AC-S2-F15-009-03",
@@ -21027,7 +20947,7 @@
       "title": "Reevaluation versus concurrent changes and failure",
       "kind": "concurrency",
       "given_when_then": "Given an earlier readiness result and later receipt/reversal/adjustment, When D reevaluates clearance, Then supply the authoritative result under the reviewed version/freshness contract; concurrent changes or producer failure must not silently reuse stale debt-free information or default to zero.",
-      "status": "blocked",
+      "status": "implemented",
       "basis": "DECISION",
       "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
       "br_ids": [],
@@ -21049,11 +20969,8 @@
           "locator": "## Persistence and concurrency"
         }
       ],
-      "blocked_by": [
-        "F15-P00-05",
-        "F15-P00-06"
-      ],
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "blocked_by": [],
+      "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria"
     },
     {
       "id": "AC-S2-F15-009-04",
@@ -21061,7 +20978,7 @@
       "title": "Residency and clearance transitions stay D-owned",
       "kind": "positive",
       "given_when_then": "Given departure, transfer or finance-query failure, When finance supplies its result, Then finance neither modifies assignment records nor releases capacity nor transitions administrative clearance; departure alone changes no posted debt.",
-      "status": "blocked",
+      "status": "implemented",
       "basis": "DECISION",
       "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
       "br_ids": [],
@@ -21083,11 +21000,8 @@
           "locator": "### 2.4 Cancel before check-in or record checkout"
         }
       ],
-      "blocked_by": [
-        "F15-P00-01",
-        "F15-P00-06"
-      ],
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "blocked_by": [],
+      "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria"
     },
     {
       "id": "AC-S2-F15-010-01",
@@ -34004,6 +33918,7 @@
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadInvoiceHandler.java",
       "symbol": "ReadInvoiceHandler#read",
       "ac_ids": [
+        "AC-S2-F15-001-04",
         "AC-S2-F15-008-03",
         "AC-S2-F15-008-04"
       ],
@@ -35214,6 +35129,7 @@
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/clearance/ReadStayFinancialReadinessHandler.java",
       "symbol": "ReadStayFinancialReadinessHandler#evaluate",
       "ac_ids": [
+        "AC-S2-F15-001-04",
         "AC-S2-F15-009-01",
         "AC-S2-F15-009-02",
         "AC-S2-F15-009-03",
