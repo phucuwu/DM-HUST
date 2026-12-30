@@ -6,7 +6,8 @@ WORKDIR /build
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
 COPY frontend/ ./
-RUN npm run build && rm -f dist/mockServiceWorker.js
+# Reserve /assets for Vite. Public files bypass hashing and could match Caddy's cache rule.
+RUN test ! -e public/assets && npm run build && rm -f dist/mockServiceWorker.js
 
 FROM eclipse-temurin:21-jdk AS backend
 WORKDIR /build
