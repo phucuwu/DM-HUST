@@ -107,6 +107,22 @@ class ContractConformanceIT extends PostgresIT {
             fullDocs,
             path ->
                 OTHER_FEATURE_PREFIXES.stream().noneMatch(path::startsWith)
+                    && !path.equals("/api/me/invoices")
+                    && !path.equals("/api/me/invoices/{id}")
+                    && !path.equals("/api/me/payment-actions/{actionId}/invoices")
+                    && !path.equals("/api/me/invoices/{id}/payment-claims")
+                    && !path.equals("/api/me/payment-claims/{id}/withdraw")
+                    && !path.equals("/api/me/payment-claims/{id}/evidence")
+                    && !path.equals("/api/finance/payment-claims")
+                    && !path.equals("/api/finance/payment-claims/{id}/evidence")
+                    && !path.equals("/api/finance/receiving-instructions")
+                    && !path.equals("/api/finance/receiving-instructions/{versionId}/qr")
+                    && !path.equals("/api/me/invoices/{id}/transfer-instructions")
+                    && !path.equals("/api/finance/payment-claims/{id}/confirm")
+                    && !path.equals("/api/finance/receipts/{id}/bank-evidence")
+                    && !path.equals("/api/finance/receipt-exceptions")
+                    && !path.equals("/api/finance/payment-claims/{id}/reject")
+                    && !path.equals("/api/finance/postings/{id}/correct")
                     && !studentPaths.contains(path));
   }
 

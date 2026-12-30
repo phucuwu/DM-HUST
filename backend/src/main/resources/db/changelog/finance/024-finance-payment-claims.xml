@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TRACE: US-S2-F16-003 AC-S2-F16-003-01 AC-S2-F16-003-02 AC-S2-F16-003-03 AC-S2-F16-003-04 BR-S2-PAY-02 -->
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+ xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+ xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+  <changeSet id="finance-create-payment-claim-evidence" author="dms-finance">
+    <sql>
+      CREATE TABLE finance_payment_claim_evidence (
+        id uuid PRIMARY KEY,
+        content_type varchar(32) NOT NULL,
+        content bytea NOT NULL,
+        CONSTRAINT ck_payment_claim_evidence_type
+          CHECK (content_type IN ('image/jpeg','image/png','application/pdf')),
+        CONSTRAINT ck_payment_claim_evidence_length
+          CHECK (octet_length(content) BETWEEN 1 AND 5242880)
+      )
+    </sql>
+  </changeSet>
+  <changeSet id="finance-create-payment-claim" author="dms-finance">
+    <sql>
+      CREATE TABLE finance_payment_claim (
+        id uuid PRIMARY KEY REFERENCES finance_payment_claim_evidence(id),
+        invoice_id uuid NOT NULL REFERENCES finance_invoice(id),
+        prior_claim_id uuid,
+        reported_date date NOT NULL,
+        reported_amount_vnd numeric(28,0) NOT NULL,
+        reported_reference text NOT NULL,
+        submitted_at timestamptz(6) NOT NULL,
+        CONSTRAINT uq_payment_claim_invoice UNIQUE (invoice_id,id),
+        CONSTRAINT fk_payment_claim_prior_invoice
+          FOREIGN KEY (invoice_id,prior_claim_id) REFERENCES finance_payment_claim(invoice_id,id),
+        CONSTRAINT ck_payment_claim_prior CHECK (prior_claim_id IS DISTINCT FROM id),
+        CONSTRAINT ck_payment_claim_submission
+          CHECK (reported_amount_vnd &gt; 0 AND length(btrim(reported_reference)) &gt; 0)
+      )
+    </sql>
+  </changeSet>
+  <changeSet id="finance-create-payment-claim-decision" author="dms-finance">
+    <sql>
+      CREATE TABLE finance_payment_claim_decision (
+        claim_id uuid PRIMARY KEY REFERENCES finance_payment_claim(id),
+        status varchar(16) NOT NULL,
+        decided_at timestamptz(6) NOT NULL,
+        decided_by uuid NOT NULL REFERENCES user_account(id),
+        permitted_reason text,
+        CONSTRAINT ck_payment_claim_decision_status
+          CHECK (status IN ('WITHDRAWN','REJECTED','CONFIRMED')),
+        CONSTRAINT ck_payment_claim_decision_reason
+          CHECK ((status = 'REJECTED' AND permitted_reason IS NOT NULL AND length(btrim(permitted_reason)) &gt; 0)
+            OR (status &lt;&gt; 'REJECTED' AND permitted_reason IS NULL))
+      )
+    </sql>
+  </changeSet>
+  <changeSet id="finance-immutable-payment-claim-evidence" author="dms-finance">
+    <sql>CREATE TRIGGER immutable_finance_payment_claim_evidence BEFORE UPDATE OR DELETE ON finance_payment_claim_evidence FOR EACH ROW EXECUTE FUNCTION finance_reject_history_change()</sql>
+  </changeSet>
+  <changeSet id="finance-immutable-payment-claim" author="dms-finance">
+    <sql>CREATE TRIGGER immutable_finance_payment_claim BEFORE UPDATE OR DELETE ON finance_payment_claim FOR EACH ROW EXECUTE FUNCTION finance_reject_history_change()</sql>
+  </changeSet>
+  <changeSet id="finance-immutable-payment-claim-decision" author="dms-finance">
+    <sql>CREATE TRIGGER immutable_finance_payment_claim_decision BEFORE UPDATE OR DELETE ON finance_payment_claim_decision FOR EACH ROW EXECUTE FUNCTION finance_reject_history_change()</sql>
+  </changeSet>
+</databaseChangeLog>

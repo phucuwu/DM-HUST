@@ -121,6 +121,8 @@ public final class ManageReceiptPostingHandler implements ReceiptPosting {
 
   // TRACE: US-S2-F15-008 AC-S2-F15-008-01 BR-S2-PAY-02 US-S2-F15-007 AC-S2-F15-007-04
   // TRACE: US-S2-F15-009 AC-S2-F15-009-03 US-S2-F15-010 AC-S2-F15-010-01
+  // TRACE: US-S2-F16-006 AC-S2-F16-006-02 BR-S2-NOT-01 BR-S2-NOT-02
+  // TRACE: US-S2-F16-006 AC-S2-F16-006-03 BR-AUTH-04 BR-S2-NOT-02
   @Override
   public PostingResult apply(ReceiptPostingCommand command, ReceiptLock lockReceipt) {
     Objects.requireNonNull(command);
