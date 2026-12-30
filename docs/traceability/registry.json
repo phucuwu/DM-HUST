@@ -52822,6 +52822,18 @@
         "AC-S2-F15-004-05"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-004-509",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/GeneratedObligationGuardIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.GeneratedObligationGuardIT",
+      "method": "aNoChargeBasisWithoutLinesCannotProveItsRoomsAndBlocks",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-16"
+      ]
     }
   ],
   "db_links": [

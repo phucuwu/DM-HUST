@@ -211,6 +211,46 @@ class GeneratedObligationGuardIT {
 
   @Test
   @Tag("AC-S2-F15-004-05")
+  @Tag("BR-RT-16")
+  void aNoChargeBasisWithoutLinesCannotProveItsRoomsAndBlocks() throws Exception {
+    var f = fixture();
+    UUID student = f.housing.student();
+    // A valid retained basis of an empty calculation: absent lines are not room non-membership.
+    UUID empty =
+        result(
+            f,
+            student,
+            NOV,
+            "NO_CHARGE",
+            """
+            {"version":"F15-SOURCE-ADMISSION-v1","sourceFingerprint":"synthetic","sources":{},
+             "lines":[],"totalVnd":"0"}
+            """);
+
+    for (var scope :
+        List.of(
+            change(Set.of(f.roomC), Set.of(), Set.of(), start(OCT), null),
+            change(Set.of(), Set.of(f.typeY.id()), Set.of(), start(NOV), start(DEC)))) {
+      var check = check(f, scope);
+      assertThat(check.allowed()).isFalse();
+      assertThat(check.conflicts())
+          .singleElement()
+          .satisfies(c -> {
+            assertThat(c.kind()).isEqualTo(ConflictKind.NO_CHARGE_RESULT);
+            assertThat(c.monthResultId()).isEqualTo(empty);
+            assertThat(c.studentId()).isEqualTo(student);
+            assertThat(c.invoiceId()).isEmpty();
+            assertThat(c.roomId()).isEmpty();
+            assertThat(c.roomTypeId()).isEmpty();
+          });
+    }
+    // Outside its month the result protects nothing.
+    assertThat(check(f, change(Set.of(f.roomC), Set.of(), Set.of(), start(DEC), null)).allowed())
+        .isTrue();
+  }
+
+  @Test
+  @Tag("AC-S2-F15-004-05")
   void theCheckJoinsTheCallerTransactionTakesNoLockAndWritesNothing() throws Exception {
     var f = fixture();
     UUID invoice = issue(f, f.student, NOV, f.roomA, f.typeX);

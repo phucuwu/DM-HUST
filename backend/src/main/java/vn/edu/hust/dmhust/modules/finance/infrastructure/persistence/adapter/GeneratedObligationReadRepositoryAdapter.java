@@ -28,9 +28,12 @@ public class GeneratedObligationReadRepositoryAdapter implements GeneratedObliga
    *
    * NO_CHARGE (record 29 G-5): the current NO_CHARGE results of the window whose student is in
    * scope or whose retained basis (F15-SOURCE-ADMISSION-v1) has a line of an affected room or room
-   * type. A basis in another shape, or a line whose room or room type is not a UUID, cannot show
-   * which rooms the result covered, so it blocks any room or room-type scoped change (fail-closed,
-   * as MeterReplacement does). PREVIEW results are not obligations and are not read.
+   * type. A basis in another shape, a basis without lines, or a line whose room or room type is
+   * not a UUID cannot show which rooms the result covered, so it blocks any room or room-type
+   * scoped change (fail-closed, as MeterReplacement does). Absent lines never prove room
+   * non-membership, and the retained sources object is opaque and names no rooms reliably (as
+   * UnissuedUtilityCorrectionTargetReadRepositoryAdapter also holds). PREVIEW results are not
+   * obligations and are not read.
    *
    * Indexes: only the issued room path has one candidate (PR #187); the room-type, student and
    * NO_CHARGE paths scan. New indexes need a reviewed changeset with G6 (record 29 R-8/G-8).
@@ -55,8 +58,10 @@ public class GeneratedObligationReadRepositoryAdapter implements GeneratedObliga
       no_charge_basis AS (
         SELECT m.id AS result_id,m.state,m.student_account_id,m.billing_month,
                m.current_revision_id,v.basis_json,
-               COALESCE(v.basis_json->>'version'='F15-SOURCE-ADMISSION-v1'
-                        AND jsonb_typeof(v.basis_json->'lines')='array',false) AS known
+               CASE WHEN v.basis_json->>'version'='F15-SOURCE-ADMISSION-v1'
+                         AND jsonb_typeof(v.basis_json->'lines')='array'
+                    THEN jsonb_array_length(v.basis_json->'lines')>0
+                    ELSE false END AS known
         FROM finance_month_result m
         JOIN finance_month_result_revision v ON v.id=m.current_revision_id
         WHERE m.state='NO_CHARGE'
