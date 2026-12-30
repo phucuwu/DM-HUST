@@ -1,5 +1,5 @@
 import type { Me, Role } from '../../api/types'
-import { applications, housing, residency, text } from '../../shared/messages'
+import { applications, housing, notices, residency, text } from '../../shared/messages'
 
 // What each role may open and see in the menu, from backend/docs/ba/access-control-matrix.md and
 // the field matrix in specs/003-student-accounts/spec.md. Only pages that exist are listed
@@ -60,6 +60,8 @@ export const paths = {
   cancellationRequests: '/yeu-cau-huy-cho',
   workLists: '/can-xu-ly',
   clearances: '/hoan-tat-tra-phong',
+  // S2-F26
+  notices: '/thong-bao',
   home: '/',
 } as const
 
@@ -96,6 +98,8 @@ const ROUTES: { path: string; roles: Rule; prefix?: boolean }[] = [
   { path: paths.rooms, roles: DIRECTORY_ROLES, prefix: true },
   { path: paths.occupancy, roles: DASHBOARD_ROLES },
   { path: paths.roomHistory, roles: HISTORY_ROLES },
+  // S2-F26
+  { path: paths.notices, roles: ['STUDENT'] },
 ]
 
 const NAV: (NavItem & { roles: Rule })[] = [
@@ -119,6 +123,8 @@ const NAV: (NavItem & { roles: Rule })[] = [
   { to: paths.roomTypes, get label() { return housing.nav.roomTypes }, roles: ROOM_TYPE_READERS },
   { to: paths.rooms, get label() { return housing.nav.rooms }, roles: DIRECTORY_ROLES },
   { to: paths.roomHistory, get label() { return housing.nav.history }, roles: HISTORY_ROLES },
+  // S2-F26
+  { to: paths.notices, get label() { return notices.nav.notices }, roles: ['STUDENT'] },
 ]
 
 const allows = (rule: Rule, roles: Role[]) => rule === 'any' || rule.some((r) => roles.includes(r))

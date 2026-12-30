@@ -15,10 +15,10 @@ Tests first, one Vitest test per AC, its name starting with the AC ID. **Gate**:
 
 ## Phase 2: Notices and preference (US-001 to 003)
 
-- [ ] T006 Tests AC-S2-F26-001-01 to 001-04, 002-01 to 002-04, 003-01 to 003-03 in `features/notices/notices.test.tsx`
-- [ ] T007 `features/notices/api.ts`, `helpers.ts` (kind texts, targets)
-- [ ] T008 `useUnreadCount.ts`; number in `shared/ui/NavList.tsx` and `AppShell.tsx` (S)
-- [ ] T009 `NoticesPage.tsx`, `EmailPreference.tsx`; route, menu entry and icon in `permissions.ts`, `routes.tsx`, `NavList.tsx` (S)
+- [x] T006 Tests AC-S2-F26-001-01 to 001-04, 002-01 to 002-04, 003-01 to 003-03 in `features/notices/notices.test.tsx`
+- [x] T007 `features/notices/api.ts`, `helpers.ts` (kind texts, targets)
+- [x] T008 `useUnreadCount.ts`; number in `shared/ui/NavList.tsx` and `AppShell.tsx` (S)
+- [x] T009 `NoticesPage.tsx`, `EmailPreference.tsx`; route, menu entry and icon in `permissions.ts`, `routes.tsx`, `NavList.tsx` (S)
 
 ## Phase 3: Failed emails (US-004, 005)
 

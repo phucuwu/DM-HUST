@@ -31,6 +31,7 @@ import { AssignmentsPage } from '../features/residency/staff/AssignmentsPage'
 import { CancellationRequestsPage } from '../features/residency/staff/CancellationRequestsPage'
 import { ClearancesPage } from '../features/residency/staff/ClearancesPage'
 import { WorkListsPage } from '../features/residency/staff/WorkListsPage'
+import { NoticesPage } from '../features/notices/NoticesPage'
 import { StaffHomePage } from '../features/home/StaffHomePage'
 import { StudentHomePage } from '../features/home/StudentHomePage'
 import { CorrectionRequestPage } from '../features/profile/CorrectionRequestPage'
@@ -112,6 +113,10 @@ export function AppRoutes() {
             </Route>
             <Route element={<RequireRole roles={HISTORY_ROLES} />}>
               <Route path={paths.roomHistory} element={<RoomHistoryPage />} />
+            </Route>
+            {/* S2-F26 */}
+            <Route element={<RequireRole roles={['STUDENT']} />}>
+              <Route path={paths.notices} element={<NoticesPage />} />
             </Route>
             <Route path="*" element={<NotFoundPage />} />
           </Route>
