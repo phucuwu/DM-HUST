@@ -117,7 +117,7 @@ On `feat/s3-f19-refactor`, shared machine, no full `./mvnw verify` (by instructi
 
 | Check | Result |
 | --- | --- |
-| `./mvnw test` | PASS, 782 tests before the last two test classes; re-run after them, see the branch report |
+| `./mvnw test` | PASS, 787 tests, 0 skipped (after the last commit) |
 | `spotbugs:check` | PASS, `BugInstance size is 0` with 40 exclusions |
 | Spotless | PASS |
 | ITs (28 classes): 14 Finance HTTP ITs; identity, audit, correction and audit-emission ITs; `OpenApiContentIT` | PASS, 142 tests |
