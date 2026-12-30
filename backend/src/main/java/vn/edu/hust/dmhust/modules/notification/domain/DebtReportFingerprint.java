@@ -10,9 +10,9 @@ import java.util.Objects;
 
 /**
  * The {@code resultFingerprint} of a debt report (research R-06): a SHA-256 over the reference, the
- * applied filters, the source contract revision, the ordered rows and the flags. The CSV request
- * repeats it; a recomputed report with another fingerprint is a changed result (AC-S2-F17-007-02).
- * Pure Java.
+ * applied filters, the source contract revision, the ordered rows, their students' labels and the
+ * flags. The CSV request repeats it; a recomputed report with another fingerprint is a changed
+ * result (AC-S2-F17-007-02). Pure Java.
  */
 public final class DebtReportFingerprint {
 
@@ -21,6 +21,7 @@ public final class DebtReportFingerprint {
   /**
    * @param filters the canonical text of the applied filters
    * @param sourceRevision the revision of the balance source the rows were read from
+   * @param students the canonical text of each shown student label, in row order
    * @param flags the canonical text of each flag, in report order
    * @return 64 lower-case hexadecimal characters
    */
@@ -30,6 +31,7 @@ public final class DebtReportFingerprint {
       String filters,
       String sourceRevision,
       List<DebtReportLine> lines,
+      List<String> students,
       List<String> flags) {
     StringBuilder text = new StringBuilder(256 + lines.size() * 160);
     field(text, "reference", Objects.requireNonNull(reference).toString());
@@ -52,6 +54,9 @@ public final class DebtReportFingerprint {
               String.valueOf(line.netConfirmedReceipts()),
               String.valueOf(line.outstanding()),
               String.valueOf(line.credit())));
+    }
+    for (String student : students) {
+      field(text, "student", student);
     }
     for (String flag : flags) {
       field(text, "flag", flag);
