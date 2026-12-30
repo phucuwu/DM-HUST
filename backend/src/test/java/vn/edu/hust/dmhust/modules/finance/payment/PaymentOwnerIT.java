@@ -2,16 +2,25 @@ package vn.edu.hust.dmhust.modules.finance.payment;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
+import jakarta.servlet.http.Cookie;
+import java.io.ByteArrayOutputStream;
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Base64;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.PDPage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -19,8 +28,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.mock.web.MockPart;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -54,6 +65,7 @@ import vn.edu.hust.dmhust.support.TestSessions;
 class PaymentOwnerIT {
   private static final String URL = SharedPostgres.freshDatabase();
   private static final String INVOICES = "/api/me/invoices";
+  private static final String HISTORY_CSRF = "f16-history-csrf";
 
   @DynamicPropertySource
   static void database(DynamicPropertyRegistry properties) {
@@ -212,6 +224,193 @@ class PaymentOwnerIT {
         .isEqualTo(OpenApiContractSupport.responseCodes(expected));
     assertThat(OpenApiContractSupport.queryAndPathParameters(actual))
         .isEqualTo(OpenApiContractSupport.queryAndPathParameters(expected));
+  }
+
+  @Test
+  @Tag("AC-S2-F16-001-01")
+  @Tag("BR-AUTH-03")
+  @Tag("BR-AUTH-04")
+  @Tag("BR-AUTH-195")
+  @Tag("BR-S2-PAY-02")
+  void listsOwnIssuedHistoryAfterCheckout() throws Exception {
+    var owner = approvedStudent("f16-history-graduate", "GRADUATED");
+    checkedOut(owner);
+    var foreign = approvedStudent("f16-history-other", "STUDYING");
+    var reviewer = sessions.staff("f16-history-reviewer", RoleCode.FINANCE_STAFF);
+    UUID oldInvoice = issue(owner, LocalDate.of(2026, 11, 1), 100);
+    UUID latest = issue(owner, LocalDate.of(2026, 12, 1), 200);
+    UUID foreignInvoice = issue(foreign, LocalDate.of(2026, 12, 1), 300);
+    UUID account = historyReceivingAccount();
+    String bankCode = "FT-HISTORY-" + UUID.randomUUID();
+    UUID ownClaim = historyClaim(owner, oldInvoice, "30");
+    UUID foreignClaim = historyClaim(foreign, foreignInvoice, "30");
+    var bankPosting = postHistoryReceipt(reviewer, account, foreignClaim, bankCode);
+    var correction =
+        data(
+            historyCommand(
+                "/api/finance/postings/" + bankPosting.path("activePostingId").asText() + "/correct",
+                reviewer,
+                Map.of("requestId", UUID.randomUUID(), "reason", "Wrong invoice", "targetClaimId", ownClaim)),
+            200);
+    UUID pending = historyClaim(owner, oldInvoice, "15");
+
+    var detail = data(read(INVOICES + "/" + oldInvoice, owner), 200);
+    assertThat(detail.path("id").asText()).isEqualTo(oldInvoice.toString());
+    assertThat(detail.path("invoiceReference").asText()).isNotBlank();
+    assertThat(Instant.parse(detail.path("issuedAt").asText())).isEqualTo(issuedAt);
+    assertThat(detail.path("dueDate").asText()).isEqualTo("2027-02-01");
+    assertThat(detail.path("settlement").asText()).isEqualTo("PARTIALLY_PAID");
+    assertThat(detail.path("originalVnd").asText()).isEqualTo("100");
+    assertThat(detail.path("adjustedVnd").asText()).isEqualTo("100");
+    assertThat(detail.path("netConfirmedVnd").asText()).isEqualTo("30");
+    assertThat(detail.path("outstandingVnd").asText()).isEqualTo("70");
+    assertThat(detail.path("creditVnd").asText()).isEqualTo("0");
+    assertThat(detail.path("overdue").asBoolean()).isFalse();
+    assertThat(detail.path("lines").values())
+        .singleElement()
+        .satisfies(line -> {
+          assertThat(line.path("label").asText()).isNotBlank();
+          assertThat(line.path("amountVnd").asText()).isEqualTo("100");
+        });
+    assertThat(detail.path("adjustments").isArray()).isTrue();
+    assertThat(detail.path("adjustments").values()).isEmpty();
+    assertThat(detail.path("postings").values())
+        .singleElement()
+        .satisfies(posting -> {
+          assertThat(posting.path("kind").asText()).isEqualTo("CORRECTED_POSTING");
+          assertThat(posting.path("id")).isEqualTo(correction.path("correctedPostingId"));
+          assertThat(posting.path("priorPostingId").isNull()).isTrue();
+          assertThat(posting.path("postedAt").asText()).isNotBlank();
+        });
+    assertThat(detail.path("claims").values().stream().map(claim -> claim.path("id").asText()))
+        .containsExactlyInAnyOrder(ownClaim.toString(), pending.toString());
+    assertThat(detail.path("claims").values().stream().map(claim -> claim.path("status").asText()))
+        .containsExactlyInAnyOrder("CONFIRMED", "PENDING");
+    assertThat(detail.toString())
+        .doesNotContain(foreignInvoice.toString(), foreignClaim.toString(), foreign.accountId().toString(),
+            bankPosting.path("activePostingId").asText(), bankPosting.path("receiptId").asText(), bankCode);
+
+    var expectedOrder = List.of(oldInvoice, latest).stream().map(UUID::toString).sorted().toList();
+    for (int page = 0; page < expectedOrder.size(); page++) {
+      var result = data(read(INVOICES + "?sort=issuedAt,desc&size=1&page=" + page, owner), 200);
+      assertThat(result.path("totalElements").asInt()).isEqualTo(2);
+      assertThat(result.path("items").size()).isOne();
+      assertThat(result.path("items").get(0).path("id").asText()).isEqualTo(expectedOrder.get(page));
+    }
+    var latestDetail = data(read(INVOICES + "/" + latest, owner), 200);
+    assertThat(latestDetail.path("outstandingVnd").asText()).isEqualTo("200");
+    assertThat(latestDetail.path("claims").values()).isEmpty();
+
+    var contract = OpenApiContractSupport.repoPath(
+        "specs", "016-s2-invoice-payments", "contracts", "openapi.proposed.json");
+    String detailPath = INVOICES + "/{id}";
+    var expected = OpenApiContractSupport.retainPaths(json.readTree(Files.readString(contract)), detailPath::equals);
+    var actual = OpenApiContractSupport.retainPaths(OpenApiContractSupport.fetchApiDocs(mvc, json), detailPath::equals);
+    assertThat(OpenApiContractSupport.operations(actual)).isEqualTo(OpenApiContractSupport.operations(expected));
+    assertThat(OpenApiContractSupport.responseCodes(actual)).isEqualTo(OpenApiContractSupport.responseCodes(expected));
+    assertThat(OpenApiContractSupport.queryAndPathParameters(actual)).isEqualTo(OpenApiContractSupport.queryAndPathParameters(expected));
+  }
+
+  @Test
+  @Tag("AC-S2-F16-001-02")
+  @Tag("BR-AUTH-03")
+  @Tag("BR-AUTH-04")
+  @Tag("BR-AUTH-195")
+  @Tag("BR-S2-NOT-02")
+  void hidesForeignAndMissingReferences() throws Exception {
+    var owner = approvedStudent("f16-private-history", "STUDYING");
+    var foreign = approvedStudent("f16-history-observer", "STUDYING");
+    UUID invoice = issue(owner, LocalDate.of(2026, 11, 1), 100);
+    String resource = INVOICES + "/" + invoice;
+    var hidden = read(resource, foreign);
+    var absent = read(INVOICES + "/" + UUID.randomUUID(), foreign);
+    assertThat(hidden.getStatus()).isEqualTo(404);
+    assertThat(absent.getStatus()).isEqualTo(404);
+    assertThat(hidden.getContentAsString()).isEqualTo(absent.getContentAsString());
+    assertThat(hidden.getContentAsString()).doesNotContain(invoice.toString(), owner.accountId().toString());
+    assertThat(data(read(INVOICES, foreign), 200).path("items").values()).isEmpty();
+    assertThat(read(resource, sessions.student("f16-history-incomplete")).getStatus()).isEqualTo(403);
+    assertThat(read(resource, sessions.staff("f16-history-admin", RoleCode.SYSTEM_ADMINISTRATOR)).getStatus()).isEqualTo(403);
+    assertThat(read(resource, null).getStatus()).isEqualTo(401);
+    assertThat(read(INVOICES + "/invalid-id", foreign).getStatus()).isEqualTo(400);
+    assertThat(read(resource, owner).getStatus()).isEqualTo(200);
+    new IdentityFixtures(jdbc).deactivate(owner.accountId());
+    assertThat(read(resource, owner).getStatus()).isIn(401, 403);
+  }
+
+  private UUID historyReceivingAccount() {
+    UUID account = UUID.randomUUID();
+    jdbc.update(
+        "INSERT INTO finance_receiving_account(id, bank, account_number) VALUES (?, 'MB', '0000000178')",
+        account);
+    Instant start = Instant.parse("2026-12-28T00:00:00Z");
+    jdbc.update(
+        """
+        INSERT INTO finance_receiving_instruction_version
+          (id, account_id, beneficiary, effective_from, reason, recorded_by, recorded_at)
+        VALUES (?, ?, 'Fixture dormitory', ?, 'History test destination', ?, ?)
+        """,
+        UUID.randomUUID(), account, Timestamp.from(start), finance, Timestamp.from(start));
+    return account;
+  }
+
+  private UUID historyClaim(TestSessions.Session owner, UUID invoice, String amount) throws Exception {
+    byte[] png = Base64.getDecoder().decode(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4//8/AAX+Av4N70a4AAAAAElFTkSuQmCC");
+    var call = multipart(INVOICES + "/" + invoice + "/payment-claims")
+        .part(
+            historyPart("evidence", "receipt.png", png, MediaType.IMAGE_PNG),
+            historyText("requestId", UUID.randomUUID().toString()),
+            historyText("reportedDate", "2026-12-29"),
+            historyText("reportedAmountVnd", amount),
+            historyText("reportedReference", "Fixture reference"))
+        .cookie(owner.cookie(), new Cookie("XSRF-TOKEN", HISTORY_CSRF))
+        .header("X-XSRF-TOKEN", HISTORY_CSRF);
+    return UUID.fromString(data(mvc.perform(call).andReturn().getResponse(), 200).path("id").asText());
+  }
+
+  private JsonNode postHistoryReceipt(TestSessions.Session reviewer, UUID account, UUID claim, String code)
+      throws Exception {
+    byte[] proof;
+    try (var pdf = new PDDocument(); var output = new ByteArrayOutputStream()) {
+      pdf.addPage(new PDPage());
+      pdf.save(output);
+      proof = output.toByteArray();
+    }
+    var call = multipart("/api/finance/payment-claims/" + claim + "/confirm")
+        .part(
+            historyPart("bankExtract", "bank.pdf", proof, MediaType.APPLICATION_PDF),
+            historyText("requestId", UUID.randomUUID().toString()),
+            historyText("receivingAccountId", account.toString()),
+            historyText("canonicalBankId", code),
+            historyText("receivedDate", "2026-12-29"),
+            historyText("receivedAt", "2026-12-29T00:00:00Z"),
+            historyText("creditedCurrency", "VND"),
+            historyText("creditedAmountVnd", "30"))
+        .cookie(reviewer.cookie(), new Cookie("XSRF-TOKEN", HISTORY_CSRF))
+        .header("X-XSRF-TOKEN", HISTORY_CSRF);
+    return data(mvc.perform(call).andReturn().getResponse(), 200);
+  }
+
+  private MockHttpServletResponse historyCommand(String path, TestSessions.Session actor, Map<String, Object> body)
+      throws Exception {
+    return mvc.perform(
+        post(path)
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(json.writeValueAsString(body))
+            .cookie(actor.cookie(), new Cookie("XSRF-TOKEN", HISTORY_CSRF))
+            .header("X-XSRF-TOKEN", HISTORY_CSRF))
+        .andReturn().getResponse();
+  }
+
+  private static MockPart historyText(String name, String value) {
+    return new MockPart(name, value.getBytes(StandardCharsets.UTF_8));
+  }
+
+  private static MockPart historyPart(String name, String filename, byte[] bytes, MediaType mediaType) {
+    var part = new MockPart(name, filename, bytes);
+    part.getHeaders().setContentType(mediaType);
+    return part;
   }
 
   private TestSessions.Session approvedStudent(String prefix, String enrollment) {
