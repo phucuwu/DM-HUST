@@ -212,15 +212,15 @@ Nothing in the service deletes financial evidence, and database triggers refuse 
 
 ### Upgrade regression evidence
 
-T004. `InvoicePaymentMigrationIT` upgrades two databases that already hold data through the whole production master: one built from the Sprint 1 changelogs, and one that stops before Finance changelog 019. The FinanceMasterActivationIT cases written with each slice stay as they are.
+T004. `InvoicePaymentMigrationIT` upgrades two databases that already hold data through the whole production master: one built from the Sprint 1 changelogs, and one that stops before the first F16 changelog (024), which is `main` before F16. The FinanceMasterActivationIT cases written with each slice stay as they are.
 
 | Checked after the upgrade | Sprint 1 database | Pre-F16 database |
 | --- | --- | --- |
-| Every earlier row, in its earlier columns | accounts, profile, room, assignment, audit | the same, with stay, invoice, ledger, adjustment and meter evidence |
+| Every earlier row, in its earlier columns | accounts, profile, room, assignment, audit | the same, with stay, invoice, ledger, adjustment, meter evidence and an F15 receipt with its posting action |
 | Every earlier changeset and checksum | unchanged | unchanged |
 | Columns, constraints, indexes and triggers | equal to a fresh database | equal to a fresh database |
-| Claim, receipt and posting action tables | empty | empty |
-| The real service start | applies nothing more; Hibernate validates | the same; the invoice still owes 70 after a 30 adjustment on 100 |
+| Claim, bank receipt and active posting tables | empty | empty; the F15 action keeps no claim |
+| The real service start | applies nothing more; Hibernate validates | the same; the invoice of 100, paid 100 and adjusted by 30, still shows a credit of 30 |
 
 The slices were merged before this class existed, so it has no tests-first run.
 
@@ -244,3 +244,20 @@ T005. `PaymentOpenApiIT` reads the operations from `contracts/openapi.proposed.j
 Its first run failed on `listMyInvoices` and `readMyPaymentActionInvoices`: their published 200 responses did not describe the fields the contract lists. The controller now documents them. The JSON the service returns did not change.
 
 **G1.** The grants of the shared reference criterion AC-S2-F16-001-02 are confirmed per slice above: [invoice reads](#student-invoice-read-contract-confirmation), [claims and evidence](#pending-claim-contract-confirmation) and [notice links](#payment-action-invoice-link-confirmation).
+
+### Migration and lock contract
+
+T003. The [applied order](data-model.md#applied-order) and the [lock schedule](data-model.md#lock-schedule) describe the code on the branch that brings F16 onto `main` at `684d020f`.
+
+| Check | Evidence |
+| --- | --- |
+| Fresh, Sprint 1 and pre-F16 databases end with the same schema | `InvoicePaymentMigrationIT` |
+| Changelogs 024 to 028 apply in order and keep earlier rows | `FinanceMasterActivationIT` |
+| F15 receipt posting, with partial reversals, still works on the extended table | `ReceiptPostingIT`, `PaymentActionPostingIT` |
+| Confirmation, correction, move and rollback on the shared tables | `ReceiptVerificationIT`, `PaymentReconciliationIT`, `PaymentOwnerIT` |
+
+**Review still needed, so T003 stays open.** No reviewer has seen this version yet.
+
+- Architect (G6): the columns 027 adds to the shared action table.
+- C-F16 and A: `finance_payment_receipt` keeps the first student after a move between students.
+- Lead: the lock schedule.

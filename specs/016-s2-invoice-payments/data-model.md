@@ -44,6 +44,44 @@ The query derives adjusted charges, net receipts, due, credit and overdue from F
 3. Run Liquibase validation, Hibernate schema validation and a second application start without new changes. Compare actual PK, FK, unique, check, index and trigger definitions across upgrade and fresh databases. Reuse D's room_assignment and residency_stay and platform audit tables. F16 requires no new assignment table or backfill of bank credentials. Build JPA entity mappings only under Finance infrastructure after contract freeze.
 
 
+### Applied order
+
+F15 reached `main` first with `023-finance-payment-receipt-action.xml`, which creates `finance_payment_receipt` and `finance_payment_posting_action` ([payment-action-minimal-v1](../015-s2-metering-billing/contracts/payment-action-minimal-v1.md)). F16's changelogs had never run on `main`, so they are renumbered after it, and F16 extends the shared action table instead of creating its own.
+
+| Changelog | Adds | Needs |
+| --- | --- | --- |
+| `024-finance-payment-claims.xml` | claim, claim evidence, claim decision | `finance_invoice` |
+| `025-finance-receiving-instructions.xml` | receiving account, instruction versions | |
+| `026-finance-receiving-qr.xml` | static QR per instruction version | 025 |
+| `027-finance-bank-receipt-verification.xml` | bank receipt, exception, resolution; `claim_id`, `reason` and the derived `invoice_id` on `finance_payment_posting_action`; the active pointer | 023, 024, 025 |
+| `028-finance-posting-corrections.xml` | one successor per claim posting; a correction reason with visible text | 027 |
+
+| Shared record | How F16 uses it |
+| --- | --- |
+| `finance_payment_receipt` | Same ID as its `finance_bank_receipt`. An unclaimed bank receipt has no student, so this row is written at the first confirmation, with the student of that claim. It is immutable: after a move or a new confirmation for someone else it still names the first student. Ownership is read from the invoices, never from this column. |
+| `finance_payment_posting_action` | CONFIRM fills the target invoice, REVERSE the source, MOVE both. `invoice_id` is generated from them (target, else source), so the composite foreign key still proves that the claim belongs to the invoice. |
+| `claim_id`, `reason` | Null on an action that has no claim, so the rows F15 may already hold stay valid. With a claim, REVERSE and MOVE need a reason and CONFIRM has none. |
+| `expected_receipt_revision` | `UNPOSTED_V1` for a confirmation, the ID of the active action for a correction. F15's own caller counts actions instead. No receipt is posted through both. |
+| `uq_finance_posting_correction_successor` | Covers actions with a claim only. The F15 posting contract allows several partial reversals of one action; F16 always corrects the whole amount. |
+
+### Lock schedule
+
+Every payment command takes its locks in this order and skips the steps it does not need.
+
+| Step | Lock | Taken by |
+| --- | --- | --- |
+| 1 | Actor account, with the permission checked again | all writes |
+| 2 | Student rows, in key order | claim, withdrawal, confirmation, correction, exception with a claim |
+| 3 | `finance_request` replay row of the F16 command | all writes |
+| 4 | F15 replay row, billing guard, then invoices, in key order | confirmation, correction |
+| 5 | Receiving instruction rotation | confirmation, exception, instruction change |
+| 6 | Open exception | confirmation from an exception |
+| 7 | Bank receipt, posting receipt, active pointer | confirmation of a kept receipt, correction |
+| 8 | Claim, with Pending checked again | claim that follows an earlier one, withdrawal, rejection, confirmation, move |
+| 9 | Publication fence | confirmation, rejection, correction |
+
+A claim submission locks its invoice at step 4 without the F15 steps. A new bank receipt is serialized by its unique account and bank code. The action row is inserted last, under the locks on the receipt and its invoices.
+
 ## Constraint mapping for migration review
 
 The student Pending claim slice uses Finance migration `024-finance-payment-claims.xml`. It separates the private attachment, submitted claim and terminal decision into `finance_payment_claim_evidence`, `finance_payment_claim` and `finance_payment_claim_decision`. Each claim references exactly one attachment by its ID. The predecessor FK binds both IDs to the same invoice. An absent decision represents Pending; a decision row has a unique claim key. All three records are append-only under the existing Finance history trigger. This preserves the applied metering evidence checks and existing rows. The JDBC adapter uses the caller transaction and rereads the claim after acquiring its lock to observe a concurrent terminal decision.
