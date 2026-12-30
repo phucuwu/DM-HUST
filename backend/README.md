@@ -140,9 +140,9 @@ After a checkout, two jobs keep the stay's financial clearance up to date with F
 - `dms.accommodation.clearance.enabled` (`true` in `application.yml`, record 33; the environment variable `DMS_ACCOMMODATION_CLEARANCE_ENABLED` overrides it). Set it to `false` to stop both jobs; clearances then stay as they are until it is on again. The automated tests turn it off and call the jobs themselves.
 - A question Finance refuses (C-10 v1 §2) leaves the clearance PENDING as `FINANCE_INCOMPLETE`; the feed moves on and the sweep asks again an hour later. A failed event (for example a database error) is read again at the next poll.
 
-### Finance routes (opt-in)
+### Finance HTTP routes
 
-Every Finance HTTP route has its own `dms.finance.*.enabled` property and is off unless the property is `true`; `application.yml` sets none of them. The correction writes of S2-F15 task list §2.3 follow the same rule:
+Each Finance HTTP route has its own opt-in property, `dms.finance.<name>.enabled`, off unless set to `true`. `application.yml` switches on only the billing batches (record 31, `docs/reviews/sprint2/31-approval-record-s2-f15.md`): `dms.finance.billing-batch-api.enabled: true` publishes `POST /api/finance/billing-batches`, `GET /api/finance/billing-batches/{batchId}` and `POST /api/finance/billing-batches/{batchId}/issue` (`specs/015-s2-metering-billing/contracts/billing-batch-routes.md`). Set it to `false` to take them out of the service and its OpenAPI document. The other Finance properties stay off; tests that need them set them. The correction writes of S2-F15 task list §2.3 follow the same rule:
 
 | Property | Route |
 | --- | --- |
@@ -150,7 +150,7 @@ Every Finance HTTP route has its own `dms.finance.*.enabled` property and is off
 | `dms.finance.adjustment-write-api.enabled` | `POST /api/finance/invoices/{invoiceId}/adjustments` |
 | `dms.finance.result-reopen-api.enabled` | `POST /api/finance/billing-results/{resultId}/reopen` |
 
-They recalculate through the `MonthlyChargeAdmission` bean. While its utility part is unavailable, a correction that affects a generated month result is refused with `409 CORRECTION_CONFLICT` and changes nothing. Contract notes: `specs/015-s2-metering-billing/contracts/http-api.md`.
+They recalculate through the `MonthlyChargeAdmission` bean. A correction whose recalculation is incomplete is refused with `409 CORRECTION_CONFLICT` and changes nothing. Contract notes: `specs/015-s2-metering-billing/contracts/http-api.md`.
 
 ### Container runtime
 
