@@ -1,3 +1,7 @@
+import { QueryClient } from '@tanstack/react-query'
+import type { CorrectionRequest } from '../../api/types'
+import { meQueryKey } from '../auth/api'
+import { addCorrection, correctionSubmission, ownRequestsKey } from './api'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
@@ -110,8 +114,57 @@ describe('US-S1-F07-002 approved profile', () => {
 })
 
 describe('US-S1-F07-003 correction requests', () => {
+  const row = (requestId: string, submittedAt = '2026-01-01T00:00:00Z'): CorrectionRequest => ({
+    requestId, submittedAt, status: 'OPEN', changes: { faculty: 'IT' }, reason: 'Change', decidedAt: null, decisionReason: null,
+  })
+  const page = { items: [row('b')], page: 0, size: 100, totalElements: 1, totalPages: 1 }
+
+  it('AC-S1-F07-003-04 orders ties by ID, caps history and counts a request once', () => {
+    const items = Array.from({ length: 100 }, (_, i) => row(String(i + 100)))
+    const full = { ...page, items, totalElements: 100 }
+    const newer = row('z', '2026-01-01T00:00:00.000001Z')
+    expect(addCorrection(page, newer).items[0]).toEqual(newer)
+    const updated = addCorrection(full, row('100a'))
+    expect(updated.items.map((item) => item.requestId)).toEqual(['100', '100a', ...items.slice(1, 99).map((item) => item.requestId)])
+    expect(updated).toMatchObject({ totalElements: 101, totalPages: 2 })
+    expect(addCorrection(updated, row('100a'))).toBe(updated)
+    expect(addCorrection(page, row('a', '2025-01-01T00:00:00Z')).items[0]).toEqual(row('b'))
+  })
+
+  it('AC-S1-F07-003-01 prevents a stale history read from replacing the accepted row', async () => {
+    const client = new QueryClient()
+    client.setQueryData(meQueryKey, { accountId: 'student' })
+    client.setQueryData(ownRequestsKey, page)
+    let resolve!: (data: typeof page) => void
+    const pending = new Promise<typeof page>((done) => { resolve = done })
+    const read = client.prefetchQuery({ queryKey: ownRequestsKey, queryFn: () => pending })
+    await correctionSubmission(client).accept(row('a'))
+    resolve(page)
+    await read
+    expect(client.getQueryData(ownRequestsKey)).toMatchObject({ items: [row('a'), row('b')] })
+  })
+
+  it('AC-S1-F07-003-01 ignores responses after logout, login or a page change', async () => {
+    const client = new QueryClient()
+    client.setQueryData(meQueryKey, { accountId: 'student' })
+    client.setQueryData(ownRequestsKey, page)
+    const submission = correctionSubmission(client)
+    client.clear()
+    await submission.accept(row('a'))
+    expect(client.getQueryData(ownRequestsKey)).toBeUndefined()
+    client.setQueryData(meQueryKey, { accountId: 'student' })
+    client.setQueryData(ownRequestsKey, page)
+    await submission.accept(row('a'))
+    expect(client.getQueryData(ownRequestsKey)).toEqual(page)
+    const next = correctionSubmission(client)
+    client.setQueryData(ownRequestsKey, { ...page, page: 1 })
+    await next.accept(row('a'))
+    expect(client.getQueryData(ownRequestsKey)).toEqual({ ...page, page: 1 })
+  })
+
   it('AC-S1-F07-003-01 sends only the chosen fields and lists the open request', async () => {
     signInAs('an.nv213001@sis.hust.edu.vn')
+    const calls = countCalls('/api/me/student-profile/correction-requests')
     const box = captureBody('POST', '/api/me/student-profile/correction-requests')
     renderApp('/ho-so/yeu-cau-sua')
     const user = userEvent.setup()
@@ -122,6 +175,7 @@ describe('US-S1-F07-003 correction requests', () => {
     await user.type(screen.getByRole('textbox', { name: 'Lý do' }), 'Đã chuyển ngành từ kỳ 2.')
     await user.click(screen.getByRole('button', { name: 'Gửi yêu cầu' }))
     expect(await screen.findByText('Đang chờ xử lý')).toBeInTheDocument()
+    expect(calls.value).toBe(2) // Initial GET and POST
     expect(box.body).toEqual({ changes: { academicProgram: 'Kỹ thuật Phần mềm' }, reason: 'Đã chuyển ngành từ kỳ 2.' })
   })
 
@@ -143,6 +197,7 @@ describe('US-S1-F07-003 correction requests', () => {
     first.unmount()
 
     signInAs('an.nv213001@sis.hust.edu.vn')
+    const calls = countCalls('/api/me/student-profile/correction-requests')
     failWith('post', '/api/me/student-profile/correction-requests', 409, 'CORRECTION_REQUEST_ALREADY_OPEN')
     renderApp('/ho-so/yeu-cau-sua')
     const user = userEvent.setup()
@@ -151,6 +206,7 @@ describe('US-S1-F07-003 correction requests', () => {
     await user.type(screen.getByRole('textbox', { name: 'Lý do' }), 'Sai dấu.')
     await user.click(screen.getByRole('button', { name: 'Gửi yêu cầu' }))
     expect(await screen.findByText('Bạn đang có một yêu cầu chờ xử lý. Mỗi lúc chỉ được có một yêu cầu.')).toBeInTheDocument()
+    await waitFor(() => expect(calls.value).toBe(3)) // Initial GET, conflicting POST and refresh
   })
 
   it('AC-S1-F07-003-04 lists own requests with status, values and reasons', async () => {

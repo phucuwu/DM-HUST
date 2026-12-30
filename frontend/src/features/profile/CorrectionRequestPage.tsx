@@ -11,7 +11,7 @@ import { Notice, SubmitButton, TextInput } from '../../shared/ui/form'
 import { LoadingState } from '../../shared/ui/LoadingState'
 import { emailError, serverFieldErrors, type FieldErrors } from '../auth/validation'
 import { valueText } from './valueText'
-import { ownRequestsKey, submitCorrectionRequest, useOwnRequests } from './api'
+import { correctionSubmission, submitCorrectionRequest, useOwnRequests } from './api'
 import { PageTitle } from '../../shared/ui/PageTitle'
 
 // Student ID and phone are never offered (AC-S1-F07-003-01).
@@ -81,14 +81,15 @@ function RequestForm() {
 
     busyRef.current = true
     setBusy(true)
+    const submission = correctionSubmission(queryClient)
     try {
       const changes = Object.fromEntries(chosen.map((f) => [f, (values[f] ?? '').trim()]))
-      await submitCorrectionRequest(changes, reason.trim())
-      await queryClient.invalidateQueries({ queryKey: ownRequestsKey })
+      const created = await submitCorrectionRequest(changes, reason.trim())
+      await submission.accept(created)
     } catch (cause) {
       if (isApiError(cause) && cause.code === ErrorCode.CORRECTION_REQUEST_ALREADY_OPEN) {
         setNotice(pages.correction.openExists)
-        await queryClient.invalidateQueries({ queryKey: ownRequestsKey })
+        await submission.conflict()
       } else if (isApiError(cause) && cause.code === ErrorCode.VALIDATION_FAILED) {
         setErrors(serverFieldErrors(cause.details, {}))
       } else setNotice(messageFor(isApiError(cause) ? cause.code : ErrorCode.UNKNOWN))
