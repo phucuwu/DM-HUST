@@ -47,6 +47,21 @@ export const en: Dictionary = {
     EVIDENCE_REQUIRED: 'Your profile has no document for the priority category you claimed.',
     EVIDENCE_QUOTA_EXCEEDED: 'You have uploaded too many documents, so no more can be added. Please contact the dormitory office.',
     REVIEW_CLOSED: 'The review deadline of the intake has passed.',
+    NOT_FOUND: 'This record no longer exists. The page was reloaded.',
+    PROFILE_VERSION_CONFLICT: 'The profile was just changed elsewhere. The page was reloaded; please try again.',
+    PROFILE_STATE_CONFLICT: 'The current status of the profile does not allow this.',
+    LAST_ADMINISTRATOR: 'The last administrator cannot be deactivated.',
+    STUDENT_ID_TAKEN: 'This Student ID is already used.',
+    CORRECTION_REQUEST_ALREADY_OPEN: 'You already have a correction request waiting.',
+    CORRECTION_REQUEST_STATE_CONFLICT: 'This correction request was already handled.',
+  },
+  fieldErrorText: {
+    FIELD_NOT_EDITABLE: 'This field cannot be changed.',
+    INVALID: 'This value is not valid.',
+    REQUIRED: 'Enter or choose a value.',
+    TOO_LARGE: 'The file is too large (5 MB at most).',
+    TOO_MANY: 'Too many files.',
+    UNSUPPORTED_TYPE: 'Only PDF, JPG or PNG files are accepted.',
   },
   genericError: 'Something went wrong. Please try again.',
   text: {
@@ -71,6 +86,7 @@ export const en: Dictionary = {
     },
     openMenu: 'Open menu',
     closeMenu: 'Close menu',
+    menu: 'Menu',
     mainNav: 'Main navigation',
     retry: 'Try again',
     backHome: 'Back to home',
@@ -201,6 +217,7 @@ export const en: Dictionary = {
   actorRoleLabel: {
     STUDENT: 'Student',
     HOUSING_MANAGER: 'Housing Manager',
+    ACCOMMODATION_STAFF: 'Accommodation Staff',
     SYSTEM_ADMINISTRATOR: 'System Administrator',
     UNKNOWN: 'Unknown',
   },
@@ -221,6 +238,7 @@ export const en: Dictionary = {
       submittedAt: 'Submitted',
       prev: 'Previous page',
       pagination: 'Pagination',
+      showAllRows: 'Show all rows for search and printing',
       next: 'Next page',
       page: (page: number, total: number) => `Page ${page} of ${total}`,
     },
@@ -409,7 +427,7 @@ export const en: Dictionary = {
     reviseCapacity: 'Change capacity',
     newCapacity: 'New capacity',
     capacityRevised: 'Capacity changed.',
-    capacityNote: 'Only possible while no room uses this type.',
+    capacityNote: 'Only possible while no room uses this type and no month has been billed.',
     generatedObligations: (months: readonly string[]) => {
       const names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
       const month = (m: string) => `${names[Number(m.slice(5, 7)) - 1]} ${m.slice(0, 4)}`

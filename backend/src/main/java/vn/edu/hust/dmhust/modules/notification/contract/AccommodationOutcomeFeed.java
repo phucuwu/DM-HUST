@@ -6,8 +6,9 @@ package vn.edu.hust.dmhust.modules.notification.contract;
  * CANCELLATION_REQUEST_DECIDED; an approved cancellation request is one event (record 11 X-2).
  *
  * <p>Rules: a snapshot read that takes no lock; events written in the producer's command
- * transaction, none for a rolled-back command; gapless ascending positions; the producer never
- * waits for 2.08.
+ * transaction, none for a rolled-back command; positions ascending in commit order (S2-F14 record
+ * 26 Q13-A-2); the producer never waits for 2.08. Implemented by {@code
+ * accommodation.infrastructure.notification.AccommodationOutcomeFeedAdapter} (record 22 D-2).
  */
 public interface AccommodationOutcomeFeed {
 

@@ -36,6 +36,7 @@ public class FinancialReadinessDouble
   private final List<Asked> asked = new ArrayList<>();
   private String coveredRevision;
   private boolean failing;
+  private RuntimeException refusal;
 
   public synchronized void reset() {
     blocks.clear();
@@ -43,6 +44,7 @@ public class FinancialReadinessDouble
     asked.clear();
     coveredRevision = null;
     failing = false;
+    refusal = null;
   }
 
   /** The student's readiness from now on; without a block the student is ready. */
@@ -57,6 +59,19 @@ public class FinancialReadinessDouble
 
   public synchronized void failing(boolean fail) {
     failing = fail;
+  }
+
+  /** Every question is refused, as C-10 v1 §2 refuses one before any effect. */
+  public synchronized void refusing(boolean refuse) {
+    refusal =
+        refuse
+            ? new IllegalArgumentException("The stay has no residency segment in the window")
+            : null;
+  }
+
+  /** Every question is refused with this exception. */
+  public synchronized void refusingWith(RuntimeException exception) {
+    refusal = exception;
   }
 
   public synchronized List<Asked> asked() {
@@ -89,6 +104,9 @@ public class FinancialReadinessDouble
       BalanceReference reference) {
     if (failing) {
       throw new IllegalStateException("Finance is unavailable");
+    }
+    if (refusal != null) {
+      throw refusal;
     }
     asked.add(new Asked(studentId, stayId, expectedStayRevision, stayFrom, stayToExclusive));
     Set<ReadinessBlock> now =

@@ -17,6 +17,7 @@ public final class ReadFinanceEvidenceHandler {
 
   // TRACE: US-S2-F15-001
   // TRACE: AC-S2-F15-001-01 AC-S2-F15-001-03 BR-AUTH-03 BR-AUTH-04 BR-AUTH-49
+  // TRACE: US-S2-F15-010 AC-S2-F15-010-04 BR-S2-NOT-02
   // TRACE: US-S2-F15-002 AC-S2-F15-002-02 AC-S2-F15-002-07
   public Optional<ReadEvidenceHandler.Verified> read(Supplier<UUID> id) {
     actors.requireRead(Operation.FINANCE_EVIDENCE_READ);

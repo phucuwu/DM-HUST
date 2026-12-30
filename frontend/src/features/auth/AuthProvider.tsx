@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, type ReactNode } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useLocation, useNavigate } from 'react-router'
 import { setApiListener } from '../../api/client'
+import { clearLocalizedMessages } from '../../shared/messages'
 import { fetchMe, login, logout, meQueryKey, PASSWORD_GATE, type MeResult } from './api'
 import { AuthContext, type AuthContextValue, type AuthState } from './authContext'
 import { gateFor, paths } from './permissions'
@@ -20,6 +21,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     (to: string) => {
       queryClient.clear()
       queryClient.setQueryData(meQueryKey, null)
+      clearLocalizedMessages()
       navigate(to, { replace: true })
     },
     [queryClient, navigate],

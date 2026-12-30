@@ -5,7 +5,7 @@ import { Link, useParams } from 'react-router'
 import { ErrorCode, isApiError } from '../../api/errors'
 import type { EnrollmentStatus, Gender, ProfileCorrection, StudentProfileView } from '../../api/types'
 import { formatDate } from '../../shared/format'
-import { accountStatusLabel, actorRoleLabel, enrollmentLabel, fieldLabel, genderLabel, messageFor, pages, profileStatusLabel, text } from '../../shared/messages'
+import { accountStatusLabel, actorRoleLabel, enrollmentLabel, fieldLabel, fieldMessage, genderLabel, messageFor, pages, profileStatusLabel, text } from '../../shared/messages'
 import { ConfirmDialog, Dialog } from '../../shared/ui/Dialog'
 import { ErrorState } from '../../shared/ui/ErrorState'
 import { Field } from '../../shared/ui/Field'
@@ -82,7 +82,7 @@ function CorrectionForm({ profile, onDone }: { profile: StudentProfileView; onDo
         onDone(pages.students.versionConflict)
       } else if (code === ErrorCode.PROFILE_STATE_CONFLICT) setNotice(pages.students.stateConflict)
       else if (code === ErrorCode.VALIDATION_FAILED && isApiError(cause)) {
-        setErrors(Object.fromEntries(cause.details.map((d) => [d.field, text.form.fieldInvalid])))
+        setErrors(Object.fromEntries(cause.details.map((d) => [d.field, fieldMessage(d.code)])))
       } else setNotice(messageFor(code))
     } finally {
       setBusy(false)
