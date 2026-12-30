@@ -56026,7 +56026,7 @@
     },
     {
       "id": "TC-S3-F22-001-11",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/system\\DepartureClearanceJourneyIT.java",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/system/DepartureClearanceJourneyIT.java",
       "class_name": "vn.edu.hust.dmhust.system.DepartureClearanceJourneyIT",
       "method": "j21AnIssuedInvoiceThenACheckoutReleasesTheBed",
       "ac_ids": [
@@ -56036,7 +56036,7 @@
     },
     {
       "id": "TC-S3-F22-001-12",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/system\\DepartureClearanceJourneyIT.java",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/system/DepartureClearanceJourneyIT.java",
       "class_name": "vn.edu.hust.dmhust.system.DepartureClearanceJourneyIT",
       "method": "j22ClearanceStaysNotClearedWithPositiveDebtAndAPendingClaim",
       "ac_ids": [
@@ -56046,7 +56046,7 @@
     },
     {
       "id": "TC-S3-F22-001-13",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/system\\DepartureClearanceJourneyIT.java",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/system/DepartureClearanceJourneyIT.java",
       "class_name": "vn.edu.hust.dmhust.system.DepartureClearanceJourneyIT",
       "method": "j23ClearanceIsClearedAfterTheConfirmedReceipt",
       "ac_ids": [
@@ -56056,7 +56056,7 @@
     },
     {
       "id": "TC-S3-F22-001-25",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/system\\JourneyBlockedStepIT.java",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/system/JourneyBlockedStepIT.java",
       "class_name": "vn.edu.hust.dmhust.system.JourneyBlockedStepIT",
       "method": "aStepWithAMissingRouteIsSkippedAndLoggedBlockedWithItsDependantsAndNeverPassed",
       "ac_ids": [
@@ -56066,7 +56066,7 @@
     },
     {
       "id": "TC-S3-F22-001-24",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/system\\LastBedRaceIT.java",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/system/LastBedRaceIT.java",
       "class_name": "vn.edu.hust.dmhust.system.LastBedRaceIT",
       "method": "twoConcurrentAllocationsForTheLastBedLeaveExactlyOneAssignment",
       "ac_ids": [
@@ -56076,7 +56076,7 @@
     },
     {
       "id": "TC-S3-F22-003-05",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/system\\LoadSeedSchemaIT.java",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/system/LoadSeedSchemaIT.java",
       "class_name": "vn.edu.hust.dmhust.system.LoadSeedSchemaIT",
       "method": "theSeedLoadsIntoTheSchemaWithinCapacityAndEverySeededAccountSignsIn",
       "ac_ids": [
@@ -56086,7 +56086,7 @@
     },
     {
       "id": "TC-S3-F22-001-01",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/system\\RegistrationToPaymentJourneyIT.java",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/system/RegistrationToPaymentJourneyIT.java",
       "class_name": "vn.edu.hust.dmhust.system.RegistrationToPaymentJourneyIT",
       "method": "j11TheStudentRegistersSignsInAndSubmitsTheProfile",
       "ac_ids": [
@@ -56096,7 +56096,7 @@
     },
     {
       "id": "TC-S3-F22-001-02",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/system\\RegistrationToPaymentJourneyIT.java",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/system/RegistrationToPaymentJourneyIT.java",
       "class_name": "vn.edu.hust.dmhust.system.RegistrationToPaymentJourneyIT",
       "method": "j12AccommodationStaffApproveTheProfile",
       "ac_ids": [
@@ -56106,7 +56106,7 @@
     },
     {
       "id": "TC-S3-F22-001-03",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/system\\RegistrationToPaymentJourneyIT.java",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/system/RegistrationToPaymentJourneyIT.java",
       "class_name": "vn.edu.hust.dmhust.system.RegistrationToPaymentJourneyIT",
       "method": "j13StaffPublishAnIntakeAndTheStudentApplies",
       "ac_ids": [
@@ -56116,7 +56116,7 @@
     },
     {
       "id": "TC-S3-F22-001-04",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/system\\RegistrationToPaymentJourneyIT.java",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/system/RegistrationToPaymentJourneyIT.java",
       "class_name": "vn.edu.hust.dmhust.system.RegistrationToPaymentJourneyIT",
       "method": "j14StaffApproveTheRankingJobRunsAndTheBedIsAllocatedBeforeTheCutoff",
       "ac_ids": [
@@ -56126,7 +56126,7 @@
     },
     {
       "id": "TC-S3-F22-001-05",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/system\\RegistrationToPaymentJourneyIT.java",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/system/RegistrationToPaymentJourneyIT.java",
       "class_name": "vn.edu.hust.dmhust.system.RegistrationToPaymentJourneyIT",
       "method": "j15StaffCheckTheStudentIn",
       "ac_ids": [
@@ -56136,7 +56136,7 @@
     },
     {
       "id": "TC-S3-F22-001-21",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/system\\RegistrationToPaymentJourneyIT.java",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/system/RegistrationToPaymentJourneyIT.java",
       "class_name": "vn.edu.hust.dmhust.system.RegistrationToPaymentJourneyIT",
       "method": "eachOutcomeOfTheStepsThatRanReachesTheStudentOnceAndTheOtherStudentNone",
       "ac_ids": [
@@ -56146,7 +56146,7 @@
     },
     {
       "id": "TC-S3-F22-001-22",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/system\\RegistrationToPaymentJourneyIT.java",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/system/RegistrationToPaymentJourneyIT.java",
       "class_name": "vn.edu.hust.dmhust.system.RegistrationToPaymentJourneyIT",
       "method": "theOtherStudentIsRefusedOnEveryRecordOfTheJourneyAndNothingChanges",
       "ac_ids": [
@@ -56156,7 +56156,7 @@
     },
     {
       "id": "TC-S3-F22-001-06",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/system\\RegistrationToPaymentJourneyIT.java",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/system/RegistrationToPaymentJourneyIT.java",
       "class_name": "vn.edu.hust.dmhust.system.RegistrationToPaymentJourneyIT",
       "method": "j16MonthEndBillingIssuesOneInvoiceForTheStudentMonth",
       "ac_ids": [
@@ -56166,7 +56166,7 @@
     },
     {
       "id": "TC-S3-F22-001-07",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/system\\RegistrationToPaymentJourneyIT.java",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/system/RegistrationToPaymentJourneyIT.java",
       "class_name": "vn.edu.hust.dmhust.system.RegistrationToPaymentJourneyIT",
       "method": "j17TheStudentReadsTheOwnInvoiceAndSubmitsAPaymentClaim",
       "ac_ids": [
@@ -56176,7 +56176,7 @@
     },
     {
       "id": "TC-S3-F22-001-08",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/system\\RegistrationToPaymentJourneyIT.java",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/system/RegistrationToPaymentJourneyIT.java",
       "class_name": "vn.edu.hust.dmhust.system.RegistrationToPaymentJourneyIT",
       "method": "j18FinanceConfirmsTheReceiptAndThePostedBalanceIsZero",
       "ac_ids": [
@@ -56186,7 +56186,7 @@
     },
     {
       "id": "TC-S3-F22-001-23",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/system\\RegistrationToPaymentJourneyIT.java",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/system/RegistrationToPaymentJourneyIT.java",
       "class_name": "vn.edu.hust.dmhust.system.RegistrationToPaymentJourneyIT",
       "method": "theJourneyInvoiceEqualsTheHandComputedTableAndTheBalanceIsZeroAfterTheReceipt",
       "ac_ids": [
@@ -56676,6 +56676,36 @@
       "method": "aStudentNameCorrectedAfterTheViewIsAChangedResult",
       "ac_ids": [
         "AC-S2-F17-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F22-003-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/system/IntegritySqlIT.java",
+      "class_name": "vn.edu.hust.dmhust.system.IntegritySqlIT",
+      "method": "staysSharingALastAndFirstDayOverfillAOneBedRoom",
+      "ac_ids": [
+        "AC-S3-F22-003-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F22-003-031",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/system/IntegritySqlIT.java",
+      "class_name": "vn.edu.hust.dmhust.system.IntegritySqlIT",
+      "method": "backToBackStaysFitAOneBedRoom",
+      "ac_ids": [
+        "AC-S3-F22-003-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F22-003-032",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/system/IntegritySqlIT.java",
+      "class_name": "vn.edu.hust.dmhust.system.IntegritySqlIT",
+      "method": "anOpenEndedStayOverlapsEveryLaterOne",
+      "ac_ids": [
+        "AC-S3-F22-003-03"
       ],
       "br_ids": []
     }
@@ -61709,6 +61739,16 @@
       "ac_ids": [
         "AC-S3-F22-004-02",
         "AC-S3-F22-004-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DELIVERY-S3-F22-010",
+      "path": "qa/load/lib/notices.js",
+      "kind": "load-script: sustained mark-read pool (Codex finding 5 on PR #312; node --test qa/load/tests/notices.test.mjs)",
+      "ac_ids": [
+        "AC-S3-F22-003-01",
+        "AC-S3-F22-003-02"
       ],
       "br_ids": []
     }

@@ -12,6 +12,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import pass_rate as pr  # noqa: E402
 
+ALL_CI = ["backend-verify=PASS", "frontend-lint=PASS", "frontend-build=PASS", "frontend-test=PASS", "trace-strict=PASS"]
+
 CATALOGUE = """# Contract
 ## Part (a): system cases, counted in the pass rate
 | ID | Step |
@@ -77,7 +79,7 @@ class Fixture:
 class OutcomeMapping(unittest.TestCase):
     # TC-S3-F22-002-02
     def test_blocked_step_log_with_skipped_junit_is_blocked_and_counts_as_not_passed(self):
-        r = pr.compute(Fixture(10).args("--ci", "verify=PASS"))
+        r = pr.compute(Fixture(10).args("--ci", "backend-verify=PASS"))
         by = {c["id"]: c for c in r["cases"]}
         self.assertEqual(by["TC-S3-F22-001-06"]["outcome"], "BLOCKED")
         self.assertIn("billing-batches", by["TC-S3-F22-001-06"]["detail"])
@@ -125,7 +127,7 @@ class RateAndVerdict(unittest.TestCase):
             '<testcase classname="s.J" name="j16"></testcase>'))
         defects = {c: "DEF-1" for c in [f"AC-S1-F02-001-{i:02d}" for i in range(1, 100)]}
         (f.dir / "def.json").write_text(json.dumps(defects))
-        return pr.compute(f.args("--ci", "verify=PASS", "frontend=PASS", "trace=PASS", "--defects", str(f.dir / "def.json")))
+        return pr.compute(f.args("--ci", "backend-verify=PASS", "frontend-lint=PASS", "frontend-build=PASS", "frontend-test=PASS", "trace-strict=PASS", "--defects", str(f.dir / "def.json")))
 
     def test_exactly_95_percent_is_not_met(self):
         r = self._rate(93, 5)  # 95 of 100 pass (2 system + 93 AC)
@@ -144,7 +146,7 @@ class RateAndVerdict(unittest.TestCase):
         self.assertTrue(any("critical" in x for x in r["reasons"]))
 
     def test_blocked_system_case_is_critical(self):
-        r = pr.compute(Fixture(200).args("--ci", "verify=PASS"))
+        r = pr.compute(Fixture(200).args("--ci", "backend-verify=PASS"))
         self.assertIn("TC-S3-F22-001-06", r["critical_not_pass"])
         self.assertEqual(r["verdict"], "not met")
 
@@ -153,7 +155,7 @@ class ReportHeaderAndGates(unittest.TestCase):
     # TC-S3-F22-002-01
     def test_header_names_commit_commands_and_hashed_files(self):
         f = Fixture(1)
-        text = pr.markdown(pr.compute(f.args("--ci", "verify=PASS")))
+        text = pr.markdown(pr.compute(f.args("--ci", "backend-verify=PASS")))
         self.assertIn("`abc123`", text)
         self.assertIn("`./mvnw verify`", text)
         self.assertRegex(text, r"TEST-x\.xml` `[0-9a-f]{64}`")
@@ -162,18 +164,35 @@ class ReportHeaderAndGates(unittest.TestCase):
     # TC-S3-F22-002-03
     def test_missing_or_red_ci_makes_the_criterion_not_met(self):
         f = Fixture(1)
-        for ci in ([], ["verify=FAIL"]):
+        for ci in ([], ["backend-verify=FAIL"]):
             r = pr.compute(f.args("--ci", *ci) if ci else f.args())
             self.assertEqual(r["verdict"], "not met")
-            self.assertIn("CI precondition not recorded as PASS", r["reasons"])
+            self.assertTrue(any(x.startswith("CI precondition not recorded as PASS") for x in r["reasons"]))
+
+    def test_every_required_ci_component_must_be_present_and_pass(self):
+        # Codex finding 6: a partial or wrongly labelled CI list must not satisfy the precondition.
+        f = Fixture(200)
+        cases = {
+            "only backend": ["backend-verify=PASS"],
+            "other labels": ["verify=PASS", "frontend=PASS", "trace=PASS"],
+            "one red": [*ALL_CI[:-1], "trace-strict=FAIL"],
+            "extra label does not replace a missing one": [*ALL_CI[:-1], "lint=PASS"],
+        }
+        for label, ci in cases.items():
+            r = pr.compute(f.args("--ci", *ci))
+            self.assertTrue(any(x.startswith("CI precondition") for x in r["reasons"]), label)
+        r = pr.compute(f.args("--ci", *ALL_CI))
+        self.assertFalse(any(x.startswith("CI precondition") for x in r["reasons"]))
+        text = pr.markdown(pr.compute(f.args("--ci", "backend-verify=PASS")))
+        self.assertIn("- frontend-lint: NOT RECORDED", text)
 
     # TC-S3-F22-002-04
     def test_fail_without_defect_link_stops_the_report(self):
         f = Fixture(1, 1)
         with self.assertRaises(pr.ReportError):
-            pr.compute(f.args("--ci", "verify=PASS"))
+            pr.compute(f.args("--ci", "backend-verify=PASS"))
         self.assertEqual(pr.main([*map(str, [])] + self._argv(f)), 2)
-        pr.compute(f.args("--ci", "verify=PASS", "--draft"))  # working copy only
+        pr.compute(f.args("--ci", "backend-verify=PASS", "--draft"))  # working copy only
 
     def _argv(self, f):
         d = f.dir
@@ -191,6 +210,48 @@ class ReportHeaderAndGates(unittest.TestCase):
         text = pr.markdown(pr.compute(f.args("--benchmarks", str(f.dir / "b.json"))))
         self.assertIn("| SignInPerformanceIT | p95 410 ms | 500 ms | PASS |", text)
         self.assertIn("NOT TESTED", text)
+
+
+class JunitMatching(unittest.TestCase):
+    # Codex finding 3: parameterized and repeated invocations aggregate like trace.py evaluate_test.
+    def _with_cases(self, cases):
+        f = Fixture(1)
+        (f.dir / "TEST-x.xml").write_text(junit([*cases, ("s.J", "j11", "PASS"), ("s.J", "j16", "SKIPPED")]))
+        return {c["id"]: c for c in pr.compute(f.args("--draft"))["cases"]}
+
+    def test_parameterized_invocations_count_for_the_method(self):
+        by = self._with_cases([("x.T", "m1(String)[1]", "PASS"), ("x.T", "m1(String)[2]", "PASS")])
+        self.assertEqual(by["AC-S1-F02-001-01"]["outcome"], "PASS")
+
+    def test_one_failing_invocation_fails_the_ac(self):
+        by = self._with_cases([("x.T", "m1(String)[1]", "PASS"), ("x.T", "m1(String)[2]", "FAIL")])
+        self.assertEqual(by["AC-S1-F02-001-01"]["outcome"], "FAIL")
+
+    def test_repeated_invocations_and_no_prefix_collision(self):
+        by = self._with_cases([("x.T", "m1[1]", "PASS"), ("x.T", "m10", "FAIL")])
+        self.assertEqual(by["AC-S1-F02-001-01"]["outcome"], "PASS")
+
+
+class VitestNames(unittest.TestCase):
+    # Codex finding 4: the AC id is at the start of the leaf name, after any describe prefix.
+    def _vitest_outcome(self, cases):
+        f = Fixture(1, frontend=True)
+        (f.dir / "vitest.xml").write_text(junit(cases))
+        return {c["id"]: c for c in pr.compute(f.args("--draft"))["cases"]}["AC-S1-F06-001-01"]["outcome"]
+
+    def test_describe_prefix_in_the_name(self):
+        self.assertEqual(self._vitest_outcome([("src/a.test.tsx", "US-S1-F06-001 > AC-S1-F06-001-01 renders", "PASS")]), "PASS")
+
+    def test_nested_describes_and_a_failure(self):
+        self.assertEqual(self._vitest_outcome([
+            ("src/a.test.tsx", "Shell > US-S1-F06-001 > AC-S1-F06-001-01 renders", "PASS"),
+            ("src/a.test.tsx", "Shell > AC-S1-F06-001-01 keeps focus", "FAIL")]), "FAIL")
+
+    def test_leaf_only_name_with_describe_in_classname(self):
+        self.assertEqual(self._vitest_outcome([("US-S1-F06-001", "AC-S1-F06-001-01 renders", "PASS")]), "PASS")
+
+    def test_an_ac_id_only_in_a_describe_does_not_count(self):
+        self.assertEqual(self._vitest_outcome([("src/a.test.tsx", "AC-S1-F06-001-01 > renders", "PASS")]), "NOT RUN")
 
 
 if __name__ == "__main__":

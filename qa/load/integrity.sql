@@ -7,7 +7,8 @@
 BEGIN READ ONLY;
 
 -- 1. No room holds more reserving assignments (Allocated or CheckedIn) than its bed capacity on
---    any start date of an assignment (the dates where the count can change upward).
+--    any start date of an assignment (the dates where the count can change upward). Stays
+--    [Jan 1, Jan 2] and [Jan 2, Jan 3] in a one-bed room overlap on Jan 2 (IntegritySqlIT).
 WITH current_type AS (
   SELECT DISTINCT ON (a.room_id) a.room_id, cv.bed_capacity
   FROM room_type_association a
@@ -16,7 +17,9 @@ WITH current_type AS (
   ORDER BY a.room_id, a.effective_from DESC, a.created_at DESC
 ),
 reserving AS (
-  SELECT id, room_id, start_date, coalesce(expected_end_date, DATE '9999-12-31') AS end_date
+  -- expected_end_date is the last day of the stay, inclusive: the reservation runs to 00:00 after it
+  -- (ReservationInterval.ofStay, S2-F14). end_date here is therefore exclusive: the day after.
+  SELECT id, room_id, start_date, coalesce(expected_end_date + 1, DATE '9999-12-31') AS end_date
   FROM room_assignment
   WHERE status IN ('ALLOCATED', 'CHECKED_IN')
 ),

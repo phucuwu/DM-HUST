@@ -21,6 +21,7 @@ import {
   staffEmail,
   password,
 } from './lib/session.js';
+import { NoticePool } from './lib/notices.js';
 
 const PROFILE = __ENV.PROFILE || 'record';
 const STUDENTS = parseInt(__ENV.STUDENTS || '3000', 10);
@@ -125,7 +126,8 @@ function pick() {
 }
 
 let signedIn = false;
-let noticeIds = [];
+// Every own notice, read or not: mark-read is idempotent, so the 5% write share never dries up.
+const notices = new NoticePool();
 
 function home() {
   return read('/api/me/home', 'GET /api/me/home');
@@ -136,8 +138,7 @@ const ACTIONS = {
   notices: () => {
     const res = read('/api/me/notices?page=0&size=20', 'GET /api/me/notices');
     if (res.status === 200) {
-      const items = (res.json('data.items') || []).filter((n) => !n.read);
-      noticeIds = items.map((n) => n.id);
+      notices.remember(res.json('data.items'));
     }
     return res;
   },
@@ -156,9 +157,10 @@ const ACTIONS = {
   applications: () => read('/api/me/applications', 'GET /api/me/applications'),
   profile: () => read('/api/me/student-profile', 'GET /api/me/student-profile'),
   markRead: () => {
-    if (!noticeIds.length) return ACTIONS.notices();
-    const id = noticeIds.shift();
-    return write(`/api/me/notices/${id}/read`, 'POST /api/me/notices/{id}/read', undefined, [200, 204]);
+    // The pool is filled at sign-in; only a student with no notice at all falls back to a read.
+    const id = notices.next();
+    if (id === null) return ACTIONS.notices();
+    return write(`/api/me/notices/${id}/read`, 'POST /api/me/notices/{id}/read', undefined, [204]);
   },
 };
 
@@ -172,6 +174,8 @@ export function student() {
       sleep(think(3, 10));
       return;
     }
+    // Fill the mark-read pool once per VU (a read, outside the weighted mix).
+    ACTIONS.notices();
   }
   keepFresh();
   const res = ACTIONS[pick()]();

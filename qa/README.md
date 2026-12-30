@@ -66,12 +66,15 @@ python3 qa/report/pass_rate.py \
   --junit backend/target/surefire-reports backend/target/failsafe-reports \
   --vitest frontend/target/junit.xml \
   --steps backend/target/system-test/steps.json \
-  --ci verify=PASS frontend=PASS trace=PASS \
+  --ci backend-verify=PASS frontend-lint=PASS frontend-build=PASS frontend-test=PASS trace-strict=PASS \
   --defects build/defects.json --benchmarks build/benchmarks.json \
   --commit "$(git rev-parse HEAD)" --date 2027-01-05 \
   --command "./mvnw verify" --command "npm run test:ci" \
   --out specs/022-s3-system-acceptance-test/reports/execution-report-2027-01-05.md
 python3 -m unittest discover -s qa/report/tests -p 'test_*.py'
+node --test qa/load/tests/notices.test.mjs
 ```
+
+All five CI components must be given and PASS; any other label is listed but never counts.
 
 Exit code 0 = criterion met, 1 = not met, 2 = report stopped (a FAIL without a defect link).

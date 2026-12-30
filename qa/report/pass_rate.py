@@ -32,6 +32,9 @@ OUTCOMES = (PASS, FAIL, BLOCKED, SKIPPED, NOT_RUN)
 DEFAULT_SCOPE_STATUSES = ("ready", "in_progress", "implemented")
 DEFAULT_SCOPE_SPRINTS = ("S1", "S2")
 THRESHOLD = 95.0
+# The CI precondition of contracts/reports.md section 2: every component, each PASS. Any other
+# label is recorded but never stands in for one of these.
+REQUIRED_CI = ("backend-verify", "frontend-lint", "frontend-build", "frontend-test", "trace-strict")
 SYSTEM_CASE_RE = re.compile(r"^\|\s*(TC-S3-F22-001-\d{2})\s*\|\s*([^|]+?)\s*\|")
 AC_ID_RE = re.compile(r"\bAC-S\d-F\d{2}-\d{3}-\d{2}\b")
 
@@ -85,14 +88,17 @@ def junit_results(paths: list[Path]) -> tuple[dict[str, str], list[Path]]:
 
 
 def vitest_results(paths: list[Path]) -> tuple[dict[str, list[str]], list[Path]]:
-    """{AC id: [outcomes]} from Vitest JUnit XML: a test counts for an AC when its name starts
-    with the AC id (frontend/AGENTS.md)."""
+    """{AC id: [outcomes]} from Vitest JUnit XML: a test counts for an AC when its own (leaf) name
+    starts with the AC id (frontend/AGENTS.md). Vitest writes the describe chain into the
+    testcase name, joined by " > " (``US-… > AC-… does x``); newer reporters may move it into
+    ``classname`` and keep only the leaf. Both forms give the leaf, the text after the last " > "."""
     by_ac: dict[str, list[str]] = {}
     files = [p for p in paths if p.is_file()]
     for f in files:
         for tc in ET.parse(f).getroot().iter("testcase"):
             name = tc.get("name", "").strip()
-            m = AC_ID_RE.match(name)
+            leaf = name.rsplit(" > ", 1)[-1].strip()
+            m = AC_ID_RE.match(leaf)
             if not m:
                 continue
             if tc.find("failure") is not None or tc.find("error") is not None:
@@ -103,6 +109,24 @@ def vitest_results(paths: list[Path]) -> tuple[dict[str, list[str]], list[Path]]
                 outcome = PASS
             by_ac.setdefault(m.group(0), []).append(outcome)
     return by_ac, files
+
+
+def junit_outcome(junit: dict[str, str], link: dict) -> str | None:
+    """Outcome of one registry test link, aggregated like trace.py ``evaluate_test``: an explicit
+    ``junit_case_name`` matches exactly; otherwise the method name matches itself and every
+    parameterized or repeated invocation (``method(String)[1]``, ``method[2]``). Worst wins;
+    ``None`` when no testcase matches."""
+    cls, method, explicit = link["class_name"], link["method"], link.get("junit_case_name")
+    found = None
+    for key, outcome in junit.items():
+        k_cls, _, name = key.partition("#")
+        if k_cls != cls:
+            continue
+        if (name == explicit) if explicit else (
+            name == method or name.startswith(method + "(") or name.startswith(method + "[")
+        ):
+            found = outcome if found is None else worst(found, outcome)
+    return found
 
 
 def worst(a: str, b: str) -> str:
@@ -135,10 +159,11 @@ def system_cases(catalogue: Path) -> list[Case]:
 
 
 def system_outcome(case: Case, links: list[dict], junit: dict[str, str], steps: dict[str, dict]) -> None:
-    tests = [f"{l['class_name']}#{l['method']}" for l in links if l["id"] == case.id]
+    mine = [l for l in links if l["id"] == case.id]
+    tests = [f"{l['class_name']}#{l['method']}" for l in mine]
     case.tests = tests
     step = steps.get(case.id)
-    results = [junit[t] for t in tests if t in junit]
+    results = [o for o in (junit_outcome(junit, l) for l in mine) if o is not None]
     if step and step.get("outcome") == BLOCKED:
         case.outcome = BLOCKED
         case.detail = "missing: " + ", ".join(step.get("missing") or ["(dependency)"])
@@ -165,13 +190,15 @@ def ac_outcome(case: Case, links: list[dict], junit: dict[str, str], vitest: dic
         results = vitest.get(case.id, [])
         case.tests = [f"vitest:{case.id} ({len(results)})"] if results else []
     else:
-        tests = [f"{l['class_name']}#{l['method']}" for l in links if case.id in l.get("ac_ids", [])]
+        mine = [l for l in links if case.id in l.get("ac_ids", [])]
+        tests = [f"{l['class_name']}#{l['method']}" for l in mine]
         case.tests = tests
         if not tests:
             case.outcome, case.detail = NOT_RUN, "no test linked in the registry"
             return
-        results = [junit[t] for t in tests if t in junit]
-        missing = [t for t in tests if t not in junit]
+        found = [(t, junit_outcome(junit, l)) for t, l in zip(tests, mine)]
+        results = [o for _, o in found if o is not None]
+        missing = [t for t, o in found if o is None]
         if missing and not results:
             case.outcome, case.detail = NOT_RUN, "linked tests absent from every XML"
             return
@@ -230,10 +257,10 @@ def compute(args) -> dict:
     rate = round(100.0 * counts[PASS] / total, 1) if total else 0.0
     critical_not_pass = [c.id for c in cases if c.critical and c.outcome != PASS]
     ci = dict(item.split("=", 1) for item in (args.ci or []))
-    ci_ok = bool(ci) and all(v == PASS for v in ci.values())
+    ci_missing = [c for c in REQUIRED_CI if ci.get(c) != PASS]
     reasons = []
-    if not ci_ok:
-        reasons.append("CI precondition not recorded as PASS")
+    if ci_missing:
+        reasons.append("CI precondition not recorded as PASS: " + ", ".join(ci_missing))
     if not (100.0 * counts[PASS] / total > THRESHOLD if total else False):
         reasons.append(f"pass rate {rate} % is not above {THRESHOLD} %")
     if critical_not_pass:
@@ -268,7 +295,8 @@ def markdown(r: dict) -> str:
     out += ["- XML and log files (SHA-256):"]
     out += [f"  - `{p}` `{h}`" for p, h in r["files"].items()] or ["  - (none)"]
     out += ["", "## 2. CI precondition", ""]
-    out += [f"- {k}: {v}" for k, v in r["ci"].items()] or ["- NOT RECORDED"]
+    out += [f"- {k}: {r['ci'].get(k, 'NOT RECORDED')}" for k in REQUIRED_CI]
+    out += [f"- {k}: {v} (not a required component)" for k, v in r["ci"].items() if k not in REQUIRED_CI]
     out += ["", "## 3. Release scope", "", f"- Rule: sprints {', '.join(r['scope']['sprints'])}, statuses {', '.join(r['scope']['statuses'])}"]
     out += ["- Known gaps (outside the scope): " + (", ".join(f"{k} {v}" for k, v in sorted(r["scope"]["gaps"].items())) or "none")]
     out += ["", "## 4. Counts", "", "| Part | PASS | FAIL | BLOCKED | SKIPPED | NOT RUN |", "| --- | ---: | ---: | ---: | ---: | ---: |"]
@@ -308,7 +336,7 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--steps", help="backend/target/system-test/steps.json")
     p.add_argument("--defects", help='JSON {"case or AC id": "defect id"}')
     p.add_argument("--benchmarks", help='JSON [{"name","figure","target","result"}]')
-    p.add_argument("--ci", nargs="*", help="name=PASS|FAIL, e.g. verify=PASS frontend=PASS trace=PASS")
+    p.add_argument("--ci", nargs="*", help="name=PASS|FAIL for each of " + ", ".join(REQUIRED_CI))
     p.add_argument("--scope-status", nargs="*")
     p.add_argument("--scope-sprint", nargs="*")
     p.add_argument("--commit", required=True)
