@@ -1129,6 +1129,9 @@ export const notices = {
     corrected: 'Đã được bản ghi khác sửa',
     gapsTitle: 'Lịch sử của bản ghi này còn thiếu:',
     gap: (outcome: string, time: string) => `Kết quả “${outcome}” lúc ${time} không có bản ghi lịch sử.`,
+  },
+}
+
 export const finance = {
   nav: { monthClose: 'Chốt tiền tháng', meters: 'Công tơ và đơn giá', readings: 'Chỉ số công tơ', invoices: 'Hóa đơn' },
   lost: 'Chưa nhận được phản hồi từ hệ thống. Nhấn "Thử lại" để gửi lại đúng yêu cầu này, không bị ghi hai lần.',

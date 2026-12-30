@@ -12,7 +12,7 @@ export function useUnreadCount(): number {
   const enabled = user.classification === 'STUDENT' && gateFor(user) === null
   const query = useQuery({
     queryKey: noticeKeys.unread,
-    queryFn: () => request<NoticeInbox>('/api/me/notices', { query: { page: 0, size: 1 }, background: true }),
+    queryFn: () => request<NoticeInbox>('/api/me/notices', { query: { page: 0, size: 1 }, background: true, noGateEvent: true }),
     enabled,
     refetchInterval: 60_000,
     refetchIntervalInBackground: false,

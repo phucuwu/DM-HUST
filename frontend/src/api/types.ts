@@ -730,6 +730,8 @@ export interface AuditHistory {
   size: number
   hasMore: boolean
   nextCursor: string | null
+}
+
 // S2-F27 finance (controllers of modules/finance). Money and quantities stay the server's strings.
 
 export type Utility = 'ELECTRICITY' | 'WATER'
