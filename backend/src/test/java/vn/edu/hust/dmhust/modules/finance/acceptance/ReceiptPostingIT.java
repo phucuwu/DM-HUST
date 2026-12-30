@@ -64,6 +64,9 @@ class ReceiptPostingIT {
   @Autowired EvidenceWriteRepository evidence;
   @Autowired SourceCorrectionWriteRepository origins;
   @Autowired PostedBalanceReadRepository balances;
+  @Autowired PaymentClaimWriteRepository claims;
+  @Autowired ReceiptVerificationWriteRepository receipts;
+  @Autowired PostingCorrectionWriteRepository corrections;
 
   private UUID actor;
   private Instant base;
@@ -94,7 +97,7 @@ class ReceiptPostingIT {
     var lock = new RecordingLock();
 
     var confirm = confirm(receipt, a.invoice(), 600);
-    var confirmed = post(confirm, lock);
+    var confirmed = postRetained(confirm, lock);
     assertThat(confirmed.actionId()).isEqualTo(confirm.actionId());
     assertThat(confirmed.affectedInvoiceIds()).containsExactly(a.invoice());
     assertThat(confirmed.affectedStudentIds()).containsExactly(a.student());
@@ -108,21 +111,24 @@ class ReceiptPostingIT {
             outcome("READINESS", "FINANCIAL_READINESS_CHANGED", a.student(), null, confirmed));
     assertThat(outstanding(a.invoice(), confirmed.reference())).isEqualTo(0);
 
-    var reverse = reverse(receipt, confirm.actionId(), a.invoice(), 200);
-    var reversed = post(reverse, lock);
+    var reverse = reverse(receipt, confirm.actionId(), a.invoice(), 600);
+    var reversed = postRetained(reverse, lock);
     assertThat(reversed.ledgerRevision()).isEqualTo(confirmed.ledgerRevision() + 1);
     assertThat(ledger(reverse.actionId()))
-        .containsExactly(row(a.invoice(), "REVERSAL", 200, reversed.ledgerRevision()));
+        .containsExactly(row(a.invoice(), "REVERSAL", 600, reversed.ledgerRevision()));
     assertThat(outcomes(reverse.actionId()))
         .containsExactlyInAnyOrder(
             outcome("NOTICE", "PAYMENT_POSTING_CORRECTED", a.student(), a.student(), reversed),
             outcome("READINESS", "FINANCIAL_READINESS_CHANGED", a.student(), null, reversed));
-    assertThat(outstanding(a.invoice(), reversed.reference())).isEqualTo(200);
+    assertThat(outstanding(a.invoice(), reversed.reference())).isEqualTo(600);
 
-    // P-4: the move target belongs to another student; both owners get a notice and a signal.
-    var move = move(receipt, confirm.actionId(), a.invoice(), b.invoice(), 300);
-    var moved = post(move, lock);
-    assertThat(moved.ledgerRevision()).isEqualTo(reversed.ledgerRevision() + 1);
+    // P-4: a second receipt moves to another student; both owners get a notice and a signal.
+    var secondReceipt = UUID.randomUUID();
+    var secondConfirm = confirm(secondReceipt, a.invoice(), 300);
+    var secondPosting = postRetained(secondConfirm, lock);
+    var move = move(secondReceipt, secondConfirm.actionId(), a.invoice(), b.invoice(), 300);
+    var moved = postRetained(move, lock);
+    assertThat(moved.ledgerRevision()).isEqualTo(secondPosting.ledgerRevision() + 1);
     assertThat(moved.affectedInvoiceIds()).containsExactlyInAnyOrder(a.invoice(), b.invoice());
     assertThat(moved.affectedStudentIds()).containsExactlyInAnyOrder(a.student(), b.student());
     assertThat(ledger(move.actionId()))
@@ -136,9 +142,9 @@ class ReceiptPostingIT {
             outcome("NOTICE", "PAYMENT_POSTING_CORRECTED", b.student(), b.student(), moved),
             outcome("READINESS", "FINANCIAL_READINESS_CHANGED", a.student(), null, moved),
             outcome("READINESS", "FINANCIAL_READINESS_CHANGED", b.student(), null, moved));
-    assertThat(outstanding(a.invoice(), moved.reference())).isEqualTo(500);
+    assertThat(outstanding(a.invoice(), moved.reference())).isEqualTo(600);
     assertThat(outstanding(b.invoice(), moved.reference())).isEqualTo(400);
-    assertThat(lock.calls).containsExactly(receipt, receipt, receipt);
+    assertThat(lock.calls).containsExactly(receipt, receipt, secondReceipt, secondReceipt);
 
     // One audit entry per committed action, target = the F16 action (P-5/AU-8).
     assertThat(audit(confirm.actionId())).containsExactly("PAYMENT_POSTED");
@@ -153,7 +159,8 @@ class ReceiptPostingIT {
                 move.actionId().toString()));
     assertThat(values.get("action").asText()).isEqualTo("MOVE");
     assertThat(values.get("amountVnd").asText()).isEqualTo("300");
-    assertThat(values.get("correctsActionId").asText()).isEqualTo(confirm.actionId().toString());
+    assertThat(values.get("correctsActionId").asText())
+        .isEqualTo(secondConfirm.actionId().toString());
   }
 
   @Test
@@ -164,8 +171,14 @@ class ReceiptPostingIT {
     var receipt = UUID.randomUUID();
     var lock = new RecordingLock();
     var confirm = confirm(receipt, a.invoice(), 600);
-    post(confirm, lock);
-    post(reverse(receipt, confirm.actionId(), a.invoice(), 400), lock);
+    var confirmed = postRetained(confirm, lock);
+    var first = reverse(receipt, confirm.actionId(), a.invoice(), 400);
+    var reversed = post(first, lock);
+    assertThat(ledger(first.actionId()))
+        .containsExactly(row(a.invoice(), "REVERSAL", 400, reversed.ledgerRevision()));
+    assertThat(reversed.ledgerRevision()).isEqualTo(confirmed.ledgerRevision() + 1);
+    assertThat(post(first, lock)).isEqualTo(reversed);
+    assertThat(ledger(first.actionId())).hasSize(1);
 
     // 200 is still effective: 300 is an over-reversal.
     refused(reverse(receipt, confirm.actionId(), a.invoice(), 300), "RECEIPT_POSTING_CONFLICT");
@@ -182,7 +195,20 @@ class ReceiptPostingIT {
 
     var last = reverse(receipt, confirm.actionId(), a.invoice(), 200);
     var settled = post(last, lock);
-    assertThat(outstanding(a.invoice(), settled.reference())).isEqualTo(600);
+    assertThat(ledger(last.actionId()))
+        .containsExactly(row(a.invoice(), "REVERSAL", 200, settled.ledgerRevision()));
+    assertThat(settled.ledgerRevision()).isEqualTo(reversed.ledgerRevision() + 1);
+    // This low-level F15 seam supports splitting magnitude. F16 never admits two
+    // successors of one receipt action, so these synthetic legs are incomplete for its read model.
+    assertThat(row(page(a.student(), settled.reference()), a.invoice()).complete()).isFalse();
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT sum(signed_amount) FROM finance_ledger_event"
+                    + " WHERE invoice_id=? AND kind IN ('RECEIPT','REVERSAL')",
+                BigDecimal.class,
+                a.invoice()))
+        .isEqualByComparingTo(BigDecimal.ZERO);
+    assertThat(outstanding(a.invoice(), confirmed.reference())).isZero();
     // The corrected action is fully superseded; a REVERSE has no receipt to correct.
     refused(reverse(receipt, confirm.actionId(), a.invoice(), 1), "RECEIPT_POSTING_CONFLICT");
     refused(reverse(receipt, last.actionId(), a.invoice(), 1), "RECEIPT_POSTING_CONFLICT");
@@ -201,11 +227,11 @@ class ReceiptPostingIT {
     var receipt = UUID.randomUUID();
     var lock = new RecordingLock();
     var confirm = confirm(receipt, a.invoice(), 500);
-    post(confirm, lock);
+    postRetained(confirm, lock);
 
     // P-4: the target's result is reopened (PREVIEW); the invoice is still issued.
     var move = move(receipt, confirm.actionId(), a.invoice(), b.invoice(), 500);
-    var moved = post(move, lock);
+    var moved = postRetained(move, lock);
     assertThat(ledger(move.actionId()))
         .containsExactly(
             row(a.invoice(), "REVERSAL", 500, moved.ledgerRevision()),
@@ -213,7 +239,7 @@ class ReceiptPostingIT {
     refused(reverse(receipt, confirm.actionId(), a.invoice(), 1), "RECEIPT_POSTING_CONFLICT");
 
     var back = reverse(receipt, move.actionId(), b.invoice(), 500);
-    var reversed = post(back, lock);
+    var reversed = postRetained(back, lock);
     assertThat(outstanding(b.invoice(), reversed.reference())).isEqualTo(600);
     assertThat(outstanding(a.invoice(), reversed.reference())).isEqualTo(600);
   }
@@ -228,7 +254,7 @@ class ReceiptPostingIT {
     var before = balances.capture(clock.instant());
     clock.set(clock.instant().plusSeconds(1));
 
-    var result = post(confirm(UUID.randomUUID(), paid.invoice(), 700), new RecordingLock());
+    var result = postRetained(confirm(UUID.randomUUID(), paid.invoice(), 700), new RecordingLock());
 
     var now = page(student, result.reference());
     assertThat(row(now, paid.invoice()).credit()).isEqualTo(BigInteger.valueOf(200));
@@ -427,6 +453,77 @@ class ReceiptPostingIT {
 
   private PostingResult post(ReceiptPostingCommand command, ReceiptLock lock) {
     return tx.execute(s -> posting.apply(command, lock));
+  }
+
+  /** Persist representable F16 caller metadata with the F15 publication, in one transaction. */
+  private PostingResult postRetained(ReceiptPostingCommand command, ReceiptLock lock) {
+    return tx.execute(status -> {
+      var posted = posting.apply(command, lock);
+      var amount = command.amountVnd();
+      Instant at = posted.postedAt();
+      UUID receipt = command.receiptId();
+      UUID invoice =
+          command.targetInvoiceId().orElseGet(() -> command.sourceInvoiceId().orElseThrow());
+      var source = command.correctsActionId().flatMap(corrections::findAction).orElse(null);
+      if (command.action() == Action.CONFIRM) {
+        UUID account = UUID.randomUUID();
+        jdbc.update(
+            "INSERT INTO finance_receiving_account(id,bank,account_number) VALUES (?,'MB',?)",
+            account,
+            account.toString());
+        var proof =
+            new ReceiptVerificationWriteRepository.Proof(
+                account,
+                receipt.toString(),
+                LocalDate.ofInstant(at, ZoneId.of("Asia/Ho_Chi_Minh")),
+                at,
+                "VND",
+                new BigDecimal(amount),
+                new byte[] {1});
+        receipts.insertReceipt(receipt, proof, actor, at).orElseThrow();
+      }
+      UUID claim =
+          command.action() == Action.REVERSE
+              ? Objects.requireNonNull(source).claimId()
+              : retainClaim(invoice, amount, at);
+      var action =
+          new ReceiptVerificationWriteRepository.Action(
+              command.actionId(),
+              receipt,
+              claim,
+              invoice,
+              amount,
+              actor,
+              posted.ledgerRevision(),
+              at);
+      if (command.action() == Action.CONFIRM) {
+        receipts.appendConfirmation(action);
+      } else {
+        corrections.appendCorrection(
+            Objects.requireNonNull(source),
+            action,
+            "Fixture correction",
+            command.action() == Action.REVERSE ? UUID.randomUUID() : null);
+      }
+      return posted;
+    });
+  }
+
+  private UUID retainClaim(UUID invoice, BigInteger amount, Instant at) {
+    var submission =
+        new PaymentClaimWriteRepository.Submission(
+            invoice,
+            null,
+            LocalDate.ofInstant(at, ZoneId.of("Asia/Ho_Chi_Minh")),
+            amount,
+            "Synthetic verified receipt");
+    var pending =
+        claims.insert(
+            UUID.randomUUID(),
+            submission,
+            new PaymentClaimWriteRepository.Evidence("application/pdf", new byte[] {1}),
+            at);
+    return claims.confirm(pending, actor, at).id();
   }
 
   private void refused(ReceiptPostingCommand command, String code) {

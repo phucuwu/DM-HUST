@@ -466,6 +466,42 @@ class PostedBalanceQueryIT {
   }
 
   @Test
+  @Tag("AC-S2-F16-006-01")
+  @Tag("BR-S2-PAY-02")
+  void retainedActionWithoutLedgerLegInvalidatesOnlyTheAffectedCut() throws Exception {
+    var f = fixture();
+    UUID invoice = original(f, f.student, 11, ISSUE, true);
+    postVerified(f, invoice, Kind.RECEIPT, -1, LATE);
+    var prior = f.query.captureReadReference(NOW);
+    UUID other = original(f, f.student, 10, LATE.plusSeconds(1), true);
+    var later = f.query.captureReadReference(NOW);
+    f.jdbc.update(
+        """
+        INSERT INTO finance_payment_posting_action
+          (id,receipt_id,claim_id,invoice_id,kind,amount_vnd,actor_id,ledger_revision,posted_at,
+           corrects_action_id,reason)
+        SELECT ?,receipt_id,claim_id,invoice_id,'REVERSE',amount_vnd,actor_id,?,?,id,'Synthetic missing leg'
+        FROM finance_payment_posting_action WHERE invoice_id=? AND kind='CONFIRM'
+        """,
+        UUID.randomUUID(),
+        later.ledgerRevision(),
+        Timestamp.from(LATE.plusSeconds(1)),
+        invoice);
+    assertThat(read(f, prior, BalanceFilter.all(), Optional.empty(), 100).complete()).isTrue();
+    var page = read(f, later, BalanceFilter.all(), Optional.empty(), 100);
+    assertThat(page.complete()).isFalse();
+    assertThat(page.rows())
+        .filteredOn(row -> row.invoiceId().equals(invoice))
+        .singleElement()
+        .satisfies(row ->
+            assertThat(row.completenessReasons()).contains(Coverage.SourceProblem.INCONSISTENT));
+    assertThat(page.rows())
+        .filteredOn(row -> row.invoiceId().equals(other))
+        .singleElement()
+        .satisfies(row -> assertThat(row.complete()).isTrue());
+  }
+
+  @Test
   @Tag("AC-S2-F15-008-03")
   @Tag("AC-S2-F15-008-04")
   void orphanAdjustmentAndOverReversalCannotBeReportedAsReconciledDebt() throws Exception {
