@@ -59,6 +59,8 @@ class StudentContractConformanceIT extends StudentApiIT {
           "/api/me/notices",
           "/api/audit-history",
           "/api/finance/debt-report",
+          // S2-F15: specs/015-s2-metering-billing/contracts/http-api.md
+          "/api/finance/billing-batches",
           "/api/me/notification-preference",
           "/api/notice-failures");
 
@@ -70,6 +72,7 @@ class StudentContractConformanceIT extends StudentApiIT {
           "/api/allocation-candidates",
           "/api/room-assignments",
           "/api/cancellation-requests",
+          "/api/clearance",
           "/api/no-show-review",
           "/api/overstay-conflicts",
           "/api/enrollment-review",

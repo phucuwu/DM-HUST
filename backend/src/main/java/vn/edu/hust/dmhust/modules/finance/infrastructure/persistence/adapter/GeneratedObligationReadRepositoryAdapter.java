@@ -38,26 +38,42 @@ public class GeneratedObligationReadRepositoryAdapter implements GeneratedObliga
    * UnissuedUtilityCorrectionTargetReadRepositoryAdapter also holds). PREVIEW results are not
    * obligations and are not read.
    *
-   * Indexes: only the issued room path has one candidate (PR #187); the room-type, student and
-   * NO_CHARGE paths scan. New indexes need a reviewed changeset with G6 (record 29 R-8/G-8).
+   * Indexes (record 31 R-8): the issued lines are found by three branches, one per scope, so each
+   * can use its own index: room (PR #187, ix_finance_line_room_kind_month), room type
+   * (ix_finance_line_room_type_month) and student (uq_finance_month_result_student_month, then the
+   * invoice and line owner indexes). NO_CHARGE results use ix_finance_month_result_no_charge.
    */
   private static final String SQL =
       """
       WITH fence AS (
         SELECT ledger_revision AS committed FROM finance_publication_fence WHERE id=1
       ),
+      issued_lines AS (
+        SELECT l.id FROM finance_invoice_line l
+        WHERE l.room_id=ANY(CAST(:rooms AS uuid[]))
+          AND l.service_month>=:from
+          AND (CAST(:to AS date) IS NULL OR l.service_month<CAST(:to AS date))
+        UNION
+        SELECT l.id FROM finance_invoice_line l
+        WHERE l.room_type_id=ANY(CAST(:types AS uuid[]))
+          AND l.service_month>=:from
+          AND (CAST(:to AS date) IS NULL OR l.service_month<CAST(:to AS date))
+        UNION
+        SELECT l.id FROM finance_month_result r
+        JOIN finance_invoice i ON i.month_result_id=r.id
+        JOIN finance_invoice_line l ON l.invoice_id=i.id
+        WHERE r.student_account_id=ANY(CAST(:students AS uuid[]))
+          AND l.service_month>=:from
+          AND (CAST(:to AS date) IS NULL OR l.service_month<CAST(:to AS date))
+      ),
       issued AS (
         SELECT 'ISSUED'::text AS source,i.id AS invoice_id,r.id AS result_id,
                r.student_account_id,r.billing_month,i.basis_revision,l.room_id,l.room_type_id,
                NULL::text AS gap
-        FROM finance_invoice_line l
+        FROM issued_lines x
+        JOIN finance_invoice_line l ON l.id=x.id
         JOIN finance_invoice i ON i.id=l.invoice_id
         JOIN finance_month_result r ON r.id=i.month_result_id
-        WHERE (l.room_id=ANY(CAST(:rooms AS uuid[]))
-               OR l.room_type_id=ANY(CAST(:types AS uuid[]))
-               OR r.student_account_id=ANY(CAST(:students AS uuid[])))
-          AND l.service_month>=:from
-          AND (CAST(:to AS date) IS NULL OR l.service_month<CAST(:to AS date))
       ),
       no_charge_basis AS (
         SELECT m.id AS result_id,m.state,m.student_account_id,m.billing_month,

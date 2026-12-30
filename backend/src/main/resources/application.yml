@@ -71,6 +71,11 @@ dms:
     rate-limit: ${DMS_REGISTRATION_RATE_LIMIT:10}
     rate-window: ${DMS_REGISTRATION_RATE_WINDOW:PT1H}
     trusted-proxies: ${DMS_TRUSTED_PROXIES:}
+  accommodation:
+    clearance:
+      # Evaluates financial clearances after checkout (S2-F14 S5; record 33). Needs Finance's
+      # readiness query: the application does not start with this on and the query missing.
+      enabled: true
   # C's finance/ changesets are in the master changelog, so 2.08's Finance consumers are on
   # (record 22 C-3). Each stays off in code when this file does not set it.
   notification:
@@ -82,6 +87,11 @@ dms:
       enabled: true
     reminders:
       # Due-date reminders from C's posted balances (record 22 C-3).
+      enabled: true
+  finance:
+    billing-batch-api:
+      # Billing-batch prepare, read and issue routes (record 31: on once their tests pass).
+      # The other Finance HTTP candidates keep their own opt-in properties, off by default.
       enabled: true
 
 springdoc:

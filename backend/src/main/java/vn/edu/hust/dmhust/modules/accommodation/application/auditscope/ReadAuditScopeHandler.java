@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.edu.hust.dmhust.modules.accommodation.application.AccommodationAudit;
 import vn.edu.hust.dmhust.modules.accommodation.application.port.read.CancellationRequestReadRepository;
+import vn.edu.hust.dmhust.modules.accommodation.application.port.read.ClearanceReadRepository;
 import vn.edu.hust.dmhust.modules.accommodation.application.port.read.ResidencyEventReadRepository;
 import vn.edu.hust.dmhust.modules.accommodation.application.port.read.RoomAssignmentReadRepository;
 import vn.edu.hust.dmhust.modules.housing.contract.AccommodationScope;
@@ -28,9 +29,10 @@ import vn.edu.hust.dmhust.platform.audit.AuditQuery.AuditTarget;
  *
  * <p>An entry or record names a cancellation request or a room assignment, which leads to one room
  * through {@code room_assignment}, or the residency event of a move, which leads to both rooms (at
- * least one in scope is enough). The room leads to its building through housing's room directory
- * (contract C-17). Anything else, an unknown id or a malformed reference is out of scope, so the
- * answer reveals nothing about it. Plain snapshot reads; no lock is taken.
+ * least one in scope is enough), or a clearance, which leads to the room its departure ended. The
+ * room leads to its building through housing's room directory (contract C-17). Anything else, an
+ * unknown id or a malformed reference is out of scope, so the answer reveals nothing about it.
+ * Plain snapshot reads; no lock is taken.
  */
 @Service
 @Transactional(readOnly = true)
@@ -43,6 +45,7 @@ public class ReadAuditScopeHandler {
   private final RoomAssignmentReadRepository assignments;
   private final CancellationRequestReadRepository requests;
   private final ResidencyEventReadRepository events;
+  private final ClearanceReadRepository clearances;
   private final RoomDirectoryQuery rooms;
   private final AccommodationScope scopes;
 
@@ -51,12 +54,14 @@ public class ReadAuditScopeHandler {
       RoomAssignmentReadRepository assignments,
       CancellationRequestReadRepository requests,
       ResidencyEventReadRepository events,
+      ClearanceReadRepository clearances,
       RoomDirectoryQuery rooms,
       AccommodationScope scopes) {
     this.audit = audit;
     this.assignments = assignments;
     this.requests = requests;
     this.events = events;
+    this.clearances = clearances;
     this.rooms = rooms;
     this.scopes = scopes;
   }
@@ -146,6 +151,9 @@ public class ReadAuditScopeHandler {
     events
         .roomsOf(ids.get(Kind.EVENT))
         .forEach((id, sides) -> rooms.put(new Record(Kind.EVENT, id), sides));
+    clearances
+        .roomsOf(ids.get(Kind.CLEARANCE))
+        .forEach((id, room) -> rooms.put(new Record(Kind.CLEARANCE, id), Set.of(room)));
     return rooms;
   }
 
@@ -159,6 +167,7 @@ public class ReadAuditScopeHandler {
           case NOTICE_ASSIGNMENT, AccommodationAudit.TARGET_ASSIGNMENT -> Kind.ASSIGNMENT;
           case AccommodationAudit.TARGET_REQUEST -> Kind.REQUEST;
           case AccommodationAudit.TARGET_EVENT -> Kind.EVENT;
+          case AccommodationAudit.TARGET_CLEARANCE -> Kind.CLEARANCE;
           default -> null;
         };
     if (kind == null) {
@@ -174,7 +183,8 @@ public class ReadAuditScopeHandler {
   private enum Kind {
     ASSIGNMENT,
     REQUEST,
-    EVENT
+    EVENT,
+    CLEARANCE
   }
 
   private record Record(Kind kind, UUID id) {}
