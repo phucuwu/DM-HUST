@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -38,6 +39,11 @@ import vn.edu.hust.dmhust.support.TestSessions.Session;
  * S2-F17 T121, quickstart wave 2 scenarios 20 and 21: attempts at 0, 5 and 30 minutes, then the
  * owning team's queue, and a staff retry of the same delivery. The delivery runs here use a {@link
  * MutableClock}; every other pending delivery is set aside first, so only this test's rows are due.
+ *
+ * <p>The Spring beans that create deliveries (the feed poll, the staff retry route) stamp {@code
+ * next_attempt_at} with the real clock. Before the test clock reads them, {@link #catchUp()} moves
+ * it to the latest stamp, so a slow setup can no longer leave a fresh delivery "not yet due"
+ * (S3-F20 DEF-01).
  */
 class DeliveryRetryIT extends NotificationIT {
 
@@ -73,7 +79,24 @@ class DeliveryRetryIT extends NotificationIT {
   }
 
   @Test
+  @Tag("AC-S3-F20-002-01")
+  void aDeliveryStampedAfterASlowSetupIsStillDueOnTheTestClock() throws Exception {
+    // The test clock was taken before a setup that lasted longer than its one-second margin.
+    clock.set(Instant.now().minusSeconds(3));
+    Session student = fx.approved("rty-slow");
+    String address = emailOf(student.accountId());
+    String eventId = allocation(student, "ASG-RTY-SLOW");
+
+    run.deliverDue(50);
+
+    assertThat(delivery(eventId)).containsEntry("status", "SENT");
+    assertThat(attempts(eventId)).isEqualTo(1);
+    assertThat(NotificationTestConfig.MAIL.sentTo(address)).hasSize(1);
+  }
+
+  @Test
   @Tag("AC-S2-F17-005-01")
+  @Tag("AC-S3-F20-002-01")
   void aFailedAttemptIsRetriedOnlyAfterFiveMinutesAndASuccessEndsIt() throws Exception {
     Session student = fx.approved("rty-ok");
     String address = emailOf(student.accountId());
@@ -101,6 +124,7 @@ class DeliveryRetryIT extends NotificationIT {
   @Test
   @Tag("AC-S2-F17-005-01")
   @Tag("AC-S2-F17-005-02")
+  @Tag("AC-S3-F20-002-01")
   void threeFailedAttemptsAtZeroFiveAndThirtyFiveMinutesPutTheDeliveryInItsTeamsQueue()
       throws Exception {
     Session student = fx.approved("rty-fail");
@@ -145,6 +169,7 @@ class DeliveryRetryIT extends NotificationIT {
 
   @Test
   @Tag("AC-S2-F17-005-04")
+  @Tag("AC-S3-F20-002-01")
   void twoConcurrentRetriesSendOneEmailOfTheSameNoticeAndClearTheEntry() throws Exception {
     Session student = fx.approved("rty-race");
     String address = emailOf(student.accountId());
@@ -167,6 +192,7 @@ class DeliveryRetryIT extends NotificationIT {
         };
 
     Race.run(retry, retry);
+    catchUp();
     run.deliverDue(50);
     run.deliverDue(50);
 
@@ -182,6 +208,7 @@ class DeliveryRetryIT extends NotificationIT {
 
   @Test
   @Tag("AC-S2-F17-005-04")
+  @Tag("AC-S3-F20-002-01")
   void aFailedStaffRetryMakesOneAttemptAndReturnsToTheQueue() throws Exception {
     Session student = fx.approved("rty-again");
     String invoice = invoiceReminder(student, "INV-RTY-AGAIN");
@@ -191,6 +218,7 @@ class DeliveryRetryIT extends NotificationIT {
 
     assertThat(post("/api/notice-failures/" + id + "/retry", finance, null).getStatus())
         .isEqualTo(200);
+    catchUp();
     NotificationTestConfig.MAIL.failNext(1);
     run.deliverDue(50);
     clock.advance(Duration.ofDays(1));
@@ -206,7 +234,22 @@ class DeliveryRetryIT extends NotificationIT {
         NotificationTestConfig.RESIDENCY.publish(
             "ROOM_ALLOCATED", student.accountId(), "ASSIGNMENT", ref);
     pollAll();
+    catchUp();
     return eventId;
+  }
+
+  /**
+   * Moves the test clock up to the latest {@code next_attempt_at} that a Spring bean stamped with
+   * the real clock, never back. Only this test's deliveries are pending (see the set-up).
+   */
+  private void catchUp() {
+    OffsetDateTime latest =
+        jdbc.queryForObject(
+            "SELECT max(next_attempt_at) FROM notice_delivery WHERE status = 'PENDING'",
+            OffsetDateTime.class);
+    if (latest != null && latest.toInstant().isAfter(clock.instant())) {
+      clock.set(latest.toInstant());
+    }
   }
 
   private String invoiceReminder(Session student, String invoice) {

@@ -80,6 +80,7 @@ class AccountStatusQueryIT extends PostgresIT {
 
   @Test
   @Tag("AC-S2-F12-009-03")
+  @Tag("AC-S3-F20-002-02")
   void aHeldShareLockMakesAConcurrentDeactivationWaitUntilTheHolderCommits() throws Exception {
     UUID admin = administrator();
     UUID target = fixtures.student(IdentityFixtures.email("status-held"), PASSWORD);
