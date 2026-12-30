@@ -156,7 +156,7 @@ The approved operations are confirmReceipt, readBankExtract, listOpenExceptions 
 
 ### Posting correction route confirmation
 
-On 2026-12-30 the requester relayed A, lead and API consumer review for the F16 posting correction route and owner-specific notices with ??? duy?t route v? th?ng b?o theo h?p ??ng F16, tri?n khai ti?p?. This covers OpenAPI 0.2.0 at 9dae45c9, POST /api/finance/postings/{id}/correct, explicit FINANCE_PAYMENT_CORRECT for active Finance Staff across buildings and the per-owner PAYMENT_POSTING_CORRECTED event. The scoped A catalog handoff adds that operation to the Finance Staff grant and its exact-role regression. Confirmation/rejection grants remain independently checked.
+On 2026-12-30 the requester relayed A, lead and API consumer review for the F16 posting correction route and owner-specific notices with ??? duy?t route v? th?ng b?o theo h?p ??ng F16, tri?n khai ti?p?. This covers OpenAPI 0.3.0 at 9dae45c9, POST /api/finance/postings/{id}/correct, explicit FINANCE_PAYMENT_CORRECT for active Finance Staff across buildings and the per-owner PAYMENT_POSTING_CORRECTED event. The scoped A catalog handoff adds that operation to the Finance Staff grant and its exact-role regression. Confirmation/rejection grants remain independently checked.
 
 The producer is the real F15 ReceiptPosting v1 from #270, record 29. The caller reserves a Finance command after authorization and owner locks. F15 locks the sorted students and invoices before the F16 callback rechecks the active source under its receipt lock. One F15 MOVE publishes a REVERSAL and RECEIPT with different ledger IDs under one action and revision. The two result IDs name those legs. The source route accepts an active action ID or the positive receipt leg of a prior move. A REVERSE without an eligible destination retains its receipt in a REVERSED exception. Finance later uses the existing-proof confirmation path with a pending claim. Verification uses the retained bank destination and amount. The approval applies to the Finance producer. Consumer history, final clearance and cross-team fixtures still need their own evidence.
 
@@ -267,7 +267,7 @@ T003. The [applied order](data-model.md#applied-order) and the [lock schedule](d
 
 ### Contract review coverage
 
-T002. All 18 operations of OpenAPI 0.3.0 have a confirmation in this file; the one for the four bank receipt operations has no date. Each was relayed by the requester; the repository holds no message from the reviewers themselves.
+T002. All 18 operations of OpenAPI 0.3.0 have a confirmation in this file; the one for the four bank receipt operations has no date. The requester relayed or gave each one; the repository holds no message from the reviewers themselves.
 
 | Operations | Confirmation | Reviewers named | Revision named |
 | --- | --- | --- | --- |
@@ -278,10 +278,10 @@ T002. All 18 operations of OpenAPI 0.3.0 have a confirmation in this file; the o
 | `attachReceivingQr`, `readMyInstructions` | 2026-12-30, [static QR](#static-mb-bank-qr-confirmation) | A, lead, consumer | 0.3.0 |
 | `confirmReceipt`, `readBankExtract`, `listOpenExceptions`, `registerReceiptException` | undated, [bank receipt](#bank-receipt-field-proof-and-api-confirmation) | not named | "OpenAPI F16" |
 | `rejectClaim` | 2026-12-30, [rejection](#finance-claim-rejection-confirmation) | A, lead, consumer | not named |
-| `correctPosting` | 2026-12-30, [correction](#posting-correction-route-confirmation) | A, lead, consumer | 0.2.0 at `9dae45c9` |
+| `correctPosting` | 2026-12-30, [correction](#posting-correction-route-confirmation) | A, lead, consumer | 0.3.0 at `9dae45c9` |
 | `readMyPaymentActionInvoices` | 2026-12-30, [notice links](#payment-action-invoice-link-confirmation) | not named | not named |
 
-Operation grants and denials are checked on all 18 by [the HTTP contract tests](#http-contract-evidence). The producers are F15's ReceiptPosting and FinancialReadinessQuery on `main`.
+Operation grants and denials are checked on all 18 by [the HTTP contract tests](#http-contract-evidence). The producers are on `main`: F15's PostedBalanceQuery for the invoice reads and transfer instructions, and its ReceiptPosting for confirmation and correction. The other operations use F16's own records.
 
 **T002 stays open.** Its evidence asks for a dated review with owner, SHA and routes, and only three operations have a SHA. One reply to question 4 of [the review request](review-request.md) closes it: A and the lead confirm the 18 operations of OpenAPI 0.3.0 as it stands on the branch that goes to `main`.
 
@@ -303,3 +303,17 @@ On 2026-12-31 the requester (member D, finishing F16 for its owner) answered the
 4. the 18 operations of OpenAPI 0.3.0.
 
 This is a decision about how to proceed. It is not a review by the architect, the lead, A or C-F16, and none of them has replied on PR #316. T002, T003 and T037 ask for those reviews, so they stay open. If a reviewer disagrees before the merge, the proposal changes.
+
+### Check of the finished feature
+
+On 2026-12-31 the contract, the locks and the 25 criteria were read again against the code. This was a check by the implementer's tools, not a review by an owner.
+
+| Finding | Change |
+| --- | --- |
+| A claim rejection locked the student's account last, while it held the publication fence. An administrator's change to that account could hold up all Finance publication. | The account is locked at step 2 of the [lock schedule](data-model.md#lock-schedule). `ReceiptVerificationIT#rejectionWaitsForTheStudentBeforeItHoldsTheClaimOrTheFence` fails without the change. |
+| `confirmReceipt` declared a 503 that it never returned. `correctPosting` answered lock contention with 503. | Both answer 503 when posting data is unavailable and 409 `CONCURRENT_RETRY` on contention: `PostingAvailabilityRouteTest`. |
+| `registerReceiptException` returned an undeclared 404 for an unknown claim. | Declared in OpenAPI and tested. |
+| An overlong bank or account number did not fit the unique index. | Both are limited to 255 characters. |
+| The linked tests of 15 criteria left out a clause, or another test proved it without a link. | Assertions, tags and links were added. No other defect came up. |
+
+The text of five earlier confirmations was damaged by an encoding error and shows `?` in place of Vietnamese letters. Only the person who relayed them can supply the original wording.

@@ -38205,6 +38205,63 @@
         "BR-S2-PAY-01",
         "BR-S2-PAY-02"
       ]
+    },
+    {
+      "id": "CODE-S2-F16-003-02-READ",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadPaymentHistoryHandler.java",
+      "symbol": "ReadPaymentHistoryHandler#list",
+      "ac_ids": [
+        "AC-S2-F16-003-02"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F16-006-01-READ",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadPaymentHistoryHandler.java",
+      "symbol": "ReadPaymentHistoryHandler#list",
+      "ac_ids": [
+        "AC-S2-F16-006-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F16-003-03-WITHDRAW",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/payment/ManagePaymentClaimHandler.java",
+      "symbol": "ManagePaymentClaimHandler#withdraw",
+      "ac_ids": [
+        "AC-S2-F16-003-03"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02",
+        "BR-AUTH-03",
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "CODE-S2-F16-005-03-REPOST",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/payment/ManageReceiptHandler.java",
+      "symbol": "ManageReceiptHandler#confirm",
+      "ac_ids": [
+        "AC-S2-F16-005-03"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01"
+      ]
+    },
+    {
+      "id": "CODE-S2-F16-006-02-REJECT",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/payment/ManagePaymentClaimRejectionHandler.java",
+      "symbol": "ManagePaymentClaimRejectionHandler#reject",
+      "ac_ids": [
+        "AC-S2-F16-006-02"
+      ],
+      "br_ids": [
+        "BR-S2-NOT-02"
+      ]
     }
   ],
   "test_links": [
@@ -46169,7 +46226,8 @@
       "ac_ids": [
         "AC-S2-F15-008-01",
         "AC-S2-F15-008-02",
-        "AC-S2-F15-008-03"
+        "AC-S2-F15-008-03",
+        "AC-S2-F16-006-01"
       ],
       "br_ids": [
         "BR-S2-PAY-02"
@@ -57950,7 +58008,8 @@
       "method": "resolvesOnlyAuthorizedInvoicesForPaymentActionTargets",
       "ac_ids": [
         "AC-S2-F16-001-02",
-        "AC-S2-F16-006-02"
+        "AC-S2-F16-006-02",
+        "AC-S2-F16-005-01"
       ],
       "br_ids": [
         "BR-AUTH-03",
@@ -58026,7 +58085,8 @@
       "class_name": "vn.edu.hust.dmhust.modules.finance.payment.PaymentClaimIT",
       "method": "withdrawsOnlyAnOwnedPendingClaim",
       "ac_ids": [
-        "AC-S2-F16-003-05"
+        "AC-S2-F16-003-05",
+        "AC-S2-F16-003-03"
       ],
       "br_ids": [
         "BR-S2-PAY-02",
@@ -58054,7 +58114,8 @@
       "class_name": "vn.edu.hust.dmhust.modules.finance.payment.PaymentClaimIT",
       "method": "linksNewClaimAndAcceptsAlreadySentTransfer",
       "ac_ids": [
-        "AC-S2-F16-003-06"
+        "AC-S2-F16-003-06",
+        "AC-S2-F16-003-04"
       ],
       "br_ids": [
         "BR-S2-PAY-01",
@@ -58067,7 +58128,8 @@
       "class_name": "vn.edu.hust.dmhust.modules.finance.payment.PaymentClaimIT",
       "method": "hidesForeignClaimAndAttachment",
       "ac_ids": [
-        "AC-S2-F16-001-04"
+        "AC-S2-F16-001-04",
+        "AC-S2-F16-001-02"
       ],
       "br_ids": [
         "BR-AUTH-03",
@@ -58220,7 +58282,8 @@
       "class_name": "vn.edu.hust.dmhust.modules.finance.payment.PaymentClaimIT",
       "method": "listsOnlyPendingClaimsAcrossBuildingsWithStablePaging",
       "ac_ids": [
-        "AC-S2-F16-004-05"
+        "AC-S2-F16-004-05",
+        "AC-S2-F16-003-01"
       ],
       "br_ids": [
         "BR-AUTH-03",
@@ -58541,11 +58604,13 @@
       "class_name": "vn.edu.hust.dmhust.modules.finance.payment.ReceiptVerificationIT",
       "method": "publishesPrivateReplaySafeOutcomes",
       "ac_ids": [
-        "AC-S2-F16-006-02"
+        "AC-S2-F16-006-02",
+        "AC-S2-F16-005-01"
       ],
       "br_ids": [
         "BR-S2-NOT-01",
-        "BR-S2-NOT-02"
+        "BR-S2-NOT-02",
+        "BR-S2-PAY-01"
       ]
     },
     {
@@ -58593,7 +58658,8 @@
       "class_name": "vn.edu.hust.dmhust.modules.finance.payment.PaymentClaimIT",
       "method": "rejectsOnlyPendingClaimsAndKeepsPostedBalance",
       "ac_ids": [
-        "AC-S2-F16-004-06"
+        "AC-S2-F16-004-06",
+        "AC-S2-F16-004-02"
       ],
       "br_ids": [
         "BR-AUTH-03",
@@ -58621,7 +58687,8 @@
       "class_name": "vn.edu.hust.dmhust.modules.finance.payment.PaymentClaimIT",
       "method": "publishesOneOwnerSafeRejectionNotice",
       "ac_ids": [
-        "AC-S2-F16-004-06"
+        "AC-S2-F16-004-06",
+        "AC-S2-F16-006-02"
       ],
       "br_ids": [
         "BR-AUTH-03",
@@ -58872,11 +58939,76 @@
       "class_name": "vn.edu.hust.dmhust.modules.finance.payment.ReceiptVerificationIT",
       "method": "verifiesACorrectedClaimAndATransferReportedAfterSettlement",
       "ac_ids": [
-        "AC-S2-F16-003-04"
+        "AC-S2-F16-003-04",
+        "AC-S2-F16-003-06"
       ],
       "br_ids": [
         "BR-S2-PAY-01",
         "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "TC-S2-F16-004-20",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/payment/ReceiptVerificationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.payment.ReceiptVerificationIT",
+      "method": "rejectionWaitsForTheStudentBeforeItHoldsTheClaimOrTheFence",
+      "ac_ids": [
+        "AC-S2-F16-004-06"
+      ],
+      "br_ids": [
+        "BR-S2-NOT-02"
+      ]
+    },
+    {
+      "id": "TC-S2-F16-004-21",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/PostingAvailabilityRouteTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.PostingAvailabilityRouteTest",
+      "method": "confirmationSeparatesOutageFromContention",
+      "ac_ids": [
+        "AC-S2-F16-004-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01"
+      ]
+    },
+    {
+      "id": "TC-S2-F16-005-20",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/PostingAvailabilityRouteTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.PostingAvailabilityRouteTest",
+      "method": "correctionSeparatesOutageFromContention",
+      "ac_ids": [
+        "AC-S2-F16-005-02"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01"
+      ]
+    },
+    {
+      "id": "TC-S2-F16-006-20",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/payment/PaymentOwnerIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.payment.PaymentOwnerIT",
+      "method": "derivesSettlementFromAdjustedChargesAndConfirmedMoney",
+      "ac_ids": [
+        "AC-S2-F16-006-01",
+        "AC-S2-F16-001-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "TC-S2-F16-001-20",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/payment/PaymentOwnerIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.payment.PaymentOwnerIT",
+      "method": "exposesAllReviewedPaymentOperations",
+      "ac_ids": [
+        "AC-S2-F16-001-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-195",
+        "BR-S2-NOT-02"
       ]
     }
   ],

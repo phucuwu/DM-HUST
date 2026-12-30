@@ -1,6 +1,6 @@
 # Feature Specification: Invoice payments
 
-**Feature** S2-F16 · WBS 2.07 · Backend Finance (C) · `feat/s2-invoice-payments` · 2026-12-29 · **Draft for human review**
+**Feature** S2-F16 · WBS 2.07 · Backend Finance (C) · `feat/s2-invoice-payments` · 2026-12-29 · **Implemented; contract and migration review open**
 
 The invoice-payment BSP (filename v0.1, internal v0.2) records BA approval of PAY-Q01–04 on 29 November. The WBS row establishes planning scope. On 2026-12-29 the requester confirmed lead approval of the six stories, 19 criteria and G1–G5 as presented after clarification. See the [review record](design-review.md#lead-review-record) for provenance and outstanding evidence.
 
@@ -20,7 +20,7 @@ The invoice-payment BSP (filename v0.1, internal v0.2) records BA approval of PA
 
 For AC-S2-F16-004-02/04, use the whole VND amount that the receiving bank confirms it credited. Given a transfer sent as USD 10 and credited as VND 249,000, once Finance verifies the receipt, claim and single invoice link, post VND 249,000 exactly once. If the statement shows only USD 10 or gives a fractional VND credit, hold the receipt in Finance exceptions with no posting. DMS performs no currency conversion or rounding. See the lead review record for G4.
 
-The [approved static MB Bank QR](plan-gate.md#static-mb-bank-qr-confirmation) is shared across invoices. The backend validates and serves the effective account version?s QR. The amount due and invoice reference are separate readable fields. Use readable fallback whenever no verified QR is available.
+The [approved static MB Bank QR](plan-gate.md#static-mb-bank-qr-confirmation) is shared across invoices. The backend validates and serves the effective account version's QR. The amount due and invoice reference are separate readable fields. Use readable fallback whenever no verified QR is available.
 
 For AC-S2-F16-003-01 the approved student input is exactly one JPEG, PNG or PDF up to and including 5,242,880 bytes. JPEG and PNG also have an [approved decoded size limit of 20,000,000 pixels](plan-gate.md#student-image-decoding-bound). Reject a second file, excess length, password-protected PDF or mismatched content type without creating a claim. This choice applies to student uploads; Finance proof has a separate access and retention policy.
 
@@ -30,7 +30,7 @@ For AC-S2-F16-004-01 and 006-03, retain the verified fields and a Finance-only e
 
 ## User Scenarios & Testing
 
-Each scenario belongs to the story heading above it. Source keys resolve to repository paths and literal search strings in the source table. Story priorities indicate review order. Scenarios can be exercised independently with the stated starting facts. All draft items await owner review. Blocked items also require the named decisions in [the gate](design-review.md).
+Each scenario belongs to the story heading above it. Source keys resolve to repository paths and literal search strings in the source table. Story priorities indicate review order. Scenarios can be exercised independently with the stated starting facts. The [review request](review-request.md) lists what still needs an owner. Blocked items also require the named decisions in [the gate](design-review.md).
 
 ### US-S2-F16-001 — Read my issued invoices (P1, draft)
 
@@ -82,9 +82,9 @@ Each scenario belongs to the story heading above it. Source keys resolve to repo
 
 - **AC-S2-F16-004-04 · Distinct receipts and actual amounts** (implemented). Given a 1,000,000 VND adjusted charge and two verified receipts with distinct bank identities but the same submitted reference, when Finance confirms actual amounts of 400,000 and 700,000 VND against their respective claims, then leave 600,000 outstanding after the first and 100,000 credit on this invoice after the second. Preserve positive debt on other invoices. Sources: P3 Q3 B. Rules: BR-S2-PAY-01, BR-S2-PAY-02.
 
-- **AC-S2-F16-004-05 ? Finance reads pending submissions and student evidence** (implemented). Given a current active Finance Staff member, when they list claims or open a retained student attachment, then return only Pending claims in a stable page across all buildings and privately return the requested submitted file. Deny unauthorized actors. A missing attachment returns not found. Reads do not change any posted balance. Sources: A, P2, P3 and [Finance claim reads confirmation](plan-gate.md#finance-claim-reads-contract-confirmation). Rules: BR-AUTH-03, BR-AUTH-04, BR-AUTH-49, BR-S2-PAY-02.
+- **AC-S2-F16-004-05 — Finance reads pending submissions and student evidence** (implemented). Given a current active Finance Staff member, when they list claims or open a retained student attachment, then return only Pending claims in a stable page across all buildings and privately return the requested submitted file. Deny unauthorized actors. A missing attachment returns not found. Reads do not change any posted balance. Sources: A, P2, P3 and [Finance claim reads confirmation](plan-gate.md#finance-claim-reads-contract-confirmation). Rules: BR-AUTH-03, BR-AUTH-04, BR-AUTH-49, BR-S2-PAY-02.
 
-- **AC-S2-F16-004-06 ? Finance rejects an unverified claim** (implemented). Given an active Finance Staff member and a Pending claim, when Finance submits a rejection with a reason, then commit one terminal rejection and one owner-scoped outcome without writing a posting. Remove the claim from the pending queue and preserve posted balances. Exact replay returns the retained decision. A competing withdrawal and rejection can create only one terminal decision. Sources: A, P3, P4, Q1 and [Finance rejection confirmation](plan-gate.md#finance-claim-rejection-confirmation). Rules: BR-AUTH-03, BR-AUTH-04, BR-S2-PAY-02, BR-S2-NOT-02.
+- **AC-S2-F16-004-06 — Finance rejects an unverified claim** (implemented). Given an active Finance Staff member and a Pending claim, when Finance submits a rejection with a reason, then commit one terminal rejection and one owner-scoped outcome without writing a posting. Remove the claim from the pending queue and preserve posted balances. Exact replay returns the retained decision. A competing withdrawal and rejection can create only one terminal decision. Sources: A, P3, P4, Q1 and [Finance rejection confirmation](plan-gate.md#finance-claim-rejection-confirmation). Rules: BR-AUTH-03, BR-AUTH-04, BR-S2-PAY-02, BR-S2-NOT-02.
 
 ### US-S2-F16-005 — Correct an erroneous posting (P1, draft)
 
@@ -118,7 +118,7 @@ The acceptance criteria above define the backend read, command and producer cont
 
 ## Success Criteria
 
-One receipt produces at most one active invoice effect under replay or contention. Pending claims produce zero change in posted debt. Both sides of an eligible correction reconcile in the same committed outcome. The installment example in story 004 reconciles exactly at both report cuts. Each owner can retrieve their own allowed history after checkout and learns nothing about another owner's records. These are proposed acceptance tests, with no execution or delivery claim.
+One receipt produces at most one active invoice effect under replay or contention. Pending claims produce zero change in posted debt. Both sides of an eligible correction reconcile in the same committed outcome. The installment example in story 004 reconciles exactly at both report cuts. Each owner can retrieve their own allowed history after checkout and learns nothing about another owner's records. The [registry](../../docs/traceability/registry.json) links each criterion to its tests.
 
 ## Assumptions and source references
 

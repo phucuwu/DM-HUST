@@ -358,19 +358,22 @@ public class FinanceReceiptReviewController {
     if (multipart != null) {
       var form = form(multipart, CONFIRM_FIELDS, CONFIRM_REQUIRED);
       var input = confirmInput(form.fields());
+      byte[] extract = form.file().getBytes();
       return ApiResponse.ok(
-          ReceiptDecision.from(receipts.confirm(id, input, form.file().getBytes())));
+          ReceiptDecision.from(
+              PostingAvailability.require(() -> receipts.confirm(id, input, extract))));
     }
-    ExistingProof input;
+    ExistingProof existing;
     try {
-      input = proofReader.readValue(request.getInputStream());
+      existing = proofReader.readValue(request.getInputStream());
     } catch (JacksonException invalid) {
       throw DomainException.validation(List.of());
     }
-    if (input == null || input.requestId() == null || input.exceptionId() == null) {
+    if (existing == null || existing.requestId() == null || existing.exceptionId() == null) {
       throw DomainException.validation(List.of());
     }
-    return ApiResponse.ok(ReceiptDecision.from(receipts.confirm(id, input)));
+    return ApiResponse.ok(
+        ReceiptDecision.from(PostingAvailability.require(() -> receipts.confirm(id, existing))));
   }
 
   @Operation(operationId = "readBankExtract")
@@ -554,6 +557,13 @@ public class FinanceReceiptReviewController {
                 mediaType = MediaType.APPLICATION_JSON_VALUE,
                 schema = @Schema(implementation = ApiErrorResponse.class))),
     @io.swagger.v3.oas.annotations.responses.ApiResponse(
+        responseCode = "404",
+        description = "Resource not found",
+        content =
+            @Content(
+                mediaType = MediaType.APPLICATION_JSON_VALUE,
+                schema = @Schema(implementation = ApiErrorResponse.class))),
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(
         responseCode = "409",
         description = "Conflict",
         content =
@@ -592,6 +602,12 @@ public class FinanceReceiptReviewController {
     var form = form(request, EXCEPTION_FIELDS, EXCEPTION_REQUIRED);
     var input = exceptionInput(form.fields());
     return ApiResponse.ok(ExceptionResponse.from(receipts.register(input, form.file().getBytes())));
+  }
+
+  @ExceptionHandler
+  ResponseEntity<ApiErrorResponse> postingUnavailable(
+      PostingAvailability.UnavailableException failure) {
+    return failure.response();
   }
 
   @ExceptionHandler(Rejected.class)

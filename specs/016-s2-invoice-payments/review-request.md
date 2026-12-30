@@ -45,7 +45,9 @@ Writing this request turned up one break in that order, now fixed. Posting a rec
 
 Each operation has a confirmation in [plan-gate.md](plan-gate.md), relayed by the requester. Most do not name a commit, and the one for the four bank receipt operations has no date.
 
-**Proposal.** Confirm [OpenAPI 0.3.0](contracts/openapi.proposed.json) once, as it stands at the head of PR #316. The tests compare all 18 operations with the running service, including the roles that are refused.
+**Proposal.** Confirm [OpenAPI 0.3.0](contracts/openapi.proposed.json) once, as it stands at the head of PR #316. The tests compare the routes, permissions, parameters, response codes and response fields of all 18 operations with the running service. They do not compare multipart fields, patterns or limits.
+
+A later check corrected three points. `registerReceiptException` now declares the 404 it returns for an unknown claim. `confirmReceipt` now returns the 503 it declares, and lock contention on both posting operations is 409 `CONCURRENT_RETRY`, as everywhere else. `bank` and `accountNumber` are limited to 255 characters, because they form a unique key.
 
 ## After the replies
 

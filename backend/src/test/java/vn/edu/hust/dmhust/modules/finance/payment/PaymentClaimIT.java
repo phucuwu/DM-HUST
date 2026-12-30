@@ -140,6 +140,7 @@ class PaymentClaimIT {
     assertThat(original.path("invoiceId").asText()).isEqualTo(invoice.toString());
     assertThat(original.path("status").asText()).isEqualTo("PENDING");
     assertThat(original.path("reportedAmountVnd").asText()).isEqualTo("25");
+    assertThat(Instant.parse(original.path("submittedAt").asText())).isEqualTo(clock.instant());
     assertThat(data(submit(owner, invoice, requestId, "25", null, png()), 200)).isEqualTo(original);
     assertThat(data(submit(owner, invoice, UUID.randomUUID(), "25", null, png()), 200))
         .isEqualTo(original);
@@ -147,6 +148,18 @@ class PaymentClaimIT {
     var distinct = data(submit(owner, invoice, UUID.randomUUID(), "26", null, png()), 200);
     assertThat(distinct.path("id").asText()).isNotEqualTo(original.path("id").asText());
     assertThat(submit(owner, invoice, UUID.randomUUID(), "25", null, png(), png()).getStatus())
+        .isEqualTo(400);
+    assertThat(submit(owner, invoice, UUID.randomUUID(), "25", null).getStatus()).isEqualTo(400);
+    for (var amount : List.of("0", "-1", "1.5", "abc")) {
+      assertThat(submit(owner, invoice, UUID.randomUUID(), amount, null, png()).getStatus())
+          .isEqualTo(400);
+    }
+    assertThat(report(owner, invoice, UUID.randomUUID(), "2026-11-29", "25", " ", null, png()))
+        .extracting(MockHttpServletResponse::getStatus)
+        .isEqualTo(400);
+    assertThat(
+            report(owner, invoice, UUID.randomUUID(), "29/11/2026", "25", "BA-TEST", null, png()))
+        .extracting(MockHttpServletResponse::getStatus)
         .isEqualTo(400);
     assertThat(
             submit(
@@ -227,6 +240,10 @@ class PaymentClaimIT {
     var before = data(read(INVOICES, owner), 200).path("items").get(0);
     assertThat(before.path("outstandingVnd").asText()).isEqualTo("100");
     assertThat(before.path("overdue").asBoolean()).isFalse();
+    clock.set(Instant.parse("2027-02-01T16:59:59Z"));
+    owner = reauthenticate(owner);
+    assertThat(data(read(INVOICES, owner), 200).path("items").get(0).path("overdue").asBoolean())
+        .isFalse();
     clock.set(Instant.parse("2027-02-01T17:00:00Z"));
     owner = reauthenticate(owner);
     var after = data(read(INVOICES, owner), 200).path("items").get(0);
@@ -238,6 +255,7 @@ class PaymentClaimIT {
   }
 
   @Test
+  @Tag("AC-S2-F16-003-03")
   @Tag("AC-S2-F16-003-05")
   @Tag("BR-S2-PAY-02")
   @Tag("BR-AUTH-03")
@@ -284,6 +302,7 @@ class PaymentClaimIT {
   }
 
   @Test
+  @Tag("AC-S2-F16-003-04")
   @Tag("AC-S2-F16-003-06")
   @Tag("BR-S2-PAY-01")
   @Tag("BR-S2-PAY-02")
@@ -404,6 +423,7 @@ class PaymentClaimIT {
   }
 
   @Test
+  @Tag("AC-S2-F16-001-02")
   @Tag("AC-S2-F16-001-04")
   @Tag("BR-AUTH-03")
   @Tag("BR-AUTH-04")
@@ -497,6 +517,7 @@ class PaymentClaimIT {
   }
 
   @Test
+  @Tag("AC-S2-F16-003-01")
   @Tag("AC-S2-F16-004-05")
   @Tag("BR-AUTH-03")
   @Tag("BR-AUTH-04")
@@ -688,6 +709,7 @@ class PaymentClaimIT {
   }
 
   @Test
+  @Tag("AC-S2-F16-004-02")
   @Tag("AC-S2-F16-004-06")
   @Tag("BR-AUTH-03")
   @Tag("BR-AUTH-04")
@@ -744,6 +766,7 @@ class PaymentClaimIT {
   }
 
   @Test
+  @Tag("AC-S2-F16-006-02")
   @Tag("AC-S2-F16-004-06")
   @Tag("BR-AUTH-03")
   @Tag("BR-AUTH-04")
@@ -957,6 +980,19 @@ class PaymentClaimIT {
       UUID prior,
       MockMultipartFile... files)
       throws Exception {
+    return report(actor, invoice, requestId, "2026-11-29", amount, "BA-TEST-REF", prior, files);
+  }
+
+  private MockHttpServletResponse report(
+      TestSessions.Session actor,
+      UUID invoice,
+      UUID requestId,
+      String date,
+      String amount,
+      String reference,
+      UUID prior,
+      MockMultipartFile... files)
+      throws Exception {
     var request = multipart(INVOICES + "/" + invoice + "/payment-claims");
     for (var file : files) {
       var part = new MockPart(file.getName(), file.getOriginalFilename(), file.getBytes());
@@ -966,9 +1002,9 @@ class PaymentClaimIT {
     request
         .part(
             text("requestId", requestId.toString()),
-            text("reportedDate", "2026-11-29"),
+            text("reportedDate", date),
             text("reportedAmountVnd", amount),
-            text("reportedReference", "BA-TEST-REF"))
+            text("reportedReference", reference))
         .cookie(actor.cookie(), new Cookie("XSRF-TOKEN", CSRF))
         .header("X-XSRF-TOKEN", CSRF);
     if (prior != null) request.part(text("priorClaimId", prior.toString()));

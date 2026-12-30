@@ -155,6 +155,8 @@ class ReceivingInstructionsIT {
       assertThat(change(unauthorized, request, true).getStatus()).isEqualTo(403);
     }
     assertThat(change(finance, request, false).getStatus()).isEqualTo(403);
+    var tooLong = rotation("1".repeat(256), START, null, "Longer than the contract allows");
+    assertThat(change(finance, tooLong, true).getStatus()).isEqualTo(400);
     assertThat(history(finance, "?page=-1").getStatus()).isEqualTo(400);
     assertThat(history(finance, "?size=101").getStatus()).isEqualTo(400);
     assertThat(history(finance, "?sort=bank").getStatus()).isEqualTo(400);
