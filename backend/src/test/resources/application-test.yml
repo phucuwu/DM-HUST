@@ -25,7 +25,7 @@ dms:
       enabled: false
     initial-ranking:
       enabled: false
-  # Tests run the clearance poll and sweep directly (S2-F14 T131, T139).
+  # Tests evaluate clearances directly (S2-F14 T131).
   accommodation:
     clearance:
       enabled: false

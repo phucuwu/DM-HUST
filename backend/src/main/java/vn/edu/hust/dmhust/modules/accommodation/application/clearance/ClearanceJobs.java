@@ -9,10 +9,9 @@ import org.springframework.stereotype.Component;
 import vn.edu.hust.dmhust.platform.scheduling.SingleRunJobs;
 
 /**
- * Keeps clearances up to date with Finance, one instance at a time. On with {@code
- * dms.accommodation.clearance.enabled=true}, the default of {@code application.yml} since T139
- * proved the S5 tests on Finance's real readiness query (record 31). The handler needs that query
- * bean, so the application does not start without it.
+ * Keeps clearances up to date with Finance, one instance at a time. On in {@code application.yml};
+ * off without {@code dms.accommodation.clearance.enabled=true}: it needs Finance's readiness query,
+ * and the application does not start with the jobs on and the query missing.
  */
 @Component
 @ConditionalOnProperty(name = "dms.accommodation.clearance.enabled", havingValue = "true")

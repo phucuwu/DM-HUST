@@ -21802,7 +21802,7 @@
       "story_id": "US-S2-F14-009",
       "kind": "security",
       "given_when_then": "Given an account without the Accommodation Staff role (System Administrator, Housing Manager, Finance Staff or Maintenance Staff alone), when it calls any staff 2.05 command, then it is denied with 403. A Student reaches only its own cancellation request, withdrawal and assignment reads. An account holding Accommodation Staff, alone or with other roles, is permitted. An unauthenticated call gets 401 before any business check, and an unsafe call without a valid CSRF token gets 403 CSRF_INVALID.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-04",
@@ -21842,14 +21842,14 @@
           "locator": "## HTTP and security"
         }
       ],
-      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1). Linked tests cover the staff endpoints of S3, S4 and S6; the clearance endpoints come with S5, so the AC stays in_progress."
+      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1). Linked tests cover the staff endpoints of S3, S4, S5 and S6."
     },
     {
       "id": "AC-S2-F14-009-02",
       "story_id": "US-S2-F14-009",
       "kind": "security",
       "given_when_then": "Given Accommodation Staff assigned only to building A, when they act on or read an assignment, room, request or clearance in building B, then the response reveals nothing about the B record and nothing changes. A change to their building assignments applies from the next request without signing them out.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-04"
@@ -21884,7 +21884,7 @@
           "locator": "| BR-AUTH-04 |"
         }
       ],
-      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1). Linked tests cover the staff endpoints of S3, S4 and S6; the clearance endpoints come with S5, so the AC stays in_progress."
+      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1). Linked tests cover the staff endpoints of S3, S4, S5 and S6."
     },
     {
       "id": "AC-S2-F14-009-03",
@@ -21912,7 +21912,7 @@
           "locator": "## 1 Conventions"
         }
       ],
-      "notes": "Audit trail of NOT §2.4 and the ERD §1 convention. No BR covers 2.05 audit: BR-AUTH-205 and BR-RM-38 cover account and room operations only. Proven for the two S1 writes only (submit and withdraw a cancellation request); later slices add the other writes ([DEC6] Q-BA-3). A refused write is a 409 business-rule refusal; 400, 401, 403 and 404 write no audit row (backend/docs/reviews/sprint2/17-approval-record-s2-f14.md, Q7-BA-2). Each S1 row carries the platform AuditContext (PR #125): domain RESIDENCY, actor role STUDENT, and the recording instant as effective time (task T043). The event types and targets still wait for A's confirmation (Q-A-1, task T041)."
+      "notes": "Audit trail of NOT §2.4 and the ERD §1 convention. No BR covers 2.05 audit: BR-AUTH-205 and BR-RM-38 cover account and room operations only. A refused write is a 409 business-rule refusal; 400, 401, 403 and 404 write no audit row (17-approval-record-s2-f14.md, Q7-BA-2). A agreed to the events and targets (records 26 and 33). Linked tests cover cancellation requests and decisions, staff cancellation, check-in, transfer, checkout, correction and clearance; in progress because no linked test covers the allocation, the skip record and the reversals."
     },
     {
       "id": "AC-S2-F17-001-02",
@@ -24185,7 +24185,7 @@
       "story_id": "US-S2-F14-006",
       "kind": "integration",
       "given_when_then": "Given a recorded checkout, when the finance result is incomplete, a positive posted balance remains on any of the student's dormitory invoices or final charges are unresolved, then a clearance record linked to the departure exists in a pending state. The departure record is unaffected.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint2/26-approval-record-s2-f14.md#po-acceptance-of-the-s4-s6-and-208-acceptance-criteria",
@@ -24210,7 +24210,7 @@
           "locator": "## 4 Cross-process handoffs"
         }
       ],
-      "notes": "Accepted by the PO (26-approval-record-s2-f14.md). The clearance opens since PR #173; its evaluation is tested on Finance's real readiness query (T139) and its jobs are off by default until T123."
+      "notes": "Accepted by the PO (26-approval-record-s2-f14.md). The clearance opens since PR #173; its evaluation comes with PR #260 and is tested on Finance's real readiness query (T139)."
     },
     {
       "id": "AC-S2-F14-006-06",
@@ -25059,10 +25059,10 @@
       "story_id": "US-S2-F14-006",
       "kind": "integration",
       "given_when_then": "Given a pending clearance, when Finance reports a complete final-charge result and no positive posted balance across all the student's dormitory invoices, then clearance finalizes automatically, with no staff action. Accommodation Staff can read the result but have no command to finalize or hold it. Pending payment claims do not reduce the balance and a credit on another invoice does not offset positive debt.",
-      "status": "draft",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint2/33-approval-record-s2-f14.md#po-acceptance-of-the-s5-acceptance-criteria",
       "design_findings": [
         "DR-32"
       ],
@@ -25080,17 +25080,17 @@
           "locator": "| BIL-Q05 |"
         }
       ],
-      "notes": "Built, and tested on Finance's real readiness query (tasks.md Phase 14, T139). Waits for the PO's acceptance (Q17-PO-1); the jobs are off by default until T123."
+      "notes": "Accepted by the PO (33-approval-record-s2-f14.md). Tested on Finance's real readiness query (T139); PR #260."
     },
     {
       "id": "AC-S2-F14-006-04",
       "story_id": "US-S2-F14-006",
       "kind": "integration",
       "given_when_then": "Given a pending clearance, when Finance records a change to the student's posted balances or final charges, then D reads the change from C's cursor feed and evaluates clearance again with the new result; reading the same finance event again changes nothing. A finalized clearance and the departure keep their timestamps.",
-      "status": "draft",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint2/33-approval-record-s2-f14.md#po-acceptance-of-the-s5-acceptance-criteria",
       "design_findings": [
         "DR-31"
       ],
@@ -25104,19 +25104,19 @@
           "locator": "| RES-Q03 |"
         }
       ],
-      "notes": "Built, and tested on Finance's real readiness query (tasks.md Phase 14, T139). Waits for the PO's acceptance (Q17-PO-1); the jobs are off by default until T123."
+      "notes": "Accepted by the PO (33-approval-record-s2-f14.md). Tested on Finance's real readiness query (T139); PR #260."
     },
     {
       "id": "AC-S2-F14-006-05",
       "story_id": "US-S2-F14-006",
       "kind": "security",
       "given_when_then": "Given an Accommodation Staff member closing a stay in scope, when they read its clearance, then they see only the clearance state (PENDING, FINAL or VOID), the blocking categories (positive posted balance, unresolved final charges, finance result incomplete) and the reference time of the finance result. They see no amount, invoice id, invoice line, payment or other student's financial data, also when the blocking debt belongs to a building outside their scope.",
-      "status": "draft",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-04"
       ],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint2/33-approval-record-s2-f14.md#po-acceptance-of-the-s5-acceptance-criteria",
       "design_findings": [
         "DR-35"
       ],
@@ -25138,17 +25138,17 @@
           "locator": "| BR-AUTH-04 |"
         }
       ],
-      "notes": "Built, and tested on Finance's real readiness query (tasks.md Phase 14, T139). Waits for the PO's acceptance (Q17-PO-1); the jobs are off by default until T123."
+      "notes": "Accepted by the PO (33-approval-record-s2-f14.md). Tested on Finance's real readiness query (T139); PR #260."
     },
     {
       "id": "AC-S2-F14-006-07",
       "story_id": "US-S2-F14-006",
       "kind": "integration",
       "given_when_then": "Given a final clearance, when Finance reports a change that leaves a positive posted balance or incomplete final charges for the student, then the clearance keeps its final state and timestamps, a review item for the stay appears in the scoped Accommodation Staff work list, and nothing reopens automatically. One finance event raises at most one review item, also when it is read twice.",
-      "status": "draft",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint2/33-approval-record-s2-f14.md#po-acceptance-of-the-s5-acceptance-criteria",
       "design_findings": [
         "DR-25",
         "DR-31"
@@ -25163,17 +25163,17 @@
           "locator": "| RES-Q03 |"
         }
       ],
-      "notes": "Built, and tested on Finance's real readiness query (tasks.md Phase 14, T139). Waits for the PO's acceptance (Q17-PO-1); the jobs are off by default until T123."
+      "notes": "Accepted by the PO (33-approval-record-s2-f14.md). Tested on Finance's real readiness query (T139); PR #260."
     },
     {
       "id": "AC-S2-F14-006-08",
       "story_id": "US-S2-F14-006",
       "kind": "functional",
       "given_when_then": "Given an open clearance review item for a stay in the staff member's scope, when staff mark it reviewed with an optional note of at most 1000 characters, then the item is resolved with the actor, the time and the note, leaves the open work list and is preserved. The clearance keeps its final state. Resolving an item that is already resolved is refused and changes nothing.",
-      "status": "draft",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint2/33-approval-record-s2-f14.md#po-acceptance-of-the-s5-acceptance-criteria",
       "design_findings": [
         "DR-25"
       ],
@@ -25183,7 +25183,7 @@
           "locator": "**Checkout and financial clearance**"
         }
       ],
-      "notes": "Built, and tested on Finance's real readiness query (tasks.md Phase 14, T139). Waits for the PO's acceptance (Q17-PO-1); the jobs are off by default until T123."
+      "notes": "Accepted by the PO (33-approval-record-s2-f14.md). Tested on Finance's real readiness query (T139); PR #260."
     }
   ],
   "code_links": [
@@ -35423,6 +35423,56 @@
       "id": "CODE-S2-F15-865",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadMonthlyRentHandler.java",
       "symbol": "ReadMonthlyRentHandler#detail",
+      "ac_ids": [
+        "AC-S2-F15-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1661",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/billing/ReadResidencyRosterHandler.java",
+      "symbol": "ReadResidencyRosterHandler#readRoster",
+      "ac_ids": [
+        "AC-S2-F15-005-01",
+        "AC-S2-F15-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1662",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/adapter/ResidencyFactsReadRepositoryAdapter.java",
+      "symbol": "ResidencyFactsReadRepositoryAdapter#factsIn",
+      "ac_ids": [
+        "AC-S2-F15-005-01",
+        "AC-S2-F15-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1663",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/RoomUtilityShares.java",
+      "symbol": "RoomUtilityShares#share",
+      "ac_ids": [
+        "AC-S2-F15-005-01",
+        "AC-S2-F15-005-02",
+        "AC-S2-F15-005-03",
+        "AC-S2-F15-005-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1664",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/RoomUtilityShares.java",
+      "symbol": "RoomUtilityShares#recheck",
+      "ac_ids": [
+        "AC-S2-F15-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1665",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageMonthlyChargeAdmissionHandler.java",
+      "symbol": "ManageMonthlyChargeAdmissionHandler#recheck",
       "ac_ids": [
         "AC-S2-F15-005-03"
       ],
@@ -54006,7 +54056,7 @@
       "id": "TC-S2-F15-005-401",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/MonthlyChargeAdmissionIT.java",
       "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.MonthlyChargeAdmissionIT",
-      "method": "theWiredBeanLeavesUtilityIncompleteForEveryBilledRoomEvenWithAnUnselectedCoResident",
+      "method": "theWiredBeanLeavesAnUnmeteredRoomIncompleteAndKeepsTheRosterOfAnUnselectedCoResident",
       "ac_ids": [
         "AC-S2-F15-005-03",
         "AC-S2-F15-006-04"
@@ -54107,7 +54157,7 @@
       "id": "TC-S2-F15-005-404",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageMonthlyChargeAdmissionHandlerTest.java",
       "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.ManageMonthlyChargeAdmissionHandlerTest",
-      "method": "theProductionUtilityPartLeavesEveryBilledRoomIncompleteAndForeignLinesAreRefused",
+      "method": "withoutARosterEveryBilledRoomIsIncompleteAndForeignLinesAreRefused",
       "ac_ids": [
         "AC-S2-F15-005-03"
       ],
@@ -54137,6 +54187,136 @@
       "br_ids": [
         "BR-RT-03"
       ]
+    },
+    {
+      "id": "TC-S2-F15-005-810",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/ResidencyRosterIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.ResidencyRosterIT",
+      "method": "everyResidentOfTheRoomIsListedWhoeverTheStudentIsAndAHeldBedIsNeverBilled",
+      "ac_ids": [
+        "AC-S2-F15-005-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-811",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/ResidencyRosterIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.ResidencyRosterIT",
+      "method": "theRoomRevisionMovesWithACheckoutACorrectionAndANewArrivalButNotWithAnotherRoom",
+      "ac_ids": [
+        "AC-S2-F15-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-812",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/MonthlyUtilityAdmissionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.MonthlyUtilityAdmissionIT",
+      "method": "theRoomChargeIsSharedOverEveryResidentIncludingAnUnselectedOneAndIssued",
+      "ac_ids": [
+        "AC-S2-F15-005-01",
+        "AC-S2-F15-005-02",
+        "AC-S2-F15-006-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-813",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/MonthlyUtilityAdmissionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.MonthlyUtilityAdmissionIT",
+      "method": "aMidnightTransferSharesEachRoomForItsOwnNights",
+      "ac_ids": [
+        "AC-S2-F15-005-01",
+        "AC-S2-F15-005-02",
+        "AC-S2-F15-004-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-814",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/MonthlyUtilityAdmissionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.MonthlyUtilityAdmissionIT",
+      "method": "aHeldPlaceAndANoShowAddNoNightAndAnEmptyRoomIsDeferredNotCharged",
+      "ac_ids": [
+        "AC-S2-F15-005-01",
+        "AC-S2-F15-005-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-815",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/MonthlyUtilityAdmissionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.MonthlyUtilityAdmissionIT",
+      "method": "aMissingReadingOrTariffGivesAnIncompleteBasisNeverAZero",
+      "ac_ids": [
+        "AC-S2-F15-005-03",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-816",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/MonthlyUtilityAdmissionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.MonthlyUtilityAdmissionIT",
+      "method": "anUnselectedCoResidentsChangeAfterTheReadIsRefusedAsStaleBeforeWriting",
+      "ac_ids": [
+        "AC-S2-F15-005-03",
+        "AC-S2-F15-004-05",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-817",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/RoomUtilitySharesTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.RoomUtilitySharesTest",
+      "method": "theDenominatorIsEveryCheckedInNightAndAHeldPlaceAddsNothing",
+      "ac_ids": [
+        "AC-S2-F15-005-01",
+        "AC-S2-F15-005-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-818",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/RoomUtilitySharesTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.RoomUtilitySharesTest",
+      "method": "anIncompleteRosterOrAnUnknownStatusIsAGapNeverAShare",
+      "ac_ids": [
+        "AC-S2-F15-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-819",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/RoomUtilitySharesTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.RoomUtilitySharesTest",
+      "method": "aMissingTariffOrReadingIsMissingAndSeveralUnitRatesAreNotStated",
+      "ac_ids": [
+        "AC-S2-F15-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-820",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/RoomUtilitySharesTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.RoomUtilitySharesTest",
+      "method": "oneAdmissionReadsEachRoomOnceAndTheRecheckRefusesAMovedRoster",
+      "ac_ids": [
+        "AC-S2-F15-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-821",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageMonthlyChargeAdmissionHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.ManageMonthlyChargeAdmissionHandlerTest",
+      "method": "theRosterRevisionIsRetainedAndRecheckedAtTheEndOfAdmissionAndBeforeWriting",
+      "ac_ids": [
+        "AC-S2-F15-005-03",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
     },
     {
       "id": "TC-S2-F14-006-09",
@@ -54571,16 +54751,6 @@
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/ClearanceJobsWiringIT.java",
       "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.ClearanceJobsWiringIT",
       "method": "theJobsStartOnFinancesRealReadinessQuery",
-      "ac_ids": [
-        "AC-S2-F14-006-03"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "TC-S2-F14-006-810",
-      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/ClearanceJobsWiringIT.java",
-      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.ClearanceJobsWiringIT",
-      "method": "theApplicationDefaultTurnsTheJobsOn",
       "ac_ids": [
         "AC-S2-F14-006-03"
       ],

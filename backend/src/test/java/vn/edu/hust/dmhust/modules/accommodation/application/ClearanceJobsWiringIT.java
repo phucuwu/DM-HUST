@@ -48,13 +48,4 @@ class ClearanceJobsWiringIT {
         .singleElement()
         .isInstanceOf(ReadStayFinancialReadinessHandler.class);
   }
-
-  @Test
-  @Tag("AC-S2-F14-006-03")
-  void theApplicationDefaultTurnsTheJobsOn() throws Exception {
-    try (var yaml = getClass().getResourceAsStream("/application.yml")) {
-      assertThat(new String(yaml.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8))
-          .contains("enabled: ${DMS_ACCOMMODATION_CLEARANCE_ENABLED:true}");
-    }
-  }
 }

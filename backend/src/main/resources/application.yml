@@ -73,10 +73,9 @@ dms:
     trusted-proxies: ${DMS_TRUSTED_PROXIES:}
   accommodation:
     clearance:
-      # Evaluates financial clearances after checkout (S2-F14 S5) on Finance's real readiness
-      # query (C-10). On since its tests passed on that query (T139), as record 31 decides for
-      # opt-in properties; set DMS_ACCOMMODATION_CLEARANCE_ENABLED=false to stop both jobs.
-      enabled: ${DMS_ACCOMMODATION_CLEARANCE_ENABLED:true}
+      # Evaluates financial clearances after checkout (S2-F14 S5; record 33). Needs Finance's
+      # readiness query: the application does not start with this on and the query missing.
+      enabled: true
   # C's finance/ changesets are in the master changelog, so 2.08's Finance consumers are on
   # (record 22 C-3). Each stays off in code when this file does not set it.
   notification:
