@@ -1,6 +1,7 @@
 package vn.edu.hust.dmhust.modules.accommodation.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.math.BigInteger;
 import java.sql.Timestamp;
@@ -17,6 +18,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.InvalidDataAccessApiUsageException;
 import org.springframework.transaction.support.TransactionTemplate;
 import vn.edu.hust.dmhust.modules.accommodation.api.response.ClearanceReviewItemResponse;
 import vn.edu.hust.dmhust.modules.accommodation.api.response.StayClearanceResponse;
@@ -374,6 +376,20 @@ class RealReadinessClearanceIT extends ResidencyIT {
         "SELECT i.*, i.blocking_categories::text AS blocks FROM clearance_review_item i"
             + " JOIN clearance c ON c.id = i.clearance_id WHERE c.stay_id = ?",
         stay);
+  }
+
+  @Test
+  @Tag("AC-S2-F14-006-04")
+  void aReferenceBeyondTheHeadIsRefusedInsideARepository() {
+    noCharge(FEB_1);
+    BalanceReference head = reference();
+    var beyond =
+        new BalanceReference(head.asOf(), head.ledgerRevision() + 1, head.contractVersion());
+
+    assertThatThrownBy(() -> ask(beyond))
+        .as("the shape ManageClearanceHandler unwraps")
+        .isInstanceOf(InvalidDataAccessApiUsageException.class)
+        .hasCauseInstanceOf(IllegalArgumentException.class);
   }
 
   /** Finance's answer for the stay at {@code reference}, outside any clearance. */
