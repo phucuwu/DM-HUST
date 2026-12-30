@@ -84,3 +84,7 @@ The [backend-verify job](https://github.com/phucuwu/DM-HUST/actions/runs/5256141
 | T038 | `hidesForeignClaimAndAttachment` |
 
 The job also emitted PASS for all three `FinanceMasterActivationIT` methods covering the fresh master and upgrades from pre-Finance and pre-F16 databases. The job had one failure out of 1,135 integration tests. `PaymentClaimIT#publishesAgreedClaimOperationsAndResponses` reached the new response assertion and found the success envelope missing its typed data schema. T019 and its AC delivery status require a successful backend workflow.
+
+### Student claim delivery evidence
+
+[Backend verify for PR #255](https://github.com/phucuwu/DM-HUST/actions/runs/52716033079/job/163151451217) passed on `1f52ed2c3036952829424d75dd41ec73ec100f10`. It ran 1135 PostgreSQL integration tests with zero failures, errors or skips. The JUnit XML verdicts are PASS for all nine PaymentClaimIT methods and all three FinanceMasterActivationIT methods. This includes the typed CSRF parameters, attached evidence, replay, Vietnam due date, withdrawal races, linked resubmission with an unchanged posted balance, three schema activation paths and the scopes recorded above. TC-S2-F16-003-17 also covers the approved decoded-pixel bound. T019 is verified for the student routes. The broader submit criterion retains its own Finance queue coverage.
