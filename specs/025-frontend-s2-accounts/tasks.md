@@ -36,9 +36,9 @@ Tests first, named with the AC ID. **Gate**: no code before T001 to T003. One sm
 
 **Independent test**: roles change, deactivate, reactivate and reset from the detail dialog, including every refusal.
 
-- [ ] T015 [P] Tests AC-S2-F25-007-01 to 007-03 in `features/staffAccounts/roles.test.tsx`
-- [ ] T016 [P] Tests AC-S2-F25-008-01 and 008-03 in `features/staffAccounts/accountState.test.tsx`
-- [ ] T017 `RolesDialog.tsx` and the actions of `StaffDetailDialog.tsx`
+- [x] T015 [P] Tests AC-S2-F25-007-01 to 007-03 in `features/staffAccounts/roles.test.tsx`
+- [x] T016 [P] Tests AC-S2-F25-008-01 and 008-03 in `features/staffAccounts/accountState.test.tsx`
+- [x] T017 `RolesDialog.tsx` and the actions of `StaffDetailDialog.tsx`
 
 ## Phase 5: US-009 and US-010 Building access
 

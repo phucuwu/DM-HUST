@@ -109,7 +109,17 @@ export function StaffAccountsPage() {
         />
       )}
       {issued && <OneTimePasswordDialog issued={issued} onClose={closePassword} />}
-      {shown && <StaffDetailDialog account={shown} onClose={closeDetail} />}
+      {shown && (
+        <StaffDetailDialog
+          account={shown}
+          onClose={closeDetail}
+          onRefused={() => void reread()}
+          onChanged={(patch) => {
+            setSelected({ ...shown, ...patch })
+            void reread()
+          }}
+        />
+      )}
     </section>
   )
 }

@@ -251,3 +251,18 @@ describe('US-S2-F25-008 account actions with a reason', () => {
     expect(sent).toEqual([{ reason: 'Theo yêu cầu' }, { reason: 'Theo yêu cầu' }, { reason: 'Theo yêu cầu' }])
   })
 })
+
+describe('US-S2-F25-008 refusals on the student page', () => {
+  it('AC-S2-F25-008-03 shows the refusal and reads the account again', async () => {
+    failWith('post', `/api/accounts/${AN}/deactivate`, 409, 'LAST_ADMINISTRATOR')
+    let reads = 0
+    server.events.on('request:start', ({ request }) => {
+      if (new URL(request.url).pathname === `/api/students/${AN}`) reads += 1
+    })
+    const user = await openAsAdmin()
+    await user.click(screen.getByRole('button', { name: 'Lưu trữ' }))
+    await confirmWithReason(user, 'Lưu trữ')
+    expect(await screen.findByText('Phải còn ít nhất một quản trị viên đang hoạt động.')).toBeInTheDocument()
+    await waitFor(() => expect(reads).toBe(2))
+  })
+})

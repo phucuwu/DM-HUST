@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { request } from '../../api/client'
-import type { CreatedStaffAccount, Page, StaffAccount, StaffRole } from '../../api/types'
+import type { CreatedStaffAccount, Page, StaffAccount, StaffRole, StaffRolesChange } from '../../api/types'
 import { ROLES } from '../../api/types'
 import { roleLabel } from '../../shared/messages'
 
@@ -32,6 +32,9 @@ export function useStaffAccounts(filters: StaffFilters, page: number) {
 
 export const createStaffAccount = (body: { fullName: string; email: string; roles: StaffRole[] }) =>
   request<CreatedStaffAccount>('/api/staff-accounts', { method: 'POST', body })
+
+export const changeStaffRoles = (accountId: string, roles: StaffRole[], reason: string) =>
+  request<StaffRolesChange>(`/api/staff-accounts/${accountId}/roles`, { method: 'PUT', body: { roles, reason } })
 
 export const STAFF_ROLE_CODES = ROLES.filter((role): role is StaffRole => role !== 'STUDENT')
 
