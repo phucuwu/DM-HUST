@@ -17,8 +17,12 @@ import org.springframework.transaction.support.TransactionTemplate;
 import vn.edu.hust.dmhust.modules.finance.application.obligation.ReadGeneratedObligationHandler;
 import vn.edu.hust.dmhust.modules.finance.contract.*;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWriteRepository.*;
+import vn.edu.hust.dmhust.modules.finance.infrastructure.housing.EffectiveHousingFactsAdapter;
 import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.*;
+import vn.edu.hust.dmhust.modules.housing.application.room.ReadRoomRentHistoryHandler;
+import vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.adapter.RoomRentHistoryReadRepositoryAdapter;
 import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
+import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
 import vn.edu.hust.dmhust.support.SharedPostgres;
 
 /**
@@ -327,6 +331,105 @@ class GeneratedObligationGuardIT {
     });
   }
 
+  @Test
+  @Tag("AC-S2-F15-004-05")
+  @Tag("BR-RT-16")
+  void aNoChargeResultWithoutRetainedRoomsIsAttributedThroughResidency() throws Exception {
+    var f = fixture();
+    UUID nowhere = f.housing.student(), inC = f.housing.student(), unknown = f.housing.student();
+    String empty =
+        """
+        {"version":"F15-SOURCE-ADMISSION-v1","sourceFingerprint":"synthetic","sources":{},
+         "lines":[],"totalVnd":"0"}
+        """;
+    result(f, nowhere, NOV, "NO_CHARGE", empty);
+    UUID resultC = result(f, inC, NOV, "NO_CHARGE", "{}");
+    f.residency.lived(nowhere); // complete, lived in no room
+    f.residency.lived(inC, f.roomC);
+
+    // Room A: neither result rests on it.
+    assertThat(check(f, change(Set.of(f.roomA), Set.of(), Set.of(), start(OCT), null)).allowed())
+        .isTrue();
+    // Room C, by room and by its type Y (from the real housing history).
+    assertThat(check(f, change(Set.of(f.roomC), Set.of(), Set.of(), start(OCT), null)).conflicts())
+        .singleElement()
+        .satisfies(c -> {
+          assertThat(c.kind()).isEqualTo(ConflictKind.NO_CHARGE_RESULT);
+          assertThat(c.monthResultId()).isEqualTo(resultC);
+          assertThat(c.roomId()).contains(f.roomC);
+          assertThat(c.roomTypeId()).isEmpty();
+        });
+    assertThat(
+            check(f, change(Set.of(), Set.of(f.typeY.id()), Set.of(), start(OCT), null))
+                .conflicts())
+        .singleElement()
+        .satisfies(c -> {
+          assertThat(c.roomId()).contains(f.roomC);
+          assertThat(c.roomTypeId()).contains(f.typeY.id());
+        });
+    assertThat(
+            check(f, change(Set.of(), Set.of(f.typeX.id()), Set.of(), start(OCT), null)).allowed())
+        .isTrue();
+
+    // Residency that cannot be decided keeps the result fail-closed for any room.
+    UUID undecided = result(f, unknown, NOV, "NO_CHARGE", empty);
+    assertThat(check(f, change(Set.of(f.roomA), Set.of(), Set.of(), start(OCT), null)).conflicts())
+        .singleElement()
+        .satisfies(c -> {
+          assertThat(c.monthResultId()).isEqualTo(undecided);
+          assertThat(c.roomId()).isEmpty();
+        });
+  }
+
+  @Test
+  @Tag("AC-S2-F15-004-05")
+  @Tag("BR-RT-16")
+  void aBasisWithUnreadableLinesStaysFailClosedWhateverTheResidency() throws Exception {
+    var f = fixture();
+    UUID malformed = f.housing.student(), otherVersion = f.housing.student();
+    UUID bad =
+        result(
+            f,
+            malformed,
+            NOV,
+            "NO_CHARGE",
+            """
+            {"version":"F15-SOURCE-ADMISSION-v1","lines":[{"roomId":"not-a-room","roomTypeId":7}]}
+            """);
+    UUID foreign =
+        result(
+            f,
+            otherVersion,
+            DEC,
+            "NO_CHARGE",
+            """
+            {"version":"F15-SOURCE-ADMISSION-v0","lines":[{"room":"somewhere"}]}
+            """);
+    // Both students provably lived in no room, yet a line the guard cannot read still blocks.
+    f.residency.lived(malformed);
+    f.residency.lived(otherVersion);
+
+    for (var scope :
+        List.of(
+            change(Set.of(f.roomA), Set.of(), Set.of(), start(OCT), null),
+            change(Set.of(), Set.of(f.typeX.id()), Set.of(), start(OCT), null))) {
+      assertThat(check(f, scope).conflicts())
+          .extracting(ObligationConflict::monthResultId, ObligationConflict::roomId)
+          .containsExactly(tuple(bad, Optional.empty()), tuple(foreign, Optional.empty()));
+    }
+  }
+
+  @Test
+  @Tag("AC-S2-F15-004-05")
+  @Tag("BR-RT-16")
+  void aMonthThatHasNotStartedHasNoResidencyAndBlocksNoRoom() throws Exception {
+    var f = fixture();
+    LocalDate july = LocalDate.of(2027, 7, 1); // after the fixture's clock
+    result(f, f.housing.student(), july, "NO_CHARGE", "{}");
+    assertThat(check(f, change(Set.of(f.roomA), Set.of(), Set.of(), start(july), null)).allowed())
+        .isTrue();
+  }
+
   private record Fixture(
       DriverManagerDataSource dataSource,
       JdbcTemplate jdbc,
@@ -340,7 +443,45 @@ class GeneratedObligationGuardIT {
       HousingFixtures.Type typeX,
       HousingFixtures.Type typeY,
       PublicationWriteRepositoryAdapter publisher,
+      Residency residency,
       GeneratedObligationGuard guard) {}
+
+  /**
+   * A residency double (C-09): by default every student's facts are incomplete, so a NO_CHARGE
+   * result without retained rooms stays fail-closed; {@link #lived} makes a student's month
+   * complete, in the given rooms.
+   */
+  private static final class Residency implements ResidencyFactsPort {
+    private final Map<UUID, Set<UUID>> complete = new HashMap<>();
+
+    void lived(UUID student, UUID... rooms) {
+      complete.put(student, Set.of(rooms));
+    }
+
+    @Override
+    public ResidencyFactsBatch readFacts(
+        Set<UUID> students, Instant from, Instant to, Map<UUID, String> expected) {
+      var facts = new ArrayList<ResidencySegment>();
+      var coverage = new HashMap<UUID, Coverage>();
+      var revisions = new HashMap<UUID, String>();
+      for (UUID student : students) {
+        var rooms = complete.get(student);
+        coverage.put(
+            student,
+            rooms == null
+                ? new Coverage(false, Set.of(Coverage.SourceProblem.UNAVAILABLE), from, to)
+                : new Coverage(true, Set.of(), from, to));
+        for (UUID room : rooms == null ? Set.<UUID>of() : rooms) {
+          UUID stay = UUID.randomUUID();
+          facts.add(
+              new ResidencySegment(
+                  student, stay, room, from, to, "CheckedIn", false, from, "1", "synthetic"));
+          revisions.put(stay, "1");
+        }
+      }
+      return new ResidencyFactsBatch(facts, coverage, revisions);
+    }
+  }
 
   private Fixture fixture() throws Exception {
     var ds =
@@ -358,6 +499,13 @@ class GeneratedObligationGuardIT {
     var y = housing.roomType(4, opened);
     UUID building = housing.building(1);
     var named = new NamedParameterJdbcTemplate(jdbc);
+    var residency = new Residency();
+    // Every month of these tests has ended; the housing history is the real FC-6 reader.
+    var clock = Clock.fixed(Instant.parse("2027-06-01T00:00:00Z"), ZoneOffset.UTC);
+    var history =
+        new EffectiveHousingFactsAdapter(
+            new ReadRoomRentHistoryHandler(
+                new RoomRentHistoryReadRepositoryAdapter(named), new BusinessCalendar(clock)));
     return new Fixture(
         ds,
         jdbc,
@@ -371,7 +519,9 @@ class GeneratedObligationGuardIT {
         x,
         y,
         new PublicationWriteRepositoryAdapter(named),
-        new ReadGeneratedObligationHandler(new GeneratedObligationReadRepositoryAdapter(named)));
+        residency,
+        new ReadGeneratedObligationHandler(
+            new GeneratedObligationReadRepositoryAdapter(named), residency, history, clock));
   }
 
   private static Instant start(LocalDate month) {
