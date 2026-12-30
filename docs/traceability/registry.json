@@ -53266,6 +53266,17 @@
         "AC-S2-F15-008-01"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-010-760",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/AuditHistoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.AuditHistoryIT",
+      "method": "paymentPostingOutcomesAreGapsUntilTheirEntryExists",
+      "ac_ids": [
+        "AC-S2-F15-010-01",
+        "AC-S2-F17-008-06"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [

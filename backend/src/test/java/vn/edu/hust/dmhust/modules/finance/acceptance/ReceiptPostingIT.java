@@ -622,11 +622,12 @@ class ReceiptPostingIT {
   private UUID account(String classification) {
     var id = UUID.randomUUID();
     jdbc.update(
-        "INSERT INTO user_account(id,login_email,classification,password_hash,created_at,updated_at)"
-            + " VALUES (?,?,?,'synthetic',now(),now())",
+        "INSERT INTO user_account(id,login_email,classification,full_name,password_hash,created_at,"
+            + "updated_at) VALUES (?,?,?,?,'synthetic',now(),now())",
         id,
         id + "@example.invalid",
-        classification);
+        classification,
+        "STAFF".equals(classification) ? "Synthetic Finance Staff" : null);
     return id;
   }
 
@@ -688,7 +689,7 @@ class ReceiptPostingIT {
                   basis,
                   student,
                   month,
-                  month.plusMonths(2).minusDays(1),
+                  LocalDate.ofInstant(base, ZoneOffset.UTC).plusDays(30),
                   BigInteger.valueOf(total),
                   List.of(line))),
           List.of(),

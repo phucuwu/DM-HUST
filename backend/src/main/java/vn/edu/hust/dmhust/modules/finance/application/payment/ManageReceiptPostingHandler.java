@@ -143,8 +143,10 @@ public final class ManageReceiptPostingHandler implements ReceiptPosting {
       Optional<String> replay;
       try {
         replay = requests.claim(key);
-      } catch (IllegalArgumentException changed) {
-        if (!"IDEMPOTENCY_CONFLICT".equals(changed.getMessage())) throw changed;
+      } catch (RuntimeException changed) {
+        // The request adapter refuses a changed payload under the same key; the repository proxy
+        // may wrap that refusal in a data-access exception.
+        if (!changedPayload(changed)) throw changed;
         throw conflict(
             "IDEMPOTENCY_CONFLICT", "The posting action was recorded with another payload");
       }
@@ -301,6 +303,13 @@ public final class ManageReceiptPostingHandler implements ReceiptPosting {
             "ledgerRevision", result.ledgerRevision()),
         null,
         null);
+  }
+
+  private static boolean changedPayload(Throwable error) {
+    for (Throwable t = error; t != null; t = t.getCause())
+      if (t instanceof IllegalArgumentException && "IDEMPOTENCY_CONFLICT".equals(t.getMessage()))
+        return true;
+    return false;
   }
 
   private static DomainException conflict(String code, String message) {
