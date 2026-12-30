@@ -178,8 +178,11 @@ class OperationPermissionsTest {
             .filter(operation -> operation.name().startsWith("FINANCE_"))
             .toList();
     assertThat(finance)
-        .hasSize(20)
-        .contains(Operation.FINANCE_PAYMENT_REVIEW, Operation.FINANCE_PAYMENT_INSTRUCTIONS);
+        .hasSize(21)
+        .contains(
+            Operation.FINANCE_PAYMENT_REVIEW,
+            Operation.FINANCE_PAYMENT_INSTRUCTIONS,
+            Operation.FINANCE_PAYMENT_CORRECT);
     for (Operation operation : finance) {
       assertThat(holders(operation)).as(operation.name()).containsExactly(RoleCode.FINANCE_STAFF);
     }

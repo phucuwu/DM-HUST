@@ -307,13 +307,13 @@ public final class ManageReceiptHandler {
 
   private Candidate candidate(Observation observation, Proof newProof) {
     if (observation == null) return new Candidate(UUID.randomUUID(), newProof, false);
-    if ("SPLIT".equals(observation.kind()) || "REVERSED".equals(observation.kind()))
-      throw conflict();
+    if ("SPLIT".equals(observation.kind())) throw conflict();
     if (observation.receiptId() != null) {
       Receipt stored =
           findReceipt.apply(observation.receiptId()).orElseThrow(ManageReceiptHandler::conflict);
       if (newProof != null && !sameProof(stored.proof(), newProof)) throw conflict();
-      if (newProof == null && !"UNCLAIMED".equals(observation.kind())) throw conflict();
+      if (newProof == null && !Set.of("UNCLAIMED", "REVERSED").contains(observation.kind()))
+        throw conflict();
       return new Candidate(stored.id(), stored.proof(), true);
     }
     if (newProof == null) throw conflict();
@@ -499,7 +499,7 @@ public final class ManageReceiptHandler {
     }
   }
 
-  private static String digest(byte[] value) {
+  static String digest(byte[] value) {
     try {
       return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(value));
     } catch (NoSuchAlgorithmException failure) {

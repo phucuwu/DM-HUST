@@ -36960,6 +36960,81 @@
         "BR-AUTH-04",
         "BR-S2-PAY-02"
       ]
+    },
+    {
+      "id": "CODE-S2-F16-CORRECT-01",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/payment/ManagePostingCorrectionHandler.java",
+      "symbol": "ManagePostingCorrectionHandler#correct",
+      "ac_ids": [
+        "AC-S2-F16-005-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01",
+        "BR-AUTH-03",
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "CODE-S2-F16-CORRECT-01-EFFECT",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/payment/ManagePostingCorrectionHandler.java",
+      "symbol": "ManagePostingCorrectionHandler#correct",
+      "ac_ids": [
+        "AC-S2-F16-005-02",
+        "AC-S2-F16-005-03"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01"
+      ]
+    },
+    {
+      "id": "CODE-S2-F16-CORRECT-02",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinancePostingCorrectionController.java",
+      "symbol": "FinancePostingCorrectionController#correctPosting",
+      "ac_ids": [
+        "AC-S2-F16-005-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01",
+        "BR-AUTH-03",
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "CODE-S2-F16-CORRECT-02-EFFECT",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinancePostingCorrectionController.java",
+      "symbol": "FinancePostingCorrectionController#correctPosting",
+      "ac_ids": [
+        "AC-S2-F16-005-02",
+        "AC-S2-F16-005-03"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01"
+      ]
+    },
+    {
+      "id": "CODE-S2-F16-CORRECT-03",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PostingCorrectionWriteRepositoryAdapter.java",
+      "symbol": "PostingCorrectionWriteRepositoryAdapter#appendCorrection",
+      "ac_ids": [
+        "AC-S2-F16-005-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01",
+        "BR-AUTH-03",
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "CODE-S2-F16-CORRECT-03-EFFECT",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PostingCorrectionWriteRepositoryAdapter.java",
+      "symbol": "PostingCorrectionWriteRepositoryAdapter#appendCorrection",
+      "ac_ids": [
+        "AC-S2-F16-005-02",
+        "AC-S2-F16-005-03"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01"
+      ]
     }
   ],
   "test_links": [
@@ -59443,6 +59518,38 @@
       "br_ids": [
         "BR-S2-PAY-01"
       ]
+    },
+    {
+      "id": "DB-S2-F16-CORRECT-01",
+      "path": "backend/src/main/resources/db/changelog/finance/023-finance-posting-corrections.xml",
+      "changeset": "finance-unique-posting-correction-successor",
+      "kind": "schema",
+      "ac_ids": [
+        "AC-S2-F16-005-01",
+        "AC-S2-F16-005-02",
+        "AC-S2-F16-005-03"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01",
+        "BR-AUTH-03",
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "DB-S2-F16-CORRECT-02",
+      "path": "backend/src/main/resources/db/changelog/finance/023-finance-posting-corrections.xml",
+      "changeset": "finance-nonblank-posting-correction-reason",
+      "kind": "schema",
+      "ac_ids": [
+        "AC-S2-F16-005-01",
+        "AC-S2-F16-005-02",
+        "AC-S2-F16-005-03"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01",
+        "BR-AUTH-03",
+        "BR-AUTH-04"
+      ]
     }
   ],
   "design_links": [
@@ -60853,6 +60960,21 @@
         "BR-AUTH-03",
         "BR-AUTH-04",
         "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "DESIGN-S2-F16-CORRECT-01",
+      "path": "specs/016-s2-invoice-payments/contracts/openapi.proposed.json",
+      "locator": "correctPosting",
+      "ac_ids": [
+        "AC-S2-F16-005-01",
+        "AC-S2-F16-005-02",
+        "AC-S2-F16-005-03"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01",
+        "BR-AUTH-03",
+        "BR-AUTH-04"
       ]
     }
   ],

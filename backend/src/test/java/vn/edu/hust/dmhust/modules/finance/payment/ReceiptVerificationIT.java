@@ -663,6 +663,10 @@ class ReceiptVerificationIT {
         read(RECEIPTS + "/" + receipt + "/bank-evidence", reviewer).getContentAsByteArray();
     assertThat(correct(null, posting, request, "Wrong invoice", null).getStatus()).isEqualTo(401);
     assertThat(correct(owner, posting, request, "Wrong invoice", null).getStatus()).isEqualTo(403);
+    var admin = sessions.staff("correction-admin", RoleCode.SYSTEM_ADMINISTRATOR);
+    assertThat(correct(admin, posting, request, "Wrong invoice", null).getStatus()).isEqualTo(403);
+    assertThat(correct(reviewer, UUID.randomUUID(), request, "Wrong invoice", null).getStatus())
+        .isEqualTo(404);
     assertThat(correct(reviewer, posting, request, "", null).getStatus()).isEqualTo(400);
     assertThat(correct(reviewer, posting, request, "   ", null).getStatus()).isEqualTo(400);
     assertThat(summary(owner, invoice).path("outstandingVnd").asText()).isEqualTo("60");
@@ -788,7 +792,7 @@ class ReceiptVerificationIT {
 
     var other = postReceipt(peer, first, a, "30");
     UUID otherSource = UUID.fromString(other.path("activePostingId").asText());
-    UUID toFirst = submit(first, a, "40");
+    UUID toFirst = submit(first, a, "41");
     UUID toSecond = submit(second, b, "30");
     var outcomes =
         race(
@@ -817,8 +821,10 @@ class ReceiptVerificationIT {
     var original = postReceipt(reviewer, owner, invoice, "40");
     UUID posting = UUID.fromString(original.path("activePostingId").asText());
     UUID receipt = UUID.fromString(original.path("receiptId").asText());
+    UUID closed = submit(owner, target, "41");
+    assertThat(withdraw(owner, closed, UUID.randomUUID()).getStatus()).isEqualTo(200);
     var result =
-        data(correct(reviewer, posting, UUID.randomUUID(), "No eligible claim", null), 200);
+        data(correct(reviewer, posting, UUID.randomUUID(), "No eligible claim", closed), 200);
     var exception = UUID.fromString(result.path("exceptionId").asText());
     assertThat(result.path("receiptId")).isEqualTo(original.path("receiptId"));
     assertThat(result.path("correctedPostingId").isNull()).isTrue();

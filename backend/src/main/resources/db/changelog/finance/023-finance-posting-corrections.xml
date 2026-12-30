@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TRACE: US-S2-F16-005 AC-S2-F16-005-01 AC-S2-F16-005-02 AC-S2-F16-005-03 BR-S2-PAY-01 BR-AUTH-03 BR-AUTH-04 -->
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+ xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+ xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+  <changeSet id="finance-unique-posting-correction-successor" author="dms-finance">
+    <sql>
+      CREATE UNIQUE INDEX uq_finance_posting_correction_successor
+        ON finance_payment_posting_action(corrects_action_id)
+        WHERE corrects_action_id IS NOT NULL
+    </sql>
+  </changeSet>
+  <changeSet id="finance-nonblank-posting-correction-reason" author="dms-finance">
+    <sql>
+      ALTER TABLE finance_payment_posting_action
+        ADD CONSTRAINT ck_finance_posting_reason
+        CHECK (reason IS NULL OR reason ~ '[^[:space:]]')
+    </sql>
+  </changeSet>
+</databaseChangeLog>
