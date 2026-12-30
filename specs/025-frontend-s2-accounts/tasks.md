@@ -44,9 +44,9 @@ Tests first, named with the AC ID. **Gate**: no code before T001 to T003. One sm
 
 **Independent test**: a member gives a colleague a building and takes it away; the own row cannot be edited.
 
-- [ ] T018 [P] Tests AC-S2-F25-009-01 and 009-02 in `features/buildingAccess/list.test.tsx`
-- [ ] T019 [P] Tests AC-S2-F25-010-01 and 010-02 in `features/buildingAccess/change.test.tsx`
-- [ ] T020 `features/buildingAccess/` api, page and dialog; route and menu [S]
+- [x] T018 [P] Tests AC-S2-F25-009-01 and 009-02 in `features/buildingAccess/list.test.tsx`
+- [x] T019 [P] Tests AC-S2-F25-010-01 and 010-02 in `features/buildingAccess/change.test.tsx`
+- [x] T020 `features/buildingAccess/` api, page and dialog; route and menu [S]
 
 ## Phase 6: US-003 and US-004 Google
 

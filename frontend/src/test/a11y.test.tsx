@@ -58,6 +58,7 @@ const ROUTES: [string, string, string | null][] = [
   ['S2-F25', '/reset-password?token=mock-link-usable', null],
   ['S2-F25', '/temporary-password/confirm?token=mock-link-usable', null],
   ['S2-F25', '/tai-khoan-can-bo', ADMIN],
+  ['S2-F25', '/phan-cong-toa-nha', ACCOMMODATION],
 ]
 
 async function violations(root: Element) {

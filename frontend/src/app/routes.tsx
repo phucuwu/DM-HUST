@@ -44,6 +44,7 @@ import { CorrectionQueuePage } from '../features/review/CorrectionQueuePage'
 import { ReviewQueuePage } from '../features/review/ReviewQueuePage'
 import { SearchPage } from '../features/students/SearchPage'
 import { StudentPage } from '../features/students/StudentPage'
+import { BuildingAccessPage } from '../features/buildingAccess/BuildingAccessPage'
 import { StaffAccountsPage } from '../features/staffAccounts/StaffAccountsPage'
 import { AppShell } from '../shared/ui/AppShell'
 import { NotFoundPage } from '../shared/ui/NotFoundPage'
@@ -118,6 +119,7 @@ export function AppRoutes() {
               <Route path={paths.cancellationRequests} element={<CancellationRequestsPage />} />
               <Route path={paths.workLists} element={<WorkListsPage />} />
               <Route path={paths.clearances} element={<ClearancesPage />} />
+              <Route path={paths.buildingAccess} element={<BuildingAccessPage />} />
             </Route>
             <Route element={<RequireRole roles={DASHBOARD_ROLES} />}>
               <Route path={paths.occupancy} element={<OccupancyPage />} />

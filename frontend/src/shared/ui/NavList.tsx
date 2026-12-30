@@ -1,11 +1,12 @@
 import { text } from '../messages'
-import { BadgeCheck, BedDouble, Building2, CalendarCog, CalendarDays, CalendarX, ChartColumnBig, ClipboardCheck, ClipboardList, DoorOpen, FilePen, FileText, History, House, KeyRound, LogIn, MessageSquareWarning, TriangleAlert, UserRound, Users, UsersRound, type LucideIcon } from 'lucide-react'
+import { BadgeCheck, BedDouble, Building2, CalendarCog, CalendarDays, CalendarX, ChartColumnBig, ClipboardCheck, ClipboardList, DoorOpen, FilePen, FileText, History, House, KeyRound, LogIn, MapPinned, MessageSquareWarning, TriangleAlert, UserRound, Users, UsersRound, type LucideIcon } from 'lucide-react'
 import { NavLink } from 'react-router'
 import { paths, type NavItem } from '../../features/auth/permissions'
 
 const icons: Record<string, LucideIcon> = {
   [paths.home]: House,
   [paths.staffAccounts]: UsersRound,
+  [paths.buildingAccess]: MapPinned,
   [paths.profile]: UserRound,
   [paths.students]: Users,
   [paths.review]: ClipboardCheck,
