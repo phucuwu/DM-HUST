@@ -4,7 +4,7 @@
   "target_registry": "docs/traceability/registry.json",
   "status": "applied",
   "feature_id": "S3-F23",
-  "review_note": "Applied to docs/traceability/registry.json on 2026-12-30 after record S3-02 (backend/docs/reviews/sprint3/02-approval-record-s3.md#effect): feature, 6 stories and 19 ACs as ready; AC-S1-F01-010-02 superseded by AC-S3-F23-001-02 (Q-13). delivery_links_planned and test_links_planned are added in the implementation PR once the files and tests exist.",
+  "review_note": "Applied to docs/traceability/registry.json on 2026-12-30 after record S3-02 (backend/docs/reviews/sprint3/02-approval-record-s3.md#effect): feature, 6 stories and 19 ACs as ready; AC-S1-F01-010-02 superseded by AC-S3-F23-001-02 (Q-13). delivery_links_planned and test_links_planned are added in the implementation PR once the files and tests exist. Source refs cite only the WBS CSV row and already-locked sources; the Sprint 3 records are cited through approval_ref only, because they are not in the human-reviewed source lock.",
   "proposed_additions": {
     "features": [
       {
@@ -31,11 +31,6 @@
           {
             "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
             "locator": "2,3.05,"
-          },
-          {
-            "path": "backend/docs/reviews/sprint3/01-approval-record-s3.md",
-            "locator": "| 3.05 | Deploy to staging environment | S3-F23 |",
-            "note": "on branch chore/s3-kickoff until merged"
           }
         ]
       },
@@ -53,11 +48,6 @@
           {
             "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
             "locator": "2,3.05,"
-          },
-          {
-            "path": "backend/docs/reviews/sprint3/01-approval-record-s3.md",
-            "locator": "| 3.05 | Deploy to staging environment | S3-F23 |",
-            "note": "on branch chore/s3-kickoff until merged"
           }
         ]
       },
@@ -75,11 +65,6 @@
           {
             "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
             "locator": "2,3.05,"
-          },
-          {
-            "path": "backend/docs/reviews/sprint3/01-approval-record-s3.md",
-            "locator": "| 3.05 | Deploy to staging environment | S3-F23 |",
-            "note": "on branch chore/s3-kickoff until merged"
           }
         ]
       },
@@ -97,11 +82,6 @@
           {
             "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
             "locator": "2,3.05,"
-          },
-          {
-            "path": "backend/docs/reviews/sprint3/01-approval-record-s3.md",
-            "locator": "| 3.05 | Deploy to staging environment | S3-F23 |",
-            "note": "on branch chore/s3-kickoff until merged"
           }
         ]
       },
@@ -119,11 +99,6 @@
           {
             "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
             "locator": "2,3.05,"
-          },
-          {
-            "path": "backend/docs/reviews/sprint3/01-approval-record-s3.md",
-            "locator": "| 3.05 | Deploy to staging environment | S3-F23 |",
-            "note": "on branch chore/s3-kickoff until merged"
           }
         ]
       },
@@ -141,11 +116,6 @@
           {
             "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
             "locator": "2,3.05,"
-          },
-          {
-            "path": "backend/docs/reviews/sprint3/01-approval-record-s3.md",
-            "locator": "| 3.05 | Deploy to staging environment | S3-F23 |",
-            "note": "on branch chore/s3-kickoff until merged"
           }
         ]
       }

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "review_ref": "Owner review of a1d08ee on 2026-11-28; Sprint 2 BA approval recorded in backend/docs/ba/Business Process Specification/Sprint_2_Business_Process_Specifications.md#approval-record, merged at add93b2; documentation/source-lock synchronization requested by the user on 2026-12-02, recorded in backend/docs/reviews/sprint2/00-source-reconciliation.md; removal of the Railway deployment from backend/docs/architecture.md, deployment.business.md and deployment.technical.md approved by the owner on 2026-12-09 in the T3 Code thread that opened https://github.com/phucuwu/DM-HUST/pull/65; Sprint 3 records S3-01 (assignment, merged in PR #291) and S3-02 (A's answers to the Sprint 3 question sheets, 2026-12-30, PR #295) added unchanged for S3-F23; no existing hash changed",
+  "review_ref": "Owner review of a1d08ee on 2026-11-28; Sprint 2 BA approval recorded in backend/docs/ba/Business Process Specification/Sprint_2_Business_Process_Specifications.md#approval-record, merged at add93b2; documentation/source-lock synchronization requested by the user on 2026-12-02, recorded in backend/docs/reviews/sprint2/00-source-reconciliation.md; removal of the Railway deployment from backend/docs/architecture.md, deployment.business.md and deployment.technical.md approved by the owner on 2026-12-09 in the T3 Code thread that opened https://github.com/phucuwu/DM-HUST/pull/65",
   "files": {
     "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv": "4fc22d6d15a67225889fd16693e0f435b1d179c4b8c3bd9d662f089301be1d48",
     "backend/docs/architecture.md": "4ba5b993db218ec5c79349e5752926d5c35afe06a79174313c01e1849cc31f9e",
@@ -34,8 +34,6 @@
     "backend/docs/reviews/sprint1/08-approval-record.md": "8e6be1fabd6cdfcbb78d008d5603772a4708fdcfd234cd1e1e41116bfaee7e07",
     "backend/docs/reviews/sprint1/09-approval-record.md": "717245975e947498fe5bd28260df425902209c95e45ee9e5ca770260ed27abd4",
     "backend/docs/reviews/sprint1/11-approval-record.md": "36a969e270d1813909eb48700f28744abc5a1d0b2b78371185560b6bdc06f6c9",
-    "backend/docs/reviews/sprint2/00-source-reconciliation.md": "1a74b2468399c37dcd79beb4a9748d6200153bde3867671fa703a8fb6401139c",
-    "backend/docs/reviews/sprint3/01-approval-record-s3.md": "dc8167a4dd720f03db8748a082a4332efb93493c13277e013504ae3da6c7818c",
-    "backend/docs/reviews/sprint3/02-approval-record-s3.md": "21b30bbe073d15838f8de2d3580b3009a9c78c3a157498557357b5a999acc517"
+    "backend/docs/reviews/sprint2/00-source-reconciliation.md": "1a74b2468399c37dcd79beb4a9748d6200153bde3867671fa703a8fb6401139c"
   }
 }

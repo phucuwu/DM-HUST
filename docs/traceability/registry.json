@@ -6635,14 +6635,6 @@
         {
           "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
           "locator": "2,3.05,"
-        },
-        {
-          "path": "backend/docs/reviews/sprint3/01-approval-record-s3.md",
-          "locator": "| 3.05 | Deploy to staging environment | S3-F23 |"
-        },
-        {
-          "path": "backend/docs/reviews/sprint3/02-approval-record-s3.md",
-          "locator": "- **Staging (S3-F23):** the recommended options apply."
         }
       ]
     },
@@ -6660,14 +6652,6 @@
         {
           "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
           "locator": "2,3.05,"
-        },
-        {
-          "path": "backend/docs/reviews/sprint3/01-approval-record-s3.md",
-          "locator": "| 3.05 | Deploy to staging environment | S3-F23 |"
-        },
-        {
-          "path": "backend/docs/reviews/sprint3/02-approval-record-s3.md",
-          "locator": "- **Staging (S3-F23):** the recommended options apply."
         }
       ]
     },
@@ -6685,14 +6669,6 @@
         {
           "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
           "locator": "2,3.05,"
-        },
-        {
-          "path": "backend/docs/reviews/sprint3/01-approval-record-s3.md",
-          "locator": "| 3.05 | Deploy to staging environment | S3-F23 |"
-        },
-        {
-          "path": "backend/docs/reviews/sprint3/02-approval-record-s3.md",
-          "locator": "- **Staging (S3-F23):** the recommended options apply."
         }
       ]
     },
@@ -6710,14 +6686,6 @@
         {
           "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
           "locator": "2,3.05,"
-        },
-        {
-          "path": "backend/docs/reviews/sprint3/01-approval-record-s3.md",
-          "locator": "| 3.05 | Deploy to staging environment | S3-F23 |"
-        },
-        {
-          "path": "backend/docs/reviews/sprint3/02-approval-record-s3.md",
-          "locator": "- **Staging (S3-F23):** the recommended options apply."
         }
       ]
     },
@@ -6735,14 +6703,6 @@
         {
           "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
           "locator": "2,3.05,"
-        },
-        {
-          "path": "backend/docs/reviews/sprint3/01-approval-record-s3.md",
-          "locator": "| 3.05 | Deploy to staging environment | S3-F23 |"
-        },
-        {
-          "path": "backend/docs/reviews/sprint3/02-approval-record-s3.md",
-          "locator": "- **Staging (S3-F23):** the recommended options apply."
         }
       ]
     },
@@ -6760,14 +6720,6 @@
         {
           "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
           "locator": "2,3.05,"
-        },
-        {
-          "path": "backend/docs/reviews/sprint3/01-approval-record-s3.md",
-          "locator": "| 3.05 | Deploy to staging environment | S3-F23 |"
-        },
-        {
-          "path": "backend/docs/reviews/sprint3/02-approval-record-s3.md",
-          "locator": "- **Staging (S3-F23):** the recommended options apply."
         }
       ]
     }
@@ -7799,13 +7751,9 @@
         {
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
           "locator": "| BQ-14 |"
-        },
-        {
-          "path": "backend/docs/reviews/sprint3/02-approval-record-s3.md",
-          "locator": "- **AC-S1-F01-010-02:** marked `superseded` only where the S3-F23 sheet recommends it."
         }
       ],
-      "reason": "BQ-14: Sprint 1 runs on localhost only; hosting deferred. Owner must provision Render/Neon accounts and secrets. Superseded 2026-12-30 by AC-S3-F23-001-02 (S3-F23 ask sheet Q-13, recommended option accepted in record S3-02).",
+      "reason": "BQ-14: Sprint 1 runs on localhost only; hosting deferred. Owner must provision Render/Neon accounts and secrets. Superseded 2026-12-30 by AC-S3-F23-001-02 (S3-F23 ask sheet Q-13; decision in backend/docs/reviews/sprint3/02-approval-record-s3.md).",
       "superseded_by": [
         "AC-S3-F23-001-02"
       ]
@@ -25368,10 +25316,6 @@
         {
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
           "locator": "| BQ-14 |"
-        },
-        {
-          "path": "backend/docs/reviews/sprint3/02-approval-record-s3.md",
-          "locator": "- **Staging (S3-F23):** the recommended options apply."
         }
       ]
     },
@@ -25393,10 +25337,6 @@
         {
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
           "locator": "| BQ-14 |"
-        },
-        {
-          "path": "backend/docs/reviews/sprint3/02-approval-record-s3.md",
-          "locator": "- **Staging (S3-F23):** the recommended options apply."
         }
       ]
     },
@@ -25418,10 +25358,6 @@
         {
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
           "locator": "| BQ-14 |"
-        },
-        {
-          "path": "backend/docs/reviews/sprint3/02-approval-record-s3.md",
-          "locator": "- **Staging (S3-F23):** the recommended options apply."
         }
       ]
     },
@@ -25443,10 +25379,6 @@
         {
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
           "locator": "| BQ-14 |"
-        },
-        {
-          "path": "backend/docs/reviews/sprint3/02-approval-record-s3.md",
-          "locator": "- **Staging (S3-F23):** the recommended options apply."
         }
       ]
     },
@@ -25468,10 +25400,6 @@
         {
           "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
           "locator": "| BQ-14 |"
-        },
-        {
-          "path": "backend/docs/reviews/sprint3/02-approval-record-s3.md",
-          "locator": "- **Staging (S3-F23):** the recommended options apply."
         }
       ]
     },
@@ -25489,10 +25417,6 @@
         {
           "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
           "locator": "2,3.05,"
-        },
-        {
-          "path": "backend/docs/reviews/sprint3/02-approval-record-s3.md",
-          "locator": "- **Staging (S3-F23):** the recommended options apply."
         }
       ]
     },
@@ -25510,10 +25434,6 @@
         {
           "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
           "locator": "2,3.05,"
-        },
-        {
-          "path": "backend/docs/reviews/sprint3/02-approval-record-s3.md",
-          "locator": "- **Staging (S3-F23):** the recommended options apply."
         }
       ]
     },
@@ -25531,10 +25451,6 @@
         {
           "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
           "locator": "2,3.05,"
-        },
-        {
-          "path": "backend/docs/reviews/sprint3/02-approval-record-s3.md",
-          "locator": "- **Staging (S3-F23):** the recommended options apply."
         }
       ]
     },
@@ -25552,10 +25468,6 @@
         {
           "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
           "locator": "2,3.05,"
-        },
-        {
-          "path": "backend/docs/reviews/sprint3/02-approval-record-s3.md",
-          "locator": "- **Staging (S3-F23):** the recommended options apply."
         }
       ]
     },
@@ -25573,10 +25485,6 @@
         {
           "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
           "locator": "2,3.05,"
-        },
-        {
-          "path": "backend/docs/reviews/sprint3/02-approval-record-s3.md",
-          "locator": "- **Staging (S3-F23):** the recommended options apply."
         }
       ]
     },
@@ -25594,10 +25502,6 @@
         {
           "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
           "locator": "2,3.05,"
-        },
-        {
-          "path": "backend/docs/reviews/sprint3/02-approval-record-s3.md",
-          "locator": "- **Staging (S3-F23):** the recommended options apply."
         }
       ]
     },
@@ -25615,10 +25519,6 @@
         {
           "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
           "locator": "2,3.05,"
-        },
-        {
-          "path": "backend/docs/reviews/sprint3/02-approval-record-s3.md",
-          "locator": "- **Staging (S3-F23):** the recommended options apply."
         }
       ]
     },
@@ -25636,10 +25536,6 @@
         {
           "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
           "locator": "2,3.05,"
-        },
-        {
-          "path": "backend/docs/reviews/sprint3/02-approval-record-s3.md",
-          "locator": "- **Staging (S3-F23):** the recommended options apply."
         }
       ]
     },
@@ -25657,10 +25553,6 @@
         {
           "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
           "locator": "2,3.05,"
-        },
-        {
-          "path": "backend/docs/reviews/sprint3/02-approval-record-s3.md",
-          "locator": "- **Staging (S3-F23):** the recommended options apply."
         }
       ]
     },
@@ -25678,10 +25570,6 @@
         {
           "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
           "locator": "2,3.05,"
-        },
-        {
-          "path": "backend/docs/reviews/sprint3/02-approval-record-s3.md",
-          "locator": "- **Staging (S3-F23):** the recommended options apply."
         }
       ]
     },
@@ -25699,10 +25587,6 @@
         {
           "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
           "locator": "2,3.05,"
-        },
-        {
-          "path": "backend/docs/reviews/sprint3/02-approval-record-s3.md",
-          "locator": "- **Staging (S3-F23):** the recommended options apply."
         }
       ]
     },
@@ -25720,10 +25604,6 @@
         {
           "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
           "locator": "2,3.05,"
-        },
-        {
-          "path": "backend/docs/reviews/sprint3/02-approval-record-s3.md",
-          "locator": "- **Staging (S3-F23):** the recommended options apply."
         }
       ]
     },
@@ -25741,10 +25621,6 @@
         {
           "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
           "locator": "2,3.05,"
-        },
-        {
-          "path": "backend/docs/reviews/sprint3/02-approval-record-s3.md",
-          "locator": "- **Staging (S3-F23):** the recommended options apply."
         }
       ]
     },
@@ -25762,10 +25638,6 @@
         {
           "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
           "locator": "2,3.05,"
-        },
-        {
-          "path": "backend/docs/reviews/sprint3/02-approval-record-s3.md",
-          "locator": "- **Staging (S3-F23):** the recommended options apply."
         }
       ]
     }
