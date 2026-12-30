@@ -106,8 +106,8 @@ public final class ManageReadingCorrectionResourceHandler {
     writer = json.writer();
   }
 
-  // TRACE: US-S2-F15-001 US-S2-F15-002 US-S2-F15-007 AC-S2-F15-001-01 AC-S2-F15-001-03
-  // AC-S2-F15-002-06 AC-S2-F15-002-08 AC-S2-F15-007-02 BR-AUTH-03 BR-AUTH-04
+  // TRACE: AC-S2-F15-001-01 AC-S2-F15-001-03 AC-S2-F15-002-06 BR-AUTH-03 BR-AUTH-04
+  // TRACE: AC-S2-F15-002-08 AC-S2-F15-007-02
   public ReadingDirectoryReadRepository.Revision correctStream(
       FinanceJsonBody.Body body, Function<String, Correct> parser) {
     var admitted = actors.requirePreflight(Operation.FINANCE_READING_MANAGE);

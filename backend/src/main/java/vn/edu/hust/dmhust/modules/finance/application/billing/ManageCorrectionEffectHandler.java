@@ -117,8 +117,8 @@ public final class ManageCorrectionEffectHandler {
     this.audit = Objects.requireNonNull(audit);
   }
 
-  // TRACE: US-S2-F15-002 US-S2-F15-007 US-S2-F15-009 US-S2-F15-010 AC-S2-F15-002-08
-  // AC-S2-F15-007-01 AC-S2-F15-007-02 AC-S2-F15-009-02 AC-S2-F15-010-01 BR-RT-03
+  // TRACE: AC-S2-F15-002-08 AC-S2-F15-007-01 AC-S2-F15-007-02 BR-RT-03
+  // TRACE: AC-S2-F15-009-02 AC-S2-F15-010-01
   public Effect apply(
       UUID actor, UUID requestId, String reason, SourceCorrection origin, Scope scope) {
     Objects.requireNonNull(actor);
@@ -265,7 +265,7 @@ public final class ManageCorrectionEffectHandler {
   }
 
   /** The recalculated total of one admitted student-month, refusing an incomplete source. */
-  // TRACE: US-S2-F15-007 AC-S2-F15-007-01 AC-S2-F15-007-02 BR-RT-03
+  // TRACE: AC-S2-F15-007-01 AC-S2-F15-007-02 BR-RT-03
   public BigInteger recalculatedTotal(UUID student, LocalDate month) {
     Objects.requireNonNull(student);
     Objects.requireNonNull(month);

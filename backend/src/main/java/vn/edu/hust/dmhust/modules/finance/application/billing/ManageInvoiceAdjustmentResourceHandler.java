@@ -102,8 +102,8 @@ public final class ManageInvoiceAdjustmentResourceHandler {
     writer = json.writer();
   }
 
-  // TRACE: US-S2-F15-001 US-S2-F15-007 AC-S2-F15-001-01 AC-S2-F15-001-03 AC-S2-F15-007-01
-  // AC-S2-F15-007-02 BR-AUTH-03 BR-AUTH-04 BR-RT-03
+  // TRACE: AC-S2-F15-001-01 AC-S2-F15-001-03 AC-S2-F15-007-01 BR-AUTH-03 BR-AUTH-04 BR-RT-03
+  // TRACE: AC-S2-F15-007-02
   public Posted adjustStream(FinanceJsonBody.Body body, Function<String, Adjust> parser) {
     var admitted = actors.requirePreflight(Operation.FINANCE_CHARGE_ADJUST);
     var text = FinanceJsonBody.read(body);

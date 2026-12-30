@@ -149,8 +149,8 @@ public final class FinanceReadingCorrectionController {
       value = "/{readingId}/corrections",
       consumes = "application/json",
       produces = "application/json")
-  // TRACE: US-S2-F15-001 US-S2-F15-002 AC-S2-F15-001-01 AC-S2-F15-001-03 AC-S2-F15-002-06
-  // AC-S2-F15-002-08 BR-AUTH-03 BR-AUTH-04
+  // TRACE: AC-S2-F15-001-01 AC-S2-F15-001-03 AC-S2-F15-002-06 BR-AUTH-03 BR-AUTH-04
+  // TRACE: AC-S2-F15-002-08
   @ResponseStatus(HttpStatus.CREATED)
   public ApiResponse<FinanceReadingController.View> correct(
       @Parameter(schema = @Schema(format = "uuid")) @PathVariable String readingId,

@@ -108,8 +108,8 @@ public final class ManageMonthResultReopenResourceHandler {
     writer = json.writer();
   }
 
-  // TRACE: US-S2-F15-001 US-S2-F15-007 US-S2-F15-009 US-S2-F15-010 AC-S2-F15-001-01
-  // AC-S2-F15-001-03 AC-S2-F15-007-01 AC-S2-F15-009-02 AC-S2-F15-010-01 BR-AUTH-03 BR-AUTH-04
+  // TRACE: AC-S2-F15-001-01 AC-S2-F15-001-03 AC-S2-F15-007-01 BR-AUTH-03 BR-AUTH-04
+  // TRACE: AC-S2-F15-009-02 AC-S2-F15-010-01
   public Reopened reopenStream(FinanceJsonBody.Body body, Function<String, Reopen> parser) {
     var admitted = actors.requirePreflight(Operation.FINANCE_CHARGE_ADJUST);
     var text = FinanceJsonBody.read(body);

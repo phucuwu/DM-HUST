@@ -134,8 +134,8 @@ public final class FinanceInvoiceAdjustmentController {
       value = "/{invoiceId}/adjustments",
       consumes = "application/json",
       produces = "application/json")
-  // TRACE: US-S2-F15-001 US-S2-F15-007 AC-S2-F15-001-01 AC-S2-F15-001-03 AC-S2-F15-007-01
-  // AC-S2-F15-007-02 BR-AUTH-03 BR-AUTH-04 BR-RT-03
+  // TRACE: AC-S2-F15-001-01 AC-S2-F15-001-03 AC-S2-F15-007-01 BR-AUTH-03 BR-AUTH-04 BR-RT-03
+  // TRACE: AC-S2-F15-007-02
   public ApiResponse<FinanceInvoiceController.Adjustment> adjust(
       @Parameter(schema = @Schema(format = "uuid")) @PathVariable String invoiceId,
       @Parameter(hidden = true) HttpServletRequest request) {

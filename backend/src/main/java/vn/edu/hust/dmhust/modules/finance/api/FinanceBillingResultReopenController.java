@@ -157,8 +157,8 @@ public final class FinanceBillingResultReopenController {
       value = "/{resultId}/reopen",
       consumes = "application/json",
       produces = "application/json")
-  // TRACE: US-S2-F15-001 US-S2-F15-007 US-S2-F15-009 AC-S2-F15-001-01 AC-S2-F15-001-03
-  // AC-S2-F15-007-01 AC-S2-F15-009-02 BR-AUTH-03 BR-AUTH-04
+  // TRACE: AC-S2-F15-001-01 AC-S2-F15-001-03 AC-S2-F15-007-01 BR-AUTH-03 BR-AUTH-04
+  // TRACE: AC-S2-F15-009-02
   public ApiResponse<Batch> reopen(
       @Parameter(schema = @Schema(format = "uuid")) @PathVariable String resultId,
       @Parameter(hidden = true) HttpServletRequest request) {

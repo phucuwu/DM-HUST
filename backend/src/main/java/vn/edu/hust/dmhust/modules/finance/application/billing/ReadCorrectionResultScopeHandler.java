@@ -247,7 +247,7 @@ public final class ReadCorrectionResultScopeHandler {
    * month window, becomes an admitted key. Run inside the caller's write transaction before it
    * takes the student guards; {@link #recheck} under the guards then refuses any change since.
    */
-  // TRACE: US-S2-F15-002 US-S2-F15-007 AC-S2-F15-002-08 AC-S2-F15-007-02
+  // TRACE: AC-S2-F15-002-08 AC-S2-F15-007-02
   public Request admitConservatively(
       Set<UUID> roomIds, Meter.Utility utility, LocalDate fromMonth, LocalDate untilMonth) {
     if (!TransactionSynchronizationManager.isActualTransactionActive()

@@ -34,7 +34,7 @@ public class InvoiceReadRepositoryAdapter implements InvoiceReadRepository {
         .findFirst();
   }
 
-  // TRACE: US-S2-F15-007 AC-S2-F15-007-01 AC-S2-F15-007-02
+  // TRACE: AC-S2-F15-007-01 AC-S2-F15-007-02
   @Override
   public Optional<LedgerPosition> ledgerPosition(UUID invoiceId) {
     return jdbc
