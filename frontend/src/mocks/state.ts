@@ -1,7 +1,12 @@
 import { accounts, type MockAccount } from './fixtures'
+import { resetAccountData } from './accounts'
+import { resetFinance } from './finance'
 import { resetApplications } from './applications'
 import { resetHousing } from './housing'
+import { resetNotices } from './notices'
+import { resetPayments } from './payments'
 import { resetProfiles } from './profiles'
+import { resetResidency } from './residency'
 
 // In-memory backend state for MSW. Tests change it through these helpers.
 interface MockState {
@@ -33,9 +38,14 @@ export function resetMockState() {
     Object.assign(account.me, copy.me)
     if (account.home && copy.home) Object.assign(account.home, copy.home)
   })
+  resetAccountData()
   resetProfiles()
   resetHousing()
   resetApplications()
+  resetResidency()
+  resetNotices()
+  resetFinance()
+  resetPayments()
 }
 
 export function findAccount(email: string): MockAccount | undefined {

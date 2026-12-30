@@ -1,5 +1,11 @@
 import { http, HttpResponse, type HttpHandler } from 'msw'
+import { accountHandlers, recoveryHandlers } from './accountHandlers'
 import { applicationHandlers } from './applicationHandlers'
+import { financeHandlers } from './financeHandlers'
+import { residencyHandlers } from './residencyHandlers'
+import { noticeHandlers } from './noticeHandlers'
+import { paymentsFinanceHandlers } from './paymentsFinanceHandlers'
+import { paymentsStudentHandlers } from './paymentsStudentHandlers'
 import { capacityHistory, MOCK_PASSWORD, occupancy, rentHistory } from './fixtures'
 import { housingHandlers } from './housingHandlers'
 import { profileHandlers } from './profileHandlers'
@@ -54,6 +60,7 @@ const accountGates = http.all('/api/*', ({ request }) => {
 })
 
 export const handlers: HttpHandler[] = [
+  ...recoveryHandlers,
   accountGates,
   http.get('/api/auth/csrf', () => {
     document.cookie = `XSRF-TOKEN=${MOCK_CSRF}; path=/`
@@ -153,7 +160,13 @@ export const handlers: HttpHandler[] = [
       return ok({ ...data, entries: data.entries.filter((e) => !building || e.building === building) })
     }),
   ),
+  ...accountHandlers,
   ...profileHandlers,
   ...housingHandlers,
   ...applicationHandlers,
+  ...residencyHandlers,
+  ...noticeHandlers,
+  ...paymentsStudentHandlers,
+  ...paymentsFinanceHandlers,
+  ...financeHandlers,
 ]

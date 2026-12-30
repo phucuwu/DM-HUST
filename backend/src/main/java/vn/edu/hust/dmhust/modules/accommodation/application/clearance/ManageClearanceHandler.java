@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.InvalidDataAccessApiUsageException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.edu.hust.dmhust.modules.accommodation.application.AccommodationAudit;
@@ -188,11 +189,17 @@ public class ManageClearanceHandler {
       answer =
           readiness.evaluate(
               stay.studentAccountId(), stay.id(), revision, from, stay.closedAt(), reference);
-    } catch (IllegalArgumentException refused) {
+    } catch (IllegalArgumentException | InvalidDataAccessApiUsageException refused) {
+      // Spring wraps a refusal raised in a repository; anything else it wraps is a failure.
+      Throwable reason = refused instanceof IllegalArgumentException ? refused : refused.getCause();
+      if (!(reason instanceof IllegalArgumentException)) {
+        throw refused;
+      }
       // Finance refuses before any effect (C-10 v1 §2). Retrying the same event would hold up the
-      // feed for every other student, so the clearance stays PENDING as incomplete, with no finance
-      // revision, and the sweep asks again after RECHECK_AFTER.
-      LOG.warn("Finance refused a readiness question; the clearance stays pending");
+      // feed for every other student, so the answer counts as incomplete, with no finance revision:
+      // a
+      // PENDING clearance waits for the sweep, and a FINAL one gets a review item.
+      LOG.warn("Finance refused a readiness question: {}", reason.getMessage());
       return incomplete(now, reference);
     }
     List<ClearanceBlock> blocks =

@@ -101,9 +101,7 @@ export function IntakeAdminDetail() {
                     <Field label={applications.field.stayEnd} value={i.stayEnd ? formatDate(i.stayEnd) : t.notSet} />
                     <Field label={applications.intake.reviewDeadline} value={i.reviewDeadline ? formatDateTime(i.reviewDeadline) : t.defaultDeadline} />
                     <Field label={applications.intake.allocationClosesAt} value={time(i.allocationClosesAt)} />
-                    <div className="sm:col-span-2">
-                      <Field label={applications.intake.eligibility} value={i.eligibilityText ?? t.notSet} />
-                    </div>
+                    <Field className="sm:col-span-2" label={applications.intake.eligibility} value={i.eligibilityText ?? t.notSet} />
                     <Field label={applications.intakeForm.documentsFor(applications.category.DISABILITY)} value={documents('DISABILITY')} />
                     <Field label={applications.intakeForm.documentsFor(applications.category.FINANCIAL_HARDSHIP)} value={documents('FINANCIAL_HARDSHIP')} />
                     {i.publishedAt && <Field label={t.publishedAt} value={formatDateTime(i.publishedAt)} />}
