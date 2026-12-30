@@ -7136,7 +7136,7 @@
       "id": "AC-S2-F16-002-01",
       "story_id": "US-S2-F16-002",
       "title": "Historical account changes",
-      "status": "blocked",
+      "status": "in_progress",
       "kind": "functional",
       "basis": "BR",
       "br_ids": [
@@ -7162,9 +7162,7 @@
           "locator": "BR-AUTH-04"
         }
       ],
-      "blocked_by": [
-        "G2"
-      ]
+      "approval_ref": "specs/016-s2-invoice-payments/plan-gate.md#receiving-account-contract-confirmation"
     },
     {
       "id": "AC-S2-F16-002-02",
@@ -53588,6 +53586,32 @@
         "BR-AUTH-04",
         "BR-AUTH-49",
         "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "TC-S2-F16-002-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/payment/ReceivingInstructionsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.payment.ReceivingInstructionsIT",
+      "method": "serializesDestinationRotation",
+      "ac_ids": [
+        "AC-S2-F16-002-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "TC-S2-F16-002-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/payment/ReceivingInstructionsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.payment.ReceivingInstructionsIT",
+      "method": "publishesAndScopesReceivingInstructionOperations",
+      "ac_ids": [
+        "AC-S2-F16-002-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04"
       ]
     }
   ],

@@ -34,7 +34,7 @@ Slice gate **BLOCKED until G1 · A identity/catalog, HTTP consumer and F15 Poste
 
 ## Story 2 · Obtain current transfer instructions
 
-Slice gate **BLOCKED until G2 · Finance QR specimen, effective account mapping and consumer freeze**. Its tests below define the independent acceptance evidence. Upstream implementation dependency: T040 and its owner-scoped invoice basis.
+[The administrative receiving-account contract](plan-gate.md#receiving-account-contract-confirmation) releases T009 and the account timeline portion of T012/T013. Bank-specific QR testing and delivery remain gated by the exact Finance specimen and profile.
 
 - [ ] T009 [S2-F16:T009] [US2] [US-S2-F16-002][AC-S2-F16-002-01][BR-AUTH-03][BR-AUTH-04] Write failing `TC-S2-F16-002-01` in `IT/payment/ReceivingInstructionsIT.java#serializesDestinationRotation`. Depends on T002 for this slice. Use two concurrent replacements and reads immediately before/at activation; assert one effective account, intact old reason and previous destination. Evidence: method-tagged red report and committed-state assertions, then green report on the same method.
 

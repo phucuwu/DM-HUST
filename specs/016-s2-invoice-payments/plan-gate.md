@@ -50,6 +50,12 @@ On 2026-12-29 the requester confirmed that implementation preparation should con
 | T003 migration order | The production master already includes `accommodation/`, then `finance/`, then `notification/` via `includeAll`. Existing evidence stores a byte count bounded at 5 MiB and a meter media allowlist. | Append ordered Finance changes only after checking the latest prefix on the target branch. Sequence instruction/account tables, evidence checks and claims, then receipts/exceptions and posting links. Keep current entries valid and use fresh master, S1 upgrade and pre-F16 upgrade as independent test paths. |
 | T037 activation | Registry strict validation succeeds with 17 blocked and two draft ACs. | Record exact human approvals, confirm applicable BRs and update AC readiness for the chosen slice before writing its behavioral test and code. |
 
+## Receiving account contract confirmation
+
+On 2026-12-30 the requester relayed Finance and BA confirmation, following the earlier confirmation of both Finance routes. The approved administrative slice implements OpenAPI 0.2.0 GET and POST /api/finance/receiving-instructions with FINANCE_PAYMENT_INSTRUCTIONS, one append-only dormitory timeline, stable destination identity and expected-version conflicts. The backend compares the expected version with the newest scheduled version, including an approved future change. An existing start is inclusive and the next start is exclusive. The write checks current Finance, reserves replay, and then gets one dormitory rotation lock. The account number remains text and preserves leading zeros.
+
+The QR policy confirmation covers generating from the same destination, posted amount and stable reference as the text, accepting partial transfers and keeping a textual fallback. Bank-specific delivery awaits the concrete bank format, reference constraints and a specimen that Finance verified.
+
 ## Finance claim reads contract confirmation
 
 On 2026-12-29 the requester reported ??? ???c A, lead v? b?n d?ng API duy?t c? hai route, tri?n khai ti?p?. This confirms OpenAPI 0.2.0 for GET /api/finance/payment-claims and GET /api/finance/payment-claims/{id}/evidence with FINANCE_PAYMENT_REVIEW granted to active Finance Staff across all buildings. The requester relayed A, lead and consumer review.
