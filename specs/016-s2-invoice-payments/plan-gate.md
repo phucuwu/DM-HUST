@@ -267,7 +267,7 @@ T003. The [applied order](data-model.md#applied-order) and the [lock schedule](d
 
 ### Contract review coverage
 
-T002. All 18 operations of OpenAPI 0.3.0 have a dated confirmation in this file. Each was relayed by the requester; the repository holds no message from the reviewers themselves.
+T002. All 18 operations of OpenAPI 0.3.0 have a confirmation in this file; the one for the four bank receipt operations has no date. Each was relayed by the requester; the repository holds no message from the reviewers themselves.
 
 | Operations | Confirmation | Reviewers named | Revision named |
 | --- | --- | --- | --- |
