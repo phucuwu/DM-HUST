@@ -8,7 +8,7 @@ Tests first, named with the AC ID. **Gate**: no code before T001 to T003 and G5;
 - [x] T002 Frontend lead chooses the wireframes (OPEN-FE-6); recorded in `specs/024-frontend-s2-allocation/plan.md` decision 9
 - [x] T003 Add S2-F24, its 11 stories and 41 ACs to `docs/traceability/registry.json`; `trace.py validate --source-prefix backend/docs/ --strict`
 - [x] T004 Frontend lead confirms the T-1 to T-19 shapes in writing (OPEN-FE-1); record it in `specs/024-frontend-s2-allocation/spec.md` Open items
-- [ ] T005 A delivers the room states of `StudentHome`, or the lead agrees to other wording on the home page (OPEN-FE-3)
+- [x] T005 The home page has the room states of `StudentHome` (S2-F14 T141), or the lead agrees to other wording on the home page (OPEN-FE-3)
 - [ ] T006 Lead answers OPEN-FE-2 (page to assign buildings) and OPEN-FE-5 (who builds this feature)
 
 ## Phase 1: Foundation

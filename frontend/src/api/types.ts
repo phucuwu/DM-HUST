@@ -54,7 +54,7 @@ export interface AccountSummary {
 
 export interface StudentHome {
   profile: { studentId: string | null; fullName: string | null; profileStatus: ProfileStatus | null }
-  room: { state: 'UNASSIGNED' }
+  room: { state: 'UNASSIGNED' | 'ASSIGNED' }
   adminChangeNotice: { changedAt: string } | null
 }
 

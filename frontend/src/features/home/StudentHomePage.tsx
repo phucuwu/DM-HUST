@@ -47,6 +47,7 @@ export function StudentHomePage() {
   const home = useStudentHome()
   const name = home.data?.profile.fullName ?? user.email
   const status = home.data?.profile.profileStatus ?? null
+  const assigned = home.data?.room.state === 'ASSIGNED'
 
   return (
     <>
@@ -75,8 +76,11 @@ export function StudentHomePage() {
                 <h2 id="room-title" className="sr-only">
                   {text.home.roomTitle}
                 </h2>
-                <p className="font-medium">{text.home.unassigned}</p>
-                <p className="text-sm text-muted">{text.home.unassignedDetail}</p>
+                <p className="font-medium">{assigned ? text.home.assigned : text.home.unassigned}</p>
+                <p className="text-sm text-muted">{assigned ? text.home.assignedDetail : text.home.unassignedDetail}</p>
+                <Link to={paths.myRoom} className="mt-1 inline-block text-sm font-medium text-primary hover:underline">
+                  {text.home.openMyRoom}
+                </Link>
               </div>
             </section>
 
