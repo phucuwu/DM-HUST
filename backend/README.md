@@ -133,6 +133,13 @@ A signed-in owner links one personal Google identity; it can then sign in with G
 
 Forgot password and temporary-password replacement email single-use links valid for one hour (slice S5): `${DMS_FRONTEND_BASE_URL}/reset-password?token=…` and `${DMS_FRONTEND_BASE_URL}/temporary-password/confirm?token=…`. Set `DMS_FRONTEND_BASE_URL` to the public frontend origin, for example `https://dms.example.edu`. Only the SHA-256 of a link secret is stored (`account_action_link`).
 
+### Financial clearance jobs
+
+After a checkout, two jobs keep the stay's financial clearance up to date with Finance (S2-F14 S5): a poll of Finance's readiness feed every minute and a sweep of PENDING clearances every ten minutes. Each runs on one instance at a time (`SingleRunJobs`) and asks Finance's real readiness query (C-10, `ReadStayFinancialReadinessHandler`).
+
+- `DMS_ACCOMMODATION_CLEARANCE_ENABLED` (default `true`, `dms.accommodation.clearance.enabled`). Set it to `false` to stop both jobs; clearances then stay as they are until it is on again. The automated tests turn it off and call the jobs themselves.
+- A question Finance refuses (C-10 v1 §2) leaves the clearance PENDING as `FINANCE_INCOMPLETE`; the feed moves on and the sweep asks again an hour later. A failed event (for example a database error) is read again at the next poll.
+
 ### Container runtime
 
 The deployed image comes from the root `Dockerfile`: the backend plus the built frontend behind Caddy, running as non-root user `10001`. The backend runs with `-XX:MaxRAMPercentage=70.0`, `-Duser.timezone=UTC`, and `-XX:+ExitOnOutOfMemoryError`. Hosting and deploys: [`docs/deployment.technical.md`](docs/deployment.technical.md).

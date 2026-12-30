@@ -54466,6 +54466,125 @@
         "AC-S2-F14-006-03"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-800",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/RealReadinessClearanceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.RealReadinessClearanceIT",
+      "method": "debtNotYetDueBlocksAndACreditOnAnotherInvoiceDoesNotClearIt",
+      "ac_ids": [
+        "AC-S2-F14-006-03",
+        "AC-S2-F15-009-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-801",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/RealReadinessClearanceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.RealReadinessClearanceIT",
+      "method": "anInconsistentFinanceSourceKeepsTheClearancePending",
+      "ac_ids": [
+        "AC-S2-F14-006-03",
+        "AC-S2-F15-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-802",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/RealReadinessClearanceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.RealReadinessClearanceIT",
+      "method": "aReferenceTakenBeforeAReceiptNeverReadsAsClear",
+      "ac_ids": [
+        "AC-S2-F14-006-03",
+        "AC-S2-F15-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-803",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/RealReadinessClearanceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.RealReadinessClearanceIT",
+      "method": "aReceiptPostedWhileTheEvaluationWaitsIsSeenByIt",
+      "ac_ids": [
+        "AC-S2-F14-006-03",
+        "AC-S2-F14-006-04",
+        "AC-S2-F15-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-804",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/RealReadinessClearanceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.RealReadinessClearanceIT",
+      "method": "aChargeIssuedWhileTheEvaluationWaitsKeepsItPending",
+      "ac_ids": [
+        "AC-S2-F14-006-03",
+        "AC-S2-F15-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-805",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/RealReadinessClearanceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.RealReadinessClearanceIT",
+      "method": "theEvaluationTakesTheStudentRowBeforeItsKeyAndTheGuard",
+      "ac_ids": [
+        "AC-S2-F14-006-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-806",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/RealReadinessClearanceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.RealReadinessClearanceIT",
+      "method": "aReplayedFeedRaisesNoSecondItem",
+      "ac_ids": [
+        "AC-S2-F14-006-04",
+        "AC-S2-F14-006-07",
+        "AC-S2-F15-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-807",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/RealReadinessClearanceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.RealReadinessClearanceIT",
+      "method": "staffSeeOnlyTheCategoriesAndTheReferenceTime",
+      "ac_ids": [
+        "AC-S2-F14-006-05",
+        "AC-S2-F15-009-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-808",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/FinanceFeedIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.FinanceFeedIT",
+      "method": "aRefusedQuestionKeepsTheClearancePendingAndMovesTheFeedOn",
+      "ac_ids": [
+        "AC-S2-F14-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-809",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/ClearanceJobsWiringIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.ClearanceJobsWiringIT",
+      "method": "theJobsStartOnFinancesRealReadinessQuery",
+      "ac_ids": [
+        "AC-S2-F14-006-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-810",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/ClearanceJobsWiringIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.ClearanceJobsWiringIT",
+      "method": "theApplicationDefaultTurnsTheJobsOn",
+      "ac_ids": [
+        "AC-S2-F14-006-03"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
