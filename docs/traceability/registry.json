@@ -21802,7 +21802,7 @@
       "story_id": "US-S2-F14-009",
       "kind": "security",
       "given_when_then": "Given an account without the Accommodation Staff role (System Administrator, Housing Manager, Finance Staff or Maintenance Staff alone), when it calls any staff 2.05 command, then it is denied with 403. A Student reaches only its own cancellation request, withdrawal and assignment reads. An account holding Accommodation Staff, alone or with other roles, is permitted. An unauthenticated call gets 401 before any business check, and an unsafe call without a valid CSRF token gets 403 CSRF_INVALID.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-04",
@@ -21842,14 +21842,14 @@
           "locator": "## HTTP and security"
         }
       ],
-      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1). Linked tests cover the staff endpoints of S3, S4 and S6; the clearance endpoints come with S5, so the AC stays in_progress."
+      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1). Linked tests cover the staff endpoints of S3, S4, S5 and S6."
     },
     {
       "id": "AC-S2-F14-009-02",
       "story_id": "US-S2-F14-009",
       "kind": "security",
       "given_when_then": "Given Accommodation Staff assigned only to building A, when they act on or read an assignment, room, request or clearance in building B, then the response reveals nothing about the B record and nothing changes. A change to their building assignments applies from the next request without signing them out.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-04"
@@ -21884,7 +21884,7 @@
           "locator": "| BR-AUTH-04 |"
         }
       ],
-      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1). Linked tests cover the staff endpoints of S3, S4 and S6; the clearance endpoints come with S5, so the AC stays in_progress."
+      "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1). Linked tests cover the staff endpoints of S3, S4, S5 and S6."
     },
     {
       "id": "AC-S2-F14-009-03",
@@ -21912,7 +21912,7 @@
           "locator": "## 1 Conventions"
         }
       ],
-      "notes": "Audit trail of NOT §2.4 and the ERD §1 convention. No BR covers 2.05 audit: BR-AUTH-205 and BR-RM-38 cover account and room operations only. Proven for the two S1 writes only (submit and withdraw a cancellation request); later slices add the other writes ([DEC6] Q-BA-3). A refused write is a 409 business-rule refusal; 400, 401, 403 and 404 write no audit row (backend/docs/reviews/sprint2/17-approval-record-s2-f14.md, Q7-BA-2). Each S1 row carries the platform AuditContext (PR #125): domain RESIDENCY, actor role STUDENT, and the recording instant as effective time (task T043). The event types and targets still wait for A's confirmation (Q-A-1, task T041)."
+      "notes": "Audit trail of NOT §2.4 and the ERD §1 convention. No BR covers 2.05 audit: BR-AUTH-205 and BR-RM-38 cover account and room operations only. A refused write is a 409 business-rule refusal; 400, 401, 403 and 404 write no audit row (17-approval-record-s2-f14.md, Q7-BA-2). A agreed to the events and targets (records 26 and 33). Linked tests cover cancellation requests and decisions, staff cancellation, check-in, transfer, checkout, correction and clearance; in progress because no linked test covers the allocation, the skip record and the reversals."
     },
     {
       "id": "AC-S2-F17-001-02",
@@ -24185,10 +24185,10 @@
       "story_id": "US-S2-F14-006",
       "kind": "integration",
       "given_when_then": "Given a recorded checkout, when the finance result is incomplete, a positive posted balance remains on any of the student's dormitory invoices or final charges are unresolved, then a clearance record linked to the departure exists in a pending state. The departure record is unaffected.",
-      "status": "blocked",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint2/26-approval-record-s2-f14.md#po-acceptance-of-the-s4-s6-and-208-acceptance-criteria",
       "design_findings": [
         "DR-24"
       ],
@@ -24210,10 +24210,7 @@
           "locator": "## 4 Cross-process handoffs"
         }
       ],
-      "blocked_by": [
-        "OPEN-03"
-      ],
-      "notes": "Accepted by the PO (26-approval-record-s2-f14.md). S4 code and tests are on main since PR #173. Only the opening of the PENDING clearance exists; its evaluation is S5 and waits for C-10."
+      "notes": "Accepted by the PO (26-approval-record-s2-f14.md). The clearance opens since PR #173; its evaluation comes with PR #260 and is tested on Finance's real readiness query (T139)."
     },
     {
       "id": "AC-S2-F14-006-06",
@@ -25056,6 +25053,137 @@
           "locator": "### 2.2 Submit, view, edit or withdraw an application"
         }
       ]
+    },
+    {
+      "id": "AC-S2-F14-006-03",
+      "story_id": "US-S2-F14-006",
+      "kind": "integration",
+      "given_when_then": "Given a pending clearance, when Finance reports a complete final-charge result and no positive posted balance across all the student's dormitory invoices, then clearance finalizes automatically, with no staff action. Accommodation Staff can read the result but have no command to finalize or hold it. Pending payment claims do not reduce the balance and a credit on another invoice does not offset positive debt.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/33-approval-record-s2-f14.md#po-acceptance-of-the-s5-acceptance-criteria",
+      "design_findings": [
+        "DR-32"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Checkout and financial clearance**"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| RES-Q03 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q05 |"
+        }
+      ],
+      "notes": "Accepted by the PO (33-approval-record-s2-f14.md). Tested on Finance's real readiness query (T139); PR #260."
+    },
+    {
+      "id": "AC-S2-F14-006-04",
+      "story_id": "US-S2-F14-006",
+      "kind": "integration",
+      "given_when_then": "Given a pending clearance, when Finance records a change to the student's posted balances or final charges, then D reads the change from C's cursor feed and evaluates clearance again with the new result; reading the same finance event again changes nothing. A finalized clearance and the departure keep their timestamps.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/33-approval-record-s2-f14.md#po-acceptance-of-the-s5-acceptance-criteria",
+      "design_findings": [
+        "DR-31"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Checkout and financial clearance**"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| RES-Q03 |"
+        }
+      ],
+      "notes": "Accepted by the PO (33-approval-record-s2-f14.md). Tested on Finance's real readiness query (T139); PR #260."
+    },
+    {
+      "id": "AC-S2-F14-006-05",
+      "story_id": "US-S2-F14-006",
+      "kind": "security",
+      "given_when_then": "Given an Accommodation Staff member closing a stay in scope, when they read its clearance, then they see only the clearance state (PENDING, FINAL or VOID), the blocking categories (positive posted balance, unresolved final charges, finance result incomplete) and the reference time of the finance result. They see no amount, invoice id, invoice line, payment or other student's financial data, also when the blocking debt belongs to a building outside their scope.",
+      "status": "implemented",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-04"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint2/33-approval-record-s2-f14.md#po-acceptance-of-the-s5-acceptance-criteria",
+      "design_findings": [
+        "DR-35"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.2 Actors and access"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Checkout and financial clearance**"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.2 Actors and access"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        }
+      ],
+      "notes": "Accepted by the PO (33-approval-record-s2-f14.md). Tested on Finance's real readiness query (T139); PR #260."
+    },
+    {
+      "id": "AC-S2-F14-006-07",
+      "story_id": "US-S2-F14-006",
+      "kind": "integration",
+      "given_when_then": "Given a final clearance, when Finance reports a change that leaves a positive posted balance or incomplete final charges for the student, then the clearance keeps its final state and timestamps, a review item for the stay appears in the scoped Accommodation Staff work list, and nothing reopens automatically. One finance event raises at most one review item, also when it is read twice.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/33-approval-record-s2-f14.md#po-acceptance-of-the-s5-acceptance-criteria",
+      "design_findings": [
+        "DR-25",
+        "DR-31"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Checkout and financial clearance**"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| RES-Q03 |"
+        }
+      ],
+      "notes": "Accepted by the PO (33-approval-record-s2-f14.md). Tested on Finance's real readiness query (T139); PR #260."
+    },
+    {
+      "id": "AC-S2-F14-006-08",
+      "story_id": "US-S2-F14-006",
+      "kind": "functional",
+      "given_when_then": "Given an open clearance review item for a stay in the staff member's scope, when staff mark it reviewed with an optional note of at most 1000 characters, then the item is resolved with the actor, the time and the note, leaves the open work list and is preserved. The clearance keeps its final state. Resolving an item that is already resolved is refused and changes nothing.",
+      "status": "implemented",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/33-approval-record-s2-f14.md#po-acceptance-of-the-s5-acceptance-criteria",
+      "design_findings": [
+        "DR-25"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Checkout and financial clearance**"
+        }
+      ],
+      "notes": "Accepted by the PO (33-approval-record-s2-f14.md). Tested on Finance's real readiness query (T139); PR #260."
     }
   ],
   "code_links": [
@@ -34905,18 +35033,6 @@
       "br_ids": []
     },
     {
-      "id": "CODE-S2-F15-1304",
-      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/clearance/ReadFinancialReadinessHandler.java",
-      "symbol": "ReadFinancialReadinessHandler#evaluate",
-      "ac_ids": [
-        "AC-S2-F15-009-01",
-        "AC-S2-F15-009-02",
-        "AC-S2-F15-009-03",
-        "AC-S2-F15-009-04"
-      ],
-      "br_ids": []
-    },
-    {
       "id": "CODE-S2-F15-1201",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadCorrectionResultScopeHandler.java",
       "symbol": "ReadCorrectionResultScopeHandler#discover",
@@ -35359,6 +35475,142 @@
       "symbol": "ManageMonthlyChargeAdmissionHandler#recheck",
       "ac_ids": [
         "AC-S2-F15-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-099",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/clearance/ClearanceJobs.java",
+      "symbol": "ClearanceJobs#pollFinance",
+      "ac_ids": [
+        "AC-S2-F14-006-04",
+        "AC-S2-F14-006-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-100",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/clearance/ClearanceJobs.java",
+      "symbol": "ClearanceJobs#sweepPending",
+      "ac_ids": [
+        "AC-S2-F14-006-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-101",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/clearance/ManageClearanceHandler.java",
+      "symbol": "ManageClearanceHandler#due",
+      "ac_ids": [
+        "AC-S2-F14-006-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-102",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/clearance/ManageClearanceHandler.java",
+      "symbol": "ManageClearanceHandler#evaluate",
+      "ac_ids": [
+        "AC-S2-F14-006-02",
+        "AC-S2-F14-006-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-103",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/clearance/ManageClearanceHandler.java",
+      "symbol": "ManageClearanceHandler#handleNextChange",
+      "ac_ids": [
+        "AC-S2-F14-006-04",
+        "AC-S2-F14-006-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-104",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/clearance/ManageClearanceReviewItemHandler.java",
+      "symbol": "ManageClearanceReviewItemHandler#resolve",
+      "ac_ids": [
+        "AC-S2-F14-006-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-105",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/clearance/ManageClearanceReviewItemHandler.java",
+      "symbol": "ManageClearanceReviewItemHandler#resolve",
+      "ac_ids": [
+        "AC-S2-F14-009-01",
+        "AC-S2-F14-009-02",
+        "AC-S2-F14-009-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F14-106",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/clearance/ReadClearanceHandler.java",
+      "symbol": "ReadClearanceHandler#list",
+      "ac_ids": [
+        "AC-S2-F14-006-05"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "CODE-S2-F14-107",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/clearance/ReadClearanceHandler.java",
+      "symbol": "ReadClearanceHandler#list",
+      "ac_ids": [
+        "AC-S2-F14-009-01",
+        "AC-S2-F14-009-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "CODE-S2-F14-108",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/clearance/ReadClearanceHandler.java",
+      "symbol": "ReadClearanceHandler#read",
+      "ac_ids": [
+        "AC-S2-F14-006-05"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "CODE-S2-F14-109",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/clearance/ReadClearanceHandler.java",
+      "symbol": "ReadClearanceHandler#openItems",
+      "ac_ids": [
+        "AC-S2-F14-006-07",
+        "AC-S2-F14-006-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-110",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/clearance/ReadClearanceHandler.java",
+      "symbol": "ReadClearanceHandler#openItems",
+      "ac_ids": [
+        "AC-S2-F14-009-01",
+        "AC-S2-F14-009-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "CODE-S2-F14-111",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/adapter/ClearanceReadRepositoryAdapter.java",
+      "symbol": "ClearanceReadRepositoryAdapter#startOf",
+      "ac_ids": [
+        "AC-S2-F14-006-03"
       ],
       "br_ids": []
     }
@@ -54065,6 +54317,335 @@
         "AC-S2-F15-006-04"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/domain/ClearanceTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.domain.ClearanceTest",
+      "method": "onlyAnUnblockedEvaluationFinalizes",
+      "ac_ids": [
+        "AC-S2-F14-006-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/domain/ClearanceTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.domain.ClearanceTest",
+      "method": "aFinalOrVoidClearanceIsNeverEvaluated",
+      "ac_ids": [
+        "AC-S2-F14-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-11",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/domain/ClearanceTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.domain.ClearanceTest",
+      "method": "anItemIsResolvedOnce",
+      "ac_ids": [
+        "AC-S2-F14-006-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-12",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/domain/ClearanceTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.domain.ClearanceTest",
+      "method": "aNoteIsOptionalAndHasAtMost1000CodePoints",
+      "ac_ids": [
+        "AC-S2-F14-006-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-13",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/ClearanceEvaluationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.ClearanceEvaluationIT",
+      "method": "everyBlockKeepsTheClearancePendingAndIsStored",
+      "ac_ids": [
+        "AC-S2-F14-006-02",
+        "AC-S2-F14-006-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-14",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/ClearanceEvaluationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.ClearanceEvaluationIT",
+      "method": "aReadyStudentIsClearedWithoutStaff",
+      "ac_ids": [
+        "AC-S2-F14-006-03",
+        "AC-S2-F14-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-15",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/ClearanceEvaluationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.ClearanceEvaluationIT",
+      "method": "anAnswerForAnotherStayRevisionClearsNothing",
+      "ac_ids": [
+        "AC-S2-F14-006-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-16",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/ClearanceEvaluationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.ClearanceEvaluationIT",
+      "method": "aFinanceFailureChangesNothing",
+      "ac_ids": [
+        "AC-S2-F14-006-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-17",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/ClearanceEvaluationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.ClearanceEvaluationIT",
+      "method": "eachStayOfAStudentIsEvaluatedOnItsOwn",
+      "ac_ids": [
+        "AC-S2-F14-006-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-18",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/ClearanceEvaluationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.ClearanceEvaluationIT",
+      "method": "theSweepClearsADepartureThatNoFinanceEventFollows",
+      "ac_ids": [
+        "AC-S2-F14-006-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-19",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/FinanceFeedIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.FinanceFeedIT",
+      "method": "aPaymentClearsAPendingDepartureAtTheNextPoll",
+      "ac_ids": [
+        "AC-S2-F14-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-20",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/FinanceFeedIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.FinanceFeedIT",
+      "method": "aChangeAfterFinalRaisesOneItemAndReopensNothing",
+      "ac_ids": [
+        "AC-S2-F14-006-07",
+        "AC-S2-F14-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-21",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/FinanceFeedIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.FinanceFeedIT",
+      "method": "aResolvedEventRaisesNoSecondItemButALaterChangeDoes",
+      "ac_ids": [
+        "AC-S2-F14-006-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-22",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/FinanceFeedIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.FinanceFeedIT",
+      "method": "aStudentWithoutAClearanceOnlyMovesThePosition",
+      "ac_ids": [
+        "AC-S2-F14-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-23",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/FinanceFeedIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.FinanceFeedIT",
+      "method": "aFailedEventIsReadAgain",
+      "ac_ids": [
+        "AC-S2-F14-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-24",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/ClearanceRaceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.ClearanceRaceIT",
+      "method": "anOpenStayNeverHasAFinalClearance",
+      "ac_ids": [
+        "AC-S2-F14-006-03",
+        "AC-S2-F14-007-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-25",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/ClearanceRaceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.ClearanceRaceIT",
+      "method": "anEvaluationWaitsForAChangeOfTheStayAndAsksForItsNewRevision",
+      "ac_ids": [
+        "AC-S2-F14-006-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-26",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/ClearanceRaceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.ClearanceRaceIT",
+      "method": "anEvaluationWaitsForAChargeBeingPosted",
+      "ac_ids": [
+        "AC-S2-F14-006-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-27",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/ClearanceRaceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.ClearanceRaceIT",
+      "method": "twoPollersRaiseOneItem",
+      "ac_ids": [
+        "AC-S2-F14-006-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-28",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/ClearanceRaceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.ClearanceRaceIT",
+      "method": "twoStaffResolveOneItemOnce",
+      "ac_ids": [
+        "AC-S2-F14-006-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-29",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/api/ClearanceApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.api.ClearanceApiIT",
+      "method": "staffSeeTheStateTheCategoriesAndTheReferenceTimeOnly",
+      "ac_ids": [
+        "AC-S2-F14-006-05"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "TC-S2-F14-009-19",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/api/ClearanceApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.api.ClearanceApiIT",
+      "method": "onlyStaffOfTheLastRoomsBuildingReachIt",
+      "ac_ids": [
+        "AC-S2-F14-009-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "TC-S2-F14-009-20",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/api/ClearanceApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.api.ClearanceApiIT",
+      "method": "onlyAccommodationStaffMayCall",
+      "ac_ids": [
+        "AC-S2-F14-009-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "TC-S2-F14-006-30",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/api/ClearanceApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.api.ClearanceApiIT",
+      "method": "anItemIsReviewedOnceAndLeavesTheOpenList",
+      "ac_ids": [
+        "AC-S2-F14-006-07",
+        "AC-S2-F14-006-08",
+        "AC-S2-F14-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-31",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/api/ClearanceApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.api.ClearanceApiIT",
+      "method": "aNoteIsOptionalAndAVoidClearanceHasNoOpenItem",
+      "ac_ids": [
+        "AC-S2-F14-006-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-009-21",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/api/ClearanceApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.api.ClearanceApiIT",
+      "method": "itsAuditEntriesAreInScopeForThatBuildingOnly",
+      "ac_ids": [
+        "AC-S2-F14-009-06"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "TC-S2-F14-006-32",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/AccommodationMigrationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.persistence.AccommodationMigrationIT",
+      "method": "aFinalClearanceHasAnEvaluationThatBlocksNothing",
+      "ac_ids": [
+        "AC-S2-F14-006-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-33",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/AccommodationMigrationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.persistence.AccommodationMigrationIT",
+      "method": "aFinanceEventRaisesOneItemAndAResolutionIsComplete",
+      "ac_ids": [
+        "AC-S2-F14-006-07",
+        "AC-S2-F14-006-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-34",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/ClearanceEvaluationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.ClearanceEvaluationIT",
+      "method": "aStayThatEndedAsItBeganStaysPendingAndHoldsUpNoOne",
+      "ac_ids": [
+        "AC-S2-F14-006-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-35",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/RealReadinessClearanceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.RealReadinessClearanceIT",
+      "method": "aPaidStayIsClearedAndALaterChargeRaisesOneItem",
+      "ac_ids": [
+        "AC-S2-F14-006-02",
+        "AC-S2-F14-006-03",
+        "AC-S2-F14-006-04",
+        "AC-S2-F14-006-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-36",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/RealReadinessClearanceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.RealReadinessClearanceIT",
+      "method": "aMonthWithOnlyAHeldPlaceNeedsItsNoChargeResult",
+      "ac_ids": [
+        "AC-S2-F14-006-02",
+        "AC-S2-F14-006-03"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
@@ -57192,6 +57773,78 @@
       "ac_ids": [
         "AC-S2-F14-007-06",
         "AC-S2-F14-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F14-031",
+      "path": "backend/src/main/resources/db/changelog/accommodation/018-clearance-evaluation.xml",
+      "changeset": "accommodation-018-clearance-evaluation",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F14-006-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F14-032",
+      "path": "backend/src/main/resources/db/changelog/accommodation/018-clearance-evaluation.xml",
+      "changeset": "accommodation-018-clearance-evaluation-check",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F14-006-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F14-033",
+      "path": "backend/src/main/resources/db/changelog/accommodation/018-clearance-evaluation.xml",
+      "changeset": "accommodation-018-clearance-final-check",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F14-006-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F14-034",
+      "path": "backend/src/main/resources/db/changelog/accommodation/018-clearance-evaluation.xml",
+      "changeset": "accommodation-018-clearance-pending-index",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F14-006-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F14-035",
+      "path": "backend/src/main/resources/db/changelog/accommodation/019-clearance-review-item.xml",
+      "changeset": "accommodation-019-clearance-review-item",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F14-006-07",
+        "AC-S2-F14-006-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F14-036",
+      "path": "backend/src/main/resources/db/changelog/accommodation/019-clearance-review-item.xml",
+      "changeset": "accommodation-019-clearance-review-item-open-index",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F14-006-07",
+        "AC-S2-F14-006-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F14-037",
+      "path": "backend/src/main/resources/db/changelog/accommodation/020-finance-feed-checkpoint.xml",
+      "changeset": "accommodation-020-finance-feed-checkpoint",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F14-006-04"
       ],
       "br_ids": []
     }
