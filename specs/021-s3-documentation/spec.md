@@ -91,7 +91,7 @@ These numbers ground the ACs. They come from a static scan of the source tree; t
 | Controller classes | 50 in 8 modules |
 | Handler methods | 154 |
 | Distinct operations (method + path) | 153. `POST /api/me/applications/{applicationId}/appeals` has a JSON and a multipart handler |
-| Operations behind an opt-in property, off by default | 32: 30 Finance routes (`dms.finance.*.enabled`) and the 2 debt-report routes (`dms.notification.debt-report.enabled`) |
+| Operations behind an opt-in property, off by default | 30 Finance routes (13 `dms.finance.*.enabled` properties). The 2 debt-report routes also have a property (`dms.notification.debt-report.enabled`), but `application.yml` turns it on (record 22 C-3), so they are on by default. Corrected during implementation; the first revision counted 32 |
 | Operations in the exported OpenAPI document checked by `OpenApiContentIT` | 123. The 30 opt-in Finance operations are not in `backend/target/openapi.json` |
 | Operations with an HTTP test found by a literal-path scan | 146 of 153 (lower bound; tests that build paths in helpers are missed, and a grep finds the remaining 7 paths in HTTP test classes) |
 | Operations with a 401/403 assertion found in the same test | 123 of 153 (lower bound, same limit) |
@@ -346,7 +346,7 @@ Given the documentation index and the documents it links (this feature's deliver
 
 ### Edge cases
 
-- **Opt-in routes.** 32 operations are off by default. The reference documents them with their property (001-01); the coverage report counts their tests with the property on (002-01).
+- **Opt-in routes.** 30 operations are off by default. The reference documents them with their property (001-01); the coverage report counts their tests with the property on (002-01).
 - **One path, two content types.** The appeal submission has a JSON and a multipart handler; it is one operation with two request bodies, and each body needs a test.
 - **Non-JSON responses.** CSV export, file content, `204`, and the Google callback redirect are exempt from the JSON envelope; the reference and the tests use their real media type and status.
 - **Moving target.** Sprint 2 is not closed ([S3-01] answers); F14, F15 and F17 still change routes and tables. Every deliverable states its baseline commit and is regenerated at the release candidate (D-12).
