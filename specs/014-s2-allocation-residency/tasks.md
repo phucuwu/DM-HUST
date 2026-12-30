@@ -782,7 +782,8 @@ Both ACs are `blocked` and have no `approval_ref`. **No remaining code task of t
 ### Closing
 
 - [x] T137 `AccommodationContractConformanceIT`, `OpenApiContentIT` and the architecture tests cover the three endpoints. Registry: code, test and db links; an AC becomes `implemented` only after T123 and T139.
-- [ ] T138 Full check: `./mvnw spotless:apply`, `./mvnw -B clean verify` with Docker, and `trace.py validate --strict`.
+- [x] T138 Full check: `./mvnw spotless:apply`, `./mvnw -B clean verify` with Docker, and `trace.py validate --strict`.
+  - **2026-12-30:** passed in CI on `761c99f4`: 770 unit tests, 1,251 integration tests, SpotBugs with 0 findings.
 - [x] T139 `RealReadinessClearanceIT` on C's implementation, with no double: an unpaid invoice, its payment, FINAL, then a later charge that raises one item; a month with only a held place ends as `NO_CHARGE` and does not block ([DEC16] R-2). The setting `dms.accommodation.clearance.enabled=true` waits for T123, because a merge deploys.
   - The finance rows of the test are synthetic, but posted and published by C's own writer. C's preparation of `NO_CHARGE` for a held month is C's to prove.
   - D passes the window of the stay (`ClearanceReadRepository#startOf` to `closedAt`). A stay that ended the moment it began has no residency and C refuses it (R-2), so D does not ask: the clearance stays PENDING as `FINANCE_INCOMPLETE` and the feed goes on. Staff can only reverse such a departure.
