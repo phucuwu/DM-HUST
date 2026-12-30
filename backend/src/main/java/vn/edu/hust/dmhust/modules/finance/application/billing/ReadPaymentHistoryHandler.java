@@ -214,6 +214,20 @@ public final class ReadPaymentHistoryHandler {
         events.claims());
   }
 
+  public List<PaymentHistoryReadRepository.InvoiceEffect> readActionInvoices(UUID actionId) {
+    try {
+      return Objects.requireNonNull(
+          detailTransaction.execute(status -> {
+            var effects = history.findOwnedEffects(actionId, requireOwner());
+            if (effects.isEmpty())
+              throw DomainException.notFound("PAYMENT_RESOURCE_NOT_FOUND", "Resource not found.");
+            return effects;
+          }));
+    } catch (DataAccessResourceFailureException | QueryTimeoutException failure) {
+      throw new BalanceUnavailableException(failure);
+    }
+  }
+
   private UUID requireOwner() {
     permissions.require(Operation.STUDENT_PAYMENT_OWN_READ);
     var owner =

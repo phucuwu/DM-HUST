@@ -22,5 +22,14 @@ public interface PaymentHistoryReadRepository {
     }
   }
 
+  enum Effect {
+    REVERSED,
+    CREDITED
+  }
+
+  record InvoiceEffect(UUID invoiceId, Effect effect) {}
+
+  List<InvoiceEffect> findOwnedEffects(UUID actionId, UUID owner);
+
   History readOwn(UUID invoice, UUID owner, BalanceReference cut);
 }

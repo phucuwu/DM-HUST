@@ -26225,6 +26225,18 @@
   ],
   "code_links": [
     {
+      "id": "CODE-S2-F16-006-02-LINK",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/StudentPaymentHistoryController.java",
+      "symbol": "StudentPaymentHistoryController#readMyPaymentActionInvoices",
+      "ac_ids": [
+        "AC-S2-F16-006-02"
+      ],
+      "br_ids": [
+        "BR-S2-NOT-01",
+        "BR-S2-NOT-02"
+      ]
+    },
+    {
       "id": "CODE-S2-F16-CLAIM-08",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/payment/ManagePaymentClaimHandler.java",
       "symbol": "ManagePaymentClaimHandler#submit",
@@ -37120,6 +37132,23 @@
     }
   ],
   "test_links": [
+    {
+      "id": "TC-S2-F16-001-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/payment/PaymentOwnerIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.payment.PaymentOwnerIT",
+      "method": "resolvesOnlyAuthorizedInvoicesForPaymentActionTargets",
+      "ac_ids": [
+        "AC-S2-F16-001-02",
+        "AC-S2-F16-006-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-195",
+        "BR-S2-NOT-02",
+        "BR-S2-NOT-01"
+      ]
+    },
     {
       "id": "TC-S2-F16-003-16",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/payment/PaymentClaimIT.java",
@@ -59665,6 +59694,18 @@
     }
   ],
   "design_links": [
+    {
+      "id": "DESIGN-S2-F16-006-02-LINK",
+      "path": "specs/016-s2-invoice-payments/contracts/openapi.proposed.json",
+      "locator": "readMyPaymentActionInvoices",
+      "ac_ids": [
+        "AC-S2-F16-006-02"
+      ],
+      "br_ids": [
+        "BR-S2-NOT-01",
+        "BR-S2-NOT-02"
+      ]
+    },
     {
       "id": "DESIGN-S2-F16-PENDING-CLAIMS",
       "path": "specs/016-s2-invoice-payments/contracts/openapi.proposed.json",

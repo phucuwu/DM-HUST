@@ -23,6 +23,7 @@ import vn.edu.hust.dmhust.modules.finance.application.billing.ReadPaymentHistory
 import vn.edu.hust.dmhust.modules.finance.application.billing.ReadPaymentHistoryHandler.Settlement;
 import vn.edu.hust.dmhust.modules.finance.application.billing.ReadPaymentHistoryHandler.Summary;
 import vn.edu.hust.dmhust.modules.finance.application.port.read.InvoiceSnapshotReadRepository.Sort;
+import vn.edu.hust.dmhust.modules.finance.application.port.read.PaymentHistoryReadRepository.InvoiceEffect;
 import vn.edu.hust.dmhust.platform.error.DomainException;
 import vn.edu.hust.dmhust.platform.web.ApiErrorResponse;
 import vn.edu.hust.dmhust.platform.web.ApiResponse;
@@ -36,6 +37,43 @@ public class StudentPaymentHistoryController {
 
   public StudentPaymentHistoryController(ReadPaymentHistoryHandler history) {
     this.history = history;
+  }
+
+  @Operation(operationId = "readMyPaymentActionInvoices")
+  @ApiResponses({
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(
+        responseCode = "200",
+        description = "Owned invoice effects",
+        useReturnTypeSchema = true),
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(
+        responseCode = "400",
+        description = "Invalid invoice reference",
+        content = @Content(schema = @Schema(implementation = ApiErrorResponse.class))),
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(
+        responseCode = "401",
+        description = "Authentication required",
+        content = @Content(schema = @Schema(implementation = ApiErrorResponse.class))),
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(
+        responseCode = "403",
+        description = "Active approved student required",
+        content = @Content(schema = @Schema(implementation = ApiErrorResponse.class))),
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(
+        responseCode = "404",
+        description = "Invoice not found",
+        content = @Content(schema = @Schema(implementation = ApiErrorResponse.class))),
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(
+        responseCode = "500",
+        description = "Unexpected server error",
+        content = @Content(schema = @Schema(implementation = ApiErrorResponse.class))),
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(
+        responseCode = "503",
+        description = "Authoritative invoice history unavailable",
+        content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
+  })
+  // TRACE: US-S2-F16-006 AC-S2-F16-006-02 BR-S2-NOT-01 BR-S2-NOT-02
+  @GetMapping(path = "/api/me/payment-actions/{actionId}/invoices", produces = "application/json")
+  public ApiResponse<List<InvoiceEffect>> readMyPaymentActionInvoices(@PathVariable UUID actionId) {
+    return ApiResponse.ok(history.readActionInvoices(actionId));
   }
 
   @Operation(operationId = "listMyInvoices")
