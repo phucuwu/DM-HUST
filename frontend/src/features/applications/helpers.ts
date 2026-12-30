@@ -1,6 +1,6 @@
 import { ErrorCode, isApiError } from '../../api/errors'
 import type { ApplicationInput, EvidenceFile, OwnApplication, PublishedIntake } from '../../api/types'
-import { applications, messageFor, text } from '../../shared/messages'
+import { applications, fieldMessage, messageFor } from '../../shared/messages'
 import { formatDate } from '../../shared/format'
 import type { Points } from './api'
 
@@ -60,7 +60,7 @@ export function commandError(cause: unknown): { fields: Record<string, string>; 
   const code = isApiError(cause) ? cause.code : ErrorCode.UNKNOWN
   if (isApiError(cause) && code === ErrorCode.VALIDATION_FAILED && cause.details.length) {
     if (filesChanged(cause)) return { fields: {}, notice: applications.review.filesChanged, code }
-    return { fields: Object.fromEntries(cause.details.map((d) => [d.field, text.form.fieldInvalid])), notice: null, code }
+    return { fields: Object.fromEntries(cause.details.map((d) => [d.field, fieldMessage(d.code)])), notice: null, code }
   }
   return { fields: {}, notice: messageFor(code), code }
 }

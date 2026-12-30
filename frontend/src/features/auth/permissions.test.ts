@@ -40,7 +40,13 @@ describe('roles', () => {
   it('only students open the profile page', () => {
     expect(canAccess(base.roles, '/ho-so')).toBe(true)
     expect(canAccess(staff.roles, '/ho-so')).toBe(false)
-    expect(navFor(staff).map((i) => i.to)).toEqual(['/', '/sinh-vien', '/duyet-ho-so', '/tinh-hinh-cho-o', '/toa-nha', '/loai-phong', '/phong', '/lich-su-phong'])
+    expect(navFor(staff).map((i) => i.to)).toEqual(['/', '/sinh-vien', '/tinh-hinh-cho-o', '/toa-nha', '/loai-phong', '/phong', '/lich-su-phong'])
+  })
+
+  it('AC-S1-F07-005-01 only Accommodation Staff review profiles', () => {
+    expect(canAccess(['ACCOMMODATION_STAFF'], '/duyet-ho-so')).toBe(true)
+    expect(canAccess(staff.roles, '/duyet-ho-so')).toBe(false)
+    expect(navFor({ ...staff, roles: ['ACCOMMODATION_STAFF'] }).map((i) => i.to)).toContain('/duyet-ho-so')
   })
 })
 

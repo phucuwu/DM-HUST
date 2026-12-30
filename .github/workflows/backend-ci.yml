@@ -37,6 +37,28 @@ jobs:
           cache: maven
       - name: Build, format check, unit, integration tests, and SpotBugs
         run: ./mvnw -B verify -Dit.test='*IT,!ContainerImageIT'
+      - name: Record F16 invoice and claim JUnit verdicts
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from xml.etree import ElementTree
+
+          suites = ("payment.PaymentOwnerIT", "payment.PaymentClaimIT", "payment.ReceivingInstructionsIT",
+                    "payment.StaticTransferInstructionsIT",
+                    "payment.ReceiptVerificationIT", "payment.PaymentReconciliationIT", "payment.PaymentRetentionIT",
+                    "infrastructure.persistence.FinanceMasterActivationIT")
+          for qualified in suites:
+              suite = qualified.split(".")[-1]
+              report = Path(f"target/failsafe-reports/TEST-vn.edu.hust.dmhust.modules.finance.{qualified}.xml")
+              if not report.exists():
+                  print(f"{suite} JUnit report unavailable")
+                  continue
+              for case in ElementTree.parse(report).getroot().findall("testcase"):
+                  verdict = next((node.tag for node in case if node.tag in {"error", "failure", "skipped"}), "pass")
+                  print(f"{suite} {case.attrib['name']} {verdict}")
+          PY
       - name: Set up Node.js for OpenAPI lint
         uses: actions/setup-node@v4
         with:

@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.Primary;
 import org.springframework.mock.web.MockHttpServletResponse;
 import tools.jackson.databind.JsonNode;
 import vn.edu.hust.dmhust.modules.student.StudentApiIT;
@@ -30,6 +31,7 @@ class StudentHomeIT extends StudentApiIT {
   @TestConfiguration(proxyBeanMethods = false)
   static class FakeRooms {
     @Bean
+    @Primary
     CurrentRoomProvider fakeRoomProvider() {
       return (account, today) ->
           account.equals(ASSIGNED.get())
