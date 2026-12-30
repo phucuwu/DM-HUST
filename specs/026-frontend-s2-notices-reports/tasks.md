@@ -27,8 +27,8 @@ Tests first, one Vitest test per AC, its name starting with the AC ID. **Gate**:
 
 ## Phase 4: Debt report and CSV (US-006, 007)
 
-- [ ] T012 Tests AC-S2-F26-006-01 to 006-04, 007-01 to 007-03 in `features/reports/debtReport.test.tsx`
-- [ ] T013 `features/reports/api.ts` (with `requestFile`), `DebtReportPage.tsx`; route and menu entry (S)
+- [x] T012 Tests AC-S2-F26-006-01 to 006-04, 007-01 to 007-03 in `features/reports/debtReport.test.tsx`
+- [x] T013 `features/reports/api.ts` (with `requestFile`), `DebtReportPage.tsx`; route and menu entry (S)
 
 ## Phase 5: Audit history (US-008)
 

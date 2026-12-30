@@ -33,6 +33,7 @@ import { ClearancesPage } from '../features/residency/staff/ClearancesPage'
 import { WorkListsPage } from '../features/residency/staff/WorkListsPage'
 import { FailuresPage } from '../features/notices/FailuresPage'
 import { NoticesPage } from '../features/notices/NoticesPage'
+import { DebtReportPage } from '../features/reports/DebtReportPage'
 import { StaffHomePage } from '../features/home/StaffHomePage'
 import { StudentHomePage } from '../features/home/StudentHomePage'
 import { CorrectionRequestPage } from '../features/profile/CorrectionRequestPage'
@@ -121,6 +122,9 @@ export function AppRoutes() {
             </Route>
             <Route element={<RequireRole roles={RECORD_STAFF_ROLES} />}>
               <Route path={paths.noticeFailures} element={<FailuresPage />} />
+            </Route>
+            <Route element={<RequireRole roles={['FINANCE_STAFF']} />}>
+              <Route path={paths.debtReport} element={<DebtReportPage />} />
             </Route>
             <Route path="*" element={<NotFoundPage />} />
           </Route>

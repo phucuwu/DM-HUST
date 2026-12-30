@@ -65,6 +65,7 @@ export const paths = {
   // S2-F26
   notices: '/thong-bao',
   noticeFailures: '/thu-gui-loi',
+  debtReport: '/bao-cao-cong-no',
   home: '/',
 } as const
 
@@ -104,6 +105,7 @@ const ROUTES: { path: string; roles: Rule; prefix?: boolean }[] = [
   // S2-F26
   { path: paths.notices, roles: ['STUDENT'] },
   { path: paths.noticeFailures, roles: RECORD_STAFF_ROLES },
+  { path: paths.debtReport, roles: ['FINANCE_STAFF'] },
 ]
 
 const NAV: (NavItem & { roles: Rule })[] = [
@@ -130,6 +132,7 @@ const NAV: (NavItem & { roles: Rule })[] = [
   // S2-F26
   { to: paths.notices, get label() { return notices.nav.notices }, roles: ['STUDENT'] },
   { to: paths.noticeFailures, get label() { return notices.nav.failures }, roles: RECORD_STAFF_ROLES },
+  { to: paths.debtReport, get label() { return notices.nav.debtReport }, roles: ['FINANCE_STAFF'] },
 ]
 
 const allows = (rule: Rule, roles: Role[]) => rule === 'any' || rule.some((r) => roles.includes(r))
