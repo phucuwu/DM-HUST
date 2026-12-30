@@ -105,6 +105,11 @@ describe('US-S1-F08-002 profile page', () => {
   })
 })
 
+async function confirmWithReason(user: ReturnType<typeof userEvent.setup>, button: string) {
+  await user.type(within(dialog()).getByLabelText('Lý do'), 'Theo yêu cầu')
+  await user.click(within(dialog()).getByRole('button', { name: button }))
+}
+
 async function openAsAdmin(id = AN) {
   signInAs('long.bd@ktx.hust.edu.vn')
   renderApp(`/sinh-vien/${id}`)
@@ -161,7 +166,7 @@ describe('US-S1-F08-004 archive and reactivate', () => {
   it('AC-S1-F08-004-01 archives after confirmation', async () => {
     const user = await openAsAdmin()
     await user.click(screen.getByRole('button', { name: 'Lưu trữ' }))
-    await user.click(within(dialog()).getByRole('button', { name: 'Lưu trữ' }))
+    await confirmWithReason(user, 'Lưu trữ')
     expect(await screen.findByText('Đã lưu trữ tài khoản.')).toBeInTheDocument()
     expect(screen.getAllByText('Đã lưu trữ').length).toBeGreaterThan(0)
   })
@@ -174,7 +179,7 @@ describe('US-S1-F08-004 archive and reactivate', () => {
     )
     const user = await openAsAdmin()
     await user.click(screen.getByRole('button', { name: 'Lưu trữ' }))
-    await user.click(within(dialog()).getByRole('button', { name: 'Lưu trữ' }))
+    await confirmWithReason(user, 'Lưu trữ')
     expect(await screen.findByText('Tài khoản đã được lưu trữ từ trước.')).toBeInTheDocument()
   })
 
@@ -182,7 +187,7 @@ describe('US-S1-F08-004 archive and reactivate', () => {
     students.get(AN)!.accountStatus = 'INACTIVE'
     const user = await openAsAdmin()
     await user.click(screen.getByRole('button', { name: 'Kích hoạt lại' }))
-    await user.click(within(dialog()).getByRole('button', { name: 'Kích hoạt lại' }))
+    await confirmWithReason(user, 'Kích hoạt lại')
     expect(await screen.findByText('Đã kích hoạt lại tài khoản.')).toBeInTheDocument()
   })
 
@@ -200,7 +205,7 @@ describe('US-S1-F08-005 password reset', () => {
   it('AC-S1-F08-005-01 shows the temporary password once and keeps it nowhere else', async () => {
     const user = await openAsAdmin()
     await user.click(screen.getByRole('button', { name: 'Đặt lại mật khẩu' }))
-    await user.click(within(dialog()).getByRole('button', { name: 'Đặt lại mật khẩu' }))
+    await confirmWithReason(user, 'Đặt lại mật khẩu')
     expect(await screen.findByText('Tm7#kQ2v9Lx4Pz8w')).toBeInTheDocument()
     expect(screen.getByText(/chỉ hiện một lần/)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Đóng' }))
@@ -214,7 +219,50 @@ describe('US-S1-F08-005 password reset', () => {
     failWith('post', `/api/accounts/${AN}/password-reset`, 403, 'FORBIDDEN')
     const user = await openAsAdmin()
     await user.click(screen.getByRole('button', { name: 'Đặt lại mật khẩu' }))
-    await user.click(within(dialog()).getByRole('button', { name: 'Đặt lại mật khẩu' }))
+    await confirmWithReason(user, 'Đặt lại mật khẩu')
     expect(await screen.findByText('Quản trị viên không tự đặt lại mật khẩu của mình. Hãy dùng chức năng đổi mật khẩu.')).toBeInTheDocument()
+  })
+})
+
+describe('US-S2-F25-008 account actions with a reason', () => {
+  it('AC-S2-F25-008-02 asks for a reason and sends it with archive, reactivate and reset', async () => {
+    const sent: unknown[] = []
+    server.events.on('request:start', async ({ request }) => {
+      if (new URL(request.url).pathname.startsWith(`/api/accounts/${AN}/`)) sent.push(await request.clone().json())
+    })
+    const user = await openAsAdmin()
+
+    await user.click(screen.getByRole('button', { name: 'Lưu trữ' }))
+    await user.click(within(dialog()).getByRole('button', { name: 'Lưu trữ' }))
+    expect(within(dialog()).getByText('Hãy nhập lý do.')).toBeInTheDocument()
+    expect(sent).toHaveLength(0)
+    await confirmWithReason(user, 'Lưu trữ')
+    expect(await screen.findByText('Đã lưu trữ tài khoản.')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Kích hoạt lại' }))
+    await confirmWithReason(user, 'Kích hoạt lại')
+    expect(await screen.findByText('Đã kích hoạt lại tài khoản.')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Đặt lại mật khẩu' }))
+    await confirmWithReason(user, 'Đặt lại mật khẩu')
+    expect(await screen.findByText('Tm7#kQ2v9Lx4Pz8w')).toBeInTheDocument()
+    expect(screen.getByText(/đã được gửi qua email/)).toBeInTheDocument()
+    expect(screen.getByText(/Hết hạn lúc .*01\/01\/2027/)).toBeInTheDocument()
+    expect(sent).toEqual([{ reason: 'Theo yêu cầu' }, { reason: 'Theo yêu cầu' }, { reason: 'Theo yêu cầu' }])
+  })
+})
+
+describe('US-S2-F25-008 refusals on the student page', () => {
+  it('AC-S2-F25-008-03 shows the refusal and reads the account again', async () => {
+    failWith('post', `/api/accounts/${AN}/deactivate`, 409, 'LAST_ADMINISTRATOR')
+    let reads = 0
+    server.events.on('request:start', ({ request }) => {
+      if (new URL(request.url).pathname === `/api/students/${AN}`) reads += 1
+    })
+    const user = await openAsAdmin()
+    await user.click(screen.getByRole('button', { name: 'Lưu trữ' }))
+    await confirmWithReason(user, 'Lưu trữ')
+    expect(await screen.findByText('Phải còn ít nhất một quản trị viên đang hoạt động.')).toBeInTheDocument()
+    await waitFor(() => expect(reads).toBe(2))
   })
 })

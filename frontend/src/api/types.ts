@@ -52,9 +52,54 @@ export interface AccountSummary {
   classification: Classification
 }
 
+// S2-F25: staff accounts, temporary passwords, building access and Google (S2-F12 contracts).
+export type StaffRole = Exclude<Role, 'STUDENT'>
+
+export interface StaffAccount {
+  accountId: string
+  fullName: string
+  email: string
+  roles: StaffRole[]
+  status: 'ACTIVE' | 'INACTIVE'
+}
+
+export interface TemporaryPassword {
+  temporaryPassword: string
+  expiresAt: string
+}
+
+export type CreatedStaffAccount = StaffAccount & TemporaryPassword
+
+export interface StaffRolesChange {
+  accountId: string
+  roles: StaffRole[]
+  status: 'ACTIVE' | 'INACTIVE'
+  changed: boolean
+}
+
+export interface StaffBuildingAccess {
+  accountId: string
+  fullName: string
+  email: string
+  status: 'ACTIVE' | 'INACTIVE'
+  buildings: { id: string; code: string }[]
+}
+
+export interface StaffBuildingChange {
+  accountId: string
+  buildings: { id: string; code: string }[]
+  changed: boolean
+}
+
+export interface GoogleIdentity {
+  linked: boolean
+  linkedAt: string | null
+  available: boolean
+}
+
 export interface StudentHome {
   profile: { studentId: string | null; fullName: string | null; profileStatus: ProfileStatus | null }
-  room: { state: 'UNASSIGNED' }
+  room: { state: 'UNASSIGNED' | 'ASSIGNED' }
   adminChangeNotice: { changedAt: string } | null
 }
 
@@ -81,7 +126,7 @@ export interface OccupancyRoom extends OccupancyBuilding {
 
 export interface OccupancySnapshot {
   reference: string
-  source: 'SYNTHETIC_DEV_ONLY' | 'UNAVAILABLE'
+  source: 'SYNTHETIC_DEV_ONLY' | 'UNAVAILABLE' | 'LIVE'
   rooms: OccupancyRoom[]
   buildings: OccupancyBuilding[]
 }
@@ -239,7 +284,7 @@ export interface CapacityHistoryEntry extends RoomHistoryEntryBase {
 }
 
 export interface RoomHistory<T> {
-  source: 'SYNTHETIC_DEV_ONLY' | 'UNAVAILABLE'
+  source: 'SYNTHETIC_DEV_ONLY' | 'UNAVAILABLE' | 'LIVE'
   entries: T[]
 }
 
@@ -394,4 +439,461 @@ export interface StaffApplication extends ApplicationSummary {
   revisions: ApplicationRevision[]
   reviews: ApplicationReview[]
   appeal: Appeal | null
+}
+
+// S2-F24: specs/014-s2-allocation-residency/contracts (S-1 to S-4, T-1 to T-19)
+
+export type AssignmentStatus = 'ALLOCATED' | 'CHECKED_IN' | 'CHECKED_OUT' | 'CANCELLED' | 'REVERSED'
+export type CancellationRequestStatus = 'PENDING' | 'WITHDRAWN' | 'APPROVED' | 'REJECTED'
+export type SkipReason = 'NOT_STUDYING' | 'ACCOUNT_INACTIVE' | 'OVERLAPPING_ASSIGNMENT' | 'NO_CAPACITY_FOR_STAY'
+export type ClearanceStatus = 'PENDING' | 'FINAL' | 'VOID'
+export type BlockingCategory = 'POSITIVE_POSTED_BALANCE' | 'UNRESOLVED_FINAL_CHARGES' | 'FINANCE_INCOMPLETE'
+
+export interface RoomLabel {
+  roomId: string
+  buildingId: string
+  buildingCode: string
+  floor: string
+  roomNumber: string
+}
+
+export interface StudentLabel {
+  accountId: string
+  studentId: string | null
+  fullName: string | null
+}
+
+export interface OwnCancellationRequest {
+  id: string
+  assignmentId: string
+  status: CancellationRequestStatus
+  reason: string
+  submittedAt: string
+  withdrawnAt: string | null
+  decidedAt: string | null
+  decisionReason: string | null
+}
+
+export interface OwnRoomAssignment {
+  id: string
+  status: AssignmentStatus
+  room: RoomLabel
+  startDate: string
+  expectedEndDate: string | null
+  upcoming: boolean
+  checkedInAt: string | null
+  checkedOutAt: string | null
+  cancelledAt: string | null
+  cancellationRequests: OwnCancellationRequest[]
+}
+
+export interface StaffCancellationRequest extends OwnCancellationRequest {
+  decidedBy: string | null
+  room: RoomLabel
+  student: StudentLabel
+  startDate: string
+  expectedEndDate: string | null
+}
+
+export interface AllocationCandidate {
+  applicationId: string
+  applicationRevision: number
+  reference: string
+  position: number
+  score: number
+  applicationTime: string
+  stayStart: string
+  stayEnd: string
+  preferences: string | null
+  allocationClosesAt: string
+  student: StudentLabel
+  result: 'QUALIFIES' | 'SKIPPED'
+  skipReason: SkipReason | null
+}
+
+export interface CandidatePage extends Page<AllocationCandidate> {
+  room: RoomLabel
+  evaluatedAt: string
+  firstQualifyingApplicationId: string | null
+}
+
+export interface RoomAssignment {
+  id: string
+  version: number
+  status: AssignmentStatus
+  room: RoomLabel
+  student: StudentLabel
+  applicationId: string | null
+  previousAssignmentId: string | null
+  startDate: string
+  expectedEndDate: string | null
+  reservedFrom: string
+  reservedUntil: string | null
+  checkedInAt: string | null
+  checkedOutAt: string | null
+  cancelledAt: string | null
+  endReason: 'DEPARTURE' | 'TRANSFER' | 'CONTINUATION' | null
+  cancellationKind: 'STUDENT_REQUEST' | 'STAFF' | null
+  skips: { applicationId: string; queuePosition: number; reasonCode: SkipReason }[]
+  createdAt: string
+}
+
+export type ResidencyEventType =
+  | 'ALLOCATED'
+  | 'CHECKED_IN'
+  | 'TRANSFERRED_OUT'
+  | 'TRANSFERRED_IN'
+  | 'CONTINUED_OUT'
+  | 'CONTINUED_IN'
+  | 'CHECKED_OUT'
+  | 'CANCELLED'
+  | 'CORRECTED'
+  | 'REVERSED'
+
+export interface ResidencyValues {
+  effectiveAt?: string | null
+  status?: AssignmentStatus | null
+  reservedUntil?: string | null
+  [name: string]: unknown
+}
+
+export interface ResidencyEvent {
+  id: string
+  assignmentId: string
+  stayId: string | null
+  stayRevision: number | null
+  type: ResidencyEventType
+  effectiveAt: string
+  recordedAt: string
+  actorAccountId: string
+  reason: string | null
+  targetEventId: string | null
+  linkedEventId: string | null
+  oldValues: ResidencyValues | null
+  newValues: ResidencyValues | null
+}
+
+export interface AssignmentDetail {
+  assignment: RoomAssignment
+  events: ResidencyEvent[]
+  cancellationRequests: StaffCancellationRequest[]
+}
+
+export interface OverstayConflict {
+  room: RoomLabel
+  overstaying: RoomAssignment[]
+  conflicting: RoomAssignment[]
+}
+
+export interface Clearance {
+  id: string
+  stayId: string
+  status: ClearanceStatus
+  openedAt: string
+  // Null before the first evaluation by finance.
+  blockingCategories: BlockingCategory[] | null
+  referenceTime: string | null
+  finalizedAt: string | null
+  room: RoomLabel
+  student: StudentLabel
+}
+
+export interface ClearanceReviewItem {
+  id: string
+  clearanceId: string
+  stayId: string
+  raisedAt: string
+  blockingCategories: BlockingCategory[]
+  resolvedAt: string | null
+  resolvedBy: string | null
+  note: string | null
+  room: RoomLabel
+  student: StudentLabel
+}
+
+// S2-F26: notices, failed emails, debt report and audit history (modules/notification/api).
+
+export const NOTICE_KINDS = [
+  'APPLICATION_APPROVED', 'APPLICATION_REJECTED', 'APPEAL_DECIDED',
+  'ROOM_ALLOCATED', 'ROOM_TRANSFERRED', 'ASSIGNMENT_CANCELLED', 'CANCELLATION_REQUEST_DECIDED',
+  'INVOICE_ISSUED', 'CHARGE_ADJUSTED', 'PAYMENT_CLAIM_CONFIRMED', 'PAYMENT_CLAIM_REJECTED', 'PAYMENT_POSTING_CORRECTED',
+  'REMINDER_BEFORE_DUE', 'REMINDER_FIRST_OVERDUE',
+] as const
+export type NoticeKind = (typeof NOTICE_KINDS)[number]
+
+export interface NoticeTarget {
+  recordType: string
+  recordRef: string
+}
+
+export interface StudentNotice extends NoticeTarget {
+  id: string
+  kind: NoticeKind
+  createdAt: string
+  read: boolean
+}
+
+export interface NoticeInbox extends Page<StudentNotice> {
+  unreadCount: number
+}
+
+export interface NotificationPreference {
+  businessEmails: boolean
+}
+
+export type NoticeTeam = 'ACCOMMODATION' | 'FINANCE'
+
+export interface NoticeFailure extends NoticeTarget {
+  id: string
+  kind: NoticeKind
+  attempts: number
+  lastErrorClass: string
+  failedAt: string
+}
+
+export type DeliveryStatus = 'PENDING' | 'SENT' | 'FAILED' | 'SUPPRESSED'
+
+export interface NoticeFailureRetry {
+  id: string
+  status: DeliveryStatus
+}
+
+export type DebtStatus = 'OUTSTANDING' | 'SETTLED' | 'CREDIT' | 'ALL'
+
+export interface DebtReportRow {
+  invoiceRef: string
+  studentAccountId: string
+  studentId: string | null
+  studentName: string | null
+  billingMonth: string
+  dueDate: string
+  originalCharges: number | null
+  netAdjustments: number | null
+  adjustedCharges: number | null
+  netConfirmedReceipts: number | null
+  outstanding: number | null
+  credit: number | null
+}
+
+export interface DebtReportFlag {
+  scope: 'INVOICE' | 'REPORT'
+  invoiceRef: string | null
+  problem: 'INCOMPLETE' | 'UNRECONCILED'
+  reasons: string[]
+}
+
+export interface DebtReport {
+  reference: string
+  coverage: { complete: boolean; reasons: string[]; sourceRevision: number; invoiceCount: number }
+  filters: { studentId: string | null; billingMonth: string | null; status: DebtStatus[] }
+  rows: DebtReportRow[]
+  page: number
+  size: number
+  totalElements: number
+  totalPages: number
+  studentTotals: { studentAccountId: string; outstanding: number | null; credit: number | null }[]
+  totals: { outstanding: number | null; overdue: number | null; credit: number | null }
+  flags: DebtReportFlag[]
+  resultFingerprint: string
+}
+
+export type AuditDomain = 'ACCOMMODATION' | 'FINANCE'
+
+export interface AuditHistoryItem {
+  id: string
+  domain: string
+  eventType: string
+  actorId: string | null
+  actorRole: string | null
+  recordedAt: string
+  effectiveAt: string | null
+  recordType: string
+  recordRef: string
+  changes: { before: Record<string, unknown> | null; after: Record<string, unknown> | null }
+  reason: string | null
+  correctsId: string | null
+  correctedBy: string[]
+}
+
+export interface AuditGap {
+  domain: string
+  outcomeKind: string
+  expectedEventTypes: string[]
+  recordType: string
+  recordRef: string
+  outcomeRecordedAt: string
+}
+
+export interface AuditHistory {
+  items: AuditHistoryItem[]
+  gaps: AuditGap[]
+  size: number
+  hasMore: boolean
+  nextCursor: string | null
+}
+
+// S2-F27 finance (controllers of modules/finance). Money and quantities stay the server's strings.
+
+export type Utility = 'ELECTRICITY' | 'WATER'
+
+export interface Meter {
+  id: string
+  utility: Utility
+  unit: string
+  identifier: string
+  revision: string
+  registerLimit: string | null
+}
+
+export interface MeterAssignment {
+  id: string
+  meterId: string
+  roomId: string
+  effectiveFrom: string
+  effectiveTo: string | null
+  revision: string
+}
+
+export interface Tariff {
+  id: string
+  utility: Utility
+  meterAssignmentId: string
+  effectiveMonth: string
+  unitPrice: string | null
+  revision: string
+  cancelled: boolean
+}
+
+export interface EvidenceMeta {
+  id: string
+  kind: 'READING_SOURCE' | 'REPLACEMENT' | 'ROLLOVER' | 'CORRECTION'
+  sha256: string
+  sizeBytes: number
+  mediaType: string
+  createdAt: string
+}
+
+export type ImportRowStatus = 'VALID' | 'DUPLICATE' | 'EXCEPTION'
+
+export interface ImportRow {
+  row: number
+  status: ImportRowStatus
+  reason: string | null
+}
+
+export interface MeterImport {
+  id: string
+  revision: string
+  accepted: boolean
+  totalRows: number
+  validRows: number
+  duplicateRows: number
+  exceptionRows: number
+}
+
+export interface Reading {
+  id: string
+  readingId: string
+  meterId: string
+  observedAt: string
+  registerValue: string
+  unit: string
+  revision: string
+  recordedAt: string
+  supersedesRevision: string | null
+  sourceCorrectionId: string | null
+  reason: string | null
+}
+
+export type ResultState = 'PREVIEW' | 'NO_CHARGE' | 'ISSUED'
+export type ChargeKind = 'RENT' | 'ELECTRICITY' | 'WATER'
+
+export interface Calculation {
+  periodStart: string
+  periodEnd: string
+  unit: string
+  quantity: string
+  unitRateVnd: string
+  residentBillableNights: number
+  actualMonthDays: number
+  roomBillableNights: number | null
+  roomConsumption: string | null
+  roundedRoomChargeVnd: string | null
+  exactAmountVnd: { numerator: string; denominator: string }
+  roundingAdjustmentVnd: string
+  roundingRuleVersion: string
+}
+
+export interface ChargeLine {
+  id: string
+  roomId: string
+  serviceMonth: string
+  kind: ChargeKind
+  amountVnd: string
+  calculation: Calculation
+}
+
+export interface BillingCase {
+  studentAccountId: string
+  state: ResultState
+  complete: boolean
+  lines: ChargeLine[]
+  totalVnd: string | null
+  reasons: string[]
+}
+
+export interface BillingBatch {
+  id: string
+  billingMonth: string
+  revision: string
+  preparedAt: string
+  stale: boolean
+  ready: boolean
+  cases: BillingCase[]
+}
+
+export interface IssueResult {
+  batchId: string
+  revision: string
+  invoiceIds: string[]
+  noChargeResultIds: string[]
+}
+
+export interface BalanceReference {
+  id: string
+  asOf: string
+  ledgerRevision: string
+}
+
+export interface Invoice {
+  id: string
+  studentAccountId: string
+  billingMonth: string
+  reference: string
+  issuedAt: string
+  dueDate: string
+  originalTotalVnd: string
+  netAdjustmentsVnd: string | null
+  netReceiptsVnd: string | null
+  outstandingVnd: string | null
+  creditVnd: string | null
+  complete: boolean
+  revision: string
+  lines: ChargeLine[]
+  knownAmounts: { netAdjustmentsVnd: string | null; netReceiptsVnd: string | null; outstandingVnd: string | null; creditVnd: string | null }
+  completenessReasons: string[]
+  financialReference: BalanceReference
+}
+
+export interface InvoicePageData extends Page<Invoice> {
+  financialReference: BalanceReference
+}
+
+export interface InvoiceAdjustment {
+  id: string
+  invoiceId: string
+  postedAt: string
+  deltaVnd: string
+  reason: string
+  revision: string
 }

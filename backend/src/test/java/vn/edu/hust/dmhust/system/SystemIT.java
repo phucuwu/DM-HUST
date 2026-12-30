@@ -19,6 +19,8 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 import tools.jackson.databind.ObjectMapper;
@@ -29,13 +31,15 @@ import vn.edu.hust.dmhust.modules.notification.application.notice.ManageNoticeHa
 import vn.edu.hust.dmhust.platform.scheduling.SingleRunJobs;
 import vn.edu.hust.dmhust.support.IdentityFixtures;
 import vn.edu.hust.dmhust.support.PostgresIT;
+import vn.edu.hust.dmhust.support.SharedPostgres;
 import vn.edu.hust.dmhust.system.Actor.Reply;
 
 /**
  * Base of the S3-F22 system tests (research R-01): the whole application on a real PostgreSQL 17,
  * driven over HTTP through the production security chain by {@link Actor}s holding real cookies and
  * CSRF tokens, with a {@link JourneyClock} the test moves. Every system IT shares this one Spring
- * context.
+ * context and one database of its own: rows written centuries ahead would break the integration
+ * tests that run later on the shared database, and the order of test classes is not fixed.
  *
  * <p>Only staff accounts come from {@link IdentityFixtures} (the journey's precondition, AC-001-01:
  * "a fresh database with only the bootstrap administrator and the journey's staff accounts"); every
@@ -52,6 +56,17 @@ import vn.edu.hust.dmhust.system.Actor.Reply;
 public abstract class SystemIT extends PostgresIT {
 
   static final int FIRST_YEAR = 2600;
+
+  /** Over {@code DB_URL} of {@link PostgresIT}, which stays the shared database. */
+  @DynamicPropertySource
+  static void ownDatabase(DynamicPropertyRegistry registry) {
+    registry.add("spring.datasource.url", () -> OwnDatabase.URL);
+  }
+
+  /** Created once, when the first system context starts. */
+  private static final class OwnDatabase {
+    static final String URL = SharedPostgres.freshDatabase();
+  }
 
   private static final AtomicInteger YEARS = new AtomicInteger(FIRST_YEAR);
 

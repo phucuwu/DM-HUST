@@ -180,7 +180,10 @@ async function send(path: string, options: RequestOptions): Promise<Response> {
   const headers: Record<string, string> = { Accept: 'application/json' }
   // The browser sets the type of a form itself, with its boundary.
   const form = options.body instanceof FormData ? options.body : null
-  if (options.body !== undefined && !form) headers['Content-Type'] = 'application/json'
+  // A file is sent as is, with its own type.
+  const file = options.body instanceof Blob ? options.body : null
+  if (file) headers['Content-Type'] = file.type
+  else if (options.body !== undefined && !form) headers['Content-Type'] = 'application/json'
   if (options.background) headers['X-Background-Request'] = 'true'
 
   if (options.signal?.aborted) throw new ApiError(0, ErrorCode.NETWORK_ERROR, 'Request aborted')
@@ -194,7 +197,7 @@ async function send(path: string, options: RequestOptions): Promise<Response> {
       method,
       headers,
       credentials: 'include',
-      body: form ?? (options.body === undefined ? undefined : JSON.stringify(options.body)),
+      body: form ?? file ?? (options.body === undefined ? undefined : JSON.stringify(options.body)),
     },
     { timeoutMs: options.timeoutMs ?? requestTimeoutMs, signal: options.signal },
   )

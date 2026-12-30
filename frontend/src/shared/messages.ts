@@ -140,6 +140,7 @@ export const fieldErrorText = root.fieldErrorText
 export const text = root.text
 export const enrollmentLabel = root.enrollmentLabel
 export const genderLabel = root.genderLabel
+export const accountArea = root.accountArea
 export const accountStatusLabel = root.accountStatusLabel
 export const requestStatusLabel = root.requestStatusLabel
 export const fieldLabel = root.fieldLabel
@@ -155,6 +156,9 @@ export const applicationStatusLabel = root.applicationStatusLabel
 export const appealStatusLabel = root.appealStatusLabel
 export const intakeStatusLabel = root.intakeStatusLabel
 export const applications = root.applications
+export const residency = root.residency
+export const notices = root.notices
+export const finance = root.finance
 
 // One text per error code; server `message` text is never shown (S1-F06 FR-003).
 export function messageFor(code: string): string {
@@ -166,6 +170,11 @@ export function messageFor(code: string): string {
 export function fieldMessage(code: string): string {
   const d = dictionaries[currentLang]
   return d.fieldErrorText[code] ?? d.housingErrorText[code] ?? d.text.form.fieldInvalid
+}
+
+// The text of a VALIDATION_FAILED detail on the account forms.
+export function accountDetail(code: string): string {
+  return (dictionaries[currentLang].accountArea.details as Record<string, string>)[code] ?? fieldMessage(code)
 }
 
 export const languageName = (lang: Language) => dictionaries[lang].languageName
