@@ -38,9 +38,9 @@ Tests first, one Vitest test per AC named with its ID. No code before T001 to T0
 
 ## Phase 5: Claim queue and rejection (US-006, US-007)
 
-- [ ] T012 [US6] Tests AC-S2-F28-006-01 to 006-03 in `features/finance/payments/queue.test.tsx`
-- [ ] T013 [US7] Tests AC-S2-F28-007-01 and 007-02 in `features/finance/payments/reject.test.tsx`
-- [ ] T014 [US6] [US7] `ClaimQueuePage.tsx`, `ClaimPanel.tsx` with mocks
+- [x] T012 [US6] Tests AC-S2-F28-006-01 to 006-03 in `features/finance/payments/queue.test.tsx`
+- [x] T013 [US7] Tests AC-S2-F28-007-01 and 007-02 in `features/finance/payments/reject.test.tsx`
+- [x] T014 [US6] [US7] `ClaimQueuePage.tsx`, `ClaimPanel.tsx` with mocks
 
 ## Phase 6: Confirmation (US-008)
 

@@ -1,3 +1,4 @@
+import { financeData, mockInvoice } from './finance'
 import type { MyInvoice, PaymentClaim, ReceiptException, ReceivingVersion, TransferInstructions } from '../api/types'
 
 // One store for both sides of S2-F28, so that a claim of a student shows in the Finance queue.
@@ -12,12 +13,14 @@ interface PaymentData {
   accounts: ReceivingVersion[]
   // Versions that have a QR image.
   qr: Set<string>
+  // Bank transaction codes already recorded.
+  bankIds: Set<string>
   balanceDown: boolean
   // requestId to the body it was first used with and its answer.
   replays: Map<string, { body: string; data: unknown }>
 }
 
-const empty = (): PaymentData => ({ invoices: [], claims: [], exceptions: [], accounts: [], qr: new Set(), balanceDown: false, replays: new Map() })
+const empty = (): PaymentData => ({ invoices: [], claims: [], exceptions: [], accounts: [], qr: new Set(), bankIds: new Set(), balanceDown: false, replays: new Map() })
 
 export const paymentData: PaymentData = empty()
 
@@ -127,4 +130,8 @@ export function addPaymentsDemo() {
     { id: ACCOUNT_VERSION, accountId: id('fb100000', 1), bank: 'MB Bank', beneficiary: 'KY TUC XA THU NGHIEM', accountNumber: '0000123456789', effectiveFrom: '2026-01-01T00:00:00Z', effectiveUntil: null, reason: 'Tài khoản thử nghiệm' },
   ]
   paymentData.qr = new Set([ACCOUNT_VERSION])
+  // The same invoices as GET /api/finance/invoices/{id} gives them to Finance.
+  financeData.invoices.push(
+    ...paymentData.invoices.map((i) => mockInvoice(i.studentAccountId, `${i.issuedAt.slice(0, 7)}-01`, { id: i.id, reference: i.invoiceReference, outstandingVnd: i.outstandingVnd })),
+  )
 }
