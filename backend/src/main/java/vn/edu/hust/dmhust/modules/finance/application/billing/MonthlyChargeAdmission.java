@@ -11,8 +11,9 @@ import vn.edu.hust.dmhust.modules.finance.domain.BillingIssueRecord.Line;
  * billing-guard set (including unselected co-residents), then lock/read Finance sources in the
  * agreed order. Retain all guards until the outer transaction ends. The caller already holds the
  * required early identity/student locks; scope expansion must fail/retry the outer attempt rather
- * than acquire an earlier tier late. No implementation is supplied until the real
- * residency/full-room and housing producers can be admitted.
+ * than acquire an earlier tier late. The production implementation is {@link
+ * ManageMonthlyChargeAdmissionHandler}: real residency (C-09) and housing (FC-6) rent, with utility
+ * reported unavailable until a reviewed producer lists every resident of a room.
  */
 @FunctionalInterface
 public interface MonthlyChargeAdmission {
@@ -41,4 +42,12 @@ public interface MonthlyChargeAdmission {
 
   /** Guard the complete selected/contributor scope; calculate exactly the pending subset. */
   List<Calculation> admit(LocalDate month, Set<UUID> selectedStudents, Set<UUID> pendingStudents);
+
+  /**
+   * G-3 (a) of record 29: called by the issuer under the guards {@link #admit} took, after its last
+   * read and before it writes; throws when a source the calculations rest on has changed since (the
+   * effective housing revision, which housing changes without a Finance guard). The default has
+   * nothing to re-check: a calculation that retained no such source.
+   */
+  default void recheck(LocalDate month, List<Calculation> calculations) {}
 }

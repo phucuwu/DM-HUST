@@ -2,7 +2,7 @@
 
 Tasks: T141 and T142 (`tasks.md`), AC-S2-F15-008-05, `F15-remaining-tasks.md` section 1.4 item 1. A did this for C under the delegation in record 27. Base: `main` at `f9bf06ca` (measured there), later rebased onto `cb3991f0`, which adds documentation commits only and no `backend/src` change. Branch: `test/s2-f15-benchmark-consumers`.
 
-**The three-second budget is not claimed.** The task needs a reference environment agreed by the lead and A (Q08: "5 warm-ups / 20 samples / p95 = sample 19 ≤ 3 s on the chosen 4 vCPU / 8 GiB runner"). No such environment was used here: the database ran in a 2 vCPU / 3.8 GiB Docker Desktop VM shared with other agents' builds. **All timings below were measured on an overloaded shared machine (up to five parallel Maven/Testcontainers verifies and a nearly full disk), so they are not representative.** They are measurements under the stated conditions, not acceptance evidence. T141 and T142 stay open, and AC-S2-F15-008-05 stays `blocked`.
+**Update 2026-12-30: the reference run is in [section 10](#10-reference-run-on-as-machine-2026-12-30). On the agreed environment the p95 is 228–311 ms against the 3-second budget. Sections 5–9 below are the earlier runs on a shared machine.** Original text follows. **The three-second budget is not claimed.** The task needs a reference environment agreed by the lead and A (Q08: "5 warm-ups / 20 samples / p95 = sample 19 ≤ 3 s on the chosen 4 vCPU / 8 GiB runner"). No such environment was used here: the database ran in a 2 vCPU / 3.8 GiB Docker Desktop VM shared with other agents' builds. **All timings below were measured on an overloaded shared machine (up to five parallel Maven/Testcontainers verifies and a nearly full disk), so they are not representative.** They are measurements under the stated conditions, not acceptance evidence. T141 and T142 stay open, and AC-S2-F15-008-05 stays `blocked`.
 
 ## 1. What is measured
 
@@ -302,3 +302,74 @@ The benchmark touches none of these PRs' files.
 - Lead and A: agree the reference environment and protocol (Q08), then run section 2's command there and record the three reports with the CI or runner identity. Only then can AC-S2-F15-008-05's budget be judged.
 - C/lead: decide on B-1 (JIT) before the reference run. If a change is made, it is a production change with its own review, and this benchmark is the before/after harness.
 - No `@Tag("AC-…")` is placed on the benchmark and it is not registered as a test link. It never runs in CI, so it cannot feed the `evidence` gate. When the reference run is accepted, the lead can register the planned `TC-S2-F15-008-202` against the accepted runner's XML.
+
+## 9. After JIT-1 (2026-12-30)
+
+Decision JIT-1 = A (lead and A, recorded in record 29) was applied on branch `perf/s2-f15-posted-balance-jit-off`. Every `PostedBalanceSql` statement (`PostedBalanceReadRepositoryAdapter#read`, `InvoiceSnapshotReadRepositoryAdapter#read`, `AdjustmentAtReadRepositoryAdapter#history`) now runs through `JitOffRead`, which issues `SET LOCAL jit = off` on the same connection first. Inside a caller's transaction (`ReadDebtReportHandler`, `ManageReminderHandler`, `ManageAdjustmentHandler`) it joins that transaction and the setting ends with it. Without one, `JitOffRead` opens a read-only transaction around the SET and the statement. The SQL text is unchanged, so the read is still one statement, one snapshot and one cut, with no lock. `PostedBalanceJitOffIT` proves that on PostgreSQL: the setting is `off` during the read and the `EXPLAIN ANALYZE` of that exact statement has no JIT section, while the session itself still JIT-compiles; the setting does not reach the next statement or transaction on the same physical connection, after commit or rollback. The benchmark's JDBC proxy now records only calls that carry SQL. The `SET LOCAL` runs through `getJdbcOperations()`, so "one SQL statement per report page" means one posted-balance statement, plus that `SET`.
+
+One rerun of `PostedBalanceQueryPerformanceIT` (section 2's command; all section 4 assertions passed):
+
+| Item | Value |
+| --- | --- |
+| Code | `origin/main` `50192d3e` plus the uncommitted JIT-1 change (the report's "Commit" line shows `50192d3e`) |
+| Run at (UTC) | 2026-12-30T02:24:36Z; fixture load 42,828 ms |
+| PostgreSQL | 17.12, same settings as section 5 (`jit` on at the server; the adapter turns it off per read) |
+| Database VM | Docker Desktop 29.9.3: 2 CPUs, MemTotal 4011772 kB |
+| Host | same laptop as section 5 (JVM 25.0.3, 12 processors); host disk 96% used (14 GB free) |
+| Load | shared machine. The coordinator reported that up to two other agents might run targeted integration tests at the same time. This is **not** the reference environment |
+
+| Case | Rows | Cold (first call) | min | p50 | p95 | max |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Report read, ALL, current reference | 15000 | 489.6 | 282.3 | 323.9 | 443.6 | 781.3 |
+| Report read, ALL, jit=off (session pool, now the same path) | 15000 | - | 249.6 | 327.0 | 462.6 | 511.5 |
+| Report read, OUTSTANDING | 6760 | - | 179.4 | 216.3 | 283.4 | 463.2 |
+| Report read, one billing month | 3000 | - | 60.9 | 86.4 | 126.4 | 138.1 |
+| Report read, ALL, historical reference | 12000 | - | 188.5 | 213.4 | 266.2 | 350.5 |
+| Ordinary page, limit 100, whole-filter totals | 100 | - | 128.9 | 169.9 | 192.9 | 217.8 |
+| Reminder dueOn page, limit 100 | 100 | - | 41.2 | 46.1 | 61.5 | 75.0 |
+| A debt report, ALL (capture + read + Java mapping) | 15000 | - | 269.4 | 312.4 | 379.4 | 501.7 |
+
+The read while a publisher held the fence took 483.0 ms (not blocked, receipt invisible), against 1,345.6 ms in run 1. The report read with the adapter's default path is now in line with the `jit=off` session row: p95 444 ms against 1,291 ms in run 1 (and 463 ms for the `jit=off` row here). The cold first call fell from 1.4 s to 0.49 s.
+
+The four `EXPLAIN` sections in the generated report still run the captured SQL outside the adapter on a default session, so the "current", "historical" and "ordinary page" plans still show JIT (125–130 functions, 0.99–1.07 s of JIT, execution time about 1.21 s), against 212 ms with `jit=off`. That is the "before" side; the adapter path no longer pays it.
+
+**The three-second budget is still not claimed.** These numbers come from one run on a shared 2 vCPU / 3.8 GiB Docker VM, not the agreed 4 vCPU / 8 GiB reference environment. The reference run on A's machine (section 8) is a separate step, and T141/T142 and AC-S2-F15-008-05 keep their status.
+
+## 10. Reference run on A's machine (2026-12-30)
+
+Decision Q-11 (record 29, Lead + A): the reference environment is A's machine, and A measures. At A's request, the agent ran section 2's command three times on `main` `3c7ccd4d`, which includes JIT-1 (PR #263). Raw reports: [benchmark-15k-reference-raw-20261230.md](benchmark-15k-reference-raw-20261230.md).
+
+| Item | Value |
+| --- | --- |
+| Code | `main` `3c7ccd4d`, unchanged (the report's "Commit" line) |
+| Runs (UTC) | 2026-12-30 04:55:52, 04:57:18, 04:58:37; each starts with a fresh container and fixture (load 28 s in run 1) |
+| Database VM | Docker Desktop 29.9.3 on WSL2 (kernel 6.6.87.2), set to `processors=4`, `memory=8GB` in `.wslconfig` for this run. `docker info`: 4 CPUs, 8,329,084,928 bytes; container `nproc` 4, MemTotal 8,133,872 kB (about 7.76 GiB: WSL keeps the rest of the 8 GB) |
+| PostgreSQL | 17.12, settings as section 5; `jit` on at the server and turned off per read by `JitOffRead` |
+| Host | laptop, 13th Gen Intel Core i7-1355U, 12 logical CPUs, 15.7 GiB RAM, Windows 11; JVM 25.0.3 (Maven and the test ran on the host, outside the 4-CPU VM) |
+| Load | no other agent or Maven/Testcontainers build ran during the three runs |
+| Protocol | Q08: 5 warm-ups and 20 timed samples per case; p95 = sample 19 of 20 |
+
+p95 in ms (all section 4 correctness assertions passed in every run):
+
+| Case | Rows | Run 1 | Run 2 | Run 3 |
+| --- | ---: | ---: | ---: | ---: |
+| **Report read, ALL, current reference** (Q08 case) | 15000 | **310.8** | **228.0** | **231.6** |
+| Report read, ALL, jit=off session | 15000 | 243.5 | 231.8 | 221.3 |
+| Report read, OUTSTANDING | 6760 | 158.7 | 159.8 | 189.5 |
+| Report read, one billing month | 3000 | 62.0 | 63.3 | 62.0 |
+| Report read, ALL, historical reference | 12000 | 226.7 | 179.8 | 202.9 |
+| Ordinary page, limit 100, whole-filter totals | 100 | 131.8 | 135.2 | 147.7 |
+| Reminder dueOn page, limit 100 | 100 | 40.1 | 36.8 | 37.5 |
+| A debt report, ALL (capture + read + Java mapping) | 15000 | 360.8 | 275.5 | 265.6 |
+
+Cold first call of the Q08 case: 393.6, 343.9 and 344.0 ms. The largest single sample in any case was 1,617.2 ms (A's debt report, run 1, one sample; its p95 was 360.8 ms). The read under a held publication fence took 260.3, 254.2 and 219.1 ms and was not blocked.
+
+**Result.** In all three runs, the Q08 case's p95 is at most 310.8 ms, about a tenth of the 3-second budget. The budget of AC-S2-F15-008-05 is met in the agreed reference environment.
+
+**What this does not change.**
+
+- AC-S2-F15-008-05 stays `blocked`: its other findings (F15-P00-05, F15-P00-06) are not settled.
+- T141 and T142 are not ticked here; that is the task owner's step.
+- The benchmark still carries no `@Tag("AC-…")` and no test link, as section 8 says. Registering the planned `TC-S2-F15-008-202` is the lead's step.
+- `.wslconfig` was restored to the machine's usual 2 CPUs / 4 GB after the runs.
+

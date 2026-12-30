@@ -24,6 +24,9 @@ public interface ClearanceReadRepository {
   /** One page of the unresolved items of these rooms whose clearance is still FINAL. */
   Page<ClearanceReviewItemRow> openItems(Set<UUID> roomIds, Pageable page);
 
+  /** When the stay's first bed was held, or its arrival when that was earlier. */
+  Instant startOf(UUID stayId);
+
   /** The student's stays with a clearance that is not VOID, in ascending id. */
   List<UUID> staysWithClearanceOf(UUID studentAccountId);
 

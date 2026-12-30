@@ -21,14 +21,15 @@ import vn.edu.hust.dmhust.modules.finance.contract.ReadinessEvent;
 import vn.edu.hust.dmhust.modules.finance.contract.ReadinessPage;
 
 /**
- * Test-scope double of Finance's readiness query (C-10), which has no implementation yet, and of
- * its change feed. A student is not ready until a test says so. T139 replaces it with the real one.
+ * Test-scope double of Finance's readiness query (C-10), and of its change feed: it can fail, block
+ * and answer for another revision at will. A student is not ready until a test says so. {@code
+ * RealReadinessClearanceIT} uses the real ones.
  */
 public class FinancialReadinessDouble
     implements FinancialReadinessQuery, FinanceReadinessChangeFeed {
 
   /** One call of the query. */
-  public record Asked(UUID student, UUID stay, String revision) {}
+  public record Asked(UUID student, UUID stay, String revision, Instant from, Instant to) {}
 
   private final Map<UUID, Set<ReadinessBlock>> blocks = new HashMap<>();
   private final List<ReadinessEvent> events = new ArrayList<>();
@@ -80,11 +81,16 @@ public class FinancialReadinessDouble
 
   @Override
   public synchronized FinancialReadiness evaluate(
-      UUID studentId, UUID stayId, String expectedStayRevision, BalanceReference reference) {
+      UUID studentId,
+      UUID stayId,
+      String expectedStayRevision,
+      Instant stayFrom,
+      Instant stayToExclusive,
+      BalanceReference reference) {
     if (failing) {
       throw new IllegalStateException("Finance is unavailable");
     }
-    asked.add(new Asked(studentId, stayId, expectedStayRevision));
+    asked.add(new Asked(studentId, stayId, expectedStayRevision, stayFrom, stayToExclusive));
     Set<ReadinessBlock> now =
         blocks.getOrDefault(studentId, EnumSet.of(ReadinessBlock.UNRESOLVED_FINAL_CHARGES));
     return new FinancialReadiness(

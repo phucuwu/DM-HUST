@@ -93,10 +93,31 @@ class ClearanceEvaluationIT extends ClearanceIT {
                 jdbc.queryForObject(
                     "SELECT revision::text FROM residency_stay WHERE id = ?",
                     String.class,
-                    row(id).get("stay_id"))));
+                    row(id).get("stay_id")),
+                hanoi(FEB_1, 0),
+                ARRIVAL));
     assertThat(clearanceOf(id))
         .containsEntry("status", "PENDING")
         .containsEntry("blocks", "[\"FINANCE_INCOMPLETE\"]");
+  }
+
+  @Test
+  @Tag("AC-S2-F14-006-02")
+  void aStayThatEndedAsItBeganStaysPendingAndHoldsUpNoOne() {
+    UUID id = allocated(room);
+    clock.set(hanoi(FEB_1, 0));
+    checkIn(id, null);
+    checkOut(id, null);
+    finance.answer(studentOf(id));
+    finance.change(studentOf(id));
+
+    jobs.pollFinance();
+
+    assertThat(finance.asked()).as("Finance refuses a stay without residency").isEmpty();
+    assertThat(clearanceOf(id))
+        .containsEntry("status", "PENDING")
+        .containsEntry("blocks", "[\"FINANCE_INCOMPLETE\"]");
+    assertThat(position()).as("the feed goes on").isEqualTo(1);
   }
 
   @Test

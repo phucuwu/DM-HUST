@@ -9,6 +9,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -149,6 +150,19 @@ public class ClearanceReadRepositoryAdapter implements ClearanceReadRepository {
             params,
             mapper);
     return new PageImpl<>(rows, page, total == null ? 0 : total);
+  }
+
+  // TRACE: US-S2-F14-006 AC-S2-F14-006-03
+  @Override
+  public Instant startOf(UUID stayId) {
+    // The same rows as the residency facts of C-09: a reversed move is not part of the stay.
+    Timestamp start =
+        jdbc.queryForObject(
+            "SELECT min(least(effective_start_at, checked_in_at)) FROM room_assignment"
+                + " WHERE stay_id = :stay AND status IN ('CHECKED_IN', 'CHECKED_OUT')",
+            new MapSqlParameterSource("stay", stayId),
+            Timestamp.class);
+    return Objects.requireNonNull(start, "a stay has an arrival").toInstant();
   }
 
   @Override

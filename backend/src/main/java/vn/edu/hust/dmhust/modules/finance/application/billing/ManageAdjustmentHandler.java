@@ -12,6 +12,7 @@ import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.*;
 import tools.jackson.core.StreamReadFeature;
 import tools.jackson.databind.*;
+import vn.edu.hust.dmhust.modules.finance.application.audit.FinanceAudit;
 import vn.edu.hust.dmhust.modules.finance.application.port.read.*;
 import vn.edu.hust.dmhust.modules.finance.contract.*;
 import vn.edu.hust.dmhust.modules.finance.domain.*;
@@ -19,6 +20,7 @@ import vn.edu.hust.dmhust.modules.finance.domain.repository.write.*;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWriteRepository.Kind;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWriteRepository.Posting;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWriteRepository.Stream;
+import vn.edu.hust.dmhust.platform.audit.AuditEntry;
 
 /** Internal linked charge-adjustment workflow after fresh caller authorization. */
 public final class ManageAdjustmentHandler {
@@ -68,6 +70,7 @@ public final class ManageAdjustmentHandler {
   private final PostedBalanceReadRepository balances;
   private final Publish publish;
   private final BiConsumer<ChargeAdjustment, BigInteger> insertAdjustment;
+  private final Consumer<AuditEntry> audit;
   private final ObjectReader reader;
   private final ObjectWriter writer;
 
@@ -82,7 +85,8 @@ public final class ManageAdjustmentHandler {
       PostedBalanceReadRepository balances,
       PublicationWriteRepository publication,
       AdjustmentWriteRepository adjustmentWrites,
-      ObjectMapper json) {
+      ObjectMapper json,
+      Consumer<AuditEntry> audit) {
     transaction = new TransactionTemplate(Objects.requireNonNull(manager));
     transaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_MANDATORY);
     this.clock = Objects.requireNonNull(clock);
@@ -95,6 +99,7 @@ public final class ManageAdjustmentHandler {
     this.balances = Objects.requireNonNull(balances);
     publish = Objects.requireNonNull(publication)::publish;
     insertAdjustment = Objects.requireNonNull(adjustmentWrites)::insert;
+    this.audit = Objects.requireNonNull(audit);
     reader =
         Objects.requireNonNull(json)
             .readerFor(Outcome.class)
@@ -121,6 +126,7 @@ public final class ManageAdjustmentHandler {
   }
 
   // TRACE: US-S2-F15-007 AC-S2-F15-007-01 AC-S2-F15-007-02 AC-S2-F15-006-05 BR-RT-03
+  // TRACE: US-S2-F15-010 AC-S2-F15-010-01
   public Outcome apply(
       UUID actor, UUID requestId, UUID sourceCorrectionId, List<Target> targets, String reason) {
     Objects.requireNonNull(actor);
@@ -253,6 +259,24 @@ public final class ManageAdjustmentHandler {
                 sourceCorrectionId,
                 published.revision());
         insertAdjustment.accept(adjustment, proposal.previousCharges());
+        audit.accept(
+            FinanceAudit.byFinanceStaff(
+                actor,
+                FinanceAudit.CHARGE_ADJUSTED,
+                FinanceAudit.TARGET_ADJUSTMENT,
+                adjustment.id(),
+                FinanceAudit.values(
+                    "invoiceId",
+                    proposal.invoiceId(),
+                    "adjustedBefore",
+                    proposal.previousCharges()),
+                FinanceAudit.values(
+                    "delta", proposal.delta(),
+                    "adjustedAfter", proposal.correctedCharges(),
+                    "sourceCorrectionId", sourceCorrectionId,
+                    "ledgerRevision", published.revision()),
+                reason,
+                FinanceAudit.monthStart(identity.billingMonth())));
         recorded.add(adjustment);
       }
       var outcome =

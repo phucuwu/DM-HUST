@@ -18,10 +18,10 @@ import vn.edu.hust.dmhust.modules.finance.domain.FinalChargePolicy;
 import vn.edu.hust.dmhust.modules.finance.domain.FinancialReadinessPolicy;
 
 /**
- * Composes C's own readiness inputs (C-10, PROPOSED): positive posted debt over every invoice of
- * the student at the reference, including invoices not yet due, and final results for an explicit
- * set of required months. The months come from the caller; which stay scope supplies them is still
- * an open C/D decision, so this class is not wired to D and implements no published port.
+ * Composes C's own readiness inputs (C-10): positive posted debt over every invoice of the student
+ * at the reference, including invoices not yet due, and final results for an explicit set of
+ * required months. {@link ReadStayFinancialReadinessHandler}, the published query, derives the
+ * months from D's residency facts for the stay and calls this class; it is not a bean of its own.
  *
  * <p>Lock-free reads in the caller's transaction; nothing is written. The debt is read at the
  * reference first, then one later statement reads the month results and the student's latest

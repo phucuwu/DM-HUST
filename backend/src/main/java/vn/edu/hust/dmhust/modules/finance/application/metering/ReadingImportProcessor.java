@@ -9,9 +9,11 @@ import java.util.stream.Collectors;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.*;
+import vn.edu.hust.dmhust.modules.finance.application.audit.FinanceAudit;
 import vn.edu.hust.dmhust.modules.finance.application.port.read.*;
 import vn.edu.hust.dmhust.modules.finance.domain.*;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.*;
+import vn.edu.hust.dmhust.platform.audit.AuditEntry;
 
 /** C-internal reading source unit of work after fresh authorization and early request claim. */
 public final class ReadingImportProcessor {
@@ -26,6 +28,7 @@ public final class ReadingImportProcessor {
   private final ToLongFunction<ReadingImport> acceptImport;
   private final Function<List<ReadingWriteRepository.AcceptedReading>, List<UUID>> insertReadings;
   private final Consumer<ReadingImportAcceptance> storeAcceptance;
+  private final Consumer<AuditEntry> audit;
 
   public ReadingImportProcessor(
       PlatformTransactionManager manager,
@@ -37,7 +40,8 @@ public final class ReadingImportProcessor {
       ImportWriteRepository writes,
       ReadingWriteRepository readings,
       ImportAcceptanceWriteRepository acceptances,
-      ManualReadingSourceValidation manual) {
+      ManualReadingSourceValidation manual,
+      Consumer<AuditEntry> audit) {
     transaction = new TransactionTemplate(manager);
     transaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_MANDATORY);
     this.clock = Objects.requireNonNull(clock);
@@ -57,6 +61,7 @@ public final class ReadingImportProcessor {
                 accepted.acceptedAt());
     insertReadings = readings::insertAll;
     storeAcceptance = acceptances::store;
+    this.audit = Objects.requireNonNull(audit);
   }
 
   // TRACE: US-S2-F15-002 AC-S2-F15-002-02 AC-S2-F15-002-07
@@ -109,6 +114,7 @@ public final class ReadingImportProcessor {
   }
 
   // TRACE: US-S2-F15-002 AC-S2-F15-002-02 AC-S2-F15-002-03 AC-S2-F15-002-04 AC-S2-F15-002-07
+  // TRACE: US-S2-F15-010 AC-S2-F15-010-01
   public ReadingImportAcceptance accept(UUID id, long expectedRevision, UUID actor) {
     Objects.requireNonNull(actor);
     if (expectedRevision < 0)
@@ -148,6 +154,23 @@ public final class ReadingImportProcessor {
       if (acceptImport.applyAsLong(accepted) != accepted.revision())
         throw new IllegalStateException("Unexpected accepted revision");
       storeAcceptance.accept(result);
+      var observed = rows.stream().map(r -> r.reading().observedAt()).sorted().toList();
+      audit.accept(
+          FinanceAudit.byFinanceStaff(
+              actor,
+              FinanceAudit.READING_IMPORT_ACCEPTED,
+              FinanceAudit.TARGET_READING_IMPORT,
+              id,
+              Map.of(),
+              FinanceAudit.values(
+                  "sourceEvidenceId", current.sourceReference(),
+                  "importRevision", accepted.revision(),
+                  "readingCount", ids.size(),
+                  "readingRevisions", ids,
+                  "periodFrom", observed.getFirst(),
+                  "periodTo", observed.getLast()),
+              null,
+              observed.getFirst()));
       return result;
     });
   }

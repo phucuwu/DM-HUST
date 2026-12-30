@@ -167,12 +167,26 @@ public class ManageClearanceHandler {
 
   /**
    * Finance's answer for the stay as it is now. An answer that names no block but covers another
-   * revision of the stay proves nothing about this one, so it counts as incomplete.
+   * revision of the stay proves nothing about this one, so it counts as incomplete. Finance refuses
+   * a stay without any residency (R-2); one that ended the moment it began is not asked about and
+   * counts as incomplete, because a refusal would hold up the feed for every other student.
    */
   private ClearanceEvaluation ask(ResidencyStay stay, BalanceReference reference, Instant now) {
     String revision = Long.toString(stay.revision());
+    Instant from = reads.startOf(stay.id());
+    if (!from.isBefore(stay.closedAt())) {
+      return new ClearanceEvaluation(
+          now,
+          reference.asOf(),
+          reference.ledgerRevision(),
+          0,
+          List.of(ClearanceBlock.FINANCE_INCOMPLETE));
+    }
     FinancialReadiness answer =
-        readiness.getObject().evaluate(stay.studentAccountId(), stay.id(), revision, reference);
+        readiness
+            .getObject()
+            .evaluate(
+                stay.studentAccountId(), stay.id(), revision, from, stay.closedAt(), reference);
     List<ClearanceBlock> blocks =
         new ArrayList<>(
             answer.blockingCategories().stream()

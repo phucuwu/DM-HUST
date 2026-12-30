@@ -2596,7 +2596,7 @@
     },
     {
       "id": "BR-RT-01",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 2.6 Cross-process business rules",
       "source_refs": [
         {
@@ -2604,7 +2604,7 @@
           "locator": "| BR-RT-01 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Confirmed 2026-12-30 by the BA through A under the delegation in record 30 (backend/docs/reviews/sprint2/30-approval-record-s2-f15.md). The BR wording stays owned by the BA file."
     },
     {
       "id": "BR-RT-02",
@@ -3348,25 +3348,25 @@
     },
     {
       "id": "BR-S2-NOT-01",
-      "status": "draft",
+      "status": "confirmed",
       "source_refs": [
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
           "locator": "| BA decision: BR-S2-NOT-01 |"
         }
       ],
-      "notes": "Real source BR; proposed registration only. No approval or implementation claimed."
+      "notes": "Confirmed 2026-12-30 by the BA through A under the delegation in record 30 (backend/docs/reviews/sprint2/30-approval-record-s2-f15.md). The BR wording stays owned by the BA file."
     },
     {
       "id": "BR-S2-NOT-02",
-      "status": "draft",
+      "status": "confirmed",
       "source_refs": [
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
           "locator": "| BA decision: BR-S2-NOT-02 |"
         }
       ],
-      "notes": "Real source BR; proposed registration only. No approval or implementation claimed."
+      "notes": "Confirmed 2026-12-30 by the BA through A under the delegation in record 30 (backend/docs/reviews/sprint2/30-approval-record-s2-f15.md). The BR wording stays owned by the BA file."
     },
     {
       "id": "BR-S2-PAY-02",
@@ -19558,7 +19558,7 @@
       "title": "Finance-wide operations",
       "kind": "security",
       "given_when_then": "Given an Active Finance Staff account and valid data in another building, When it captures/accepts readings, maintains utility tariffs, previews, issues or adjusts charges, Then authorize that finance operation across buildings without requiring an Accommodation building assignment.",
-      "status": "blocked",
+      "status": "ready",
       "basis": "BR",
       "basis_reason": "Existing source BRs constrain this scenario; BSP decisions refine Sprint 2 behavior.",
       "br_ids": [
@@ -19594,10 +19594,8 @@
           "locator": "| BR-AUTH-49 |"
         }
       ],
-      "blocked_by": [
-        "F15-P00-07"
-      ],
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "blocked_by": [],
+      "approval_ref": "backend/docs/reviews/sprint2/29-approval-record-s2-f15.md#q-1-acceptance-criteria-that-become-ready"
     },
     {
       "id": "AC-S2-F15-001-02",
@@ -19605,7 +19603,7 @@
       "title": "One actor and optional review",
       "kind": "positive",
       "given_when_then": "Given one authorized Finance member, When that member prepares, reviews and issues a ready batch or accepts a valid import, Then no mandatory second approver is required; optional review never replaces validity checks.",
-      "status": "draft",
+      "status": "ready",
       "basis": "DECISION",
       "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
       "br_ids": [],
@@ -19620,7 +19618,8 @@
           "locator": "| BIL-Q04 |"
         }
       ],
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "approval_ref": "backend/docs/reviews/sprint2/29-approval-record-s2-f15.md#q-1-acceptance-criteria-that-become-ready",
+      "blocked_by": []
     },
     {
       "id": "AC-S2-F15-001-03",
@@ -19628,7 +19627,7 @@
       "title": "Deny unrelated roles",
       "kind": "security",
       "given_when_then": "Given an account holding only Student, Housing Manager, Accommodation Staff, Maintenance Staff or System Administrator, When it requests a Finance mutation without a Finance grant, Then deny it without financial effect; explicit multiple roles grant only their actual permission union.",
-      "status": "blocked",
+      "status": "ready",
       "basis": "BR",
       "basis_reason": "Existing source BRs constrain this scenario; BSP decisions refine Sprint 2 behavior.",
       "br_ids": [
@@ -19656,10 +19655,8 @@
           "locator": "| BR-AUTH-49 |"
         }
       ],
-      "blocked_by": [
-        "F15-P00-07"
-      ],
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "blocked_by": [],
+      "approval_ref": "backend/docs/reviews/sprint2/29-approval-record-s2-f15.md#q-1-acceptance-criteria-that-become-ready"
     },
     {
       "id": "AC-S2-F15-001-04",
@@ -19702,7 +19699,7 @@
       "title": "Existing authentication and CSRF boundary",
       "kind": "security",
       "given_when_then": "Given no valid active DMS session, or an unsafe request missing a valid CSRF token, When a protected F15 operation is requested, Then existing authentication/CSRF denials apply and no mutation occurs; billing introduces no alternative credential transport or bypass of existing account gates.",
-      "status": "blocked",
+      "status": "ready",
       "basis": "TECHNICAL",
       "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
       "br_ids": [],
@@ -19715,10 +19712,8 @@
           "locator": "## HTTP and security"
         }
       ],
-      "blocked_by": [
-        "F15-P00-07"
-      ],
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "blocked_by": [],
+      "approval_ref": "backend/docs/reviews/sprint2/29-approval-record-s2-f15.md#q-1-acceptance-criteria-that-become-ready"
     },
     {
       "id": "AC-S2-F15-002-01",
@@ -19726,7 +19721,7 @@
       "title": "Effective meter assignment and history",
       "kind": "positive",
       "given_when_then": "Given room-level electricity in kWh or water in cubic metres, When a reading is accepted, Then establish room, meter identity, utility, unit, observed instant, cumulative value and effective assignment; each billed meter serves one room at that time and assignment/replacement history remains available.",
-      "status": "blocked",
+      "status": "ready",
       "basis": "DECISION",
       "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
       "br_ids": [],
@@ -19743,10 +19738,8 @@
           "locator": "| BIL-Q01 |"
         }
       ],
-      "blocked_by": [
-        "F15-P00-08"
-      ],
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "blocked_by": [],
+      "approval_ref": "backend/docs/reviews/sprint2/29-approval-record-s2-f15.md#q-1-acceptance-criteria-that-become-ready"
     },
     {
       "id": "AC-S2-F15-002-02",
@@ -19754,7 +19747,7 @@
       "title": "Whole-file validation and acceptance",
       "kind": "negative",
       "given_when_then": "Given valid rows and one invalid/unresolved row, including the final row, When Finance attempts acceptance, Then accept no new row from that file; identify valid, duplicate and exception rows and permit corrected resubmission.",
-      "status": "draft",
+      "status": "ready",
       "basis": "DECISION",
       "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
       "br_ids": [],
@@ -19769,7 +19762,8 @@
           "locator": "| BIL-Q01 |"
         }
       ],
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "approval_ref": "backend/docs/reviews/sprint2/29-approval-record-s2-f15.md#q-1-acceptance-criteria-that-become-ready",
+      "blocked_by": []
     },
     {
       "id": "AC-S2-F15-002-03",
@@ -19777,7 +19771,7 @@
       "title": "Identical duplicate has one effect",
       "kind": "concurrency",
       "given_when_then": "Given identical values for the same meter and observed instant within a file or against accepted data, When validation and acceptance repeat, Then identify the duplicate, count it once and add no duplicate consumption.",
-      "status": "draft",
+      "status": "ready",
       "basis": "DECISION",
       "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
       "br_ids": [],
@@ -19792,7 +19786,8 @@
           "locator": "| BIL-Q01 |"
         }
       ],
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "approval_ref": "backend/docs/reviews/sprint2/29-approval-record-s2-f15.md#q-1-acceptance-criteria-that-become-ready",
+      "blocked_by": []
     },
     {
       "id": "AC-S2-F15-002-04",
@@ -19800,7 +19795,7 @@
       "title": "Conflicting duplicate preserves accepted value",
       "kind": "negative",
       "given_when_then": "Given different values for the same meter and observed instant, When acceptance is requested, Then preserve the accepted value and hold the entire file until the conflict is resolved.",
-      "status": "draft",
+      "status": "ready",
       "basis": "DECISION",
       "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
       "br_ids": [],
@@ -19815,7 +19810,8 @@
           "locator": "| BIL-Q01 |"
         }
       ],
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "approval_ref": "backend/docs/reviews/sprint2/29-approval-record-s2-f15.md#q-1-acceptance-criteria-that-become-ready",
+      "blocked_by": []
     },
     {
       "id": "AC-S2-F15-002-05",
@@ -19823,7 +19819,7 @@
       "title": "Baseline and supported chronological coverage",
       "kind": "boundary",
       "given_when_then": "Given a first usable reading or reversed/out-of-sequence values, a missing cutoff or gap, When consumption is prepared, Then the first reading establishes only a baseline; use the preceding accepted closing as the next opening, retain actual observation times and hold unsupported input instead of inventing zero consumption.",
-      "status": "blocked",
+      "status": "ready",
       "basis": "DECISION",
       "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
       "br_ids": [],
@@ -19836,10 +19832,8 @@
           "locator": "### 2.1 Capture, import and validate meter readings"
         }
       ],
-      "blocked_by": [
-        "F15-P00-08"
-      ],
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "blocked_by": [],
+      "approval_ref": "backend/docs/reviews/sprint2/29-approval-record-s2-f15.md#q-1-acceptance-criteria-that-become-ready"
     },
     {
       "id": "AC-S2-F15-002-06",
@@ -19847,7 +19841,7 @@
       "title": "Replacement and rollover evidence",
       "kind": "boundary",
       "given_when_then": "Given replacement old-final/new-opening readings or a rollover with documented register limit and observations, When consumption is prepared, Then sum supported continuous segments; missing evidence remains an exception blocking affected issuance.",
-      "status": "blocked",
+      "status": "ready",
       "basis": "DECISION",
       "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
       "br_ids": [],
@@ -19864,10 +19858,8 @@
           "locator": "| BIL-Q01 |"
         }
       ],
-      "blocked_by": [
-        "F15-P00-08"
-      ],
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "blocked_by": [],
+      "approval_ref": "backend/docs/reviews/sprint2/29-approval-record-s2-f15.md#q-1-acceptance-criteria-that-become-ready"
     },
     {
       "id": "AC-S2-F15-002-07",
@@ -19875,7 +19867,7 @@
       "title": "Review anomalies and preserve acceptance trail",
       "kind": "positive",
       "given_when_then": "Given unusual consumption or another exception, When Finance resolves it and accepts a fully valid import, Then preserve inputs, resulting consumption, actor, source, observed/accepted times and exception resolution; unverified input cannot make an affected charge ready.",
-      "status": "blocked",
+      "status": "ready",
       "basis": "DECISION",
       "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
       "br_ids": [],
@@ -19892,10 +19884,8 @@
           "locator": "| BIL-Q01 |"
         }
       ],
-      "blocked_by": [
-        "F15-P00-08"
-      ],
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "blocked_by": [],
+      "approval_ref": "backend/docs/reviews/sprint2/29-approval-record-s2-f15.md#q-1-acceptance-criteria-that-become-ready"
     },
     {
       "id": "AC-S2-F15-002-08",
@@ -19937,7 +19927,7 @@
       "title": "Future-month tariff changes",
       "kind": "boundary",
       "given_when_then": "Given an ordinary tariff change requested during a month, When its effective period is scheduled, Then it starts on the first day of a future month; an ordinary mid-month or retrospective effective date is rejected.",
-      "status": "blocked",
+      "status": "ready",
       "basis": "DECISION",
       "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
       "br_ids": [],
@@ -19954,10 +19944,8 @@
           "locator": "| BIL-Q03 |"
         }
       ],
-      "blocked_by": [
-        "F15-P00-08"
-      ],
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "blocked_by": [],
+      "approval_ref": "backend/docs/reviews/sprint2/29-approval-record-s2-f15.md#q-1-acceptance-criteria-that-become-ready"
     },
     {
       "id": "AC-S2-F15-003-02",
@@ -19995,7 +19983,7 @@
       "title": "No room rent or capacity override",
       "kind": "positive",
       "given_when_then": "Given a tariff operation or billing input, When a room-level rent/capacity override is offered, Then reject the override; rent and capacity remain derived from the effective type, and Housing Manager retains rent-schedule authority.",
-      "status": "draft",
+      "status": "ready",
       "basis": "BR",
       "basis_reason": "Existing source BRs constrain this scenario; BSP decisions refine Sprint 2 behavior.",
       "br_ids": [
@@ -20026,7 +20014,8 @@
           "locator": "| BR-RT-09 |"
         }
       ],
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "approval_ref": "backend/docs/reviews/sprint2/30-approval-record-s2-f15.md#effect-on-acceptance-criteria",
+      "blocked_by": []
     },
     {
       "id": "AC-S2-F15-004-01",
@@ -21106,7 +21095,7 @@
       "title": "Source-linked financial audit",
       "kind": "positive",
       "given_when_then": "Given meter acceptance, tariff change, issuance or adjustment, When recorded, Then retain actor, source identity, recorded time, effective/service period where applicable, original/correcting values and required reason so authorized reviewers can explain the financial outcome.",
-      "status": "blocked",
+      "status": "ready",
       "basis": "DECISION",
       "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
       "br_ids": [],
@@ -21135,10 +21124,8 @@
           "locator": "### 2.4 Review the trail of sensitive changes"
         }
       ],
-      "blocked_by": [
-        "F15-P00-06"
-      ],
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "blocked_by": [],
+      "approval_ref": "backend/docs/reviews/sprint2/29-approval-record-s2-f15.md#q-1-acceptance-criteria-that-become-ready"
     },
     {
       "id": "AC-S2-F15-010-02",
@@ -21146,7 +21133,7 @@
       "title": "Consumer delivery failure leaves posting intact",
       "kind": "positive",
       "given_when_then": "Given an invoice issued or adjustment changing amount owed, When 2.08 delivery is delayed, duplicated or fails, Then retain the finance outcome and stable source identity for deduplication; delivery and read state do not alter invoice or balance state.",
-      "status": "blocked",
+      "status": "ready",
       "basis": "BR",
       "basis_reason": "Existing source BRs constrain this scenario; BSP decisions refine Sprint 2 behavior.",
       "br_ids": [
@@ -21177,10 +21164,8 @@
           "locator": "| BA decision: BR-S2-NOT-01 |"
         }
       ],
-      "blocked_by": [
-        "F15-P00-06"
-      ],
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "blocked_by": [],
+      "approval_ref": "backend/docs/reviews/sprint2/30-approval-record-s2-f15.md#effect-on-acceptance-criteria"
     },
     {
       "id": "AC-S2-F15-010-03",
@@ -21188,7 +21173,7 @@
       "title": "Retention and financial dependency extensions",
       "kind": "positive",
       "given_when_then": "Given records supporting issued charges/confirmed receipts and linked financial audit, When retention eligibility is evaluated, Then retain at least ten years from relevant accounting year-end, extend for unresolved balances/disputes and longer applicable requirements, and preserve links needed to reproduce balances; archive/disposal mechanics await refinement.",
-      "status": "blocked",
+      "status": "deferred",
       "basis": "DECISION",
       "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
       "br_ids": [],
@@ -21205,10 +21190,9 @@
           "locator": "| NOT-Q04 |"
         }
       ],
-      "blocked_by": [
-        "F15-P00-10"
-      ],
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "blocked_by": [],
+      "approval_ref": "backend/docs/reviews/sprint2/29-approval-record-s2-f15.md#q-1-acceptance-criteria-that-become-ready",
+      "reason": "Record 29 RET-3: no retention clock or retention_held workflow in Sprint 2."
     },
     {
       "id": "AC-S2-F15-010-04",
@@ -21216,7 +21200,7 @@
       "title": "Protect history and evidence retrieval",
       "kind": "security",
       "given_when_then": "Given an audit query or consumer link, When access is evaluated, Then apply current source permissions, omit credentials/raw receipt copies/profile files from audit responses and retrieve evidence only through its authorized owner record; report unavailable expected history as a gap.",
-      "status": "blocked",
+      "status": "ready",
       "basis": "BR",
       "basis_reason": "Existing source BRs constrain this scenario; BSP decisions refine Sprint 2 behavior.",
       "br_ids": [
@@ -21240,11 +21224,8 @@
           "locator": "| BA decision: BR-S2-NOT-02 |"
         }
       ],
-      "blocked_by": [
-        "F15-P00-07",
-        "F15-P00-10"
-      ],
-      "approval_ref": "specs/015-s2-metering-billing/implementation-authorization.md#actual-user-decision"
+      "blocked_by": [],
+      "approval_ref": "backend/docs/reviews/sprint2/30-approval-record-s2-f15.md#effect-on-acceptance-criteria"
     },
     {
       "id": "AC-S2-F12-006-01",
@@ -24257,154 +24238,6 @@
       "notes": "Accepted by the PO (26-approval-record-s2-f14.md). S4 code and tests are on main since PR #173."
     },
     {
-      "id": "AC-S2-F14-006-03",
-      "story_id": "US-S2-F14-006",
-      "kind": "integration",
-      "given_when_then": "Given a pending clearance, when Finance reports a complete final-charge result and no positive posted balance across all the student's dormitory invoices, then clearance finalizes automatically, with no staff action. Accommodation Staff can read the result but have no command to finalize or hold it. Pending payment claims do not reduce the balance and a credit on another invoice does not offset positive debt.",
-      "status": "blocked",
-      "basis": "DECISION",
-      "br_ids": [],
-      "approval_ref": null,
-      "design_findings": [
-        "DR-32"
-      ],
-      "source_refs": [
-        {
-          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
-          "locator": "**Checkout and financial clearance**"
-        },
-        {
-          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
-          "locator": "| RES-Q03 |"
-        },
-        {
-          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
-          "locator": "| BIL-Q05 |"
-        }
-      ],
-      "blocked_by": [
-        "OPEN-03"
-      ],
-      "notes": "Built and tested on a test double of Finance's readiness query (tasks.md Phase 14). Waits for the PO's acceptance and for C-10 (T123, T139); the jobs are off by default."
-    },
-    {
-      "id": "AC-S2-F14-006-04",
-      "story_id": "US-S2-F14-006",
-      "kind": "integration",
-      "given_when_then": "Given a pending clearance, when Finance records a change to the student's posted balances or final charges, then D reads the change from C's cursor feed and evaluates clearance again with the new result; reading the same finance event again changes nothing. A finalized clearance and the departure keep their timestamps.",
-      "status": "blocked",
-      "basis": "DECISION",
-      "br_ids": [],
-      "approval_ref": null,
-      "design_findings": [
-        "DR-31"
-      ],
-      "source_refs": [
-        {
-          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
-          "locator": "**Checkout and financial clearance**"
-        },
-        {
-          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
-          "locator": "| RES-Q03 |"
-        }
-      ],
-      "blocked_by": [
-        "OPEN-03"
-      ],
-      "notes": "Built and tested on a test double of Finance's readiness query (tasks.md Phase 14). Waits for the PO's acceptance and for C-10 (T123, T139); the jobs are off by default."
-    },
-    {
-      "id": "AC-S2-F14-006-05",
-      "story_id": "US-S2-F14-006",
-      "kind": "security",
-      "given_when_then": "Given an Accommodation Staff member closing a stay in scope, when they read its clearance, then they see only the clearance state (PENDING, FINAL or VOID), the blocking categories (positive posted balance, unresolved final charges, finance result incomplete) and the reference time of the finance result. They see no amount, invoice id, invoice line, payment or other student's financial data, also when the blocking debt belongs to a building outside their scope.",
-      "status": "blocked",
-      "basis": "BR",
-      "br_ids": [
-        "BR-AUTH-04"
-      ],
-      "approval_ref": null,
-      "design_findings": [
-        "DR-35"
-      ],
-      "source_refs": [
-        {
-          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
-          "locator": "### 1.2 Actors and access"
-        },
-        {
-          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
-          "locator": "**Checkout and financial clearance**"
-        },
-        {
-          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
-          "locator": "### 1.2 Actors and access"
-        },
-        {
-          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
-          "locator": "| BR-AUTH-04 |"
-        }
-      ],
-      "blocked_by": [
-        "OPEN-03",
-        "OPEN-04"
-      ],
-      "notes": "Built and tested on a test double of Finance's readiness query (tasks.md Phase 14). Waits for the PO's acceptance and for C-10 (T123, T139); the jobs are off by default."
-    },
-    {
-      "id": "AC-S2-F14-006-07",
-      "story_id": "US-S2-F14-006",
-      "kind": "integration",
-      "given_when_then": "Given a final clearance, when Finance reports a change that leaves a positive posted balance or incomplete final charges for the student, then the clearance keeps its final state and timestamps, a review item for the stay appears in the scoped Accommodation Staff work list, and nothing reopens automatically. One finance event raises at most one review item, also when it is read twice.",
-      "status": "blocked",
-      "basis": "DECISION",
-      "br_ids": [],
-      "approval_ref": null,
-      "design_findings": [
-        "DR-25",
-        "DR-31"
-      ],
-      "source_refs": [
-        {
-          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
-          "locator": "**Checkout and financial clearance**"
-        },
-        {
-          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
-          "locator": "| RES-Q03 |"
-        }
-      ],
-      "blocked_by": [
-        "OPEN-03"
-      ],
-      "notes": "Built and tested on a test double of Finance's readiness query (tasks.md Phase 14). Waits for the PO's acceptance and for C-10 (T123, T139); the jobs are off by default."
-    },
-    {
-      "id": "AC-S2-F14-006-08",
-      "story_id": "US-S2-F14-006",
-      "kind": "functional",
-      "given_when_then": "Given an open clearance review item for a stay in the staff member's scope, when staff mark it reviewed with an optional note of at most 1000 characters, then the item is resolved with the actor, the time and the note, leaves the open work list and is preserved. The clearance keeps its final state. Resolving an item that is already resolved is refused and changes nothing.",
-      "status": "blocked",
-      "basis": "DECISION",
-      "br_ids": [],
-      "approval_ref": null,
-      "design_findings": [
-        "DR-25"
-      ],
-      "source_refs": [
-        {
-          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
-          "locator": "**Checkout and financial clearance**"
-        }
-      ],
-      "blocked_by": [
-        "OPEN-03",
-        "OPEN-24"
-      ],
-      "notes": "Built and tested on a test double of Finance's readiness query (tasks.md Phase 14). Waits for the PO's acceptance and for C-10 (T123, T139); the jobs are off by default."
-    },
-    {
       "id": "AC-S2-F14-007-03",
       "story_id": "US-S2-F14-007",
       "kind": "temporal",
@@ -25223,6 +25056,154 @@
           "locator": "### 2.2 Submit, view, edit or withdraw an application"
         }
       ]
+    },
+    {
+      "id": "AC-S2-F14-006-03",
+      "story_id": "US-S2-F14-006",
+      "kind": "integration",
+      "given_when_then": "Given a pending clearance, when Finance reports a complete final-charge result and no positive posted balance across all the student's dormitory invoices, then clearance finalizes automatically, with no staff action. Accommodation Staff can read the result but have no command to finalize or hold it. Pending payment claims do not reduce the balance and a credit on another invoice does not offset positive debt.",
+      "status": "blocked",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [
+        "DR-32"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Checkout and financial clearance**"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| RES-Q03 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q05 |"
+        }
+      ],
+      "blocked_by": [
+        "OPEN-03"
+      ],
+      "notes": "Built and tested on a test double of Finance's readiness query (tasks.md Phase 14). Waits for the PO's acceptance and for C-10 (T123, T139); the jobs are off by default."
+    },
+    {
+      "id": "AC-S2-F14-006-04",
+      "story_id": "US-S2-F14-006",
+      "kind": "integration",
+      "given_when_then": "Given a pending clearance, when Finance records a change to the student's posted balances or final charges, then D reads the change from C's cursor feed and evaluates clearance again with the new result; reading the same finance event again changes nothing. A finalized clearance and the departure keep their timestamps.",
+      "status": "blocked",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [
+        "DR-31"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Checkout and financial clearance**"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| RES-Q03 |"
+        }
+      ],
+      "blocked_by": [
+        "OPEN-03"
+      ],
+      "notes": "Built and tested on a test double of Finance's readiness query (tasks.md Phase 14). Waits for the PO's acceptance and for C-10 (T123, T139); the jobs are off by default."
+    },
+    {
+      "id": "AC-S2-F14-006-05",
+      "story_id": "US-S2-F14-006",
+      "kind": "security",
+      "given_when_then": "Given an Accommodation Staff member closing a stay in scope, when they read its clearance, then they see only the clearance state (PENDING, FINAL or VOID), the blocking categories (positive posted balance, unresolved final charges, finance result incomplete) and the reference time of the finance result. They see no amount, invoice id, invoice line, payment or other student's financial data, also when the blocking debt belongs to a building outside their scope.",
+      "status": "blocked",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-04"
+      ],
+      "approval_ref": null,
+      "design_findings": [
+        "DR-35"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.2 Actors and access"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Checkout and financial clearance**"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.2 Actors and access"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        }
+      ],
+      "blocked_by": [
+        "OPEN-03",
+        "OPEN-04"
+      ],
+      "notes": "Built and tested on a test double of Finance's readiness query (tasks.md Phase 14). Waits for the PO's acceptance and for C-10 (T123, T139); the jobs are off by default."
+    },
+    {
+      "id": "AC-S2-F14-006-07",
+      "story_id": "US-S2-F14-006",
+      "kind": "integration",
+      "given_when_then": "Given a final clearance, when Finance reports a change that leaves a positive posted balance or incomplete final charges for the student, then the clearance keeps its final state and timestamps, a review item for the stay appears in the scoped Accommodation Staff work list, and nothing reopens automatically. One finance event raises at most one review item, also when it is read twice.",
+      "status": "blocked",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [
+        "DR-25",
+        "DR-31"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Checkout and financial clearance**"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| RES-Q03 |"
+        }
+      ],
+      "blocked_by": [
+        "OPEN-03"
+      ],
+      "notes": "Built and tested on a test double of Finance's readiness query (tasks.md Phase 14). Waits for the PO's acceptance and for C-10 (T123, T139); the jobs are off by default."
+    },
+    {
+      "id": "AC-S2-F14-006-08",
+      "story_id": "US-S2-F14-006",
+      "kind": "functional",
+      "given_when_then": "Given an open clearance review item for a stay in the staff member's scope, when staff mark it reviewed with an optional note of at most 1000 characters, then the item is resolved with the actor, the time and the note, leaves the open work list and is preserved. The clearance keeps its final state. Resolving an item that is already resolved is refused and changes nothing.",
+      "status": "blocked",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": null,
+      "design_findings": [
+        "DR-25"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "**Checkout and financial clearance**"
+        }
+      ],
+      "blocked_by": [
+        "OPEN-03",
+        "OPEN-24"
+      ],
+      "notes": "Built and tested on a test double of Finance's readiness query (tasks.md Phase 14). Waits for the PO's acceptance and for C-10 (T123, T139); the jobs are off by default."
     }
   ],
   "code_links": [
@@ -35106,6 +35087,368 @@
       "br_ids": []
     },
     {
+      "id": "CODE-S2-F15-1204",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/metering/ManageReadingCorrectionHandler.java",
+      "symbol": "ManageReadingCorrectionHandler#revisionEvidence",
+      "ac_ids": [
+        "AC-S2-F15-002-08",
+        "AC-S2-F15-002-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1410",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/audit/FinanceAudit.java",
+      "symbol": "FinanceAudit#byFinanceStaff",
+      "ac_ids": [
+        "AC-S2-F15-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1411",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/meter/ManageMeterHandler.java",
+      "symbol": "ManageMeterHandler#create",
+      "ac_ids": [
+        "AC-S2-F15-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1412",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/meter/ManageMeterAssignmentHandler.java",
+      "symbol": "ManageMeterAssignmentHandler#assign",
+      "ac_ids": [
+        "AC-S2-F15-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1413",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/meter/ManageMeterReplacementHandler.java",
+      "symbol": "ManageMeterReplacementHandler#replace",
+      "ac_ids": [
+        "AC-S2-F15-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1414",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/metering/ReadingImportProcessor.java",
+      "symbol": "ReadingImportProcessor#accept",
+      "ac_ids": [
+        "AC-S2-F15-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1415",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/metering/ManageReadingCorrectionHandler.java",
+      "symbol": "ManageReadingCorrectionHandler#correct",
+      "ac_ids": [
+        "AC-S2-F15-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1416",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/tariff/ManageTariffHandler.java",
+      "symbol": "ManageTariffHandler#schedule",
+      "ac_ids": [
+        "AC-S2-F15-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1417",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/tariff/ManageTariffHandler.java",
+      "symbol": "ManageTariffHandler#amendFuture",
+      "ac_ids": [
+        "AC-S2-F15-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1418",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageBillingIssueHandler.java",
+      "symbol": "ManageBillingIssueHandler#issue",
+      "ac_ids": [
+        "AC-S2-F15-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1419",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageBillingIssueHandler.java",
+      "symbol": "ManageBillingIssueHandler#record",
+      "ac_ids": [
+        "AC-S2-F15-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1420",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageAdjustmentHandler.java",
+      "symbol": "ManageAdjustmentHandler#apply",
+      "ac_ids": [
+        "AC-S2-F15-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1305",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/clearance/ReadStayFinancialReadinessHandler.java",
+      "symbol": "ReadStayFinancialReadinessHandler#evaluate",
+      "ac_ids": [
+        "AC-S2-F15-009-01",
+        "AC-S2-F15-009-02",
+        "AC-S2-F15-009-03",
+        "AC-S2-F15-009-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1401",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/JitOffRead.java",
+      "symbol": "JitOffRead#query",
+      "ac_ids": [
+        "AC-S2-F15-008-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1501",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/obligation/ReadGeneratedObligationHandler.java",
+      "symbol": "ReadGeneratedObligationHandler#checkChange",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-03",
+        "BR-RT-15",
+        "BR-RT-16",
+        "BR-RT-32",
+        "BR-RM-55"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1502",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/GeneratedObligationReadRepositoryAdapter.java",
+      "symbol": "GeneratedObligationReadRepositoryAdapter#read",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-03",
+        "BR-RT-15",
+        "BR-RT-16",
+        "BR-RT-32",
+        "BR-RM-55"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-760",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/payment/ManageReceiptPostingHandler.java",
+      "symbol": "ManageReceiptPostingHandler#apply",
+      "ac_ids": [
+        "AC-S2-F15-008-01",
+        "AC-S2-F15-007-04"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-761",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/ReceiptActionReadRepositoryAdapter.java",
+      "symbol": "ReceiptActionReadRepositoryAdapter#posted",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-762",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/ReceiptActionReadRepositoryAdapter.java",
+      "symbol": "ReceiptActionReadRepositoryAdapter#stillEffective",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-763",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/payment/ManageReceiptPostingHandler.java",
+      "symbol": "ManageReceiptPostingHandler#apply",
+      "ac_ids": [
+        "AC-S2-F15-009-03",
+        "AC-S2-F15-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1503",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/HousingObligations.java",
+      "symbol": "HousingObligations#requireNoneGenerated",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-15",
+        "BR-RT-16",
+        "BR-RT-32",
+        "BR-RM-55"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1504",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/housing/GeneratedObligationProbeAdapter.java",
+      "symbol": "GeneratedObligationProbeAdapter#check",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-15",
+        "BR-RT-16",
+        "BR-RT-32",
+        "BR-RM-55"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1505",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/roomtype/ManageRoomTypeHandler.java",
+      "symbol": "ManageRoomTypeHandler#reviseCapacity",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-15",
+        "BR-RT-16",
+        "BR-RM-55"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1506",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/room/ReadRoomRentHistoryHandler.java",
+      "symbol": "ReadRoomRentHistoryHandler#read",
+      "ac_ids": [
+        "AC-S2-F15-004-04"
+      ],
+      "br_ids": [
+        "BR-RT-04",
+        "BR-RT-09",
+        "BR-RT-14"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1507",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/room/ReadRoomRentHistoryHandler.java",
+      "symbol": "ReadRoomRentHistoryHandler#read",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-03",
+        "BR-RT-15",
+        "BR-RT-16"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1508",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/housing/EffectiveHousingFactsAdapter.java",
+      "symbol": "EffectiveHousingFactsAdapter#readFacts",
+      "ac_ids": [
+        "AC-S2-F15-004-04"
+      ],
+      "br_ids": [
+        "BR-RT-04",
+        "BR-RT-09",
+        "BR-RT-14"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-861",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageMonthlyChargeAdmissionHandler.java",
+      "symbol": "ManageMonthlyChargeAdmissionHandler#admit",
+      "ac_ids": [
+        "AC-S2-F15-004-01",
+        "AC-S2-F15-004-02",
+        "AC-S2-F15-004-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-862",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageMonthlyChargeAdmissionHandler.java",
+      "symbol": "ManageMonthlyChargeAdmissionHandler#admit",
+      "ac_ids": [
+        "AC-S2-F15-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-866",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageMonthlyChargeAdmissionHandler.java",
+      "symbol": "ManageMonthlyChargeAdmissionHandler#admit",
+      "ac_ids": [
+        "AC-S2-F15-004-04"
+      ],
+      "br_ids": [
+        "BR-RT-04",
+        "BR-RT-09",
+        "BR-RT-14"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-867",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageMonthlyChargeAdmissionHandler.java",
+      "symbol": "ManageMonthlyChargeAdmissionHandler#admit",
+      "ac_ids": [
+        "AC-S2-F15-006-02",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-863",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageMonthlyChargeAdmissionHandler.java",
+      "symbol": "ManageMonthlyChargeAdmissionHandler#recheck",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-03",
+        "BR-RT-15",
+        "BR-RT-16"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-864",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadMonthlyRentHandler.java",
+      "symbol": "ReadMonthlyRentHandler#detail",
+      "ac_ids": [
+        "AC-S2-F15-004-04"
+      ],
+      "br_ids": [
+        "BR-RT-04",
+        "BR-RT-09",
+        "BR-RT-14"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-865",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadMonthlyRentHandler.java",
+      "symbol": "ReadMonthlyRentHandler#detail",
+      "ac_ids": [
+        "AC-S2-F15-005-03"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "CODE-S2-F14-099",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/clearance/ClearanceJobs.java",
       "symbol": "ClearanceJobs#pollFinance",
@@ -42024,6 +42367,67 @@
       "br_ids": []
     },
     {
+      "id": "TC-S2-F15-005-701",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadMonthlyRentHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.ReadMonthlyRentHandlerTest",
+      "method": "revisionsAreKeyedByStayAndAStudentKeyOrAnUnpinnedStayIsRefused",
+      "ac_ids": [
+        "AC-S2-F15-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-004-701",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/MonthlyRentResidencyIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.MonthlyRentResidencyIT",
+      "method": "aStayWithAMidMonthArrivalAMidnightTransferAndACheckoutIsBilledPerNightAndRoom",
+      "ac_ids": [
+        "AC-S2-F15-004-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-004-702",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/MonthlyRentResidencyIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.MonthlyRentResidencyIT",
+      "method": "aHeldOnlyMonthHasNoBillableNight",
+      "ac_ids": [
+        "AC-S2-F15-004-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-004-703",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/MonthlyRentResidencyIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.MonthlyRentResidencyIT",
+      "method": "twoStaysOfOneStudentInOneMonthArePinnedEachByItsOwnRevision",
+      "ac_ids": [
+        "AC-S2-F15-004-04",
+        "AC-S2-F15-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-702",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/MonthlyRentResidencyIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.MonthlyRentResidencyIT",
+      "method": "aChangedCorrectedOrReversedStayRevisionIsRefused",
+      "ac_ids": [
+        "AC-S2-F15-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-703",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/MonthlyRentResidencyIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.MonthlyRentResidencyIT",
+      "method": "incompleteCoverageIsRefusedNeverZeroRent",
+      "ac_ids": [
+        "AC-S2-F15-005-03"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "TC-S2-F15-003-989",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/MeterAssignmentRepositoryIT.java",
       "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.MeterAssignmentRepositoryIT",
@@ -45718,7 +46122,8 @@
         "AC-S2-F15-006-04",
         "AC-S2-F15-006-05",
         "AC-S2-F15-006-06",
-        "AC-S2-F15-009-03"
+        "AC-S2-F15-009-03",
+        "AC-S2-F15-010-01"
       ],
       "br_ids": [
         "BR-RT-03",
@@ -52699,7 +53104,8 @@
       "method": "correctionMovesObservationAppendsHistoryAndReplaysOnlyTheOriginalOutcome",
       "ac_ids": [
         "AC-S2-F15-002-08",
-        "AC-S2-F15-007-02"
+        "AC-S2-F15-007-02",
+        "AC-S2-F15-010-01"
       ],
       "br_ids": []
     },
@@ -52773,7 +53179,7 @@
       "id": "TC-S2-F15-002-132",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/CorrectionBuildingBlocksIT.java",
       "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.CorrectionBuildingBlocksIT",
-      "method": "correctingAReadingThatClosesARetainedRolloverIsRefusedBeforeBillingLosesTheCycle",
+      "method": "correctingTheClosingObservationOfARetainedRolloverKeepsTheProofAndBillsTheFullCycle",
       "ac_ids": [
         "AC-S2-F15-002-08",
         "AC-S2-F15-002-06"
@@ -52801,6 +53207,947 @@
         "AC-S2-F15-007-02"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-135",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/CorrectionBuildingBlocksIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.CorrectionBuildingBlocksIT",
+      "method": "aClosingValueCorrectionOfARetainedRolloverNamesAValidatedReplacementProof",
+      "ac_ids": [
+        "AC-S2-F15-002-08",
+        "AC-S2-F15-002-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-136",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/CorrectionBuildingBlocksIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.CorrectionBuildingBlocksIT",
+      "method": "aReplacementProofForAnIntervalTheCorrectionDoesNotCloseIsRefused",
+      "ac_ids": [
+        "AC-S2-F15-002-08",
+        "AC-S2-F15-002-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-137",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/metering/ManageReadingCorrectionHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.ManageReadingCorrectionHandlerTest",
+      "method": "aReplacementRolloverProofIsBoundIntoTheFingerprintAndCannotBeTheCorrectionEvidence",
+      "ac_ids": [
+        "AC-S2-F15-002-08",
+        "AC-S2-F15-002-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-138",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ReadingCorrectionProofSnapshotTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ReadingCorrectionProofSnapshotTest",
+      "method": "aRetainedProofOnACorrectedRevisionWithoutAMatchingCorrectionOriginIsRefused",
+      "ac_ids": [
+        "AC-S2-F15-002-08",
+        "AC-S2-F15-002-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-010-150",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceAuditEmissionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.FinanceAuditEmissionIT",
+      "method": "meterCreationAndAssignmentWriteOneEntryEachReplayAndRefusalWriteNone",
+      "ac_ids": [
+        "AC-S2-F15-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-010-151",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceAuditEmissionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.FinanceAuditEmissionIT",
+      "method": "anAuditFailureRollsBackTheMeterAndItsRequestAndARetryRecordsOnce",
+      "ac_ids": [
+        "AC-S2-F15-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-010-152",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceAuditEmissionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.FinanceAuditEmissionIT",
+      "method": "tariffScheduleAmendAndCancelAreSourceLinkedAndVisibleInTheAuditReview",
+      "ac_ids": [
+        "AC-S2-F15-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-010-153",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceAuditEmissionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.FinanceAuditEmissionIT",
+      "method": "anAuditFailureRollsBackTheTariffAmendmentAndItsOrigin",
+      "ac_ids": [
+        "AC-S2-F15-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-010-154",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceAuditEmissionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.FinanceAuditEmissionIT",
+      "method": "aPostedAdjustmentWritesOneLinkedEntryAndReplayZeroDeltaAndRefusalWriteNone",
+      "ac_ids": [
+        "AC-S2-F15-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-010-155",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/FinanceAuditEmissionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.FinanceAuditEmissionIT",
+      "method": "anAuditFailureRollsBackTheAdjustmentItsPublicationAndRequest",
+      "ac_ids": [
+        "AC-S2-F15-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-010-156",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/audit/FinanceAuditTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.audit.FinanceAuditTest",
+      "method": "anEntryCarriesTheFinanceDomainRoleEffectiveTimeAndNoCorrectsLink",
+      "ac_ids": [
+        "AC-S2-F15-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-010-157",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/audit/FinanceAuditTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.audit.FinanceAuditTest",
+      "method": "theLongestValidFinanceReasonFitsWithSupplementaryCharacters",
+      "ac_ids": [
+        "AC-S2-F15-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-010-158",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/audit/FinanceAuditTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.audit.FinanceAuditTest",
+      "method": "onlyCatalogEventTypesAreWritten",
+      "ac_ids": [
+        "AC-S2-F15-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-010-159",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/audit/FinanceAuditTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.audit.FinanceAuditTest",
+      "method": "valuesKeepExactDecimalsAsTextAndIdsAsStrings",
+      "ac_ids": [
+        "AC-S2-F15-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-010-160",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ReadingImportProcessorIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ReadingImportProcessorIT",
+      "method": "acceptanceWritesOneSourceLinkedAuditEntryAndReplayRefusalOrAuditFailureWriteNone",
+      "ac_ids": [
+        "AC-S2-F15-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-010-161",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/MeterReplacementCommandIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.MeterReplacementCommandIT",
+      "method": "replacementWritesOneReasonedAuditEntryAndAuditFailureRollsBackTheReplacement",
+      "ac_ids": [
+        "AC-S2-F15-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-010-162",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/AuditHistoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.AuditHistoryIT",
+      "method": "financeIssueAndAdjustmentOutcomesAreGapsUntilTheirEntryExists",
+      "ac_ids": [
+        "AC-S2-F15-010-01",
+        "AC-S2-F17-008-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-009-141",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/clearance/ReadStayFinancialReadinessHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.clearance.ReadStayFinancialReadinessHandlerTest",
+      "method": "aHeldOnlyMonthIsRequiredAndMonthsAreVietnamMonths",
+      "ac_ids": [
+        "AC-S2-F15-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-009-142",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/clearance/ReadStayFinancialReadinessHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.clearance.ReadStayFinancialReadinessHandlerTest",
+      "method": "aVerifiedStayAsksFinanceForEveryMonthAndCoversTheExpectedRevision",
+      "ac_ids": [
+        "AC-S2-F15-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-009-143",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/clearance/ReadStayFinancialReadinessHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.clearance.ReadStayFinancialReadinessHandlerTest",
+      "method": "aHeldOnlyMonthWithoutAFinalResultBlocks",
+      "ac_ids": [
+        "AC-S2-F15-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-009-144",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/clearance/ReadStayFinancialReadinessHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.clearance.ReadStayFinancialReadinessHandlerTest",
+      "method": "aStayCIsNotSureOfCoversNoRevisionAndReadsNoFinance",
+      "ac_ids": [
+        "AC-S2-F15-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-009-145",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/clearance/ReadStayFinancialReadinessHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.clearance.ReadStayFinancialReadinessHandlerTest",
+      "method": "aVerifiedStayWithoutASegmentAndAnEmptyWindowAreRefused",
+      "ac_ids": [
+        "AC-S2-F15-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-009-146",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/clearance/FinancialReadinessQueryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.clearance.FinancialReadinessQueryIT",
+      "method": "theHeldOnlyMonthNeedsAFinalResultAndNoChargeSatisfiesIt",
+      "ac_ids": [
+        "AC-S2-F15-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-009-147",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/clearance/FinancialReadinessQueryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.clearance.FinancialReadinessQueryIT",
+      "method": "aRevisionMismatchOrAWindowNotYetCoveredIsNeverReady",
+      "ac_ids": [
+        "AC-S2-F15-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-009-148",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/clearance/FinancialReadinessQueryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.clearance.FinancialReadinessQueryIT",
+      "method": "aStayWithNoSegmentInItsWindowIsRefused",
+      "ac_ids": [
+        "AC-S2-F15-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-009-149",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/clearance/FinancialReadinessQueryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.clearance.FinancialReadinessQueryIT",
+      "method": "debtOnAnyInvoiceOfTheStudentBlocksEvenNotYetDueAndOutsideTheStay",
+      "ac_ids": [
+        "AC-S2-F15-009-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-009-150",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/clearance/FinancialReadinessQueryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.clearance.FinancialReadinessQueryIT",
+      "method": "aReopenedPreviewMonthIsUnresolved",
+      "ac_ids": [
+        "AC-S2-F15-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-009-151",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/clearance/FinancialReadinessQueryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.clearance.FinancialReadinessQueryIT",
+      "method": "aFinanceChangeAfterTheReferenceIsIncomplete",
+      "ac_ids": [
+        "AC-S2-F15-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-009-152",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/clearance/FinancialReadinessQueryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.clearance.FinancialReadinessQueryIT",
+      "method": "evaluationWritesNothingAndDoesNotWaitForHeldFinanceOrResidencyWriters",
+      "ac_ids": [
+        "AC-S2-F15-009-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-940",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/PostedBalanceJitOffIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.PostedBalanceJitOffIT",
+      "method": "readWithoutCallerTransactionRunsInItsOwnTransactionWithoutJitAndDoesNotLeak",
+      "ac_ids": [
+        "AC-S2-F15-008-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-941",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/PostedBalanceJitOffIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.PostedBalanceJitOffIT",
+      "method": "readInsideCallerTransactionLastsUntilThatTransactionEndsOnly",
+      "ac_ids": [
+        "AC-S2-F15-008-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-942",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/PostedBalanceJitOffIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.PostedBalanceJitOffIT",
+      "method": "invoiceAndAdjustmentReadsOfThePostedBasisAlsoRunWithoutJit",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-004-501",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/GeneratedObligationGuardIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.GeneratedObligationGuardIT",
+      "method": "paidAndUnpaidInvoicesInAffectedMonthsBlockWithTheirInvoiceList",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-03",
+        "BR-RT-16"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-004-502",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/GeneratedObligationGuardIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.GeneratedObligationGuardIT",
+      "method": "aBilledMonthAfterAnUnbilledGapStillBlocks",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-15",
+        "BR-RT-32",
+        "BR-RM-55"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-004-503",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/GeneratedObligationGuardIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.GeneratedObligationGuardIT",
+      "method": "effectiveInstantsMapToVietnamMonthsAtLocalMidnight",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-32"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-004-504",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/GeneratedObligationGuardIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.GeneratedObligationGuardIT",
+      "method": "aRoomTypeChangeAffectsOnlyRoomsBilledUnderThatType",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-32",
+        "BR-RM-55"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-004-505",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/GeneratedObligationGuardIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.GeneratedObligationGuardIT",
+      "method": "aNoChargeMonthBlocksFailClosedAndAPreviewDoesNot",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-16"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-004-506",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/GeneratedObligationGuardIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.GeneratedObligationGuardIT",
+      "method": "theCheckJoinsTheCallerTransactionTakesNoLockAndWritesNothing",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-004-507",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/GeneratedObligationGuardIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.GeneratedObligationGuardIT",
+      "method": "aRecheckInTheCallersTransactionSeesAnIssueCommittedMeanwhile",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-32"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-004-508",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/GeneratedObligationGuardWiringIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.GeneratedObligationGuardWiringIT",
+      "method": "theGuardIsOneBeanThatAnswersInTheCallersTransaction",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-004-509",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/GeneratedObligationGuardIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.GeneratedObligationGuardIT",
+      "method": "aNoChargeBasisWithoutLinesCannotProveItsRoomsAndBlocks",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-16"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-008-760",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/ReceiptPostingIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.ReceiptPostingIT",
+      "method": "confirmReverseAndMoveEachPostOneRevisionWithOutcomesForEveryAffectedStudent",
+      "ac_ids": [
+        "AC-S2-F15-008-01",
+        "AC-S2-F15-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-761",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/ReceiptPostingIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.ReceiptPostingIT",
+      "method": "partialReversalIsAllowedAndOverReversalOrAnyMismatchIsRefusedWithoutRows",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-762",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/ReceiptPostingIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.ReceiptPostingIT",
+      "method": "aMovedReceiptCanBeCorrectedOnItsNewInvoiceIncludingAReopenedResult",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-763",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/ReceiptPostingIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.ReceiptPostingIT",
+      "method": "excessReceiptIsCreditOnItsOwnInvoiceAndEarlierReferencesStayUnchanged",
+      "ac_ids": [
+        "AC-S2-F15-008-01",
+        "AC-S2-F15-007-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-764",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/ReceiptPostingIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.ReceiptPostingIT",
+      "method": "aReplayReturnsTheOriginalResultAndAChangedPayloadConflicts",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-765",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/ReceiptPostingIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.ReceiptPostingIT",
+      "method": "aRefusingReceiptLockOrALaterRollbackLeavesNoLedgerOutcomeCounterOrRequest",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-766",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/ReceiptPostingIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.ReceiptPostingIT",
+      "method": "applyRequiresTheCallersTransaction",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-767",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/ReceiptPostingIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.ReceiptPostingIT",
+      "method": "theReceiptLockRunsOnceAfterTheGuardAndInvoiceLocksAndBeforeTheFence",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-768",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/payment/ManageReceiptPostingHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.payment.ManageReceiptPostingHandlerTest",
+      "method": "theFingerprintIgnoresTheAuthorizationTimeButCoversEveryActionInput",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-769",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/payment/ManageReceiptPostingHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.payment.ManageReceiptPostingHandlerTest",
+      "method": "invalidActionShapesAndAmountsAreRefusedBeforeAnyEffect",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-010-760",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/AuditHistoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.AuditHistoryIT",
+      "method": "paymentPostingOutcomesAreGapsUntilTheirEntryExists",
+      "ac_ids": [
+        "AC-S2-F15-010-01",
+        "AC-S2-F17-008-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-004-531",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/HousingObligationGuardIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.HousingObligationGuardIT",
+      "method": "anUnpaidInvoiceThisMonthRefusesTheCapacityRevisionWithMonthsOnly",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-16",
+        "BR-RM-55"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-004-532",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/HousingObligationGuardIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.HousingObligationGuardIT",
+      "method": "aPaidInvoiceInALaterMonthAfterAGapStillRefuses",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-15",
+        "BR-RT-16",
+        "BR-RT-32"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-004-533",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/HousingObligationGuardIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.HousingObligationGuardIT",
+      "method": "aNoChargeMonthThatTheChangeTouchesRefuses",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-16"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-004-534",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/HousingObligationGuardIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.HousingObligationGuardIT",
+      "method": "aChangeAfterTheLatestBilledMonthIsAllowed",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-32"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-004-535",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/HousingObligationGuardIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.HousingObligationGuardIT",
+      "method": "permissionAndCsrfAreCheckedBeforeFinanceIsAsked",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-004-536",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/HousingObligationGuardIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.HousingObligationGuardIT",
+      "method": "rentRateAndRoomTypeChangesAreRefusedThroughTheSameCall",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-15",
+        "BR-RT-32",
+        "BR-RM-55"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-004-537",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/HousingObligationGuardIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.HousingObligationGuardIT",
+      "method": "aRefusedHousingWriteRollsBackAndLeavesFinanceUntouched",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-16"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-004-538",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/application/roomtype/ManageRoomTypeHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.application.roomtype.ManageRoomTypeHandlerTest",
+      "method": "aCapacityRevisionAsksFinanceFromTodaysBusinessMidnightBeforeItWrites",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-004-541",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/application/EffectiveHousingFactsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.application.EffectiveHousingFactsIT",
+      "method": "aMidMonthRentChangeSplitsTheMonthAtVietnamMidnight",
+      "ac_ids": [
+        "AC-S2-F15-004-04"
+      ],
+      "br_ids": [
+        "BR-RT-04",
+        "BR-RT-14"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-004-542",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/application/EffectiveHousingFactsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.application.EffectiveHousingFactsIT",
+      "method": "aRoomTypeChangeIsASegmentOfTheNewTypeAndRate",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-03",
+        "BR-RT-15"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-004-543",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/application/EffectiveHousingFactsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.application.EffectiveHousingFactsIT",
+      "method": "anOldRateAndItsRevisionSurviveALaterSchedule",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-15",
+        "BR-RT-16"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-004-544",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/application/EffectiveHousingFactsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.application.EffectiveHousingFactsIT",
+      "method": "completenessReportsMissingInconsistentAndRoomsCreatedMidMonth",
+      "ac_ids": [
+        "AC-S2-F15-004-04"
+      ],
+      "br_ids": [
+        "BR-RT-04"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-004-545",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/application/EffectiveHousingFactsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.application.EffectiveHousingFactsIT",
+      "method": "financesRentReaderPricesEachNightAtTheRateOfItsBilledPeriod",
+      "ac_ids": [
+        "AC-S2-F15-004-04"
+      ],
+      "br_ids": [
+        "BR-RT-04",
+        "BR-RT-09",
+        "BR-RT-14"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-004-539",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/HousingObligationGuardIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.HousingObligationGuardIT",
+      "method": "aNoChargeMonthWithoutRetainedRoomsBlocksOnlyRoomsTheStudentUsed",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-16"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-004-546",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/GeneratedObligationGuardIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.GeneratedObligationGuardIT",
+      "method": "aNoChargeResultWithoutRetainedRoomsIsAttributedThroughResidency",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-16"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-004-547",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/GeneratedObligationGuardIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.GeneratedObligationGuardIT",
+      "method": "aMonthThatHasNotStartedHasNoResidencyAndBlocksNoRoom",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-16"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-004-548",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/GeneratedObligationGuardIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.GeneratedObligationGuardIT",
+      "method": "aBasisWithUnreadableLinesStaysFailClosedWhateverTheResidency",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-16"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-004-549",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/obligation/ReadGeneratedObligationHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.obligation.ReadGeneratedObligationHandlerTest",
+      "method": "moreThanAThousandResidencyRoomsAreReadInBatchesOfAThousand",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-16"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-004-550",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/obligation/ReadGeneratedObligationHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.obligation.ReadGeneratedObligationHandlerTest",
+      "method": "anUnreadableBasisIsNeverAttributedThroughResidency",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-16"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-004-401",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/MonthlyChargeAdmissionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.MonthlyChargeAdmissionIT",
+      "method": "aMidnightTransferAndACheckoutArePricedPerNightAndRoomThenIssued",
+      "ac_ids": [
+        "AC-S2-F15-004-01",
+        "AC-S2-F15-004-02",
+        "AC-S2-F15-004-04",
+        "AC-S2-F15-006-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-004-402",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/MonthlyChargeAdmissionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.MonthlyChargeAdmissionIT",
+      "method": "heldOnlyNoShowAndSameDayMonthsAreCompleteNoChargeThroughTheWiredBeans",
+      "ac_ids": [
+        "AC-S2-F15-004-01",
+        "AC-S2-F15-004-03",
+        "AC-S2-F15-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-401",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/MonthlyChargeAdmissionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.MonthlyChargeAdmissionIT",
+      "method": "theWiredBeanLeavesUtilityIncompleteForEveryBilledRoomEvenWithAnUnselectedCoResident",
+      "ac_ids": [
+        "AC-S2-F15-005-03",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-004-403",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/MonthlyChargeAdmissionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.MonthlyChargeAdmissionIT",
+      "method": "anOverstayKeepsBeingBilledAndFebruaryHasItsActualLength",
+      "ac_ids": [
+        "AC-S2-F15-004-03",
+        "AC-S2-F15-004-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-004-404",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/MonthlyChargeAdmissionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.MonthlyChargeAdmissionIT",
+      "method": "twoRentSegmentsInOneMonthRoundTheTotalAndGiveTheRemainderByLargestRemainder",
+      "ac_ids": [
+        "AC-S2-F15-004-04",
+        "AC-S2-F15-005-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-402",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/MonthlyChargeAdmissionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.MonthlyChargeAdmissionIT",
+      "method": "aRoomWithoutRentInForceGivesAnIncompleteBasisNeverAZero",
+      "ac_ids": [
+        "AC-S2-F15-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-403",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/MonthlyChargeAdmissionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.MonthlyChargeAdmissionIT",
+      "method": "aLateResidencyCorrectionChangesTheStayRevisionAndMakesThePreviewStale",
+      "ac_ids": [
+        "AC-S2-F15-005-03",
+        "AC-S2-F15-006-02",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-004-405",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/MonthlyChargeAdmissionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.MonthlyChargeAdmissionIT",
+      "method": "aHousingChangeCommittedWhileTheIssuerRunsIsDetectedBeforeItWrites",
+      "ac_ids": [
+        "AC-S2-F15-004-05",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": [
+        "BR-RT-03"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-006-401",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageMonthlyChargeAdmissionHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.ManageMonthlyChargeAdmissionHandlerTest",
+      "method": "theGuardsComeBeforeAnySourceAndTheScopeAndMonthAreChecked",
+      "ac_ids": [
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-004-406",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageMonthlyChargeAdmissionHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.ManageMonthlyChargeAdmissionHandlerTest",
+      "method": "theFingerprintIgnoresNewLineIdsButFollowsEveryRetainedRevision",
+      "ac_ids": [
+        "AC-S2-F15-004-04",
+        "AC-S2-F15-005-03",
+        "AC-S2-F15-006-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-004-407",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageMonthlyChargeAdmissionHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.ManageMonthlyChargeAdmissionHandlerTest",
+      "method": "aHeldOnlyMonthIsCompleteWithoutLinesAndAnUnknownStateIsIncomplete",
+      "ac_ids": [
+        "AC-S2-F15-004-03",
+        "AC-S2-F15-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-404",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageMonthlyChargeAdmissionHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.ManageMonthlyChargeAdmissionHandlerTest",
+      "method": "theProductionUtilityPartLeavesEveryBilledRoomIncompleteAndForeignLinesAreRefused",
+      "ac_ids": [
+        "AC-S2-F15-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-004-408",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageMonthlyChargeAdmissionHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.ManageMonthlyChargeAdmissionHandlerTest",
+      "method": "theRecheckRereadsTheRetainedHousingRevisions",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-03"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-004-409",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageBillingIssueHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.ManageBillingIssueHandlerTest",
+      "method": "housingRecheckRunsUnderTheGuardsAfterTheLastReadAndAFailureWritesNothing",
+      "ac_ids": [
+        "AC-S2-F15-004-05",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": [
+        "BR-RT-03"
+      ]
     },
     {
       "id": "TC-S2-F14-006-09",

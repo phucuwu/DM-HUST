@@ -5,12 +5,96 @@ import java.util.*;
 import vn.edu.hust.dmhust.modules.finance.contract.*;
 import vn.edu.hust.dmhust.modules.finance.domain.BillableNightPolicy;
 
-/** Internal calculation over the two published snapshots. Wire it only with the real producers. */
+/**
+ * Internal calculation over the two published snapshots. Wire it only with the real producers.
+ *
+ * <p>Residency is read as C-09 is delivered ({@code ReadResidencyFactsHandler}, FC-5): coverage is
+ * keyed by student, while the expected and returned revisions are keyed by stay, so one student can
+ * have several stays in a month, each pinned by its own revision. Only {@code CheckedIn} segments
+ * that do not hold a place are billable; an {@code Allocated} segment holds a place and is never
+ * billed (a held-only month has no billable night). Any other status or combination refuses.
+ *
+ * <p>Fail closed: the student's coverage must be complete over the whole month, every expected stay
+ * must come back with its expected revision and, once the caller pins stays, no other stay may
+ * appear. Every segment must belong to the student and carry its stay's returned revision.
+ */
 public final class ReadMonthlyRentHandler {
   private static final ZoneId VIETNAM = ZoneId.of("Asia/Ho_Chi_Minh");
   private final ResidencyFactsPort residency;
   private final EffectiveHousingFactsPort housing;
   private final BillableNightPolicy policy = new BillableNightPolicy(VIETNAM);
+
+  /**
+   * A source that cannot give the whole month: incomplete or stale coverage, a changed pinned
+   * scope, an unknown residency state or a billed night without a rent. It is still an {@link
+   * IllegalStateException}, so {@link #read} refuses as before; an admitting caller records the
+   * problems as an incomplete basis instead of a charge (never a zero).
+   */
+  public static final class SourceUnavailable extends IllegalStateException {
+    private static final long serialVersionUID = 1L;
+    private final transient Set<Coverage.SourceProblem> problems;
+
+    SourceUnavailable(String message, Set<Coverage.SourceProblem> problems) {
+      super(message);
+      var copy = EnumSet.noneOf(Coverage.SourceProblem.class);
+      copy.addAll(problems);
+      if (copy.isEmpty()) copy.add(Coverage.SourceProblem.INCONSISTENT);
+      this.problems = Collections.unmodifiableSet(copy);
+    }
+
+    SourceUnavailable(String message, Coverage.SourceProblem problem) {
+      this(message, Set.of(problem));
+    }
+
+    public Set<Coverage.SourceProblem> problems() {
+      return problems;
+    }
+  }
+
+  /**
+   * One rent line: consecutive billed nights at one effective housing rate.
+   *
+   * @param segment the nights and monthly rate, as {@link BillableNightPolicy#rent} prices them
+   * @param rate the housing fact the nights are priced at (room, room type, revision, source rows)
+   * @param lastNight the last billed night of the line
+   * @param stays the residency stays whose nights the line bills
+   * @param amount the line's whole VND after the policy's rounding and apportionment
+   */
+  public record PricedNights(
+      BillableNightPolicy.RentSegment segment,
+      RentSegment rate,
+      LocalDate lastNight,
+      Set<UUID> stays,
+      java.math.BigInteger amount) {
+    public PricedNights {
+      Objects.requireNonNull(segment);
+      Objects.requireNonNull(rate);
+      Objects.requireNonNull(lastNight);
+      stays = Set.copyOf(stays);
+      Objects.requireNonNull(amount);
+    }
+  }
+
+  /**
+   * The month's rent with the facts it rests on.
+   *
+   * @param residency C-09's answer for the student
+   * @param housing FC-6's answer for the billed rooms; empty without a billed night
+   * @param lines the rent lines in ascending first night
+   * @param rent the rounded total and its line amounts
+   */
+  public record Detail(
+      ResidencyFactsBatch residency,
+      HousingFactsBatch housing,
+      List<PricedNights> lines,
+      BillableNightPolicy.Rent rent) {
+    public Detail {
+      Objects.requireNonNull(residency);
+      Objects.requireNonNull(housing);
+      lines = List.copyOf(lines);
+      Objects.requireNonNull(rent);
+    }
+  }
 
   public ReadMonthlyRentHandler(ResidencyFactsPort residency, EffectiveHousingFactsPort housing) {
     this.residency = Objects.requireNonNull(residency);
@@ -19,7 +103,29 @@ public final class ReadMonthlyRentHandler {
 
   // TRACE: US-S2-F15-004 AC-S2-F15-004-04 BR-RT-04 BR-RT-09 BR-RT-14
   // TRACE: US-S2-F15-005 AC-S2-F15-005-03
+  /**
+   * The student's rent for the month.
+   *
+   * @param stayRevisions expected revision per stay id; empty reads the current stays unpinned
+   * @param roomRevisions expected housing revision per room id
+   */
   public BillableNightPolicy.Rent read(
+      UUID student,
+      YearMonth month,
+      Map<UUID, String> stayRevisions,
+      Map<UUID, String> roomRevisions) {
+    return detail(student, month, stayRevisions, roomRevisions).rent();
+  }
+
+  // TRACE: US-S2-F15-004 AC-S2-F15-004-04 BR-RT-04 BR-RT-09 BR-RT-14
+  // TRACE: US-S2-F15-005 AC-S2-F15-005-03
+  /**
+   * {@link #read}, with the residency and housing answers and one priced line per run of nights at
+   * one housing rate. Each line names the stays whose nights it bills.
+   *
+   * @throws SourceUnavailable when a source cannot give the whole month
+   */
+  public Detail detail(
       UUID student,
       YearMonth month,
       Map<UUID, String> stayRevisions,
@@ -30,27 +136,31 @@ public final class ReadMonthlyRentHandler {
     var expectedStays = Map.copyOf(stayRevisions);
     var expectedRooms = Map.copyOf(roomRevisions);
     var facts = residency.readFacts(studentIds, from, end, expectedStays);
-    requireCoverage(studentIds, from, end, expectedStays, facts.coverage(), facts.revisions());
+    requireResidency(student, from, end, expectedStays, facts);
     var stays = new ArrayList<BillableNightPolicy.Stay>();
+    var stayOfNight = new HashMap<LocalDate, UUID>();
     for (var segment : facts.facts()) {
-      if (!segment.studentId().equals(student))
-        throw new IllegalStateException("Residency returned another student");
-      boolean billable =
-          switch (segment.status()) {
-            case "CheckedIn" -> true;
-            case "Allocated", "CheckedOut", "Cancelled" -> false;
-            default -> throw new IllegalStateException("Unknown residency state");
-          };
-      stays.add(
+      boolean billable = billable(segment);
+      var stay =
           new BillableNightPolicy.Stay(
-              student, segment.roomId(), segment.from(), segment.toExclusive(), billable));
+              student, segment.roomId(), segment.from(), segment.toExclusive(), billable);
+      stays.add(stay);
+      if (billable)
+        for (var night : policy.nights(month, List.of(stay)))
+          stayOfNight.put(night.day(), segment.stayId());
     }
     var nights = policy.nights(month, stays);
     var rooms = new HashSet<UUID>();
     for (var night : nights) rooms.add(night.roomId());
     if (!rooms.containsAll(expectedRooms.keySet()))
-      throw new IllegalStateException("Housing scope changed");
-    if (rooms.isEmpty()) return policy.rent(month, List.of());
+      throw new SourceUnavailable(
+          "Housing scope changed", Coverage.SourceProblem.REVISION_MISMATCH);
+    if (rooms.isEmpty())
+      return new Detail(
+          facts,
+          new HousingFactsBatch(List.of(), Map.of(), Map.of()),
+          List.of(),
+          policy.rent(month, List.of()));
     var ids = Set.copyOf(rooms);
     var prices = housing.readFacts(ids, from, end, expectedRooms);
     requireCoverage(ids, from, end, expectedRooms, prices.coverage(), prices.revisions());
@@ -60,17 +170,22 @@ public final class ReadMonthlyRentHandler {
         throw new IllegalStateException("Housing returned another room");
       var timeline = byRoom.computeIfAbsent(rate.roomId(), ignored -> new TreeMap<>());
       if (timeline.put(rate.from(), rate) != null)
-        throw new IllegalStateException("Duplicate effective housing rate");
+        throw new SourceUnavailable(
+            "Duplicate effective housing rate", Coverage.SourceProblem.INCONSISTENT);
     }
     for (var timeline : byRoom.values()) {
       Instant previousEnd = null;
       for (var segment : timeline.values()) {
         if (previousEnd != null && segment.from().isBefore(previousEnd))
-          throw new IllegalStateException("Overlapping housing rates");
+          throw new SourceUnavailable(
+              "Overlapping housing rates", Coverage.SourceProblem.INCONSISTENT);
         previousEnd = segment.toExclusive();
       }
     }
     var segments = new ArrayList<BillableNightPolicy.RentSegment>();
+    var rates = new ArrayList<RentSegment>();
+    var lastNights = new ArrayList<LocalDate>();
+    var stayIds = new ArrayList<Set<UUID>>();
     RentSegment previous = null;
     LocalDate last = null;
     for (var night : nights) {
@@ -78,20 +193,89 @@ public final class ReadMonthlyRentHandler {
       var timeline = byRoom.get(night.roomId());
       var entry = timeline == null ? null : timeline.lowerEntry(midnight);
       if (entry == null || entry.getValue().toExclusive().isBefore(midnight))
-        throw new IllegalStateException("Missing rent at billed night");
+        throw new SourceUnavailable(
+            "Missing rent at billed night", Coverage.SourceProblem.INCONSISTENT);
       var rate = entry.getValue();
+      var stay = Objects.requireNonNull(stayOfNight.get(night.day()));
       if (rate.equals(previous) && night.day().equals(last.plusDays(1))) {
         var current = segments.removeLast();
         segments.add(
             new BillableNightPolicy.RentSegment(
                 current.from(), rate.monthlyRentVnd(), current.nights() + 1));
+        lastNights.set(lastNights.size() - 1, night.day());
+        var merged = new HashSet<>(stayIds.getLast());
+        merged.add(stay);
+        stayIds.set(stayIds.size() - 1, merged);
       } else {
         segments.add(new BillableNightPolicy.RentSegment(night.day(), rate.monthlyRentVnd(), 1));
+        rates.add(rate);
+        lastNights.add(night.day());
+        stayIds.add(Set.of(stay));
       }
       previous = rate;
       last = night.day();
     }
-    return policy.rent(month, segments);
+    var rent = policy.rent(month, segments);
+    var lines = new ArrayList<PricedNights>();
+    // policy.rent returns its lines in ascending segment start, the order built above.
+    for (int i = 0; i < segments.size(); i++)
+      lines.add(
+          new PricedNights(
+              segments.get(i),
+              rates.get(i),
+              lastNights.get(i),
+              stayIds.get(i),
+              rent.lines().get(i)));
+    return new Detail(facts, prices, lines, rent);
+  }
+
+  /**
+   * C-09's keys: coverage by student, revisions by stay. Refuses unless the student is covered over
+   * the whole month, every expected stay has its expected revision, a pinned read sees no other
+   * stay, and every segment is the student's and carries its stay's returned revision.
+   */
+  private static void requireResidency(
+      UUID student,
+      Instant from,
+      Instant end,
+      Map<UUID, String> expected,
+      ResidencyFactsBatch facts) {
+    var revisions = facts.revisions();
+    if (!facts.coverage().keySet().equals(Set.of(student))
+        || !revisions.keySet().containsAll(expected.keySet())
+        || (!expected.isEmpty() && !revisions.keySet().equals(expected.keySet())))
+      throw new SourceUnavailable(
+          "Incomplete source coverage or changed scope",
+          facts.coverage().containsKey(student) && !facts.coverage().get(student).complete()
+              ? facts.coverage().get(student).reasons()
+              : Set.of(Coverage.SourceProblem.REVISION_MISMATCH));
+    var slice = facts.coverage().get(student);
+    if (!slice.complete())
+      throw new SourceUnavailable("Incomplete or stale effective facts", slice.reasons());
+    if (slice.from().isAfter(from) || slice.toExclusive().isBefore(end))
+      throw new SourceUnavailable(
+          "Incomplete or stale effective facts", Coverage.SourceProblem.MISSING);
+    for (var stay : revisions.entrySet()) {
+      String revision = stay.getValue();
+      if (revision == null
+          || revision.isBlank()
+          || (expected.containsKey(stay.getKey()) && !revision.equals(expected.get(stay.getKey()))))
+        throw new SourceUnavailable(
+            "Incomplete or stale effective facts", Coverage.SourceProblem.REVISION_MISMATCH);
+    }
+    for (var segment : facts.facts()) {
+      if (!segment.studentId().equals(student))
+        throw new IllegalStateException("Residency returned another student");
+      if (!segment.revision().equals(revisions.get(segment.stayId())))
+        throw new IllegalStateException("Residency segment of an unknown or changed stay");
+    }
+  }
+
+  /** {@code CheckedIn} without a held place is billed; a held {@code Allocated} place never is. */
+  private static boolean billable(ResidencySegment segment) {
+    if ("CheckedIn".equals(segment.status()) && !segment.heldPlace()) return true;
+    if ("Allocated".equals(segment.status()) && segment.heldPlace()) return false;
+    throw new SourceUnavailable("Unknown residency state", Coverage.SourceProblem.INCONSISTENT);
   }
 
   private static void requireCoverage(
@@ -104,16 +288,19 @@ public final class ReadMonthlyRentHandler {
     if (!ids.containsAll(expected.keySet())
         || !ids.equals(coverage.keySet())
         || !ids.equals(revisions.keySet()))
-      throw new IllegalStateException("Incomplete source coverage or changed scope");
+      throw new SourceUnavailable(
+          "Incomplete source coverage or changed scope", Coverage.SourceProblem.MISSING);
     for (var id : ids) {
       var slice = coverage.get(id);
       String revision = revisions.get(id);
-      if (!slice.complete()
-          || slice.from().isAfter(from)
-          || slice.toExclusive().isBefore(end)
-          || revision.isBlank()
-          || (expected.containsKey(id) && !revision.equals(expected.get(id))))
-        throw new IllegalStateException("Incomplete or stale effective facts");
+      if (!slice.complete())
+        throw new SourceUnavailable("Incomplete or stale effective facts", slice.reasons());
+      if (slice.from().isAfter(from) || slice.toExclusive().isBefore(end) || revision.isBlank())
+        throw new SourceUnavailable(
+            "Incomplete or stale effective facts", Coverage.SourceProblem.MISSING);
+      if (expected.containsKey(id) && !revision.equals(expected.get(id)))
+        throw new SourceUnavailable(
+            "Incomplete or stale effective facts", Coverage.SourceProblem.REVISION_MISMATCH);
     }
   }
 }
