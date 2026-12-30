@@ -224,11 +224,11 @@ function referenceOf(request: Request) {
   const query = new URL(request.url).searchParams
   const id = query.get('referenceId')
   if (!id) {
-    const current = { id: crypto.randomUUID(), asOf: mockNow().toISOString(), ledgerRevision: '1' }
+    const current = { referenceId: crypto.randomUUID(), asOf: mockNow().toISOString(), ledgerRevision: '1' }
     financeData.references.push(current)
     return current
   }
-  return financeData.references.find((r) => r.id === id) ?? missing()
+  return financeData.references.find((r) => r.referenceId === id) ?? missing()
 }
 
 const historyOf = (readingId: string) => {
@@ -281,7 +281,7 @@ export const financeHandlers: HttpHandler[] = [
   ),
   command<{ asOf: string }>('/balance-references', 201, ['requestId', 'asOf'], (body) => {
     if (Number.isNaN(Date.parse(body.asOf)) || Date.parse(body.asOf) > mockNow().getTime()) invalid('asOf')
-    const reference = { id: crypto.randomUUID(), asOf: body.asOf, ledgerRevision: '1' }
+    const reference = { referenceId: crypto.randomUUID(), asOf: body.asOf, ledgerRevision: '1' }
     financeData.references.push(reference)
     return reference
   }),

@@ -860,7 +860,7 @@ export interface IssueResult {
 }
 
 export interface BalanceReference {
-  id: string
+  referenceId: string
   asOf: string
   ledgerRevision: string
 }
