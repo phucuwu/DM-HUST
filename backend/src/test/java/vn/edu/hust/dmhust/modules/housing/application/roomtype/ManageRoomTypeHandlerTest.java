@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -12,19 +13,25 @@ import static org.mockito.Mockito.when;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.SimpleTransactionStatus;
 import vn.edu.hust.dmhust.modules.housing.application.HousingActor;
+import vn.edu.hust.dmhust.modules.housing.application.HousingObligations;
 import vn.edu.hust.dmhust.modules.housing.application.Outcome;
 import vn.edu.hust.dmhust.modules.housing.application.port.read.RoomTypeFiguresRow;
 import vn.edu.hust.dmhust.modules.housing.application.port.read.RoomTypeReadRepository;
+import vn.edu.hust.dmhust.modules.housing.contract.GeneratedObligationProbe.ChangeKind;
+import vn.edu.hust.dmhust.modules.housing.contract.GeneratedObligationProbe.HousingChange;
 import vn.edu.hust.dmhust.modules.housing.domain.CapacityVersion;
 import vn.edu.hust.dmhust.modules.housing.domain.HousingError;
 import vn.edu.hust.dmhust.modules.housing.domain.RecordStatus;
@@ -45,6 +52,7 @@ class ManageRoomTypeHandlerTest {
   private HousingActor actor;
   private RoomTypeWriteRepository types;
   private RoomTypeReadRepository queries;
+  private HousingObligations obligations;
   private ManageRoomTypeHandler handler;
 
   @BeforeEach
@@ -58,13 +66,15 @@ class ManageRoomTypeHandlerTest {
     when(audited.run(any(), any())).thenAnswer(inv -> ((Supplier<?>) inv.getArgument(0)).get());
     BusinessCalendar calendar = mock(BusinessCalendar.class);
     when(calendar.today()).thenReturn(TODAY);
+    when(calendar.zone()).thenReturn(ZoneId.of("Asia/Ho_Chi_Minh"));
+    obligations = mock(HousingObligations.class);
     PlatformTransactionManager txManager = mock(PlatformTransactionManager.class);
     when(txManager.getTransaction(any(TransactionDefinition.class)))
         .thenAnswer(inv -> new SimpleTransactionStatus());
     Clock clock = Clock.fixed(Instant.parse("2026-11-25T00:00:00Z"), ZoneOffset.UTC);
     handler =
         new ManageRoomTypeHandler(
-            actor, types, queries, audit, audited, calendar, txManager, clock);
+            actor, types, queries, audit, audited, obligations, calendar, txManager, clock);
   }
 
   @Test
@@ -92,6 +102,33 @@ class ManageRoomTypeHandlerTest {
         .isInstanceOf(DomainException.class)
         .hasMessage(HousingError.ROOM_TYPE_IN_USE.message());
     verify(types).isReferenced(id, TODAY);
+    verify(types, never()).persist(any(CapacityVersion.class), any(), any());
+  }
+
+  @Test
+  @Tag("AC-S2-F15-004-05")
+  void aCapacityRevisionAsksFinanceFromTodaysBusinessMidnightBeforeItWrites() {
+    UUID id = UUID.randomUUID();
+    when(actor.require(Operation.ROOM_TYPE_REVISE_CAPACITY)).thenReturn(actorId);
+    RoomType stored = RoomType.of(id, "Standard", "Desc", RecordStatus.ACTIVE);
+    when(types.findForUpdate(id)).thenReturn(Optional.of(new Versioned<>(stored, 1L)));
+    when(types.latestCapacityVersion(id))
+        .thenReturn(Optional.of(new CapacityVersion(UUID.randomUUID(), id, 1, 4)));
+    HousingChange expected =
+        new HousingChange(
+            Set.of(),
+            Set.of(id),
+            Instant.parse("2026-11-24T17:00:00Z"),
+            Optional.empty(),
+            ChangeKind.CAPACITY);
+    doThrow(DomainException.conflict("GENERATED_OBLIGATIONS_EXIST", "refused"))
+        .when(obligations)
+        .requireNoneGenerated(expected);
+
+    assertThatThrownBy(() -> handler.reviseCapacity(id, 6))
+        .isInstanceOf(DomainException.class)
+        .hasMessage("refused");
+    verify(obligations).requireNoneGenerated(expected);
     verify(types, never()).persist(any(CapacityVersion.class), any(), any());
   }
 

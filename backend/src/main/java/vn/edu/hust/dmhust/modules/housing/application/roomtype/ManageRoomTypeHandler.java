@@ -5,15 +5,19 @@ import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import vn.edu.hust.dmhust.modules.housing.application.HousingActor;
+import vn.edu.hust.dmhust.modules.housing.application.HousingObligations;
 import vn.edu.hust.dmhust.modules.housing.application.HousingVersions;
 import vn.edu.hust.dmhust.modules.housing.application.Outcome;
 import vn.edu.hust.dmhust.modules.housing.application.port.read.RoomTypeFiguresRow;
 import vn.edu.hust.dmhust.modules.housing.application.port.read.RoomTypeReadRepository;
+import vn.edu.hust.dmhust.modules.housing.contract.GeneratedObligationProbe.ChangeKind;
+import vn.edu.hust.dmhust.modules.housing.contract.GeneratedObligationProbe.HousingChange;
 import vn.edu.hust.dmhust.modules.housing.domain.CapacityVersion;
 import vn.edu.hust.dmhust.modules.housing.domain.Changes;
 import vn.edu.hust.dmhust.modules.housing.domain.HousingError;
@@ -44,6 +48,7 @@ public class ManageRoomTypeHandler {
   private final RoomTypeReadRepository queries;
   private final AuditRecorder audit;
   private final AuditedOperations audited;
+  private final HousingObligations obligations;
   private final BusinessCalendar calendar;
   private final TransactionTemplate transaction;
   private final Clock clock;
@@ -54,6 +59,7 @@ public class ManageRoomTypeHandler {
       RoomTypeReadRepository queries,
       AuditRecorder audit,
       AuditedOperations audited,
+      HousingObligations obligations,
       BusinessCalendar calendar,
       PlatformTransactionManager transactions,
       Clock clock) {
@@ -62,6 +68,7 @@ public class ManageRoomTypeHandler {
     this.queries = queries;
     this.audit = audit;
     this.audited = audited;
+    this.obligations = obligations;
     this.calendar = calendar;
     this.transaction = new TransactionTemplate(transactions);
     this.clock = clock;
@@ -147,12 +154,17 @@ public class ManageRoomTypeHandler {
    * Adds the next capacity version to a type no room uses now or later. The type row is locked
    * {@code FOR UPDATE}, and room creation holds it {@code FOR SHARE} while it reads the latest
    * version, so no room is ever created on a superseded version (AC-S1-F04-004-04).
+   *
+   * <p>Under that lock, Finance is asked whether a billed month from today on is attributed to the
+   * type (record 29 G-1, G-3): the new version applies from today's business midnight, open-ended,
+   * and an issued or NO_CHARGE month refuses it with 409 {@code GENERATED_OBLIGATIONS_EXIST}.
    */
   // TRACE: US-S1-F04-004 AC-S1-F04-004-01 BR-RT-18 BR-RT-19 BR-RT-29 BR-RT-30
   // TRACE: US-S1-F04-004 AC-S1-F04-004-02 BR-RT-18
   // TRACE: US-S1-F04-004 AC-S1-F04-004-03 BR-RT-18
   // TRACE: US-S1-F04-004 AC-S1-F04-004-04 BR-RT-18 BR-RT-19
   // TRACE: US-S1-F04-004 AC-S1-F04-004-05
+  // TRACE: US-S2-F15-004 AC-S2-F15-004-05 BR-RT-15 BR-RT-16 BR-RM-55
   public Outcome<RoomTypeResult> reviseCapacity(UUID id, Integer bedCapacity) {
     UUID by = actor.require(Operation.ROOM_TYPE_REVISE_CAPACITY);
     return transaction.execute(status -> {
@@ -171,6 +183,13 @@ public class ManageRoomTypeHandler {
       if (next.isEmpty()) {
         return Outcome.unchanged(view(type, stored.version(), today));
       }
+      obligations.requireNoneGenerated(
+          new HousingChange(
+              Set.of(),
+              Set.of(id),
+              today.atStartOfDay(calendar.zone()).toInstant(),
+              Optional.empty(),
+              ChangeKind.CAPACITY));
       types.persist(next.get(), by, clock.instant());
       audit.record(
           AuditEntry.byUser(
