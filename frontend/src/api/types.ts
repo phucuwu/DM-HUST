@@ -730,4 +730,168 @@ export interface AuditHistory {
   size: number
   hasMore: boolean
   nextCursor: string | null
+// S2-F27 finance (controllers of modules/finance). Money and quantities stay the server's strings.
+
+export type Utility = 'ELECTRICITY' | 'WATER'
+
+export interface Meter {
+  id: string
+  utility: Utility
+  unit: string
+  identifier: string
+  revision: string
+  registerLimit: string | null
+}
+
+export interface MeterAssignment {
+  id: string
+  meterId: string
+  roomId: string
+  effectiveFrom: string
+  effectiveTo: string | null
+  revision: string
+}
+
+export interface Tariff {
+  id: string
+  utility: Utility
+  meterAssignmentId: string
+  effectiveMonth: string
+  unitPrice: string | null
+  revision: string
+  cancelled: boolean
+}
+
+export interface EvidenceMeta {
+  id: string
+  kind: 'READING_SOURCE' | 'REPLACEMENT' | 'ROLLOVER' | 'CORRECTION'
+  sha256: string
+  sizeBytes: number
+  mediaType: string
+  createdAt: string
+}
+
+export type ImportRowStatus = 'VALID' | 'DUPLICATE' | 'EXCEPTION'
+
+export interface ImportRow {
+  row: number
+  status: ImportRowStatus
+  reason: string | null
+}
+
+export interface MeterImport {
+  id: string
+  revision: string
+  accepted: boolean
+  totalRows: number
+  validRows: number
+  duplicateRows: number
+  exceptionRows: number
+}
+
+export interface Reading {
+  id: string
+  readingId: string
+  meterId: string
+  observedAt: string
+  registerValue: string
+  unit: string
+  revision: string
+  recordedAt: string
+  supersedesRevision: string | null
+  sourceCorrectionId: string | null
+  reason: string | null
+}
+
+export type ResultState = 'PREVIEW' | 'NO_CHARGE' | 'ISSUED'
+export type ChargeKind = 'RENT' | 'ELECTRICITY' | 'WATER'
+
+export interface Calculation {
+  periodStart: string
+  periodEnd: string
+  unit: string
+  quantity: string
+  unitRateVnd: string
+  residentBillableNights: number
+  actualMonthDays: number
+  roomBillableNights: number | null
+  roomConsumption: string | null
+  roundedRoomChargeVnd: string | null
+  exactAmountVnd: { numerator: string; denominator: string }
+  roundingAdjustmentVnd: string
+  roundingRuleVersion: string
+}
+
+export interface ChargeLine {
+  id: string
+  roomId: string
+  serviceMonth: string
+  kind: ChargeKind
+  amountVnd: string
+  calculation: Calculation
+}
+
+export interface BillingCase {
+  studentAccountId: string
+  state: ResultState
+  complete: boolean
+  lines: ChargeLine[]
+  totalVnd: string | null
+  reasons: string[]
+}
+
+export interface BillingBatch {
+  id: string
+  billingMonth: string
+  revision: string
+  preparedAt: string
+  stale: boolean
+  ready: boolean
+  cases: BillingCase[]
+}
+
+export interface IssueResult {
+  batchId: string
+  revision: string
+  invoiceIds: string[]
+  noChargeResultIds: string[]
+}
+
+export interface BalanceReference {
+  id: string
+  asOf: string
+  ledgerRevision: string
+}
+
+export interface Invoice {
+  id: string
+  studentAccountId: string
+  billingMonth: string
+  reference: string
+  issuedAt: string
+  dueDate: string
+  originalTotalVnd: string
+  netAdjustmentsVnd: string | null
+  netReceiptsVnd: string | null
+  outstandingVnd: string | null
+  creditVnd: string | null
+  complete: boolean
+  revision: string
+  lines: ChargeLine[]
+  knownAmounts: { netAdjustmentsVnd: string | null; netReceiptsVnd: string | null; outstandingVnd: string | null; creditVnd: string | null }
+  completenessReasons: string[]
+  financialReference: BalanceReference
+}
+
+export interface InvoicePageData extends Page<Invoice> {
+  financialReference: BalanceReference
+}
+
+export interface InvoiceAdjustment {
+  id: string
+  invoiceId: string
+  postedAt: string
+  deltaVnd: string
+  reason: string
+  revision: string
 }

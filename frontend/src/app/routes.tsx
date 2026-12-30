@@ -5,7 +5,7 @@ import { text } from '../shared/messages'
 import { ChangePasswordPage } from '../features/auth/ChangePasswordPage'
 import { GateGuard, PublicOnly, RequireAuth, RequireRole } from '../features/auth/guards'
 import { LoginPage } from '../features/auth/LoginPage'
-import { ACCOMMODATION_STAFF_ROLES, DASHBOARD_ROLES, DIRECTORY_ROLES, HISTORY_ROLES, PROFILE_REVIEWER, paths, ROOM_TYPE_READERS, STAFF_ROLES, RECORD_STAFF_ROLES } from '../features/auth/permissions'
+import { ACCOMMODATION_STAFF_ROLES, DASHBOARD_ROLES, DIRECTORY_ROLES, FINANCE_ROLES, HISTORY_ROLES, paths, PROFILE_REVIEWER, RECORD_STAFF_ROLES, ROOM_TYPE_READERS, STAFF_ROLES } from '../features/auth/permissions'
 import { DocumentsPage } from '../features/applications/DocumentsPage'
 import { IntakesPage } from '../features/applications/IntakesPage'
 import { MyApplicationPage } from '../features/applications/MyApplicationPage'
@@ -43,6 +43,15 @@ import { FailuresPage } from '../features/notices/FailuresPage'
 import { NoticesPage } from '../features/notices/NoticesPage'
 import { DebtReportPage } from '../features/reports/DebtReportPage'
 import { AuditHistoryPage } from '../features/audit/AuditHistoryPage'
+import { FinanceGate } from '../features/finance/FinanceGate'
+import { ImportPage } from '../features/finance/ImportPage'
+import { InvoicePage } from '../features/finance/InvoicePage'
+import { InvoicesPage } from '../features/finance/InvoicesPage'
+import { MeterPage } from '../features/finance/MeterPage'
+import { MetersPage } from '../features/finance/MetersPage'
+import { MonthClosePage } from '../features/finance/MonthClosePage'
+import { ReadingPage } from '../features/finance/ReadingPage'
+import { ReadingsPage } from '../features/finance/ReadingsPage'
 import { StaffHomePage } from '../features/home/StaffHomePage'
 import { StudentHomePage } from '../features/home/StudentHomePage'
 import { CorrectionRequestPage } from '../features/profile/CorrectionRequestPage'
@@ -132,6 +141,18 @@ export function AppRoutes() {
               <Route path={paths.workLists} element={<WorkListsPage />} />
               <Route path={paths.clearances} element={<ClearancesPage />} />
               <Route path={paths.buildingAccess} element={<BuildingAccessPage />} />
+            </Route>
+            <Route element={<RequireRole roles={FINANCE_ROLES} />}>
+              <Route element={<FinanceGate />}>
+                <Route path={paths.monthClose} element={<MonthClosePage />} />
+                <Route path={paths.meters} element={<MetersPage />} />
+                <Route path={`${paths.meters}/:meterId`} element={<MeterPage />} />
+                <Route path={paths.readings} element={<ReadingsPage />} />
+                <Route path={`${paths.readings}/nhap/:importId`} element={<ImportPage />} />
+                <Route path={`${paths.readings}/:readingId`} element={<ReadingPage />} />
+                <Route path={paths.invoices} element={<InvoicesPage />} />
+                <Route path={`${paths.invoices}/:invoiceId`} element={<InvoicePage />} />
+              </Route>
             </Route>
             <Route element={<RequireRole roles={DASHBOARD_ROLES} />}>
               <Route path={paths.occupancy} element={<OccupancyPage />} />

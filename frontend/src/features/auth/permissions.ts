@@ -1,5 +1,5 @@
 import type { Me, Role } from '../../api/types'
-import { accountArea, applications, housing, notices, residency, text } from '../../shared/messages'
+import { accountArea, applications, finance, housing, notices, residency, text } from '../../shared/messages'
 
 // What each role may open and see in the menu, from backend/docs/ba/access-control-matrix.md and
 // the field matrix in specs/003-student-accounts/spec.md. Only pages that exist are listed
@@ -24,6 +24,8 @@ export const DASHBOARD_ROLES: Role[] = ['HOUSING_MANAGER', 'ACCOMMODATION_STAFF'
 export const HISTORY_ROLES: Role[] = ['HOUSING_MANAGER', 'ACCOMMODATION_STAFF']
 // S2-F13 staff operations (specs/018-frontend-s2-applications/plan.md, decision 1).
 export const ACCOMMODATION_STAFF_ROLES: Role[] = ['ACCOMMODATION_STAFF']
+// S2-F27 (specs/027-frontend-s2-billing).
+export const FINANCE_ROLES: Role[] = ['FINANCE_STAFF']
 export const HOUSING_WRITER: Role = 'HOUSING_MANAGER'
 // S2-F26: the teams that own notice failures and audit history.
 export const RECORD_STAFF_ROLES: Role[] = ['ACCOMMODATION_STAFF', 'FINANCE_STAFF']
@@ -69,6 +71,14 @@ export const paths = {
   noticeFailures: '/thu-gui-loi',
   debtReport: '/bao-cao-cong-no',
   auditHistory: '/lich-su-thay-doi',
+  monthClose: '/tai-chinh/chot-thang',
+  meters: '/tai-chinh/cong-to',
+  meter: (id: string) => `/tai-chinh/cong-to/${id}`,
+  readings: '/tai-chinh/chi-so',
+  meterImport: (id: string) => `/tai-chinh/chi-so/nhap/${id}`,
+  reading: (id: string) => `/tai-chinh/chi-so/${id}`,
+  invoices: '/tai-chinh/hoa-don',
+  invoice: (id: string) => `/tai-chinh/hoa-don/${id}`,
   home: '/',
   // S2-F25. The reset, confirmation and Google result paths are fixed by the backend.
   forgotPassword: '/quen-mat-khau',
@@ -108,6 +118,7 @@ const ROUTES: { path: string; roles: Rule; prefix?: boolean }[] = [
   { path: paths.workLists, roles: ACCOMMODATION_STAFF_ROLES },
   { path: paths.clearances, roles: ACCOMMODATION_STAFF_ROLES },
   { path: paths.review, roles: [PROFILE_REVIEWER] },
+  { path: '/tai-chinh', roles: FINANCE_ROLES, prefix: true },
   { path: paths.corrections, roles: ['SYSTEM_ADMINISTRATOR'] },
   { path: paths.students, roles: STAFF_ROLES, prefix: true },
   { path: paths.staffAccounts, roles: ['SYSTEM_ADMINISTRATOR'] },
@@ -144,6 +155,10 @@ const NAV: (NavItem & { roles: Rule })[] = [
   { to: paths.cancellationRequests, get label() { return residency.nav.requests }, roles: ACCOMMODATION_STAFF_ROLES },
   { to: paths.workLists, get label() { return residency.nav.workLists }, roles: ACCOMMODATION_STAFF_ROLES },
   { to: paths.clearances, get label() { return residency.nav.clearances }, roles: ACCOMMODATION_STAFF_ROLES },
+  { to: paths.monthClose, get label() { return finance.nav.monthClose }, roles: FINANCE_ROLES },
+  { to: paths.meters, get label() { return finance.nav.meters }, roles: FINANCE_ROLES },
+  { to: paths.readings, get label() { return finance.nav.readings }, roles: FINANCE_ROLES },
+  { to: paths.invoices, get label() { return finance.nav.invoices }, roles: FINANCE_ROLES },
   { to: paths.occupancy, get label() { return housing.nav.occupancy }, roles: DASHBOARD_ROLES },
   { to: paths.buildings, get label() { return housing.nav.buildings }, roles: DIRECTORY_ROLES },
   { to: paths.roomTypes, get label() { return housing.nav.roomTypes }, roles: ROOM_TYPE_READERS },

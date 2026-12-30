@@ -1,6 +1,7 @@
 import { screen, waitFor } from '@testing-library/react'
 import axe from 'axe-core'
 import { describe, expect, it } from 'vitest'
+import { financeData, METER_E, mockInvoice } from '../mocks/finance'
 import { APP_REJECTED, APP_SUBMITTED, INTAKE_OPEN } from '../mocks/applications'
 import { BUILDING_B5, ROOM_B5_305, TYPE_8 } from '../mocks/housing'
 import { addResidencyDemo, RESERVED_AN, RESERVED_THAO } from '../mocks/residency'
@@ -17,6 +18,15 @@ const MANAGER = 'ha.pt@ktx.hust.edu.vn'
 const ACCOMMODATION = 'huy.dq@ktx.hust.edu.vn'
 const ADMIN = 'long.bd@ktx.hust.edu.vn'
 const FINANCE = 'lan.vt@ktx.hust.edu.vn'
+const IMPORT = 'f5000000-0000-4000-8000-000000000001'
+const READING = 'f4000000-0000-4000-8000-000000000001'
+const INVOICE = 'f6000000-0000-4000-8000-000000000001'
+
+function addFinanceData() {
+  financeData.imports.push({ id: IMPORT, revision: 1, accepted: false, rows: [{ row: 1, status: 'VALID', reason: null }], values: [] })
+  financeData.readings.push({ id: 'r1', readingId: READING, meterId: METER_E, observedAt: '2026-11-30T03:00:00Z', registerValue: '120', unit: 'kWh', revision: '1', recordedAt: '2026-11-30T04:00:00Z', supersedesRevision: null, sourceCorrectionId: null, reason: null })
+  financeData.invoices.push(mockInvoice('a1f0c2d4-0001-4000-8000-000000000001', '2026-11-01', { id: INVOICE }))
+}
 
 const ROUTES: [string, string, string | null][] = [
   ['P01', '/dang-nhap', null],
@@ -69,6 +79,14 @@ const ROUTES: [string, string, string | null][] = [
   ['S2-F25', '/phan-cong-toa-nha', ACCOMMODATION],
   ['S2-F25', '/google/result?outcome=failed&reason=CANCELLED', null],
   ['S2-F25', '/tai-khoan-google', STUDENT],
+  ['S2-F27', '/tai-chinh/chot-thang', FINANCE],
+  ['S2-F27', '/tai-chinh/cong-to', FINANCE],
+  ['S2-F27', `/tai-chinh/cong-to/${METER_E}`, FINANCE],
+  ['S2-F27', '/tai-chinh/chi-so', FINANCE],
+  ['S2-F27', `/tai-chinh/chi-so/nhap/${IMPORT}`, FINANCE],
+  ['S2-F27', `/tai-chinh/chi-so/${READING}`, FINANCE],
+  ['S2-F27', '/tai-chinh/hoa-don', FINANCE],
+  ['S2-F27', `/tai-chinh/hoa-don/${INVOICE}`, FINANCE],
 ]
 
 async function violations(root: Element) {
@@ -85,6 +103,7 @@ describe('US-S3-F20-005 accessible pages', () => {
   it.each(ROUTES)('AC-S3-F20-005-02 %s %s has no serious or critical axe violation', async (id, path, account) => {
     if (id === 'S2-F24') addResidencyDemo()
     if (id === 'S2-F26') addNoticesDemo()
+    if (id === 'S2-F27') addFinanceData()
     if (account) signInAs(account)
     const { container } = renderApp(path)
     await screen.findByRole('heading', { level: 1 }, { timeout: 5000 })
