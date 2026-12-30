@@ -3,6 +3,8 @@ import type { NoticeTarget, NoticeTeam, Role } from '../../api/types'
 import { messageFor, notices, pages, text } from '../../shared/messages'
 import { paths } from '../auth/permissions'
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
 // The page of a notice's record, or null when the record has no page.
 export function noticeTarget({ recordType, recordRef }: NoticeTarget): string | null {
   const ref = encodeURIComponent(recordRef)
@@ -17,7 +19,8 @@ export function noticeTarget({ recordType, recordRef }: NoticeTarget): string | 
     case 'RESIDENCY_EVENT':
       return paths.myRoom
     case 'INVOICE':
-      return paths.myInvoice(ref)
+      // The issue notice names the invoice id; a reminder names its reference, which has no page.
+      return UUID.test(recordRef) ? paths.myInvoice(ref) : null
     default:
       return null
   }

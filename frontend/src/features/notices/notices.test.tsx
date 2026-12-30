@@ -146,12 +146,13 @@ describe('US-S2-F26-002 open a notice and mark it read', () => {
   })
 
   it.each([
-    [INVOICE_TEXT, NOTICE_INVOICE, 'Điều chỉnh phí ADJ-2026-12-0001'],
-  ])('AC-S2-F26-002-03 keeps the student on the list for "%s" when the record has no page', async (label, id, ref) => {
+    [INVOICE_TEXT, NOTICE_INVOICE, 'Điều chỉnh phí', 'ADJUSTMENT', 'ADJ-2026-12-0001'],
+    [INVOICE_TEXT, NOTICE_INVOICE, 'Hóa đơn', 'INVOICE', 'INV-2026-12-0001'],
+  ])('AC-S2-F26-002-03 keeps the student on the list for "%s" when the record has no page', async (label, id, type, recordType, recordRef) => {
     const { app, user } = open('/thong-bao', AN)
-    Object.assign(noticeData.notices.find((n) => n.id === id)!, { recordType: 'ADJUSTMENT', recordRef: ref.split(' ').pop()! })
+    Object.assign(noticeData.notices.find((n) => n.id === id)!, { recordType, recordRef })
     await user.click((await screen.findAllByRole('button', { name: new RegExp(`^${label}`) }))[0])
-    expect(await screen.findByText(`Nội dung này chưa có trang riêng. Mã tham chiếu: ${ref}.`)).toBeInTheDocument()
+    expect(await screen.findByText(`Nội dung này chưa có trang riêng. Mã tham chiếu: ${type} ${recordRef}.`)).toBeInTheDocument()
     expect(of('POST', `/api/me/notices/${id}/open`)).toHaveLength(1)
     expect(app.location()).toBe('/thong-bao')
     await waitFor(() => expect(noticeData.notices.find((n) => n.id === id)!.read).toBe(true))
