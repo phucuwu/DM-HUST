@@ -22,6 +22,7 @@ import vn.edu.hust.dmhust.modules.finance.domain.*;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.RequestWriteRepository;
 import vn.edu.hust.dmhust.modules.identity.contract.Operation;
 import vn.edu.hust.dmhust.platform.error.*;
+import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
 
 /**
  * HTTP entry of {@code POST /api/finance/readings/{readingId}/corrections}: one guarded write
@@ -37,7 +38,7 @@ import vn.edu.hust.dmhust.platform.error.*;
  */
 public final class ManageReadingCorrectionResourceHandler {
   public static final String OPERATION = "READING_CORRECTION_HTTP_V1";
-  private static final ZoneId VIETNAM = ZoneId.of("Asia/Ho_Chi_Minh");
+  private static final ZoneId VIETNAM = BusinessCalendar.defaultZone();
 
   public record Correct(
       UUID readingId,

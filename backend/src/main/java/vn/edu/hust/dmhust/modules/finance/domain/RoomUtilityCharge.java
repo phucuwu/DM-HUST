@@ -3,10 +3,11 @@ package vn.edu.hust.dmhust.modules.finance.domain;
 import java.math.*;
 import java.time.*;
 import java.util.*;
+import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
 
 /** Prices one room and utility from accepted, revision-selected observations. */
 public final class RoomUtilityCharge {
-  private static final ZoneId VIETNAM = ZoneId.of("Asia/Ho_Chi_Minh");
+  private static final ZoneId VIETNAM = BusinessCalendar.defaultZone();
 
   /** Rollover evidence, when present, documents the crossing since the previous observation. */
   public record Observation(

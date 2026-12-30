@@ -25516,7 +25516,7 @@
       "story_id": "US-S3-F19-003",
       "kind": "positive",
       "given_when_then": "Given the 18 classes in B-8, when they are changed to take the zone from BusinessCalendar (or its DEFAULT_ZONE), then no class outside platform.time calls ZoneId.of with a literal zone, an ArchUnit rule fails the build if one does, and the date and time results of the affected handlers are unchanged under the existing tests.",
-      "status": "ready",
+      "status": "in_progress",
       "basis": "TECHNICAL",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
@@ -36286,6 +36286,15 @@
       "symbol": "ClearanceReadRepositoryAdapter#startOf",
       "ac_ids": [
         "AC-S2-F14-006-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S3-F19-001",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/time/BusinessCalendar.java",
+      "symbol": "BusinessCalendar#defaultZone",
+      "ac_ids": [
+        "AC-S3-F19-003-04"
       ],
       "br_ids": []
     }
@@ -55439,6 +55448,26 @@
       "ac_ids": [
         "AC-S2-F14-006-02",
         "AC-S2-F14-006-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F19-003-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/architecture/ArchitectureRulesTest.java",
+      "class_name": "vn.edu.hust.dmhust.architecture.ArchitectureRulesTest",
+      "method": "productionModulesUseTheBusinessZone",
+      "ac_ids": [
+        "AC-S3-F19-003-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F19-003-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/architecture/ArchitectureRulesTest.java",
+      "class_name": "vn.edu.hust.dmhust.architecture.ArchitectureRulesTest",
+      "method": "aLiteralZoneInAModuleFails",
+      "ac_ids": [
+        "AC-S3-F19-003-04"
       ],
       "br_ids": []
     }

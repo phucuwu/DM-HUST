@@ -36,6 +36,7 @@ import vn.edu.hust.dmhust.modules.finance.contract.ResidencySegment;
 import vn.edu.hust.dmhust.modules.finance.domain.BillingIssueRecord;
 import vn.edu.hust.dmhust.modules.finance.domain.BillingIssueRecord.Line;
 import vn.edu.hust.dmhust.modules.finance.domain.Meter;
+import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
 
 /**
  * C's production {@link MonthlyChargeAdmission}: a student-month's charges from the real sources,
@@ -79,7 +80,7 @@ public final class ManageMonthlyChargeAdmissionHandler implements MonthlyChargeA
   static final String REFERENCES_VERSION = "F15-LINE-SOURCE-REFERENCES-v1";
   static final String ROUNDING_RULE = "S2-F15-VND-HALFUP-LR-UUID-BYTE-V1";
   private static final JsonNodeFactory NODES = JsonNodeFactory.instance;
-  private static final ZoneId VIETNAM = ZoneId.of("Asia/Ho_Chi_Minh");
+  private static final ZoneId VIETNAM = BusinessCalendar.defaultZone();
   private static final DateTimeFormatter INSTANT_TEXT =
       DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ss.SSSSSSXXX").withZone(VIETNAM);
   static final Comparator<UUID> ORDER =

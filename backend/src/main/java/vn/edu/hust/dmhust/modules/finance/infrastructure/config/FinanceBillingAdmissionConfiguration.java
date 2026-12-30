@@ -24,6 +24,7 @@ import vn.edu.hust.dmhust.modules.finance.domain.repository.write.BillingIssueWr
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.MonthResultWriteRepository;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.RequestWriteRepository;
 import vn.edu.hust.dmhust.platform.audit.AuditRecorder;
+import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
 
 /**
  * C's production {@link MonthlyChargeAdmission} over D's C-09 (student facts and room roster),
@@ -33,7 +34,7 @@ import vn.edu.hust.dmhust.platform.audit.AuditRecorder;
  */
 @Configuration(proxyBeanMethods = false)
 public class FinanceBillingAdmissionConfiguration {
-  private static final ZoneId BUSINESS_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
+  private static final ZoneId BUSINESS_ZONE = BusinessCalendar.defaultZone();
 
   @Bean
   MonthlyChargeAdmission monthlyChargeAdmission(

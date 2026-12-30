@@ -19,6 +19,7 @@ import vn.edu.hust.dmhust.modules.finance.contract.FinanceBillingGuard;
 import vn.edu.hust.dmhust.modules.finance.domain.*;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.*;
 import vn.edu.hust.dmhust.platform.audit.AuditEntry;
+import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
 
 /**
  * Internal reading-correction command boundary. It is not an HTTP adapter: the caller supplies
@@ -41,7 +42,7 @@ import vn.edu.hust.dmhust.platform.audit.AuditEntry;
  */
 public final class ManageReadingCorrectionHandler {
   public static final String OPERATION = "READING_CORRECT_V1";
-  private static final ZoneId VIETNAM = ZoneId.of("Asia/Ho_Chi_Minh");
+  private static final ZoneId VIETNAM = BusinessCalendar.defaultZone();
 
   public record Command(
       UUID actor,
