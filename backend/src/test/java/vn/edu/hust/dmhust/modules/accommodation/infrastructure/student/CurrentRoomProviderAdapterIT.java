@@ -9,13 +9,11 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
-import org.springframework.test.context.TestPropertySource;
 import vn.edu.hust.dmhust.modules.accommodation.support.ResidencyIT;
 import vn.edu.hust.dmhust.modules.student.contract.CurrentRoomProvider;
 import vn.edu.hust.dmhust.modules.student.contract.CurrentRoomProvider.CurrentRoom;
 
-/** AC-S2-F14-008-03: the room the student home may show, with the adapter switched on. */
-@TestPropertySource(properties = "dms.accommodation.current-room.enabled=true")
+/** AC-S2-F14-008-03: the room the student home may show; application.yml turns the adapter on. */
 class CurrentRoomProviderAdapterIT extends ResidencyIT {
 
   private static final LocalDate JAN_31 = FEB_1.minusDays(1);

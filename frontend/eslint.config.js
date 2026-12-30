@@ -26,6 +26,19 @@ export default tseslint.config(
     },
   },
   {
+    // Every request goes through boundedFetch, whose deadline covers the body (S3-F20 DEF-04).
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/api/boundedFetch.ts', 'src/test/**', 'src/mocks/**', '**/*.test.{ts,tsx}'],
+    rules: {
+      'no-restricted-globals': ['error', { name: 'fetch', message: 'Use boundedFetch from src/api/boundedFetch.ts.' }],
+      'no-restricted-properties': [
+        'error',
+        { object: 'window', property: 'fetch', message: 'Use boundedFetch from src/api/boundedFetch.ts.' },
+        { object: 'globalThis', property: 'fetch', message: 'Use boundedFetch from src/api/boundedFetch.ts.' },
+      ],
+    },
+  },
+  {
     // Test helpers are never hot-reloaded.
     files: ['src/test/**', '**/*.test.{ts,tsx}'],
     rules: { 'react-refresh/only-export-components': 'off' },

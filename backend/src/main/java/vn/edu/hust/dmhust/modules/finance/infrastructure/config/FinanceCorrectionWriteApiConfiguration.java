@@ -16,9 +16,9 @@ import vn.edu.hust.dmhust.platform.audit.AuditRecorder;
 /**
  * The offered correction, adjustment and reopen writes (task list §2.3). Each route has its own
  * opt-in property and, like every other Finance route, is off when the property is not set to
- * {@code true}. The recalculation goes through the {@link MonthlyChargeAdmission} bean, so whatever
- * the admission reports for rent and utility applies here unchanged (utility is incomplete until a
- * full-room producer exists; such corrections are then refused without effect).
+ * {@code true}; {@code application.yml} switches them on (record 31). The recalculation goes
+ * through the {@link MonthlyChargeAdmission} bean, so whatever the admission reports for rent and
+ * utility applies here unchanged; a correction with an incomplete source is refused without effect.
  */
 @Configuration(proxyBeanMethods = false)
 public class FinanceCorrectionWriteApiConfiguration {

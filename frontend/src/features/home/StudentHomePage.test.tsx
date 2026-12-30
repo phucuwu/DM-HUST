@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { http } from 'msw'
 import { describe, expect, it } from 'vitest'
 import { server } from '../../mocks/server'
-import { signInAs } from '../../mocks/state'
+import { currentAccount, signInAs } from '../../mocks/state'
 import { failWith } from '../../test/helpers'
 import { renderApp } from '../../test/renderApp'
 
@@ -15,6 +15,15 @@ describe('US-S1-F06-004 student home', () => {
     expect(screen.getByText('Mã sinh viên 20213001')).toBeInTheDocument()
     expect(screen.getAllByText('Nguyễn Văn An').length).toBeGreaterThan(0)
     expect(screen.queryByText(/Ban quản lý đã cập nhật/)).not.toBeInTheDocument()
+  })
+
+  it('AC-S1-F06-004-03 says that the student has a room and links to it', async () => {
+    signInAs('an.nv213001@sis.hust.edu.vn')
+    currentAccount()!.home!.room = { state: 'ASSIGNED' }
+    renderApp('/')
+    expect(await screen.findByText('Bạn đang có phòng')).toBeInTheDocument()
+    expect(screen.queryByText('Chưa được xếp phòng')).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Xem phòng của tôi' })).toHaveAttribute('href', '/phong-cua-toi')
   })
 
   it('AC-S1-F06-004-03 shows the change notice with its date', async () => {

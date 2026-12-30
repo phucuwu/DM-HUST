@@ -45,7 +45,12 @@ final class FinanceSchemaFixtureSupport {
           "020-finance-billing-batch.xml",
           "020-finance-invoice-issued-indexes.xml",
           "021-finance-guard-read-indexes.xml",
-          "023-finance-payment-receipt-action.xml");
+          "023-finance-payment-receipt-action.xml",
+          "024-finance-payment-claims.xml",
+          "025-finance-receiving-instructions.xml",
+          "026-finance-receiving-qr.xml",
+          "027-finance-bank-receipt-verification.xml",
+          "028-finance-posting-corrections.xml");
 
   private FinanceSchemaFixtureSupport() {}
 

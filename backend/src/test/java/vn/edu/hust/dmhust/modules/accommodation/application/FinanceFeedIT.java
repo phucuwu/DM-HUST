@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.springframework.dao.InvalidDataAccessApiUsageException;
 import vn.edu.hust.dmhust.modules.accommodation.support.ClearanceIT;
 import vn.edu.hust.dmhust.modules.finance.contract.ReadinessBlock;
 
@@ -155,5 +156,47 @@ class FinanceFeedIT extends ClearanceIT {
     jobs.pollFinance();
     assertThat(position()).as("the refusal holds up no one").isEqualTo(2);
     assertThat(clearanceOf(other)).containsEntry("status", "FINAL");
+  }
+
+  @Test
+  @Tag("AC-S2-F14-006-04")
+  void aRefusalWrappedByARepositoryMovesTheFeedOnButAnyOtherMisuseDoesNot() {
+    UUID id = departed(room);
+    finance.change(studentOf(id));
+    finance.refusingWith(
+        new InvalidDataAccessApiUsageException("misuse", new IllegalStateException("a defect")));
+    jobs.pollFinance();
+    assertThat(position()).as("a failure is read again").isZero();
+
+    finance.refusingWith(
+        new InvalidDataAccessApiUsageException(
+            "wrapped", new IllegalArgumentException("Reference exceeds the committed head")));
+    jobs.pollFinance();
+
+    assertThat(position()).isEqualTo(1);
+    assertThat(clearanceOf(id))
+        .containsEntry("status", "PENDING")
+        .containsEntry("blocks", "[\"FINANCE_INCOMPLETE\"]");
+  }
+
+  @Test
+  @Tag("AC-S2-F14-006-07")
+  void aRefusalAfterFinalRaisesACautiousReviewItem() {
+    UUID id = cleared(room);
+    Map<String, Object> before = clearanceOf(id);
+    finance.refusing(true);
+    UUID event = finance.change(studentOf(id));
+
+    jobs.pollFinance();
+
+    assertThat(itemsOf(id))
+        .as("no answer from Finance proves nothing, so staff are asked to look")
+        .singleElement()
+        .satisfies(item ->
+            assertThat(item)
+                .containsEntry("finance_event_id", event)
+                .containsEntry("blocks", "[\"FINANCE_INCOMPLETE\"]"));
+    assertThat(clearanceOf(id)).as("still final").isEqualTo(before);
+    assertThat(position()).isEqualTo(1);
   }
 }
