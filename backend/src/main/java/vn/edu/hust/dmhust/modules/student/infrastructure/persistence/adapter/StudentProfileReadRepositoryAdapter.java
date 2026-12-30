@@ -1,6 +1,5 @@
 package vn.edu.hust.dmhust.modules.student.infrastructure.persistence.adapter;
 
-import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -9,6 +8,7 @@ import java.util.UUID;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
+import vn.edu.hust.dmhust.modules.student.application.port.read.HomeProfileRow;
 import vn.edu.hust.dmhust.modules.student.application.port.read.StudentProfileReadRepository;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileRow;
 import vn.edu.hust.dmhust.modules.student.domain.ProfileStatus;
@@ -48,11 +48,10 @@ public class StudentProfileReadRepositoryAdapter implements StudentProfileReadRe
         .findFirst();
   }
 
+  // TRACE: US-S1-F03-006 AC-S1-F03-006-01 US-S1-F03-010 AC-S1-F03-010-01
   @Override
-  public Optional<Instant> historyLastViewedAt(UUID accountId) {
-    return jpa.findByAccountId(accountId)
-        .map(StudentEntity::getHistoryLastViewedAt)
-        .filter(java.util.Objects::nonNull);
+  public Optional<HomeProfileRow> findHomeProfile(UUID accountId) {
+    return jpa.findHomeProfileByAccountId(accountId);
   }
 
   /**

@@ -37203,6 +37203,16 @@
       ]
     },
     {
+      "id": "CODE-S1-F03-050",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/persistence/adapter/StudentProfileReadRepositoryAdapter.java",
+      "symbol": "StudentProfileReadRepositoryAdapter#findHomeProfile",
+      "ac_ids": [
+        "AC-S1-F03-006-01",
+        "AC-S1-F03-010-01"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "CODE-S1-F03-021",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/application/home/ReadHomeHandler.java",
       "symbol": "ReadHomeHandler#notice",
@@ -51270,6 +51280,16 @@
       "br_ids": []
     },
     {
+      "id": "TC-S1-F03-010-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/AdminChangeNoticeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.AdminChangeNoticeIT",
+      "method": "aChangeAtTheExactHistoryViewTimeIsAlreadySeen",
+      "ac_ids": [
+        "AC-S1-F03-010-02"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "TC-S1-F03-010-02",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/AdminChangeNoticeIT.java",
       "class_name": "vn.edu.hust.dmhust.modules.student.application.AdminChangeNoticeIT",
@@ -51642,6 +51662,16 @@
       "method": "profilesBeforeApprovalAreNotFoundForAccommodationFinanceAndMaintenance",
       "ac_ids": [
         "AC-S1-F03-005-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-006-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/StudentHomeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.StudentHomeIT",
+      "method": "homeReadsOneSummaryEvenWhenTheProfileIsMissing",
+      "ac_ids": [
+        "AC-S1-F03-006-01"
       ],
       "br_ids": []
     },
