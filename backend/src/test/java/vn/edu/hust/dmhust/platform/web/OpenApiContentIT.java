@@ -18,6 +18,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
+import vn.edu.hust.dmhust.support.EnableAllOptInRoutes;
 import vn.edu.hust.dmhust.support.PostgresIT;
 import vn.edu.hust.fixtures.FixtureSecurity;
 
@@ -29,6 +30,7 @@ import vn.edu.hust.fixtures.FixtureSecurity;
  */
 @AutoConfigureMockMvc
 @ActiveProfiles("local")
+@EnableAllOptInRoutes
 class OpenApiContentIT extends PostgresIT {
 
   private static final List<String> ENVELOPE_SCHEMAS =
@@ -191,10 +193,44 @@ class OpenApiContentIT extends PostgresIT {
           "GET /api/clearances/{clearanceId}",
           "GET /api/clearance-review-items",
           "POST /api/clearance-review-items/{reviewItemId}/resolve",
-          "POST /api/room-assignments");
+          "POST /api/room-assignments",
+          // S2-F15 Finance routes, each behind its own dms.finance.*.enabled property, all on here
+          // (S3-F21 AC-S3-F21-001-01; EnableAllOptInRoutes)
+          "POST /api/finance/balance-references",
+          "GET /api/finance/billing-results/{resultId}",
+          "GET /api/finance/billing-results/{resultId}/history",
+          "POST /api/finance/billing-results/{resultId}/reopen",
+          "GET /api/finance/evidence/{evidenceId}",
+          "GET /api/finance/evidence/{evidenceId}/content",
+          "POST /api/finance/evidence",
+          "POST /api/finance/invoices/{invoiceId}/adjustments",
+          "GET /api/finance/invoices/{invoiceId}",
+          "GET /api/finance/invoices",
+          "GET /api/finance/invoices/{invoiceId}/adjustments",
+          "POST /api/finance/meters/{meterId}/assignments",
+          "GET /api/finance/meters/{meterId}/assignments",
+          "POST /api/finance/meters",
+          "GET /api/finance/meters",
+          "GET /api/finance/meters/{meterId}",
+          "GET /api/finance/meter-imports/{importId}",
+          "GET /api/finance/meter-imports/{importId}/rows",
+          "POST /api/finance/meter-imports/{importId}/accept",
+          "POST /api/finance/meter-imports",
+          "POST /api/finance/meter-imports/{importId}/resubmissions",
+          "POST /api/finance/meter-replacements",
+          "GET /api/finance/readings",
+          "GET /api/finance/readings/{readingId}/history",
+          "POST /api/finance/readings/{readingId}/corrections",
+          "GET /api/finance/utility-tariffs",
+          "GET /api/finance/utility-tariffs/{tariffId}",
+          "GET /api/finance/utility-tariffs/{tariffId}/history",
+          "POST /api/finance/utility-tariffs",
+          "POST /api/finance/utility-tariffs/{tariffId}/amendments");
 
   @Test
   @Tag("AC-S1-F01-003-06")
+  @Tag("AC-S3-F21-001-01")
+  @Tag("AC-S3-F21-001-03")
   void thePackagedServiceDocumentsOnlyImplementedOperations() throws Exception {
     JsonNode paths = apiDocs().get("paths");
     assertThat(paths.isObject()).isTrue();
@@ -260,6 +296,75 @@ class OpenApiContentIT extends PostgresIT {
     Files.writeString(output, json.writerWithDefaultPrettyPrinter().writeValueAsString(doc));
     assertThat(Files.isRegularFile(output)).isTrue();
     assertThat(Files.size(output)).isGreaterThan(0L);
+  }
+
+  /**
+   * AC-S3-F21-001-01 and 001-02: every opt-in operation names its property; every operation is
+   * either marked public or carries the session requirement with 401 and 403; every operation that
+   * takes input lists 400 and every operation with a path variable lists 404.
+   */
+  @Test
+  @Tag("AC-S3-F21-001-01")
+  @Tag("AC-S3-F21-001-02")
+  void everyOperationDocumentsAccessOptInAndErrors() throws Exception {
+    JsonNode doc = apiDocs();
+    assertThat(doc.at("/components/securitySchemes/dmsSession/in").asText()).isEqualTo("cookie");
+    List<String> problems = new ArrayList<>();
+    int optIn = 0;
+    for (var path : doc.path("paths").properties()) {
+      for (var entry : path.getValue().properties()) {
+        String id = entry.getKey().toUpperCase() + " " + path.getKey();
+        JsonNode op = entry.getValue();
+        JsonNode responses = op.path("responses");
+        boolean open = op.path("x-dms-public").asBoolean(false);
+        if (path.getKey().startsWith("/api/finance/") && !path.getKey().contains("debt-report")) {
+          if (!op.path("x-dms-opt-in").asText().startsWith("dms.finance.")) {
+            problems.add(id + ": no x-dms-opt-in");
+          } else {
+            optIn++;
+          }
+        }
+        if (!open) {
+          if (!op.path("security").toString().contains("dmsSession")) {
+            problems.add(id + ": no session requirement");
+          }
+          for (String status : List.of("401", "403")) {
+            if (!responses.has(status)) {
+              problems.add(id + ": no " + status);
+            }
+          }
+        }
+        boolean takesInput = op.has("requestBody") || op.path("parameters").size() > 0;
+        if (takesInput && !responses.has("400")) {
+          problems.add(id + ": no 400");
+        }
+        if (path.getKey().contains("{") && !responses.has("404")) {
+          problems.add(id + ": no 404");
+        }
+      }
+    }
+    assertThat(problems).isEmpty();
+    assertThat(optIn).isEqualTo(30);
+  }
+
+  /**
+   * AC-S3-F21-001-03: the published copy {@code docs/api/openapi.json} equals the live document.
+   * Regenerate it with {@code -Ddms.docs.write-published=true}.
+   */
+  @Test
+  @Tag("AC-S3-F21-001-03")
+  void thePublishedCopyMatchesTheLiveDocument() throws Exception {
+    String live = json.writerWithDefaultPrettyPrinter().writeValueAsString(apiDocs()) + "\n";
+    Path root = Files.isDirectory(Path.of("backend")) ? Path.of(".") : Path.of("..");
+    Path published = root.resolve("docs/api/openapi.json");
+    if (Boolean.getBoolean("dms.docs.write-published")) {
+      Files.createDirectories(published.getParent());
+      Files.writeString(published, live);
+    }
+    assertThat(Files.isRegularFile(published)).as(published.toString()).isTrue();
+    assertThat(json.readTree(Files.readString(published)))
+        .as("docs/api/openapi.json is stale; rerun with -Ddms.docs.write-published=true")
+        .isEqualTo(json.readTree(live));
   }
 
   private JsonNode apiDocs() throws Exception {
