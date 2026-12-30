@@ -22,7 +22,7 @@ describe('US-S2-F27-003 tariffs', () => {
     const sent = record()
     open(`/tai-chinh/cong-to/${METER_E}`)
     const table = await tariffTable()
-    expect(rows(table).map((r) => r.textContent)).toEqual(['01/20993200.5Có hiệu lực', '01/2098—Đã hủy', '12/20263000Có hiệu lực'])
+    expect(rows(table).map((r) => [...r.querySelectorAll('td')].slice(0, 3).map((c) => c.textContent).join(''))).toEqual(['01/20993200.5Có hiệu lực', '01/2098—Đã hủy', '12/20263000Có hiệu lực'])
     expect(sent.find((s) => s.path === '/utility-tariffs')!.query.get('meterAssignmentId')).toBe(ASSIGNMENT_E)
   })
 

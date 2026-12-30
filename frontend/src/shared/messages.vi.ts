@@ -998,6 +998,13 @@ export const finance = {
   lost: 'Chưa nhận được phản hồi từ hệ thống. Nhấn "Thử lại" để gửi lại đúng yêu cầu này, không bị ghi hai lần.',
   retry: 'Thử lại',
   unitMoney: 'đ',
+  replace: {
+    action: 'Thay công tơ',
+    newMeter: 'Công tơ mới',
+    boundary: 'Thời điểm thay (giờ Việt Nam)',
+    oldValue: 'Số cuối của công tơ cũ',
+    newValue: 'Số đầu của công tơ mới',
+  },
   tooLong: (max: number) => `Tối đa ${max} ký tự.`,
   reference: {
     at: 'Số liệu tại thời điểm',
@@ -1209,6 +1216,13 @@ export const finance = {
   tariff: {
     title: 'Đơn giá',
     add: 'Thêm đơn giá',
+    history: 'Lịch sử',
+    historyTitle: (month: string) => `Lịch sử đơn giá tháng ${month}`,
+    change: 'Đổi giá',
+    changeTitle: (month: string) => `Đổi giá tháng ${month}`,
+    cancel: 'Hủy',
+    cancelTitle: (month: string) => `Hủy đơn giá tháng ${month}`,
+    cancelConfirm: 'Hủy đơn giá',
     month: 'Tháng áp dụng',
     price: 'Đơn giá (đ)',
     state: 'Trạng thái',

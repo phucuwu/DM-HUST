@@ -238,6 +238,47 @@ const historyOf = (readingId: string) => {
 const currentReadings = () => [...new Set(financeData.readings.map((r) => r.readingId))].map((x) => historyOf(x).slice(-1)[0])
 
 export const financeHandlers: HttpHandler[] = [
+  command<{ assignmentId: string; expectedRevision: string; newMeterId: string; boundary: string; evidenceReference: string; reason: string }>(
+    '/meter-replacements',
+    201,
+    ['requestId', 'assignmentId', 'expectedRevision', 'newMeterId', 'boundary', 'evidenceReference', 'reason'],
+    (body) => {
+      const old = financeData.assignments.find((a) => a.id === body.assignmentId) ?? missing()
+      const next = meterOf(body.newMeterId)
+      if (old.effectiveTo !== null || old.revision !== body.expectedRevision) conflict('METER_ASSIGNMENT_CONFLICT')
+      const proof = JSON.parse(evidenceOf(body.evidenceReference, 'REPLACEMENT', 'evidenceReference').content) as { oldMeterId: string; newMeterId: string; effectiveBoundary: string }
+      if (proof.oldMeterId !== old.meterId || proof.newMeterId !== next.id || proof.effectiveBoundary !== body.boundary || next.utility !== meterOf(old.meterId).utility) conflict('METER_SOURCE_CONFLICT')
+      old.effectiveTo = body.boundary
+      old.revision = crypto.randomUUID()
+      const opened = { id: crypto.randomUUID(), meterId: next.id, roomId: old.roomId, effectiveFrom: body.boundary, effectiveTo: null, revision: crypto.randomUUID() }
+      financeData.assignments.push(opened)
+      for (const m of [meterOf(old.meterId), next]) m.revision = String(Number(m.revision) + 1)
+      return { closedAssignmentId: old.id, openedAssignmentId: opened.id, roomId: old.roomId, oldMeterId: old.meterId, newMeterId: next.id, boundary: body.boundary, oldFinalReadingId: crypto.randomUUID(), newOpeningReadingId: crypto.randomUUID(), evidenceReference: body.evidenceReference }
+    },
+  ),
+  read('/utility-tariffs/:tariffId/history', ({ tariffId }, request) => {
+    const all = financeData.tariffs.filter((x) => x.id === tariffId)
+    return paged(all.length ? all : missing(), request)
+  }),
+  command<{ expectedRevision: string; sourceCorrectionId: string; action: string; unitPrice: string | null; reason: string; evidenceReference: string }>(
+    '/utility-tariffs/:tariffId/amendments',
+    201,
+    ['requestId', 'expectedRevision', 'sourceCorrectionId', 'action', 'unitPrice', 'reason', 'evidenceReference'],
+    (body, { tariffId }) => {
+      const current = latest(tariffId) ?? missing()
+      if (body.action === 'CORRECT_EFFECTIVE') conflict('TARIFF_CONFLICT')
+      if (!['SUPERSEDE_FUTURE', 'CANCEL_FUTURE'].includes(body.action)) invalid('action')
+      const cancel = body.action === 'CANCEL_FUTURE'
+      if (cancel !== (body.unitPrice === null) || (body.unitPrice !== null && !PRICE.test(body.unitPrice))) invalid('unitPrice')
+      if (!body.reason.trim() || body.reason.length > 1000) invalid('reason')
+      evidenceOf(body.evidenceReference, 'CORRECTION', 'evidenceReference')
+      if (body.expectedRevision !== current.revision) conflict('REVISION_CONFLICT')
+      if (current.cancelled || current.effectiveMonth <= `${mockNow().toISOString().slice(0, 7)}-01`) conflict('TARIFF_CONFLICT')
+      const next = { ...current, unitPrice: body.unitPrice, cancelled: cancel, revision: String(Number(current.revision) + 1) }
+      financeData.tariffs.push(next)
+      return next
+    },
+  ),
   command<{ asOf: string }>('/balance-references', 201, ['requestId', 'asOf'], (body) => {
     if (Number.isNaN(Date.parse(body.asOf)) || Date.parse(body.asOf) > mockNow().getTime()) invalid('asOf')
     const reference = { id: crypto.randomUUID(), asOf: body.asOf, ledgerRevision: '1' }

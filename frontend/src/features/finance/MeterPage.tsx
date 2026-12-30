@@ -14,6 +14,7 @@ import { BackLink, DetailState, Table } from '../housing/shared'
 import { AssignDialog } from './AssignDialog'
 import { finance, financeKeys } from './api'
 import { RoomName } from './names'
+import { ReplaceDialog } from './ReplaceDialog'
 import { TariffSection } from './TariffSection'
 
 export function MeterPage() {
@@ -34,9 +35,12 @@ function Details({ meter }: { meter: Meter }) {
   })
   const [assigning, setAssigning] = useState(false)
   const [chosen, setChosen] = useState<string | null>(null)
+  const [replacing, setReplacing] = useState<string | null>(null)
   const items = assignments.data?.items ?? []
   // Tariffs belong to an assignment; the open one unless another is chosen.
   const shown = items.find((a) => a.id === chosen) ?? items.find((a) => a.effectiveTo === null) ?? items[items.length - 1]
+
+  const replaced = items.find((a) => a.id === replacing)
 
   return (
     <>
@@ -70,9 +74,16 @@ function Details({ meter }: { meter: Meter }) {
                     <td className={cell}>{formatDateTime(a.effectiveFrom)}</td>
                     <td className={cell}>{a.effectiveTo ? formatDateTime(a.effectiveTo) : t.assignment.open}</td>
                     <td className={cell}>
-                      <button type="button" aria-pressed={a.id === shown?.id} className={button} onClick={() => setChosen(a.id)}>
-                        {t.tariff.title}
-                      </button>
+                      <div className="flex flex-wrap gap-2">
+                        <button type="button" aria-pressed={a.id === shown?.id} className={button} onClick={() => setChosen(a.id)}>
+                          {t.tariff.title}
+                        </button>
+                        {a.effectiveTo === null && (
+                          <button type="button" className={button} onClick={() => setReplacing(a.id)}>
+                            {t.replace.action}
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -84,6 +95,7 @@ function Details({ meter }: { meter: Meter }) {
 
       {shown && <TariffSection key={shown.id} meter={meter} assignment={shown} />}
       {assigning && <AssignDialog meter={meter} onClose={() => setAssigning(false)} />}
+      {replaced && <ReplaceDialog meter={meter} assignment={replaced} onClose={() => setReplacing(null)} />}
     </>
   )
 }

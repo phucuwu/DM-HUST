@@ -717,6 +717,13 @@ export const en: Dictionary = {
     lost: 'No answer from the system yet. Press "Try again" to send this same request; it will not be recorded twice.',
     retry: 'Try again',
     unitMoney: 'VND',
+    replace: {
+      action: 'Replace meter',
+      newMeter: 'New meter',
+      boundary: 'Replaced at (Vietnam time)',
+      oldValue: 'Final value of the old meter',
+      newValue: 'Opening value of the new meter',
+    },
     tooLong: (max: number) => `At most ${max} characters.`,
     reference: {
       at: 'Figures at a past time',
@@ -928,6 +935,13 @@ export const en: Dictionary = {
     tariff: {
       title: 'Tariffs',
       add: 'Add tariff',
+      history: 'History',
+      historyTitle: (month: string) => `Tariff history of ${month}`,
+      change: 'Change price',
+      changeTitle: (month: string) => `Change the price of ${month}`,
+      cancel: 'Cancel',
+      cancelTitle: (month: string) => `Cancel the tariff of ${month}`,
+      cancelConfirm: 'Cancel tariff',
       month: 'Effective month',
       price: 'Unit price (VND)',
       state: 'State',

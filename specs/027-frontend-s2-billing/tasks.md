@@ -51,8 +51,8 @@ Tests first, one Vitest test per AC named with its ID. No code before T001 to T0
 
 ## Phase 7: Replacement and tariff changes (US-011, US-012)
 
-- [ ] T023 [US11] Tests AC-S2-F27-011-01 and 011-02 in `features/finance/replacement.test.tsx`; `ReplaceDialog.tsx` (needs D-01 answered)
-- [ ] T024 [US12] Tests AC-S2-F27-012-01 to 012-03 in `features/finance/amendment.test.tsx`; history and amend dialogs
+- [x] T023 [US11] Tests AC-S2-F27-011-01 and 011-02 in `features/finance/replacement.test.tsx`; `ReplaceDialog.tsx` (needs D-01 answered)
+- [x] T024 [US12] Tests AC-S2-F27-012-01 to 012-03 in `features/finance/amendment.test.tsx`; history and amend dialogs
 
 ## Phase 8: Results and linked corrections (US-013, not in this delivery: OPEN-FE-3)
 
