@@ -320,7 +320,7 @@ Production code lives under `backend/src/main/java/vn/edu/hust/dmhust/`, tests u
 | S2 catalog and scope | 009-01, 009-02, 003-04 | None left for 009-01 and 009-02: both `ready` ([DEC9] Q8-BA-1); operations on `main` (PR #69); A's `AccommodationScope` on `main` (PR #82), its use confirmed ([DEC9] Q8-A-2). 003-04 (transfer authority) was not in Q8-BA-1: its blocker OPEN-02 is delivered, and it waits for the PO's acceptance with S4 | D adds no code of its own; the two ACs are proved by the staff endpoints of S3 onwards |
 | S3 allocation | 001-01 to 001-12 | B (r2 text approved by the lead and D, [DEC9] Q8-LD-1, Q8-D-1; interfaces on `main` since PR #123, 2026-12-18, so 001-01 to 001-05 and 001-12 are `ready` in spec revision 12; B's implementations on `main` since 2026-12-28 (PR #194 for the queue, PR #195 for the claim)); architect (G6 of the S3 schema in a schema-only PR, Q8-LD-2); frontend lead (S3 HTTP shapes, Q8-FE-1); lead (G5 of the S3 tasks, Q8-LD-3). PO acceptance done (Q8-BA-1); A's eligibility and scope delivered | G6 passed, the HTTP shapes frozen and the S3 tasks reviewed; end-to-end proof once B's implementations are on `main`. Tasks: Phase 8 (T051 to T076), draft for G5 |
 | S4 arrival, moves, departure, cancellations | 002-*, 003-*, 004-04, 004-05, 005-*, 006-01, 006-02, 006-06, 009-05 | S3; C (billing guard port, OPEN-15: on `main` since PR #62, not agreed; finance schema in the master since PR #169, so FC-1 is resolved; `student` tier lock first, FC-2); PO acceptance | S3 merged; FC-2 resolved; C's revision agreed |
-| S5 clearance | 006-03 to 006-05, 006-07, 006-08 | C (readiness query C-10, OPEN-03, FC-3; the feed is on `main` since PR #62); lead (OPEN-24 operation); G6 | C's readiness query delivered and agreed. 2026-12-30: interface on `main` (PR #253), D's answers given ([DEC16]); later that day agreed (records 29 and 31) and implemented on `main`. Left: the approvals of T123. Tasks: Phase 14 |
+| S5 clearance | 006-03 to 006-05, 006-07, 006-08 | C (readiness query C-10, OPEN-03, FC-3; the feed is on `main` since PR #62); lead (OPEN-24 operation); G6 | C's readiness query delivered and agreed. 2026-12-30: interface on `main` (PR #253), D's answers given ([DEC16]); later that day agreed (records 29 and 31) and implemented on `main`. Approved by [DEC18]. Tasks: Phase 14 |
 | S6 corrections and reversals | 007-*, 008-04 | C (OPEN-15; `REVERSED` segments in C-09, FC-5); G6; frontend lead review of HTTP v1.1 | All recorded |
 | S7 consumers | 009-04, 009-06, 008-03, occupancy switch | PO (009-04 and 009-06; the code of 009-06 is on `main`, PR #168); A (OPEN-23, the 2.08 feed, delegated to A by [DEC11] D-2: mapping of outcome kinds, [DEC6] Q-A-2; OPEN-11 `StudentHome`); C (the map keys of `ReadMonthlyRentHandler`, FC-5; C-09 itself is implemented); lead (owner of `EffectiveHousingFactsPort`, FC-6) | Each part separately |
 
@@ -373,6 +373,7 @@ US8:  T027 OwnRoomAssignmentReadIT  |  T028 MeRoomAssignmentApiIT
 [DEC15]: ../../backend/docs/reviews/sprint2/26-approval-record-s2-f14.md
 [DEC16]: ../../backend/docs/reviews/sprint2/28-approval-record-s2-f14.md
 [DEC17]: ../../backend/docs/reviews/sprint2/32-approval-record-s2-f14.md
+[DEC18]: ../../backend/docs/reviews/sprint2/33-approval-record-s2-f14.md
 [DEC11]: ../../backend/docs/reviews/sprint2/22-approval-record-s2-f17.md
 
 ---
@@ -740,8 +741,9 @@ Both ACs are `blocked` and have no `approval_ref`. **No remaining code task of t
 
 ### Gate and foundation
 
-- [ ] T123 Entry gate, before the S5 PR leaves draft, each by a numbered record or a merged PR: C's agreement to [DEC16] and its implementation (Q17-C-1, Q17-C-2); the lead on this phase (G5, Q17-LD-1) and R-5 (Q17-LD-2); G6 for `accommodation-018` to `020` (Q17-AR-1); the PO's acceptance of the five ACs (Q17-PO-1); the BA on Q17-BA-1 and Q17-BA-2; the DTOs of T-17 to T-19 (Q17-FE-1); A on the new operation and the audit events (Q17-A-1, Q17-A-2).
+- [x] T123 Entry gate, before the S5 PR leaves draft, each by a numbered record or a merged PR: C's agreement to [DEC16] and its implementation (Q17-C-1, Q17-C-2); the lead on this phase (G5, Q17-LD-1) and R-5 (Q17-LD-2); G6 for `accommodation-018` to `020` (Q17-AR-1); the PO's acceptance of the five ACs (Q17-PO-1); the BA on Q17-BA-1 and Q17-BA-2; the DTOs of T-17 to T-19 (Q17-FE-1); A on the new operation and the audit events (Q17-A-1, Q17-A-2).
   - **2026-12-30:** met for C (Q17-C-1 and Q17-C-2: record 29, C-R0 to C-R2) and for R-5 (Q17-LD-2: record 31). Open: Q17-LD-1, Q17-AR-1, Q17-PO-1, Q17-BA-1, Q17-BA-2, Q17-FE-1, Q17-A-1 and Q17-A-2. Record 31 also moves the integration of #260 to A; D did it on the user's instruction, so A reviews it.
+  - **2026-12-30 (later):** met for the others by [DEC18], relayed by the user. The jobs are switched on with it.
 - [x] T124 Bring `data-model.md` (sections 3, 4 and 7), `plan.md` (lock order, files) and `research.md` R-07 in line with S5-D1 to S5-D5. Propose the DTOs of T-17 to T-19 in `http-api.md` and `accommodation-api.yaml` as `PROPOSED`.
 - [x] T125 Schema, with fresh, upgrade, constraint and rollback cases in `AccommodationMigrationIT`. New files only; `accommodation-016` is applied and is never edited.
   - `accommodation-018`: the columns of S5-D1, all null or all set; no category on a FINAL clearance.
@@ -796,7 +798,7 @@ Both ACs are `blocked` and have no `approval_ref`. **No remaining code task of t
 
 ### Open questions, with D's default
 
-The user confirmed these defaults for D on 2026-12-30 ([DEC17]). They pass no gate; the addressees' answers are still open, except Q17-C-1, Q17-C-2 and Q17-LD-2.
+The user confirmed these defaults for D on 2026-12-30 ([DEC17]). Later that day the user relayed that every addressee agrees ([DEC18]).
 
 | ID | To | Question | D's default |
 | --- | --- | --- | --- |

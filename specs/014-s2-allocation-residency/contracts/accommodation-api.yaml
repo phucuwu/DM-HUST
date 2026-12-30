@@ -652,7 +652,7 @@ paths:
   /api/clearances:
     get:
       operationId: listClearances
-      x-status: PROPOSED
+      x-status: FROZEN
       x-review: Proposed by D (tasks.md T124); the frontend lead's review is open (Q17-FE-1)
       x-merge-blocked-by: [frontend lead review, G4, G5, G6]
       x-operation: CLEARANCE_READ
@@ -679,7 +679,7 @@ paths:
   /api/clearances/{clearanceId}:
     get:
       operationId: readClearance
-      x-status: PROPOSED
+      x-status: FROZEN
       x-review: Proposed by D (tasks.md T124); the frontend lead's review is open (Q17-FE-1)
       x-merge-blocked-by: [frontend lead review, G4, G5, G6]
       x-operation: CLEARANCE_READ
@@ -704,7 +704,7 @@ paths:
   /api/clearance-review-items:
     get:
       operationId: listClearanceReviewItems
-      x-status: PROPOSED
+      x-status: FROZEN
       x-review: Proposed by D (tasks.md T124); the frontend lead's review is open (Q17-FE-1)
       x-merge-blocked-by: [frontend lead review, G4, G5, G6]
       x-operation: CLEARANCE_READ
@@ -730,7 +730,7 @@ paths:
   /api/clearance-review-items/{reviewItemId}/resolve:
     post:
       operationId: resolveClearanceReviewItem
-      x-status: PROPOSED
+      x-status: FROZEN
       x-review: Proposed by D (tasks.md T124); the frontend lead's review is open (Q17-FE-1)
       x-merge-blocked-by: [frontend lead review, G4, G5, G6]
       x-operation: CLEARANCE_REVIEW_RESOLVE
@@ -1045,7 +1045,7 @@ components:
         clearance: {$ref: '#/components/schemas/DepartureClearance'}
     Clearance:
       type: object
-      x-status: PROPOSED
+      x-status: FROZEN
       description: T-17; no amount, invoice, payment or finance identifier. blockingCategories and referenceTime are null before the first evaluation
       required: [id, stayId, status, openedAt, blockingCategories, referenceTime, finalizedAt, room, student]
       properties:
@@ -1060,7 +1060,7 @@ components:
         student: {$ref: '#/components/schemas/StudentLabel'}
     ClearancePage:
       type: object
-      x-status: PROPOSED
+      x-status: FROZEN
       description: Common page
       required: [items, page, size, totalElements, totalPages]
       properties:
@@ -1071,7 +1071,7 @@ components:
         totalPages: {type: integer}
     ClearanceReviewItem:
       type: object
-      x-status: PROPOSED
+      x-status: FROZEN
       description: T-18 and T-19; a finance change after the clearance became FINAL
       required: [id, clearanceId, stayId, raisedAt, blockingCategories, resolvedAt, resolvedBy, note, room, student]
       properties:
@@ -1087,7 +1087,7 @@ components:
         student: {$ref: '#/components/schemas/StudentLabel'}
     ClearanceReviewItemPage:
       type: object
-      x-status: PROPOSED
+      x-status: FROZEN
       description: Common page
       required: [items, page, size, totalElements, totalPages]
       properties:

@@ -293,7 +293,7 @@ No code starts for a slice until its rows below are approved by a human and reco
 | C-03 with the DR-39 lock tier, C-04 | A, B, D, lead | S2, S3 | Delivered on `main`: C-03 as A's C-01 r1.1 (PR #47), C-04 as A's `AccommodationScope` (PR #82). Agreed at `backend/docs/reviews/sprint2/07-approval-record-s2-f12.md` X-1 and X-3 |
 | C-09 (with the billing guard), C-10, C-6 feed | C, D, lead | S4 to S6 | Decided ([DEC5] C-1 to C-4, C-6). On `main` (PR #62): the guard, the declared facts port and the feed; C-10 is on `main` since 2026-12-30. FC-1 is resolved (PR #169); FC-2 and FC-5 are agreed ([DEC15]); FC-3 (C-10) is resolved; FC-6 has C's adapter on `main` |
 | C-11, C-15 | A, D, lead | S7 | Declared by A (PR #119), implementation delegated to A by D. C-15 on `main` (PR #168); C-11 follows the S3 schema |
-| OPEN-24: operation for resolving a review item | Lead, A, PO | S5 | Open |
+| OPEN-24: operation for resolving a review item | Lead, A, PO | S5 | Resolved: `CLEARANCE_REVIEW_RESOLVE` ([DEC15] Q12-LD-3, record 33) |
 | Operations (L-4), changelog order (L-10), `btree_gist` (L-11), timeout policy (L-12) | Lead | S2, S3 | On `main` since PR #69 (2026-12-10, re-applying #61); `btree_gist` still needs G6 |
 | Constitution order (R-01) | Lead | S3 | Delivered: constitution 2.3.0 and 2.4.0 §V on `main` |
 | Lock of [DEC2] to [DEC6] | Authorized human | Registry (G3, G8) | Due before S1 merges ([DEC6] Q-BA-2); not in `source-lock.json` on 2026-12-09. The checker patch (OPEN-12) is on `main` |
