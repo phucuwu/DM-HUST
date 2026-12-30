@@ -441,12 +441,102 @@ class PaymentOwnerIT {
     });
   }
 
+  @Test
+  @Tag("AC-S2-F16-001-02")
+  @Tag("AC-S2-F16-006-02")
+  @Tag("BR-AUTH-03")
+  @Tag("BR-AUTH-04")
+  @Tag("BR-AUTH-195")
+  @Tag("BR-S2-NOT-01")
+  @Tag("BR-S2-NOT-02")
+  void resolvesOnlyAuthorizedInvoicesForPaymentActionTargets() throws Exception {
+    var first = approvedStudent("f16-link-first", "STUDYING");
+    var second = approvedStudent("f16-link-second", "STUDYING");
+    var reviewer = sessions.staff("f16-link-reviewer", RoleCode.FINANCE_STAFF);
+    UUID from = issue(first, LocalDate.of(2026, 11, 1), 100);
+    UUID to = issue(second, LocalDate.of(2026, 11, 1), 100);
+    UUID sameOwner = issue(second, LocalDate.of(2026, 12, 1), 100);
+    UUID account = historyReceivingAccount();
+    var initial =
+        postHistoryReceipt(
+            reviewer, account, historyClaim(first, from, "30"), "FT-LINK-" + UUID.randomUUID());
+    String active = initial.path("activePostingId").asText();
+    UUID target = historyClaim(second, to, "30");
+    var move = correctHistoryPosting(reviewer, active, Map.of("targetClaimId", target));
+    String path = actionInvoicesPath(move, "correctedPostingId");
+    assertInvoiceEffect(path, first, from, "REVERSED");
+    assertInvoiceEffect(path, second, to, "CREDITED");
+
+    var foreign = approvedStudent("f16-link-foreign", "STUDYING");
+    var denied = read(path, foreign);
+    var missing = read("/api/me/payment-actions/" + UUID.randomUUID() + "/invoices", foreign);
+    assertThat(denied.getStatus()).isEqualTo(404);
+    assertThat(denied.getContentAsString()).isEqualTo(missing.getContentAsString());
+    assertThat(missing.getStatus()).isEqualTo(404);
+    assertThat(read(path, reviewer).getStatus()).isEqualTo(403);
+    assertThat(read(path, null).getStatus()).isEqualTo(401);
+
+    var next =
+        correctHistoryPosting(
+            reviewer,
+            move.path("correctedPostingId").asText(),
+            Map.of("targetClaimId", historyClaim(second, sameOwner, "30")));
+    String samePath = actionInvoicesPath(next, "correctedPostingId");
+    assertThat(data(read(samePath, second), 200).values())
+        .containsExactlyInAnyOrder(
+            invoiceEffect(to, "REVERSED"), invoiceEffect(sameOwner, "CREDITED"));
+
+    var reverse =
+        correctHistoryPosting(reviewer, next.path("correctedPostingId").asText(), Map.of());
+    assertInvoiceEffect(
+        actionInvoicesPath(reverse, "reversalPostingId"), second, sameOwner, "REVERSED");
+  }
+
+  private JsonNode correctHistoryPosting(
+      TestSessions.Session reviewer, String active, Map<String, Object> fields) throws Exception {
+    var body = new java.util.HashMap<>(fields);
+    body.put("requestId", UUID.randomUUID());
+    body.put("reason", "Fixture correction");
+    return data(
+        historyCommand("/api/finance/postings/" + active + "/correct", reviewer, body), 200);
+  }
+
+  private String actionInvoicesPath(JsonNode correction, String field) {
+    UUID action =
+        jdbc.queryForObject(
+            "SELECT source_id FROM finance_ledger_event WHERE id=?",
+            UUID.class,
+            UUID.fromString(correction.path(field).asText()));
+    return "/api/me/payment-actions/" + action + "/invoices";
+  }
+
+  private void assertInvoiceEffect(
+      String path, TestSessions.Session actor, UUID invoice, String effect) throws Exception {
+    assertThat(data(read(path, actor), 200).values())
+        .containsExactly(invoiceEffect(invoice, effect));
+  }
+
+  private JsonNode invoiceEffect(UUID invoice, String effect) {
+    return json.createObjectNode().put("invoiceId", invoice.toString()).put("effect", effect);
+  }
+
   private UUID historyReceivingAccount() {
+    return historyReceivingAccount("0000000178", "2026-12-28T00:00:00Z");
+  }
+
+  private UUID historyReceivingAccount(String accountNumber, String effectiveFrom) {
+    var existing =
+        jdbc.queryForList(
+            "SELECT id FROM finance_receiving_account WHERE bank='MB' AND account_number=?",
+            UUID.class,
+            accountNumber);
+    if (!existing.isEmpty()) return existing.getFirst();
     UUID account = UUID.randomUUID();
     jdbc.update(
-        "INSERT INTO finance_receiving_account(id, bank, account_number) VALUES (?, 'MB', '0000000178')",
-        account);
-    Instant start = Instant.parse("2026-12-28T00:00:00Z");
+        "INSERT INTO finance_receiving_account(id, bank, account_number) VALUES (?, 'MB', ?)",
+        account,
+        accountNumber);
+    Instant start = Instant.parse(effectiveFrom);
     jdbc.update(
         """
         INSERT INTO finance_receiving_instruction_version
