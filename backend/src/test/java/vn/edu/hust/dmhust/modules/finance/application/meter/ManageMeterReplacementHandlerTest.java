@@ -48,7 +48,8 @@ class ManageMeterReplacementHandlerTest {
           evidence,
           snapshots,
           readings,
-          JsonMapper.builder().build());
+          JsonMapper.builder().build(),
+          entry -> {});
 
   @AfterEach
   void clear() {

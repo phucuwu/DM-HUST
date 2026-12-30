@@ -338,8 +338,8 @@ class AuditHistoryIT extends NotificationIT {
   }
 
   /**
-   * No owner declares an audit event type for a 2.05 or 2.06 outcome on {@code main} at c81aafdf
-   * (audit-event catalog §4), so P-08 has nothing to compare and marks no gap for them.
+   * No owner declares an audit event type for a 2.05 or 2.07 outcome (audit-event catalog §4), so
+   * P-08 has nothing to compare and marks no gap for them.
    */
   @Test
   @Tag("AC-S2-F17-008-06")
@@ -350,7 +350,7 @@ class AuditHistoryIT extends NotificationIT {
     String assignment = UUID.randomUUID().toString();
     String invoice = UUID.randomUUID().toString();
     notice(student, "RESIDENCY", "ROOM_ALLOCATED", "ASSIGNMENT", assignment);
-    notice(student, "FINANCE", "INVOICE_ISSUED", "INVOICE", invoice);
+    notice(student, "FINANCE", "PAYMENT_CLAIM_CONFIRMED", "INVOICE", invoice);
     NotificationTestConfig.RESIDENCY_RECORDS_IN_SCOPE.add(
         staff.accountId() + ":ASSIGNMENT:" + assignment);
 
@@ -361,6 +361,47 @@ class AuditHistoryIT extends NotificationIT {
 
     assertThat(residency.get("gaps")).isEmpty();
     assertThat(financial.get("gaps")).isEmpty();
+  }
+
+  /**
+   * C's 2.06 outcomes are declared with C's emission (S2-F15 finance audit catalog, record 29
+   * AU-7): an issued invoice or a posted adjustment without its FINANCE entry is a gap until the
+   * entry exists.
+   */
+  @Test
+  @Tag("AC-S2-F17-008-06")
+  @Tag("AC-S2-F15-010-01")
+  void financeIssueAndAdjustmentOutcomesAreGapsUntilTheirEntryExists() throws Exception {
+    Session finance = fx.staff(RoleCode.FINANCE_STAFF);
+    Session student = fx.approved("gap-finance");
+    String invoice = UUID.randomUUID().toString();
+    String adjustment = UUID.randomUUID().toString();
+    notice(student, "FINANCE", "INVOICE_ISSUED", "INVOICE", invoice);
+    notice(student, "FINANCE", "CHARGE_ADJUSTED", "ADJUSTMENT", adjustment);
+
+    JsonNode issued = data(search(finance, "FINANCE", "recordType=INVOICE&recordRef=" + invoice));
+    JsonNode adjusted =
+        data(search(finance, "FINANCE", "recordType=ADJUSTMENT&recordRef=" + adjustment));
+
+    assertThat(issued.get("gaps")).hasSize(1);
+    assertThat(issued.get("gaps").get(0).get("expectedEventTypes"))
+        .extracting(JsonNode::asText)
+        .containsExactly("INVOICE_ISSUED");
+    assertThat(adjusted.get("gaps")).hasSize(1);
+    assertThat(adjusted.get("gaps").get(0).get("expectedEventTypes"))
+        .extracting(JsonNode::asText)
+        .containsExactly("CHARGE_ADJUSTED");
+
+    rows.write("FINANCE", "INVOICE_ISSUED", "INVOICE", invoice, Map.of(), null);
+    rows.write("FINANCE", "CHARGE_ADJUSTED", "ADJUSTMENT", adjustment, Map.of(), null);
+
+    assertThat(
+            data(search(finance, "FINANCE", "recordType=INVOICE&recordRef=" + invoice)).get("gaps"))
+        .isEmpty();
+    assertThat(
+            data(search(finance, "FINANCE", "recordType=ADJUSTMENT&recordRef=" + adjustment))
+                .get("gaps"))
+        .isEmpty();
   }
 
   private MockHttpServletResponse searchRecord(
