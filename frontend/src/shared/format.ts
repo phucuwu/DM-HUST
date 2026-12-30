@@ -46,3 +46,17 @@ export function formatMoney(value: number): string {
   const language = getLanguage()
   return `${moneyFormats[language].format(value)} ${language === 'en' ? 'VND' : 'đ'}`
 }
+
+// A server amount or quantity: digits are grouped, never converted to a number.
+export function formatDecimalText(value: string): string {
+  const match = /^(-?)(\d+)(?:\.(\d+))?$/.exec(value)
+  if (!match) return value
+  const [, sign, whole, fraction] = match
+  const language = getLanguage()
+  const grouped = moneyFormats[language].format(BigInt(whole))
+  return `${sign}${grouped}${fraction ? `${language === 'en' ? '.' : ','}${fraction}` : ''}`
+}
+
+export function formatVndText(value: string): string {
+  return `${formatDecimalText(value)} ${getLanguage() === 'en' ? 'VND' : 'đ'}`
+}

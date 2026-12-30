@@ -707,7 +707,7 @@ Both ACs are `blocked` and have no `approval_ref`. **No remaining code task of t
 - [X] T115 `LiveOccupancyReadRepositoryAdapter`, `source=LIVE` and `roomId`; the synthetic source stays opt-in for development: `OccupancySourceProfileTest`.
 - [X] T116 The dashboard over real 2.05 commands, against a tally of the stored statuses: future, present, cancelled, departed, moved, reversed, overstay, no-show, type change, scope and histories: `LiveOccupancyIT`.
 - [X] T117 `occupancy-api.yaml`, the S1-F05 plan and quickstart, and the registry links.
-- [ ] T118 Frontend: add `'LIVE'` to the two `source` types in `frontend/src/api/types.ts` (frontend lead). Nothing breaks without it: the pages only test for the two old values.
+- [X] T118 Frontend: add `'LIVE'` to the two `source` types in `frontend/src/api/types.ts` (frontend lead). Nothing breaks without it: the pages only test for the two old values.
 
 ---
 
@@ -824,4 +824,4 @@ The user confirmed these defaults for D on 2026-12-30 ([DEC17]). Later that day 
 **ACs:** 008-03. It stays `blocked`: the PO has not accepted it, and A has not changed the `StudentHome` response (OPEN-11).
 
 - [X] T140 [US8] `CurrentRoomProviderAdapter` implements `student.contract.CurrentRoomProvider` (C-07): the room of a CHECKED_IN assignment, also past its expected end, else of an ALLOCATED one whose dates include today. It is off by default (`dms.accommodation.current-room.enabled`), so `GET /api/me/home` still answers `UNASSIGNED` ([DEC5] A-3): `CurrentRoomProviderAdapterIT`.
-- [ ] T141 A turns the adapter on in the change that adds the new `StudentHome.room` values, with a test of `GET /api/me/home` on a real assignment. Registry: 008-03 with its links, once the PO accepts it.
+- [X] T141 A turns the adapter on in the change that adds the new `StudentHome.room` values, with a test of `GET /api/me/home` on a real assignment. `StudentHomeRoomApiIT`. Still open: registry entry of 008-03 with its links, once the PO accepts it.

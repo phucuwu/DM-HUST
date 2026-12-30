@@ -20,6 +20,7 @@ export const TYPE_4 = id('d0000004', 4)
 export const TYPE_OLD = id('d0000001', 1)
 export const ROOM_B5_305 = id('e0000305', 305)
 export const ROOM_B5_306 = id('e0000306', 306)
+export const ROOM_B5_402 = id('e0000402', 402)
 export const ROOM_B6_101 = id('e0000101', 101)
 
 export function resetHousing() {
@@ -39,5 +40,8 @@ export function resetHousing() {
     { id: ROOM_B6_101, buildingId: BUILDING_B6, buildingCode: 'B6', floor: '1', roomNumber: '101', status: 'INACTIVE', roomTypeId: TYPE_4, roomTypeName: 'Phòng 4 người', capacityVersion: 1, bedCapacity: 4, monthlyRent: 900000, version: 1 },
   ]
 }
+
+// A second available room (S2-F24).
+export const roomB5402 = (): HousingData['rooms'][number] => ({ id: ROOM_B5_402, buildingId: BUILDING_B5, buildingCode: 'B5', floor: '4', roomNumber: '402', status: 'AVAILABLE', roomTypeId: TYPE_4, roomTypeName: 'Phòng 4 người', capacityVersion: 1, bedCapacity: 4, monthlyRent: 900000, version: 1 })
 
 resetHousing()

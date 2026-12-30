@@ -37,6 +37,7 @@ class MigrationIT {
 
   @Test
   @Tag("AC-S1-F01-007-01")
+  @Tag("AC-S3-F23-002-01")
   void emptyDatabaseGetsEveryChangesetOnceInOrderAndReportsReady() throws Exception {
     String db = SharedPostgres.freshDatabase();
     try (ConfigurableApplicationContext app = AppRunner.start(db, "test")) {
@@ -68,6 +69,8 @@ class MigrationIT {
 
   @Test
   @Tag("AC-S1-F01-007-02")
+  @Tag("AC-S3-F23-002-01")
+  @Tag("AC-S3-F23-002-02")
   void restartAppliesNothing() throws Exception {
     String db = SharedPostgres.freshDatabase();
     try (ConfigurableApplicationContext app = AppRunner.start(db, "test")) {
@@ -184,6 +187,7 @@ class MigrationIT {
 
   @Test
   @Tag("AC-S1-F01-007-05")
+  @Tag("AC-S3-F23-002-03")
   void defaultMigrationsCreateNoSampleRows() throws Exception {
     // The default profile runs the production master changelog with no Liquibase context.
     String db = SharedPostgres.freshDatabase();
@@ -241,6 +245,7 @@ class MigrationIT {
 
   @Test
   @Tag("AC-S1-F01-007-01")
+  @Tag("AC-S3-F23-002-02")
   void aChangesetThatFailsHalfwayIsNeitherRecordedNorPartlyApplied(@TempDir Path dir)
       throws Exception {
     String db = SharedPostgres.freshDatabase();

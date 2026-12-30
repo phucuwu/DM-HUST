@@ -76,7 +76,25 @@ class DeliveryRetryIT extends NotificationIT {
   }
 
   @Test
+  @Tag("AC-S3-F20-002-01")
+  void aDeliveryStampedAfterASlowSetupIsStillDueOnTheTestClock() throws Exception {
+    // The test clock was taken before a setup that lasted longer than its one-second margin.
+    clock.set(Instant.now().minusSeconds(3));
+    Session student = fx.approved("rty-slow");
+    String address = emailOf(student.accountId());
+    String eventId = allocation(student, "ASG-RTY-SLOW");
+
+    dueNow();
+    run.deliverDue(50);
+
+    assertThat(delivery(eventId)).containsEntry("status", "SENT");
+    assertThat(attempts(eventId)).isEqualTo(1);
+    assertThat(NotificationTestConfig.MAIL.sentTo(address)).hasSize(1);
+  }
+
+  @Test
   @Tag("AC-S2-F17-005-01")
+  @Tag("AC-S3-F20-002-01")
   void aFailedAttemptIsRetriedOnlyAfterFiveMinutesAndASuccessEndsIt() throws Exception {
     Session student = fx.approved("rty-ok");
     String address = emailOf(student.accountId());
@@ -105,6 +123,7 @@ class DeliveryRetryIT extends NotificationIT {
   @Test
   @Tag("AC-S2-F17-005-01")
   @Tag("AC-S2-F17-005-02")
+  @Tag("AC-S3-F20-002-01")
   void threeFailedAttemptsAtZeroFiveAndThirtyFiveMinutesPutTheDeliveryInItsTeamsQueue()
       throws Exception {
     Session student = fx.approved("rty-fail");
@@ -150,6 +169,7 @@ class DeliveryRetryIT extends NotificationIT {
 
   @Test
   @Tag("AC-S2-F17-005-04")
+  @Tag("AC-S3-F20-002-01")
   void twoConcurrentRetriesSendOneEmailOfTheSameNoticeAndClearTheEntry() throws Exception {
     Session student = fx.approved("rty-race");
     String address = emailOf(student.accountId());
@@ -188,6 +208,7 @@ class DeliveryRetryIT extends NotificationIT {
 
   @Test
   @Tag("AC-S2-F17-005-04")
+  @Tag("AC-S3-F20-002-01")
   void aFailedStaffRetryMakesOneAttemptAndReturnsToTheQueue() throws Exception {
     Session student = fx.approved("rty-again");
     String invoice = invoiceReminder(student, "INV-RTY-AGAIN");

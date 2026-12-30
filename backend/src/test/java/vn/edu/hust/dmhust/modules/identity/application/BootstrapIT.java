@@ -33,6 +33,7 @@ class BootstrapIT {
   @Tag("BR-AUTH-83")
   @Tag("BR-AUTH-85")
   @Tag("BR-AUTH-86")
+  @Tag("AC-S3-F23-002-01")
   void anEmptyDatabaseGetsExactlyOneAdministratorWhoMustChangeThePassword() {
     String db = SharedPostgres.freshDatabase();
     String email = IdentityFixtures.email("admin");
@@ -71,6 +72,7 @@ class BootstrapIT {
   @Tag("AC-S1-F02-001-02")
   @Tag("BR-AUTH-85")
   @Tag("BR-AUTH-86")
+  @Tag("AC-S3-F23-002-01")
   void aRestartWithTheSameOrAnotherEmailChangesNothingAndIsAuditedAsRejected() {
     String db = SharedPostgres.freshDatabase();
     String email = IdentityFixtures.email("admin");
