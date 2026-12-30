@@ -139,3 +139,37 @@ describe('US-S3-F20-005 use the app with a keyboard and a screen reader', () => 
     expect(leftPanel).toBe(true)
   })
 })
+
+describe('US-S3-F20-005 pager fits a 320 px phone', () => {
+  const PHONE_ONLY = /(^|\s)md:hidden(\s|$)/
+  const DESKTOP_ONLY = /max-md:hidden/
+  const shownOnPhone = (el: Element) => !DESKTOP_ONLY.test(el.className)
+  const shownOnDesktop = (el: Element) => !PHONE_ONLY.test(el.className)
+
+  it('AC-S3-F20-005-04 shows at most 5 targets and 2 narrow gaps on phones, and the five-number window from md', () => {
+    render(<Pager page={4} totalPages={10} onPage={() => {}} />)
+    const nav = screen.getByRole('navigation')
+    const numbers = [...nav.querySelectorAll('button')].filter((b) => /^\d+$/.test(b.textContent ?? ''))
+    const gaps = [...nav.querySelectorAll('span[aria-hidden]')]
+    const arrows = [screen.getByRole('button', { name: vi.pages.common.prev }), screen.getByRole('button', { name: vi.pages.common.next })]
+
+    expect(numbers.filter(shownOnPhone).map((b) => b.textContent)).toEqual(['1', '5', '10'])
+    expect(gaps.filter(shownOnPhone)).toHaveLength(2)
+    expect(numbers.filter(shownOnDesktop).map((b) => b.textContent)).toEqual(['1', '4', '5', '6', '10'])
+    expect(gaps.filter(shownOnDesktop)).toHaveLength(2)
+    // Width on a phone: 44 px per target, 16 px per gap, 4 px between items.
+    const targets = numbers.filter(shownOnPhone).length + arrows.length
+    const phoneGaps = gaps.filter(shownOnPhone)
+    for (const gap of phoneGaps) expect(gap.className).toMatch(/(^|\s)w-4(\s|$)/)
+    const width = targets * 44 + phoneGaps.length * 16 + (targets + phoneGaps.length - 1) * 4
+    expect(width).toBeLessThanOrEqual(320 - 2 * 16)
+    for (const el of [...arrows, ...numbers, ...gaps]) expect(el.className).toMatch(/shrink-0/)
+  })
+
+  it('AC-S3-F20-005-04 keeps every page reachable at the edges', () => {
+    render(<Pager page={0} totalPages={10} onPage={() => {}} />)
+    const numbers = [...screen.getByRole('navigation').querySelectorAll('button')].filter((b) => /^\d+$/.test(b.textContent ?? ''))
+    expect(numbers.filter(shownOnPhone).map((b) => b.textContent)).toEqual(['1', '10'])
+    expect(numbers.filter(shownOnDesktop).map((b) => b.textContent)).toEqual(['1', '2', '10'])
+  })
+})

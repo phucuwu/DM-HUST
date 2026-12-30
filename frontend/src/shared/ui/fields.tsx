@@ -41,35 +41,58 @@ export function SelectField({ label, options, error, allowEmpty = true, hideLabe
   )
 }
 
-// Page numbers to show: first, last, the current one and its neighbours; null is a gap.
-function pageWindow(page: number, total: number): (number | null)[] {
-  const shown = [...new Set([0, page - 1, page, page + 1, total - 1])].filter((p) => p >= 0 && p < total).sort((x, y) => x - y)
-  return shown.flatMap((p, i) => (i > 0 && p - shown[i - 1] > 1 ? [null, p] : [p]))
+// Page numbers to show: first, last, the current one and, on wider screens, its neighbours.
+function pageSet(page: number, total: number, neighbours: boolean): number[] {
+  const around = neighbours ? [page - 1, page, page + 1] : [page]
+  return [...new Set([0, ...around, total - 1])].filter((p) => p >= 0 && p < total).sort((x, y) => x - y)
 }
+
+// One row for both widths: each number and gap says whether it shows on phones, from md, or both.
+// Phones (below md) get 44 px targets, so they show first, current and last only, with 16 px gaps:
+// at most 5 targets of 44 px, 2 gaps and 6 spaces of 4 px = 276 px, inside the 288 px of a 320 px
+// screen minus the page padding. From md the five-number window is unchanged (S3-F20
+// AC-S3-F20-005-04, PR #298 review).
+type PagerItem = { kind: 'page' | 'gap'; page: number; phone: boolean; desktop: boolean }
+
+function pagerItems(page: number, total: number): PagerItem[] {
+  const desktop = pageSet(page, total, true)
+  const phone = pageSet(page, total, false)
+  const items: PagerItem[] = []
+  desktop.forEach((p, i) => {
+    const desktopGap = i > 0 && p - desktop[i - 1] > 1
+    const phoneIndex = phone.indexOf(p)
+    const phoneGap = phoneIndex > 0 && p - phone[phoneIndex - 1] > 1
+    if (desktopGap || phoneGap) items.push({ kind: 'gap', page: p, phone: phoneGap, desktop: desktopGap })
+    items.push({ kind: 'page', page: p, phone: phoneIndex >= 0, desktop: true })
+  })
+  return items
+}
+
+const visibility = (item: PagerItem) => (item.phone && item.desktop ? '' : item.phone ? 'md:hidden' : 'max-md:hidden')
 
 export function Pager({ page, totalPages, onPage }: { page: number; totalPages: number; onPage: (page: number) => void }) {
   if (totalPages <= 1) return null
-  const arrow = 'grid size-9 max-md:size-11 place-items-center rounded-lg hover:bg-item-hover disabled:opacity-40 disabled:hover:bg-transparent'
+  const arrow = 'grid size-9 max-md:size-11 shrink-0 place-items-center rounded-lg hover:bg-item-hover disabled:opacity-40 disabled:hover:bg-transparent'
   return (
     <nav aria-label={pages.common.pagination} className="mt-4 flex items-center justify-center gap-1 text-sm">
       <button type="button" aria-label={pages.common.prev} className={arrow} disabled={page === 0} onClick={() => onPage(page - 1)}>
         <ChevronLeft className="size-4" aria-hidden />
       </button>
-      {pageWindow(page, totalPages).map((p, i) =>
-        p === null ? (
-          <span key={`gap-${i}`} className="grid size-9 max-md:size-11 place-items-center text-muted" aria-hidden>
+      {pagerItems(page, totalPages).map((item) =>
+        item.kind === 'gap' ? (
+          <span key={`gap-${item.page}`} className={`grid h-9 w-4 shrink-0 place-items-center text-muted md:w-9 ${visibility(item)}`} aria-hidden>
             …
           </span>
         ) : (
           <button
-            key={p}
+            key={item.page}
             type="button"
-            aria-current={p === page ? 'page' : undefined}
-            aria-label={pages.common.page(p + 1, totalPages)}
-            onClick={() => onPage(p)}
-            className={`h-9 min-w-9 max-md:h-11 max-md:min-w-11 rounded-lg px-2 tabular-nums ${p === page ? 'bg-primary-light font-medium text-primary' : 'hover:bg-item-hover'}`}
+            aria-current={item.page === page ? 'page' : undefined}
+            aria-label={pages.common.page(item.page + 1, totalPages)}
+            onClick={() => onPage(item.page)}
+            className={`h-9 min-w-9 max-md:h-11 max-md:min-w-11 shrink-0 rounded-lg px-2 tabular-nums ${visibility(item)} ${item.page === page ? 'bg-primary-light font-medium text-primary' : 'hover:bg-item-hover'}`}
           >
-            {p + 1}
+            {item.page + 1}
           </button>
         ),
       )}
