@@ -326,3 +326,21 @@ On 2026-12-31 the requester (member D, finishing F16 for its owner) relayed that
 | 4 | The 18 operations of OpenAPI 0.3.0 | A, lead |
 
 The message names no person and no commit. It is recorded against `8daf9ade`, the head of PR #324 when it arrived, which includes the corrections in [the check of the finished feature](#check-of-the-finished-feature). PR #316 holds no comment or review from the reviewers themselves, as with the earlier relayed confirmations in this file.
+
+### Regression and final evidence
+
+T035 and T036. `backend-verify` passed on `5b07ff67f7da80957b43490a6232c5c0b3c55ff3` in [run 52819182471](https://github.com/phucuwu/DM-HUST/actions/runs/52819182471/job/163502669688) on 2026-12-31 (Vietnam time). CI tests the merge of that commit into its base, `0efd79e7`. The commit contains `main` at `77791ec1`.
+
+| Check | Result |
+| --- | --- |
+| Unit tests | 808 run, 0 failures, 0 errors, 0 skipped |
+| Integration tests, production master changelog | 1395 run, 0 failures, 0 errors, 0 skipped |
+| `AllocationRaceIT`, with `oneOfTwoAllocationsTakesTheLastBed` | 8 of 8 |
+| `RealQueueAllocationIT`, with `aFailureAfterTheRealClaimPutsTheApplicationBackInItsPlace` | 16 of 16 |
+| Step "Record F16 invoice and claim JUnit verdicts" | 57 test methods, all `pass` |
+| Format, SpotBugs, strict trace validation and strict evidence | passed |
+| `docker-unavailable`, `frontend-verify`, `image-smoke` | passed |
+
+The two allocation methods are not printed by name; their classes ran completely with nothing skipped. All 25 F16 criteria are `implemented`, and strict evidence fails if one of them lacks a passing test.
+
+`main` moved to `abf593cf` (PR #322) after that run. It was merged here, and only `registry.json` needed a merge by ID. PR #316 runs the full CI again on the combined code before it goes to `main`.
