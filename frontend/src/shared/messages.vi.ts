@@ -385,6 +385,7 @@ export const housingErrorText: Record<string, string> = {
   VERSION_CONFLICT: 'Dữ liệu vừa được người khác thay đổi. Trang đã được tải lại, hãy làm lại.',
   FLOOR_OUT_OF_RANGE: 'Tầng không có trong tòa.',
   REFERENCE_NOT_FOUND: 'Tòa hoặc loại phòng không còn tồn tại.',
+  GENERATED_OBLIGATIONS_EXIST: 'Đã phát sinh nghĩa vụ thanh toán trong tháng bị ảnh hưởng nên chưa thay đổi được.',
 }
 
 export const housing = {
@@ -433,6 +434,11 @@ export const housing = {
   newCapacity: 'Sức chứa mới',
   capacityRevised: 'Đã đổi sức chứa.',
   capacityNote: 'Chỉ đổi được khi chưa phòng nào dùng loại này.',
+  // GENERATED_OBLIGATIONS_EXIST with its BILLED_MONTH details, "YYYY-MM" ascending (housing-api.md).
+  generatedObligations: (months: readonly string[]) => {
+    const month = (m: string) => `${m.slice(5, 7)}/${m.slice(0, 4)}`
+    return `Đã phát sinh nghĩa vụ thanh toán cho tháng ${months.map(month).join(', ')}. Thay đổi chỉ có thể áp dụng từ sau tháng ${month(months[months.length - 1])}.`
+  },
   readOnlyRent: 'Sức chứa và giá thuê không sửa ở đây.',
   changeStatus: 'Đổi trạng thái',
   newStatus: 'Trạng thái mới',
