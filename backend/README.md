@@ -133,6 +133,18 @@ A signed-in owner links one personal Google identity; it can then sign in with G
 
 Forgot password and temporary-password replacement email single-use links valid for one hour (slice S5): `${DMS_FRONTEND_BASE_URL}/reset-password?token=…` and `${DMS_FRONTEND_BASE_URL}/temporary-password/confirm?token=…`. Set `DMS_FRONTEND_BASE_URL` to the public frontend origin, for example `https://dms.example.edu`. Only the SHA-256 of a link secret is stored (`account_action_link`).
 
+### Finance routes (opt-in)
+
+Every Finance HTTP route has its own `dms.finance.*.enabled` property and is off unless the property is `true`; `application.yml` sets none of them. The correction writes of S2-F15 task list §2.3 follow the same rule:
+
+| Property | Route |
+| --- | --- |
+| `dms.finance.reading-correction-api.enabled` | `POST /api/finance/readings/{readingId}/corrections` |
+| `dms.finance.adjustment-write-api.enabled` | `POST /api/finance/invoices/{invoiceId}/adjustments` |
+| `dms.finance.result-reopen-api.enabled` | `POST /api/finance/billing-results/{resultId}/reopen` |
+
+They recalculate through the `MonthlyChargeAdmission` bean. While its utility part is unavailable, a correction that affects a generated month result is refused with `409 CORRECTION_CONFLICT` and changes nothing. Contract notes: `specs/015-s2-metering-billing/contracts/http-api.md`.
+
 ### Container runtime
 
 The deployed image comes from the root `Dockerfile`: the backend plus the built frontend behind Caddy, running as non-root user `10001`. The backend runs with `-XX:MaxRAMPercentage=70.0`, `-Duser.timezone=UTC`, and `-XX:+ExitOnOutOfMemoryError`. Hosting and deploys: [`docs/deployment.technical.md`](docs/deployment.technical.md).

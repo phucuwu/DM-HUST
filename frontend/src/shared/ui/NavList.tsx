@@ -1,5 +1,5 @@
 import { text } from '../messages'
-import { BedDouble, Building2, ChartColumnBig, ClipboardCheck, DoorOpen, FilePen, History, House, UserRound, Users, type LucideIcon } from 'lucide-react'
+import { BedDouble, Building2, CalendarCog, CalendarDays, ChartColumnBig, ClipboardCheck, ClipboardList, DoorOpen, FilePen, FileText, History, House, MessageSquareWarning, UserRound, Users, type LucideIcon } from 'lucide-react'
 import { NavLink } from 'react-router'
 import { paths, type NavItem } from '../../features/auth/permissions'
 
@@ -14,6 +14,11 @@ const icons: Record<string, LucideIcon> = {
   [paths.rooms]: DoorOpen,
   [paths.occupancy]: ChartColumnBig,
   [paths.roomHistory]: History,
+  [paths.intakes]: CalendarDays,
+  [paths.intakeAdmin]: CalendarCog,
+  [paths.reviewList]: ClipboardList,
+  [paths.appeals]: MessageSquareWarning,
+  [paths.myApplications]: FileText,
 }
 
 export function NavList({ items, onNavigate, onDark = false }: { items: NavItem[]; onNavigate?: () => void; onDark?: boolean }) {

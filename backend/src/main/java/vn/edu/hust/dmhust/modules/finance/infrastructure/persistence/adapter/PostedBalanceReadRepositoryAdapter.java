@@ -47,7 +47,8 @@ public class PostedBalanceReadRepositoryAdapter implements PostedBalanceReadRepo
       int limit,
       Optional<LocalDate> due) {
     var query = prepare(ref, filter, after, limit, due, PostedBalanceSql.query(), true);
-    return jdbc.query(
+    return JitOffRead.query(
+        jdbc,
         query.sql(),
         query.params(),
         (ResultSetExtractor<BalancePage>)
@@ -98,7 +99,8 @@ public class PostedBalanceReadRepositoryAdapter implements PostedBalanceReadRepo
       int limit,
       Optional<LocalDate> due) {
     var query = prepare(ref, filter, after, limit, due, PostedBalanceSql.rowsQuery(), false);
-    return jdbc.query(
+    return JitOffRead.query(
+        jdbc,
         query.sql(),
         query.params(),
         (ResultSetExtractor<BalanceSlice>)

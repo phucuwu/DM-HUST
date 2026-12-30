@@ -33,6 +33,11 @@ class ApplicationAuditIT extends ApplicationWebIT {
     assertThat(auditField("APPLICATION_EDITED", id, "old_values")).contains("\"revision\": 1");
     assertThat(auditField("APPLICATION_EDITED", id, "new_values")).contains("\"revision\": 2");
     assertThat(auditField("APPLICATION_WITHDRAWN", id, "new_values")).contains("WITHDRAWN");
+    for (String event :
+        new String[] {"APPLICATION_SUBMITTED", "APPLICATION_EDITED", "APPLICATION_WITHDRAWN"}) {
+      assertThat(auditField(event, id, "domain")).as(event).isEqualTo("APPLICATION");
+      assertThat(auditField(event, id, "actor_role")).as(event).isEqualTo("STUDENT");
+    }
   }
 
   @Test
