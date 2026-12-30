@@ -82,6 +82,12 @@ The queue returns only Pending claims. It uses the retained student account, rep
 
 The [tests-first PostgreSQL job](https://github.com/phucuwu/DM-HUST/actions/runs/52723920066/job/163178872181) on `d658801428c2fc53f304a1ca0197a3ade245a947` reported two expected absent-route failures among 1,140 cases with zero errors or skips. The [delivery job](https://github.com/phucuwu/DM-HUST/actions/runs/52723997403/job/163178524795) on `ae866fbe88b02fe26726d915d853991bd5e19c46` ran 1,141 integration tests with zero failures, errors or skips. JUnit recorded PASS for both ReceivingInstructionsIT methods, the targeted 020 upgrade and all FinanceMasterActivationIT regressions. T009 and the 020 account work are verified. T012 and T013 also cover student QR and fallback behavior.
 
+## Finance claim rejection confirmation
+
+On 2026-12-30 the requester relayed approval from A, lead and API consumer for POST /api/finance/payment-claims/{id}/reject and its notice contract: ??? duy?t route v? h?p ??ng th?ng b?o, tri?n khai?. Approved Finance scope is current active Finance Staff across all buildings with FINANCE_PAYMENT_REVIEW. Reject a Pending claim only with a reason, retain it in the terminal decision, remove it from the pending queue and publish a metadata-only PAYMENT_CLAIM_REJECTED notice to its owner through FinancialOutcomeFeed v1. No posting or bank evidence is needed. Outcome and audit contain no private reason or attachment. The notice preserves the scoped PAYMENT_CLAIM reference; the full student invoice/claim detail still follows T008.
+
+The command acquires authorization and request reservation, then the same claim lock as withdrawal, then the ordinary publication fence. The decision, audit, notice and replay outcome share one transaction. The competing confirmation and clearance requirements retain their existing gates.
+
 ## Student invoice read contract confirmation
 
 On 2026-12-29 the requester reported “đã chốt 2 endpoint, hãy làm tiếp cho tôi” in response to the request to confirm the two student read operations in OpenAPI 0.2.0 at `108805f1`. The recorded scope is `GET /api/me/invoices` and `GET /api/me/invoices/{id}`, including `STUDENT_PAYMENT_OWN_READ`, active approved owner access after checkout, the scoped 404 and the incomplete-source 503. The confirmation was relayed by the requester.
@@ -137,3 +143,7 @@ On 2026-12-30 the fetched main head was a20c3288. [F15 PR #270](https://github.c
 The requester confirmed the receiving-bank field with “chính là mã giao dịch”, and approved one Finance-only PDF extract per transaction with “có, 5MB”. The follow-up question specified 5,000,000 bytes and the requester confirmed “Đã duyệt cả bốn thao tác theo OpenAPI F16”. Record the issuing field as MB Bank's **Mã giao dịch** on the incoming transaction, combined with the immutable receiving account ID. Keep the exact original value, including case and leading zeros. An absent or unverified value stays an exception. The student upload remains subject to its own separate limits.
 
 The approved operations are confirmReceipt, readBankExtract, listOpenExceptions and registerReceiptException. Finance checks a single-transaction bank PDF independently and remains responsible for the verified fields. File validation confirms media and readability. The extract is private financial evidence under NOT-Q04. Record 29 P-1 through P-7 applies to the F15 callback order and outcome contract. Corrections and final D clearance follow separate gates.
+
+### Finance claim rejection delivery evidence
+
+[Backend verify](https://github.com/phucuwu/DM-HUST/actions/runs/52728922934/job/163195109940) passed on PR #278 head 20781b700597c603ef762473d65524c6e29e42c3, with 1143 PostgreSQL integration tests and zero failures, errors or skips. All five tagged methods in PaymentClaimIT passed (TC-S2-F16-004-08 through TC-S2-F16-004-12). The real A consumer created one owner-scoped notice. A rejected publication rolled back claim decision, audit and replay. The tests-first PostgreSQL baseline https://github.com/phucuwu/DM-HUST/actions/runs/52728709195/job/163195235911 recorded five expected failures and no errors or skips.

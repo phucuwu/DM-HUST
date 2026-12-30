@@ -34,6 +34,8 @@ public interface PaymentClaimWriteRepository {
       BigInteger reportedAmountVnd,
       String reportedReference) {}
 
+  record ReviewClaim(Claim claim, UUID ownerId) {}
+
   record Evidence(String contentType, byte[] content) {
     public Evidence {
       content = content.clone();
@@ -57,6 +59,9 @@ public interface PaymentClaimWriteRepository {
 
   Optional<Claim> lockOwnedClaim(UUID claimId, UUID ownerId);
 
+  /** The caller has independently authorized active Finance Staff. */
+  Optional<ReviewClaim> lockClaimForReview(UUID claimId);
+
   /** Caller holds the owned invoice lock, including when the submission is new. */
   Optional<Claim> findExactSubmission(Submission submission, Evidence evidence);
 
@@ -66,6 +71,9 @@ public interface PaymentClaimWriteRepository {
   Claim withdraw(Claim pending, UUID ownerId, Instant decisionAt);
 
   Claim confirm(Claim pending, UUID actor, Instant decisionAt);
+
+  /** Caller holds the same claim lock used by student withdrawal. */
+  Claim reject(Claim pending, UUID financeActor, Instant decisionAt, String reason);
 
   Optional<Evidence> findOwnedEvidence(UUID claimId, UUID ownerId);
 }

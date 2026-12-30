@@ -85,6 +85,7 @@ class ReceiptVerificationIT {
 
   @Autowired MockMvc mvc;
   @Autowired JdbcTemplate jdbc;
+  @Autowired vn.edu.hust.dmhust.modules.finance.contract.FinancialOutcomeFeed outcomeFeed;
   @Autowired ObjectMapper json;
   @Autowired ManageSessionHandler signIn;
   @Autowired DmsJwtCodec codec;
@@ -502,6 +503,66 @@ class ReceiptVerificationIT {
     assertThat(current.path("netConfirmedVnd").asText()).isEqualTo("1100000");
     assertThat(current.path("creditVnd").asText()).isEqualTo("100000");
     assertThat(summary(owner, other).path("outstandingVnd").asText()).isEqualTo("200000");
+  }
+
+  @Test
+  @Tag("AC-S2-F16-004-06")
+  @Tag("AC-S2-F16-004-03")
+  @Tag("BR-AUTH-03")
+  @Tag("BR-AUTH-04")
+  @Tag("BR-S2-PAY-01")
+  @Tag("BR-S2-PAY-02")
+  @Tag("BR-S2-NOT-02")
+  void serializesRejectionAgainstPostingAndPublishesOnlyTheWinningOutcome() throws Exception {
+    var verifier = sessions.staff("receipt-confirm-race", RoleCode.FINANCE_STAFF);
+    var rejector = sessions.staff("receipt-reject-race", RoleCode.FINANCE_STAFF);
+    var owner = approvedStudent("receipt-finance-race-owner", "STUDYING");
+    UUID invoice = issue(owner, LocalDate.of(2026, 11, 1), 100);
+    UUID claim = submit(owner, invoice, "40");
+    var bankId = "FT-DECIDE-" + UUID.randomUUID();
+    byte[] proof = pdf();
+    var cursor = outcomeFeed.readAfter(0, 100).highestPosition();
+    var denial =
+        post(FINANCE_CLAIMS + "/" + claim + "/reject")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(
+                json.writeValueAsString(
+                    Map.of("requestId", UUID.randomUUID(), "reason", "No matching credit")))
+            .cookie(rejector.cookie(), new Cookie("XSRF-TOKEN", CSRF))
+            .header("X-XSRF-TOKEN", CSRF);
+    var outcomes =
+        race(
+            () ->
+                confirm(verifier, claim, UUID.randomUUID(), bankId, "40", proof, "application/pdf"),
+            () -> mvc.perform(denial).andReturn().getResponse());
+    assertThat(outcomes.stream().map(MockHttpServletResponse::getStatus))
+        .containsExactlyInAnyOrder(200, 409);
+    boolean posted = outcomes.getFirst().getStatus() == 200;
+    String status = posted ? "CONFIRMED" : "REJECTED";
+    assertThat(
+            jdbc.queryForList(
+                "SELECT status FROM finance_payment_claim_decision WHERE claim_id=?",
+                String.class,
+                claim))
+        .containsExactly(status);
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT count(*) FROM finance_bank_receipt WHERE canonical_bank_id=?",
+                Long.class,
+                bankId))
+        .isEqualTo(posted ? 1L : 0L);
+    assertThat(summary(owner, invoice).path("outstandingVnd").asText())
+        .isEqualTo(posted ? "60" : "100");
+    assertThat(data(read(FINANCE_CLAIMS, verifier), 200).path("items").toString())
+        .doesNotContain(claim.toString());
+    assertThat(
+            outcomeFeed.readAfter(cursor, 100).events().stream()
+                .filter(event -> event.kind().startsWith("PAYMENT_CLAIM_")))
+        .singleElement()
+        .satisfies(event -> {
+          assertThat(event.kind()).isEqualTo("PAYMENT_CLAIM_" + status);
+          assertThat(event.studentAccountId()).isEqualTo(owner.accountId());
+        });
   }
 
   @Test

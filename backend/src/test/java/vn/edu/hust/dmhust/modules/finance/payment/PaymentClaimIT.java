@@ -19,6 +19,7 @@ import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.Callable;
@@ -51,6 +52,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import vn.edu.hust.dmhust.modules.finance.contract.FinanceBillingGuard;
+import vn.edu.hust.dmhust.modules.finance.contract.FinancialOutcomeFeed;
 import vn.edu.hust.dmhust.modules.finance.domain.BillingIssueRecord;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.BillingIssueWriteRepository;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWriteRepository;
@@ -58,6 +60,8 @@ import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
 import vn.edu.hust.dmhust.modules.identity.application.session.ManageSessionHandler;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsJwtCodec;
+import vn.edu.hust.dmhust.modules.notification.application.notice.ManageNoticeHandler;
+import vn.edu.hust.dmhust.modules.notification.domain.NoticeSource;
 import vn.edu.hust.dmhust.support.MutableClock;
 import vn.edu.hust.dmhust.support.MutableClockConfig;
 import vn.edu.hust.dmhust.support.OpenApiContractSupport;
@@ -94,6 +98,8 @@ class PaymentClaimIT {
   @Autowired FinanceBillingGuard guards;
   @Autowired BillingIssueWriteRepository issues;
   @Autowired PublicationWriteRepository publication;
+  @Autowired FinancialOutcomeFeed outcomeFeed;
+  @Autowired ManageNoticeHandler notices;
 
   private TestSessions sessions;
   private UUID finance;
@@ -676,6 +682,196 @@ class PaymentClaimIT {
         .isEqualTo(OpenApiContractSupport.schemaProperties(expected, expectedSchema));
     assertThat(OpenApiContractSupport.requiredProperties(actual, actualSchema))
         .isEqualTo(OpenApiContractSupport.requiredProperties(expected, expectedSchema));
+  }
+
+  @Test
+  @Tag("AC-S2-F16-004-06")
+  @Tag("BR-AUTH-03")
+  @Tag("BR-AUTH-04")
+  @Tag("BR-S2-PAY-02")
+  void rejectsOnlyPendingClaimsAndKeepsPostedBalance() throws Exception {
+    var reviewer = sessions.staff("f16-reject-finance", RoleCode.FINANCE_STAFF);
+    var owner = approvedStudent("f16-reject-owner", "STUDYING");
+    var invoice = issue(owner, LocalDate.of(2026, 11, 1), 100);
+    var claim = claimId(data(submit(owner, invoice, UUID.randomUUID(), "25", null, png()), 200));
+    var before = data(read(INVOICES, owner), 200);
+    long pending = data(read(FINANCE_CLAIMS, reviewer), 200).path("totalElements").asLong();
+    var request = UUID.randomUUID();
+    var result = data(reject(reviewer, claim, request, "Unmatched transfer", true), 200);
+    assertThat(result.at("/claim/status").asText()).isEqualTo("REJECTED");
+    assertThat(result.at("/claim/permittedReason").asText()).isEqualTo("Unmatched transfer");
+    assertThat(result.path("activePostingId").isNull()).isTrue();
+    assertThat(result.path("receiptId").isNull()).isTrue();
+    assertThat(data(reject(reviewer, claim, request, "Unmatched transfer", true), 200))
+        .isEqualTo(result);
+    assertThat(reject(reviewer, claim, request, "Changed reason", true).getStatus()).isEqualTo(409);
+    assertThat(reject(reviewer, claim, UUID.randomUUID(), "Another decision", true).getStatus())
+        .isEqualTo(409);
+    assertThat(data(read(FINANCE_CLAIMS, reviewer), 200).path("totalElements").asLong())
+        .isEqualTo(pending - 1);
+    assertThat(data(read(INVOICES, owner), 200)).isEqualTo(before);
+  }
+
+  @Test
+  @Tag("AC-S2-F16-004-06")
+  @Tag("BR-AUTH-03")
+  @Tag("BR-AUTH-04")
+  @Tag("BR-S2-PAY-02")
+  void checksRejectPermissionAndValidatesReason() throws Exception {
+    var reviewer = sessions.staff("f16-reject-guard", RoleCode.FINANCE_STAFF);
+    var admin = sessions.staff("f16-reject-admin", RoleCode.SYSTEM_ADMINISTRATOR);
+    var owner = approvedStudent("f16-reject-denied", "STUDYING");
+    var invoice = issue(owner, LocalDate.of(2026, 11, 1), 100);
+    var claim = claimId(data(submit(owner, invoice, UUID.randomUUID(), "25", null, png()), 200));
+    assertThat(reject(null, claim, UUID.randomUUID(), "Synthetic reason", true).getStatus())
+        .isEqualTo(401);
+    for (var denied : List.of(admin, owner)) {
+      assertThat(reject(denied, claim, UUID.randomUUID(), "Synthetic reason", true).getStatus())
+          .isEqualTo(403);
+    }
+    assertThat(reject(reviewer, claim, UUID.randomUUID(), "Synthetic reason", false).getStatus())
+        .isEqualTo(403);
+    assertThat(reject(reviewer, claim, UUID.randomUUID(), "  ", true).getStatus()).isEqualTo(400);
+    assertThat(
+            reject(reviewer, UUID.randomUUID(), UUID.randomUUID(), "Missing claim", true)
+                .getStatus())
+        .isEqualTo(404);
+    assertThat(data(withdraw(owner, claim, UUID.randomUUID()), 200).path("status").asText())
+        .isEqualTo("WITHDRAWN");
+  }
+
+  @Test
+  @Tag("AC-S2-F16-004-06")
+  @Tag("BR-AUTH-03")
+  @Tag("BR-AUTH-04")
+  @Tag("BR-S2-PAY-02")
+  @Tag("BR-S2-NOT-02")
+  void publishesOneOwnerSafeRejectionNotice() throws Exception {
+    var reviewer = sessions.staff("f16-reject-publisher", RoleCode.FINANCE_STAFF);
+    var owner = approvedStudent("f16-reject-notice", "STUDYING");
+    var other = approvedStudent("f16-reject-other", "STUDYING");
+    var invoice = issue(owner, LocalDate.of(2026, 11, 1), 100);
+    var claim = claimId(data(submit(owner, invoice, UUID.randomUUID(), "25", null, png()), 200));
+    long cursor = outcomeFeed.readAfter(0, 100).highestPosition();
+    var request = UUID.randomUUID();
+    String reason = "Synthetic private reason";
+    data(reject(reviewer, claim, request, reason, true), 200);
+    data(reject(reviewer, claim, request, reason, true), 200);
+    assertThat(outcomeFeed.readAfter(cursor, 100).events())
+        .singleElement()
+        .satisfies(event -> {
+          assertThat(event.kind()).isEqualTo("PAYMENT_CLAIM_REJECTED");
+          assertThat(event.studentAccountId()).isEqualTo(owner.accountId());
+          assertThat(event.recordRef()).isEqualTo(claim.toString());
+          assertThat(json.writeValueAsString(event)).doesNotContain(reason);
+        });
+    notices.poll(NoticeSource.FINANCE, 100);
+    notices.poll(NoticeSource.FINANCE, 100);
+    var inbox = data(read("/api/me/notices", owner), 200).path("items");
+    assertThat(
+            inbox.values().stream()
+                .filter(item -> item.path("kind").asText().equals("PAYMENT_CLAIM_REJECTED")))
+        .singleElement()
+        .satisfies(item -> {
+          assertThat(item.path("recordRef").asText()).isEqualTo(claim.toString());
+          assertThat(item.toString()).doesNotContain(reason);
+        });
+    assertThat(data(read("/api/me/notices", other), 200).toString())
+        .doesNotContain(claim.toString());
+  }
+
+  @Test
+  @Tag("AC-S2-F16-004-06")
+  @Tag("BR-AUTH-03")
+  @Tag("BR-AUTH-04")
+  @Tag("BR-S2-PAY-02")
+  void serializesWithdrawalAgainstRejection() throws Exception {
+    var reviewer = sessions.staff("f16-reject-racer", RoleCode.FINANCE_STAFF);
+    var owner = approvedStudent("f16-reject-withdraw-race", "STUDYING");
+    var invoice = issue(owner, LocalDate.of(2026, 11, 1), 100);
+    var claim = claimId(data(submit(owner, invoice, UUID.randomUUID(), "25", null, png()), 200));
+    var before = data(read(INVOICES, owner), 200);
+    var cursor = outcomeFeed.readAfter(0, 100).highestPosition();
+    var results =
+        race(
+            () -> reject(reviewer, claim, UUID.randomUUID(), "No match", true),
+            () -> withdraw(owner, claim, UUID.randomUUID()));
+    assertThat(results.stream().map(MockHttpServletResponse::getStatus))
+        .containsExactlyInAnyOrder(200, 409);
+    boolean rejectionWon = results.get(0).getStatus() == 200;
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT status FROM finance_payment_claim_decision WHERE claim_id=?",
+                String.class,
+                claim))
+        .isEqualTo(rejectionWon ? "REJECTED" : "WITHDRAWN");
+    assertThat(outcomeFeed.readAfter(cursor, 100).events()).hasSize(rejectionWon ? 1 : 0);
+    assertThat(data(read(INVOICES, owner), 200)).isEqualTo(before);
+  }
+
+  private MockHttpServletResponse reject(
+      TestSessions.Session actor, UUID claim, UUID request, String reason, boolean csrf)
+      throws Exception {
+    var command =
+        post(FINANCE_CLAIMS + "/" + claim + "/reject")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(json.writeValueAsString(Map.of("requestId", request, "reason", reason)));
+    if (actor != null) command.cookie(actor.cookie());
+    if (csrf) command.cookie(new Cookie("XSRF-TOKEN", CSRF)).header("X-XSRF-TOKEN", CSRF);
+    return mvc.perform(command).andReturn().getResponse();
+  }
+
+  @Test
+  @Tag("AC-S2-F16-004-06")
+  @Tag("BR-AUTH-03")
+  @Tag("BR-AUTH-04")
+  @Tag("BR-S2-PAY-02")
+  void rollsBackRejectionWhenNoticePublicationFails() throws Exception {
+    var reviewer = sessions.staff("f16-reject-rollback", RoleCode.FINANCE_STAFF);
+    var owner = approvedStudent("f16-reject-rollback-owner", "STUDYING");
+    var invoice = issue(owner, LocalDate.of(2026, 11, 1), 100);
+    var claim = claimId(data(submit(owner, invoice, UUID.randomUUID(), "25", null, png()), 200));
+    var request = UUID.randomUUID();
+    long audits =
+        jdbc.queryForObject(
+            "SELECT count(*) FROM audit_event WHERE target_id=?", Long.class, claim.toString());
+    long cursor = outcomeFeed.readAfter(0, 100).highestPosition();
+    jdbc.execute(
+        "ALTER TABLE finance_outcome ADD CONSTRAINT f16_test_reject_rollback "
+            + "CHECK (record_ref <> '"
+            + claim
+            + "') NOT VALID");
+    try {
+      assertThat(reject(reviewer, claim, request, "No match", true).getStatus()).isEqualTo(500);
+      assertThat(
+              jdbc.queryForObject(
+                  "SELECT count(*) FROM finance_payment_claim_decision WHERE claim_id=?",
+                  Long.class,
+                  claim))
+          .isZero();
+      assertThat(
+              jdbc.queryForObject(
+                  "SELECT count(*) FROM audit_event WHERE target_id=?",
+                  Long.class,
+                  claim.toString()))
+          .isEqualTo(audits);
+      assertThat(
+              jdbc.queryForObject(
+                  "SELECT count(*) FROM finance_request WHERE actor_id=? AND request_id=?",
+                  Long.class,
+                  reviewer.accountId(),
+                  request))
+          .isZero();
+      assertThat(outcomeFeed.readAfter(cursor, 100).events()).isEmpty();
+    } finally {
+      jdbc.execute("ALTER TABLE finance_outcome DROP CONSTRAINT f16_test_reject_rollback");
+    }
+    assertThat(
+            data(reject(reviewer, claim, request, "No match", true), 200)
+                .at("/claim/status")
+                .asText())
+        .isEqualTo("REJECTED");
+    assertThat(outcomeFeed.readAfter(cursor, 100).events()).hasSize(1);
   }
 
   private static void assertScopedNotFound(

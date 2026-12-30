@@ -84,6 +84,8 @@ Each scenario belongs to the story heading above it. Source keys resolve to repo
 
 - **AC-S2-F16-004-05 ? Finance reads pending submissions and student evidence** (implemented). Given a current active Finance Staff member, when they list claims or open a retained student attachment, then return only Pending claims in a stable page across all buildings and privately return the requested submitted file. Deny unauthorized actors. A missing attachment returns not found. Reads do not change any posted balance. Sources: A, P2, P3 and [Finance claim reads confirmation](plan-gate.md#finance-claim-reads-contract-confirmation). Rules: BR-AUTH-03, BR-AUTH-04, BR-AUTH-49, BR-S2-PAY-02.
 
+- **AC-S2-F16-004-06 ? Finance rejects an unverified claim** (implemented). Given an active Finance Staff member and a Pending claim, when Finance submits a rejection with a reason, then commit one terminal rejection and one owner-scoped outcome without writing a posting. Remove the claim from the pending queue and preserve posted balances. Exact replay returns the retained decision. A competing withdrawal and rejection can create only one terminal decision. Sources: A, P3, P4, Q1 and [Finance rejection confirmation](plan-gate.md#finance-claim-rejection-confirmation). Rules: BR-AUTH-03, BR-AUTH-04, BR-S2-PAY-02, BR-S2-NOT-02.
+
 ### US-S2-F16-005 — Correct an erroneous posting (P1, draft)
 
 **Active Finance Staff.** Restore the correct balances while preserving what was originally confirmed. Sources: P4 Q3 B, W. Rules: BR-S2-PAY-01, BR-AUTH-03, BR-AUTH-04.

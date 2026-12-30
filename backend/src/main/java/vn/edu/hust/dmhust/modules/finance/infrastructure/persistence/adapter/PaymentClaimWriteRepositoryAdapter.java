@@ -102,6 +102,28 @@ public class PaymentClaimWriteRepositoryAdapter implements PaymentClaimWriteRepo
         .findFirst();
   }
 
+  // TRACE: US-S2-F16-004 AC-S2-F16-004-06 BR-S2-PAY-02 BR-AUTH-03 BR-AUTH-04
+  @Override
+  public Optional<ReviewClaim> lockClaimForReview(UUID claimId) {
+    requireWrite();
+    var parameters = new MapSqlParameterSource("id", claimId);
+    if (!exists("SELECT c.id " + CLAIM_OWNER + " WHERE c.id=:id FOR UPDATE OF c", parameters)) {
+      return Optional.empty();
+    }
+    // Under READ COMMITTED this fresh statement observes a decision committed while waiting.
+    return jdbc
+        .query(
+            CLAIM_PROJECTION
+                + ", m.student_account_id "
+                + CLAIM_OWNER
+                + DECISION
+                + " WHERE c.id=:id",
+            parameters,
+            (rs, row) -> new ReviewClaim(claim(rs), rs.getObject("student_account_id", UUID.class)))
+        .stream()
+        .findFirst();
+  }
+
   // TRACE: US-S2-F16-003 AC-S2-F16-003-01 BR-S2-PAY-02
   @Override
   public Optional<Claim> findExactSubmission(Submission submission, Evidence evidence) {
@@ -163,18 +185,31 @@ public class PaymentClaimWriteRepositoryAdapter implements PaymentClaimWriteRepo
   // TRACE: US-S2-F16-003 AC-S2-F16-003-03 BR-AUTH-03 BR-AUTH-04 BR-S2-PAY-02
   @Override
   public Claim withdraw(Claim pending, UUID ownerId, Instant decisionAt) {
+    return decide(pending, ownerId, decisionAt, Status.WITHDRAWN, null);
+  }
+
+  // TRACE: US-S2-F16-004 AC-S2-F16-004-06 BR-S2-PAY-02 BR-AUTH-03 BR-AUTH-04
+  @Override
+  public Claim reject(Claim pending, UUID financeActor, Instant decisionAt, String reason) {
+    return decide(pending, financeActor, decisionAt, Status.REJECTED, reason);
+  }
+
+  private Claim decide(
+      Claim pending, UUID actor, Instant decisionAt, Status status, String reason) {
     requireWrite();
     if (pending.status() != Status.PENDING || decisionAt.isBefore(pending.submittedAt())) {
-      throw new IllegalStateException("Invalid payment claim withdrawal");
+      throw new IllegalStateException("Invalid payment claim decision");
     }
     jdbc.update(
         """
-        INSERT INTO finance_payment_claim_decision(claim_id,status,decided_at,decided_by)
-        VALUES (:id,'WITHDRAWN',:at,:actor)
+        INSERT INTO finance_payment_claim_decision(claim_id,status,decided_at,decided_by,permitted_reason)
+        VALUES (:id,:status,:at,:actor,:reason)
         """,
         new MapSqlParameterSource("id", pending.id())
             .addValue("at", Timestamp.from(decisionAt))
-            .addValue("actor", ownerId));
+            .addValue("actor", actor)
+            .addValue("status", status.name())
+            .addValue("reason", reason));
     return new Claim(
         pending.id(),
         pending.invoiceId(),
@@ -183,37 +218,15 @@ public class PaymentClaimWriteRepositoryAdapter implements PaymentClaimWriteRepo
         pending.reportedAmountVnd(),
         pending.reportedReference(),
         pending.submittedAt(),
-        Status.WITHDRAWN,
+        status,
         decisionAt,
-        null);
+        reason);
   }
 
   // TRACE: US-S2-F16-004 AC-S2-F16-004-01 BR-S2-PAY-01 BR-AUTH-03 BR-AUTH-04 BR-AUTH-49
   @Override
   public Claim confirm(Claim pending, UUID actor, Instant decisionAt) {
-    requireWrite();
-    if (pending.status() != Status.PENDING || decisionAt.isBefore(pending.submittedAt())) {
-      throw new IllegalStateException("Invalid payment claim confirmation");
-    }
-    jdbc.update(
-        """
-        INSERT INTO finance_payment_claim_decision(claim_id,status,decided_at,decided_by)
-        VALUES (:id,'CONFIRMED',:at,:actor)
-        """,
-        new MapSqlParameterSource("id", pending.id())
-            .addValue("at", Timestamp.from(decisionAt))
-            .addValue("actor", actor));
-    return new Claim(
-        pending.id(),
-        pending.invoiceId(),
-        pending.priorClaimId(),
-        pending.reportedDate(),
-        pending.reportedAmountVnd(),
-        pending.reportedReference(),
-        pending.submittedAt(),
-        Status.CONFIRMED,
-        decisionAt,
-        null);
+    return decide(pending, actor, decisionAt, Status.CONFIRMED, null);
   }
 
   // TRACE: US-S2-F16-001 AC-S2-F16-001-02 BR-AUTH-03 BR-AUTH-04 BR-AUTH-195 BR-S2-NOT-02

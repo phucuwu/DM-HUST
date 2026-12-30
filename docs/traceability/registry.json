@@ -26183,6 +26183,52 @@
           "locator": "BR-AUTH-49"
         }
       ]
+    },
+    {
+      "id": "AC-S2-F16-004-06",
+      "story_id": "US-S2-F16-004",
+      "title": "Finance rejects an unverified claim",
+      "status": "implemented",
+      "approval_ref": "specs/016-s2-invoice-payments/plan-gate.md#finance-claim-rejection-confirmation",
+      "kind": "functional",
+      "basis": "BR",
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-S2-PAY-02",
+        "BR-S2-NOT-02"
+      ],
+      "given_when_then": "Given an active Finance Staff member and a Pending claim, when Finance submits a rejection with a reason, then commit one terminal rejection and one owner-scoped outcome without writing a posting. Remove the claim from the pending queue and preserve posted balances. Exact replay returns the retained decision. A competing withdrawal and rejection can create only one terminal decision.",
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "PR-S2-PAY-03"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "PR-S2-PAY-04"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "BR-S2-PAY-02"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q01 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "BR-AUTH-03"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "BR-AUTH-04"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "BR-S2-NOT-02"
+        }
+      ]
     }
   ],
   "code_links": [
@@ -36855,6 +36901,69 @@
       ],
       "br_ids": [
         "BR-S2-PAY-01",
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F16-REJECT-01",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceClaimDecisionController.java",
+      "symbol": "FinanceClaimDecisionController#rejectClaim",
+      "ac_ids": [
+        "AC-S2-F16-004-06"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F16-REJECT-02",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/payment/ManagePaymentClaimRejectionHandler.java",
+      "symbol": "ManagePaymentClaimRejectionHandler#reject",
+      "ac_ids": [
+        "AC-S2-F16-004-06"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F16-REJECT-03",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/payment/ManagePaymentClaimRejectionHandler.java",
+      "symbol": "ManagePaymentClaimRejectionHandler#reject",
+      "ac_ids": [
+        "AC-S2-F16-004-06"
+      ],
+      "br_ids": [
+        "BR-S2-NOT-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F16-REJECT-04",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PaymentClaimWriteRepositoryAdapter.java",
+      "symbol": "PaymentClaimWriteRepositoryAdapter#reject",
+      "ac_ids": [
+        "AC-S2-F16-004-06"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F16-REJECT-05",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PaymentClaimWriteRepositoryAdapter.java",
+      "symbol": "PaymentClaimWriteRepositoryAdapter#lockClaimForReview",
+      "ac_ids": [
+        "AC-S2-F16-004-06"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
         "BR-S2-PAY-02"
       ]
     }
@@ -55724,6 +55833,23 @@
       ]
     },
     {
+      "id": "TC-S2-F16-004-16",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/payment/ReceiptVerificationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.payment.ReceiptVerificationIT",
+      "method": "serializesRejectionAgainstPostingAndPublishesOnlyTheWinningOutcome",
+      "ac_ids": [
+        "AC-S2-F16-004-06",
+        "AC-S2-F16-004-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-S2-PAY-01",
+        "BR-S2-PAY-02",
+        "BR-S2-NOT-02"
+      ]
+    },
+    {
       "id": "TC-S2-F16-004-04",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/payment/ReceiptVerificationIT.java",
       "class_name": "vn.edu.hust.dmhust.modules.finance.payment.ReceiptVerificationIT",
@@ -55775,6 +55901,77 @@
       ],
       "br_ids": [
         "BR-S2-PAY-01"
+      ]
+    },
+    {
+      "id": "TC-S2-F16-004-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/payment/PaymentClaimIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.payment.PaymentClaimIT",
+      "method": "rejectsOnlyPendingClaimsAndKeepsPostedBalance",
+      "ac_ids": [
+        "AC-S2-F16-004-06"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "TC-S2-F16-004-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/payment/PaymentClaimIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.payment.PaymentClaimIT",
+      "method": "checksRejectPermissionAndValidatesReason",
+      "ac_ids": [
+        "AC-S2-F16-004-06"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "TC-S2-F16-004-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/payment/PaymentClaimIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.payment.PaymentClaimIT",
+      "method": "publishesOneOwnerSafeRejectionNotice",
+      "ac_ids": [
+        "AC-S2-F16-004-06"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-S2-PAY-02",
+        "BR-S2-NOT-02"
+      ]
+    },
+    {
+      "id": "TC-S2-F16-004-12",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/payment/PaymentClaimIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.payment.PaymentClaimIT",
+      "method": "rollsBackRejectionWhenNoticePublicationFails",
+      "ac_ids": [
+        "AC-S2-F16-004-06"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "TC-S2-F16-004-11",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/payment/PaymentClaimIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.payment.PaymentClaimIT",
+      "method": "serializesWithdrawalAgainstRejection",
+      "ac_ids": [
+        "AC-S2-F16-004-06"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-S2-PAY-02"
       ]
     }
   ],
@@ -60584,6 +60781,19 @@
         "BR-S2-PAY-01",
         "BR-S2-PAY-02"
       ]
+    },
+    {
+      "id": "DESIGN-S2-F16-REJECT-01",
+      "path": "specs/016-s2-invoice-payments/contracts/openapi.proposed.json",
+      "locator": "rejectClaim",
+      "ac_ids": [
+        "AC-S2-F16-004-06"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-S2-PAY-02"
+      ]
     }
   ],
   "delivery_links": [
@@ -61221,6 +61431,21 @@
         "BR-S2-PAY-02"
       ],
       "notes": "PR #276 head e5c00068f8d12fcd13c18ca1cd7a8bdc7f06421c. Backend CI 52729947483 and Failsafe JUnit method verdicts passed."
+    },
+    {
+      "id": "DELIVERY-S2-F16-004-06",
+      "path": "specs/016-s2-invoice-payments/plan-gate.md",
+      "locator": "### Finance claim rejection delivery evidence",
+      "ac_ids": [
+        "AC-S2-F16-004-06"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-S2-PAY-02",
+        "BR-S2-NOT-02"
+      ],
+      "notes": "PR #278 head 20781b700597c603ef762473d65524c6e29e42c3. Backend CI 52728922934 and Failsafe JUnit method verdicts passed."
     }
   ],
   "source_documents": [
