@@ -35311,6 +35311,73 @@
         "AC-S2-F15-005-03"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1691",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/payment/ManagePaymentActionHandler.java",
+      "symbol": "ManagePaymentActionHandler#post",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1692",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PaymentActionReadRepositoryAdapter.java",
+      "symbol": "PaymentActionReadRepositoryAdapter#receiptStudent",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1693",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PaymentActionReadRepositoryAdapter.java",
+      "symbol": "PaymentActionReadRepositoryAdapter#receiptOfAction",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1694",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PaymentActionWriteRepositoryAdapter.java",
+      "symbol": "PaymentActionWriteRepositoryAdapter#lockParents",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1695",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PaymentActionWriteRepositoryAdapter.java",
+      "symbol": "PaymentActionWriteRepositoryAdapter#lockReceipt",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1696",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PaymentActionWriteRepositoryAdapter.java",
+      "symbol": "PaymentActionWriteRepositoryAdapter#record",
+      "ac_ids": [
+        "AC-S2-F15-008-01",
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
     }
   ],
   "test_links": [
@@ -53885,6 +53952,108 @@
       "br_ids": [
         "BR-RT-03"
       ]
+    },
+    {
+      "id": "TC-S2-F15-008-880",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/PaymentActionPostingIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.PaymentActionPostingIT",
+      "method": "confirmReverseAndMoveRecordOneActionEachAndOldReferencesReproduceOldBalances",
+      "ac_ids": [
+        "AC-S2-F15-008-01",
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-881",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/PaymentActionPostingIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.PaymentActionPostingIT",
+      "method": "aReplayReturnsTheOriginalResultWithoutASecondActionAndAChangedPayloadConflicts",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-882",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/PaymentActionPostingIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.PaymentActionPostingIT",
+      "method": "aStaleRevisionAnUnknownReceiptOrAConfirmationBeyondTheReceiptIsRefusedWithNoRows",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-883",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/PaymentActionPostingIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.PaymentActionPostingIT",
+      "method": "overReversalAndAWrongInvoiceMoveAreRefusedWithNoRows",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-884",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/PaymentActionPostingIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.PaymentActionPostingIT",
+      "method": "aRollbackAfterPublishLeavesLedgerOutcomesCountersRequestsAndActionsUnchanged",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-885",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/PaymentActionPostingIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.PaymentActionPostingIT",
+      "method": "theStudentParentIsLockedBeforeAnyFinanceTier",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-886",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/PaymentActionPostingIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.PaymentActionPostingIT",
+      "method": "aReceiptRacingAnAdjustmentSerializesOnTheInvoiceAndEveryCutStaysReconciled",
+      "ac_ids": [
+        "AC-S2-F15-008-01",
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-887",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/PaymentActionPostingIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.PaymentActionPostingIT",
+      "method": "aReceiptLedgerRowWithoutItsActionMakesTheInvoiceInconsistentFromItsCutOn",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-888",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/PaymentActionPostingIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.PaymentActionPostingIT",
+      "method": "anActionWithoutItsLedgerRowOrWithAnotherAmountMakesTheInvoiceInconsistent",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-889",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/PaymentActionPostingIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.PaymentActionPostingIT",
+      "method": "actionAndReceiptRowsAreImmutable",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
