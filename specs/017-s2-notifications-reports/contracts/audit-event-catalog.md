@@ -17,6 +17,8 @@ When an owner adds, renames or removes an event type, or starts writing a domain
 
 ### 2.1 APPLICATION (owner B, 2.04, module `application`)
 
+**Update of 2026-12-30:** B's entries now carry domain `APPLICATION` (`modules/application/application/ApplicationAudit.java`, `withContext`), so G-1 is closed. The paragraph below describes `main` at `c81aafdf`.
+
 No row on `main` is written with domain `APPLICATION`: every 2.04 entry uses `AuditEntry.byUser` or `AuditEntry.withoutAccount` without `withContext`, so its `domain` is null (§5, G-1). The rows below are the ones B's contract (`specs/013-s2-applications/contracts/notification-producer.md` §2) assigns to `APPLICATION`.
 
 | Event type | Business outcome it records | Record type (`target_type`) | Outcome kind it documents | Source |
@@ -43,6 +45,18 @@ Every row is written with domain `RESIDENCY` (`modules/accommodation/application
 | --- | --- | --- | --- | --- |
 | `CANCELLATION_REQUEST_SUBMITTED` | A student submits a cancellation request | `CANCELLATION_REQUEST` (a refused submit: `ROOM_ASSIGNMENT`, `REJECTED` row) | — | `modules/accommodation/application/AccommodationAudit.java:32`, built at `:52-64`, written at `modules/accommodation/application/cancellationrequest/ManageCancellationRequestHandler.java:91` |
 | `CANCELLATION_REQUEST_WITHDRAWN` | A student withdraws a pending cancellation request | `CANCELLATION_REQUEST` | — | `modules/accommodation/application/AccommodationAudit.java:33`, built at `:85-97`, written at `modules/accommodation/application/cancellationrequest/ManageCancellationRequestHandler.java:115` |
+
+#### 2.2.1 Update of 2026-12-30 (D's S3, S4 and S6 commands, feed of record 22 D-2)
+
+D's commands on `main` now write these `RESIDENCY` rows too (`modules/accommodation/application/AccommodationAudit.java`), and A's `AccommodationOutcomeFeedAdapter` delivers D's four notified outcomes (S2-F14 record 26 Q13-A-2, Q13-A-3):
+
+| Event type | Business outcome it records | Record type (`target_type`) | Outcome kind it documents | Source |
+| --- | --- | --- | --- | --- |
+| `ROOM_ALLOCATED` | Staff allocate a room | `ROOM_ASSIGNMENT` (assignment id) | `ROOM_ALLOCATED` | `AccommodationAudit#allocated`, written by `ManageRoomAssignmentHandler` |
+| `ASSIGNMENT_CANCELLED` | Staff cancel an assignment | `ROOM_ASSIGNMENT` | `ASSIGNMENT_CANCELLED` | `AccommodationAudit#assignmentChanged`, written by `ManageAssignmentCancellationHandler#cancel` |
+| `CANCELLATION_REQUEST_APPROVED`, `CANCELLATION_REQUEST_REJECTED` | Staff decide a cancellation request | `CANCELLATION_REQUEST` (request id) | `CANCELLATION_REQUEST_DECIDED` | `AccommodationAudit#decided` |
+| `ROOM_TRANSFERRED` | Staff record a move | `RESIDENCY_EVENT` (the move's event id) | `ROOM_TRANSFERRED`: since record 34 the notice links to the same `RESIDENCY_EVENT` (G-5 closed) | `AccommodationAudit#moved` |
+| `CHECK_IN_RECORDED`, `STAY_CONTINUED`, `CHECK_OUT_RECORDED`, `RESIDENCY_EVENT_CORRECTED`, `RESIDENCY_EVENT_REVERSED`, `CLEARANCE_*` | Residency events and clearance | `ROOM_ASSIGNMENT`, `RESIDENCY_EVENT`, `CLEARANCE` | — (not sent to 2.08, Q13-A-2) | `AccommodationAudit` |
 
 ### 2.3 FINANCE (owner C, 2.06 and 2.07, module `finance`; and 2.08)
 
@@ -83,6 +97,10 @@ A gap (P-08) is shown when the searched record has an outcome of a declared kind
 | `APPLICATION_APPROVED` | `APPLICATION` | `APPLICATION_APPROVED` | §2.1; B's contract §2 gap rule |
 | `APPLICATION_REJECTED` | `APPLICATION` | `APPLICATION_REJECTED` | §2.1; B's contract §2 gap rule |
 | `APPEAL_DECIDED` | `APPLICATION` | `APPEAL_UPHELD`, `APPEAL_DISMISSED` | §2.1; B's contract §2 gap rule |
+| `ROOM_ALLOCATED` | `RESIDENCY` | `ROOM_ALLOCATED` | §2.2.1 |
+| `ROOM_TRANSFERRED` | `RESIDENCY` | `ROOM_TRANSFERRED` | §2.2.1; record 34 (link `RESIDENCY_EVENT` / transfer event id) |
+| `ASSIGNMENT_CANCELLED` | `RESIDENCY` | `ASSIGNMENT_CANCELLED` | §2.2.1 |
+| `CANCELLATION_REQUEST_DECIDED` | `RESIDENCY` | `CANCELLATION_REQUEST_APPROVED`, `CANCELLATION_REQUEST_REJECTED` | §2.2.1 |
 | `INVOICE_ISSUED` | `FINANCE` | `INVOICE_ISSUED` | §2.3; record 29 AU-7 (target `INVOICE` / invoice id = the outcome's record) |
 | `CHARGE_ADJUSTED` | `FINANCE` | `CHARGE_ADJUSTED` | §2.3; record 29 AU-7 (target `ADJUSTMENT` / adjustment id = the outcome's record) |
 | `PAYMENT_CLAIM_CONFIRMED` | `FINANCE` | `PAYMENT_POSTED` | record 29 P-5/AU-8; C's `ManageReceiptPostingHandler` (target `PAYMENT_ACTION` / F16 action id = the outcome's record); S2-F15 receipt-posting-handoff-v1 §7 |
@@ -96,11 +114,9 @@ These outcome kinds exist in a producer contract, but no code on `main` writes a
 
 | Outcome kind | Owner | Required by | Feed on `main` | Audit entry on `main` |
 | --- | --- | --- | --- | --- |
-| `ROOM_ALLOCATED` | D (2.05) | AC-S2-F14-001-01 ("one audit entry"), AC-S2-F14-009-03 | not built | none |
-| `ROOM_TRANSFERRED` | D (2.05) | AC-S2-F14-009-03 | not built | none |
-| `ASSIGNMENT_CANCELLED` | D (2.05) | AC-S2-F14-009-03 | not built | none |
-| `CANCELLATION_REQUEST_DECIDED` | D (2.05) | AC-S2-F14-009-03 | not built | none (only submit and withdraw are audited, §2.2) |
-| `PAYMENT_CLAIM_REJECTED` | C (2.07) | as above | not built | none |
+| `PAYMENT_CLAIM_REJECTED` | C-F16 (2.07) | as above | not built: no producer on `main` | none |
+
+Update of 2026-12-30: D's four kinds left this table; they are declared in §3 (`ROOM_TRANSFERRED` after record 34 G-5).
 
 The two reminder kinds (`REMINDER_BEFORE_DUE`, `REMINDER_FIRST_OVERDUE`) are 2.08's own notices, not producer outcomes, and need no audit entry.
 
@@ -111,4 +127,6 @@ The two reminder kinds (`REMINDER_BEFORE_DUE`, `REMINDER_FIRST_OVERDUE`) are 2.0
 | G-1 | B's contract §2 says every 2.04 row is written with `domain = APPLICATION`; the code sets no `AuditContext` (§2.1). | Once B's feed delivers outcomes, every 2.04 record with a notice shows a gap, because its entries are not in the reviewed history. The gap is correct: the review cannot show those entries. | B |
 | G-2 | B's contract §3 gives `APPEAL_DECIDED` the link target `APPEAL` / "application reference", while `APPEAL_UPHELD` and `APPEAL_DISMISSED` target the appeal id (`ManageAppealHandler.java:142`, `:165`). | If the feed names the application, the record type and reference do not match the entry, and the gap never closes. | B, with A |
 | G-3 | B's contract §3 names the feed's `recordRef` "application reference"; the 2.04 entries' `target_id` is the application id (`ManageReviewHandler.java:176`). | As G-2, if the reference is not the id. | B, with A |
+| — | **Update of 2026-12-30:** G-1 to G-3 are closed on `main`. B writes its entries with domain `APPLICATION`; B's feed (`ApplicationOutcomeFeedAdapter`) links `APPEAL_DECIDED` to `APPEAL` / appeal id and the two application kinds to `APPLICATION` / application id, the targets of the matching entries (CHECK `ck_application_outcome_kind`, `application-011`). `ApplicationNoticeIT` and `AccommodationOutcomeFeedIT` read the real feeds. | — | — |
+| G-5 | Closed by record 34 (`backend/docs/reviews/sprint2/34-approval-record-s2-f17.md`): the `ROOM_TRANSFERRED` notice links to `RESIDENCY_EVENT` / the transfer event id, the target of D's entry; D changes nothing. | The move's gap is marked like the other kinds. | — |
 | G-4 | Notices are deleted after 12 months (US-S2-F17-009), and 2.08 learns of an outcome only from its notice. | An outcome older than 12 months is no longer known, so it makes no gap. | A |

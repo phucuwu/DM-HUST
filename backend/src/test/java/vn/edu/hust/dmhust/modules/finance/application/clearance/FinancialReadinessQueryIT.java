@@ -34,6 +34,7 @@ import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWri
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWriteRepository.Kind;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWriteRepository.Posting;
 import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.EvidenceWriteRepositoryAdapter;
+import vn.edu.hust.dmhust.modules.finance.support.PaymentActionTestRows;
 
 /**
  * C-10 as D calls it: the real query bean over D's real C-09 adapter, a stay made by D's own
@@ -355,6 +356,7 @@ class FinancialReadinessQueryIT extends ResidencyIT {
                   student)),
           List.of(),
           when);
+      PaymentActionTestRows.mirrorLedger(jdbc, invoice);
     });
   }
 
