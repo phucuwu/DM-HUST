@@ -55892,6 +55892,46 @@
         "AC-S3-F21-002-03"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S3-F21-002-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/web/ApiCoverageGapsIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.web.ApiCoverageGapsIT",
+      "method": "staffAreRefusedTheStudentOnlyOwnRoutes",
+      "ac_ids": [
+        "AC-S3-F21-002-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F21-002-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/web/ApiCoverageGapsIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.web.ApiCoverageGapsIT",
+      "method": "onlyTheSystemAdministratorEditsAStudentRecord",
+      "ac_ids": [
+        "AC-S3-F21-002-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F21-002-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/web/ApiCoverageGapsIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.web.ApiCoverageGapsIT",
+      "method": "anOutOfRangePageOrUnknownFilterIs400",
+      "ac_ids": [
+        "AC-S3-F21-002-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F21-002-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/web/ApiCoverageGapsIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.web.ApiCoverageGapsIT",
+      "method": "aBlankOrTooLongBuildingFilterIs400",
+      "ac_ids": [
+        "AC-S3-F21-002-03"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [

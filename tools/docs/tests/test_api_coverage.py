@@ -100,6 +100,14 @@ class ApiCoverageTest(unittest.TestCase):
         r = self.run_report(calls, [("t", None)])
         self.assertNotIn("unauthenticated", self.op(r, "GET /api/rooms/{roomId}")["gaps"])
 
+    def test_exempt_operations_need_no_invalid_input_test(self):
+        doc = {"paths": {"/api/auth/refresh": {"post": {"parameters": [{"name": "refresh_token", "in": "cookie"}]}}}}
+        d = Path(tempfile.mkdtemp())
+        (d / "o.json").write_text(json.dumps(doc))
+        op = api_coverage.load_operations(d / "o.json")[0]
+        self.assertNotIn("invalidInput", op["required"])
+        self.assertIn("credential", op["exempt"])
+
     def test_unique_id_parsing_handles_nested_and_templates(self):
         self.assertEqual(
             api_coverage.test_key_from_unique_id(

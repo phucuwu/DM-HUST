@@ -41,6 +41,16 @@ ANY_SIGNED_IN = {
 }
 
 
+# Operations whose documented input has no invalid form the client controls; the reason is printed in
+# the report. Reviewed in S3-F21 (specs/021-s3-documentation/api-coverage-baseline.md).
+NO_INVALID_INPUT = {
+    "GET /api/auth/csrf": "the only parameter is the CSRF token Spring injects, not client input",
+    "POST /api/auth/refresh": "the only input is the refresh cookie, a credential: a missing or bad one is 401",
+    "GET /api/auth/google/callback": "answers every input, valid or not, with a 302 to the frontend result page",
+    "POST /api/me/profile/evidence-files/{slot}/remove": "an unknown slot is a resource that does not exist (404)",
+}
+
+
 def load_operations(openapi_path: Path) -> list[dict]:
     doc = json.loads(openapi_path.read_text(encoding="utf-8"))
     ops = []
@@ -57,7 +67,7 @@ def load_operations(openapi_path: Path) -> list[dict]:
                 required.append("unauthenticated")
                 if key not in ANY_SIGNED_IN:
                     required.append("forbidden")
-            if takes_input:
+            if takes_input and key not in NO_INVALID_INPUT:
                 required.append("invalidInput")
             module = (op.get("tags") or ["untagged"])[0]
             ops.append(
@@ -67,6 +77,7 @@ def load_operations(openapi_path: Path) -> list[dict]:
                     "module": module,
                     "optInProperty": op.get("x-dms-opt-in"),
                     "required": required,
+                    **({"exempt": NO_INVALID_INPUT[key]} if key in NO_INVALID_INPUT else {}),
                 }
             )
     return ops
@@ -196,6 +207,11 @@ def markdown(report: dict) -> str:
     for o in report["operations"]:
         for g in o["gaps"]:
             per_cat[g] += 1
+    exempt = [o for o in report["operations"] if o.get("exempt")]
+    if exempt:
+        lines += ["## No invalid-input test required", "", "| Operation | Reason |", "| --- | --- |"]
+        lines += [f"| `{o['method']} {o['path']}` | {o['exempt']} |" for o in exempt]
+        lines.append("")
     if per_cat:
         lines += ["| Missing category | Operations |", "| --- | --- |"]
         lines += [f"| {c} | {per_cat[c]} |" for c in CATEGORIES if per_cat[c]]

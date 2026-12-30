@@ -35,6 +35,7 @@
           "path": { "type": "string", "pattern": "^/api/" },
           "module": { "type": "string" },
           "optInProperty": { "type": ["string", "null"] },
+          "exempt": { "type": "string", "description": "why no invalid-input test is required" },
           "required": {
             "type": "array",
             "items": { "enum": ["positive", "unauthenticated", "forbidden", "invalidInput"] },
