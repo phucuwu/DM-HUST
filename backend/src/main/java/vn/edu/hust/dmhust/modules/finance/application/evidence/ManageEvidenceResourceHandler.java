@@ -18,7 +18,16 @@ import vn.edu.hust.dmhust.platform.error.*;
  */
 public final class ManageEvidenceResourceHandler {
   public record Upload(
-      UUID requestId, FinanceEvidence.Kind kind, String mediaType, InputStream content) {}
+      UUID requestId,
+      FinanceEvidence.Kind kind,
+      String mediaType,
+      InputStream content,
+      long contentLength) {
+    public Upload(
+        UUID requestId, FinanceEvidence.Kind kind, String mediaType, InputStream content) {
+      this(requestId, kind, mediaType, content, -1L);
+    }
+  }
 
   private final TransactionTemplate transaction;
   private final FinanceActorGuard actors;
@@ -40,23 +49,13 @@ public final class ManageEvidenceResourceHandler {
     try {
       var admitted = actors.requirePreflight(Operation.FINANCE_EVIDENCE_MANAGE);
       var value = Objects.requireNonNull(input.get());
-      byte[] bytes;
-      try {
-        bytes = Objects.requireNonNull(value.content()).readNBytes(5242881);
-      } catch (IOException failure) {
-        throw new UncheckedIOException("Cannot read evidence source", failure);
-      }
-      if (bytes.length == 0 || bytes.length > 5242880)
-        throw new IllegalArgumentException("Invalid evidence size");
+      var content =
+          FinanceEvidence.Content.read(
+              Objects.requireNonNull(value.content()), value.contentLength());
       return transaction.execute(s -> {
         var actor = actors.requireMutation(Operation.FINANCE_EVIDENCE_MANAGE);
         if (!admitted.equals(actor)) throw new AccessDeniedException("Upload identity changed");
-        return evidence.store(
-            actor,
-            value.requestId(),
-            value.kind(),
-            value.mediaType(),
-            new ByteArrayInputStream(bytes));
+        return evidence.store(actor, value.requestId(), value.kind(), value.mediaType(), content);
       });
     } catch (InvalidDataAccessApiUsageException translated) {
       if (translated.getCause() instanceof IllegalArgumentException cause
