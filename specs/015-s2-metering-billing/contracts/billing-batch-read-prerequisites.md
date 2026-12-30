@@ -1,6 +1,6 @@
-# Billing batch read prerequisites — PROPOSED
+# Billing batch read prerequisites — AGREED
 
-**Status:** PROPOSED by A acting for C (record 27, PR #242, merged). Design note only; no code, schema or route on this branch.
+**Status:** AGREED on 2026-12-30 by the lead/architect (B-1, B-2, B-5, B-6), A (B-3) and the frontend lead (B-4), with C (A acting for C): [record 29](../../../backend/docs/reviews/sprint2/29-approval-record-s2-f15.md). Proposed by A acting for C (record 27, PR #242, merged). Design note only; no code, schema or route on this branch.
 **Scope:** F15-remaining-tasks §1.3 item 5; T085–T097, T139; offered routes `POST /api/finance/billing-batches`, `GET /api/finance/billing-batches/{batchId}`, `POST …/{batchId}/issue` ([http-api.md](http-api.md)); schemas `BatchCreate`, `Batch`, `IssueBatch`, `IssueResult` in [openapi.proposed.json](openapi.proposed.json).
 **Builds on:** [server-preparation-v1.md](server-preparation-v1.md), [issue-selection-read.md](issue-selection-read.md), [issue-persistence.md](issue-persistence.md), [admitted-issue-v1.md](admitted-issue-v1.md).
 

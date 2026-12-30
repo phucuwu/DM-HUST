@@ -33,6 +33,8 @@ The user has now explicitly confirmed the DOCX proposed directions and all five 
 
 **Status**: User-confirmed design directions; implementation admission remains blocked by concrete residuals and external gates. Historical draft/blocked AC statuses retained; no blanket implementation-spec approval inferred.
 
+**2026-12-30, [record 29](../../backend/docs/reviews/sprint2/29-approval-record-s2-f15.md):** 13 ACs are `ready` (001-01, 001-02, 001-03, 001-05, 002-01 to 002-07, 003-01, 010-01), 010-03 is `deferred`, and 003-03, 010-02 and 010-04 wait only for the BA to confirm their draft BRs. The other ACs stay `blocked`. The record also agrees the readiness query (except R-5), obligation guard, receipt posting, batch and audit contracts, and decides Q-5 (no database cardinality constraint), Q-6 (B, no review note) and ROLL-1 (rollover correction in Sprint 2).
+
 **Audited HEAD**: `add93b272a0335ba1fd634bdfb4722e650742929`
 
 **Input**: Member C backend-only brief and P01 request after P00. Derive backend US/AC, review findings and proposed registry additions only. No Java, migration or frontend work.
@@ -111,9 +113,9 @@ PR-S2-BIL-01..04 and BIL-Q01..05 are process/decision IDs, not BR IDs. WBS statu
 
 #### AC-S2-F15-001-01 — Finance-wide operations
 
-**Status**: `blocked`; **parent**: `US-S2-F15-001`; **kind**: security; **basis**: `BR`. Existing source BRs constrain this scenario; BSP decisions refine Sprint 2 behavior.
+**Status**: `ready`; **parent**: `US-S2-F15-001`; **kind**: security; **basis**: `BR`. Existing source BRs constrain this scenario; BSP decisions refine Sprint 2 behavior.
 
-**Blocker/review dependency**: F15-P00-07
+**Blocker/review dependency**: None. Ready by [record 29](../../backend/docs/reviews/sprint2/29-approval-record-s2-f15.md) Q-1 (2026-12-30).
 
 **BR links**: `BR-AUTH-03`, `BR-AUTH-49`
 
@@ -129,9 +131,9 @@ Given an Active Finance Staff account and valid data in another building, When i
 
 #### AC-S2-F15-001-02 — One actor and optional review
 
-**Status**: `draft`; **parent**: `US-S2-F15-001`; **kind**: positive; **basis**: `DECISION`. Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.
+**Status**: `ready`; **parent**: `US-S2-F15-001`; **kind**: positive; **basis**: `DECISION`. Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.
 
-**Blocker/review dependency**: Human approval of this derived acceptance wording is absent.
+**Blocker/review dependency**: None. Ready by [record 29](../../backend/docs/reviews/sprint2/29-approval-record-s2-f15.md) Q-1 (2026-12-30).
 
 **BR links**: None; use the recorded decision/process or engineering source below.
 
@@ -143,9 +145,9 @@ Given one authorized Finance member, When that member prepares, reviews and issu
 
 #### AC-S2-F15-001-03 — Deny unrelated roles
 
-**Status**: `blocked`; **parent**: `US-S2-F15-001`; **kind**: security; **basis**: `BR`. Existing source BRs constrain this scenario; BSP decisions refine Sprint 2 behavior.
+**Status**: `ready`; **parent**: `US-S2-F15-001`; **kind**: security; **basis**: `BR`. Existing source BRs constrain this scenario; BSP decisions refine Sprint 2 behavior.
 
-**Blocker/review dependency**: F15-P00-07
+**Blocker/review dependency**: None. Ready by [record 29](../../backend/docs/reviews/sprint2/29-approval-record-s2-f15.md) Q-1 (2026-12-30).
 
 **BR links**: `BR-AUTH-04`, `BR-AUTH-49`
 
@@ -174,9 +176,9 @@ Given Finance needs billing facts or Accommodation Staff needs clearance, When i
 
 #### AC-S2-F15-001-05 — Existing authentication and CSRF boundary
 
-**Status**: `blocked`; **parent**: `US-S2-F15-001`; **kind**: security; **basis**: `TECHNICAL`. Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.
+**Status**: `ready`; **parent**: `US-S2-F15-001`; **kind**: security; **basis**: `TECHNICAL`. Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.
 
-**Blocker/review dependency**: F15-P00-07
+**Blocker/review dependency**: None. Ready by [record 29](../../backend/docs/reviews/sprint2/29-approval-record-s2-f15.md) Q-1 (2026-12-30).
 
 **BR links**: None; use the recorded decision/process or engineering source below.
 
@@ -208,9 +210,9 @@ Given no valid active DMS session, or an unsafe request missing a valid CSRF tok
 
 #### AC-S2-F15-002-01 — Effective meter assignment and history
 
-**Status**: `blocked`; **parent**: `US-S2-F15-002`; **kind**: positive; **basis**: `DECISION`. Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.
+**Status**: `ready`; **parent**: `US-S2-F15-002`; **kind**: positive; **basis**: `DECISION`. Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.
 
-**Blocker/review dependency**: F15-P00-08
+**Blocker/review dependency**: None. Ready by [record 29](../../backend/docs/reviews/sprint2/29-approval-record-s2-f15.md) Q-1 (2026-12-30).
 
 **BR links**: None; use the recorded decision/process or engineering source below.
 
@@ -222,9 +224,9 @@ Given room-level electricity in kWh or water in cubic metres, When a reading is 
 
 #### AC-S2-F15-002-02 — Whole-file validation and acceptance
 
-**Status**: `draft`; **parent**: `US-S2-F15-002`; **kind**: negative; **basis**: `DECISION`. Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.
+**Status**: `ready`; **parent**: `US-S2-F15-002`; **kind**: negative; **basis**: `DECISION`. Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.
 
-**Blocker/review dependency**: Human approval of this derived acceptance wording is absent.
+**Blocker/review dependency**: None. Ready by [record 29](../../backend/docs/reviews/sprint2/29-approval-record-s2-f15.md) Q-1 (2026-12-30).
 
 **BR links**: None; use the recorded decision/process or engineering source below.
 
@@ -236,9 +238,9 @@ Given valid rows and one invalid/unresolved row, including the final row, When F
 
 #### AC-S2-F15-002-03 — Identical duplicate has one effect
 
-**Status**: `draft`; **parent**: `US-S2-F15-002`; **kind**: concurrency; **basis**: `DECISION`. Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.
+**Status**: `ready`; **parent**: `US-S2-F15-002`; **kind**: concurrency; **basis**: `DECISION`. Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.
 
-**Blocker/review dependency**: Human approval of this derived acceptance wording is absent.
+**Blocker/review dependency**: None. Ready by [record 29](../../backend/docs/reviews/sprint2/29-approval-record-s2-f15.md) Q-1 (2026-12-30).
 
 **BR links**: None; use the recorded decision/process or engineering source below.
 
@@ -250,9 +252,9 @@ Given identical values for the same meter and observed instant within a file or 
 
 #### AC-S2-F15-002-04 — Conflicting duplicate preserves accepted value
 
-**Status**: `draft`; **parent**: `US-S2-F15-002`; **kind**: negative; **basis**: `DECISION`. Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.
+**Status**: `ready`; **parent**: `US-S2-F15-002`; **kind**: negative; **basis**: `DECISION`. Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.
 
-**Blocker/review dependency**: Human approval of this derived acceptance wording is absent.
+**Blocker/review dependency**: None. Ready by [record 29](../../backend/docs/reviews/sprint2/29-approval-record-s2-f15.md) Q-1 (2026-12-30).
 
 **BR links**: None; use the recorded decision/process or engineering source below.
 
@@ -264,9 +266,9 @@ Given different values for the same meter and observed instant, When acceptance 
 
 #### AC-S2-F15-002-05 — Baseline and supported chronological coverage
 
-**Status**: `blocked`; **parent**: `US-S2-F15-002`; **kind**: boundary; **basis**: `DECISION`. Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.
+**Status**: `ready`; **parent**: `US-S2-F15-002`; **kind**: boundary; **basis**: `DECISION`. Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.
 
-**Blocker/review dependency**: F15-P00-08
+**Blocker/review dependency**: None. Ready by [record 29](../../backend/docs/reviews/sprint2/29-approval-record-s2-f15.md) Q-1 (2026-12-30).
 
 **BR links**: None; use the recorded decision/process or engineering source below.
 
@@ -277,9 +279,9 @@ Given a first usable reading or reversed/out-of-sequence values, a missing cutof
 
 #### AC-S2-F15-002-06 — Replacement and rollover evidence
 
-**Status**: `blocked`; **parent**: `US-S2-F15-002`; **kind**: boundary; **basis**: `DECISION`. Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.
+**Status**: `ready`; **parent**: `US-S2-F15-002`; **kind**: boundary; **basis**: `DECISION`. Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.
 
-**Blocker/review dependency**: F15-P00-08
+**Blocker/review dependency**: None. Ready by [record 29](../../backend/docs/reviews/sprint2/29-approval-record-s2-f15.md) Q-1 (2026-12-30).
 
 **BR links**: None; use the recorded decision/process or engineering source below.
 
@@ -291,9 +293,9 @@ Given replacement old-final/new-opening readings or a rollover with documented r
 
 #### AC-S2-F15-002-07 — Review anomalies and preserve acceptance trail
 
-**Status**: `blocked`; **parent**: `US-S2-F15-002`; **kind**: positive; **basis**: `DECISION`. Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.
+**Status**: `ready`; **parent**: `US-S2-F15-002`; **kind**: positive; **basis**: `DECISION`. Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.
 
-**Blocker/review dependency**: F15-P00-08
+**Blocker/review dependency**: None. Ready by [record 29](../../backend/docs/reviews/sprint2/29-approval-record-s2-f15.md) Q-1 (2026-12-30).
 
 **BR links**: None; use the recorded decision/process or engineering source below.
 
@@ -341,9 +343,9 @@ Given an accepted reading is corrected, When its charge is unissued, Then requir
 
 #### AC-S2-F15-003-01 — Future-month tariff changes
 
-**Status**: `blocked`; **parent**: `US-S2-F15-003`; **kind**: boundary; **basis**: `DECISION`. Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.
+**Status**: `ready`; **parent**: `US-S2-F15-003`; **kind**: boundary; **basis**: `DECISION`. Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.
 
-**Blocker/review dependency**: F15-P00-08
+**Blocker/review dependency**: None. Ready by [record 29](../../backend/docs/reviews/sprint2/29-approval-record-s2-f15.md) Q-1 (2026-12-30).
 
 **BR links**: None; use the recorded decision/process or engineering source below.
 
@@ -369,9 +371,9 @@ Given accepted consumption and tariff history, When preparing a room utility cha
 
 #### AC-S2-F15-003-03 — No room rent or capacity override
 
-**Status**: `draft`; **parent**: `US-S2-F15-003`; **kind**: positive; **basis**: `BR`. Existing source BRs constrain this scenario; BSP decisions refine Sprint 2 behavior.
+**Status**: `blocked`; **parent**: `US-S2-F15-003`; **kind**: positive; **basis**: `BR`. Existing source BRs constrain this scenario; BSP decisions refine Sprint 2 behavior.
 
-**Blocker/review dependency**: Human approval of this derived acceptance wording is absent.
+**Blocker/review dependency**: BA confirmation of BR-RT-01 (wording approved by [record 29](../../backend/docs/reviews/sprint2/29-approval-record-s2-f15.md) Q-1).
 
 **BR links**: `BR-RM-39`, `BR-RT-01`, `BR-RT-09`
 
@@ -1001,9 +1003,9 @@ Given departure, transfer or finance-query failure, When finance supplies its re
 
 #### AC-S2-F15-010-01 — Source-linked financial audit
 
-**Status**: `blocked`; **parent**: `US-S2-F15-010`; **kind**: positive; **basis**: `DECISION`. Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.
+**Status**: `ready`; **parent**: `US-S2-F15-010`; **kind**: positive; **basis**: `DECISION`. Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.
 
-**Blocker/review dependency**: F15-P00-06
+**Blocker/review dependency**: None. Ready by [record 29](../../backend/docs/reviews/sprint2/29-approval-record-s2-f15.md) Q-1 (2026-12-30).
 
 **BR links**: None; use the recorded decision/process or engineering source below.
 
@@ -1020,7 +1022,7 @@ Given meter acceptance, tariff change, issuance or adjustment, When recorded, Th
 
 **Status**: `blocked`; **parent**: `US-S2-F15-010`; **kind**: positive; **basis**: `BR`. Existing source BRs constrain this scenario; BSP decisions refine Sprint 2 behavior.
 
-**Blocker/review dependency**: F15-P00-06
+**Blocker/review dependency**: BA confirmation of BR-S2-NOT-01 (F15-P00-06 settled by [record 29](../../backend/docs/reviews/sprint2/29-approval-record-s2-f15.md) CON-1; wording approved).
 
 **BR links**: `BR-S2-NOT-01`
 
@@ -1035,9 +1037,9 @@ Given an invoice issued or adjustment changing amount owed, When 2.08 delivery i
 
 #### AC-S2-F15-010-03 — Retention and financial dependency extensions
 
-**Status**: `blocked`; **parent**: `US-S2-F15-010`; **kind**: positive; **basis**: `DECISION`. Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.
+**Status**: `deferred`; **parent**: `US-S2-F15-010`; **kind**: positive; **basis**: `DECISION`. Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.
 
-**Blocker/review dependency**: F15-P00-10
+**Blocker/review dependency**: Deferred by [record 29](../../backend/docs/reviews/sprint2/29-approval-record-s2-f15.md) RET-3: no retention clock in Sprint 2.
 
 **BR links**: None; use the recorded decision/process or engineering source below.
 
@@ -1051,7 +1053,7 @@ Given records supporting issued charges/confirmed receipts and linked financial 
 
 **Status**: `blocked`; **parent**: `US-S2-F15-010`; **kind**: security; **basis**: `BR`. Existing source BRs constrain this scenario; BSP decisions refine Sprint 2 behavior.
 
-**Blocker/review dependency**: F15-P00-07, F15-P00-10
+**Blocker/review dependency**: BA confirmation of BR-S2-NOT-02 (F15-P00-07/10 settled by [record 29](../../backend/docs/reviews/sprint2/29-approval-record-s2-f15.md) RET-1; wording approved).
 
 **BR links**: `BR-S2-NOT-02`
 

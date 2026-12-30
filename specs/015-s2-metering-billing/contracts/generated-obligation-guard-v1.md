@@ -1,6 +1,6 @@
-# GeneratedObligationGuard v1 — PROPOSED
+# GeneratedObligationGuard v1 — AGREED
 
-**Status:** PROPOSED by A acting for C (record 27, PR #242, merged). Contract document only: **no interface, implementation or wiring on `main` or on this branch**. Not agreed by the housing owner or the lead.
+**Status:** AGREED on 2026-12-30 by the housing owner (G-1, G-2, G-6, G-7) and the lead/architect (G-3, G-5), with C (A acting for C): [record 29](../../../backend/docs/reviews/sprint2/29-approval-record-s2-f15.md). Proposed by A acting for C (record 27, PR #242, merged). Contract document only: **no interface, implementation or wiring on `main` or on this branch**.
 **Scope:** F15-remaining-tasks §1.3 item 2; T067/T073 (AC-S2-F15-004-05), T138; FC-6 in `specs/014-s2-allocation-residency/contracts/dependency-contracts.md`.
 **Builds on:** [integration-v1.md](integration-v1.md) row `GeneratedObligationGuard / C → housing`, `ObligationConflict`; [external-handoff.md](external-handoff.md) §6; constitution §V lock order.
 
