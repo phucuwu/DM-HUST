@@ -55874,7 +55874,7 @@
       "br_ids": []
     },
     {
-      "id": "TC-S3-F21-002-02-01",
+      "id": "TC-S3-F21-002-04",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/web/ApiRefusalIT.java",
       "class_name": "vn.edu.hust.dmhust.platform.web.ApiRefusalIT",
       "method": "anAnonymousCallToAProtectedOperationIs401",
@@ -55884,7 +55884,7 @@
       "br_ids": []
     },
     {
-      "id": "TC-S3-F21-002-03-01",
+      "id": "TC-S3-F21-002-05",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/web/ApiRefusalIT.java",
       "class_name": "vn.edu.hust.dmhust.platform.web.ApiRefusalIT",
       "method": "aMalformedInputIs400",
