@@ -23,6 +23,8 @@ import vn.edu.hust.dmhust.modules.finance.application.billing.ReadCorrectionResu
 import vn.edu.hust.dmhust.modules.finance.application.metering.ManageReadingCorrectionHandler;
 import vn.edu.hust.dmhust.modules.finance.application.metering.ManageReadingCorrectionHandler.*;
 import vn.edu.hust.dmhust.modules.finance.application.metering.ReadReadingCorrectionSourceHandler;
+import vn.edu.hust.dmhust.modules.finance.application.port.read.ReadingDirectoryReadRepository;
+import vn.edu.hust.dmhust.modules.finance.application.port.read.ReadingSnapshotReadRepository;
 import vn.edu.hust.dmhust.modules.finance.contract.BalanceFilter;
 import vn.edu.hust.dmhust.modules.finance.domain.*;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.BillingIssueWriteRepository;
@@ -493,42 +495,263 @@ class CorrectionBuildingBlocksIT {
     assertThat(outcome.correctedRevision()).isEqualTo(2);
   }
 
-  @Test
-  @Tag("AC-S2-F15-002-08")
-  @Tag("AC-S2-F15-002-06")
-  void correctingAReadingThatClosesARetainedRolloverIsRefusedBeforeBillingLosesTheCycle()
-      throws Exception {
-    var f = fixture(true);
-    var november = window(Set.of(f.room), MONTH, NEXT);
-    // T2 closes the documented 10 -> 20 full cycle (limit 100, 110 units). Re-recording it with
-    // the same time and value passes the interval policy, but the corrected revision would
-    // reference CORRECTION evidence and the billing source would no longer see the cycle.
-    var attempt =
-        catchThrowable(() ->
-            f.tx.execute(s ->
-                f.command.correct(
-                    correctOne(f, 2, T2, "20", november, discover(f, november).token()), null)));
-    var source =
-        new RoomUtilitySourceReadRepositoryAdapter(f.named, f.json)
-            .read(f.room, Meter.Utility.WATER, YearMonth.from(MONTH), AT);
-    assertThat(source.segments())
-        .singleElement()
-        .satisfies(segment ->
-            assertThat(segment.observations())
-                .filteredOn(o -> o.at().equals(T2))
-                .singleElement()
-                .satisfies(o -> assertThat(o.rolloverEvidence()).isNotNull()));
-    assertThat(attempt).isInstanceOf(CorrectionRefusedException.class);
-    assertThat(((CorrectionRefusedException) attempt).reason())
-        .isEqualTo(Reason.ROLLOVER_LINEAGE_UNSUPPORTED);
-    assertThat(count(f, "SELECT count(*) FROM finance_source_correction")).isZero();
-    assertThat(count(f, "SELECT count(*) FROM finance_reading_revision")).isEqualTo(3);
+  /** A retained v1 cycle proof for {@code from -> to} on the fixture meter (limit 100). */
+  private UUID storeProof(
+      Fixture f, Instant from, String opening, Instant to, String closing, String content) {
+    var id = UUID.randomUUID();
+    var text =
+        content != null
+            ? content
+            : "{\"version\":\"v1\",\"meterId\":\""
+                + f.meter
+                + "\",\"registerLimit\":\"100\",\"cycleCount\":1,\"observations\":[{\"observedAt\":\""
+                + from
+                + "\",\"registerValue\":\""
+                + opening
+                + "\"},{\"observedAt\":\""
+                + to
+                + "\",\"registerValue\":\""
+                + closing
+                + "\"}],\"reason\":\"Synthetic corrected cycle\"}";
+    f.tx.executeWithoutResult(s ->
+        new EvidenceWriteRepositoryAdapter(f.named)
+            .store(
+                FinanceEvidence.create(
+                    id,
+                    FinanceEvidence.Kind.ROLLOVER,
+                    "application/json",
+                    text.getBytes(StandardCharsets.UTF_8),
+                    f.actor,
+                    AT.minusSeconds(1800))));
+    return id;
+  }
+
+  private Command closeWith(
+      Fixture f,
+      long revision,
+      Instant observed,
+      String value,
+      UUID rollover,
+      ReadCorrectionResultScopeHandler.Request scope) {
+    return new Command(
+        f.actor,
+        UUID.randomUUID(),
+        f.readings.get(2),
+        revision,
+        observed,
+        new BigDecimal(value),
+        f.correctionEvidence,
+        "Synthetic closing correction",
+        scope,
+        discover(f, scope).token(),
+        rollover);
+  }
+
+  /**
+   * The billing source's quantity from {@code from} to {@code to}, as RoomUtilityCharge prices it.
+   */
+  private BigDecimal billedQuantity(Fixture f, Instant from, Instant to) {
+    var open = billed(f, from);
+    var close = billed(f, to);
+    return new MeterReadingPolicy()
+        .consumption(
+            open.value(), close.value(), new BigDecimal("100"), close.rolloverEvidence() != null);
+  }
+
+  private UUID revisionEvidence(Fixture f, int index, long revision) {
+    return f.jdbc.queryForObject(
+        "SELECT evidence_reference FROM finance_reading_revision WHERE reading_id=? AND revision=?",
+        UUID.class,
+        f.readings.get(index),
+        revision);
+  }
+
+  private void assertNoNewCorrection(Fixture f, int origins, int revisions) {
+    assertThat(count(f, "SELECT count(*) FROM finance_source_correction")).isEqualTo(origins);
+    assertThat(count(f, "SELECT count(*) FROM finance_reading_revision")).isEqualTo(revisions);
     assertThat(
             count(
                 f,
                 "SELECT count(*) FROM finance_request WHERE operation=?",
                 ManageReadingCorrectionHandler.OPERATION))
-        .isZero();
+        .isEqualTo(origins);
+  }
+
+  @Test
+  @Tag("AC-S2-F15-002-08")
+  @Tag("AC-S2-F15-002-06")
+  void correctingTheClosingObservationOfARetainedRolloverKeepsTheProofAndBillsTheFullCycle()
+      throws Exception {
+    var f = fixture(true);
+    var november = window(Set.of(f.room), MONTH, NEXT);
+    var proof = revisionEvidence(f, 2, 1);
+    // T2 closes the documented 10 -> 20 full cycle (limit 100, 110 units). Re-recording it keeps
+    // the ROLLOVER proof on the corrected revision and the CORRECTION evidence on its origin.
+    var command = closeWith(f, 1, T2, "20", null, november);
+    var outcome = f.tx.execute(s -> f.command.correct(command, null));
+    assertThat(outcome.correctedRevision()).isEqualTo(2);
+    assertThat(outcome.intervals())
+        .extracting(Interval::from, Interval::to, Interval::quantity, Interval::rolloverEvidence)
+        .containsExactly(tuple(T1, T2, "110.000000", proof));
+    assertThat(revisionEvidence(f, 2, 2)).isEqualTo(proof);
+    assertThat(
+            f.jdbc.queryForObject(
+                """
+                SELECT c.evidence_reference FROM finance_reading_revision r
+                JOIN finance_source_correction c ON c.id=r.source_correction_id
+                WHERE r.reading_id=? AND r.revision=2
+                """,
+                UUID.class,
+                f.readings.get(2)))
+        .isEqualTo(f.correctionEvidence);
+    assertThat(billed(f, T2).rolloverEvidence()).isEqualTo(proof);
+    assertThat(billedQuantity(f, T1, T2)).isEqualByComparingTo("110");
+    // The reading directory accepts the two evidence links of the corrected revision.
+    var directory = new ReadingDirectoryReadRepositoryAdapter(f.named);
+    assertThat(directory.history(f.readings.get(2), 0, 10).orElseThrow().items())
+        .extracting(
+            ReadingDirectoryReadRepository.Revision::revision,
+            ReadingDirectoryReadRepository.Revision::sourceCorrectionId)
+        .containsExactly(tuple(1L, null), tuple(2L, outcome.sourceCorrectionId()));
+    assertThat(
+            directory
+                .page(
+                    new ReadingDirectoryReadRepository.Query(
+                        f.meter, null, null, 0, 10, "observedAt,asc"))
+                .items())
+        .hasSize(3);
+    // Replay returns the stored outcome and writes nothing.
+    Outcome replay = f.tx.execute(s -> f.command.correct(command, null));
+    assertThat(replay).isEqualTo(outcome);
+    assertNoNewCorrection(f, 1, 4);
+
+    // A correction of the correction inherits the same proof again.
+    var again =
+        f.tx.execute(s -> f.command.correct(closeWith(f, 2, T2, "20", null, november), null));
+    assertThat(again.correctedRevision()).isEqualTo(3);
+    assertThat(again.intervals())
+        .extracting(Interval::quantity, Interval::rolloverEvidence)
+        .containsExactly(tuple("110.000000", proof));
+    assertThat(revisionEvidence(f, 2, 3)).isEqualTo(proof);
+    assertThat(billedQuantity(f, T1, T2)).isEqualByComparingTo("110");
+
+    // Without a replacement proof, a changed closing value or time no longer matches the retained
+    // cycle and is refused before any write; so is a value that would drop the wrap.
+    for (var broken :
+        List.of(
+            closeWith(f, 3, T2, "25", null, november),
+            closeWith(f, 3, T2, "5", null, november),
+            closeWith(f, 3, T2.minusSeconds(3600), "20", null, november))) {
+      var refused = refusedCorrection(f, broken);
+      assertThat(refused.reason()).isEqualTo(Reason.SOURCE_REFUSED);
+      assertThat(refused.detail()).contains("ROLLOVER_BASIS_MISMATCH");
+    }
+    // The writer itself refuses to keep the current proof for a changed observation, and refuses a
+    // revision evidence that is neither the origin's CORRECTION evidence nor a ROLLOVER proof.
+    for (var forged : List.of(proof, f.sourceEvidence))
+      assertThatIllegalArgumentException()
+          .isThrownBy(() ->
+              f.tx.executeWithoutResult(s -> {
+                var origin =
+                    new SourceCorrection(
+                        UUID.randomUUID(),
+                        "READING",
+                        f.readings.get(2),
+                        "3",
+                        "4",
+                        f.correctionEvidence,
+                        "Synthetic forged lineage",
+                        f.actor,
+                        AT);
+                new SourceCorrectionWriteRepositoryAdapter(f.named).insert(origin);
+                new ReadingWriteRepositoryAdapter(f.named)
+                    .correct(f.readings.get(2), 3, reading(f.meter, T2, "25"), origin, forged);
+              }))
+          .withMessageContaining("unmatched retained correction origin");
+    assertNoNewCorrection(f, 2, 5);
+    assertThat(billed(f, T2).rolloverEvidence()).isEqualTo(proof);
+  }
+
+  @Test
+  @Tag("AC-S2-F15-002-08")
+  @Tag("AC-S2-F15-002-06")
+  void aClosingValueCorrectionOfARetainedRolloverNamesAValidatedReplacementProof()
+      throws Exception {
+    var f = fixture(true);
+    var november = window(Set.of(f.room), MONTH, NEXT);
+    var original = revisionEvidence(f, 2, 1);
+    // A replacement proof that does not match the corrected interval, or an evidence of the
+    // wrong purpose, or an undecodable ROLLOVER file, is refused before any write.
+    var wrongValue = storeProof(f, T1, "10", T2, "26", null);
+    var mismatch = refusedCorrection(f, closeWith(f, 1, T2, "25", wrongValue, november));
+    assertThat(mismatch.reason()).isEqualTo(Reason.SOURCE_REFUSED);
+    assertThat(mismatch.detail()).contains("ROLLOVER_BASIS_MISMATCH");
+    assertThatIllegalArgumentException()
+        .isThrownBy(() ->
+            f.tx.execute(s ->
+                f.command.correct(closeWith(f, 1, T2, "25", f.sourceEvidence, november), null)))
+        .withMessageContaining("Rollover evidence purpose");
+    var corrupt = storeProof(f, T1, "10", T2, "25", "{\"version\":\"v1\"}");
+    assertThatThrownBy(() ->
+            f.tx.execute(
+                s -> f.command.correct(closeWith(f, 1, T2, "25", corrupt, november), null)))
+        .isInstanceOfSatisfying(
+            ReadingSnapshotReadRepository.CorrectionContextUnavailableException.class,
+            e ->
+                assertThat(e.problem())
+                    .isEqualTo(
+                        ReadingSnapshotReadRepository.CorrectionContextProblem
+                            .ROLLOVER_PROOF_UNAVAILABLE));
+    assertNoNewCorrection(f, 0, 3);
+
+    // The misread closing value 20 was really 25: the replacement proof documents 10 -> 25.
+    var replacement = storeProof(f, T1, "10", T2, "25", null);
+    var outcome =
+        f.tx.execute(
+            s -> f.command.correct(closeWith(f, 1, T2, "25", replacement, november), null));
+    assertThat(outcome.intervals())
+        .extracting(Interval::from, Interval::to, Interval::quantity, Interval::rolloverEvidence)
+        .containsExactly(tuple(T1, T2, "115.000000", replacement));
+    assertThat(revisionEvidence(f, 2, 2)).isEqualTo(replacement);
+    assertThat(revisionEvidence(f, 2, 1)).isEqualTo(original);
+    assertThat(billed(f, T2).rolloverEvidence()).isEqualTo(replacement);
+    assertThat(billedQuantity(f, T1, T2)).isEqualByComparingTo("115");
+    // The corrected revision can be corrected again and keeps the replacement proof.
+    var again =
+        f.tx.execute(s -> f.command.correct(closeWith(f, 2, T2, "25", null, november), null));
+    assertThat(again.intervals())
+        .extracting(Interval::quantity, Interval::rolloverEvidence)
+        .containsExactly(tuple("115.000000", replacement));
+    assertThat(billedQuantity(f, T1, T2)).isEqualByComparingTo("115");
+  }
+
+  @Test
+  @Tag("AC-S2-F15-002-08")
+  @Tag("AC-S2-F15-002-06")
+  void aReplacementProofForAnIntervalTheCorrectionDoesNotCloseIsRefused() throws Exception {
+    var f = fixture(false);
+    var november = window(Set.of(f.room), MONTH, NEXT);
+    // T1 is corrected, but the named proof documents T1 -> T2, which the successor closes. Its
+    // revision is not written by this command, so billing could never see the proof.
+    var successor = storeProof(f, T1, "20", T2, "30", null);
+    var refused =
+        refusedCorrection(
+            f,
+            new Command(
+                f.actor,
+                UUID.randomUUID(),
+                f.readings.get(1),
+                1,
+                T1,
+                new BigDecimal("20"),
+                f.correctionEvidence,
+                "Synthetic foreign interval proof",
+                november,
+                discover(f, november).token(),
+                successor));
+    assertThat(refused.reason()).isEqualTo(Reason.ROLLOVER_LINEAGE_UNSUPPORTED);
+    assertUntouched(f);
+    assertThat(billed(f, T2).rolloverEvidence()).isNull();
   }
 
   private Command correctAt(

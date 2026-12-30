@@ -34957,6 +34957,16 @@
       "br_ids": []
     },
     {
+      "id": "CODE-S2-F15-1204",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/metering/ManageReadingCorrectionHandler.java",
+      "symbol": "ManageReadingCorrectionHandler#revisionEvidence",
+      "ac_ids": [
+        "AC-S2-F15-002-08",
+        "AC-S2-F15-002-06"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "CODE-S2-F15-1410",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/audit/FinanceAudit.java",
       "symbol": "FinanceAudit#byFinanceStaff",
@@ -52619,7 +52629,7 @@
       "id": "TC-S2-F15-002-132",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/CorrectionBuildingBlocksIT.java",
       "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.CorrectionBuildingBlocksIT",
-      "method": "correctingAReadingThatClosesARetainedRolloverIsRefusedBeforeBillingLosesTheCycle",
+      "method": "correctingTheClosingObservationOfARetainedRolloverKeepsTheProofAndBillsTheFullCycle",
       "ac_ids": [
         "AC-S2-F15-002-08",
         "AC-S2-F15-002-06"
@@ -52645,6 +52655,50 @@
       "ac_ids": [
         "AC-S2-F15-002-08",
         "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-135",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/CorrectionBuildingBlocksIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.CorrectionBuildingBlocksIT",
+      "method": "aClosingValueCorrectionOfARetainedRolloverNamesAValidatedReplacementProof",
+      "ac_ids": [
+        "AC-S2-F15-002-08",
+        "AC-S2-F15-002-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-136",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/CorrectionBuildingBlocksIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.CorrectionBuildingBlocksIT",
+      "method": "aReplacementProofForAnIntervalTheCorrectionDoesNotCloseIsRefused",
+      "ac_ids": [
+        "AC-S2-F15-002-08",
+        "AC-S2-F15-002-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-137",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/metering/ManageReadingCorrectionHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.ManageReadingCorrectionHandlerTest",
+      "method": "aReplacementRolloverProofIsBoundIntoTheFingerprintAndCannotBeTheCorrectionEvidence",
+      "ac_ids": [
+        "AC-S2-F15-002-08",
+        "AC-S2-F15-002-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-138",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ReadingCorrectionProofSnapshotTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ReadingCorrectionProofSnapshotTest",
+      "method": "aRetainedProofOnACorrectedRevisionWithoutAMatchingCorrectionOriginIsRefused",
+      "ac_ids": [
+        "AC-S2-F15-002-08",
+        "AC-S2-F15-002-06"
       ],
       "br_ids": []
     },

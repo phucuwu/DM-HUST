@@ -31,6 +31,13 @@ import vn.edu.hust.dmhust.platform.audit.AuditEntry;
  * preview), the caller must supply the financial effect that invalidates, reopens or adjusts them
  * in the same transaction. Without it the command refuses instead of leaving stale results behind.
  * Corrected charge calculation is not performed here.
+ *
+ * <p>A correction may re-record the closing observation of a retained full cycle (decision ROLL-1,
+ * record 29). The new revision then keeps a ROLLOVER proof as its own evidence, while the
+ * CORRECTION evidence stays on the retained origin: either the unchanged proof it inherits, when
+ * the time and value stay the same, or a replacement proof the command names for the corrected
+ * interval. Both are revalidated against the rollover rules by {@link ReadingCorrectionPolicy}; any
+ * other change to a retained cycle is refused.
  */
 public final class ManageReadingCorrectionHandler {
   public static final String OPERATION = "READING_CORRECT_V1";
@@ -46,7 +53,34 @@ public final class ManageReadingCorrectionHandler {
       UUID evidenceReference,
       String reason,
       ReadCorrectionResultScopeHandler.Request scope,
-      String expectedScopeToken) {
+      String expectedScopeToken,
+      UUID rolloverEvidence) {
+    /** A correction without a replacement ROLLOVER proof. */
+    public Command(
+        UUID actor,
+        UUID requestId,
+        UUID readingId,
+        long expectedRevision,
+        Instant observedAt,
+        BigDecimal value,
+        UUID evidenceReference,
+        String reason,
+        ReadCorrectionResultScopeHandler.Request scope,
+        String expectedScopeToken) {
+      this(
+          actor,
+          requestId,
+          readingId,
+          expectedRevision,
+          observedAt,
+          value,
+          evidenceReference,
+          reason,
+          scope,
+          expectedScopeToken,
+          null);
+    }
+
     public Command {
       Objects.requireNonNull(actor);
       Objects.requireNonNull(requestId);
@@ -61,7 +95,8 @@ public final class ManageReadingCorrectionHandler {
           || reason.isBlank()
           || reason.codePointCount(0, reason.length()) > 1000
           || expectedScopeToken == null
-          || !expectedScopeToken.matches("[0-9a-f]{64}"))
+          || !expectedScopeToken.matches("[0-9a-f]{64}")
+          || evidenceReference.equals(rolloverEvidence))
         throw new IllegalArgumentException("Invalid reading correction command");
     }
   }
@@ -139,7 +174,8 @@ public final class ManageReadingCorrectionHandler {
         UUID readingId,
         long expectedRevision,
         MeterReadingPolicy.Reading replacement,
-        SourceCorrection origin);
+        SourceCorrection origin,
+        UUID revisionEvidence);
   }
 
   private final TransactionTemplate transaction;
@@ -245,16 +281,15 @@ public final class ManageReadingCorrectionHandler {
               new MeterReadingPolicy.Reading(
                   meterId, command.observedAt(), command.value(), current.unit()),
               command.evidenceReference());
-      var source = sources.read(command.readingId(), command.expectedRevision(), replacement);
+      var source =
+          sources.read(
+              command.readingId(),
+              command.expectedRevision(),
+              replacement,
+              command.rolloverEvidence());
       if (!source.intervals().ready())
         throw new CorrectionRefusedException(Reason.SOURCE_REFUSED, source.intervals().reason());
-      // The corrected revision references CORRECTION evidence, and the billing source recognises
-      // a full cycle only through ROLLOVER evidence on the closing revision. Re-recording the
-      // closing observation of a retained cycle would silently drop it, so refuse before writing.
-      if (source.intervals().consumption().stream()
-          .anyMatch(c ->
-              c.rolloverEvidence() != null && c.to().equals(replacement.reading().observedAt())))
-        throw new CorrectionRefusedException(Reason.ROLLOVER_LINEAGE_UNSUPPORTED, null);
+      var revisionEvidence = revisionEvidence(command, current.revision(), source);
       requireInsideScope(source, command.scope());
       if (!scope.generated().isEmpty() && effect == null)
         throw new CorrectionRefusedException(Reason.FINANCIAL_EFFECT_REQUIRED, null);
@@ -272,7 +307,11 @@ public final class ManageReadingCorrectionHandler {
               at);
       insertOrigin.accept(origin);
       correctReading.apply(
-          command.readingId(), command.expectedRevision(), replacement.reading(), origin);
+          command.readingId(),
+          command.expectedRevision(),
+          replacement.reading(),
+          origin,
+          revisionEvidence);
       audit.accept(
           FinanceAudit.byFinanceStaff(
               command.actor(),
@@ -324,6 +363,43 @@ public final class ManageReadingCorrectionHandler {
     });
   }
 
+  /**
+   * The evidence the corrected revision itself references. The billing source recognises a full
+   * cycle only through a ROLLOVER proof on the closing revision, so when a validated interval with
+   * a proof closes at the corrected observation, the revision keeps that proof and the CORRECTION
+   * evidence stays on the retained origin. The proof must be either the unchanged one of the
+   * current revision (same time and value) or the replacement the command names. A proof that
+   * validates an interval this command does not close, or a named replacement left unused, is
+   * refused.
+   */
+  // TRACE: US-S2-F15-002 AC-S2-F15-002-08 AC-S2-F15-002-06
+  private static UUID revisionEvidence(
+      Command command,
+      ReadingReadRepository.Revision current,
+      ReadReadingCorrectionSourceHandler.Source source) {
+    var at = command.observedAt();
+    UUID closing = null;
+    for (var c : source.intervals().consumption()) {
+      if (c.rolloverEvidence() == null) continue;
+      if (c.to().equals(at)) closing = c.rolloverEvidence();
+      else if (c.rolloverEvidence().equals(command.rolloverEvidence()))
+        // The named replacement validates an interval whose closing revision is not written here.
+        throw new CorrectionRefusedException(Reason.ROLLOVER_LINEAGE_UNSUPPORTED, null);
+    }
+    if (closing == null) {
+      if (command.rolloverEvidence() != null)
+        throw new CorrectionRefusedException(Reason.ROLLOVER_LINEAGE_UNSUPPORTED, null);
+      return command.evidenceReference();
+    }
+    boolean inherited =
+        closing.equals(current.evidenceReference())
+            && current.observedAt().equals(at)
+            && current.value().compareTo(command.value()) == 0;
+    if (!inherited && !closing.equals(command.rolloverEvidence()))
+      throw new CorrectionRefusedException(Reason.ROLLOVER_LINEAGE_UNSUPPORTED, null);
+    return closing;
+  }
+
   private static void requireInsideScope(
       ReadReadingCorrectionSourceHandler.Source source,
       ReadCorrectionResultScopeHandler.Request scope) {
@@ -363,6 +439,8 @@ public final class ManageReadingCorrectionHandler {
                 .thenComparing(ReadCorrectionResultScopeHandler.Key::billingMonth))
         .forEach(k -> lines.add("key=" + k.studentAccountId() + "," + k.billingMonth()));
     lines.add(c.expectedScopeToken());
+    // Absent for a correction without a replacement proof, so its fingerprint is unchanged.
+    if (c.rolloverEvidence() != null) lines.add("rollover=" + c.rolloverEvidence());
     var payload = new StringBuilder("F15-READING-CORRECT:v1");
     for (var line : lines) payload.append('\n').append(line.length()).append(':').append(line);
     try {
