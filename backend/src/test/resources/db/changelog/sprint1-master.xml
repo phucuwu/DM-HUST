@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Test-only: the changelogs that existed at the end of Sprint 1, in the production master's order.
+     Upgrade tests start from it to prove an upgrade of a Sprint 1 database. Never packaged; never
+     change it. -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <include file="platform/001-audit-event.xml" relativeToChangelogFile="true"/>
+  <include file="platform/002-audit-event-query-index.xml" relativeToChangelogFile="true"/>
+  <include file="identity/001-identity-core.xml" relativeToChangelogFile="true"/>
+  <include file="identity/002-dms-session.xml" relativeToChangelogFile="true"/>
+  <include file="identity/003-refresh-token.xml" relativeToChangelogFile="true"/>
+  <include file="identity/004-account-directory-view.xml" relativeToChangelogFile="true"/>
+  <include file="student/001-student-profile.xml" relativeToChangelogFile="true"/>
+  <include file="student/002-history-last-viewed.xml" relativeToChangelogFile="true"/>
+  <include file="student/003-profile-correction-request.xml" relativeToChangelogFile="true"/>
+  <include file="student/004-search-indexes.xml" relativeToChangelogFile="true"/>
+  <include file="housing/001-building.xml" relativeToChangelogFile="true"/>
+  <include file="housing/002-room-type.xml" relativeToChangelogFile="true"/>
+  <include file="housing/003-room.xml" relativeToChangelogFile="true"/>
+  <include file="accommodation/001-room-assignment.xml" relativeToChangelogFile="true"/>
+
+</databaseChangeLog>

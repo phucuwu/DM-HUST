@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react'
 import { Outlet } from 'react-router'
 import { navFor } from '../../features/auth/permissions'
 import { useAuth, useCurrentUser } from '../../features/auth/useAuth'
+import { useUnreadCount } from '../../features/notices/useUnreadCount'
 import { text } from '../messages'
 import { Brand } from './Brand'
 import { MobileNav } from './MobileNav'
@@ -16,6 +17,7 @@ export function AppShell() {
   const [signingOut, setSigningOut] = useState(false)
   const [signOutFailed, setSignOutFailed] = useState(false)
   const items = navFor(user)
+  const unread = useUnreadCount()
   const closeMenu = useCallback(() => setMenuOpen(false), [])
 
   // A failed logout is never reported as done; the user stays and can retry (AC-S1-F06-005-02).
@@ -39,7 +41,7 @@ export function AppShell() {
           <Brand full onDark />
         </div>
         <div className="mt-4">
-          <NavList items={items} onDark />
+          <NavList items={items} unread={unread} onDark />
         </div>
       </aside>
 
@@ -48,7 +50,7 @@ export function AppShell() {
           <Brand full onDark />
         </div>
         <div className="mt-4">
-          <NavList items={items} onNavigate={closeMenu} onDark />
+          <NavList items={items} unread={unread} onNavigate={closeMenu} onDark />
         </div>
       </MobileNav>
 
@@ -59,7 +61,7 @@ export function AppShell() {
             aria-label={text.openMenu}
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen(true)}
-            className="grid size-9 place-items-center rounded-lg hover:bg-item-hover md:hidden"
+            className="grid size-11 place-items-center rounded-lg hover:bg-item-hover md:hidden"
           >
             <Menu className="size-5" aria-hidden />
           </button>

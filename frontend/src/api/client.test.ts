@@ -4,7 +4,8 @@ import { login, logout } from '../features/auth/api'
 import { MOCK_PASSWORD } from '../mocks/fixtures'
 import { server } from '../mocks/server'
 import { mockState, signInAs } from '../mocks/state'
-import { request, requestFile, setApiListener, type ApiEvent } from './client'
+import { configureApiTimeouts, DEFAULT_AUTH_TIMEOUT_MS, DEFAULT_REQUEST_TIMEOUT_MS, request, requestFile, setApiListener, type ApiEvent } from './client'
+import { DEFAULT_CSRF_TIMEOUT_MS } from './csrf'
 import { ApiError } from './errors'
 
 const STUDENT = 'an.nv213001@sis.hust.edu.vn'
@@ -28,6 +29,12 @@ beforeEach(() => {
 afterEach(() => {
   server.events.removeAllListeners()
   setApiListener(null)
+  configureApiTimeouts({
+    requestMs: DEFAULT_REQUEST_TIMEOUT_MS,
+    authMs: DEFAULT_AUTH_TIMEOUT_MS,
+    csrfMs: DEFAULT_CSRF_TIMEOUT_MS,
+  })
+  Reflect.deleteProperty(navigator, 'locks')
   vi.restoreAllMocks()
 })
 
@@ -161,7 +168,7 @@ describe('refresh and session', () => {
   })
 
   it('AC-S1-F06-005-06 runs the refresh under a cross-tab lock and skips it when another tab already refreshed', async () => {
-    const lock = vi.fn((_name: string, task: () => Promise<unknown>) => task())
+    const lock = vi.fn((_name: string, _options: LockOptions, task: () => Promise<unknown>) => task())
     Object.defineProperty(navigator, 'locks', { value: { request: lock }, configurable: true })
     signInAs(STUDENT)
     mockState.accessValid = false
@@ -177,7 +184,7 @@ describe('refresh and session', () => {
       }),
     )
     await expect(request('/api/me')).resolves.toMatchObject({ email: STUDENT })
-    expect(lock).toHaveBeenCalledWith('dms-refresh', expect.any(Function))
+    expect(lock).toHaveBeenCalledWith('dms-refresh', expect.objectContaining({ signal: expect.any(AbortSignal) }), expect.any(Function))
     expect(mockState.refreshCalls).toBe(0)
     Reflect.deleteProperty(navigator, 'locks')
   })
@@ -189,6 +196,137 @@ describe('refresh and session', () => {
     await logout()
     expect(Object.keys(localStorage)).toEqual(['dms.lastRefreshAt'])
     expect(sessionStorage.length).toBe(0)
+  })
+})
+
+describe('US-S3-F20-003 resilience under stalls, 500s, and races', () => {
+  it('AC-S3-F20-003-02 times out a stalled CSRF fetch without poisoning the next call', async () => {
+    configureApiTimeouts({ csrfMs: 40, requestMs: 200, authMs: 200 })
+    let attempt = 0
+    server.use(
+      http.get('/api/auth/csrf', async ({ request: req }) => {
+        attempt += 1
+        if (attempt === 1) {
+          await new Promise<void>((resolve) => {
+            req.signal.addEventListener('abort', () => resolve(), { once: true })
+          })
+          return new HttpResponse(null, { status: 204 })
+        }
+        return undefined
+      }),
+    )
+
+    const start = performance.now()
+    await expect(login(STUDENT, MOCK_PASSWORD)).rejects.toMatchObject({ status: 0, code: 'NETWORK_ERROR' })
+    const elapsed = performance.now() - start
+    expect(elapsed).toBeLessThan(1500)
+    await expect(login(STUDENT, MOCK_PASSWORD)).resolves.toMatchObject({ email: STUDENT })
+    expect(seen.filter((s) => s.path === '/api/auth/csrf')).toHaveLength(2)
+  })
+
+  it('AC-S3-F20-003-02 stops on CSRF 500 in one round trip and surfaces the real 500 error', async () => {
+    server.use(
+      http.get('/api/auth/csrf', () =>
+        HttpResponse.json({ success: false, data: null, error: { code: 'INTERNAL_ERROR', message: 'boom' } }, { status: 500 }),
+      ),
+    )
+
+    await expect(login(STUDENT, MOCK_PASSWORD)).rejects.toMatchObject({ status: 500, code: 'INTERNAL_ERROR' })
+    expect(seen.map((s) => `${s.method} ${s.path}`)).toEqual(['GET /api/auth/csrf'])
+  })
+
+  it('AC-S3-F20-003-03 times out a stalled refresh, releases the cross-tab lock, and does not force logout', async () => {
+    configureApiTimeouts({ authMs: 50, requestMs: 200, csrfMs: 200 })
+    let lockHeld = false
+    let lockReleased = false
+    const events: ApiEvent[] = []
+    setApiListener((e) => events.push(e))
+    Object.defineProperty(navigator, 'locks', {
+      value: {
+        request: async (_name: string, _opts: LockOptions, task: () => Promise<unknown>) => {
+          lockHeld = true
+          try {
+            return await task()
+          } finally {
+            lockHeld = false
+            lockReleased = true
+          }
+        },
+      },
+      configurable: true,
+    })
+    signInAs(STUDENT)
+    mockState.accessValid = false
+    let refreshAttempt = 0
+    server.use(
+      http.post('/api/auth/refresh', async ({ request: req }) => {
+        refreshAttempt += 1
+        if (refreshAttempt === 1) {
+          await new Promise<void>((resolve) => {
+            req.signal.addEventListener('abort', () => resolve(), { once: true })
+          })
+          return new HttpResponse(null, { status: 204 })
+        }
+        return undefined
+      }),
+    )
+
+    await expect(request('/api/me')).rejects.toMatchObject({ status: 0, code: 'NETWORK_ERROR' })
+    expect(lockHeld).toBe(false)
+    expect(lockReleased).toBe(true)
+    expect(events).toEqual([])
+
+    // Next call acquires a fresh refresh cleanly.
+    await expect(request('/api/me')).resolves.toMatchObject({ email: STUDENT })
+    expect(refreshAttempt).toBe(2)
+  })
+
+  it('AC-S3-F20-003-03 does not emit session-expired when refresh returns a transient 500', async () => {
+    const events: ApiEvent[] = []
+    setApiListener((e) => events.push(e))
+    signInAs(STUDENT)
+    mockState.accessValid = false
+    server.use(
+      http.post('/api/auth/refresh', () =>
+        HttpResponse.json({ success: false, data: null, error: { code: 'INTERNAL_ERROR', message: 'boom' } }, { status: 500 }),
+      ),
+    )
+
+    await expect(request('/api/me')).rejects.toMatchObject({ status: 500, code: 'INTERNAL_ERROR' })
+    expect(events).toEqual([])
+  })
+
+  it('reuses a refresh recorded in the same millisecond', async () => {
+    const now = 1_700_000_000_000
+    vi.spyOn(Date, 'now').mockReturnValue(now)
+    signInAs(STUDENT)
+    mockState.accessValid = false
+    localStorage.setItem('dms.lastRefreshAt', String(now))
+    let meCalls = 0
+    server.use(
+      http.get('/api/me', () => {
+        meCalls += 1
+        if (meCalls > 1) {
+          mockState.accessValid = true
+          return undefined
+        }
+        return HttpResponse.json({ success: false, data: null, error: { code: 'AUTH_REQUIRED', message: 'x' } }, { status: 401 })
+      }),
+    )
+
+    await expect(request('/api/me')).resolves.toMatchObject({ email: STUDENT })
+    expect(seen.filter((s) => s.path === '/api/auth/refresh')).toHaveLength(0)
+  })
+
+  it('forwards caller AbortSignal and aborts immediately when pre-aborted', async () => {
+    signInAs(STUDENT)
+    const controller = new AbortController()
+    controller.abort()
+    await expect(request('/api/me', { signal: controller.signal })).rejects.toMatchObject({
+      status: 0,
+      code: 'NETWORK_ERROR',
+    })
+    expect(seen).toHaveLength(0)
   })
 })
 

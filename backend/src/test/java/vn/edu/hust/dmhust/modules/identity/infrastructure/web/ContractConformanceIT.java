@@ -74,6 +74,15 @@ class ContractConformanceIT extends PostgresIT {
           "/api/finance/debt-report",
           // S2-F15: specs/015-s2-metering-billing/contracts/http-api.md
           "/api/finance/billing-batches",
+          "/api/finance/meters",
+          "/api/finance/meter-replacements",
+          "/api/finance/meter-imports",
+          "/api/finance/readings",
+          "/api/finance/utility-tariffs",
+          "/api/finance/evidence",
+          "/api/finance/billing-results",
+          "/api/finance/balance-references",
+          "/api/finance/invoices",
           "/api/me/notification-preference",
           "/api/notice-failures");
 
@@ -98,6 +107,22 @@ class ContractConformanceIT extends PostgresIT {
             fullDocs,
             path ->
                 OTHER_FEATURE_PREFIXES.stream().noneMatch(path::startsWith)
+                    && !path.equals("/api/me/invoices")
+                    && !path.equals("/api/me/invoices/{id}")
+                    && !path.equals("/api/me/payment-actions/{actionId}/invoices")
+                    && !path.equals("/api/me/invoices/{id}/payment-claims")
+                    && !path.equals("/api/me/payment-claims/{id}/withdraw")
+                    && !path.equals("/api/me/payment-claims/{id}/evidence")
+                    && !path.equals("/api/finance/payment-claims")
+                    && !path.equals("/api/finance/payment-claims/{id}/evidence")
+                    && !path.equals("/api/finance/receiving-instructions")
+                    && !path.equals("/api/finance/receiving-instructions/{versionId}/qr")
+                    && !path.equals("/api/me/invoices/{id}/transfer-instructions")
+                    && !path.equals("/api/finance/payment-claims/{id}/confirm")
+                    && !path.equals("/api/finance/receipts/{id}/bank-evidence")
+                    && !path.equals("/api/finance/receipt-exceptions")
+                    && !path.equals("/api/finance/payment-claims/{id}/reject")
+                    && !path.equals("/api/finance/postings/{id}/correct")
                     && !studentPaths.contains(path));
   }
 

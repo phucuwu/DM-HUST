@@ -63,8 +63,8 @@ it('AC-S1-F09-001-03 ignores a late 401 after the user returns to the same filte
   const stale = Response.json({ success: false, error: { code: 'AUTH_REQUIRED' } }, { status: 401 })
   let finish!: () => void
   const body = new Promise<void>((resolve) => { finish = resolve })
-  const read = stale.json.bind(stale)
-  const json = vi.spyOn(stale, 'json').mockImplementation(() => body.then(read))
+  const read = stale.arrayBuffer.bind(stale)
+  const readBody = vi.spyOn(stale, 'arrayBuffer').mockImplementation(() => body.then(read))
   const fetch = vi.spyOn(globalThis, 'fetch')
     .mockResolvedValueOnce(stale)
     .mockResolvedValueOnce(Response.json({ success: true, data: { items: [] } }))
@@ -75,12 +75,12 @@ it('AC-S1-F09-001-03 ignores a late 401 after the user returns to the same filte
     initialProps: 'B5',
     wrapper: ({ children }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>,
   })
-  await waitFor(() => expect(json).toHaveBeenCalled())
+  await waitFor(() => expect(readBody).toHaveBeenCalled())
   hook.rerender('B6')
   hook.rerender('B5')
   await waitFor(() => expect(hook.result.current.isSuccess).toBe(true))
   finish()
-  await json.mock.results[0].value
+  await readBody.mock.results[0].value
   await new Promise((resolve) => setTimeout(resolve, 0))
   expect(fetch).toHaveBeenCalledTimes(3)
   expect(listener).not.toHaveBeenCalled()
@@ -96,7 +96,7 @@ it.each(['before headers', 'during body'])('AC-S1-F10-001-03 retries a dropped c
     fetch.mockRejectedValueOnce(error)
   } else {
     const response = Response.json({})
-    vi.spyOn(response, 'json').mockRejectedValueOnce(error)
+    vi.spyOn(response, 'arrayBuffer').mockRejectedValueOnce(error)
     fetch.mockResolvedValueOnce(response)
   }
   fetch.mockResolvedValueOnce(Response.json({ success: true, data: { source: 'UNAVAILABLE', entries: [] } }))

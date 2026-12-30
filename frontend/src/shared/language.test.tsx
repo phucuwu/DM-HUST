@@ -5,6 +5,14 @@ import { signInAs } from '../mocks/state'
 import { renderApp } from '../test/renderApp'
 import { formatMoney } from './format'
 import { reloadLanguage, setLanguage } from './language'
+import {
+  clearLocalizedMessages,
+  enrollmentLabel,
+  localize,
+  MAX_PRODUCED_MESSAGES,
+  pages,
+  text,
+} from './messages'
 import { en } from './messages.en'
 import { vi } from './messages.vi'
 
@@ -104,5 +112,75 @@ describe('US-S1-F11-001 language switch', () => {
     expect((await screen.findAllByText('Số 1 Đại Cồ Việt, Hai Bà Trưng, Hà Nội')).length).toBeGreaterThan(0)
     expect(screen.getByRole('columnheader', { name: en.housing.field.address })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Phạm Thu Hà/ })).toBeInTheDocument()
+  })
+
+  it('updates cached and destructured message references in place on setLanguage', () => {
+    const heldText = text
+    const { common } = pages
+    const heldEnrollment = enrollmentLabel
+    const shownDynamic = common.tooLong(50)
+    const shownStatic = heldText.form.emailRequired
+
+    setLanguage('en')
+    expect(heldText.login.title).toBe(en.text.login.title)
+    expect(common.cancel).toBe(en.pages.common.cancel)
+    expect(heldEnrollment.STUDYING).toBe(en.enrollmentLabel.STUDYING)
+    expect(localize(shownDynamic)).toBe(en.pages.common.tooLong(50))
+    expect(localize(shownStatic)).toBe(en.text.form.emailRequired)
+
+    setLanguage('vi')
+    expect(heldText.login.title).toBe(vi.text.login.title)
+    expect(common.cancel).toBe(vi.pages.common.cancel)
+    expect(heldEnrollment.STUDYING).toBe(vi.enrollmentLabel.STUDYING)
+    expect(localize(shownDynamic)).toBe(vi.pages.common.tooLong(50))
+    expect(localize(shownStatic)).toBe(vi.text.form.emailRequired)
+  })
+
+  it('caps cached dynamic messages as a bounded LRU after 10k calls', () => {
+    const pinned = pages.common.tooLong(0)
+    const evicted = pages.common.tooLong(1)
+
+    for (let i = 2; i <= 10_000; i++) {
+      // Touch pinned periodically so LRU keeps actively used strings alive.
+      if (i % 100 === 0) localize(pinned)
+      pages.common.tooLong(i)
+    }
+    const latest = pages.common.tooLong(10_001)
+
+    setLanguage('en')
+    expect(localize(pinned)).toBe(en.pages.common.tooLong(0))
+    expect(localize(evicted)).toBe(evicted)
+    expect(localize(latest)).toBe(en.pages.common.tooLong(10_001))
+
+    // Boundary check: filling exactly MAX_PRODUCED_MESSAGES drops the oldest untouched entry.
+    setLanguage('vi')
+    clearLocalizedMessages()
+    const oldest = pages.common.tooLong(1)
+    for (let i = 2; i <= MAX_PRODUCED_MESSAGES; i++) pages.common.tooLong(i)
+    setLanguage('en')
+    expect(localize(oldest)).toBe(en.pages.common.tooLong(1))
+
+    setLanguage('vi')
+    // Touch a second entry, then add two more so the untouched oldest entry gets evicted.
+    const untouched = pages.common.tooLong(MAX_PRODUCED_MESSAGES + 1)
+    for (let i = MAX_PRODUCED_MESSAGES + 2; i <= MAX_PRODUCED_MESSAGES * 2 + 1; i++) {
+      pages.common.tooLong(i)
+    }
+    setLanguage('en')
+    expect(localize(untouched)).toBe(untouched)
+  })
+
+  it('AC-S3-F20-003-05 drops retained dynamic user strings when clearLocalizedMessages is called', () => {
+    const secret = 'Nguyễn Văn Riêng Tư 20219999'
+    const greeting = text.home.hello(secret)
+
+    setLanguage('en')
+    expect(localize(greeting)).toBe(en.text.home.hello(secret))
+
+    clearLocalizedMessages()
+    expect(localize(greeting)).toBe(greeting)
+
+    // Static strings continue to translate after clearing dynamic user entries.
+    expect(localize(vi.text.form.emailRequired)).toBe(en.text.form.emailRequired)
   })
 })

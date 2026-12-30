@@ -242,6 +242,7 @@ class MonthlyUtilityAdmissionIT extends ResidencyIT {
   @Tag("AC-S2-F15-005-01")
   @Tag("AC-S2-F15-005-02")
   @Tag("AC-S2-F15-006-02")
+  @Tag("AC-S2-F15-002-07")
   void theRoomChargeIsSharedOverEveryResidentIncludingAnUnselectedOneAndIssued() {
     UUID first = allocated(twin);
     // Held from 1 February, arrives on 11 March: the held nights add nothing to the denominator.
@@ -410,6 +411,8 @@ class MonthlyUtilityAdmissionIT extends ResidencyIT {
   @Test
   @Tag("AC-S2-F15-005-03")
   @Tag("AC-S2-F15-006-04")
+  @Tag("AC-S2-F15-002-07")
+  @Tag("AC-S2-F15-003-02")
   void aMissingReadingOrTariffGivesAnIncompleteBasisNeverAZero() {
     UUID id = resident(twin);
     clock.set(hanoi(APR_1, 9));

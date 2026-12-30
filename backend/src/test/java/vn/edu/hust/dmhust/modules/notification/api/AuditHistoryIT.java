@@ -173,6 +173,8 @@ class AuditHistoryIT extends NotificationIT {
 
   @Test
   @Tag("AC-S2-F17-008-03")
+  @Tag("AC-S2-F15-010-04")
+  @Tag("BR-S2-NOT-02")
   void financeStaffSeeFinancialEntriesOnlyAndOthersAreRefused() throws Exception {
     Session finance = fx.staff(RoleCode.FINANCE_STAFF);
     String ref = "REF-" + UUID.randomUUID();
@@ -198,6 +200,8 @@ class AuditHistoryIT extends NotificationIT {
 
   @Test
   @Tag("AC-S2-F17-008-05")
+  @Tag("AC-S2-F15-010-04")
+  @Tag("BR-S2-NOT-02")
   void credentialsReceiptsAndProfileFilesNeverLeave() throws Exception {
     Session finance = fx.staff(RoleCode.FINANCE_STAFF);
     String ref = "SEC-" + UUID.randomUUID();
@@ -372,6 +376,8 @@ class AuditHistoryIT extends NotificationIT {
   @Test
   @Tag("AC-S2-F17-008-06")
   @Tag("AC-S2-F15-010-01")
+  @Tag("AC-S2-F15-010-04")
+  @Tag("BR-S2-NOT-02")
   void financeIssueAndAdjustmentOutcomesAreGapsUntilTheirEntryExists() throws Exception {
     Session finance = fx.staff(RoleCode.FINANCE_STAFF);
     Session student = fx.approved("gap-finance");

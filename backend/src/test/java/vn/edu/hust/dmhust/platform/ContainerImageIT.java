@@ -8,6 +8,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.regex.Pattern;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.testcontainers.containers.Container.ExecResult;
@@ -20,7 +22,8 @@ import vn.edu.hust.dmhust.support.Http;
 import vn.edu.hust.dmhust.support.TestKeys;
 
 /**
- * Verifies the deployed container contract and records JUnit evidence for AC-S1-F01-010-01.
+ * Verifies the deployed container contract and records JUnit evidence for AC-S1-F01-010-01 and
+ * AC-S3-F23-001-02. One database and one application container serve every test method.
  *
  * <p>CI passes the image it already built as {@code -Ddms.smoke.image}. Without it the test builds
  * the same root {@code Dockerfile} (backend, built frontend and proxy), so a local run checks the
@@ -30,57 +33,93 @@ class ContainerImageIT {
 
   private static final Pattern SCRIPT_ASSET = Pattern.compile("src=\"(/assets/[^\"]+\\.js)\"");
 
+  private static Network network;
+  private static PostgreSQLContainer<?> database;
+  private static GenericContainer<?> app;
+  private static String base;
+
+  @BeforeAll
+  static void startTheImage() throws Exception {
+    network = Network.newNetwork();
+    database =
+        new PostgreSQLContainer<>("postgres:17")
+            .withDatabaseName("dms")
+            .withUsername("dms")
+            .withNetwork(network)
+            .withNetworkAliases("db");
+    database.start();
+    app =
+        applicationContainer(System.getProperty("dms.smoke.image"))
+            .withNetwork(network)
+            .withEnv("DB_URL", "jdbc:postgresql://db:5432/dms")
+            .withEnv("DB_USERNAME", database.getUsername())
+            .withEnv("DB_PASSWORD", database.getPassword())
+            .withEnv("DMS_JWT_SIGNING_KEY", TestKeys.randomJwtKey())
+            .withEnv("DMS_RATE_LIMIT_KEY", TestKeys.randomJwtKey())
+            .withExposedPorts(8080)
+            .waitingFor(
+                Wait.forHttp("/actuator/health/readiness")
+                    .forStatusCode(200)
+                    .withStartupTimeout(Duration.ofMinutes(3)));
+    app.start();
+    base = "http://" + app.getHost() + ":" + app.getMappedPort(8080);
+  }
+
+  @AfterAll
+  static void stopTheImage() {
+    if (app != null) {
+      app.stop();
+    }
+    if (database != null) {
+      database.stop();
+    }
+    if (network != null) {
+      network.close();
+    }
+  }
+
   @Test
   @Tag("AC-S1-F01-010-01")
   void theImageRunsAsNonRootAndServesReadinessAndTheSecurityBaseline() throws Exception {
-    String smokeImage = System.getProperty("dms.smoke.image");
+    ExecResult uid = app.execInContainer("id", "-u");
+    assertThat(uid.getExitCode()).isZero();
+    assertThat(uid.getStdout().trim()).isNotEmpty().isNotEqualTo("0");
 
-    try (Network network = Network.newNetwork();
-        PostgreSQLContainer<?> database =
-            new PostgreSQLContainer<>("postgres:17")
-                .withDatabaseName("dms")
-                .withUsername("dms")
-                .withNetwork(network)
-                .withNetworkAliases("db")) {
-      database.start();
-      try (GenericContainer<?> app =
-          applicationContainer(smokeImage)
-              .withNetwork(network)
-              .withEnv("DB_URL", "jdbc:postgresql://db:5432/dms")
-              .withEnv("DB_USERNAME", database.getUsername())
-              .withEnv("DB_PASSWORD", database.getPassword())
-              .withEnv("DMS_JWT_SIGNING_KEY", TestKeys.randomJwtKey())
-              .withEnv("DMS_RATE_LIMIT_KEY", TestKeys.randomJwtKey())
-              .withExposedPorts(8080)
-              .waitingFor(
-                  Wait.forHttp("/actuator/health/readiness")
-                      .forStatusCode(200)
-                      .withStartupTimeout(Duration.ofMinutes(3)))) {
-        app.start();
+    HttpResponse<String> ready = Http.get(base + "/actuator/health/readiness");
+    assertThat(ready.statusCode()).isEqualTo(200);
+    assertThat(ready.body()).isEqualTo("{\"status\":\"UP\"}");
+    assertThat(Http.get(base + "/api/anything").statusCode()).isEqualTo(401);
+    assertThat(Http.get(base + "/actuator/prometheus").statusCode()).isIn(401, 403, 404);
 
-        ExecResult uid = app.execInContainer("id", "-u");
-        assertThat(uid.getExitCode()).isZero();
-        assertThat(uid.getStdout().trim()).isNotEmpty().isNotEqualTo("0");
+    HttpResponse<String> login = Http.get(base + "/dang-nhap");
+    assertThat(login.statusCode()).isEqualTo(200);
+    assertThat(login.body()).contains("<div id=\"root\"></div>");
+    var script = SCRIPT_ASSET.matcher(login.body());
+    assertThat(script.find()).as("login page references a bundled script").isTrue();
+    HttpResponse<String> asset = Http.get(base + script.group(1));
+    assertThat(asset.statusCode()).isEqualTo(200);
+    assertThat(asset.headers().firstValue("Content-Type"))
+        .hasValueSatisfying(value -> assertThat(value).contains("javascript"));
+    assertThat(asset.body()).isNotBlank();
+  }
 
-        String base = "http://" + app.getHost() + ":" + app.getMappedPort(8080);
-        HttpResponse<String> ready = Http.get(base + "/actuator/health/readiness");
-        assertThat(ready.statusCode()).isEqualTo(200);
-        assertThat(ready.body()).isEqualTo("{\"status\":\"UP\"}");
-        assertThat(Http.get(base + "/api/anything").statusCode()).isEqualTo(401);
-        assertThat(Http.get(base + "/actuator/prometheus").statusCode()).isIn(401, 403, 404);
+  /**
+   * The image reports the commit it was built from, uncached, so a deploy's smoke check can prove
+   * which commit runs (S3-F23). CI builds with {@code --build-arg DMS_BUILD_SHA} and passes the
+   * same SHA as {@code -Ddms.smoke.commit}; a local build has neither and reports {@code unknown}.
+   */
+  @Test
+  @Tag("AC-S3-F23-001-02")
+  void theImageServesTheCommitItWasBuiltFromWithoutCaching() throws Exception {
+    String expected = System.getProperty("dms.smoke.commit", "unknown");
 
-        HttpResponse<String> login = Http.get(base + "/dang-nhap");
-        assertThat(login.statusCode()).isEqualTo(200);
-        assertThat(login.body()).contains("<div id=\"root\"></div>");
-        var script = SCRIPT_ASSET.matcher(login.body());
-        assertThat(script.find()).as("login page references a bundled script").isTrue();
-        HttpResponse<String> asset = Http.get(base + script.group(1));
-        assertThat(asset.statusCode()).isEqualTo(200);
-        assertThat(asset.headers().firstValue("Content-Type"))
-            .hasValueSatisfying(value -> assertThat(value).contains("javascript"));
-        assertThat(asset.body()).isNotBlank();
-      }
-    }
+    HttpResponse<String> version = Http.get(base + "/version.json");
+
+    assertThat(version.statusCode()).isEqualTo(200);
+    assertThat(version.headers().firstValue("Content-Type"))
+        .hasValueSatisfying(value -> assertThat(value).contains("application/json"));
+    assertThat(version.headers().firstValue("Cache-Control")).hasValue("no-store");
+    assertThat(version.body().trim()).isEqualTo("{\"commit\":\"" + expected + "\"}");
   }
 
   private static GenericContainer<?> applicationContainer(String smokeImage) throws Exception {
