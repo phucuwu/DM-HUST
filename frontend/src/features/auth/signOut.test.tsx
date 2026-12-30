@@ -7,20 +7,20 @@ import { renderApp } from '../../test/renderApp'
 
 async function clickSignOut() {
   const user = userEvent.setup()
-  await user.click(await screen.findByRole('button', { name: /Quản lý nhà ở|Sinh viên/ }))
+  await user.click(await screen.findByRole('button', { name: /Nhân viên lưu trú|Sinh viên/ }))
   await user.click(screen.getByRole('menuitem', { name: 'Đăng xuất' }))
 }
 
 describe('US-S1-F06-005 sign out and expiry', () => {
   it('AC-S1-F06-005-01 ends the session, clears data and replaces history with sign-in', async () => {
-    signInAs('ha.pt@ktx.hust.edu.vn')
+    signInAs('huy.dq@ktx.hust.edu.vn')
     const app = renderApp('/')
-    await screen.findByText('1')
+    await waitFor(() => expect(app.queryClient.getQueryData(['student-profiles', 'pending', 'count'])).toBeDefined())
     await clickSignOut()
     await waitFor(() => expect(app.location()).toBe('/dang-nhap'))
     expect(mockState.session).toBeNull()
     expect(app.queryClient.getQueryData(['student-profiles', 'pending', 'count'])).toBeUndefined()
-    expect(screen.queryByText('Phạm Thu Hà')).not.toBeInTheDocument()
+    expect(screen.queryByText('Đỗ Quang Huy')).not.toBeInTheDocument()
   })
 
   it('AC-S1-F06-005-01 treats 401 on logout as signed out', async () => {

@@ -216,6 +216,7 @@ export const historyEventLabel = {
 export const actorRoleLabel = {
   STUDENT: 'Sinh viên',
   HOUSING_MANAGER: 'Quản lý nhà ở',
+  ACCOMMODATION_STAFF: 'Nhân viên lưu trú',
   SYSTEM_ADMINISTRATOR: 'Quản trị hệ thống',
   UNKNOWN: 'Không rõ',
 } as const

@@ -201,6 +201,7 @@ export const en: Dictionary = {
   actorRoleLabel: {
     STUDENT: 'Student',
     HOUSING_MANAGER: 'Housing Manager',
+    ACCOMMODATION_STAFF: 'Accommodation Staff',
     SYSTEM_ADMINISTRATOR: 'System Administrator',
     UNKNOWN: 'Unknown',
   },

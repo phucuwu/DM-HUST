@@ -125,7 +125,7 @@ export type HistoryEvent =
 export interface HistoryEntry {
   occurredAt: string
   event: HistoryEvent
-  actorRole: 'STUDENT' | 'HOUSING_MANAGER' | 'SYSTEM_ADMINISTRATOR' | 'UNKNOWN'
+  actorRole: 'STUDENT' | 'HOUSING_MANAGER' | 'ACCOMMODATION_STAFF' | 'SYSTEM_ADMINISTRATOR' | 'UNKNOWN'
   changes: { field: string; oldValue: string | null; newValue: string | null }[]
   reason: string | null
 }
