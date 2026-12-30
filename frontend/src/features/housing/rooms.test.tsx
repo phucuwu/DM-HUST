@@ -2,10 +2,13 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { afterEach, describe, expect, it } from 'vitest'
-import { BUILDING_B5, ROOM_B5_305, ROOM_B6_101, TYPE_8 } from '../../mocks/housing'
+import { BUILDING_B5, housingData, ROOM_B5_305, ROOM_B6_101, TYPE_8 } from '../../mocks/housing'
 import { server } from '../../mocks/server'
 import { signInAs } from '../../mocks/state'
 import { renderApp } from '../../test/renderApp'
+import { housing } from '../../shared/messages'
+import type { Room } from '../../api/types'
+import { housingKeys, roomKey } from './api'
 import { capture, dialog } from './testUtils'
 
 afterEach(() => server.events.removeAllListeners())
@@ -69,6 +72,10 @@ describe('US-S1-F09-004 manage rooms', () => {
   })
 
   it('AC-S1-F09-004-02 renames with only the room number and version', async () => {
+    server.use(http.get('/api/rooms/:id', () => {
+      const room = housingData.rooms.find((r) => r.id === ROOM_B5_305)
+      return HttpResponse.json({ success: true, data: { ...room, monthlyRent: undefined }, error: null })
+    }))
     const box = capture('PATCH', /^\/api\/rooms\//)
     const user = await openRoom(ROOM_B5_305)
     await user.click(screen.getByRole('button', { name: 'Đổi số phòng' }))
@@ -78,10 +85,33 @@ describe('US-S1-F09-004 manage rooms', () => {
     await user.click(screen.getByRole('button', { name: 'Lưu' }))
     expect(await screen.findByText('Số phòng này đã có trong tòa.')).toBeInTheDocument()
     await user.clear(input)
+    server.use(http.get('/api/rooms/:id', () => HttpResponse.error()))
     await user.type(input, '310')
     await user.click(screen.getByRole('button', { name: 'Lưu' }))
     expect(await screen.findByText('Đã lưu.')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('310')
+    expect(screen.queryByText(housing.field.monthlyRent)).not.toBeInTheDocument()
     expect(box.body).toEqual({ version: 1, roomNumber: '310' })
+  })
+
+  it('AC-S1-F09-004-02 preserves a newer room when a rename response arrives late', async () => {
+    signInAs('ha.pt@ktx.hust.edu.vn')
+    const { queryClient } = renderApp('/phong/' + ROOM_B5_305)
+    await screen.findByRole('heading', { level: 1 })
+    const user = userEvent.setup()
+    const key = roomKey(ROOM_B5_305)
+    const room = queryClient.getQueryData<Room>(key)!
+    server.use(http.patch('/api/rooms/:id', () => {
+      queryClient.setQueryData(key, { ...room, version: 3, roomNumber: '311' })
+      return HttpResponse.json({ success: true, data: { ...room, version: 2, roomNumber: '310' }, error: null })
+    }))
+    await user.click(screen.getByRole('button', { name: housing.rename }))
+    const input = screen.getByLabelText(housing.field.roomNumber)
+    await user.clear(input)
+    await user.type(input, '310')
+    await user.click(screen.getByRole('button', { name: housing.save }))
+    expect(await screen.findByText(housing.saved)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('311')
   })
 
   it('AC-S1-F09-004-02 reloads on a version conflict', async () => {
@@ -95,6 +125,36 @@ describe('US-S1-F09-004 manage rooms', () => {
     await user.type(screen.getByLabelText('Số phòng'), 'A')
     await user.click(screen.getByRole('button', { name: 'Lưu' }))
     expect(await screen.findByText('Dữ liệu vừa được người khác thay đổi. Trang đã được tải lại, hãy làm lại.')).toBeInTheDocument()
+  })
+
+  it('AC-S1-F09-004-03 keeps the saved status after a late read and marks room lists stale', async () => {
+    signInAs('ha.pt@ktx.hust.edu.vn')
+    const { queryClient } = renderApp('/phong/' + ROOM_B5_305)
+    await screen.findByRole('heading', { level: 1 })
+    const user = userEvent.setup()
+    const queryKey = roomKey(ROOM_B5_305)
+    const list = [...housingKeys.rooms, { page: 0 }]
+    queryClient.setQueryData(list, { content: [] })
+    const previous = queryClient.getQueryData(queryKey)
+    let release!: () => void
+    const slow = new Promise<void>((resolve) => { release = resolve })
+    const read = queryClient.fetchQuery({
+      queryKey,
+      staleTime: 0,
+      queryFn: async () => {
+        await slow
+        return previous
+      },
+    }).catch(() => undefined)
+    server.use(http.get('/api/rooms/:id', () => HttpResponse.error()))
+    await user.click(screen.getByRole('button', { name: housing.changeStatus }))
+    await user.selectOptions(screen.getByLabelText(housing.newStatus), 'UNDER_MAINTENANCE')
+    await user.click(screen.getAllByRole('button', { name: housing.changeStatus })[0])
+    expect(await screen.findByText(housing.statusChanged)).toBeInTheDocument()
+    release()
+    await read
+    expect(queryClient.getQueryData(queryKey)).toMatchObject({ version: 2, status: 'UNDER_MAINTENANCE' })
+    expect(queryClient.getQueryState(list)?.isInvalidated).toBe(true)
   })
 
   it('AC-S1-F09-004-03 offers only Under maintenance and Inactive, and explains rejections', async () => {

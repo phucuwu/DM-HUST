@@ -49,8 +49,10 @@ export function useRooms(q: ListQuery & { buildingId?: string; floor?: string })
   })
 }
 
+export const roomKey = (id: string) => [...housingKeys.rooms, 'one', id] as const
+
 export function useRoom(id: string) {
-  return useQuery({ queryKey: [...housingKeys.rooms, 'one', id], queryFn: () => request<Room>(`/api/rooms/${id}`) })
+  return useQuery({ queryKey: roomKey(id), queryFn: () => request<Room>(`/api/rooms/${id}`) })
 }
 
 export function useOccupancyReport(building?: string, roomStatus?: string) {
