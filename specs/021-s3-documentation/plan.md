@@ -1,6 +1,6 @@
 # Implementation Plan: S3-F21 — API reference, ERD and SRS version 3, and user guides
 
-**Branch**: `docs/s3-f21-documentation` | **Date**: 2026-12-30 | **Spec**: [spec.md](spec.md) | **Status**: DRAFT. Rests on draft assumptions D-01 to D-15 and plan questions P-01 to P-04, all pending A's confirmation (`ask-s3-f21.md`)
+**Branch**: `docs/s3-f21-documentation` | **Date**: 2026-12-30 | **Spec**: [spec.md](spec.md) | **Status**: ACCEPTED. A agreed to every recommended option (D-01 to D-15, P-01 to P-04) and accepted all 25 ACs (`backend/docs/reviews/sprint3/02-approval-record-s3.md`, S3-02)
 
 ## Summary
 
@@ -41,15 +41,15 @@ No business behavior, route, field, error code or table changes. Tests added to 
 | IV Modular monolith | PASS | Recorder and checks are test-scope; nothing is added to `src/main` |
 | V Data integrity | PASS | No changeset |
 | VI HTTP and contracts | PASS | The reference documents only implemented operations (001-01, 001-03) |
-| VII Quality | PASS with note | Analyze report and checklist are in this folder; implementation waits for A's answers ([S3-01]) |
+| VII Quality | PASS | Analyze report and checklist are in this folder; A's answers recorded (S3-02) |
 | VIII Scope control | PASS | Behavior defects found by new tests go to their owners and 3.02 |
-| IX Traceability | PASS with note | Registry delta proposed only (`registry.proposed-delta.json`); S3 IDs need `chore/s3-kickoff` merged. Guide ACs proved by walkthrough cannot reach G8 (D-14) |
+| IX Traceability | PASS with note | Registry entries applied. Walkthrough ACs and 003-03 cannot reach G8 (D-14) |
 | X Frontend | PASS | Guides describe existing screens only (005-04, 006-04); no frontend change |
-| **Root `docs/` layout** | **DEVIATION, pending** | Constitution scope paragraph: "repository-root `docs/` holds traceability only (layout TRC-LAYOUT option B)". D-02 places deliverables there. Needs the owner's agreement and a PATCH amendment drafted by the agent, approved by the owner (Q-2). Fallback if refused: `documentation/` at the root, same structure |
+| **Root `docs/` layout** | **RESOLVED** | A chose Q-2 option A (S3-02): deliverables in new subfolders of root `docs/`. The constitution scope paragraph gets a PATCH (2.4.1) drafted by the agent in this branch; the repository owner ratifies it at PR review (Governance). Fallback `documentation/` only if the owner refuses |
 | G1 Source inventory | PASS | Sources listed in spec §Source status |
 | G2 Design gate | N/A | No diagram-derived schema or code |
-| G3 Registry validates | NOT TESTED | Delta is not applied; validate after `chore/s3-kickoff` merges and the lead applies it |
-| G4 Spec accepted | BLOCKED | Every AC `draft`; needs A's recorded answers |
+| G3 Registry validates | PASS | Delta applied 2026-12-30; `trace.py validate --strict` passed; traceability self-tests 33/33 OK |
+| G4 Spec accepted | PASS | 25 ACs `ready`, `approval_ref` S3-02 `#effect` |
 | G5 Plan, checklist, tasks, analyze | PASS once this run completes | `plan.md`, `checklists/requirements.md`, `tasks.md`, `analysis-report.md` |
 | G6 Schema re-check | N/A | No changeset |
 | G7 Build green | NOT TESTED | Nothing implemented yet |
@@ -156,7 +156,7 @@ backend/src/test/java/vn/edu/hust/dmhust/
 
 **Structure Decision**: deliverables live outside `backend/docs/` (source-locked) in repository-root `docs/` per D-02; checks are backend tests so that `trace.py` sees their JUnit results (D-14). ArchUnit: the new `docs` test package holds tests only and imports no module internals.
 
-## Plan questions (added to the ask sheet)
+## Plan questions (answered: recommended option, S3-02)
 
 | ID | Question | Recommended |
 | --- | --- | --- |
@@ -174,4 +174,4 @@ backend/src/test/java/vn/edu/hust/dmhust/
 
 ## Post-design Constitution Check
 
-Unchanged from the table above. The only open deviation is the root `docs/` layout (Q-2). No ERROR: the deviation is recorded and waits for the owner.
+Unchanged from the table above. The root `docs/` layout deviation is resolved by Q-2 (S3-02) and the constitution PATCH 2.4.1; no open deviation.

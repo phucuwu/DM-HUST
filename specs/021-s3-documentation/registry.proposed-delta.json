@@ -2,9 +2,9 @@
   "proposal_type": "feature-specific-registry-append-proposal",
   "schema_version": 1,
   "target_registry": "docs/traceability/registry.json",
-  "status": "draft",
+  "status": "applied",
   "feature_id": "S3-F21",
-  "review_note": "Draft proposal by an AI agent for A. All ACs draft, no approval_ref (constitution IX). Cannot be applied before branch chore/s3-kickoff (record S3-01; trace.py accepting US/AC-S3 IDs) merges into main. Record S3-01 is cited in spec.md only, because its file is not on main yet.",
+  "review_note": "Applied to docs/traceability/registry.json on 2026-12-30 with every AC and story `ready` and approval_ref backend/docs/reviews/sprint3/02-approval-record-s3.md#effect (record S3-02: A agreed to every recommended option and accepted all 25 ACs, PO-1). Kept for history.",
   "proposed_additions": {
     "features": [
       {
@@ -159,10 +159,6 @@
           {
             "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
             "locator": "Swagger API docs"
-          },
-          {
-            "path": ".specify/memory/constitution.md",
-            "locator": "OpenAPI (springdoc, code-first) documents only implemented, agreed behavior."
           }
         ]
       },
@@ -180,10 +176,6 @@
           {
             "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
             "locator": "Swagger API docs"
-          },
-          {
-            "path": ".specify/memory/constitution.md",
-            "locator": "401, 403, 404, 409 and 400 MUST be used as APISPEC §5 maps them"
           }
         ]
       },
@@ -201,13 +193,9 @@
           {
             "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
             "locator": "2,3.03,"
-          },
-          {
-            "path": ".specify/memory/constitution.md",
-            "locator": "OpenAPI (springdoc, code-first) documents only implemented, agreed behavior."
           }
         ],
-        "basis_reason": "Keeps 001-01 true after this feature ends. `OpenApiContentIT` already does this for the 123 default operations; the opt-in operations are not covered."
+        "basis_reason": "Keeps 001-01 true after this feature ends. `OpenApiContentIT` already does this for the 123 default operations; the opt-in operations are not covered. Engineering rule in .specify/memory/constitution.md, cited in spec.md."
       },
       {
         "id": "AC-S3-F21-001-04",
@@ -223,13 +211,9 @@
           {
             "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
             "locator": "2,3.03,"
-          },
-          {
-            "path": ".specify/memory/constitution.md",
-            "locator": "Error bodies MUST NOT leak SQL, stack traces, tokens,"
           }
         ],
-        "basis_reason": "Existing behavior of `application.yml`; this AC keeps it under test while the documentation grows."
+        "basis_reason": "Existing behavior of `application.yml`; this AC keeps it under test while the documentation grows. Engineering rule in .specify/memory/constitution.md, cited in spec.md."
       },
       {
         "id": "AC-S3-F21-002-01",
@@ -262,10 +246,6 @@
           {
             "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
             "locator": "100% APIs tested"
-          },
-          {
-            "path": ".specify/memory/constitution.md",
-            "locator": "Every write and every sensitive read MUST enforce both the operation permission and the"
           }
         ]
       },
@@ -283,10 +263,6 @@
           {
             "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
             "locator": "2,3.03,"
-          },
-          {
-            "path": ".specify/memory/constitution.md",
-            "locator": "Validation happens at the API, application/domain and database layers; invalid input is 400."
           }
         ]
       },
@@ -304,13 +280,9 @@
           {
             "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
             "locator": "2,3.03,"
-          },
-          {
-            "path": ".specify/memory/constitution.md",
-            "locator": "A skip is never a pass."
           }
         ],
-        "basis_reason": "Constitution §VIII: a skip is never a pass. The baseline numbers above come from a static scan and are not evidence."
+        "basis_reason": "Constitution §VIII: a skip is never a pass. The baseline numbers above come from a static scan and are not evidence. Engineering rule in .specify/memory/constitution.md, cited in spec.md."
       },
       {
         "id": "AC-S3-F21-002-05",
@@ -343,10 +315,6 @@
           {
             "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
             "locator": "ERD/SRS v3"
-          },
-          {
-            "path": ".specify/memory/constitution.md",
-            "locator": "Liquibase is the only schema writer"
           }
         ]
       },
@@ -368,10 +336,6 @@
           {
             "path": "backend/docs/design/erd-v1.md",
             "locator": "## 12 Invariants enforced only by the application"
-          },
-          {
-            "path": ".specify/memory/constitution.md",
-            "locator": "Every write MUST take the agreed database row locks in one global order"
           }
         ]
       },
@@ -389,13 +353,9 @@
           {
             "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
             "locator": "2,3.03,"
-          },
-          {
-            "path": ".specify/memory/constitution.md",
-            "locator": "Source diagrams and BA documents MUST NOT be overwritten or \"corrected\" without explicit owner"
           }
         ],
-        "basis_reason": "Constitution §II: source diagrams are never overwritten; corrections go into new design artifacts."
+        "basis_reason": "Constitution §II: source diagrams are never overwritten; corrections go into new design artifacts. Engineering rule in .specify/memory/constitution.md, cited in spec.md."
       },
       {
         "id": "AC-S3-F21-004-01",
@@ -428,13 +388,9 @@
           {
             "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
             "locator": "2,3.03,"
-          },
-          {
-            "path": ".specify/memory/constitution.md",
-            "locator": "own the BR wording, which is never duplicated or"
           }
         ],
-        "basis_reason": "Constitution §IX: BA files own BR wording, which is never duplicated or rewritten."
+        "basis_reason": "Constitution §IX: BA files own BR wording, which is never duplicated or rewritten. Engineering rule in .specify/memory/constitution.md, cited in spec.md."
       },
       {
         "id": "AC-S3-F21-004-03",
@@ -450,13 +406,9 @@
           {
             "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
             "locator": "2,3.03,"
-          },
-          {
-            "path": ".specify/memory/constitution.md",
-            "locator": "claim production readiness"
           }
         ],
-        "basis_reason": "See spec."
+        "basis_reason": "See spec. Engineering rule in .specify/memory/constitution.md, cited in spec.md."
       },
       {
         "id": "AC-S3-F21-005-01",
@@ -506,13 +458,9 @@
           {
             "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
             "locator": "2,3.03,"
-          },
-          {
-            "path": ".specify/memory/constitution.md",
-            "locator": "Passwords MUST be stored only as a salted, adaptive one-way hash, and MUST never appear in logs,"
           }
         ],
-        "basis_reason": "Student profiles hold personal data; a guide is shared beyond the team."
+        "basis_reason": "Student profiles hold personal data; a guide is shared beyond the team. Engineering rule in .specify/memory/constitution.md, cited in spec.md."
       },
       {
         "id": "AC-S3-F21-005-04",
@@ -528,13 +476,9 @@
           {
             "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
             "locator": "2,3.03,"
-          },
-          {
-            "path": ".specify/memory/constitution.md",
-            "locator": "A screen that needs data no agreed operation returns"
           }
         ],
-        "basis_reason": "Constitution §X: the interface offers only what exists; a guide must not describe screens that do not."
+        "basis_reason": "Constitution §X: the interface offers only what exists; a guide must not describe screens that do not. Engineering rule in .specify/memory/constitution.md, cited in spec.md."
       },
       {
         "id": "AC-S3-F21-006-01",
@@ -571,13 +515,9 @@
           {
             "path": "backend/docs/ba/access-control-matrix.md",
             "locator": "## Reconciled operation grants"
-          },
-          {
-            "path": ".specify/memory/constitution.md",
-            "locator": "and the access-control matrix. "
           }
         ],
-        "basis_reason": "See spec."
+        "basis_reason": "See spec. Engineering rule in .specify/memory/constitution.md, cited in spec.md."
       },
       {
         "id": "AC-S3-F21-006-03",
@@ -593,17 +533,9 @@
           {
             "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
             "locator": "2,3.03,"
-          },
-          {
-            "path": ".specify/memory/constitution.md",
-            "locator": "The initial System Administrator is created once, from environment variables, audited, and never"
-          },
-          {
-            "path": ".specify/memory/constitution.md",
-            "locator": "A password set by an administrator reset is temporary"
           }
         ],
-        "basis_reason": "See spec."
+        "basis_reason": "See spec. Engineering rule in .specify/memory/constitution.md, cited in spec.md."
       },
       {
         "id": "AC-S3-F21-006-04",
@@ -636,10 +568,6 @@
           {
             "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
             "locator": "Write technical, business docs, user guides"
-          },
-          {
-            "path": ".specify/memory/constitution.md",
-            "locator": "commit secrets"
           }
         ]
       },
@@ -659,7 +587,7 @@
             "locator": "Write technical, business docs, user guides"
           }
         ],
-        "basis_reason": "A broken link in a guide is a defect the reader cannot work around."
+        "basis_reason": "A broken link in a guide is a defect the reader cannot work around. Engineering rule in .specify/memory/constitution.md, cited in spec.md."
       }
     ]
   }

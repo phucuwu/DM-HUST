@@ -1,17 +1,17 @@
 # Tasks: S3-F21 — API reference, ERD and SRS version 3, and user guides
 
 **Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md), [contracts/](contracts/), [quickstart.md](quickstart.md)
-**Status**: DRAFT. **No task may start before A answers `ask-s3-f21.md` and the answers are recorded** ([S3-01] "Dừng ở phiếu hỏi"). Tasks marked ⏸ also wait for a named plan question.
+**Status**: READY. A's answers are recorded in S3-02 (`backend/docs/reviews/sprint3/02-approval-record-s3.md`): every recommended option, so the ⏸ marks below resolve to the recommended answer of their plan question.
 
 Story labels: US1 = US-S3-F21-001 … US7 = US-S3-F21-007. Every test method carries method-level `@Tag("AC-S3-F21-NNN-NN")`; traced classes carry `// TRACE:` markers. Paths assume D-02 (root `docs/`); if the owner refuses, replace `docs/` with `documentation/` (except `docs/traceability/`).
 
 ## Phase 1: Setup
 
-- [ ] T001 Record A's answers to `ask-s3-f21.md` verbatim in the next free Sprint 3 record `backend/docs/reviews/sprint3/NN-approval-record-s3-f21.md` (new file; existing files untouched), then update spec.md (draft assumptions → decisions, revision 2) and `specs/021-s3-documentation/plan.md`
-- [ ] T002 Confirm `chore/s3-kickoff` (record S3-01, S3 ID support in `trace.py`) is merged into `main`; rebase `docs/s3-f21-documentation`
-- [ ] T003 ⏸ Q-2 If the owner agrees to the root `docs/` layout, draft the constitution PATCH (scope paragraph: root `docs/` holds traceability and project documentation) in `.specify/memory/constitution.md` for the owner's approval; otherwise switch every path in this file to `documentation/`
+- [x] T001 Record A's answers to `ask-s3-f21.md` verbatim in the next free Sprint 3 record `backend/docs/reviews/sprint3/NN-approval-record-s3-f21.md` (new file; existing files untouched), then update spec.md (draft assumptions → decisions, revision 2) and `specs/021-s3-documentation/plan.md`. Done: answers in S3-02 (`backend/docs/reviews/sprint3/02-approval-record-s3.md`), spec revision 2
+- [x] T002 Confirm `chore/s3-kickoff` (record S3-01, S3 ID support in `trace.py`) is merged into `main`; rebase `docs/s3-f21-documentation`
+- [x] T003 ⏸ Q-2 If the owner agrees to the root `docs/` layout, draft the constitution PATCH (scope paragraph: root `docs/` holds traceability and project documentation) in `.specify/memory/constitution.md` for the owner's approval; otherwise switch every path in this file to `documentation/`
 - [ ] T004 After T003, create the folders and headers of `contracts/documentation-layout.md`: `docs/api/`, `docs/design/`, `docs/srs/`, `docs/guides/images/`, `docs/technical/`, each deliverable starting with the `Baseline: <sha> (<date>) · Feature: S3-F21 · Status: draft` line
-- [ ] T005 Hand `specs/021-s3-documentation/registry.proposed-delta.json` to the lead for application to `docs/traceability/registry.json`; run `python3 tools/traceability/traceability/trace.py validate --source-prefix backend/docs/ --strict`
+- [x] T005 Hand `specs/021-s3-documentation/registry.proposed-delta.json` to the lead for application to `docs/traceability/registry.json`; run `python3 tools/traceability/traceability/trace.py validate --source-prefix backend/docs/ --strict`. Done 2026-12-30: applied with `approval_ref` S3-02, validate PASSED
 
 ## Phase 2: Foundational (blocks US1, US2)
 
