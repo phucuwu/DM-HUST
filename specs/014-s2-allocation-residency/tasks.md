@@ -372,6 +372,7 @@ US8:  T027 OwnRoomAssignmentReadIT  |  T028 MeRoomAssignmentApiIT
 [DEC14]: ../../backend/docs/reviews/sprint2/25-approval-record-s2-f14.md
 [DEC15]: ../../backend/docs/reviews/sprint2/26-approval-record-s2-f14.md
 [DEC16]: ../../backend/docs/reviews/sprint2/28-approval-record-s2-f14.md
+[DEC17]: ../../backend/docs/reviews/sprint2/32-approval-record-s2-f14.md
 [DEC11]: ../../backend/docs/reviews/sprint2/22-approval-record-s2-f17.md
 
 ---
@@ -687,6 +688,7 @@ Both ACs are `blocked` and have no `approval_ref`. **No remaining code task of t
 - [X] T108 Endpoints T-15 and T-16 and their contract: `ResidencyApiIT`, `AccommodationContractConformanceIT`, `OpenApiContentIT`.
 - [X] T109 Registry: the S6 ACs with their spec status, and their code, test and db links.
 - [ ] T110 007-02 with C's reader of the outcome: NOT RUN: C's reader does not exist yet. C-09 is agreed and implemented (Phase 13).
+  - **2026-12-30:** checked again on `main`: no finance code reads `assignment_outcome`. Billing refuses a stay revision that a correction has changed, but nothing tells it to reopen an issued month. Asked on PR #272.
 
 ---
 
@@ -714,7 +716,7 @@ Both ACs are `blocked` and have no `approval_ref`. **No remaining code task of t
 - [X] T119 [US1] `ReadResidencyFactsHandler` implements `finance.contract.ResidencyFactsPort` over one read-only statement, without locks.
 - [X] T120 [US1] `ResidencyFactsIT`: overstay, held bed, move at midnight, late correction and revision mismatch, reversed move and arrival, a running and a future period, unknown stays. The nights are counted with C's `BillableNightPolicy`.
 - [X] T121 Registry: 001-11 `implemented`; contract and plan updated.
-- [ ] T122 A whole month's rent through C's `ReadMonthlyRentHandler`: NOT RUN. It keys revisions by student (C), and `EffectiveHousingFactsPort` has no producer (FC-6, lead).
+- [X] T122 A whole month's rent through C's `ReadMonthlyRentHandler`. Proved by C's `MonthlyChargeAdmissionIT` (PR #279) on D's real C-09 and the real housing facts: a midnight transfer and a checkout priced per night and issued, a held-only month as `NO_CHARGE`, an overstay. C keys revisions by stay since PR #272.
 
 ---
 
@@ -793,6 +795,8 @@ Both ACs are `blocked` and have no `approval_ref`. **No remaining code task of t
 **Order:** T124 to T126, then T127 to T129, T130 to T132, T133 to T136, T137 and T138. T133 and T126 depend on nothing else in the phase.
 
 ### Open questions, with D's default
+
+The user confirmed these defaults for D on 2026-12-30 ([DEC17]). They pass no gate; the addressees' answers are still open, except Q17-C-1, Q17-C-2 and Q17-LD-2.
 
 | ID | To | Question | D's default |
 | --- | --- | --- | --- |
