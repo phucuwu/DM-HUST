@@ -90,6 +90,12 @@ The [scoped review](plan-gate.md#finance-claim-reads-contract-confirmation) appr
 
 - [x] T042 [S2-F16:T042] [US4] [US-S2-F16-004][AC-S2-F16-004-05][BR-AUTH-03][BR-AUTH-04][BR-AUTH-49][BR-S2-PAY-02] Implement the two approved reads in `F/api/FinancePaymentClaimReviewController.java`, `F/application/payment/ReadPaymentClaimReviewHandler.java` and the focused read repository and adapter. Depends on T041 and the scoped per-route T005 comparison. Apply the reviewed Finance-only operation grant and read the existing 019 tables in one snapshot per page. Evidence: same-SHA backend CI, scope and OpenAPI tests, and registry links. [Verified delivery](plan-gate.md#finance-claim-reads-delivery-evidence).
 
+### Finance claim rejection
+
+- [ ] T043 [S2-F16:T043] [US4] [US-S2-F16-004][AC-S2-F16-004-06][BR-AUTH-03][BR-AUTH-04][BR-S2-PAY-02][BR-S2-NOT-02] Verify reasoned rejection, Finance-only scope, denial, unchanged posted balances, terminal-decision concurrency and one owner-safe notification against real PostgreSQL. Depends on T019 and T042 plus the approved reject route. Evidence: tagged PaymentClaimIT trials and A consumer tests with RED and GREEN on exact commits.
+
+- [ ] T044 [S2-F16:T044] [US4] [US-S2-F16-004][AC-S2-F16-004-06][BR-AUTH-03][BR-AUTH-04][BR-S2-PAY-02][BR-S2-NOT-02] Implement the approved rejection operation using the existing claim lock, immutable decision, audit, Finance request replay and committed FinancialOutcomeFeed. Depends on T043 and the reviewed C-to-A contract. No new bank receipt or posting dependency. Evidence: passing full backend CI and owner-scoped notice result.
+
 ## Story 5 · Correct an erroneous posting
 
 Slice gate **BLOCKED until G4/G5 · F15 transactional MOVE/REVERSE and reviewed owner-specific correction events**. Its tests below define the independent acceptance evidence. Upstream implementation dependency: T025.

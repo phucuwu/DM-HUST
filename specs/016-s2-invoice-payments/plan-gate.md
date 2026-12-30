@@ -64,6 +64,12 @@ The queue returns only Pending claims. It uses the retained student account, rep
 
 [Backend verify for PR #271](https://github.com/phucuwu/DM-HUST/actions/runs/52716199642/job/163152942038) passed on `07b16adac75f06650c67e9c8f2b1a6f2aaad05a1`. It ran 1138 PostgreSQL integration tests with zero failures, errors or skips. The JUnit XML verdicts are PASS for TC-S2-F16-004-05 through TC-S2-F16-004-07. They cover a stable Pending page and two buildings, current Finance role and private evidence, unchanged balances, and live OpenAPI. Together with the passing student claim cases in this run, the queue test verifies the Finance queue step of AC-S2-F16-003-01. The recorded tests-first run before this implementation had exactly the three expected failures.
 
+## Finance claim rejection confirmation
+
+On 2026-12-30 the requester relayed approval from A, lead and API consumer for POST /api/finance/payment-claims/{id}/reject and its notice contract: ??? duy?t route v? h?p ??ng th?ng b?o, tri?n khai?. Approved Finance scope is current active Finance Staff across all buildings with FINANCE_PAYMENT_REVIEW. Reject a Pending claim only with a reason, retain it in the terminal decision, remove it from the pending queue and publish a metadata-only PAYMENT_CLAIM_REJECTED notice to its owner through FinancialOutcomeFeed v1. No posting or bank evidence is needed. Outcome and audit contain no private reason or attachment. The notice preserves the scoped PAYMENT_CLAIM reference; the full student invoice/claim detail still follows T008.
+
+The command acquires authorization and request reservation, then the same claim lock as withdrawal, then the ordinary publication fence. The decision, audit, notice and replay outcome share one transaction. The competing confirmation and clearance requirements retain their existing gates.
+
 ## Student invoice read contract confirmation
 
 On 2026-12-29 the requester reported “đã chốt 2 endpoint, hãy làm tiếp cho tôi” in response to the request to confirm the two student read operations in OpenAPI 0.2.0 at `108805f1`. The recorded scope is `GET /api/me/invoices` and `GET /api/me/invoices/{id}`, including `STUDENT_PAYMENT_OWN_READ`, active approved owner access after checkout, the scoped 404 and the incomplete-source 503. The confirmation was relayed by the requester.
