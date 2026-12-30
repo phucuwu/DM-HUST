@@ -56,6 +56,19 @@ public final class FinanceAudit {
 
   public static final String CHARGE_ADJUSTED = "CHARGE_ADJUSTED";
 
+  /**
+   * A confirmed receipt posted to an invoice through {@code ReceiptPosting} (record 29 P-5/AU-8,
+   * declared per AU-7 in C's emission PR). Target {@link #TARGET_PAYMENT_ACTION} / F16 action id,
+   * the record of its {@code PAYMENT_CLAIM_CONFIRMED} outcome.
+   */
+  public static final String PAYMENT_POSTED = "PAYMENT_POSTED";
+
+  /**
+   * A reversal or move of an earlier posted receipt action (record 29 P-3/P-5). Target {@link
+   * #TARGET_PAYMENT_ACTION} / the correcting action id; the corrected action id is in the values.
+   */
+  public static final String PAYMENT_POSTING_CORRECTED = "PAYMENT_POSTING_CORRECTED";
+
   /** Every Finance event type of the agreed catalog. */
   public static final Set<String> EVENT_TYPES =
       Set.of(
@@ -70,7 +83,9 @@ public final class FinanceAudit {
           INVOICE_ISSUED,
           MONTH_RESULT_NO_CHARGE,
           MONTH_RESULT_REOPENED,
-          CHARGE_ADJUSTED);
+          CHARGE_ADJUSTED,
+          PAYMENT_POSTED,
+          PAYMENT_POSTING_CORRECTED);
 
   public static final String TARGET_METER = "METER";
   public static final String TARGET_READING_IMPORT = "READING_IMPORT";
@@ -79,6 +94,7 @@ public final class FinanceAudit {
   public static final String TARGET_INVOICE = "INVOICE";
   public static final String TARGET_MONTH_RESULT = "MONTH_RESULT";
   public static final String TARGET_ADJUSTMENT = "ADJUSTMENT";
+  public static final String TARGET_PAYMENT_ACTION = "PAYMENT_ACTION";
 
   /** The business zone in which service and effective months start. */
   public static final ZoneId BUSINESS_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");

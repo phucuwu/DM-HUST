@@ -338,8 +338,8 @@ class AuditHistoryIT extends NotificationIT {
   }
 
   /**
-   * No owner declares an audit event type for a 2.05 or 2.07 outcome (audit-event catalog §4), so
-   * P-08 has nothing to compare and marks no gap for them.
+   * No owner declares an audit event type for a 2.05 outcome or a rejected payment claim
+   * (audit-event catalog §4), so P-08 has nothing to compare and marks no gap for them.
    */
   @Test
   @Tag("AC-S2-F17-008-06")
@@ -350,7 +350,7 @@ class AuditHistoryIT extends NotificationIT {
     String assignment = UUID.randomUUID().toString();
     String invoice = UUID.randomUUID().toString();
     notice(student, "RESIDENCY", "ROOM_ALLOCATED", "ASSIGNMENT", assignment);
-    notice(student, "FINANCE", "PAYMENT_CLAIM_CONFIRMED", "INVOICE", invoice);
+    notice(student, "FINANCE", "PAYMENT_CLAIM_REJECTED", "INVOICE", invoice);
     NotificationTestConfig.RESIDENCY_RECORDS_IN_SCOPE.add(
         staff.accountId() + ":ASSIGNMENT:" + assignment);
 
@@ -400,6 +400,49 @@ class AuditHistoryIT extends NotificationIT {
         .isEmpty();
     assertThat(
             data(search(finance, "FINANCE", "recordType=ADJUSTMENT&recordRef=" + adjustment))
+                .get("gaps"))
+        .isEmpty();
+  }
+
+  /**
+   * C's receipt posting declares its two 2.07 outcomes (record 29 P-5/AU-8): a confirmed or
+   * corrected posting without its FINANCE entry on the same F16 action is a gap until it exists.
+   */
+  @Test
+  @Tag("AC-S2-F17-008-06")
+  @Tag("AC-S2-F15-010-01")
+  void paymentPostingOutcomesAreGapsUntilTheirEntryExists() throws Exception {
+    Session finance = fx.staff(RoleCode.FINANCE_STAFF);
+    Session student = fx.approved("gap-payment");
+    String confirmed = UUID.randomUUID().toString();
+    String corrected = UUID.randomUUID().toString();
+    notice(student, "FINANCE", "PAYMENT_CLAIM_CONFIRMED", "PAYMENT_ACTION", confirmed);
+    notice(student, "FINANCE", "PAYMENT_POSTING_CORRECTED", "PAYMENT_ACTION", corrected);
+
+    assertThat(
+            data(search(finance, "FINANCE", "recordType=PAYMENT_ACTION&recordRef=" + confirmed))
+                .get("gaps")
+                .get(0)
+                .get("expectedEventTypes"))
+        .extracting(JsonNode::asText)
+        .containsExactly("PAYMENT_POSTED");
+    assertThat(
+            data(search(finance, "FINANCE", "recordType=PAYMENT_ACTION&recordRef=" + corrected))
+                .get("gaps")
+                .get(0)
+                .get("expectedEventTypes"))
+        .extracting(JsonNode::asText)
+        .containsExactly("PAYMENT_POSTING_CORRECTED");
+
+    rows.write("FINANCE", "PAYMENT_POSTED", "PAYMENT_ACTION", confirmed, Map.of(), null);
+    rows.write("FINANCE", "PAYMENT_POSTING_CORRECTED", "PAYMENT_ACTION", corrected, Map.of(), null);
+
+    assertThat(
+            data(search(finance, "FINANCE", "recordType=PAYMENT_ACTION&recordRef=" + confirmed))
+                .get("gaps"))
+        .isEmpty();
+    assertThat(
+            data(search(finance, "FINANCE", "recordType=PAYMENT_ACTION&recordRef=" + corrected))
                 .get("gaps"))
         .isEmpty();
   }
