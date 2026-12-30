@@ -135,7 +135,15 @@ Forgot password and temporary-password replacement email single-use links valid 
 
 ### Finance HTTP routes
 
-Each Finance HTTP candidate has its own opt-in property, `dms.finance.<name>.enabled`, off unless set to `true`. `application.yml` switches on only the billing batches (record 31, `docs/reviews/sprint2/31-approval-record-s2-f15.md`): `dms.finance.billing-batch-api.enabled: true` publishes `POST /api/finance/billing-batches`, `GET /api/finance/billing-batches/{batchId}` and `POST /api/finance/billing-batches/{batchId}/issue` (`specs/015-s2-metering-billing/contracts/billing-batch-routes.md`). Set it to `false` to take them out of the service and its OpenAPI document. The other Finance properties stay off; tests that need them set them.
+Each Finance HTTP route has its own opt-in property, `dms.finance.<name>.enabled`, off unless set to `true`. `application.yml` switches on only the billing batches (record 31, `docs/reviews/sprint2/31-approval-record-s2-f15.md`): `dms.finance.billing-batch-api.enabled: true` publishes `POST /api/finance/billing-batches`, `GET /api/finance/billing-batches/{batchId}` and `POST /api/finance/billing-batches/{batchId}/issue` (`specs/015-s2-metering-billing/contracts/billing-batch-routes.md`). Set it to `false` to take them out of the service and its OpenAPI document. The other Finance properties stay off; tests that need them set them. The correction writes of S2-F15 task list §2.3 follow the same rule:
+
+| Property | Route |
+| --- | --- |
+| `dms.finance.reading-correction-api.enabled` | `POST /api/finance/readings/{readingId}/corrections` |
+| `dms.finance.adjustment-write-api.enabled` | `POST /api/finance/invoices/{invoiceId}/adjustments` |
+| `dms.finance.result-reopen-api.enabled` | `POST /api/finance/billing-results/{resultId}/reopen` |
+
+They recalculate through the `MonthlyChargeAdmission` bean. A correction whose recalculation is incomplete is refused with `409 CORRECTION_CONFLICT` and changes nothing. Contract notes: `specs/015-s2-metering-billing/contracts/http-api.md`.
 
 ### Container runtime
 

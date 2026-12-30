@@ -95,11 +95,11 @@ class FinanceBillingBatchHttpIT extends ResidencyIT {
           guards,
           new ReadMonthlyRentHandler(residency, housing),
           housing,
-          (student, month, room, utility, at) ->
+          (student, month, room, type, nights, utility, at) ->
               rooms.contains(room)
                   ? new ManageMonthlyChargeAdmissionHandler.Share(List.of(), null, Set.of())
                   : ManageMonthlyChargeAdmissionHandler.FULL_ROOM_ROSTER_UNAVAILABLE.share(
-                      student, month, room, utility, at),
+                      student, month, room, type, nights, utility, at),
           json);
     }
   }

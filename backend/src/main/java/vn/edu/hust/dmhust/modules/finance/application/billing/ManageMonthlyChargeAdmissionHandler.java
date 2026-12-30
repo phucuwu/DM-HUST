@@ -53,21 +53,25 @@ import vn.edu.hust.dmhust.modules.finance.domain.Meter;
  *       admission with it. Held ({@code Allocated}) nights are never billed, so a held-only or
  *       no-show month has no line: a complete basis with no line, which the issuer turns into
  *       {@code NO_CHARGE} (record 29 C-R2).
- *   <li><b>Utility.</b> The room charge must be shared over every resident of the room in the
- *       month, selected or not. Neither C-09 (student-scoped) nor C-18 (names no student) can list
- *       them, so production passes {@link #FULL_ROOM_ROSTER_UNAVAILABLE}: every room with a billed
- *       night leaves the basis incomplete ({@code UNAVAILABLE}), never a partial denominator or a
- *       zero.
- *   <li><b>Rounding.</b> The BSP §5.2 proposal the policies already code (F15-P00-03 is still
- *       open): exact rent per segment, total rounded half-up, segments floored and the remaining
- *       dong given by descending remainder, ties to the earlier segment.
+ *   <li><b>Utility.</b> For every room with a billed night, each utility's room charge is shared
+ *       over every resident of the room in the month, selected or not ({@link RoomUtilityShares}
+ *       over the C-09 room roster, {@code ResidencyRosterPort}). A source that cannot give the
+ *       whole room leaves the basis incomplete with its reasons, never a partial denominator or a
+ *       zero. Unselected co-residents are not guarded (FC-2, record 31): the room's roster revision
+ *       is retained in the basis and read again under the selected guards at the end of {@link
+ *       #admit} and in {@link #recheck}; a change refuses with {@link SourceChanged}.
+ *   <li><b>Rounding.</b> The BSP §5.2 rule, approved in record 31 (F15-P00-03): exact rent per
+ *       segment, total rounded half-up, segments floored and the remaining dong given by descending
+ *       remainder, ties to the earlier segment; a room's utility charge rounded once half-up and
+ *       its shares apportioned the same way, ties to the lower account UUID.
  *   <li><b>Basis.</b> Every line is written in the retained v1 line-basis format ({@code
  *       InvoiceLineBasisDecoder}); the source JSON keeps stay and room revisions, the residency
  *       segments and every gap; the coverage JSON keeps completeness and the typed reasons.
  * </ul>
  *
  * <p>{@link #recheck} is G-3 (a) of record 29: under the same guards, just before the issuer
- * writes, it re-reads the effective housing revisions the calculation rests on.
+ * writes, it re-reads the effective housing revisions and the room roster revisions the calculation
+ * rests on.
  */
 public final class ManageMonthlyChargeAdmissionHandler implements MonthlyChargeAdmission {
   static final String SOURCE_VERSION = "F15-MONTHLY-CHARGE-SOURCES-v1";
@@ -78,7 +82,7 @@ public final class ManageMonthlyChargeAdmissionHandler implements MonthlyChargeA
   private static final ZoneId VIETNAM = ZoneId.of("Asia/Ho_Chi_Minh");
   private static final DateTimeFormatter INSTANT_TEXT =
       DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ss.SSSSSSXXX").withZone(VIETNAM);
-  private static final Comparator<UUID> ORDER =
+  static final Comparator<UUID> ORDER =
       (a, b) -> {
         int first = Long.compareUnsigned(a.getMostSignificantBits(), b.getMostSignificantBits());
         return first != 0
@@ -86,28 +90,66 @@ public final class ManageMonthlyChargeAdmissionHandler implements MonthlyChargeA
             : Long.compareUnsigned(a.getLeastSignificantBits(), b.getLeastSignificantBits());
       };
 
-  /** A student's share of one room utility in a month, or why it cannot be known. */
-  public record Share(List<Line> lines, String gap, Set<SourceProblem> problems) {
+  /**
+   * A student's share of one room utility in a month, or why it cannot be known.
+   *
+   * @param rosterRevision the room roster revision the share rests on, or null when it rests on
+   *     none; it is retained in the basis and rechecked before writing
+   */
+  public record Share(
+      List<Line> lines, String gap, Set<SourceProblem> problems, String rosterRevision) {
     public Share {
       lines = List.copyOf(lines);
       problems = problems.isEmpty() ? Set.of() : Set.copyOf(EnumSet.copyOf(problems));
       if ((gap == null) != problems.isEmpty() || (!problems.isEmpty() && !lines.isEmpty()))
         throw new IllegalArgumentException("A utility gap has reasons and no line");
+      if (rosterRevision != null && rosterRevision.isBlank())
+        throw new IllegalArgumentException("Blank roster revision");
+    }
+
+    public Share(List<Line> lines, String gap, Set<SourceProblem> problems) {
+      this(lines, gap, problems, null);
     }
   }
 
-  /** The utility part of the admission, per room and utility. */
+  /** The utility part of the admission, per student, room and utility. */
   @FunctionalInterface
   public interface RoomUtility {
-    Share share(UUID student, YearMonth month, UUID roomId, Meter.Utility utility, Instant at);
+    /**
+     * @param roomTypeId the room type the student's rent in the room was priced at
+     * @param residentNights the student's billed nights in the room, from C-09
+     */
+    Share share(
+        UUID student,
+        YearMonth month,
+        UUID roomId,
+        UUID roomTypeId,
+        int residentNights,
+        Meter.Utility utility,
+        Instant at);
+
+    /** The view one admission uses: it may read each room once. */
+    default RoomUtility scoped() {
+      return this;
+    }
+
+    /**
+     * Reads the rooms' roster revisions again and throws {@link SourceChanged} when one differs or
+     * can no longer be read completely.
+     */
+    default void recheck(YearMonth month, Map<UUID, String> rosterRevisions) {
+      if (!rosterRevisions.isEmpty())
+        throw new SourceChanged(
+            SourceChanged.Source.RESIDENCY_ROSTER, "No roster producer to recheck against");
+    }
   }
 
   /**
-   * Production: no reviewed producer lists every resident of a room (unselected co-residents
-   * included), so no denominator can be proven complete.
+   * No room roster at all: every room with a billed night leaves the basis incomplete. Kept for a
+   * deployment without the C-09 room roster; production wires {@link RoomUtilityShares}.
    */
   public static final RoomUtility FULL_ROOM_ROSTER_UNAVAILABLE =
-      (student, month, room, utility, at) ->
+      (student, month, room, type, nights, utility, at) ->
           new Share(List.of(), "FULL_ROOM_CONTRIBUTORS", Set.of(SourceProblem.UNAVAILABLE));
 
   private final Clock clock;
@@ -160,17 +202,23 @@ public final class ManageMonthlyChargeAdmissionHandler implements MonthlyChargeA
     var period = YearMonth.from(month);
     if (at.isBefore(period.plusMonths(1).atDay(1).atStartOfDay(VIETNAM).toInstant()))
       throw new IllegalArgumentException("Admission requires an ended billing month");
+    var view = utility.scoped();
+    var rosters = new TreeMap<UUID, String>(ORDER);
     var result = new ArrayList<Calculation>();
     for (var student : pending.stream().sorted(ORDER).toList())
-      result.add(calculate(student, period, at));
+      result.add(calculate(student, period, at, view, rosters));
+    // FC-2: the co-residents' rows are not guarded; their roster must not have moved meanwhile.
+    if (!rosters.isEmpty()) utility.recheck(period, Map.copyOf(rosters));
     return List.copyOf(result);
   }
 
   // TRACE: US-S2-F15-004 AC-S2-F15-004-05 BR-RT-03 BR-RT-15 BR-RT-16
+  // TRACE: US-S2-F15-005 AC-S2-F15-005-03
   /** G-3 (a): the issuer calls it under its guards after the last read and before writing. */
   @Override
   public void recheck(LocalDate month, List<Calculation> calculations) {
     var expected = new TreeMap<UUID, String>(ORDER);
+    var rosters = new TreeMap<UUID, String>(ORDER);
     for (var calculation : calculations) {
       if (!calculation.month().equals(month))
         throw new IllegalArgumentException("Recheck of another month");
@@ -184,11 +232,22 @@ public final class ManageMonthlyChargeAdmissionHandler implements MonthlyChargeA
         var revision = room.get("revision").stringValue();
         var previous = expected.putIfAbsent(id, revision);
         if (previous != null && !previous.equals(revision))
-          throw new IllegalStateException("Effective housing changed during issuance");
+          throw new SourceChanged(
+              SourceChanged.Source.EFFECTIVE_HOUSING, "Effective housing changed during issuance");
+      }
+      for (var item : source.path("utility")) {
+        var roster = item.get("rosterRevision");
+        if (roster == null || roster.isNull()) continue;
+        var id = UUID.fromString(item.get("roomId").stringValue());
+        var previous = rosters.putIfAbsent(id, roster.stringValue());
+        if (previous != null && !previous.equals(roster.stringValue()))
+          throw new SourceChanged(
+              SourceChanged.Source.RESIDENCY_ROSTER, "Residency roster changed during issuance");
       }
     }
-    if (expected.isEmpty()) return;
     var period = YearMonth.from(month);
+    if (!rosters.isEmpty()) utility.recheck(period, Map.copyOf(rosters));
+    if (expected.isEmpty()) return;
     var from = period.atDay(1).atStartOfDay(VIETNAM).toInstant();
     var end = period.plusMonths(1).atDay(1).atStartOfDay(VIETNAM).toInstant();
     var answer = housing.readFacts(Set.copyOf(expected.keySet()), from, end, Map.copyOf(expected));
@@ -197,11 +256,13 @@ public final class ManageMonthlyChargeAdmissionHandler implements MonthlyChargeA
       if (coverage == null
           || !coverage.complete()
           || !room.getValue().equals(answer.revisions().get(room.getKey())))
-        throw new IllegalStateException("Effective housing changed during issuance");
+        throw new SourceChanged(
+            SourceChanged.Source.EFFECTIVE_HOUSING, "Effective housing changed during issuance");
     }
   }
 
-  private Calculation calculate(UUID student, YearMonth month, Instant at) {
+  private Calculation calculate(
+      UUID student, YearMonth month, Instant at, RoomUtility view, Map<UUID, String> rosters) {
     var source = NODES.objectNode();
     source.put("version", SOURCE_VERSION);
     source.put("month", month.toString());
@@ -228,14 +289,18 @@ public final class ManageMonthlyChargeAdmissionHandler implements MonthlyChargeA
     }
     var lines = new ArrayList<Line>();
     var billedRooms = new TreeMap<UUID, UUID>(ORDER);
+    var billedNights = new HashMap<UUID, Integer>();
     for (var priced : detail.lines()) {
       lines.add(rentLine(month, priced, detail));
       billedRooms.putIfAbsent(priced.rate().roomId(), priced.rate().roomTypeId());
+      billedNights.merge(priced.rate().roomId(), priced.segment().nights(), Math::addExact);
     }
     var utilities = source.putArray("utility");
-    for (var room : billedRooms.keySet())
+    for (var billed : billedRooms.entrySet())
       for (var kind : Meter.Utility.values()) {
-        var share = utility.share(student, month, room, kind, at);
+        var room = billed.getKey();
+        var share =
+            view.share(student, month, room, billed.getValue(), billedNights.get(room), kind, at);
         var item = utilities.addObject();
         item.put("roomId", room.toString());
         item.put("utility", kind.name());
@@ -243,6 +308,14 @@ public final class ManageMonthlyChargeAdmissionHandler implements MonthlyChargeA
         reasons(item, share.problems());
         if (share.gap() == null) item.putNull("gap");
         else item.put("gap", share.gap());
+        if (share.rosterRevision() == null) item.putNull("rosterRevision");
+        else {
+          item.put("rosterRevision", share.rosterRevision());
+          var previous = rosters.putIfAbsent(room, share.rosterRevision());
+          if (previous != null && !previous.equals(share.rosterRevision()))
+            throw new SourceChanged(
+                SourceChanged.Source.RESIDENCY_ROSTER, "Residency roster changed during admission");
+        }
         problems.addAll(share.problems());
         for (var line : share.lines()) {
           if (!line.roomId().equals(room)

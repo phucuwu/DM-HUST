@@ -39,10 +39,11 @@ import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
  * room_type_association} / {@code room_type_rent_price} rows (FC-6), through the real preparer and
  * issuer.
  *
- * <p>The wired bean reports utility unavailable: no reviewed producer lists the room's other
- * residents. The tests of complete rent therefore build the same handler with a test-only utility
- * part that declares a room without metered utility ({@link #NO_METERED_UTILITY}); it is a fixture,
- * not a producer, and it is the only substitute. Rents: 3,100,000 VND a month in the twin room and
+ * <p>The wired bean shares utility over the whole room ({@link RoomUtilityShares}, {@code
+ * MonthlyUtilityAdmissionIT}); these rooms have no meter, so it reports their utility incomplete.
+ * The tests of complete rent therefore build the same handler with a test-only utility part that
+ * declares a room without metered utility ({@link #NO_METERED_UTILITY}); it is a fixture, not a
+ * producer, and it is the only substitute. Rents: 3,100,000 VND a month in the twin room and
  * 6,200,000 in the single, so a March night costs 100,000 or 200,000.
  */
 class MonthlyChargeAdmissionIT extends ResidencyIT {
@@ -53,7 +54,7 @@ class MonthlyChargeAdmissionIT extends ResidencyIT {
 
   /** Test-only: a room without metered utility, so a complete rent basis can be issued. */
   private static final ManageMonthlyChargeAdmissionHandler.RoomUtility NO_METERED_UTILITY =
-      (student, month, room, utility, at) ->
+      (student, month, room, type, nights, utility, at) ->
           new ManageMonthlyChargeAdmissionHandler.Share(List.of(), null, Set.of());
 
   @Autowired private MonthlyChargeAdmission wired;
@@ -273,7 +274,7 @@ class MonthlyChargeAdmissionIT extends ResidencyIT {
   @Test
   @Tag("AC-S2-F15-005-03")
   @Tag("AC-S2-F15-006-04")
-  void theWiredBeanLeavesUtilityIncompleteForEveryBilledRoomEvenWithAnUnselectedCoResident() {
+  void theWiredBeanLeavesAnUnmeteredRoomIncompleteAndKeepsTheRosterOfAnUnselectedCoResident() {
     UUID selected = allocated(twin);
     UUID coResident = allocated(twin);
     clock.set(ARRIVAL);
@@ -289,17 +290,18 @@ class MonthlyChargeAdmissionIT extends ResidencyIT {
     assertThat(coverage.get("complete").booleanValue()).isFalse();
     assertThat(coverage.get("reasons"))
         .extracting(JsonNode::stringValue)
-        .containsExactly("UNAVAILABLE");
+        .containsExactly("MISSING");
     var utility = tree(calculation.sourceBasisJson()).get("utility");
     assertThat(utility).hasSize(2);
     assertThat(utility)
         .allSatisfy(u -> {
           assertThat(u.get("roomId").stringValue()).isEqualTo(twin.toString());
-          assertThat(u.get("gap").stringValue()).isEqualTo("FULL_ROOM_CONTRIBUTORS");
+          assertThat(u.get("gap").stringValue()).isEqualTo("ROOM_UTILITY_SOURCES");
           assertThat(u.get("complete").booleanValue()).isFalse();
+          assertThat(u.get("rosterRevision").stringValue()).startsWith("room-roster-v1:");
         });
     assertThat(calculation.lines())
-        .as("rent is kept, no utility line and no partial denominator")
+        .as("rent is kept, no utility line and no zero")
         .extracting(l -> l.kind().name())
         .containsExactly("RENT");
 

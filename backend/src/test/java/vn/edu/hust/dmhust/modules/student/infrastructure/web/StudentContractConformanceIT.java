@@ -72,6 +72,7 @@ class StudentContractConformanceIT extends StudentApiIT {
           "/api/allocation-candidates",
           "/api/room-assignments",
           "/api/cancellation-requests",
+          "/api/clearance",
           "/api/no-show-review",
           "/api/overstay-conflicts",
           "/api/enrollment-review",

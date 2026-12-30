@@ -13,6 +13,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import vn.edu.hust.dmhust.modules.finance.contract.*;
 import vn.edu.hust.dmhust.modules.finance.contract.Coverage.SourceProblem;
+import vn.edu.hust.dmhust.modules.finance.domain.Meter;
 
 /** Pure behaviour over stand-in C-09 / FC-6 answers; the PostgreSQL proof is the IT. */
 class ManageMonthlyChargeAdmissionHandlerTest {
@@ -93,7 +94,8 @@ class ManageMonthlyChargeAdmissionHandlerTest {
   }
 
   private static final ManageMonthlyChargeAdmissionHandler.RoomUtility NONE =
-      (s, m, r, u, at) -> new ManageMonthlyChargeAdmissionHandler.Share(List.of(), null, Set.of());
+      (s, m, r, t, n, u, at) ->
+          new ManageMonthlyChargeAdmissionHandler.Share(List.of(), null, Set.of());
 
   private MonthlyChargeAdmission.Calculation admit(ManageMonthlyChargeAdmissionHandler handler) {
     return handler.admit(MONTH, Set.of(student), Set.of(student)).getFirst();
@@ -181,7 +183,7 @@ class ManageMonthlyChargeAdmissionHandlerTest {
 
   @Test
   @Tag("AC-S2-F15-005-03")
-  void theProductionUtilityPartLeavesEveryBilledRoomIncompleteAndForeignLinesAreRefused() {
+  void withoutARosterEveryBilledRoomIsIncompleteAndForeignLinesAreRefused() {
     var calculation =
         admit(handler(ManageMonthlyChargeAdmissionHandler.FULL_ROOM_ROSTER_UNAVAILABLE));
     var coverage = tree(calculation.coverageJson());
@@ -195,7 +197,7 @@ class ManageMonthlyChargeAdmissionHandlerTest {
 
     var rent = admit(handler(NONE)).lines().getFirst();
     ManageMonthlyChargeAdmissionHandler.RoomUtility foreign =
-        (s, m, r, u, at) ->
+        (s, m, r, t, n, u, at) ->
             new ManageMonthlyChargeAdmissionHandler.Share(List.of(rent), null, Set.of());
     assertThatIllegalStateException().isThrownBy(() -> admit(handler(foreign)));
     assertThatIllegalArgumentException()
@@ -227,5 +229,51 @@ class ManageMonthlyChargeAdmissionHandlerTest {
     assertThat(housingReads).as("no billed room, nothing to re-read").hasValue(reads);
     assertThatIllegalArgumentException()
         .isThrownBy(() -> handler.recheck(MONTH.plusMonths(1), List.of(noCharge)));
+  }
+
+  @Test
+  @Tag("AC-S2-F15-005-03")
+  @Tag("AC-S2-F15-006-04")
+  void theRosterRevisionIsRetainedAndRecheckedAtTheEndOfAdmissionAndBeforeWriting() {
+    var roster = new AtomicReference<>("room-roster-v1:a");
+    var rechecks = new ArrayList<Map<UUID, String>>();
+    var utility =
+        new ManageMonthlyChargeAdmissionHandler.RoomUtility() {
+          @Override
+          public ManageMonthlyChargeAdmissionHandler.Share share(
+              UUID s, YearMonth m, UUID r, UUID t, int n, Meter.Utility u, Instant at) {
+            events.add("roster");
+            return new ManageMonthlyChargeAdmissionHandler.Share(
+                List.of(), null, Set.of(), "room-roster-v1:a");
+          }
+
+          @Override
+          public void recheck(YearMonth m, Map<UUID, String> revisions) {
+            events.add("roster-recheck");
+            rechecks.add(revisions);
+            if (!revisions.get(room).equals(roster.get()))
+              throw new MonthlyChargeAdmission.SourceChanged(
+                  MonthlyChargeAdmission.SourceChanged.Source.RESIDENCY_ROSTER, "changed");
+          }
+        };
+    var handler = handler(utility);
+    var calculation = admit(handler);
+    verify(guards).lock(Set.of(student));
+    assertThat(events).containsSubsequence("guard", "roster", "roster-recheck");
+    assertThat(rechecks).containsExactly(Map.of(room, "room-roster-v1:a"));
+    assertThat(tree(calculation.sourceBasisJson()).get("utility"))
+        .allSatisfy(u -> assertThat(u.get("rosterRevision").stringValue()).isEqualTo(roster.get()));
+
+    handler.recheck(MONTH, List.of(calculation));
+    assertThat(rechecks).hasSize(2);
+    roster.set("room-roster-v1:b");
+    assertThatThrownBy(() -> handler.recheck(MONTH, List.of(calculation)))
+        .isInstanceOf(MonthlyChargeAdmission.SourceChanged.class);
+    assertThatThrownBy(() -> admit(handler))
+        .as("a roster that moved while the admission ran")
+        .isInstanceOf(MonthlyChargeAdmission.SourceChanged.class);
+    assertThatThrownBy(() -> handler(NONE).recheck(MONTH, List.of(calculation)))
+        .as("a retained roster with no producer to recheck it is refused")
+        .isInstanceOf(MonthlyChargeAdmission.SourceChanged.class);
   }
 }
