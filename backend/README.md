@@ -142,15 +142,26 @@ After a checkout, two jobs keep the stay's financial clearance up to date with F
 
 ### Finance HTTP routes
 
-Each Finance HTTP route has its own opt-in property, `dms.finance.<name>.enabled`, off unless set to `true`. `application.yml` switches on only the billing batches (record 31, `docs/reviews/sprint2/31-approval-record-s2-f15.md`): `dms.finance.billing-batch-api.enabled: true` publishes `POST /api/finance/billing-batches`, `GET /api/finance/billing-batches/{batchId}` and `POST /api/finance/billing-batches/{batchId}/issue` (`specs/015-s2-metering-billing/contracts/billing-batch-routes.md`). Set it to `false` to take them out of the service and its OpenAPI document. The other Finance properties stay off; tests that need them set them. The correction writes of S2-F15 task list §2.3 follow the same rule:
+Each Finance HTTP route group has its own opt-in property, `dms.finance.<name>.enabled`, off in code unless set to `true`. `application.yml` switches on all of them, because each has complete tests: the route security matrix, behaviour tests on PostgreSQL and its OpenAPI document (record 31, `docs/reviews/sprint2/31-approval-record-s2-f15.md`). Set a property to `false` to take its routes out of the service and its OpenAPI document. All paths are under `/api/finance`.
 
-| Property | Route |
+| Property | Routes |
 | --- | --- |
-| `dms.finance.reading-correction-api.enabled` | `POST /api/finance/readings/{readingId}/corrections` |
-| `dms.finance.adjustment-write-api.enabled` | `POST /api/finance/invoices/{invoiceId}/adjustments` |
-| `dms.finance.result-reopen-api.enabled` | `POST /api/finance/billing-results/{resultId}/reopen` |
+| `dms.finance.billing-batch-api.enabled` | `POST /billing-batches`, `GET /billing-batches/{batchId}`, `POST /billing-batches/{batchId}/issue` |
+| `dms.finance.reading-correction-api.enabled` | `POST /readings/{readingId}/corrections` |
+| `dms.finance.adjustment-write-api.enabled` | `POST /invoices/{invoiceId}/adjustments` |
+| `dms.finance.result-reopen-api.enabled` | `POST /billing-results/{resultId}/reopen` |
+| `dms.finance.reference-api.enabled` | `POST /balance-references` |
+| `dms.finance.reference-api.enabled` and `dms.finance.adjustment-read-api.enabled` | `GET /invoices`, `GET /invoices/{invoiceId}`, `GET /invoices/{invoiceId}/adjustments` |
+| `dms.finance.result-read-api.enabled` | `GET /billing-results/{resultId}` and `/history` |
+| `dms.finance.evidence-api.enabled` | `POST /evidence`, `GET /evidence/{evidenceId}` and `/content` |
+| `dms.finance.meter-read-api.enabled` | `GET /meters`, `POST /meters`, `GET /meters/{meterId}` and `/assignments` |
+| `dms.finance.assignment-api.enabled` | `POST /meters/{meterId}/assignments` |
+| `dms.finance.meter-replacement-api.enabled` | `POST /meter-replacements` |
+| `dms.finance.import-read-api.enabled` | `POST /meter-imports`, `GET /meter-imports/{importId}` and `/rows`, `POST /meter-imports/{importId}/accept` and `/resubmissions` |
+| `dms.finance.reading-read-api.enabled` | `GET /readings`, `GET /readings/{readingId}/history` |
+| `dms.finance.tariff-read-api.enabled` | `GET /utility-tariffs`, `POST /utility-tariffs`, `GET /utility-tariffs/{tariffId}` and `/history`, `POST /utility-tariffs/{tariffId}/amendments` |
 
-They recalculate through the `MonthlyChargeAdmission` bean. A correction whose recalculation is incomplete is refused with `409 CORRECTION_CONFLICT` and changes nothing. Contract notes: `specs/015-s2-metering-billing/contracts/http-api.md`.
+The correction, adjustment and reopen writes work as follows. The first two recalculate through the `MonthlyChargeAdmission` bean. A correction whose recalculation is incomplete is refused with `409 CORRECTION_CONFLICT` and changes nothing. Contract notes: `specs/015-s2-metering-billing/contracts/http-api.md`.
 
 ### Container runtime
 
