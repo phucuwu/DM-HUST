@@ -33,7 +33,7 @@ export function NavList({ items, onNavigate, onDark = false }: { items: NavItem[
             end={item.to === paths.home}
             onClick={onNavigate}
             className={({ isActive }) =>
-              `flex h-10 items-center gap-3 rounded-xl px-3 text-sm transition-colors ${
+              `flex h-10 max-md:h-11 items-center gap-3 rounded-xl px-3 text-sm transition-colors ${
                 isActive
                   ? onDark
                     ? 'bg-white font-medium text-primary'

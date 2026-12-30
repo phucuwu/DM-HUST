@@ -1,22 +1,24 @@
 # Billing batch read prerequisites — AGREED
 
-**Status:** AGREED on 2026-12-30 by the lead/architect (B-1, B-2, B-5, B-6), A (B-3) and the frontend lead (B-4), with C (A acting for C): [record 29](../../../backend/docs/reviews/sprint2/29-approval-record-s2-f15.md). Proposed by A acting for C (record 27, PR #242, merged). Design note only; no code, schema or route on this branch.
+**Status:** AGREED on 2026-12-30 by the lead/architect (B-1, B-2, B-5, B-6), A (B-3) and the frontend lead (B-4), with C (A acting for C): [record 29](../../../backend/docs/reviews/sprint2/29-approval-record-s2-f15.md). Proposed by A acting for C (record 27, PR #242, merged). This is the design; section 1 lists what was built.
 **Scope:** F15-remaining-tasks §1.3 item 5; T085–T097, T139; offered routes `POST /api/finance/billing-batches`, `GET /api/finance/billing-batches/{batchId}`, `POST …/{batchId}/issue` ([http-api.md](http-api.md)); schemas `BatchCreate`, `Batch`, `IssueBatch`, `IssueResult` in [openapi.proposed.json](openapi.proposed.json).
 **Builds on:** [server-preparation-v1.md](server-preparation-v1.md), [issue-selection-read.md](issue-selection-read.md), [issue-persistence.md](issue-persistence.md), [admitted-issue-v1.md](admitted-issue-v1.md).
 
 ## 1 What exists on `main`
 
-| Piece | Holds | Gap for the GET |
-| --- | --- | --- |
-| `ManageBillingPrepareHandler.prepare(actor, requestId, month, students)` → `Outcome(month, batchRevision, results[])` | Per student: result id, revision, state, current revision id, `preservedCompleted` | **No batch id.** The outcome lives only as `finance_request.response_json` under PK `(actor, BILLING_PREPARE_ADMITTED_V1, month, requestId)` — not addressable by an opaque id, and only by the same actor |
-| `finance_month_result` + immutable `finance_month_result_revision` (`basis_json`, `source_coverage_json`, `recorded_at`, `actor_id`) | The preview lines/total (`MonthlyChargeBasis` preview JSON) and the coverage `{complete, reasons[]}` per student — i.e. the exception details | Retained per result revision; reachable once the batch says which revision |
-| `ManageBillingIssueHandler.batchRevision(selections)` | Digest over sorted `student:month:state:result:revision:…` | Recomputable from the current selection; tells whether the batch is still current |
-| `BillingIssueSelectionReadRepository.read(month, students)` | Current state per selected student (`MISSING/PREVIEW/ISSUED/NO_CHARGE`) in one statement | — |
-| `MonthlyChargeAdmission` | **No production implementation** (needs D/housing sources, §2.1–2.2 of the task list) | Blocks a real prepare, hence a real batch |
+Everything this note asked for is on main (content of PR #285, merged with #293). The routes are in [billing-batch-routes.md](billing-batch-routes.md).
+
+| Piece | Holds |
+| --- | --- |
+| `finance_billing_batch`, `finance_billing_batch_case` (`020-finance-billing-batch.xml`) | One immutable batch per preparation request and its cases, with the result revision each was prepared from (B-1, B-2) |
+| `ManageBillingPrepareHandler`, `ManageBillingBatchHandler` | Preparation writes the batch in its own transaction; a replay returns the same `batchId` |
+| `GET /billing-batches/{batchId}` | The current results of the batch, `stale`, `ready` and the exception details per case (B-3 to B-5) |
+| `finance_month_result` and its revisions | The preview lines, total and coverage reasons, not copied into the batch |
+| `ManageMonthlyChargeAdmissionHandler` | The production `MonthlyChargeAdmission` (PRs #279 and #284) |
 
 ## 2 Storage of a prepared batch (B-1)
 
-A dedicated immutable Finance table pair (**needs a reviewed changeset, G6 — not added here**):
+A dedicated immutable Finance table pair (G6 passed in record 31):
 
 ```
 finance_billing_batch(id uuid PK,            -- opaque batchId, server-generated in prepare

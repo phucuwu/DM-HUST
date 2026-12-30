@@ -118,7 +118,7 @@ export const profileHandlers: HttpHandler[] = [
   http.get('/api/student-profiles', ({ request }) => {
     const me = caller()
     if (!me) return fail(401, 'AUTH_REQUIRED')
-    if (!has(me.me.roles, 'HOUSING_MANAGER')) return fail(403, 'FORBIDDEN')
+    if (!has(me.me.roles, 'ACCOMMODATION_STAFF')) return fail(403, 'FORBIDDEN')
     const pending = [...students.values()]
       .filter((s) => s.profile?.status === 'PENDING' && s.accountStatus === 'ACTIVE')
       .map((s) => s.profile!)
@@ -131,7 +131,7 @@ export const profileHandlers: HttpHandler[] = [
       if (!csrfOk(request)) return fail(403, 'CSRF_INVALID')
       const me = caller()
       if (!me) return fail(401, 'AUTH_REQUIRED')
-      if (!has(me.me.roles, 'HOUSING_MANAGER')) return fail(403, 'FORBIDDEN')
+      if (!has(me.me.roles, 'ACCOMMODATION_STAFF')) return fail(403, 'FORBIDDEN')
       const body = (await request.json()) as { version: number; reason?: string }
       const profile = students.get(String(params.accountId))?.profile
       if (!profile) return fail(404, 'NOT_FOUND')
@@ -144,7 +144,7 @@ export const profileHandlers: HttpHandler[] = [
       syncMe(profile)
       addHistory(profile.accountId, {
         event: action === 'approve' ? 'PROFILE_APPROVED' : 'PROFILE_REJECTED',
-        actorRole: 'HOUSING_MANAGER',
+        actorRole: 'ACCOMMODATION_STAFF',
         changes: [],
         reason: profile.rejectionReason,
       })

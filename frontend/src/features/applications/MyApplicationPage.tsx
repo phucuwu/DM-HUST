@@ -50,9 +50,7 @@ function Result({ application: a }: { application: OwnApplication }) {
           <dl className={grid}>
             {!current && <Field label={t.result} value={applicationStatusLabel[d.result]} />}
             {d.result === 'REJECTED' && (
-              <div className="sm:col-span-2">
-                <Field label={t.reason} value={d.reason} />
-              </div>
+              <Field className="sm:col-span-2" label={t.reason} value={d.reason} />
             )}
             {d.score !== null && <Field label={t.score} value={t.scoreOf(d.score)} />}
             <Field label={t.decidedAt} value={formatDateTime(d.decidedAt)} />
@@ -77,9 +75,7 @@ function Appeal({ appeal }: { appeal: NonNullable<OwnApplication['appeal']> }) {
         <Field label={t.filedAt} value={formatDateTime(appeal.filedAt)} />
         {appeal.decidedAt && <Field label={t.decidedAt} value={formatDateTime(appeal.decidedAt)} />}
         {appeal.decisionNote && (
-          <div className="sm:col-span-2">
-            <Field label={t.note} value={appeal.decisionNote} />
-          </div>
+          <Field className="sm:col-span-2" label={t.note} value={appeal.decisionNote} />
         )}
       </dl>
     </section>
