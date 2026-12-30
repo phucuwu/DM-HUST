@@ -35429,6 +35429,56 @@
       "br_ids": []
     },
     {
+      "id": "CODE-S2-F15-1661",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/billing/ReadResidencyRosterHandler.java",
+      "symbol": "ReadResidencyRosterHandler#readRoster",
+      "ac_ids": [
+        "AC-S2-F15-005-01",
+        "AC-S2-F15-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1662",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/adapter/ResidencyFactsReadRepositoryAdapter.java",
+      "symbol": "ResidencyFactsReadRepositoryAdapter#factsIn",
+      "ac_ids": [
+        "AC-S2-F15-005-01",
+        "AC-S2-F15-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1663",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/RoomUtilityShares.java",
+      "symbol": "RoomUtilityShares#share",
+      "ac_ids": [
+        "AC-S2-F15-005-01",
+        "AC-S2-F15-005-02",
+        "AC-S2-F15-005-03",
+        "AC-S2-F15-005-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1664",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/RoomUtilityShares.java",
+      "symbol": "RoomUtilityShares#recheck",
+      "ac_ids": [
+        "AC-S2-F15-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1665",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageMonthlyChargeAdmissionHandler.java",
+      "symbol": "ManageMonthlyChargeAdmissionHandler#recheck",
+      "ac_ids": [
+        "AC-S2-F15-005-03"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "CODE-S2-F14-099",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/clearance/ClearanceJobs.java",
       "symbol": "ClearanceJobs#pollFinance",
@@ -54006,7 +54056,7 @@
       "id": "TC-S2-F15-005-401",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/MonthlyChargeAdmissionIT.java",
       "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.MonthlyChargeAdmissionIT",
-      "method": "theWiredBeanLeavesUtilityIncompleteForEveryBilledRoomEvenWithAnUnselectedCoResident",
+      "method": "theWiredBeanLeavesAnUnmeteredRoomIncompleteAndKeepsTheRosterOfAnUnselectedCoResident",
       "ac_ids": [
         "AC-S2-F15-005-03",
         "AC-S2-F15-006-04"
@@ -54107,7 +54157,7 @@
       "id": "TC-S2-F15-005-404",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageMonthlyChargeAdmissionHandlerTest.java",
       "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.ManageMonthlyChargeAdmissionHandlerTest",
-      "method": "theProductionUtilityPartLeavesEveryBilledRoomIncompleteAndForeignLinesAreRefused",
+      "method": "withoutARosterEveryBilledRoomIsIncompleteAndForeignLinesAreRefused",
       "ac_ids": [
         "AC-S2-F15-005-03"
       ],
@@ -54137,6 +54187,136 @@
       "br_ids": [
         "BR-RT-03"
       ]
+    },
+    {
+      "id": "TC-S2-F15-005-810",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/ResidencyRosterIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.ResidencyRosterIT",
+      "method": "everyResidentOfTheRoomIsListedWhoeverTheStudentIsAndAHeldBedIsNeverBilled",
+      "ac_ids": [
+        "AC-S2-F15-005-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-811",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/ResidencyRosterIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.ResidencyRosterIT",
+      "method": "theRoomRevisionMovesWithACheckoutACorrectionAndANewArrivalButNotWithAnotherRoom",
+      "ac_ids": [
+        "AC-S2-F15-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-812",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/MonthlyUtilityAdmissionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.MonthlyUtilityAdmissionIT",
+      "method": "theRoomChargeIsSharedOverEveryResidentIncludingAnUnselectedOneAndIssued",
+      "ac_ids": [
+        "AC-S2-F15-005-01",
+        "AC-S2-F15-005-02",
+        "AC-S2-F15-006-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-813",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/MonthlyUtilityAdmissionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.MonthlyUtilityAdmissionIT",
+      "method": "aMidnightTransferSharesEachRoomForItsOwnNights",
+      "ac_ids": [
+        "AC-S2-F15-005-01",
+        "AC-S2-F15-005-02",
+        "AC-S2-F15-004-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-814",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/MonthlyUtilityAdmissionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.MonthlyUtilityAdmissionIT",
+      "method": "aHeldPlaceAndANoShowAddNoNightAndAnEmptyRoomIsDeferredNotCharged",
+      "ac_ids": [
+        "AC-S2-F15-005-01",
+        "AC-S2-F15-005-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-815",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/MonthlyUtilityAdmissionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.MonthlyUtilityAdmissionIT",
+      "method": "aMissingReadingOrTariffGivesAnIncompleteBasisNeverAZero",
+      "ac_ids": [
+        "AC-S2-F15-005-03",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-816",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/MonthlyUtilityAdmissionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.MonthlyUtilityAdmissionIT",
+      "method": "anUnselectedCoResidentsChangeAfterTheReadIsRefusedAsStaleBeforeWriting",
+      "ac_ids": [
+        "AC-S2-F15-005-03",
+        "AC-S2-F15-004-05",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-817",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/RoomUtilitySharesTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.RoomUtilitySharesTest",
+      "method": "theDenominatorIsEveryCheckedInNightAndAHeldPlaceAddsNothing",
+      "ac_ids": [
+        "AC-S2-F15-005-01",
+        "AC-S2-F15-005-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-818",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/RoomUtilitySharesTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.RoomUtilitySharesTest",
+      "method": "anIncompleteRosterOrAnUnknownStatusIsAGapNeverAShare",
+      "ac_ids": [
+        "AC-S2-F15-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-819",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/RoomUtilitySharesTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.RoomUtilitySharesTest",
+      "method": "aMissingTariffOrReadingIsMissingAndSeveralUnitRatesAreNotStated",
+      "ac_ids": [
+        "AC-S2-F15-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-820",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/RoomUtilitySharesTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.RoomUtilitySharesTest",
+      "method": "oneAdmissionReadsEachRoomOnceAndTheRecheckRefusesAMovedRoster",
+      "ac_ids": [
+        "AC-S2-F15-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-821",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageMonthlyChargeAdmissionHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.ManageMonthlyChargeAdmissionHandlerTest",
+      "method": "theRosterRevisionIsRetainedAndRecheckedAtTheEndOfAdmissionAndBeforeWriting",
+      "ac_ids": [
+        "AC-S2-F15-005-03",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
     },
     {
       "id": "TC-S2-F14-006-09",

@@ -128,6 +128,8 @@ This is D's read-only review of what C merged in PR #62 (`main` @ `bbd8141`), ag
 
 **C still has to change** `ReadMonthlyRentHandler#requireCoverage`: it requires the keys of `expectedRevisions` and `revisions` to be the student ids, so it refuses every answer of this port that holds a stay.
 
+**C-09 room roster (FC-5 full-room scope), delivered 2026-12-30 by A under record 31:** `ResidencyRosterPort.readRoster(roomIds, from, toExclusive)` in `finance.contract`, implemented by `ReadResidencyRosterHandler` (accommodation). It lists every resident segment of the rooms, selected for billing or not, with the same segment rules as C-09; coverage and a `room-roster-v1:` revision are keyed by room. Pure read, no lock, joins the caller's transaction. FC-2 protocol as decided in record 31: the caller locks `student` only for the students it selects, at their own tier; unselected co-residents are pinned by the room revision, which Finance reads again under the selected guards before writing, refusing with a typed retry on a change. Details: `specs/015-s2-metering-billing/contracts/monthly-room-utility.md`. Proved by `ResidencyRosterIT`.
+
 ### A ↔ D (A: 2.03 and 2.08)
 
 | | C-03 `StudentEligibility` | C-04 `AccommodationScope` | C-07 `CurrentRoomProvider` | C-11 and C-15 (2.08) |

@@ -11,21 +11,25 @@ import vn.edu.hust.dmhust.modules.finance.application.billing.ManageBillingPrepa
 import vn.edu.hust.dmhust.modules.finance.application.billing.ManageMonthlyChargeAdmissionHandler;
 import vn.edu.hust.dmhust.modules.finance.application.billing.MonthlyChargeAdmission;
 import vn.edu.hust.dmhust.modules.finance.application.billing.ReadMonthlyRentHandler;
+import vn.edu.hust.dmhust.modules.finance.application.billing.ReadRoomUtilityHandler;
+import vn.edu.hust.dmhust.modules.finance.application.billing.RoomUtilityShares;
 import vn.edu.hust.dmhust.modules.finance.application.port.read.BillingIssueSelectionReadRepository;
 import vn.edu.hust.dmhust.modules.finance.application.port.read.MonthResultReadRepository;
+import vn.edu.hust.dmhust.modules.finance.application.port.read.RoomUtilitySourceReadRepository;
 import vn.edu.hust.dmhust.modules.finance.contract.EffectiveHousingFactsPort;
 import vn.edu.hust.dmhust.modules.finance.contract.FinanceBillingGuard;
 import vn.edu.hust.dmhust.modules.finance.contract.ResidencyFactsPort;
+import vn.edu.hust.dmhust.modules.finance.contract.ResidencyRosterPort;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.BillingIssueWriteRepository;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.MonthResultWriteRepository;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.RequestWriteRepository;
 import vn.edu.hust.dmhust.platform.audit.AuditRecorder;
 
 /**
- * C's production {@link MonthlyChargeAdmission} over D's C-09 and housing's FC-6, and the internal
- * preparer and issuer that use it. No HTTP route: the billing-batch routes (B-1 tables, G6) are not
- * on this branch. Utility is reported unavailable until a reviewed producer lists every resident of
- * a room ({@link ManageMonthlyChargeAdmissionHandler#FULL_ROOM_ROSTER_UNAVAILABLE}).
+ * C's production {@link MonthlyChargeAdmission} over D's C-09 (student facts and room roster),
+ * housing's FC-6 and Finance's own meter, reading and tariff snapshot, and the internal preparer
+ * and issuer that use it. No HTTP route: the billing-batch routes (B-1 tables, G6) are not on this
+ * branch. Utility is shared over the whole room ({@link RoomUtilityShares}).
  */
 @Configuration(proxyBeanMethods = false)
 public class FinanceBillingAdmissionConfiguration {
@@ -37,13 +41,15 @@ public class FinanceBillingAdmissionConfiguration {
       FinanceBillingGuard guards,
       ResidencyFactsPort residency,
       EffectiveHousingFactsPort housing,
+      ResidencyRosterPort rosters,
+      RoomUtilitySourceReadRepository meters,
       ObjectMapper json) {
     return new ManageMonthlyChargeAdmissionHandler(
         clock,
         guards,
         new ReadMonthlyRentHandler(residency, housing),
         housing,
-        ManageMonthlyChargeAdmissionHandler.FULL_ROOM_ROSTER_UNAVAILABLE,
+        new RoomUtilityShares(new ReadRoomUtilityHandler(clock, meters), rosters, json),
         json);
   }
 
