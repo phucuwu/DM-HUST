@@ -1,6 +1,6 @@
-# Contract: reports and forms (PROPOSED)
+# Contract: reports and forms (AGREED)
 
-**Status** PROPOSED, draft. Templates are created by the tasks under `reports/` in this folder; only humans fill outcomes and signatures.
+**Status** AGREED by A (record S3-02). Templates are created by the tasks under `reports/` in this folder; only humans fill outcomes and signatures.
 
 ## Execution report (`reports/execution-report-<date>.md`)
 

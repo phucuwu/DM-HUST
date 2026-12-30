@@ -1,6 +1,6 @@
 # Quickstart: validating S3-F22
 
-Nothing here runs yet: the tests and scripts are planned in [tasks.md](tasks.md) and wait for A's answers. Commands are the intended ones; paths under `qa/` are pending Q-9.
+Nothing here runs yet: the tests and scripts are planned in [tasks.md](tasks.md) and wait for A's answers. Commands are the intended ones; paths under `qa/` follow Q-9.
 
 ## 1. System tests (AC-001-xx)
 

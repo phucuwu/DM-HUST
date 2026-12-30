@@ -1,6 +1,6 @@
 # Research: S3-F22 system test, load test and UAT
 
-**Date** 2026-12-30 · **Spec** [spec.md](spec.md) revision 1 (draft). Every decision here is a PROPOSAL pending A's answers to the ask sheet; the question ID is given where one applies. Repository facts were checked on `origin/main` `dd1c2590`.
+**Date** 2026-12-30 · **Spec** [spec.md](spec.md) revision 2. Every decision here was a proposal; A accepted all of them in record S3-02 (question ID given where one applies). Repository facts were checked on `origin/main` `dd1c2590`.
 
 ## Facts found in the repository
 
@@ -38,37 +38,37 @@
 
 - **Decision:** a journey step whose route is absent is checked first by an OpenAPI/route lookup; if absent, the step and its dependants are recorded as BLOCKED in a step log written next to the JUnit XML (`target/system-test/steps.json`), and the test method is aborted with an assumption failure so JUnit reports it SKIPPED, never passed. The report maps SKIPPED-with-step-log to BLOCKED.
 - **Rationale:** §VIII forbids counting a skip as a pass; JUnit has no BLOCKED outcome.
-- **Alternatives:** failing the test (turns CI red for a known dependency gap; blocks unrelated merges). Chosen behaviour is pending A (Q-7).
+- **Alternatives:** failing the test (turns CI red for a known dependency gap; blocks unrelated merges). Chosen behaviour confirmed by A (Q-7).
 
 ### R-04 Load profile
 
 - **Decision:** k6, one scenario `student-mix` with `ramping-vus` (0 → 1,000 in 5 min, hold 10, → 3,000 in 10, hold 15, down 2), think time uniform 3 to 10 s, mix as in the spec; a 20-VU `staff-mix` scenario in parallel; a separate `intake-burst` run (1,000 VUs, one application each, 5 min). Thresholds are expressed per stage with k6 tags (`stage:hold1k`, `stage:hold3k`) and per request class (`class:read|write|signin`), so the tool itself fails the run.
 - **Rationale:** WBS names k6/JMeter; k6 keeps scripts as reviewable text and thresholds in code. Think time 3 to 10 s is a usual web-reading pace; at 3,000 VUs it gives about 460 requests/s, about 30 times the busiest real minute a 3,000-student dormitory is likely to see, so it is a conservative stress.
-- **Alternatives:** JMeter (XML plans, harder to review); a closed-loop load with no think time (measures throughput, not concurrent students). Figures pending A (Q-2, Q-4).
+- **Alternatives:** JMeter (XML plans, harder to review); a closed-loop load with no think time (measures throughput, not concurrent students). Figures confirmed by A (Q-2, Q-4).
 
 ### R-05 Environment of record
 
 - **Decision:** A's machine, as in record 29 (its Q-11). A compose file `qa/load/compose.yaml` runs the release-candidate image (root `Dockerfile`) and `postgres:17` with Docker CPU and memory limits: application 2.5 CPUs / 3 GiB, PostgreSQL 1.5 CPUs / 5 GiB (4 CPUs / 8 GiB total). k6 runs on the host. The pool size is set to 30 by environment and recorded. Staging gets only `qa/load/smoke.js` (≤ 50 VUs, 5 min), reported separately.
 - **Rationale:** free tiers (Render Free web service, Neon Free compute) are sized for demos and sleep when idle; a 3,000-VU result there is impossible and a failure there says nothing about the release. A's machine is already the agreed reference (record 29).
-- **Alternatives:** a paid cloud VM for the run (costs money, needs an owner decision); staging only (cannot meet the acceptance). Pending A (Q-1).
+- **Alternatives:** a paid cloud VM for the run (costs money, needs an owner decision); staging only (cannot meet the acceptance). Confirmed by A (Q-1).
 
 ### R-06 Pass rate
 
 - **Decision:** catalogue = system cases (US-001) + one AC-level case per release-scope AC. Release scope by default = S1 and S2 ACs with status `ready`, `in_progress` or `implemented` in `docs/traceability/registry.json` at the freeze commit. An AC-level case is PASS when the registry links at least one test to it and every linked test passed in that run's XML (`trace.py evidence` logic); otherwise FAIL (a linked test failed), NOT RUN (no linked test, or the test did not run) or BLOCKED (AC `blocked`, only if A puts blocked ACs in scope). Critical cases: all system cases of J1 and J2, and every `security` AC in scope.
 - **Rationale:** the system cases alone (about 15) make 95% equal to 100%; all test methods (about 1,700 links) hide missing features. Indicative figure from the registry on `dd1c2590` (statuses, not a test run): 404 of 562 in-scope ACs are `implemented`, about 72%, so the rule is demanding and honest.
-- **Alternatives:** system cases only; all JUnit test cases; frontend ACs excluded until `trace.py` reads Vitest (Principle X). Pending A (Q-3). Frontend ACs are counted from Vitest test names starting with the AC ID, read by the report helper, since `trace.py` does not read them.
+- **Alternatives:** system cases only; all JUnit test cases; frontend ACs excluded until `trace.py` reads Vitest (Principle X). Confirmed by A (Q-3). Frontend ACs are counted from Vitest test names starting with the AC ID, read by the report helper, since `trace.py` does not read them.
 
 ### R-07 Seed data
 
 - **Decision:** a deterministic generator `qa/seed/generate_seed.py` (Python standard library only, seed 20261230) writes one SQL file for `psql` against the load database at the release-candidate schema: buildings, room types, rooms for 3,000 beds; 3,000 Student accounts with approved profiles and one Argon2id hash computed once from `DMS_LOAD_STUDENT_PASSWORD` by the running application's own hasher (via a one-off registration of a template account, whose hash is then copied); assignments; five months of readings, issued invoices and notices; 20 staff accounts with roles. It refuses to run unless the target database name ends in `_load` and holds no account other than the bootstrap administrator.
 - **Rationale:** registration is rate-limited (F-3); a new application seed path would be a new bootstrap path that §III forbids without an owner decision; a separate generator touches only a throwaway database. Constitution §III says Student accounts are created only by self-registration and that no other bootstrap path may exist in any profile; the seed respects this the way `IdentityFixtures` does in the integration tests (direct `INSERT INTO user_account`): it is fixture data in a throwaway database, never a product path, never run against staging or production. A confirms this reading in Q-8.
-- **Alternatives:** raising the registration limit for the load profile (weakens a control, AC-003-06); an in-application `load` profile seeder (new bootstrap path). Pending A (Q-8).
+- **Alternatives:** raising the registration limit for the load profile (weakens a control, AC-003-06); an in-application `load` profile seeder (new bootstrap path). Confirmed by A (Q-8).
 
 ### R-08 Where the new files live
 
 - **Decision:** a new top-level `qa/` folder: `qa/load/` (k6 scripts, compose, smoke), `qa/seed/` (generator), `qa/report/` (pass-rate and report helpers, Python standard library, with unit tests). Backend system tests stay in `backend/src/test/java/.../system/`. Report templates and filled reports live in this feature folder under `reports/`.
 - **Rationale:** the material is not backend or frontend code; `tools/` is the traceability tooling and is out of bounds for this feature.
-- **Alternatives:** `backend/loadtest/` (not backend-only); `tools/qa/` (needs the lead). Pending A (Q-9).
+- **Alternatives:** `backend/loadtest/` (not backend-only); `tools/qa/` (needs the lead). Confirmed by A (Q-9).
 
 ### R-09 UAT
 
@@ -77,7 +77,7 @@
 
 ### R-10 Relation to 2.09
 
-- **Decision:** S3-F22 delivers 2.09's test evidence (AC-001-01, 001-05, 001-06) and says so in the execution report; it does not mark 2.09 done. Pending A (Q-6).
+- **Decision:** S3-F22 delivers 2.09's test evidence (AC-001-01, 001-05, 001-06) and says so in the execution report; it does not mark 2.09 done. Confirmed by A (Q-6).
 
 ## Not researched further
 

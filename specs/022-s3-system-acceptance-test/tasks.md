@@ -2,7 +2,7 @@
 
 **Input**: [spec.md](spec.md) revision 1, [plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md), [contracts/](contracts/), [quickstart.md](quickstart.md).
 
-**Start condition.** No task below starts until A has answered the ask sheet and the answers are recorded in a Sprint 3 approval record ([S3-01]: the loop stops at the ask sheet). An answer that changes a draft assumption changes the spec first, then these tasks. Tasks marked **(technical)** change no business behaviour and may start earlier only if A says so.
+**Start condition.** Met: A answered the ask sheet and the answers are recorded in record S3-02 (all 23 ACs `ready`). An answer that changes a draft assumption changes the spec first, then these tasks. Tasks marked **(technical)** change no business behaviour and may start earlier only if A says so.
 
 **Tests.** S3-F22 *is* tests; its own tooling gets tests too (Python `unittest` for `qa/`, JUnit for the BLOCKED handling). Each JUnit test method carries method-level `@Tag("AC-S3-F22-…")`; no class-wide AC tag (constitution §IX). Traceability tags in each task follow `docs/traceability/TRACEABILITY_CONTRACT.md` rule 6.
 
@@ -10,7 +10,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 (technical) Create the `qa/` skeleton with `qa/README.md` stating purpose, the no-real-data rule, environment variables (`DMS_LOAD_STUDENT_PASSWORD`, `LOAD_DB_URL`, never committed) and links to this feature, in `qa/README.md` (pending Q-9)
+- [ ] T001 (technical) Create the `qa/` skeleton with `qa/README.md` stating purpose, the no-real-data rule, environment variables (`DMS_LOAD_STUDENT_PASSWORD`, `LOAD_DB_URL`, never committed) and links to this feature, in `qa/README.md` (Q-9)
 - [ ] T002 [P] (technical) Create blank report templates exactly as [contracts/reports.md](contracts/reports.md): `specs/022-s3-system-acceptance-test/reports/execution-report-TEMPLATE.md`, `load-report-TEMPLATE.md`, `uat-outcomes.md`, `uat-signoff.md` — decision, name, date and signature fields left empty
 - [ ] T003 [P] (technical) Add `build/` outputs of `qa/` (`build/load-seed.sql`, `build/k6-summary.json`) to the root `.gitignore`, in `.gitignore`
 
@@ -38,7 +38,7 @@
 - [ ] T015 [P] [US1] [US-S3-F22-001][AC-S3-F22-001-06] TC-001-24: two approved, ranked applications, one free bed, concurrent allocation through the API using `Race`; exactly one assignment, capacity never exceeded, in `backend/src/test/java/vn/edu/hust/dmhust/system/LastBedRaceIT.java`
 - [ ] T016 [US1] Run `./mvnw spotless:apply` and the full `./mvnw verify` (Docker); record the outcome of each TC as PASS / FAIL / BLOCKED in `specs/022-s3-system-acceptance-test/implementation-progress.md`; add the new IT paths to any conformance exclusion only if a test requires it (none expected: no new routes)
 
-**Checkpoint:** US-001 delivers 2.09's test evidence (pending Q-6).
+**Checkpoint:** US-001 delivers 2.09's test evidence (Q-6).
 
 ## Phase 4: US-S3-F22-002 — Test execution report with a pass rate (P1)
 
@@ -57,7 +57,7 @@
 **Independent test:** seed, run, read thresholds ([quickstart.md](quickstart.md) §3).
 
 - [ ] T022 [P] [US3] [US-S3-F22-003][AC-S3-F22-003-05] TC-003-05: tests that the same seed yields byte-identical SQL, that the counts match [contracts/load-profile.md](contracts/load-profile.md) "Dataset", and that the generated SQL starts with a guard that aborts unless `current_database()` ends in `_load` and only the bootstrap administrator exists, in `qa/seed/tests/test_generate_seed.py`
-- [ ] T023 [US3] [US-S3-F22-003][AC-S3-F22-003-05] Implement `generate_seed.py` (seed 20261230; 6 buildings, 750 rooms, 3,000 beds; 3,000 Active Students with approved profiles and assignments; 5 months of readings, issued invoices, 10 notices each; 20 staff; one open intake; one password hash supplied as input, never a literal) against the release-candidate schema; synthetic names and e-mail domain `example.invalid`, in `qa/seed/generate_seed.py` (method pending Q-8)
+- [ ] T023 [US3] [US-S3-F22-003][AC-S3-F22-003-05] Implement `generate_seed.py` (seed 20261230; 6 buildings, 750 rooms, 3,000 beds; 3,000 Active Students with approved profiles and assignments; 5 months of readings, issued invoices, 10 notices each; 20 staff; one open intake; one password hash supplied as input, never a literal) against the release-candidate schema; synthetic names and e-mail domain `example.invalid`, in `qa/seed/generate_seed.py` (method Q-8)
 - [ ] T024 [P] [US3] [US-S3-F22-003][AC-S3-F22-003-04][AC-S3-F22-003-06] Compose file: release-candidate image and `postgres:17`, limits app 2.5 CPUs / 3 GiB and db 1.5 CPUs / 5 GiB, database name `dms_load`, `DMS_DB_POOL_MAX_SIZE=30`, every secret from the environment, no security property overridden, in `qa/load/compose.yaml`
 - [ ] T025 [US3] [US-S3-F22-003][AC-S3-F22-003-01][AC-S3-F22-003-02][AC-S3-F22-003-06] k6 `student-mix` and `staff-mix`: stages, weights, think time, CSRF and cookie handling, sign-in once per VU, refresh, stage and class tags, the threshold table of the contract, expected statuses per action, the S2-F16 fallback weights, in `qa/load/student-mix.js` and `qa/load/lib/session.js`
 - [ ] T026 [P] [US3] [US-S3-F22-003][AC-S3-F22-003-03] k6 `intake-burst` (1,000 VUs, one application each in 5 min, 409 expected on repeat) in `qa/load/intake-burst.js`; read-only integrity queries printing PASS/FAIL (capacity per room per date, applications per student and intake ≤ 1, original invoices per student-month ≤ 1) in `qa/load/integrity.sql`

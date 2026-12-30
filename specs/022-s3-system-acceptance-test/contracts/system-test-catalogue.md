@@ -1,6 +1,6 @@
-# Contract: system test catalogue (PROPOSED)
+# Contract: system test catalogue (AGREED)
 
-**Status** PROPOSED, draft. IDs are reserved, not registered. Owning-feature ACs are cited for the expected result; S3-F22 never restates their rules. "Needs" names the route or merge the case depends on on `dd1c2590`.
+**Status** AGREED by A (record S3-02). IDs are reserved, not registered. Owning-feature ACs are cited for the expected result; S3-F22 never restates their rules. "Needs" names the route or merge the case depends on on `dd1c2590`.
 
 ## Part (a): system cases, counted in the pass rate
 
@@ -28,7 +28,7 @@ Case 001-21 and 001-22 assert only the steps that ran; the steps that did not ru
 
 ## Part (b): AC-level cases, counted in the pass rate
 
-Generated, not listed: one per AC in the release scope at the freeze commit (default rule in [research.md](../research.md) R-06; pending Q-3). Critical when the AC kind is `security`.
+Generated, not listed: one per AC in the release scope at the freeze commit (default rule in [research.md](../research.md) R-06; Q-3). Critical when the AC kind is `security`.
 
 ## Cases that check S3-F22's own tooling (not counted in the pass rate)
 

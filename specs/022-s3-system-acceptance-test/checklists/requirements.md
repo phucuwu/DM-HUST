@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [x] No [NEEDS CLARIFICATION] markers remain — open decisions are DRAFT assumptions "pending A's confirmation" with question IDs
+- [x] No [NEEDS CLARIFICATION] markers remain — draft assumptions were confirmed by A in record S3-02
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,5 +31,5 @@
 
 ## Notes
 
-- Validation passed on iteration 1. Approval (G4) is not a checklist item: every AC stays `draft` until A answers the ask sheet and a record is written.
-- Thresholds, environment, pass-rate rule, UAT signer and the 2.09 relation are draft assumptions; see "Assumptions" and the ask sheet.
+- Validation passed on iteration 1. Approval (G4) is not a checklist item: G4 passed in record S3-02 (all 23 ACs `ready`).
+- Thresholds, environment, pass-rate rule, UAT signer and the 2.09 relation were confirmed by A in record S3-02.

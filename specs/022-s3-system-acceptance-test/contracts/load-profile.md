@@ -1,6 +1,6 @@
-# Contract: load profile and thresholds (PROPOSED)
+# Contract: load profile and thresholds (AGREED)
 
-**Status** PROPOSED, draft, pending A (Q-1, Q-2, Q-4). The k6 scripts in `qa/load/` must implement exactly this; a change here is a spec change.
+**Status** AGREED by A (Q-1, Q-2, Q-4; record S3-02). The k6 scripts in `qa/load/` must implement exactly this; a change here is a spec change.
 
 ## Environment of record (Q-1)
 

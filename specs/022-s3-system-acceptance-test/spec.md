@@ -1,10 +1,10 @@
 # S3-F22 — System test, load test and user acceptance test
 
-**Feature branch** `docs/s3-f22-system-acceptance-test` · **Created** 2026-12-30 · **Revision** 1 (draft) · **Feature directory** `specs/022-s3-system-acceptance-test/` · **Status** DRAFT. Every AC is `draft`; nothing here is approved. Assumptions marked "pending A's confirmation" come from the clarification round and are collected in the ask sheet.
+**Feature branch** `docs/s3-f22-system-acceptance-test` · **Created** 2026-12-30 · **Revised** 2026-12-30 (revision 2: A's answers, record S3-02) · **Feature directory** `specs/022-s3-system-acceptance-test/` · **Status** ACCEPTED by A (record S3-02): all 23 ACs `ready`; every clarification and recommended option of the ask sheet confirmed as written.
 
 **Input**: WBS 3.04, "System test and Acceptance test". Deliverable: "Test execution report; k6/JMeter load test results; UAT report". Acceptance: "Pass rate exceeds 95%; Handles 1,000–3,000 concurrent students (minor latency); Passed UAT" ([WBS] `2,3.04,`). The still-open Sprint 2 item WBS 2.09 ("Test registration, allocation, billing and payments; review Sprint 2", acceptance "Registration-to-payment passes", [WBS] `2,2.09,`) overlaps and is related below ([Relation to WBS 2.09](#relation-to-wbs-209)).
 
-**Owner** A, by delegation: record S3-01 assigns WBS 3.01 to 3.05 to A and maps 3.04 to S3-F22 in this folder ([S3-01] `| 3.04 | System test and Acceptance test | S3-F22 |`). Record S3-01 is on branch `chore/s3-kickoff` and is cited by path only until that branch merges.
+**Owner** A, by delegation: record S3-01 assigns WBS 3.01 to 3.05 to A and maps 3.04 to S3-F22 in this folder ([S3-01] `| 3.04 | System test and Acceptance test | S3-F22 |`). Record S3-01 is on `main` (#291).
 
 The release candidate of Sprint 3 must show, with executed evidence, that the dormitory system works end to end, holds the expected student load, and is accepted by its users. In detail:
 
@@ -23,21 +23,21 @@ S3-F22 tests behaviour that other features own. It changes no business rule, end
 | Speckit loop stops at an ask sheet; implementation waits for A's answers | RELAYED DECISION (A) | [S3-01] `| How is the speckit loop run` |
 | Staging platform Render + Neon for 3.05 | RELAYED DECISION (A) | [S3-01] `| 3.05 staging platform? |` |
 | Sprint 3 runs in parallel with the open Sprint 2 items | RELAYED DECISION (A) | [S3-01] `| Sprint 2 is not closed.` |
-| This specification (US/AC wording, thresholds, load profile, pass-rate rule, UAT form) | **NOT APPROVED**. Draft; questions Q-1 to Q-16 in the ask sheet | — |
+| This specification (US/AC wording, thresholds, load profile, pass-rate rule, UAT form) and answers Q-1 to Q-16 | **ACCEPTED** by A as PO/lead delegate: "tôi đồng ý tất cả phương án đề xuất"; Q-13: kickoff merged (#291), G2 not applicable; G4 for all 23 ACs | [S3-02] `## Effect` · [S3-02] `### Sheet S3-F22 (3.04 System and acceptance test)` |
 
-Under constitution §IX an AC becomes `ready` only with an `approval_ref` to a recorded human decision on this specification. No AC here has one. An agent never fills a UAT outcome or a sign-off.
+Under constitution §IX an AC becomes `ready` only with an `approval_ref` to a recorded human decision on this specification; here that decision is record S3-02. An agent never fills a UAT outcome or a sign-off.
 
 ## Clarifications
 
 ### Session 2026-12-30
 
-The agent could not ask A during this session. Each answer below is the recommended option, adopted as a **DRAFT assumption pending A's confirmation**; the same question is in the ask sheet. None is a decision.
+The agent could not ask A during this session and adopted each recommended option as a draft assumption. **A confirmed every one as written** in record S3-02 ("tôi đồng ý tất cả phương án đề xuất").
 
-- Q: Where does the load test of record run, given that the free staging tier (Render Free + Neon Free) cannot hold 3,000 concurrent students? → A (draft, Q-1): on A's machine, with the application and PostgreSQL in containers limited to 4 vCPU and 8 GiB in total and k6 on the host outside those limits, as in the precedent of record 29 (its Q-11); staging gets only a smoke load of at most 50 VUs, reported separately and never as 3.04's result.
-- Q: What latency and error figures define "minor latency"? → A (draft, Q-2): the threshold table under US-S3-F22-003 (reads p95 ≤ 500 ms at 1,000 VUs and ≤ 1,500 ms at 3,000 VUs; errors < 1%; sign-in p95 ≤ 3 s).
-- Q: What is "pass rate exceeds 95%" computed over? → A (draft, Q-3): over a catalogue of the system test cases plus one AC-level case per AC in the release scope (default: S1 and S2 ACs that are `ready`, `in_progress` or `implemented` at the release-candidate freeze); BLOCKED, SKIPPED and NOT RUN count as not passed; strictly above 95% and every critical case PASS; the full CI suite is a separate precondition. Only the system cases alone (about 15) would make one failure drop the rate below 95%, and all CI test methods (about 1,700 links) would hide a missing feature.
-- Q: Who signs "Passed UAT", and who takes part? → A (draft, Q-5): the PO signs; at least one team member per role takes part; neither is an agent.
-- Q: How does S3-F22 relate to the open Sprint 2 item 2.09? → A (draft, Q-6): S3-F22 absorbs 2.09's test part (registration-to-payment journey, race and billing tests); 2.09's review notes and v0.2 demo stay with the lead; 2.09 keeps its own row.
+- Q: Where does the load test of record run, given that the free staging tier (Render Free + Neon Free) cannot hold 3,000 concurrent students? → A (confirmed, S3-02, Q-1): on A's machine, with the application and PostgreSQL in containers limited to 4 vCPU and 8 GiB in total and k6 on the host outside those limits, as in the precedent of record 29 (its Q-11); staging gets only a smoke load of at most 50 VUs, reported separately and never as 3.04's result.
+- Q: What latency and error figures define "minor latency"? → A (confirmed, S3-02, Q-2): the threshold table under US-S3-F22-003 (reads p95 ≤ 500 ms at 1,000 VUs and ≤ 1,500 ms at 3,000 VUs; errors < 1%; sign-in p95 ≤ 3 s).
+- Q: What is "pass rate exceeds 95%" computed over? → A (confirmed, S3-02, Q-3): over a catalogue of the system test cases plus one AC-level case per AC in the release scope (default: S1 and S2 ACs that are `ready`, `in_progress` or `implemented` at the release-candidate freeze); BLOCKED, SKIPPED and NOT RUN count as not passed; strictly above 95% and every critical case PASS; the full CI suite is a separate precondition. Only the system cases alone (about 15) would make one failure drop the rate below 95%, and all CI test methods (about 1,700 links) would hide a missing feature.
+- Q: Who signs "Passed UAT", and who takes part? → A (confirmed, S3-02, Q-5): the PO signs; at least one team member per role takes part; neither is an agent.
+- Q: How does S3-F22 relate to the open Sprint 2 item 2.09? → A (confirmed, S3-02, Q-6): S3-F22 absorbs 2.09's test part (registration-to-payment journey, race and billing tests); 2.09's review notes and v0.2 demo stay with the lead; 2.09 keeps its own row.
 
 Further questions beyond the five-question limit (environment details, seeding, tool location, payment and billing-route dependencies, UI coverage, staging host, kickoff merge, 4.1 overlap) are listed as Q-4 and Q-7 to Q-16 in the ask sheet and under [Open items and blockers](#open-items-and-blockers).
 
@@ -73,7 +73,8 @@ Out of scope:
 | Source | Category | Use |
 | --- | --- | --- |
 | [WBS] Sprint plan CSV, rows 3.04, 2.09, 4.1 | CONFIRMED | Deliverable, acceptance, overlap |
-| [S3-01] Sprint 3 approval record (branch `chore/s3-kickoff`) | RELAYED DECISION (A) | Owner, feature ID, loop, staging platform |
+| [S3-01] Sprint 3 approval record | RELAYED DECISION (A) | Owner, feature ID, loop, staging platform |
+| [S3-02] Sprint 3 record of A's answers | RELAYED DECISION (A) | Acceptance of this spec, Q-1 to Q-16, G4 |
 | [CONST] Constitution v2.4.0 §VII, §VIII, §IX | `[ENG]` | PASS / BLOCKED / NOT TESTED; no faked green; no self-approval |
 | [BENCH] S2-F15 15k-invoice benchmark §10 | Evidence (A's machine run, 2026-12-30) | Reference environment precedent, dataset size |
 | [REC29] Sprint 2 record 29, Q-11 | RELAYED DECISION (Lead + A) | "Máy A, A đo": A's machine is the reference environment |
@@ -84,7 +85,7 @@ No BR is created or restated here. The ACs have basis `WBS` (row 3.04 or 2.09) o
 
 ## User Scenarios & Testing
 
-Kinds follow the registry: `positive`, `negative`, `security`, `boundary`, `concurrency`. Every AC is `draft`. "Depends on" names work that must exist before the AC can pass; "Pending" names an assumption awaiting A.
+Kinds follow the registry: `positive`, `negative`, `security`, `boundary`, `concurrency`. Every AC is `ready` (approval: [S3-02] `## Effect`). "Depends on" names work that must exist before the AC can pass; "Confirmed" names the answer that fixed a choice.
 
 ### US-S3-F22-001 — Verify the end-to-end student journey as a system test (P1)
 
@@ -114,7 +115,7 @@ As the Tester, I run the whole dormitory journey through the public interface on
 | J2.2 | Clearance stays not cleared while posted debt is positive, also with a pending claim | S2-F14 |
 | J2.3 | After the receipt is confirmed, clearance becomes cleared | S2-F14, S2-F16 |
 
-#### AC-S3-F22-001-01 · Registration-to-payment journey passes · `draft`
+#### AC-S3-F22-001-01 · Registration-to-payment journey passes · `ready`
 
 Given a fresh database with only the bootstrap administrator and the journey's staff accounts, when the system-test suite drives J1.1 to J1.8 through the public HTTP API with session cookies and CSRF, then every step returns the outcome its owning AC defines and the next step can proceed from the recorded state, with no direct database write between steps. A step done by a scheduled job (ranking, notice feed, clearance) is triggered through that job's own entry point, because it has no route by design; a staff or student action without a route is BLOCKED (AC-001-07).
 
@@ -123,7 +124,7 @@ Given a fresh database with only the bootstrap administrator and the journey's s
 - **Depends on:** S2-F16 payment routes (OPEN-2) and the billing-batch routes of S2-F15 (OPEN-7) on the release-candidate commit
 - **Sources:** [WBS] `2,3.04,` · [WBS] `2,2.09,`
 
-#### AC-S3-F22-001-02 · Departure is separate from financial clearance · `draft`
+#### AC-S3-F22-001-02 · Departure is separate from financial clearance · `ready`
 
 Given a checked-in student with an issued, unpaid invoice, when the student checks out and then a payment claim is submitted but not confirmed, then capacity is released at checkout, clearance stays not cleared, and it becomes cleared only after Finance confirms a receipt that brings posted debt to zero.
 
@@ -132,21 +133,21 @@ Given a checked-in student with an issued, unpaid invoice, when the student chec
 - **Depends on:** OPEN-2, OPEN-7
 - **Sources:** [WBS] `2,3.04,` · [RECON] `| Billing and payments |`
 
-#### AC-S3-F22-001-03 · Each journey outcome reaches its owner exactly once · `draft`
+#### AC-S3-F22-001-03 · Each journey outcome reaches its owner exactly once · `ready`
 
 Given the journey steps that ran for student S (J1, J2) and a second student T who takes no part, when the notification feed job has run, then S has exactly one notice for each in-scope outcome those steps recorded, and T has none. Steps that did not run keep their own BLOCKED outcome.
 
 - **Basis:** WBS · **BR:** none · **Kind:** security
 - **Sources:** [WBS] `2,3.04,`
 
-#### AC-S3-F22-001-04 · Another student cannot see the journey's records · `draft`
+#### AC-S3-F22-001-04 · Another student cannot see the journey's records · `ready`
 
 Given student T signed in, when T requests S's profile, application, assignment, invoice, claim and notices by identifier at each journey step, then every request is refused in the way the owning feature defines (403 or 404, no record content), and S's records are unchanged.
 
 - **Basis:** WBS · **BR:** none · **Kind:** security
 - **Sources:** [WBS] `2,3.04,`
 
-#### AC-S3-F22-001-05 · The journey invoice reconciles · `draft`
+#### AC-S3-F22-001-05 · The journey invoice reconciles · `ready`
 
 Given the journey's fixed tariff, rent, readings and check-in date, when the month's invoice is issued, then its total equals the amount computed by hand in the test's expected-values table (rent for billable nights plus the student's share of room utilities), and after the receipt the student's posted balance is zero.
 
@@ -155,7 +156,7 @@ Given the journey's fixed tariff, rent, readings and check-in date, when the mon
 - **Depends on:** OPEN-2, OPEN-7
 - **Sources:** [WBS] `2,2.09,` · [RECON] `| Billing and payments |`
 
-#### AC-S3-F22-001-06 · The last bed goes to one student only · `draft`
+#### AC-S3-F22-001-06 · The last bed goes to one student only · `ready`
 
 Given one free bed and two approved applications ranked for it, when both allocations are attempted concurrently through the public API, then exactly one assignment exists for that bed, the other application is not allocated to it, and the room never exceeds its capacity.
 
@@ -163,7 +164,7 @@ Given one free bed and two approved applications ranked for it, when both alloca
 - **Basis note:** 2.09 "race tests". Run on real PostgreSQL ([CONST] §V).
 - **Sources:** [WBS] `2,2.09,`
 
-#### AC-S3-F22-001-07 · A missing step is BLOCKED, not passed · `draft`
+#### AC-S3-F22-001-07 · A missing step is BLOCKED, not passed · `ready`
 
 Given a journey step whose route or job does not exist on the release-candidate commit, when the suite reaches it, then that step and every later step that depends on it are reported BLOCKED with the missing item named, and none is counted as passed.
 
@@ -179,22 +180,22 @@ As the Tester, I produce one report for one release-candidate commit that lists 
 - **Independent test:** From the JUnit/Vitest XML of one run, the registry and the test catalogue, regenerate the report; the counts and the rate match.
 - **Sources:** [WBS] `2,3.04,`
 
-#### AC-S3-F22-002-01 · The report names its run · `draft`
+#### AC-S3-F22-002-01 · The report names its run · `ready`
 
 Given a release-candidate run, when the report is produced, then it states the commit SHA, the date, the environment, the commands run, and the source XML files, and every outcome in it comes from those files or from a recorded manual result with its executor named.
 
 - **Basis:** WBS · **BR:** none · **Kind:** positive
 - **Sources:** [WBS] `2,3.04,` · [CONST] `### IX. Executable Bidirectional Requirements Traceability`
 
-#### AC-S3-F22-002-02 · Pass rate rule · `draft`
+#### AC-S3-F22-002-02 · Pass rate rule · `ready`
 
 Given the run's test catalogue, made of (a) the system test cases of US-S3-F22-001 and (b) one AC-level case for each AC in the agreed release scope, when the pass rate is computed, then it is (cases with outcome PASS) ÷ (all cases in the catalogue). An AC-level case is PASS only if at least one test is linked to that AC and every linked test passed in the run's JUnit or Vitest XML; with no linked test it is NOT RUN. The critical cases are every system case of J1 and J2 and the AC-level case of every in-scope AC of kind `security`. FAIL, BLOCKED, SKIPPED and NOT RUN count in the denominator and never in the numerator. 3.04's acceptance is met only if the rate is strictly greater than 95% **and** no case marked critical has an outcome other than PASS. ACs outside the release scope (`blocked`, `deferred`, `superseded`, `draft` at the freeze, by default) are listed in the report as known gaps with their count.
 
 - **Basis:** WBS · **BR:** none · **Kind:** boundary
-- **Pending:** denominator and critical rule (Q-3)
+- **Confirmed:** denominator and critical rule (Q-3) ([S3-02] `## Effect`)
 - **Sources:** [WBS] `Pass rate exceeds 95%`
 
-#### AC-S3-F22-002-03 · The CI suite is a precondition, not the rate · `draft`
+#### AC-S3-F22-002-03 · The CI suite is a precondition, not the rate · `ready`
 
 Given the release-candidate commit, when the report is produced, then the full CI suite (`./mvnw verify`, frontend lint/build/tests, `trace.py validate --strict`) is recorded as PASS on that commit, or the report states 3.04's acceptance as not met.
 
@@ -202,14 +203,14 @@ Given the release-candidate commit, when the report is produced, then the full C
 - **Basis note:** CI already fails on any failing test, so it cannot carry a 95% rate; it is a gate before the rate.
 - **Sources:** [WBS] `2,3.04,` · [CONST] `### VII. Quality and Independent Challenge`
 
-#### AC-S3-F22-002-04 · No failure is hidden · `draft`
+#### AC-S3-F22-002-04 · No failure is hidden · `ready`
 
 Given any case with outcome FAIL, when the report is produced, then the case links to a defect entry with severity and owner, and no test was disabled, skipped, re-tagged or weakened between the run and the report to raise the rate.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** negative
 - **Sources:** [CONST] `It is forbidden to fake green tests`
 
-#### AC-S3-F22-002-05 · Benchmarks run outside CI are reported · `draft`
+#### AC-S3-F22-002-05 · Benchmarks run outside CI are reported · `ready`
 
 Given the `performance`-tagged benchmarks excluded from the default build, when the report is produced, then each one is listed with its figure and target from a run on the reference environment, or as NOT TESTED with the reason.
 
@@ -224,7 +225,7 @@ As the Tester, I run a scripted load of simulated students against the release c
 - **Independent test:** Seed the load dataset, run the k6 scenario, and read the summary: the thresholds pass or fail by themselves.
 - **Sources:** [WBS] `Handles 1,000`
 
-**Proposed load profile (pending A's confirmation, Q-2, Q-4):**
+**Load profile (confirmed, Q-2, Q-4, record S3-02):**
 
 | Item | Proposal |
 | --- | --- |
@@ -237,7 +238,7 @@ As the Tester, I run a scripted load of simulated students against the release c
 | Staff mix | 20 extra VUs: Finance debt report page and Accommodation application list, think time 10 to 30 s |
 | Burst scenario (separate run) | 1,000 VUs submit one application each to an open intake within 5 min |
 
-**Proposed thresholds ("minor latency"), pending Q-2:**
+**Thresholds ("minor latency"), confirmed Q-2:**
 
 | Stage | Read p95 | Read p99 | Write p95 | Sign-in p95 | Error rate |
 | --- | --- | --- | --- | --- | --- |
@@ -246,46 +247,46 @@ As the Tester, I run a scripted load of simulated students against the release c
 
 An error is a transport failure, a timeout (30 s) or a status the step does not expect. An expected 4xx (for example 409 on a repeated application) is not an error.
 
-#### AC-S3-F22-003-01 · Hold 1,000 concurrent students · `draft`
+#### AC-S3-F22-003-01 · Hold 1,000 concurrent students · `ready`
 
 Given the load dataset and the reference environment, when 1,000 VUs follow the profile for the 10-minute hold, then every threshold of the 1,000-VU row passes.
 
 - **Basis:** WBS · **BR:** none · **Kind:** boundary
-- **Pending:** Q-1, Q-2, Q-4
+- **Confirmed:** Q-1, Q-2, Q-4 ([S3-02] `## Effect`)
 - **Sources:** [WBS] `Handles 1,000`
 
-#### AC-S3-F22-003-02 · Hold 3,000 concurrent students with minor latency · `draft`
+#### AC-S3-F22-003-02 · Hold 3,000 concurrent students with minor latency · `ready`
 
 Given the same run, when 3,000 VUs follow the profile for the 15-minute hold, then every threshold of the 3,000-VU row passes, and no request fails because the server ran out of connections, memory or threads.
 
 - **Basis:** WBS · **BR:** none · **Kind:** boundary
-- **Pending:** Q-1, Q-2, Q-4
+- **Confirmed:** Q-1, Q-2, Q-4 ([S3-02] `## Effect`)
 - **Sources:** [WBS] `Handles 1,000`
 
-#### AC-S3-F22-003-03 · Data stays correct under load · `draft`
+#### AC-S3-F22-003-03 · Data stays correct under load · `ready`
 
 Given a completed load run including the burst scenario, when the database is checked afterwards, then no room exceeds capacity, each student has at most one application per intake, each student-month has at most one original invoice, notice counts match recorded outcomes, and the server log has no unhandled error.
 
 - **Basis:** WBS · **BR:** none · **Kind:** concurrency
 - **Sources:** [WBS] `2,3.04,`
 
-#### AC-S3-F22-003-04 · The environment is stated and reproducible · `draft`
+#### AC-S3-F22-003-04 · The environment is stated and reproducible · `ready`
 
 Given a load report, when it is read, then it states the machine, CPU and memory limits of the application and database containers, the load generator's location, the settings that differ from defaults (for example the connection pool size), the commit SHA, the dataset seed, and the raw k6 summary; and a figure from any other environment is not used as 3.04's result.
 
 - **Basis:** WBS · **BR:** none · **Kind:** positive
-- **Pending:** Q-1 (environment)
+- **Confirmed:** Q-1 (environment) ([S3-02] `## Effect`)
 - **Sources:** [WBS] `2,3.04,` · [REC29] `| Q-11 / Q08 Reference environment`
 
-#### AC-S3-F22-003-05 · Synthetic, deterministic seed data · `draft`
+#### AC-S3-F22-003-05 · Synthetic, deterministic seed data · `ready`
 
 Given an empty database at the release-candidate schema, when the load dataset is seeded, then it contains only synthetic people (3,000 Active Students with approved profiles, their assignments, five months of invoices and notices), is identical for the same seed, takes passwords from the environment, and is never loaded into a database that holds real people's data. The seed is test-fixture data written into a throwaway `*_load` database, as the integration tests' fixtures are; it is not an account-creation path of the product and runs in no deployed profile (constitution §III: Student accounts are created only by self-registration; no other bootstrap path).
 
 - **Basis:** WBS · **BR:** none · **Kind:** security
-- **Pending:** Q-8 (seeding method)
+- **Confirmed:** Q-8 (seeding method) ([S3-02] `## Effect`)
 - **Sources:** [WBS] `2,3.04,` · [CONST] `### III. Security, Data Ownership and Least Privilege`
 
-#### AC-S3-F22-003-06 · Security controls stay on under load · `draft`
+#### AC-S3-F22-003-06 · Security controls stay on under load · `ready`
 
 Given the load run, when it is configured, then authentication, CSRF, session checks, password hashing parameters and rate limits are the release candidate's own; none is disabled or lowered to reach a threshold, and a threshold missed for that reason is reported as missed.
 
@@ -300,37 +301,37 @@ As the UAT signer, I have people in each role run a written script on the releas
 - **Independent test:** Give the script and the outcome sheet to one participant per role; each records outcomes; the signer reads the summary and signs or refuses.
 - **Sources:** [WBS] `Passed UAT`
 
-#### AC-S3-F22-004-01 · A script per role · `draft`
+#### AC-S3-F22-004-01 · A script per role · `ready`
 
 Given the release candidate, when the UAT script is prepared, then it has scenarios for Student, Accommodation Staff, Housing Manager, Finance Staff and System Administrator; each scenario has an ID, its preconditions and test data, numbered steps, the expected result, the owning AC IDs, and a critical flag.
 
 - **Basis:** WBS · **BR:** none · **Kind:** positive
 - **Sources:** [WBS] `UAT report`
 
-#### AC-S3-F22-004-02 · Outcomes are recorded by the participant · `draft`
+#### AC-S3-F22-004-02 · Outcomes are recorded by the participant · `ready`
 
 Given a UAT session, when a participant executes a scenario, then the participant (not the Tester, not an agent) records PASS, FAIL or BLOCKED, the date, and for FAIL or BLOCKED a note; each FAIL becomes a defect entry with severity.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** negative
 - **Sources:** [CONST] `MUST NOT approve its own requirement or fabricate an approval or review ID.`
 
-#### AC-S3-F22-004-03 · Passed UAT rule and sign-off · `draft`
+#### AC-S3-F22-004-03 · Passed UAT rule and sign-off · `ready`
 
 Given all UAT outcomes, when the signer decides, then "Passed UAT" is recorded only if every critical scenario is PASS and no Critical or High defect from UAT is open, and the sign-off form carries the signer's name, role, date, the commit SHA tested and the decision (accepted, accepted with conditions, refused).
 
 - **Basis:** WBS · **BR:** none · **Kind:** boundary
-- **Pending:** Q-5 (signer, participants), Q-12 (environment)
+- **Confirmed:** Q-5 (signer, participants), Q-12 (environment) ([S3-02] `## Effect`)
 - **Sources:** [WBS] `Passed UAT`
 
-#### AC-S3-F22-004-04 · A role without screens is not faked · `draft`
+#### AC-S3-F22-004-04 · A role without screens is not faked · `ready`
 
 Given a UAT scenario whose screens are not on the release candidate, when the session reaches it, then it is recorded BLOCKED with the missing screen named, and it is not replaced by an API call presented as a UI acceptance.
 
 - **Basis:** DECISION · **BR:** none · **Kind:** negative
-- **Pending:** Q-11 (UI coverage)
+- **Confirmed:** Q-11 (UI coverage) ([S3-02] `## Effect`)
 - **Sources:** [CONST] `A skip is never a pass.`
 
-#### AC-S3-F22-004-05 · UAT uses synthetic data · `draft`
+#### AC-S3-F22-004-05 · UAT uses synthetic data · `ready`
 
 Given the UAT environment, when it is prepared, then it holds only synthetic accounts and records, participants use accounts created for UAT, and no real student's personal data is entered.
 
@@ -380,7 +381,7 @@ Given the UAT environment, when it is prepared, then it holds only synthetic acc
 
 WBS 2.09 is Sprint 2's test-and-review item: deliverable "v0.2 demo; race/billing tests; review notes", acceptance "Registration-to-payment passes". It is Not Started; the CSV names "QA + team", and no Sprint 2 record in `backend/docs/reviews/sprint2/` mentions 2.09.
 
-Proposal (pending A's confirmation, Q-6): S3-F22 **absorbs the test part** of 2.09. AC-001-01 (J1) is the "registration-to-payment" test; AC-001-05 and AC-001-06 are the billing and race tests; their outcome on the release-candidate commit is the evidence 2.09's acceptance can cite. The **review part** of 2.09 (Sprint 2 review notes and the v0.2 demo) stays with the lead / Scrum role and is not delivered here. 2.09 keeps its own row; S3-F22 does not close it.
+Decision (Q-6, record S3-02): S3-F22 **absorbs the test part** of 2.09. AC-001-01 (J1) is the "registration-to-payment" test; AC-001-05 and AC-001-06 are the billing and race tests; their outcome on the release-candidate commit is the evidence 2.09's acceptance can cite. The **review part** of 2.09 (Sprint 2 review notes and the v0.2 demo) stays with the lead / Scrum role and is not delivered here. 2.09 keeps its own row; S3-F22 does not close it.
 
 ## Success Criteria
 
@@ -388,14 +389,14 @@ Proposal (pending A's confirmation, Q-6): S3-F22 **absorbs the test part** of 2.
 
 - **SC-001**: J1 and J2 run end to end on a clean checkout with every available step PASS, and every unavailable step named as BLOCKED.
 - **SC-002**: The pass rate of the run's test catalogue (system cases and release-scope AC cases) on the release-candidate commit is strictly above 95%, with no critical case other than PASS.
-- **SC-003**: With 1,000 simulated students, 95% of reads complete within 0.5 s and fewer than 1% of requests fail (pending Q-2).
-- **SC-004**: With 3,000 simulated students, 95% of reads complete within 1.5 s and fewer than 1% of requests fail (pending Q-2).
+- **SC-003**: With 1,000 simulated students, 95% of reads complete within 0.5 s and fewer than 1% of requests fail (Q-2).
+- **SC-004**: With 3,000 simulated students, 95% of reads complete within 1.5 s and fewer than 1% of requests fail (Q-2).
 - **SC-005**: After the load run, no capacity, uniqueness or invoice invariant is broken.
 - **SC-006**: Every role's critical UAT scenarios are PASS and a named person signs the UAT decision.
 
 ## Assumptions
 
-Each is a DRAFT assumption from the clarification round, pending A's confirmation (question in brackets).
+Each was a draft assumption of the clarification round; A confirmed all of them in record S3-02 (question in brackets).
 
 - The load test's result of record comes from A's machine, application and database in containers limited to 4 vCPU and 8 GiB in total, with k6 on the host outside those limits, following the precedent of record 29 (its Q-11); staging gets only a smoke load (Q-1).
 - Thresholds and profile are as proposed above (Q-2, Q-4).
@@ -414,19 +415,19 @@ Each is a DRAFT assumption from the clarification round, pending A's confirmatio
 | OPEN-2 | S2-F16 payment routes are on branches, not on `main` (no claim or receipt controller on `dd1c2590`) | AC-001-01, 001-02 and J1.7, J1.8, J2.3 BLOCKED until merged (Q-7) |
 | OPEN-3 | Frontend has no screens for allocation, billing, payments or notices (`frontend/src/features/` on `dd1c2590`) | UAT scenarios for those roles BLOCKED (Q-11) |
 | OPEN-4 | `main` deploys to Heroku (`heroku-deploy.yml`) while S3-01 fixes Render + Neon for staging | UAT environment depends on S3-F23 (Q-12) |
-| OPEN-5 | Record S3-01 and the checker's acceptance of S3 IDs are on `chore/s3-kickoff`, not on `main` | Registry delta cannot validate on `main` until merged (Q-13) |
+| OPEN-5 | CLOSED: `chore/s3-kickoff` merged (#291); `trace.py` accepts S3 IDs | Registry entries applied (Q-13) |
 | OPEN-6 | Overlap with WBS 4.1 UAT (week 16) | Reuse of this UAT for 4.1 (Q-14) |
 | OPEN-7 | Month-end billing (prepare and issue) has no HTTP route on `dd1c2590`: `FinanceBillingAdmissionConfiguration` says "the billing-batch routes (B-1 tables, G6) are not on this branch" | J1.6, J1.7, J1.8, J2.1 to J2.3 BLOCKED until the routes merge (Q-15) |
-| OPEN-8 | `implemented` needs a JUnit test in a real CI run (TRACEABILITY_CONTRACT); the ACs of US-002 to US-004 are shown by Python tool tests, k6 results and human forms, which `trace.py` does not read | How these ACs are recorded in the registry (Q-16) |
+| OPEN-8 | Resolved by Q-16 (`delivery_links` to the report files; status at most `in_progress` until a human reviews). Background: `implemented` needs a JUnit test in a real CI run (TRACEABILITY_CONTRACT); the ACs of US-002 to US-004 are shown by Python tool tests, k6 results and human forms, which `trace.py` does not read | How these ACs are recorded in the registry (Q-16) |
 
 ## Gate status
 
 | Gate | Status |
 | --- | --- |
 | G1 source inventory | NOT TESTED: no new BA source; sources above |
-| G2 design gate | Not applicable: no schema or diagram change (to be confirmed in plan) |
-| G3 registry validates | NOT TESTED: delta only (`registry.proposed-delta.json`), OPEN-5 |
-| G4 ACs `ready` | BLOCKED: no approval |
+| G2 design gate | Not applicable (Q-13, [S3-02] `## Effect`) |
+| G3 registry validates | Entries applied to `docs/traceability/registry.json`; see the commit's trace run |
+| G4 ACs `ready` | PASS: 23 ACs, [S3-02] `## Effect` |
 | G5 plan, checklist, tasks, analyze | In progress in this folder |
 | G6 schema re-check | Not applicable |
 | G7 build | NOT TESTED: no code yet |
@@ -438,7 +439,8 @@ Each is a DRAFT assumption from the clarification round, pending A's confirmatio
 | Key | Path |
 | --- | --- |
 | [WBS] | `backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv` |
-| [S3-01] | `backend/docs/reviews/sprint3/01-approval-record-s3.md` (branch `chore/s3-kickoff`) |
+| [S3-01] | `backend/docs/reviews/sprint3/01-approval-record-s3.md` |
+| [S3-02] | `backend/docs/reviews/sprint3/02-approval-record-s3.md` |
 | [CONST] | `.specify/memory/constitution.md` |
 | [BENCH] | `specs/015-s2-metering-billing/benchmark-15k-procedure-and-results-20261229.md` |
 | [REC29] | `backend/docs/reviews/sprint2/29-approval-record-s2-f15.md` |

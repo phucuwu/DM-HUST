@@ -179,6 +179,14 @@
         "2.04"
       ],
       "spec_path": "specs/018-frontend-s2-applications/spec.md"
+    },
+    {
+      "id": "S3-F22",
+      "title": "System test, load test and user acceptance test",
+      "wbs": [
+        "3.04"
+      ],
+      "spec_path": "specs/022-s3-system-acceptance-test/spec.md"
     }
   ],
   "business_rules": [
@@ -6610,6 +6618,83 @@
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Accommodation_Applications_Business_Process_Specification_v0.1.md",
           "locator": "### 2.2 Submit, view, edit or withdraw an application"
+        }
+      ]
+    },
+    {
+      "id": "US-S3-F22-001",
+      "feature": "S3-F22",
+      "title": "Verify the end-to-end student journey as a system test",
+      "persona": "Tester",
+      "wbs": [
+        "3.04",
+        "2.09"
+      ],
+      "spec_path": "specs/022-s3-system-acceptance-test/spec.md",
+      "status": "ready",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.04,"
+        },
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.09,"
+        }
+      ]
+    },
+    {
+      "id": "US-S3-F22-002",
+      "feature": "S3-F22",
+      "title": "Report test execution with a pass rate",
+      "persona": "Tester",
+      "wbs": [
+        "3.04"
+      ],
+      "spec_path": "specs/022-s3-system-acceptance-test/spec.md",
+      "status": "ready",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.04,"
+        }
+      ]
+    },
+    {
+      "id": "US-S3-F22-003",
+      "feature": "S3-F22",
+      "title": "Show the system holds 1,000 to 3,000 concurrent students",
+      "persona": "Tester",
+      "wbs": [
+        "3.04"
+      ],
+      "spec_path": "specs/022-s3-system-acceptance-test/spec.md",
+      "status": "ready",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.04,"
+        }
+      ]
+    },
+    {
+      "id": "US-S3-F22-004",
+      "feature": "S3-F22",
+      "title": "Accept the release candidate with its users",
+      "persona": "UAT signer",
+      "wbs": [
+        "3.04"
+      ],
+      "spec_path": "specs/022-s3-system-acceptance-test/spec.md",
+      "status": "ready",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.04,"
         }
       ]
     }
@@ -25184,6 +25269,493 @@
         }
       ],
       "notes": "Accepted by the PO (33-approval-record-s2-f14.md). Tested on Finance's real readiness query (T139); PR #260."
+    },
+    {
+      "id": "AC-S3-F22-001-01",
+      "story_id": "US-S3-F22-001",
+      "title": "Registration-to-payment journey passes",
+      "kind": "positive",
+      "given_when_then": "Given a fresh database with only the bootstrap administrator and the journey's staff accounts, when the system-test suite drives J1.1 to J1.8 through the public HTTP API with session cookies and CSRF, then every step returns the outcome its owning AC defines and the next step can proceed from the recorded state, with no direct database write between steps. A step done by a scheduled job (ranking, notice feed, clearance) is triggered through that job's own entry point, because it has no route by design; a staff or student action without a route is BLOCKED (AC-001-07).",
+      "status": "ready",
+      "basis": "WBS",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.04,"
+        },
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.09,"
+        }
+      ],
+      "basis_reason": "WBS 3.04 deliverable/acceptance (and 2.09 where cited); system acceptance has no BR.",
+      "notes": "Depends on: S2-F16 payment routes (OPEN-2) and the billing-batch routes of S2-F15 (OPEN-7) on the release-candidate commit"
+    },
+    {
+      "id": "AC-S3-F22-001-02",
+      "story_id": "US-S3-F22-001",
+      "title": "Departure is separate from financial clearance",
+      "kind": "positive",
+      "given_when_then": "Given a checked-in student with an issued, unpaid invoice, when the student checks out and then a payment claim is submitted but not confirmed, then capacity is released at checkout, clearance stays not cleared, and it becomes cleared only after Finance confirms a receipt that brings posted debt to zero.",
+      "status": "ready",
+      "basis": "WBS",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.04,"
+        }
+      ],
+      "basis_reason": "WBS 3.04 deliverable/acceptance (and 2.09 where cited); system acceptance has no BR.",
+      "notes": "Depends on: OPEN-2, OPEN-7"
+    },
+    {
+      "id": "AC-S3-F22-001-03",
+      "story_id": "US-S3-F22-001",
+      "title": "Each journey outcome reaches its owner exactly once",
+      "kind": "security",
+      "given_when_then": "Given the journey steps that ran for student S (J1, J2) and a second student T who takes no part, when the notification feed job has run, then S has exactly one notice for each in-scope outcome those steps recorded, and T has none. Steps that did not run keep their own BLOCKED outcome.",
+      "status": "ready",
+      "basis": "WBS",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.04,"
+        }
+      ],
+      "basis_reason": "WBS 3.04 deliverable/acceptance (and 2.09 where cited); system acceptance has no BR."
+    },
+    {
+      "id": "AC-S3-F22-001-04",
+      "story_id": "US-S3-F22-001",
+      "title": "Another student cannot see the journey's records",
+      "kind": "security",
+      "given_when_then": "Given student T signed in, when T requests S's profile, application, assignment, invoice, claim and notices by identifier at each journey step, then every request is refused in the way the owning feature defines (403 or 404, no record content), and S's records are unchanged.",
+      "status": "ready",
+      "basis": "WBS",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.04,"
+        }
+      ],
+      "basis_reason": "WBS 3.04 deliverable/acceptance (and 2.09 where cited); system acceptance has no BR."
+    },
+    {
+      "id": "AC-S3-F22-001-05",
+      "story_id": "US-S3-F22-001",
+      "title": "The journey invoice reconciles",
+      "kind": "boundary",
+      "given_when_then": "Given the journey's fixed tariff, rent, readings and check-in date, when the month's invoice is issued, then its total equals the amount computed by hand in the test's expected-values table (rent for billable nights plus the student's share of room utilities), and after the receipt the student's posted balance is zero.",
+      "status": "ready",
+      "basis": "WBS",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.04,"
+        },
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.09,"
+        }
+      ],
+      "basis_reason": "WBS 3.04 deliverable/acceptance (and 2.09 where cited); system acceptance has no BR.",
+      "notes": "Depends on: OPEN-2, OPEN-7"
+    },
+    {
+      "id": "AC-S3-F22-001-06",
+      "story_id": "US-S3-F22-001",
+      "title": "The last bed goes to one student only",
+      "kind": "concurrency",
+      "given_when_then": "Given one free bed and two approved applications ranked for it, when both allocations are attempted concurrently through the public API, then exactly one assignment exists for that bed, the other application is not allocated to it, and the room never exceeds its capacity.",
+      "status": "ready",
+      "basis": "WBS",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.04,"
+        },
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.09,"
+        }
+      ],
+      "basis_reason": "WBS 3.04 deliverable/acceptance (and 2.09 where cited); system acceptance has no BR."
+    },
+    {
+      "id": "AC-S3-F22-001-07",
+      "story_id": "US-S3-F22-001",
+      "title": "A missing step is BLOCKED, not passed",
+      "kind": "negative",
+      "given_when_then": "Given a journey step whose route or job does not exist on the release-candidate commit, when the suite reaches it, then that step and every later step that depends on it are reported BLOCKED with the missing item named, and none is counted as passed.",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.04,"
+        }
+      ],
+      "basis_reason": "Constitution process rule (§VII to §IX, cited in spec.md) applied to WBS 3.04 test reporting; accepted by A in record S3-02; no BR. Registry cites only the locked WBS row."
+    },
+    {
+      "id": "AC-S3-F22-002-01",
+      "story_id": "US-S3-F22-002",
+      "title": "The report names its run",
+      "kind": "positive",
+      "given_when_then": "Given a release-candidate run, when the report is produced, then it states the commit SHA, the date, the environment, the commands run, and the source XML files, and every outcome in it comes from those files or from a recorded manual result with its executor named.",
+      "status": "ready",
+      "basis": "WBS",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.04,"
+        }
+      ],
+      "basis_reason": "WBS 3.04 deliverable/acceptance (and 2.09 where cited); system acceptance has no BR."
+    },
+    {
+      "id": "AC-S3-F22-002-02",
+      "story_id": "US-S3-F22-002",
+      "title": "Pass rate rule",
+      "kind": "boundary",
+      "given_when_then": "Given the run's test catalogue, made of (a) the system test cases of US-S3-F22-001 and (b) one AC-level case for each AC in the agreed release scope, when the pass rate is computed, then it is (cases with outcome PASS) ÷ (all cases in the catalogue). An AC-level case is PASS only if at least one test is linked to that AC and every linked test passed in the run's JUnit or Vitest XML; with no linked test it is NOT RUN. The critical cases are every system case of J1 and J2 and the AC-level case of every in-scope AC of kind `security`. FAIL, BLOCKED, SKIPPED and NOT RUN count in the denominator and never in the numerator. 3.04's acceptance is met only if the rate is strictly greater than 95% **and** no case marked critical has an outcome other than PASS. ACs outside the release scope (`blocked`, `deferred`, `superseded`, `draft` at the freeze, by default) are listed in the report as known gaps with their count.",
+      "status": "ready",
+      "basis": "WBS",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.04,"
+        },
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "Pass rate exceeds 95%"
+        }
+      ],
+      "basis_reason": "WBS 3.04 deliverable/acceptance (and 2.09 where cited); system acceptance has no BR.",
+      "notes": "Confirmed by A (record S3-02): denominator and critical rule (Q-3)"
+    },
+    {
+      "id": "AC-S3-F22-002-03",
+      "story_id": "US-S3-F22-002",
+      "title": "The CI suite is a precondition, not the rate",
+      "kind": "negative",
+      "given_when_then": "Given the release-candidate commit, when the report is produced, then the full CI suite (`./mvnw verify`, frontend lint/build/tests, `trace.py validate --strict`) is recorded as PASS on that commit, or the report states 3.04's acceptance as not met.",
+      "status": "ready",
+      "basis": "WBS",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.04,"
+        }
+      ],
+      "basis_reason": "WBS 3.04 deliverable/acceptance (and 2.09 where cited); system acceptance has no BR."
+    },
+    {
+      "id": "AC-S3-F22-002-04",
+      "story_id": "US-S3-F22-002",
+      "title": "No failure is hidden",
+      "kind": "negative",
+      "given_when_then": "Given any case with outcome FAIL, when the report is produced, then the case links to a defect entry with severity and owner, and no test was disabled, skipped, re-tagged or weakened between the run and the report to raise the rate.",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.04,"
+        }
+      ],
+      "basis_reason": "Constitution process rule (§VII to §IX, cited in spec.md) applied to WBS 3.04 test reporting; accepted by A in record S3-02; no BR. Registry cites only the locked WBS row."
+    },
+    {
+      "id": "AC-S3-F22-002-05",
+      "story_id": "US-S3-F22-002",
+      "title": "Benchmarks run outside CI are reported",
+      "kind": "positive",
+      "given_when_then": "Given the `performance`-tagged benchmarks excluded from the default build, when the report is produced, then each one is listed with its figure and target from a run on the reference environment, or as NOT TESTED with the reason.",
+      "status": "ready",
+      "basis": "WBS",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.04,"
+        },
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "Handles 1,000"
+        }
+      ],
+      "basis_reason": "WBS 3.04 deliverable/acceptance (and 2.09 where cited); system acceptance has no BR."
+    },
+    {
+      "id": "AC-S3-F22-003-01",
+      "story_id": "US-S3-F22-003",
+      "title": "Hold 1,000 concurrent students",
+      "kind": "boundary",
+      "given_when_then": "Given the load dataset and the reference environment, when 1,000 VUs follow the profile for the 10-minute hold, then every threshold of the 1,000-VU row passes.",
+      "status": "ready",
+      "basis": "WBS",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.04,"
+        },
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "Handles 1,000"
+        }
+      ],
+      "basis_reason": "WBS 3.04 deliverable/acceptance (and 2.09 where cited); system acceptance has no BR.",
+      "notes": "Confirmed by A (record S3-02): Q-1, Q-2, Q-4"
+    },
+    {
+      "id": "AC-S3-F22-003-02",
+      "story_id": "US-S3-F22-003",
+      "title": "Hold 3,000 concurrent students with minor latency",
+      "kind": "boundary",
+      "given_when_then": "Given the same run, when 3,000 VUs follow the profile for the 15-minute hold, then every threshold of the 3,000-VU row passes, and no request fails because the server ran out of connections, memory or threads.",
+      "status": "ready",
+      "basis": "WBS",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.04,"
+        },
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "Handles 1,000"
+        }
+      ],
+      "basis_reason": "WBS 3.04 deliverable/acceptance (and 2.09 where cited); system acceptance has no BR.",
+      "notes": "Confirmed by A (record S3-02): Q-1, Q-2, Q-4"
+    },
+    {
+      "id": "AC-S3-F22-003-03",
+      "story_id": "US-S3-F22-003",
+      "title": "Data stays correct under load",
+      "kind": "concurrency",
+      "given_when_then": "Given a completed load run including the burst scenario, when the database is checked afterwards, then no room exceeds capacity, each student has at most one application per intake, each student-month has at most one original invoice, notice counts match recorded outcomes, and the server log has no unhandled error.",
+      "status": "ready",
+      "basis": "WBS",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.04,"
+        }
+      ],
+      "basis_reason": "WBS 3.04 deliverable/acceptance (and 2.09 where cited); system acceptance has no BR."
+    },
+    {
+      "id": "AC-S3-F22-003-04",
+      "story_id": "US-S3-F22-003",
+      "title": "The environment is stated and reproducible",
+      "kind": "positive",
+      "given_when_then": "Given a load report, when it is read, then it states the machine, CPU and memory limits of the application and database containers, the load generator's location, the settings that differ from defaults (for example the connection pool size), the commit SHA, the dataset seed, and the raw k6 summary; and a figure from any other environment is not used as 3.04's result.",
+      "status": "ready",
+      "basis": "WBS",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.04,"
+        }
+      ],
+      "basis_reason": "WBS 3.04 deliverable/acceptance (and 2.09 where cited); system acceptance has no BR.",
+      "notes": "Confirmed by A (record S3-02): Q-1 (environment)"
+    },
+    {
+      "id": "AC-S3-F22-003-05",
+      "story_id": "US-S3-F22-003",
+      "title": "Synthetic, deterministic seed data",
+      "kind": "security",
+      "given_when_then": "Given an empty database at the release-candidate schema, when the load dataset is seeded, then it contains only synthetic people (3,000 Active Students with approved profiles, their assignments, five months of invoices and notices), is identical for the same seed, takes passwords from the environment, and is never loaded into a database that holds real people's data. The seed is test-fixture data written into a throwaway `*_load` database, as the integration tests' fixtures are; it is not an account-creation path of the product and runs in no deployed profile (constitution §III: Student accounts are created only by self-registration; no other bootstrap path).",
+      "status": "ready",
+      "basis": "WBS",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.04,"
+        }
+      ],
+      "basis_reason": "WBS 3.04 deliverable/acceptance (and 2.09 where cited); system acceptance has no BR.",
+      "notes": "Confirmed by A (record S3-02): Q-8 (seeding method)"
+    },
+    {
+      "id": "AC-S3-F22-003-06",
+      "story_id": "US-S3-F22-003",
+      "title": "Security controls stay on under load",
+      "kind": "security",
+      "given_when_then": "Given the load run, when it is configured, then authentication, CSRF, session checks, password hashing parameters and rate limits are the release candidate's own; none is disabled or lowered to reach a threshold, and a threshold missed for that reason is reported as missed.",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.04,"
+        },
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "Passed UAT"
+        }
+      ],
+      "basis_reason": "Constitution process rule (§VII to §IX, cited in spec.md) applied to WBS 3.04 test reporting; accepted by A in record S3-02; no BR. Registry cites only the locked WBS row."
+    },
+    {
+      "id": "AC-S3-F22-004-01",
+      "story_id": "US-S3-F22-004",
+      "title": "A script per role",
+      "kind": "positive",
+      "given_when_then": "Given the release candidate, when the UAT script is prepared, then it has scenarios for Student, Accommodation Staff, Housing Manager, Finance Staff and System Administrator; each scenario has an ID, its preconditions and test data, numbered steps, the expected result, the owning AC IDs, and a critical flag.",
+      "status": "ready",
+      "basis": "WBS",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.04,"
+        },
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "UAT report"
+        }
+      ],
+      "basis_reason": "WBS 3.04 deliverable/acceptance (and 2.09 where cited); system acceptance has no BR."
+    },
+    {
+      "id": "AC-S3-F22-004-02",
+      "story_id": "US-S3-F22-004",
+      "title": "Outcomes are recorded by the participant",
+      "kind": "negative",
+      "given_when_then": "Given a UAT session, when a participant executes a scenario, then the participant (not the Tester, not an agent) records PASS, FAIL or BLOCKED, the date, and for FAIL or BLOCKED a note; each FAIL becomes a defect entry with severity.",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.04,"
+        }
+      ],
+      "basis_reason": "Constitution process rule (§VII to §IX, cited in spec.md) applied to WBS 3.04 test reporting; accepted by A in record S3-02; no BR. Registry cites only the locked WBS row."
+    },
+    {
+      "id": "AC-S3-F22-004-03",
+      "story_id": "US-S3-F22-004",
+      "title": "Passed UAT rule and sign-off",
+      "kind": "boundary",
+      "given_when_then": "Given all UAT outcomes, when the signer decides, then \"Passed UAT\" is recorded only if every critical scenario is PASS and no Critical or High defect from UAT is open, and the sign-off form carries the signer's name, role, date, the commit SHA tested and the decision (accepted, accepted with conditions, refused).",
+      "status": "ready",
+      "basis": "WBS",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.04,"
+        },
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "Passed UAT"
+        }
+      ],
+      "basis_reason": "WBS 3.04 deliverable/acceptance (and 2.09 where cited); system acceptance has no BR.",
+      "notes": "Confirmed by A (record S3-02): Q-5 (signer, participants), Q-12 (environment)"
+    },
+    {
+      "id": "AC-S3-F22-004-04",
+      "story_id": "US-S3-F22-004",
+      "title": "A role without screens is not faked",
+      "kind": "negative",
+      "given_when_then": "Given a UAT scenario whose screens are not on the release candidate, when the session reaches it, then it is recorded BLOCKED with the missing screen named, and it is not replaced by an API call presented as a UI acceptance.",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.04,"
+        }
+      ],
+      "basis_reason": "Constitution process rule (§VII to §IX, cited in spec.md) applied to WBS 3.04 test reporting; accepted by A in record S3-02; no BR. Registry cites only the locked WBS row.",
+      "notes": "Confirmed by A (record S3-02): Q-11 (UI coverage)"
+    },
+    {
+      "id": "AC-S3-F22-004-05",
+      "story_id": "US-S3-F22-004",
+      "title": "UAT uses synthetic data",
+      "kind": "security",
+      "given_when_then": "Given the UAT environment, when it is prepared, then it holds only synthetic accounts and records, participants use accounts created for UAT, and no real student's personal data is entered.",
+      "status": "ready",
+      "basis": "WBS",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.04,"
+        }
+      ],
+      "basis_reason": "WBS 3.04 deliverable/acceptance (and 2.09 where cited); system acceptance has no BR."
     }
   ],
   "code_links": [

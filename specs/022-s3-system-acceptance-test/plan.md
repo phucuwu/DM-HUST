@@ -1,8 +1,8 @@
 # Implementation Plan: S3-F22 system test, load test and UAT
 
-**Branch** `docs/s3-f22-system-acceptance-test` | **Date** 2026-12-30 | **Spec** [spec.md](spec.md) revision 1 (23 ACs, all `draft`) | **Owner** A by delegation ([S3-01])
+**Branch** `docs/s3-f22-system-acceptance-test` | **Date** 2026-12-30 | **Spec** [spec.md](spec.md) revision 2 (23 ACs, all `ready`, record S3-02) | **Owner** A by delegation ([S3-01])
 
-**Input**: the draft specification and its clarification session (draft assumptions pending A). Source keys are those of [spec.md](spec.md#source-keys).
+**Input**: the specification accepted by A in record S3-02, with every clarification confirmed. Source keys are those of [spec.md](spec.md#source-keys).
 
 ## Summary
 
@@ -25,7 +25,7 @@ No application code, schema, endpoint or permission changes. Design choices: [re
 | **Testing** | JUnit 5, `PostgresIT`, MockMvc, `TestSessions`, `MutableClock`, `Race`; Python `unittest` for the helpers; k6 thresholds |
 | **Target Platform** | CI (system tests); A's machine, 4 CPUs / 8 GiB under Docker limits (load); staging from S3-F23 (smoke, UAT) |
 | **Project Type** | Test and QA assets for the existing web application |
-| **Performance Goals** | The thresholds of [contracts/load-profile.md](contracts/load-profile.md) (pending Q-2) |
+| **Performance Goals** | The thresholds of [contracts/load-profile.md](contracts/load-profile.md) (Q-2) |
 | **Constraints** | No change to business behaviour or security settings; synthetic data only; no agent-filled UAT outcome or sign-off; `tools/` and `registry.json` untouched by this feature |
 | **Scale/Scope** | 23 ACs; 15 system cases; about 560 AC-level cases at today's registry; 3,000 seeded students |
 
@@ -37,18 +37,18 @@ Pre-design and post-design results are the same.
 | --- | --- |
 | I Source provenance | PASS: every AC cites WBS row 3.04 or 2.09, or S3-01 / constitution; no BR invented; feature rules cited, not restated |
 | II Diagram skepticism | Not applicable: no diagram, entity or schema is designed |
-| III Security | PASS by design: full security in system tests; no security setting lowered under load (AC-003-06); synthetic data only (AC-003-05, 004-05); seeding is fixture data in a throwaway `*_load` database through a separate generator, as `IdentityFixtures` does in tests, not an account-creation or bootstrap path of the product (§III; R-07, pending Q-8); passwords from the environment |
+| III Security | PASS by design: full security in system tests; no security setting lowered under load (AC-003-06); synthetic data only (AC-003-05, 004-05); seeding is fixture data in a throwaway `*_load` database through a separate generator, as `IdentityFixtures` does in tests, not an account-creation or bootstrap path of the product (§III; R-07, Q-8); passwords from the environment |
 | IV Modular monolith | PASS: test code only, in `src/test`; no module boundary changes |
 | V Data integrity | PASS: the race case and integrity checks run on real PostgreSQL; no changeset |
 | VI HTTP | PASS: uses existing routes only; a missing route is BLOCKED, never added here |
-| VII Quality | PASS: no faked green; BLOCKED steps are skipped and reported, not passed (R-03, pending Q-7) |
-| VIII Scope | PASS: no Sprint 2 workflow absorbed; 2.09 test evidence only, its review part excluded (pending Q-6) |
-| IX Traceability | PARTIAL: registry entries proposed in `registry.proposed-delta.json`; S3 IDs need `chore/s3-kickoff` merged (OPEN-5); non-JUnit evidence for US-002 to 004 has no registry path yet (OPEN-8) |
+| VII Quality | PASS: no faked green; BLOCKED steps are skipped and reported, not passed (R-03, Q-7) |
+| VIII Scope | PASS: no Sprint 2 workflow absorbed; 2.09 test evidence only, its review part excluded (Q-6) |
+| IX Traceability | PASS: 23 ACs `ready` in the registry (record S3-02); non-JUnit evidence for US-002 to 004 goes through `delivery_links` (Q-16) |
 | X Frontend | PASS: no frontend change; Vitest XML only read |
 | G1 Sources | PASS: CSV rows on `main`; S3-01 on `chore/s3-kickoff` (cited by path) |
 | G2 Design gate | Not applicable (no schema, diagram or irreversible choice) — to be confirmed by A (Q-13) |
-| G3 Registry | NOT TESTED: delta only |
-| G4 Spec accepted | BLOCKED: no approval |
+| G3 Registry | PASS: `trace.py validate --strict` |
+| G4 Spec accepted | PASS: record S3-02 |
 | G5 Plan, checklist, tasks, analyze | IN PROGRESS in this folder |
 | G6 Schema re-check | Not applicable |
 | G7 to G9 | NOT TESTED: no code |
@@ -87,7 +87,7 @@ backend/src/test/java/vn/edu/hust/dmhust/system/
 ├── LastBedRaceIT.java                    # TC-001-24
 └── JourneyBlockedStepIT.java             # TC-001-25
 
-qa/                                   # new top-level folder (pending Q-9)
+qa/                                   # new top-level folder (Q-9)
 ├── README.md
 ├── load/   compose.yaml, student-mix.js, intake-burst.js, smoke.js, lib/, integrity.sql
 ├── seed/   generate_seed.py, tests/
