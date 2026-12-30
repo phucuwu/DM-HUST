@@ -67,6 +67,47 @@ class ReviewAuditIT extends ApplicationWebIT {
 
   @Test
   @Tag("AC-S2-F13-009-03")
+  void everyReviewAndAppealRowNamesItsDomainAndRole() {
+    Response approved = submitted(eligibleStudent(), openIntake());
+    approve(approved.id(), 1, 0, 0);
+    Appealed upheld = appealed(openIntake());
+    uphold(HousingPrincipals.ACCOMMODATION_STAFF.auth(), upheld.appeal(), 0, 0);
+    Appealed dismissed = appealed(openIntake());
+    dismiss(HousingPrincipals.ACCOMMODATION_STAFF.auth(), dismissed.appeal(), "Không đủ");
+    UUID intake = openIntake();
+    Response overdue = submitted(eligibleStudent(), intake);
+    closeWindow(intake, NOW.minusSeconds(8 * 86_400), NOW.minusSeconds(86_400));
+    while (reviews.rejectOverdue(100) == 100) {
+      // drain
+    }
+
+    context("APPLICATION_APPROVED", approved.id(), "ACCOMMODATION_STAFF");
+    context("APPLICATION_REJECTED", upheld.application(), "ACCOMMODATION_STAFF");
+    context("APPEAL_FILED", upheld.appeal(), "STUDENT");
+    context("APPEAL_UPHELD", upheld.appeal(), "ACCOMMODATION_STAFF");
+    context("APPEAL_DISMISSED", dismissed.appeal(), "ACCOMMODATION_STAFF");
+    context("APPLICATION_REJECTED", overdue.id(), "SYSTEM");
+    assertThat(auditField("APPEAL_UPHELD", upheld.appeal(), "corrects_event_id"))
+        .isNotNull()
+        .isEqualTo(auditField("APPLICATION_REJECTED", upheld.application(), "id"));
+    assertThat(auditField("APPEAL_DISMISSED", dismissed.appeal(), "corrects_event_id")).isNull();
+    assertThat(
+            count(
+                "SELECT count(*) FROM audit_event WHERE event_type = 'APPLICATION_REJECTED'"
+                    + " AND target_id = ? AND effective_at = ?",
+                overdue.id().toString(),
+                java.sql.Timestamp.from(NOW.minusSeconds(86_400))))
+        .as("the automatic rejection takes effect at the review deadline")
+        .isEqualTo(1);
+  }
+
+  private void context(String event, UUID target, String role) {
+    assertThat(auditField(event, target, "domain")).isEqualTo("APPLICATION");
+    assertThat(auditField(event, target, "actor_role")).isEqualTo(role);
+  }
+
+  @Test
+  @Tag("AC-S2-F13-009-03")
   void aRefusedDecisionWritesNoBusinessRow() {
     Student student = eligibleStudent();
     Response s = submitted(student, openIntake());

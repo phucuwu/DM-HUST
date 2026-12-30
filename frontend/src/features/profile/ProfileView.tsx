@@ -3,7 +3,7 @@ import { useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { ErrorCode, isApiError } from '../../api/errors'
 import type { StudentProfile } from '../../api/types'
-import { enrollmentLabel, fieldLabel, genderLabel, messageFor, pages } from '../../shared/messages'
+import { applications, enrollmentLabel, fieldLabel, genderLabel, messageFor, pages } from '../../shared/messages'
 import { Field } from '../../shared/ui/Field'
 import { Notice, TextInput } from '../../shared/ui/form'
 import { paths } from '../auth/permissions'
@@ -75,6 +75,9 @@ export function ProfileView({ profile }: { profile: StudentProfile }) {
       </form>
 
       <div className="flex flex-wrap gap-2">
+        <Link to={paths.documents} className="inline-flex h-10 items-center rounded-xl border border-border-strong bg-surface px-4 text-sm font-medium hover:bg-item-hover">
+          {applications.documents.title}
+        </Link>
         <Link to={paths.correctionRequest} className="inline-flex h-10 items-center rounded-xl border border-border-strong bg-surface px-4 text-sm font-medium hover:bg-item-hover">
           {pages.profile.requestCorrection}
         </Link>

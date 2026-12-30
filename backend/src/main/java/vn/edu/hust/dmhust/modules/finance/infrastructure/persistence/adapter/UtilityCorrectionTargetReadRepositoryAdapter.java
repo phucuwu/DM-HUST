@@ -61,8 +61,7 @@ public class UtilityCorrectionTargetReadRepositoryAdapter
                     rs.getObject("id", UUID.class),
                     rs.getObject("student_account_id", UUID.class),
                     rs.getDate("billing_month").toLocalDate()));
-    if (targets.size() > 250)
-      throw new IllegalStateException("Correction requires a larger reviewed atomic scope");
+    if (targets.size() > 250) throw new TargetLimitExceededException();
     return List.copyOf(targets);
   }
 }

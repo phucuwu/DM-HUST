@@ -24,6 +24,7 @@ class ApplicationReviewRaceIT extends ApplicationWebIT {
   @Autowired ManageReviewHandler reviews;
 
   @Test
+  @Tag("AC-S2-F13-004-07")
   @Tag("AC-S2-F13-005-07")
   void exactlyOneOfAnEditAndAnApprovalOfTheSameRevisionCommits() throws Exception {
     for (int round = 0; round < 5; round++) {

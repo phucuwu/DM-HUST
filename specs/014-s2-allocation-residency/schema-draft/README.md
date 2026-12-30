@@ -1,5 +1,7 @@
 # S3 schema for the G6 re-check
 
+**Update 2026-12-28.** The architect gave G6 GO, relayed ([26-approval-record-s2-f14.md](../../../backend/docs/reviews/sprint2/26-approval-record-s2-f14.md)).
+
 **Update 2026-12-26.** The drafts are now changesets, `backend/src/main/resources/db/changelog/accommodation/004-*.xml` to `014-*.xml`, on the draft branch `feat/s2-f14-s3-allocation` ([DEC12]). Only comments changed. **The G6 verdict is still not given**, and the branch does not merge before it. This file stays as the reasoning for DM-12 to DM-17. The sections below describe the drafts as they were submitted on 2026-12-17; the tests they name are now `AccommodationMigrationIT`.
 
 **Status:** DRAFT, submitted for the architect's G6 re-check of the S3 group ([design-gate.md](../design-gate.md), "Schema re-check (G6) checklist per group"). The G6 verdict is **not given**. It is recorded only from the architect's own answer, in a numbered approval record under `backend/docs/reviews/sprint2/`.

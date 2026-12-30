@@ -3,7 +3,8 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { signInAs } from '../mocks/state'
 import { renderApp } from '../test/renderApp'
-import { reloadLanguage } from './language'
+import { formatMoney } from './format'
+import { reloadLanguage, setLanguage } from './language'
 import { en } from './messages.en'
 import { vi } from './messages.vi'
 
@@ -59,6 +60,14 @@ describe('US-S1-F11-001 language switch', () => {
     expect(within(rows()[0]).getByText('300,000 VND')).toBeInTheDocument()
     expect(within(rows()[0]).getByText(/^1 Sept? 2025$/)).toBeInTheDocument()
     expect(within(rows()[3]).getByText(en.housing.history.upcoming)).toBeInTheDocument()
+  })
+
+  it('AC-S1-F11-001-03 updates rent separators and currency on each language switch', () => {
+    expect(formatMoney(350000)).toBe('350.000 đ')
+    setLanguage('en')
+    expect(formatMoney(350000)).toBe('350,000 VND')
+    setLanguage('vi')
+    expect(formatMoney(350000)).toBe('350.000 đ')
   })
 
   it('AC-S1-F11-001-03 translates errors already shown when the language changes', async () => {
