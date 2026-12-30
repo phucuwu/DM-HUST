@@ -723,7 +723,7 @@ Both ACs are `blocked` and have no `approval_ref`. **No remaining code task of t
 
 ## Phase 14: S5, clearance and its review items, 2026-12-30
 
-**Status: tasks written, no code.** The questions Q17-* below are open.
+**Status: on `main` since 2026-12-30 (PR #260).** The questions Q17-* below are answered ([DEC18]).
 
 **ACs:** 006-03, 006-04, 006-05, 006-07 and 006-08; 009-01 to 009-03 for the new endpoints and writes. It also proves the finance part of 006-02. It adds no route to finalize or hold a clearance ([DEC3] BA-8).
 
@@ -814,3 +814,12 @@ The user confirmed these defaults for D on 2026-12-30 ([DEC17]). Later that day 
 | Q17-FE-1 | Frontend lead | The DTOs of T-17 to T-19 | As T124 proposes |
 | Q17-A-1 | A | The operation `CLEARANCE_REVIEW_RESOLVE` in A's catalog | D adds it in its own commit, A reviews |
 | Q17-A-2 | A | The three audit events, their target `CLEARANCE` and the scope rule | As in T136 |
+
+---
+
+## Phase 15: 008-03, the current room for the student home, 2026-12-30
+
+**ACs:** 008-03. It stays `blocked`: the PO has not accepted it, and A has not changed the `StudentHome` response (OPEN-11).
+
+- [X] T140 [US8] `CurrentRoomProviderAdapter` implements `student.contract.CurrentRoomProvider` (C-07): the room of a CHECKED_IN assignment, also past its expected end, else of an ALLOCATED one whose dates include today. It is off by default (`dms.accommodation.current-room.enabled`), so `GET /api/me/home` still answers `UNASSIGNED` ([DEC5] A-3): `CurrentRoomProviderAdapterIT`.
+- [ ] T141 A turns the adapter on in the change that adds the new `StudentHome.room` values, with a test of `GET /api/me/home` on a real assignment. Registry: 008-03 with its links, once the PO accepts it.
