@@ -221,6 +221,7 @@ export const en: Dictionary = {
       submittedAt: 'Submitted',
       prev: 'Previous page',
       pagination: 'Pagination',
+      showAllRows: 'Show all rows for search and printing',
       next: 'Next page',
       page: (page: number, total: number) => `Page ${page} of ${total}`,
     },

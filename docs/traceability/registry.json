@@ -179,6 +179,14 @@
         "2.04"
       ],
       "spec_path": "specs/018-frontend-s2-applications/spec.md"
+    },
+    {
+      "id": "S3-F23",
+      "title": "Deploy to staging environment (Render + Neon)",
+      "wbs": [
+        "3.05"
+      ],
+      "spec_path": "specs/023-s3-staging-deploy/spec.md"
     }
   ],
   "business_rules": [
@@ -6612,6 +6620,108 @@
           "locator": "### 2.2 Submit, view, edit or withdraw an application"
         }
       ]
+    },
+    {
+      "id": "US-S3-F23-001",
+      "feature": "S3-F23",
+      "title": "Every merge to main reaches staging automatically, with evidence",
+      "persona": "Operator",
+      "wbs": [
+        "3.05"
+      ],
+      "spec_path": "specs/023-s3-staging-deploy/spec.md",
+      "status": "ready",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        }
+      ]
+    },
+    {
+      "id": "US-S3-F23-002",
+      "feature": "S3-F23",
+      "title": "Schema changes are applied safely on deploy",
+      "persona": "Operator",
+      "wbs": [
+        "3.05"
+      ],
+      "spec_path": "specs/023-s3-staging-deploy/spec.md",
+      "status": "ready",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        }
+      ]
+    },
+    {
+      "id": "US-S3-F23-003",
+      "feature": "S3-F23",
+      "title": "Staging is pre-loaded with realistic, synthetic demo data",
+      "persona": "Team member / UAT tester",
+      "wbs": [
+        "3.05"
+      ],
+      "spec_path": "specs/023-s3-staging-deploy/spec.md",
+      "status": "ready",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        }
+      ]
+    },
+    {
+      "id": "US-S3-F23-004",
+      "feature": "S3-F23",
+      "title": "Staging is reachable around the clock and recoverable",
+      "persona": "Tester / Operator",
+      "wbs": [
+        "3.05"
+      ],
+      "spec_path": "specs/023-s3-staging-deploy/spec.md",
+      "status": "ready",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        }
+      ]
+    },
+    {
+      "id": "US-S3-F23-005",
+      "feature": "S3-F23",
+      "title": "Email and Google sign-in work on staging",
+      "persona": "Tester",
+      "wbs": [
+        "3.05"
+      ],
+      "spec_path": "specs/023-s3-staging-deploy/spec.md",
+      "status": "ready",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        }
+      ]
+    },
+    {
+      "id": "US-S3-F23-006",
+      "feature": "S3-F23",
+      "title": "The Operator can run staging from a runbook",
+      "persona": "Operator",
+      "wbs": [
+        "3.05"
+      ],
+      "spec_path": "specs/023-s3-staging-deploy/spec.md",
+      "status": "ready",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        }
+      ]
     }
   ],
   "acceptance_criteria": [
@@ -7628,10 +7738,10 @@
       "story_id": "US-S1-F01-010",
       "kind": "positive",
       "given_when_then": "Given owner-provisioned Render Free and Neon Free accounts with secrets set in the hosting dashboard, When the commit is deployed under the `shared-dev` profile, Then a smoke check records all of the following: readiness 200 `UP`; the documentation reachable; `/api/rooms` returning 401; the deployed commit SHA. This evidence is stored separately from JUnit results.",
-      "status": "deferred",
+      "status": "superseded",
       "basis": "TECHNICAL",
       "br_ids": [],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
       "design_findings": [],
       "source_refs": [
         {
@@ -7643,7 +7753,10 @@
           "locator": "| BQ-14 |"
         }
       ],
-      "reason": "BQ-14: Sprint 1 runs on localhost only; hosting deferred. Owner must provision Render/Neon accounts and secrets."
+      "reason": "BQ-14: Sprint 1 runs on localhost only; hosting deferred. Owner must provision Render/Neon accounts and secrets. Superseded 2026-12-30 by AC-S3-F23-001-02 (S3-F23 ask sheet Q-13; decision in backend/docs/reviews/sprint3/02-approval-record-s3.md).",
+      "superseded_by": [
+        "AC-S3-F23-001-02"
+      ]
     },
     {
       "id": "AC-S1-F02-001-01",
@@ -25218,6 +25331,349 @@
         }
       ],
       "notes": "Accepted by the PO (33-approval-record-s2-f14.md). Tested on Finance's real readiness query (T139); PR #260."
+    },
+    {
+      "id": "AC-S3-F23-001-01",
+      "story_id": "US-S3-F23-001",
+      "kind": "positive",
+      "given_when_then": "Given A has provisioned the staging service and its secrets, when a commit becomes the tip of `main`, then the pipeline builds the root image for that exact commit and releases it to staging with no manual step; a commit that is no longer the tip of `main` when its release step starts is not released.",
+      "status": "ready",
+      "basis": "WBS",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-14 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S3-F23-001-02",
+      "story_id": "US-S3-F23-001",
+      "kind": "positive",
+      "given_when_then": "Given a staging release has started, when the pipeline's smoke check runs against the staging URL, then the deployment log records all of the following, separately from JUnit results: readiness returns HTTP 200 with `UP`; the API documentation is reachable; an unauthenticated `GET /api/rooms` returns 401; the commit SHA reported by the running release equals the released commit. Any one failing fails the run. (Proposed successor of `AC-S1-F01-010-02`.)",
+      "status": "ready",
+      "basis": "WBS",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-14 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S3-F23-001-03",
+      "story_id": "US-S3-F23-001",
+      "kind": "negative",
+      "given_when_then": "Given a running staging release, when a new release fails to start, fails readiness or fails the smoke check, then the pipeline run fails and names the failing check without printing any secret, and the previously running release keeps serving requests.",
+      "status": "ready",
+      "basis": "WBS",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-14 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S3-F23-001-04",
+      "story_id": "US-S3-F23-001",
+      "kind": "positive",
+      "given_when_then": "Given the staging URL, when a browser uses the application, then every page and API call is served over HTTPS with a valid certificate; session cookies carry `Secure`; and the configured allowed browser origin is exactly the staging origin (never `*`).",
+      "status": "ready",
+      "basis": "WBS",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-14 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S3-F23-001-05",
+      "story_id": "US-S3-F23-001",
+      "kind": "positive",
+      "given_when_then": "Given the staging configuration, when the repository, the built image and the deployment log are inspected, then no secret value (database password, signing keys, SMTP password, OAuth client secret, deploy hook, admin or demo passwords) appears in any of them; settings are read from the hosting environment only, and a missing required setting stops startup with a message naming the setting, never its value.",
+      "status": "ready",
+      "basis": "WBS",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-14 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S3-F23-002-01",
+      "story_id": "US-S3-F23-002",
+      "kind": "positive",
+      "given_when_then": "Given an empty staging database and the bootstrap administrator settings, when the first release starts, then the migrations create the whole schema, the initial System Administrator is created once and audited, and a later restart or release neither re-creates it nor repeats any migration.",
+      "status": "ready",
+      "basis": "TECHNICAL",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        }
+      ]
+    },
+    {
+      "id": "AC-S3-F23-002-02",
+      "story_id": "US-S3-F23-002",
+      "kind": "positive",
+      "given_when_then": "Given a staging database at release N, when release N+1 starts, then only its new changesets are applied, each completely or not at all; if one fails, release N+1 does not become live, the migration history records no partial changeset, and release N keeps serving.",
+      "status": "ready",
+      "basis": "TECHNICAL",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        }
+      ]
+    },
+    {
+      "id": "AC-S3-F23-002-03",
+      "story_id": "US-S3-F23-002",
+      "kind": "negative",
+      "given_when_then": "Given any environment, including staging, when the migrations run with the configuration the application ships with, then no demonstration or sample row is created by a migration; demo data enters only through the explicit seeding path of US-S3-F23-003.",
+      "status": "ready",
+      "basis": "TECHNICAL",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        }
+      ]
+    },
+    {
+      "id": "AC-S3-F23-003-01",
+      "story_id": "US-S3-F23-003",
+      "kind": "positive",
+      "given_when_then": "Given a migrated staging database, when the Operator runs the seeding, then the demo data set of `data-model.md` exists: at least one active account per staff role, students in each profile state, buildings, room types and rooms, and the records that let each Sprint 2 flow be shown whose routes are enabled on staging (a flow whose routes are off is reported as skipped, never faked); every demo account can sign in with its demo credentials.",
+      "status": "ready",
+      "basis": "WBS",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        }
+      ]
+    },
+    {
+      "id": "AC-S3-F23-003-02",
+      "story_id": "US-S3-F23-003",
+      "kind": "positive",
+      "given_when_then": "Given the demo data set, when it is inspected, then every person is fictional: names are invented, email addresses use a reserved non-deliverable domain, and student numbers, phone numbers and identity numbers are visibly synthetic; no real person's data appears.",
+      "status": "ready",
+      "basis": "WBS",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        }
+      ]
+    },
+    {
+      "id": "AC-S3-F23-003-03",
+      "story_id": "US-S3-F23-003",
+      "kind": "positive",
+      "given_when_then": "Given staging already holds the demo data, when the seeding runs again, then it completes without error and creates no duplicate.",
+      "status": "ready",
+      "basis": "WBS",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        }
+      ]
+    },
+    {
+      "id": "AC-S3-F23-003-04",
+      "story_id": "US-S3-F23-003",
+      "kind": "negative",
+      "given_when_then": "Given a target that is not the configured staging environment (a production profile, a local database, or any other URL), when the seeding is started against it, then it refuses before writing anything and says why.",
+      "status": "ready",
+      "basis": "WBS",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        }
+      ]
+    },
+    {
+      "id": "AC-S3-F23-003-05",
+      "story_id": "US-S3-F23-003",
+      "kind": "positive",
+      "given_when_then": "Given the demo accounts, when the repository and the pipeline logs are inspected, then no demo password appears; demo passwords come from the hosting or pipeline secrets and A gives them to the team out of band.",
+      "status": "ready",
+      "basis": "WBS",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        }
+      ]
+    },
+    {
+      "id": "AC-S3-F23-004-01",
+      "story_id": "US-S3-F23-004",
+      "kind": "positive",
+      "given_when_then": "Given the staging tier agreed in Q-01, when an external probe checks readiness at least every 10 minutes for 7 consecutive days, then the probe record shows at least 99% of probes `UP`, excluding announced deploy windows (Q-04, confirmed), and the probe log is kept as evidence.",
+      "status": "ready",
+      "basis": "WBS",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        }
+      ]
+    },
+    {
+      "id": "AC-S3-F23-004-02",
+      "story_id": "US-S3-F23-004",
+      "kind": "positive",
+      "given_when_then": "Given staging has received no traffic for at least one hour, when a tester opens the staging URL, then the sign-in page is usable within 10 seconds (Q-04, confirmed).",
+      "status": "ready",
+      "basis": "WBS",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        }
+      ]
+    },
+    {
+      "id": "AC-S3-F23-004-03",
+      "story_id": "US-S3-F23-004",
+      "kind": "positive",
+      "given_when_then": "Given staging data is damaged, when the Operator follows the runbook, then staging is back with the demo data set within 30 minutes, either by restoring to a point inside the provider's history window or by rebuilding (migrations plus seeding) on an empty database.",
+      "status": "ready",
+      "basis": "WBS",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        }
+      ]
+    },
+    {
+      "id": "AC-S3-F23-005-01",
+      "story_id": "US-S3-F23-005",
+      "kind": "positive",
+      "given_when_then": "Given A has set the SMTP settings (Gmail app password, port 587) on staging, when a staff password reset or a forgot-password request is made for an account whose address is a team-controlled mailbox, then the email arrives and its link points to the staging origin.",
+      "status": "ready",
+      "basis": "TECHNICAL",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        }
+      ]
+    },
+    {
+      "id": "AC-S3-F23-005-02",
+      "story_id": "US-S3-F23-005",
+      "kind": "positive",
+      "given_when_then": "Given A has registered the staging callback in the Google client and set the Google settings, when a signed-in user links Google and later signs in with it, then the callback completes on the staging origin and redirects to the staging frontend's result page; without the Google settings, the start endpoints answer 409 `GOOGLE_NOT_CONFIGURED`.",
+      "status": "ready",
+      "basis": "TECHNICAL",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        }
+      ]
+    },
+    {
+      "id": "AC-S3-F23-006-01",
+      "story_id": "US-S3-F23-006",
+      "kind": "positive",
+      "given_when_then": "Given fresh Render, Neon and GitHub settings, when A follows the runbook, then every required setting is named (never valued), every dashboard step is listed in order, and the runbook states the plan tier, its known limits (sleep, compute and storage quotas, blocked ports, memory) and the expected monthly cost.",
+      "status": "ready",
+      "basis": "TECHNICAL",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        }
+      ]
     }
   ],
   "code_links": [
@@ -55966,6 +56422,129 @@
         "AC-S2-F17-007-02"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S3-F23-001-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/ContainerImageIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.ContainerImageIT",
+      "method": "theImageServesTheCommitItWasBuiltFromWithoutCaching",
+      "ac_ids": [
+        "AC-S3-F23-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F23-001-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/hygiene/CiWorkflowTest.java",
+      "class_name": "vn.edu.hust.dmhust.hygiene.CiWorkflowTest",
+      "method": "imageSmokeJobBuildsAndChecksTheImage",
+      "ac_ids": [
+        "AC-S3-F23-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F23-001-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/hygiene/StagingDeploymentConfigTest.java",
+      "class_name": "vn.edu.hust.dmhust.hygiene.StagingDeploymentConfigTest",
+      "method": "deployWorkflowReleasesOnlyTheScannedTipOfMainAndChecksIt",
+      "ac_ids": [
+        "AC-S3-F23-001-01",
+        "AC-S3-F23-001-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F23-001-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/hygiene/StagingDeploymentConfigTest.java",
+      "class_name": "vn.edu.hust.dmhust.hygiene.StagingDeploymentConfigTest",
+      "method": "workflowsAndBlueprintHoldNoSecretValue",
+      "ac_ids": [
+        "AC-S3-F23-001-05",
+        "AC-S3-F23-003-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F23-001-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/hygiene/StagingDeploymentConfigTest.java",
+      "class_name": "vn.edu.hust.dmhust.hygiene.StagingDeploymentConfigTest",
+      "method": "blueprintRunsTheSharedDevProfileBehindTheReadinessHealthCheck",
+      "ac_ids": [
+        "AC-S3-F23-001-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F23-003-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/hygiene/StagingDeploymentConfigTest.java",
+      "class_name": "vn.edu.hust.dmhust.hygiene.StagingDeploymentConfigTest",
+      "method": "seedWorkflowIsManualAndTargetsOnlyTheStagingUrl",
+      "ac_ids": [
+        "AC-S3-F23-003-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F23-002-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/persistence/MigrationIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.persistence.MigrationIT",
+      "method": "emptyDatabaseGetsEveryChangesetOnceInOrderAndReportsReady",
+      "ac_ids": [
+        "AC-S3-F23-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F23-002-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/persistence/MigrationIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.persistence.MigrationIT",
+      "method": "restartAppliesNothing",
+      "ac_ids": [
+        "AC-S3-F23-002-01",
+        "AC-S3-F23-002-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F23-002-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/persistence/MigrationIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.persistence.MigrationIT",
+      "method": "aChangesetThatFailsHalfwayIsNeitherRecordedNorPartlyApplied",
+      "ac_ids": [
+        "AC-S3-F23-002-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F23-002-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/persistence/MigrationIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.persistence.MigrationIT",
+      "method": "defaultMigrationsCreateNoSampleRows",
+      "ac_ids": [
+        "AC-S3-F23-002-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F23-002-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/BootstrapIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.BootstrapIT",
+      "method": "anEmptyDatabaseGetsExactlyOneAdministratorWhoMustChangeThePassword",
+      "ac_ids": [
+        "AC-S3-F23-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F23-002-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/BootstrapIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.BootstrapIT",
+      "method": "aRestartWithTheSameOrAnotherEmailChangesNothingAndIsAuditedAsRejected",
+      "ac_ids": [
+        "AC-S3-F23-002-01"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
@@ -60908,6 +61487,126 @@
       ],
       "br_ids": [],
       "notes": "Existing unchanged PR workflow, draft PR62; real PostgreSQL RED artifact recorded, GREEN pending."
+    },
+    {
+      "id": "DELIVERY-S3-F23-001",
+      "path": ".github/workflows/staging-deploy.yml",
+      "kind": "cd-workflow",
+      "ac_ids": [
+        "AC-S3-F23-001-01",
+        "AC-S3-F23-001-02",
+        "AC-S3-F23-001-03",
+        "AC-S3-F23-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DELIVERY-S3-F23-002",
+      "path": "deploy/render/smoke.sh",
+      "kind": "smoke-script",
+      "ac_ids": [
+        "AC-S3-F23-001-02",
+        "AC-S3-F23-001-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DELIVERY-S3-F23-003",
+      "path": "render.yaml",
+      "kind": "render-blueprint",
+      "ac_ids": [
+        "AC-S3-F23-001-04",
+        "AC-S3-F23-001-05",
+        "AC-S3-F23-006-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DELIVERY-S3-F23-004",
+      "path": "Dockerfile",
+      "kind": "container-image",
+      "ac_ids": [
+        "AC-S3-F23-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DELIVERY-S3-F23-005",
+      "path": ".github/workflows/staging-seed.yml",
+      "kind": "seed-workflow",
+      "ac_ids": [
+        "AC-S3-F23-003-01",
+        "AC-S3-F23-003-04",
+        "AC-S3-F23-003-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DELIVERY-S3-F23-006",
+      "path": "deploy/staging/seed/seed_staging.py",
+      "kind": "seed-script",
+      "ac_ids": [
+        "AC-S3-F23-003-01",
+        "AC-S3-F23-003-02",
+        "AC-S3-F23-003-03",
+        "AC-S3-F23-003-04",
+        "AC-S3-F23-003-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DELIVERY-S3-F23-007",
+      "path": "deploy/staging/seed/demo_dataset.json",
+      "kind": "seed-data",
+      "ac_ids": [
+        "AC-S3-F23-003-01",
+        "AC-S3-F23-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DELIVERY-S3-F23-008",
+      "path": "deploy/staging/seed/tests/test_seed_staging.py",
+      "kind": "seed-unit-tests (python unittest, run by staging-seed.yml)",
+      "ac_ids": [
+        "AC-S3-F23-003-02",
+        "AC-S3-F23-003-03",
+        "AC-S3-F23-003-04",
+        "AC-S3-F23-003-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DELIVERY-S3-F23-009",
+      "path": "deploy/render/README.md",
+      "kind": "runbook",
+      "ac_ids": [
+        "AC-S3-F23-004-01",
+        "AC-S3-F23-004-02",
+        "AC-S3-F23-004-03",
+        "AC-S3-F23-005-01",
+        "AC-S3-F23-005-02",
+        "AC-S3-F23-006-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DELIVERY-S3-F23-010",
+      "path": "deploy/railway/Caddyfile",
+      "kind": "proxy-config",
+      "ac_ids": [
+        "AC-S3-F23-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DELIVERY-S3-F23-011",
+      "path": ".github/workflows/backend-ci.yml",
+      "kind": "ci-workflow",
+      "ac_ids": [
+        "AC-S3-F23-001-02"
+      ],
+      "br_ids": []
     }
   ],
   "source_documents": [
@@ -61029,6 +61728,42 @@
         }
       ],
       "notes": "Document-level source inventory only; derived Sprint 2 implementation ACs and executable coverage are not established."
+    },
+    {
+      "id": "SRC-S2-F17-REC11",
+      "status": "approved",
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint2/11-approval-record-s2-f17.md",
+          "locator": "# Approval record: S2-F17 question sheet, 2026-12-06"
+        }
+      ],
+      "notes": "S2-F17 decision record 11, cited by the S2-F17 registry entries through approval_ref. Listed here so the source lock covers it (record 22 K-2: A reviews records 11 to 13; the human who holds that authority runs trace.py lock). Document-level source inventory only.",
+      "approval_ref": "backend/docs/reviews/sprint2/11-approval-record-s2-f17.md#effect"
+    },
+    {
+      "id": "SRC-S2-F17-REC12",
+      "status": "approved",
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md",
+          "locator": "# Approval record: S2-F17 architect's and PO's answers, 2026-12-06"
+        }
+      ],
+      "notes": "S2-F17 decision record 12, cited by the S2-F17 registry entries through approval_ref. Listed here so the source lock covers it (record 22 K-2: A reviews records 11 to 13; the human who holds that authority runs trace.py lock). Document-level source inventory only.",
+      "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#effect"
+    },
+    {
+      "id": "SRC-S2-F17-REC13",
+      "status": "approved",
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint2/13-approval-record-s2-f17.md",
+          "locator": "# Approval record: S2-F17 design gate and platform questions, 2026-12-06"
+        }
+      ],
+      "notes": "S2-F17 decision record 13, cited by the S2-F17 registry entries through approval_ref. Listed here so the source lock covers it (record 22 K-2: A reviews records 11 to 13; the human who holds that authority runs trace.py lock). Document-level source inventory only.",
+      "approval_ref": "backend/docs/reviews/sprint2/13-approval-record-s2-f17.md#effect"
     }
   ]
 }
