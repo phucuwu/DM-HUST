@@ -1,3 +1,4 @@
+import { saveDetail } from './saveDetail'
 import { Building2 } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -20,6 +21,10 @@ type Action = 'deactivate' | 'reactivate' | 'delete' | null
 // AC-S1-F09-001-01, 002-02 to 002-04.
 export function BuildingPage() {
   const { buildingId = '' } = useParams()
+  return <BuildingDetail key={buildingId} buildingId={buildingId} />
+}
+
+function BuildingDetail({ buildingId }: { buildingId: string }) {
   const user = useCurrentUser()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
@@ -40,8 +45,7 @@ export function BuildingPage() {
         navigate(paths.buildings, { replace: true, state: { notice: housing.deleted } })
         return
       }
-      await setBuildingActive(building.data.id, action === 'reactivate')
-      await queryClient.invalidateQueries({ queryKey: housingKeys.buildings })
+      await saveDetail(queryClient, building.data, setBuildingActive(building.data.id, action === 'reactivate'))
       setNotice({ tone: 'success', text: action === 'reactivate' ? housing.reactivated : housing.deactivated })
     } catch (cause) {
       setNotice({ tone: 'danger', text: actionError(cause).notice ?? housing.notFound })
