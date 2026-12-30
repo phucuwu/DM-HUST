@@ -18,11 +18,12 @@ import vn.edu.hust.dmhust.modules.notification.contract.ApplicationOutcomeFeed;
 import vn.edu.hust.dmhust.platform.mail.MailPort;
 
 /**
- * Test-scope doubles of B's and D's feeds (S2-F17 T010). Until B and D deliver, the cross-owner
- * checks of these contracts are NOT RUN. C's {@code PostedBalanceQuery} is doubled here too (T025)
- * so that the HTTP tests choose the balances; the Finance tables are in the master changelog
- * (record 22 C-3), and {@code DebtReportPostedBalanceIT} and {@code ReminderPostedBalanceIT} run
- * against C's real implementation.
+ * Test-scope doubles of B's and D's feeds (S2-F17 T010), so that the tests of 2.08's own rules
+ * choose the outcomes. The real feeds are proven with the real producers' commands in {@code
+ * ApplicationNoticeIT} (B) and {@code AccommodationOutcomeFeedIT} (D). C's {@code
+ * PostedBalanceQuery} is doubled here too (T025) so that the HTTP tests choose the balances; the
+ * Finance tables are in the master changelog (record 22 C-3), and {@code DebtReportPostedBalanceIT}
+ * and {@code ReminderPostedBalanceIT} run against C's real implementation.
  */
 @TestConfiguration
 public class NotificationTestConfig {
@@ -40,7 +41,12 @@ public class NotificationTestConfig {
     return APPLICATIONS::readAfter;
   }
 
+  /**
+   * Primary over D's real feed ({@code AccommodationOutcomeFeedAdapter}, record 22 D-2), which
+   * {@code AccommodationOutcomeFeedIT} tests with the real 2.05 commands.
+   */
   @Bean
+  @Primary
   AccommodationOutcomeFeed fakeAccommodationOutcomeFeed() {
     return RESIDENCY::readAfter;
   }

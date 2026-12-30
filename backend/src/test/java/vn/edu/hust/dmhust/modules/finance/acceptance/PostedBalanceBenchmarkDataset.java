@@ -29,6 +29,7 @@ import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWri
 import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.AdjustmentWriteRepositoryAdapter;
 import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.EvidenceWriteRepositoryAdapter;
 import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.PublicationWriteRepositoryAdapter;
+import vn.edu.hust.dmhust.modules.finance.support.PaymentActionTestRows;
 import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
 
 /**
@@ -413,6 +414,11 @@ final class PostedBalanceBenchmarkDataset {
                   p.revision(),
                   p.postedAt()));
         count(chunk.getFirst().kind(), chunk.size());
+        // P-6: each synthetic receipt or reversal gets the F16 action it reconciles with.
+        chunk.stream()
+            .map(Posting::invoiceId)
+            .distinct()
+            .forEach(invoice -> PaymentActionTestRows.mirrorLedger(jdbc, invoice));
       });
     }
   }

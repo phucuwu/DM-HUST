@@ -125,4 +125,6 @@ Choices made where §2 to §4 left room (open to C-F16 review):
 - **Audit (P-5/AU-8).** One FINANCE / `FINANCE_STAFF` entry per committed action, target `PAYMENT_ACTION` / `actionId`: `PAYMENT_POSTED` (CONFIRM) or `PAYMENT_POSTING_CORRECTED` (REVERSE/MOVE), declared in `FinanceAudit.EVENT_TYPES` and in A's `AuditDeclarations` (AU-7 style). None for a replay or a refusal.
 - **FK parents.** C does not lock `student` rows; F16 locks the FK parents of every invoice owner it learned from its unlocked read (§3 step 1).
 
+**Update (record 31):** A built the minimal F16 part on `feat/s2-f16-minimal-receipt-actions`: the receipt and action tables, the real `ReceiptLock` and caller, the P-6 check and the joint tests ([payment-action-minimal-v1.md](payment-action-minimal-v1.md)); the still-effective amount now reads the action rows. The rest of this paragraph is the earlier state.
+
 Still open for C-F16 (T244): the real `ReceiptLock` and caller; **P-6** two-way check `RECEIPT/REVERSAL` ↔ F16 action rows in `PostedBalanceSql` (needs F16's table, so nothing is built); the joint tests of §5; whether F16 writes its own claim audit (then `PAYMENT_CLAIM_REJECTED` can be declared); retention of the replay rows (they are immutable and kept, like every Finance request row).

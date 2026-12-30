@@ -19,6 +19,7 @@ import vn.edu.hust.dmhust.modules.finance.contract.*;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWriteRepository.*;
 import vn.edu.hust.dmhust.modules.finance.infrastructure.housing.EffectiveHousingFactsAdapter;
 import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.*;
+import vn.edu.hust.dmhust.modules.finance.support.PaymentActionTestRows;
 import vn.edu.hust.dmhust.modules.housing.application.room.ReadRoomRentHistoryHandler;
 import vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.adapter.RoomRentHistoryReadRepositoryAdapter;
 import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
@@ -642,6 +643,7 @@ class GeneratedObligationGuardIT {
           List.of(posting(f, invoice, kind, amount, UUID.randomUUID())),
           List.of(),
           ISSUE.plusSeconds(60));
+      PaymentActionTestRows.mirrorLedger(f.jdbc, invoice);
     });
   }
 
