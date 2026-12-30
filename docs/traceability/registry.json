@@ -34980,6 +34980,15 @@
         "AC-S2-F15-007-02"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1401",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/JitOffRead.java",
+      "symbol": "JitOffRead#query",
+      "ac_ids": [
+        "AC-S2-F15-008-05"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -52668,6 +52677,36 @@
       "ac_ids": [
         "AC-S2-F15-002-08",
         "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-940",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/PostedBalanceJitOffIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.PostedBalanceJitOffIT",
+      "method": "readWithoutCallerTransactionRunsInItsOwnTransactionWithoutJitAndDoesNotLeak",
+      "ac_ids": [
+        "AC-S2-F15-008-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-941",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/PostedBalanceJitOffIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.PostedBalanceJitOffIT",
+      "method": "readInsideCallerTransactionLastsUntilThatTransactionEndsOnly",
+      "ac_ids": [
+        "AC-S2-F15-008-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-942",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/PostedBalanceJitOffIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.PostedBalanceJitOffIT",
+      "method": "invoiceAndAdjustmentReadsOfThePostedBasisAlsoRunWithoutJit",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
       ],
       "br_ids": []
     }

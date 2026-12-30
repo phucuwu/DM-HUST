@@ -559,7 +559,9 @@ class PostedBalanceQueryPerformanceIT {
     return new HikariDataSource(config);
   }
 
-  /** Records every call the producer makes on its JDBC port, so statements can be counted. */
+  /**
+   * Records every call the producer makes on its JDBC port with SQL, so statements can be counted.
+   */
   private static NamedParameterJdbcOperations recording(
       NamedParameterJdbcOperations target, List<Call> calls) {
     return (NamedParameterJdbcOperations)
@@ -574,7 +576,8 @@ class PostedBalanceQueryPerformanceIT {
                   if (a instanceof String s && sql == null) sql = s;
                   if (a instanceof SqlParameterSource p) params = p;
                 }
-              calls.add(new Call(method.getName(), sql, params));
+              // getJdbcOperations() carries no SQL: JIT-1 runs its SET LOCAL through it.
+              if (sql != null) calls.add(new Call(method.getName(), sql, params));
               try {
                 return method.invoke(target, args);
               } catch (InvocationTargetException e) {
