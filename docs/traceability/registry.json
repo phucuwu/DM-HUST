@@ -25630,7 +25630,7 @@
       "story_id": "US-S3-F19-005",
       "kind": "boundary",
       "given_when_then": "Given the production classes over 400 lines at the review commit (B-6), when the build runs, then a test fails if any of them grows or if any other production class exceeds 400 lines; the list of allowed large classes can only shrink.",
-      "status": "ready",
+      "status": "in_progress",
       "basis": "TECHNICAL",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
@@ -55584,6 +55584,26 @@
       "method": "aCheckedCorrectionKeepsItsOwnChanges",
       "ac_ids": [
         "AC-S3-F19-003-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F19-005-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/architecture/ClassSizeRatchetTest.java",
+      "class_name": "vn.edu.hust.dmhust.architecture.ClassSizeRatchetTest",
+      "method": "noProductionClassGrowsPastItsLimit",
+      "ac_ids": [
+        "AC-S3-F19-005-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F19-005-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/architecture/ClassSizeRatchetTest.java",
+      "class_name": "vn.edu.hust.dmhust.architecture.ClassSizeRatchetTest",
+      "method": "theAllowListOnlyNamesClassesThatStillNeedIt",
+      "ac_ids": [
+        "AC-S3-F19-005-01"
       ],
       "br_ids": []
     }

@@ -1,0 +1,13 @@
+# Production classes over 400 lines when S3-F19 added the ratchet (RF-11), with their size then.
+# ClassSizeRatchetTest: an entry may be lowered or removed, never raised or added.
+vn.edu.hust.dmhust.modules.accommodation.application.residency.ManageResidencyEventHandler 469
+vn.edu.hust.dmhust.modules.accommodation.application.residency.ManageResidencyHandler 449
+vn.edu.hust.dmhust.modules.application.infrastructure.persistence.adapter.ApplicationWriteRepositoryAdapter 476
+vn.edu.hust.dmhust.modules.finance.api.FinanceInvoiceController 459
+vn.edu.hust.dmhust.modules.finance.api.FinanceMeterController 451
+vn.edu.hust.dmhust.modules.finance.api.FinanceMeterImportController 432
+vn.edu.hust.dmhust.modules.finance.api.FinanceTariffController 519
+vn.edu.hust.dmhust.modules.finance.application.billing.ManageBillingIssueHandler 404
+vn.edu.hust.dmhust.modules.finance.application.billing.ManageMonthlyChargeAdmissionHandler 477
+vn.edu.hust.dmhust.modules.finance.application.metering.ManageReadingCorrectionHandler 483
+vn.edu.hust.dmhust.modules.identity.application.account.ManageAccountHandler 449
