@@ -53,7 +53,6 @@ function RequestForm() {
   const queryClient = useQueryClient()
   const [chosen, setChosen] = useState<CorrectableField[]>([])
   const [values, setValues] = useState<Partial<Record<CorrectableField, string>>>({})
-  const [reason, setReason] = useState('')
   const [errors, setErrors] = useState<FieldErrors<CorrectableField | 'reason' | 'fields'>>({})
   const [notice, setNotice] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -62,7 +61,7 @@ function RequestForm() {
   const toggle = (field: CorrectableField) =>
     setChosen((c) => (c.includes(field) ? c.filter((f) => f !== field) : [...c, field]))
 
-  const submit = async (event: FormEvent) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (busyRef.current) return
     const found: FieldErrors<CorrectableField | 'reason' | 'fields'> = {}
@@ -73,6 +72,7 @@ function RequestForm() {
       else if (field === 'email' && emailError(value)) found[field] = emailError(value)!
       else if (LIMITS[field] && value.length > LIMITS[field]) found[field] = pages.common.tooLong(LIMITS[field])
     }
+    const reason = String(new FormData(event.currentTarget).get('reason') ?? '')
     if (!reason.trim()) found.reason = pages.common.reasonRequired
     else if (reason.trim().length > 500) found.reason = pages.common.reasonTooLong
     setErrors(found)
@@ -139,7 +139,7 @@ function RequestForm() {
         ),
       )}
 
-      <TextInput label={pages.common.reason} name="reason" value={reason} error={errors.reason} onChange={(e) => setReason(e.target.value)} />
+      <TextInput label={pages.common.reason} name="reason" error={errors.reason} />
       <div className="sm:max-w-xs">
         <SubmitButton busy={busy} busyLabel={pages.correction.sending}>
           {pages.correction.send}
