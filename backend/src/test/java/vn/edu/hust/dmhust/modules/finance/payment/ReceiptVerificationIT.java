@@ -1026,16 +1026,29 @@ class ReceiptVerificationIT {
     assertThat(openNotice(first, secondNotice).getStatus()).isEqualTo(404);
     assertThat(openNotice(second, firstNotice).getStatus()).isEqualTo(404);
     assertThat(openNotice(outsider, firstNotice).getStatus()).isEqualTo(404);
-    for (var target :
-        List.of(
-            data(openNotice(first, firstNotice), 200),
-            data(openNotice(second, secondNotice), 200))) {
+    for (var owner : List.of(first, second)) {
+      boolean sourceOwner = owner.equals(first);
+      var target = data(openNotice(owner, sourceOwner ? firstNotice : secondNotice), 200);
       assertThat(target.propertyNames()).containsExactlyInAnyOrder("recordType", "recordRef");
       assertThat(target.path("recordType").asText()).isEqualTo("PAYMENT_ACTION");
       assertThat(target.path("recordRef").asText()).isEqualTo(action.toString());
-      assertThat(target.toString()).doesNotContain(bankId, reason, receipt.toString());
+      String link = "/api/me/payment-actions/" + target.path("recordRef").asText() + "/invoices";
+      var effects = data(read(link, owner), 200);
+      assertThat(effects.values()).hasSize(1);
+      var effect = effects.get(0);
+      UUID expected = sourceOwner ? firstInvoice : secondInvoice;
+      assertThat(effect.path("effect").asText()).isEqualTo(sourceOwner ? "REVERSED" : "CREDITED");
+      assertThat(effect.path("invoiceId").asText()).isEqualTo(expected.toString());
+      var detail = data(read("/api/me/invoices/" + effect.path("invoiceId").asText(), owner), 200);
+      assertThat(detail.path("id").asText()).isEqualTo(expected.toString());
+      assertThat(detail.toString())
+          .doesNotContain(
+              bankId,
+              reason,
+              receipt.toString(),
+              (sourceOwner ? secondInvoice : firstInvoice).toString());
+      assertThat(read(link, outsider).getStatus()).isEqualTo(404);
     }
-    // Opening a notice returns the agreed opaque target. Action-to-invoice resolution is separate.
     assertThat(summary(first, firstInvoice).path("outstandingVnd").asText()).isEqualTo("100");
     assertThat(summary(second, secondInvoice).path("outstandingVnd").asText()).isEqualTo("160");
   }

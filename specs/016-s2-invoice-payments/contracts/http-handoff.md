@@ -90,3 +90,11 @@ Example HTTP 404 for either an unknown or a foreign student resource. The propos
 ## Freeze and compatibility verification
 
 Review all schemas and media/status mappings with the HTTP consumer, C, A for the catalog and the lead. Verify the real cookie filter order, request replay, multipart size accounting and prior endpoint contract tests. Compare generated OpenAPI against this candidate per operation. Verify bank samples, exact money boundaries, exception re-linking, role revocation and per-owner correction disclosure with synthetic data before delivery. Recording this candidate does not certify its routes as shipped.
+
+## Resolve a payment notification to owned invoices
+
+For a notice whose record type is `PAYMENT_ACTION`, pass its record reference to `GET /api/me/payment-actions/{actionId}/invoices`. The action ID is a UUID. The server uses the session cookie and `STUDENT_PAYMENT_OWN_READ` to identify the active approved student. This GET takes no request body or pagination parameters. Existing cookie and origin rules apply. The result is ordered by invoice ID and then effect for ties.
+
+A successful response contains a data array such as `[{"invoiceId":"80000000-0000-4000-8000-000000000001","effect":"REVERSED"}]`. Open each permitted invoice through `GET /api/me/invoices/{id}`. A move can return both REVERSED and CREDITED when the same student owns both invoices. Different owners receive only their own leg. A reversal without a repost returns only REVERSED.
+
+Malformed UUIDs return 400, missing authentication returns 401 and an ineligible subject receives 403. A foreign or unknown action returns the same 404. The contract also declares 500 and 503. This additive read preserves the existing notice payload and the existing invoice detail route. See `readMyPaymentActionInvoices` in the feature OpenAPI and the confirmation in `plan-gate.md`.
