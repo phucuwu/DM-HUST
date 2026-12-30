@@ -8,7 +8,7 @@ import { LoadingState } from '../../shared/ui/LoadingState'
 import { paths } from '../auth/permissions'
 import { useOccupancyReport } from './api'
 import { cell, rowClass } from './helpers'
-import { Table } from './shared'
+import { ReportTable, Table } from './shared'
 import { EmptyState } from '../../shared/ui/EmptyState'
 import { PageTitle } from '../../shared/ui/PageTitle'
 
@@ -34,6 +34,7 @@ export function OccupancyPage() {
     const next = new URLSearchParams(params)
     if (value) next.set(key, value)
     else next.delete(key)
+    next.delete('page')
     setParams(next)
   }
 
@@ -87,8 +88,12 @@ export function OccupancyPage() {
               {report.data.rooms.length === 0 ? (
                 <EmptyState>{housing.empty}</EmptyState>
               ) : (
-                <Table head={[housing.field.building, housing.field.floor, housing.field.roomNumber, housing.field.status, housing.field.roomType, ...measureHead, housing.occupancy.allocatable]}>
-                  {report.data.rooms.map((r) => (
+                <ReportTable
+                  key={`${roomStatus}:${building}`}
+                  rows={report.data.rooms}
+                  head={[housing.field.building, housing.field.floor, housing.field.roomNumber, housing.field.status, housing.field.roomType, ...measureHead, housing.occupancy.allocatable]}
+                >
+                  {(r) => (
                     <tr key={`${r.building}-${r.roomNumber}`} className={rowClass}>
                       <td className={cell}>{r.building}</td>
                       <td className={`${cell} tabular-nums`}>{r.floor}</td>
@@ -114,8 +119,8 @@ export function OccupancyPage() {
                         {r.allocatableNow === null ? '—' : r.allocatableNow ? housing.occupancy.yes : housing.occupancy.no}
                       </td>
                     </tr>
-                  ))}
-                </Table>
+                  )}
+                </ReportTable>
               )}
             </div>
           </>
