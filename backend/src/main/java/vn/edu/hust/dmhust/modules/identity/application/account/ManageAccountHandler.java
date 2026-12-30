@@ -168,17 +168,23 @@ public class ManageAccountHandler implements AccountLifecycle, AccountAdministra
     CurrentAccount account =
         identity.current().orElseThrow(IdentityErrorCode.AUTH_REQUIRED::toException);
     validatePasswordChange(currentPassword, newPassword);
+    // Read without locking and run Argon2id outside the transaction so a row lock and pooled
+    // connection are never held across password hashing (same pattern as signIn).
+    String stored =
+        readAccounts
+            .findPasswordHashById(account.accountId())
+            .orElseThrow(IdentityErrorCode.AUTH_REQUIRED::toException);
+    if (!hasher.matches(currentPassword, stored)) {
+      throw incorrectCurrentPassword();
+    }
     String newHash = hasher.hash(newPassword);
     transaction.executeWithoutResult(status -> {
-      String stored =
+      String lockedHash =
           accounts
               .lockPasswordHash(account.accountId())
               .orElseThrow(IdentityErrorCode.AUTH_REQUIRED::toException);
-      if (!hasher.matches(currentPassword, stored)) {
-        throw IdentityErrorCode.validation(
-            List.of(
-                new ValidationError(
-                    "currentPassword", "INCORRECT", "The current password is incorrect.")));
+      if (!stored.equals(lockedHash)) {
+        throw incorrectCurrentPassword();
       }
       Instant now = clock.instant();
       // An expired temporary password is refused as the current password too (P-01).
@@ -213,6 +219,13 @@ public class ManageAccountHandler implements AccountLifecycle, AccountAdministra
               null,
               values));
     });
+  }
+
+  private static DomainException incorrectCurrentPassword() {
+    return IdentityErrorCode.validation(
+        List.of(
+            new ValidationError(
+                "currentPassword", "INCORRECT", "The current password is incorrect.")));
   }
 
   /**

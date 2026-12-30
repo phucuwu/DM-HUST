@@ -117,6 +117,28 @@ class PreApprovalAllowlistFilterTest {
     assertThat(passes(filter, "GET", "/api/student-profiles")).isFalse();
   }
 
+  @Test
+  @Tag("AC-S1-F02-013-01")
+  void allowlistedAndPublicOperationsNeverQueryTheStudentGate() throws Exception {
+    StudentAccessGate gate = org.mockito.Mockito.mock(StudentAccessGate.class);
+    org.mockito.Mockito.when(gate.stateFor(org.mockito.ArgumentMatchers.any()))
+        .thenReturn(ProfileGateState.PENDING);
+    PreApprovalAllowlistFilter filter =
+        new PreApprovalAllowlistFilter(
+            gate, new ObjectMapper(), Set.of("POST /api/auth/refresh", "POST /api/auth/login"));
+    signIn(Classification.STUDENT, RoleCode.STUDENT);
+
+    for (String[] allowed : ALLOWED) {
+      assertThat(passes(filter, allowed[0], allowed[1])).as(allowed[0] + " " + allowed[1]).isTrue();
+    }
+    assertThat(passes(filter, "POST", "/api/auth/refresh")).isTrue();
+    assertThat(passes(filter, "POST", "/api/auth/login")).isTrue();
+    org.mockito.Mockito.verifyNoInteractions(gate);
+
+    assertThat(passes(filter, "GET", "/api/me/home")).isFalse();
+    org.mockito.Mockito.verify(gate).stateFor(org.mockito.ArgumentMatchers.any());
+  }
+
   private static PreApprovalAllowlistFilter filter(StudentAccessGate gate) {
     return new PreApprovalAllowlistFilter(gate, new ObjectMapper());
   }

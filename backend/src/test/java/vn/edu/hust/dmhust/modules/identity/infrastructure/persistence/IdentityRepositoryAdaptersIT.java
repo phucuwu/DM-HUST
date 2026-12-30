@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
+import vn.edu.hust.dmhust.modules.identity.application.port.read.AccountReadRepository;
 import vn.edu.hust.dmhust.modules.identity.application.port.read.RefreshOwnerRow;
 import vn.edu.hust.dmhust.modules.identity.application.port.read.SessionReadRepository;
 import vn.edu.hust.dmhust.modules.identity.domain.LockoutPolicy;
@@ -34,6 +35,7 @@ class IdentityRepositoryAdaptersIT extends PostgresIT {
 
   private static final Instant T = Instant.parse("2026-11-21T08:00:00Z");
 
+  @Autowired AccountReadRepository accountRead;
   @Autowired AccountWriteRepository accountWrite;
   @Autowired SessionWriteRepository sessionWrite;
   @Autowired SessionReadRepository sessionRead;
@@ -179,6 +181,10 @@ class IdentityRepositoryAdaptersIT extends PostgresIT {
   @Tag("BR-AUTH-75")
   void anOrdinaryRequestTouchesALiveSessionAndReturnsItsAccount() {
     UUID account = account();
+    jdbc.update(
+        "INSERT INTO account_role (account_id, role_code, classification, assigned_at)"
+            + " VALUES (?, 'STUDENT', 'STUDENT', now())",
+        account);
     UUID session = session(account);
 
     Optional<SessionAccount> touched = sessionWrite.touchSession(session, account, T);
@@ -186,7 +192,18 @@ class IdentityRepositoryAdaptersIT extends PostgresIT {
     assertThat(touched).isPresent();
     assertThat(touched.get().classification()).isEqualTo("STUDENT");
     assertThat(touched.get().mustChangePassword()).isFalse();
+    assertThat(touched.get().roleCodes()).containsExactly("STUDENT");
     assertThat(lastActivity(session)).isEqualTo(T);
+    assertThat(accountRead.findSummaryById(account))
+        .get()
+        .satisfies(s -> {
+          assertThat(s.loginEmail()).isEqualTo(account + "@example.test");
+          assertThat(s.roleCodes()).containsExactly("STUDENT");
+        });
+    assertThat(accountRead.findContactById(account))
+        .get()
+        .satisfies(c -> assertThat(c.loginEmail()).isEqualTo(account + "@example.test"));
+    assertThat(accountRead.findPasswordHashById(account)).contains("{argon2}x");
   }
 
   @Test

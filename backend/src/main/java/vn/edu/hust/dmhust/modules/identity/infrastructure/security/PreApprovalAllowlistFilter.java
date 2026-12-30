@@ -69,8 +69,8 @@ public final class PreApprovalAllowlistFilter extends OncePerRequestFilter {
     Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
     if (authentication instanceof DmsAuthentication dms
         && dms.account().classification() == Classification.STUDENT
-        && !approved(dms.account())
-        && !allowed(request.getMethod() + " " + path(request))) {
+        && !allowed(request.getMethod() + " " + path(request))
+        && !approved(dms.account())) {
       IdentityErrorCode code = IdentityErrorCode.PROFILE_NOT_APPROVED;
       EnvelopeWriter.write(
           mapper, response, HttpServletResponse.SC_FORBIDDEN, code.name(), code.message());
