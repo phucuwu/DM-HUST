@@ -72405,6 +72405,28 @@
         "AC-S2-F13-005-06"
       ],
       "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-211",
+      "path": "backend/src/main/resources/db/changelog/finance/020-finance-invoice-issued-indexes.xml",
+      "changeset": "finance-index-invoice-issued-at-id",
+      "kind": "index",
+      "ac_ids": [
+        "AC-S2-F15-008-03",
+        "AC-S2-F15-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-212",
+      "path": "backend/src/main/resources/db/changelog/finance/020-finance-invoice-issued-indexes.xml",
+      "changeset": "finance-index-invoice-issued-rev",
+      "kind": "index",
+      "ac_ids": [
+        "AC-S2-F15-008-03",
+        "AC-S2-F15-008-04"
+      ],
+      "br_ids": []
     }
   ],
   "design_links": [

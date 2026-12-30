@@ -44,6 +44,7 @@ final class FinanceSchemaFixtureSupport {
           "018-finance-financial-reference.xml",
           "019-finance-hot-path-indexes.xml",
           "020-finance-billing-batch.xml",
+          "020-finance-invoice-issued-indexes.xml",
           "021-finance-guard-read-indexes.xml",
           "023-finance-payment-receipt-action.xml",
           "024-finance-payment-claims.xml",
