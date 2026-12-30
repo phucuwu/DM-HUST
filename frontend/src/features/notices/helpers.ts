@@ -19,8 +19,8 @@ export function noticeTarget({ recordType, recordRef }: NoticeTarget): string | 
     case 'RESIDENCY_EVENT':
       return paths.myRoom
     case 'INVOICE':
-      // The issue notice names the invoice id; a reminder names its reference, which has no page.
-      return UUID.test(recordRef) ? paths.myInvoice(ref) : null
+      // The issue notice names the invoice id; a reminder names its reference, so it opens the list.
+      return UUID.test(recordRef) ? paths.myInvoice(ref) : paths.myInvoices
     default:
       return null
   }

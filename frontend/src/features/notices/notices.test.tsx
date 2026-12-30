@@ -145,9 +145,17 @@ describe('US-S2-F26-002 open a notice and mark it read', () => {
     expect(of('POST', `/api/me/notices/${NOTICE_INVOICE}/open`)).toHaveLength(1)
   })
 
+  it('AC-S2-F26-002-01 opens the invoice list from a reminder that names the invoice reference', async () => {
+    const { app, user } = open('/thong-bao', AN)
+    addPaymentsDemo()
+    Object.assign(noticeData.notices.find((n) => n.id === NOTICE_INVOICE)!, { recordRef: 'INV-2026-12-0001' })
+    await user.click((await screen.findAllByRole('button', { name: new RegExp(`^${INVOICE_TEXT}`) }))[0])
+    await waitFor(() => expect(app.location()).toBe('/hoa-don'))
+    expect(of('POST', `/api/me/notices/${NOTICE_INVOICE}/open`)).toHaveLength(1)
+  })
+
   it.each([
     [INVOICE_TEXT, NOTICE_INVOICE, 'Điều chỉnh phí', 'ADJUSTMENT', 'ADJ-2026-12-0001'],
-    [INVOICE_TEXT, NOTICE_INVOICE, 'Hóa đơn', 'INVOICE', 'INV-2026-12-0001'],
   ])('AC-S2-F26-002-03 keeps the student on the list for "%s" when the record has no page', async (label, id, type, recordType, recordRef) => {
     const { app, user } = open('/thong-bao', AN)
     Object.assign(noticeData.notices.find((n) => n.id === id)!, { recordType, recordRef })
