@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { APP_REJECTED, APP_SUBMITTED, INTAKE_OPEN } from '../mocks/applications'
 import { BUILDING_B5, ROOM_B5_305, TYPE_8 } from '../mocks/housing'
 import { addResidencyDemo, RESERVED_THAO } from '../mocks/residency'
+import { addNoticesDemo } from '../mocks/notices'
 import { signInAs } from '../mocks/state'
 import { renderApp } from './renderApp'
 
@@ -15,6 +16,7 @@ const STUDENT = 'an.nv213001@sis.hust.edu.vn'
 const MANAGER = 'ha.pt@ktx.hust.edu.vn'
 const ACCOMMODATION = 'huy.dq@ktx.hust.edu.vn'
 const ADMIN = 'long.bd@ktx.hust.edu.vn'
+const FINANCE = 'lan.vt@ktx.hust.edu.vn'
 
 const ROUTES: [string, string, string | null][] = [
   ['P01', '/dang-nhap', null],
@@ -53,6 +55,10 @@ const ROUTES: [string, string, string | null][] = [
   ['S2-F24', '/can-xu-ly', ACCOMMODATION],
   ['S2-F24', '/can-xu-ly?list=overstay', ACCOMMODATION],
   ['S2-F24', '/hoan-tat-tra-phong', ACCOMMODATION],
+  ['S2-F26', '/thong-bao', STUDENT],
+  ['S2-F26', '/thu-gui-loi', ACCOMMODATION],
+  ['S2-F26', '/bao-cao-cong-no', FINANCE],
+  ['S2-F26', '/lich-su-thay-doi', FINANCE],
 ]
 
 async function violations(root: Element) {
@@ -68,6 +74,7 @@ async function violations(root: Element) {
 describe('US-S3-F20-005 accessible pages', () => {
   it.each(ROUTES)('AC-S3-F20-005-02 %s %s has no serious or critical axe violation', async (id, path, account) => {
     if (id === 'S2-F24') addResidencyDemo()
+    if (id === 'S2-F26') addNoticesDemo()
     if (account) signInAs(account)
     const { container } = renderApp(path)
     await screen.findByRole('heading', { level: 1 }, { timeout: 5000 })

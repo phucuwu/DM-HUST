@@ -1,5 +1,5 @@
 import { notices, text } from '../messages'
-import { BadgeCheck, BedDouble, Bell, Building2, CalendarCog, CalendarDays, CalendarX, ChartColumnBig, ClipboardCheck, ClipboardList, DoorOpen, FilePen, FileText, History, House, KeyRound, LogIn, MailWarning, MessageSquareWarning, ReceiptText, TriangleAlert, UserRound, Users, type LucideIcon } from 'lucide-react'
+import { BadgeCheck, BedDouble, Bell, Building2, CalendarCog, CalendarDays, CalendarX, ChartColumnBig, ClipboardCheck, ClipboardList, DoorOpen, FilePen, FileText, History, House, KeyRound, LogIn, MailWarning, MessageSquareWarning, ReceiptText, ScrollText, TriangleAlert, UserRound, Users, type LucideIcon } from 'lucide-react'
 import { NavLink } from 'react-router'
 import { paths, type NavItem } from '../../features/auth/permissions'
 
@@ -27,6 +27,7 @@ const icons: Record<string, LucideIcon> = {
   [paths.notices]: Bell,
   [paths.noticeFailures]: MailWarning,
   [paths.debtReport]: ReceiptText,
+  [paths.auditHistory]: ScrollText,
 }
 
 // `unread`: the number of unread notices, shown at "Thông báo".

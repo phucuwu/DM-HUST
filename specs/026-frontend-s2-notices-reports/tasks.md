@@ -32,8 +32,8 @@ Tests first, one Vitest test per AC, its name starting with the AC ID. **Gate**:
 
 ## Phase 5: Audit history (US-008)
 
-- [ ] T014 Tests AC-S2-F26-008-01 to 008-04 in `features/audit/audit.test.tsx`
-- [ ] T015 `features/audit/api.ts`, `AuditHistoryPage.tsx`; route and menu entry (S)
+- [x] T014 Tests AC-S2-F26-008-01 to 008-04 in `features/audit/audit.test.tsx`
+- [x] T015 `features/audit/api.ts`, `AuditHistoryPage.tsx`; route and menu entry (S)
 
 ## Phase 6: Checks
 
