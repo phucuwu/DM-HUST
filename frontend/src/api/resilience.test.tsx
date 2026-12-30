@@ -13,7 +13,9 @@ import {
   setApiListener,
   type ApiEvent,
 } from './client'
-import { DEFAULT_CSRF_TIMEOUT_MS } from './csrf'
+import { DEFAULT_CSRF_TIMEOUT_MS, fetchCsrfToken } from './csrf'
+import { login } from '../features/auth/api'
+import { MOCK_PASSWORD } from '../mocks/fixtures'
 
 // S3-F20 DEF-04: a stalled server must end in an error the user can act on, never a hang or a
 // forced sign-out.
@@ -159,5 +161,21 @@ describe('US-S3-F20-003 keep the web client usable when the network or server fa
     await expect(request('/api/me')).rejects.toMatchObject({ status: 0, code: 'NETWORK_ERROR' })
     expect(released).toBe(true)
     expect(events).toEqual([])
+  })
+
+  it('AC-S3-F20-003-02 settles the shared CSRF fetch when its error body stalls, and the next unsafe request fetches again', async () => {
+    configureApiTimeouts({ csrfMs: 50 })
+    let attempt = 0
+    server.use(
+      http.get('/api/auth/csrf', ({ request: req }) => {
+        attempt += 1
+        return attempt === 1 ? stalledBody(req.signal, 500) : undefined
+      }),
+    )
+    const started = performance.now()
+    await expect(fetchCsrfToken()).rejects.toMatchObject({ status: 0, code: 'NETWORK_ERROR' })
+    expect(performance.now() - started).toBeLessThan(1500)
+    await expect(login('an.nv213001@sis.hust.edu.vn', MOCK_PASSWORD)).resolves.toMatchObject({ email: 'an.nv213001@sis.hust.edu.vn' })
+    expect(attempt).toBe(2)
   })
 })

@@ -1,3 +1,4 @@
+import { boundedFetch } from './boundedFetch'
 import { csrfToken, fetchCsrfToken, setCsrfTimeoutMs } from './csrf'
 import { ApiError, ErrorCode } from './errors'
 import type { Envelope } from './types'
@@ -182,47 +183,21 @@ async function send(path: string, options: RequestOptions): Promise<Response> {
   if (options.body !== undefined && !form) headers['Content-Type'] = 'application/json'
   if (options.background) headers['X-Background-Request'] = 'true'
 
-  const timeoutMs = options.timeoutMs ?? requestTimeoutMs
-  const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), timeoutMs)
-  const onCallerAbort = () => controller.abort()
-  if (options.signal) {
-    if (options.signal.aborted) {
-      clearTimeout(timer)
-      throw new ApiError(0, ErrorCode.NETWORK_ERROR, 'Request aborted')
-    }
-    options.signal.addEventListener('abort', onCallerAbort, { once: true })
+  if (options.signal?.aborted) throw new ApiError(0, ErrorCode.NETWORK_ERROR, 'Request aborted')
+  if (method !== 'GET') {
+    const token = await csrfToken()
+    if (token) headers['X-XSRF-TOKEN'] = token
   }
-
-  try {
-    if (method !== 'GET') {
-      const token = await csrfToken()
-      if (token) headers['X-XSRF-TOKEN'] = token
-    }
-    const response = await fetch(withQuery(path, options.query), {
+  return boundedFetch(
+    withQuery(path, options.query),
+    {
       method,
       headers,
       credentials: 'include',
-      signal: controller.signal,
       body: form ?? (options.body === undefined ? undefined : JSON.stringify(options.body)),
-    })
-    // The body is read here, while the time limit and the caller's signal still apply: a server
-    // that sends headers and then stalls must not hang the page or hold the refresh lock.
-    return await buffered(response)
-  } catch (cause) {
-    if (cause instanceof ApiError) throw cause
-    throw new ApiError(0, ErrorCode.NETWORK_ERROR, 'Network error')
-  } finally {
-    clearTimeout(timer)
-    options.signal?.removeEventListener('abort', onCallerAbort)
-  }
-}
-
-// A copy of the response whose body is already in memory. Statuses without a body keep none.
-async function buffered(response: Response): Promise<Response> {
-  const init = { status: response.status, statusText: response.statusText, headers: response.headers }
-  if ([204, 205, 304].includes(response.status)) return new Response(null, init)
-  return new Response(await response.arrayBuffer(), init)
+    },
+    { timeoutMs: options.timeoutMs ?? requestTimeoutMs, signal: options.signal },
+  )
 }
 
 function withQuery(path: string, query: RequestOptions['query']): string {

@@ -1,4 +1,5 @@
 // The backend sets XSRF-TOKEN (not HttpOnly); every unsafe request echoes it in X-XSRF-TOKEN (SD-05).
+import { boundedFetch } from './boundedFetch'
 import { ApiError, ErrorCode } from './errors'
 
 const COOKIE = 'XSRF-TOKEN'
@@ -28,19 +29,8 @@ export function fetchCsrfToken(timeoutMs = csrfTimeoutMs): Promise<void> {
 }
 
 async function runFetchCsrf(timeoutMs: number): Promise<void> {
-  const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), timeoutMs)
-  let response: Response
-  try {
-    response = await fetch('/api/auth/csrf', {
-      credentials: 'include',
-      signal: controller.signal,
-    })
-  } catch {
-    throw new ApiError(0, ErrorCode.NETWORK_ERROR, 'Network error')
-  } finally {
-    clearTimeout(timer)
-  }
+  // The deadline covers the error body too, so `pending` always settles (PR #298 review).
+  const response = await boundedFetch('/api/auth/csrf', { credentials: 'include' }, { timeoutMs })
   if (!response.ok) {
     throw await toCsrfError(response)
   }
