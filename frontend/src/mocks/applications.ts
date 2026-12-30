@@ -24,11 +24,16 @@ export const APP_SUBMITTED = id('f2000002', 2)
 export const APP_APPROVED = id('f2000003', 3)
 export const APP_WITHDRAWN = id('f2000004', 4)
 export const APP_APPEALED = id('f2000005', 5)
+export const APP_ON_LEAVE = id('f2000006', 6)
+export const APP_FIRST = id('f2000007', 7)
 export const APPEAL_PENDING_ID = id('f3000001', 1)
 
 const AN = { studentAccountId: 'a1f0c2d4-0001-4000-8000-000000000001', studentId: '20213001', studentName: 'Nguyễn Văn An' }
 const CHAU = { studentAccountId: 'a1f0c2d4-0005-4000-8000-000000000005', studentId: '20214502', studentName: 'Lê Minh Châu' }
 const OTHER = { studentAccountId: 'a1f0c2d4-0009-4000-8000-000000000009', studentId: '20219999', studentName: 'Nguyễn Thị Phương Thảo' }
+const VINH = { studentAccountId: 'a1f0c2d4-0010-4000-8000-000000000010', studentId: '20210110', studentName: 'Đỗ Quang Vinh' }
+const BAO = { studentAccountId: 'a1f0c2d4-0011-4000-8000-000000000011', studentId: '20220211', studentName: 'Hoàng Gia Bảo' }
+export const STUDENTS = { AN, CHAU, OTHER, VINH, BAO }
 const STAFF = 'b2e1d3c5-0002-4000-8000-000000000102'
 
 const DAY = 86_400_000
@@ -45,7 +50,7 @@ function intake(intakeId: string, name: string, opens: number, status: Intake['s
     stayStart: day(opens + 60),
     stayEnd: day(opens + 240),
     reviewDeadline: at(opens + 28),
-    allocationClosesAt: at(opens + 45),
+    allocationClosesAt: at(opens + 70),
     eligibilityText: 'Sinh viên đang học, hồ sơ cá nhân đã được duyệt.',
     documentRules: { DISABILITY: ['Giấy xác nhận khuyết tật'], FINANCIAL_HARDSHIP: ['Sổ hộ nghèo', 'Giấy xác nhận của xã, phường'] },
     rankingPolicy: 'SCORE_THEN_TIME',
@@ -201,6 +206,34 @@ export function resetApplications() {
       decidedAt: null,
     },
   ]
+}
+
+// Two more approved applications ahead in the queue (S2-F24).
+export function addQueue() {
+  applicationData.applications.push(
+    application({
+      id: APP_ON_LEAVE,
+      intakeId: INTAKE_CLOSED,
+      status: 'APPROVED',
+      who: VINH,
+      submitted: -54,
+      claimsDisability: true,
+      claimsHardship: true,
+      reviews: [review('APPROVED', { disabilityPoint: 1, hardshipPoint: 1, score: 2, decidedAt: at(-31) })],
+      queuePosition: 1,
+    }),
+    application({
+      id: APP_FIRST,
+      intakeId: INTAKE_CLOSED,
+      status: 'APPROVED',
+      who: BAO,
+      submitted: -52,
+      claimsHardship: true,
+      preferences: 'Tầng thấp, gần cầu thang',
+      reviews: [review('APPROVED', { hardshipPoint: 1, score: 1, decidedAt: at(-31) })],
+      queuePosition: 2,
+    }),
+  )
 }
 
 const last = <T,>(items: T[]): T | null => items[items.length - 1] ?? null
