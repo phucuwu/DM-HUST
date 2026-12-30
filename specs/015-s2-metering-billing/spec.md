@@ -33,6 +33,8 @@ The user has now explicitly confirmed the DOCX proposed directions and all five 
 
 **Status**: User-confirmed design directions; implementation admission remains blocked by concrete residuals and external gates. Historical draft/blocked AC statuses retained; no blanket implementation-spec approval inferred.
 
+**2026-12-30, [record 30](../../backend/docs/reviews/sprint2/30-approval-record-s2-f15.md):** the BA (through A) confirmed BR-RT-01, BR-S2-NOT-01 and BR-S2-NOT-02, so 003-03, 010-02 and 010-04 are `ready` too: 16 ACs `ready` in all.
+
 **2026-12-30, [record 29](../../backend/docs/reviews/sprint2/29-approval-record-s2-f15.md):** 13 ACs are `ready` (001-01, 001-02, 001-03, 001-05, 002-01 to 002-07, 003-01, 010-01), 010-03 is `deferred`, and 003-03, 010-02 and 010-04 wait only for the BA to confirm their draft BRs. The other ACs stay `blocked`. The record also agrees the readiness query (except R-5), obligation guard, receipt posting, batch and audit contracts, and decides Q-5 (no database cardinality constraint), Q-6 (B, no review note) and ROLL-1 (rollover correction in Sprint 2).
 
 **Audited HEAD**: `add93b272a0335ba1fd634bdfb4722e650742929`
@@ -371,9 +373,9 @@ Given accepted consumption and tariff history, When preparing a room utility cha
 
 #### AC-S2-F15-003-03 — No room rent or capacity override
 
-**Status**: `blocked`; **parent**: `US-S2-F15-003`; **kind**: positive; **basis**: `BR`. Existing source BRs constrain this scenario; BSP decisions refine Sprint 2 behavior.
+**Status**: `ready`; **parent**: `US-S2-F15-003`; **kind**: positive; **basis**: `BR`. Existing source BRs constrain this scenario; BSP decisions refine Sprint 2 behavior.
 
-**Blocker/review dependency**: BA confirmation of BR-RT-01 (wording approved by [record 29](../../backend/docs/reviews/sprint2/29-approval-record-s2-f15.md) Q-1).
+**Blocker/review dependency**: None. Ready by [record 30](../../backend/docs/reviews/sprint2/30-approval-record-s2-f15.md): the BA confirmed BR-RT-01 (wording approved by record 29).
 
 **BR links**: `BR-RM-39`, `BR-RT-01`, `BR-RT-09`
 
@@ -1020,9 +1022,9 @@ Given meter acceptance, tariff change, issuance or adjustment, When recorded, Th
 
 #### AC-S2-F15-010-02 — Consumer delivery failure leaves posting intact
 
-**Status**: `blocked`; **parent**: `US-S2-F15-010`; **kind**: positive; **basis**: `BR`. Existing source BRs constrain this scenario; BSP decisions refine Sprint 2 behavior.
+**Status**: `ready`; **parent**: `US-S2-F15-010`; **kind**: positive; **basis**: `BR`. Existing source BRs constrain this scenario; BSP decisions refine Sprint 2 behavior.
 
-**Blocker/review dependency**: BA confirmation of BR-S2-NOT-01 (F15-P00-06 settled by [record 29](../../backend/docs/reviews/sprint2/29-approval-record-s2-f15.md) CON-1; wording approved).
+**Blocker/review dependency**: None. Ready by [record 30](../../backend/docs/reviews/sprint2/30-approval-record-s2-f15.md): the BA confirmed BR-S2-NOT-01 (wording approved by record 29).
 
 **BR links**: `BR-S2-NOT-01`
 
@@ -1051,9 +1053,9 @@ Given records supporting issued charges/confirmed receipts and linked financial 
 
 #### AC-S2-F15-010-04 — Protect history and evidence retrieval
 
-**Status**: `blocked`; **parent**: `US-S2-F15-010`; **kind**: security; **basis**: `BR`. Existing source BRs constrain this scenario; BSP decisions refine Sprint 2 behavior.
+**Status**: `ready`; **parent**: `US-S2-F15-010`; **kind**: security; **basis**: `BR`. Existing source BRs constrain this scenario; BSP decisions refine Sprint 2 behavior.
 
-**Blocker/review dependency**: BA confirmation of BR-S2-NOT-02 (F15-P00-07/10 settled by [record 29](../../backend/docs/reviews/sprint2/29-approval-record-s2-f15.md) RET-1; wording approved).
+**Blocker/review dependency**: None. Ready by [record 30](../../backend/docs/reviews/sprint2/30-approval-record-s2-f15.md): the BA confirmed BR-S2-NOT-02 (wording approved by record 29).
 
 **BR links**: `BR-S2-NOT-02`
 
