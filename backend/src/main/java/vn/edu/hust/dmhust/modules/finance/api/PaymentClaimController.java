@@ -135,7 +135,12 @@ public class PaymentClaimController {
 
   @Operation(
       operationId = "submitPaymentClaim",
-      parameters = @Parameter(name = "X-XSRF-TOKEN", in = ParameterIn.HEADER, required = true),
+      parameters =
+          @Parameter(
+              name = "X-XSRF-TOKEN",
+              in = ParameterIn.HEADER,
+              required = true,
+              schema = @Schema(type = "string")),
       requestBody =
           @io.swagger.v3.oas.annotations.parameters.RequestBody(
               required = true,
@@ -223,7 +228,12 @@ public class PaymentClaimController {
 
   @Operation(
       operationId = "withdrawMyClaim",
-      parameters = @Parameter(name = "X-XSRF-TOKEN", in = ParameterIn.HEADER, required = true),
+      parameters =
+          @Parameter(
+              name = "X-XSRF-TOKEN",
+              in = ParameterIn.HEADER,
+              required = true,
+              schema = @Schema(type = "string")),
       responses = {
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
             responseCode = "200",

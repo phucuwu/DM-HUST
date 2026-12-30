@@ -466,7 +466,9 @@ class PaymentClaimIT {
     assertThat(actualForm.at("/properties/reportedAmountVnd/pattern"))
         .isEqualTo(expectedForm.at("/properties/reportedAmountVnd/pattern"));
     assertThat(actualForm.at("/properties/evidence/format").asText()).isEqualTo("binary");
+    var parameters = OpenApiContractSupport.parameters(actual);
     for (String path : List.of(submitPath, withdrawPath)) {
+      assertThat(parameters.get("POST " + path)).containsEntry("X-XSRF-TOKEN", "header:string");
       var actualClaim = OpenApiContractSupport.responseDataSchema(actual, "POST " + path, "200");
       var expectedClaim =
           OpenApiContractSupport.responseDataSchema(expected, "POST " + path, "200");
