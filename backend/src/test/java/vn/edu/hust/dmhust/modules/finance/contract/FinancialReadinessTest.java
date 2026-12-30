@@ -20,6 +20,7 @@ class FinancialReadinessTest {
 
   @Test
   @Tag("AC-S2-F15-009-01")
+  @Tag("AC-S2-F15-001-04")
   void theProjectionToDCarriesNoAmountOrInvoiceIdentity() {
     assertThat(FinancialReadiness.class.getRecordComponents())
         .extracting(RecordComponent::getName)
