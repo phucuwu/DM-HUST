@@ -52,9 +52,9 @@ Tests first, named with the AC ID. **Gate**: no code before T001 to T003. One sm
 
 **Independent test**: each callback outcome shows its text; sign-in and link leave for the returned address.
 
-- [ ] T021 [P] Tests AC-S2-F25-003-01 to 003-04 in `features/google/googleSignIn.test.tsx`
-- [ ] T022 [P] Tests AC-S2-F25-004-01 to 004-04 in `features/google/googleLink.test.tsx`
-- [ ] T023 `features/google/`; button in `LoginPage.tsx`; `shared/ui/UserMenu.tsx`; routes [S]
+- [x] T021 [P] Tests AC-S2-F25-003-01 to 003-04 in `features/google/googleSignIn.test.tsx`
+- [x] T022 [P] Tests AC-S2-F25-004-01 to 004-04 in `features/google/googleLink.test.tsx`
+- [x] T023 `features/google/`; button in `LoginPage.tsx`; `shared/ui/UserMenu.tsx`; routes [S]
 
 ## Phase 7: Check
 

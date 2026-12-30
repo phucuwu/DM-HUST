@@ -3,6 +3,7 @@ import { Link, useLocation, useSearchParams } from 'react-router'
 import { ErrorCode, isApiError } from '../../api/errors'
 import { accountArea, messageFor, text } from '../../shared/messages'
 import { AuthCard, Notice, PasswordInput, SubmitButton, TextInput } from '../../shared/ui/form'
+import { GoogleButton } from '../google/GoogleButton'
 import { paths } from './permissions'
 import { useAuth } from './useAuth'
 
@@ -84,6 +85,7 @@ export function LoginPage() {
         <SubmitButton busy={busy} busyLabel={text.login.busy}>
           {text.login.submit}
         </SubmitButton>
+        <GoogleButton />
 
         <Link to={paths.temporaryPasswordRequest} className="text-sm text-muted hover:text-foreground hover:underline">
           {accountArea.login.replacement}

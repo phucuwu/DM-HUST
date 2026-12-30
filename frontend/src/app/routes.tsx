@@ -26,6 +26,8 @@ import { RoomTypesPage } from '../features/housing/RoomTypesPage'
 import { RegisterPage } from '../features/auth/RegisterPage'
 import { useCurrentUser } from '../features/auth/useAuth'
 import { ConfirmReplacementPage } from '../features/recovery/ConfirmReplacementPage'
+import { GoogleAccountPage } from '../features/google/GoogleAccountPage'
+import { GoogleResultPage } from '../features/google/GoogleResultPage'
 import { ForgotPasswordPage } from '../features/recovery/ForgotPasswordPage'
 import { ReplacementRequestPage } from '../features/recovery/ReplacementRequestPage'
 import { ResetPasswordPage } from '../features/recovery/ResetPasswordPage'
@@ -71,12 +73,14 @@ export function AppRoutes() {
       <Route path={paths.temporaryPasswordRequest} element={<ReplacementRequestPage />} />
       <Route path={paths.resetPassword} element={<ResetPasswordPage />} />
       <Route path={paths.temporaryPasswordConfirm} element={<ConfirmReplacementPage />} />
+      <Route path={paths.googleResult} element={<GoogleResultPage />} />
 
       <Route element={<RequireAuth />}>
         <Route element={<GateGuard />}>
           <Route element={<AppShell />}>
             <Route index element={<HomePage />} />
             <Route path={paths.changePassword} element={<ChangePasswordPage />} />
+            <Route path={paths.googleAccount} element={<GoogleAccountPage />} />
             <Route element={<RequireRole roles={['STUDENT']} />}>
               <Route path={paths.profile} element={<ProfilePage />} />
               <Route path={paths.correctionRequest} element={<CorrectionRequestPage />} />

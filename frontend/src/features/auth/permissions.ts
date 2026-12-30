@@ -102,6 +102,7 @@ const ROUTES: { path: string; roles: Rule; prefix?: boolean }[] = [
   { path: paths.students, roles: STAFF_ROLES, prefix: true },
   { path: paths.staffAccounts, roles: ['SYSTEM_ADMINISTRATOR'] },
   { path: paths.buildingAccess, roles: ACCOMMODATION_STAFF_ROLES },
+  { path: paths.googleAccount, roles: 'any' },
   { path: paths.buildings, roles: DIRECTORY_ROLES, prefix: true },
   { path: paths.roomTypes, roles: ROOM_TYPE_READERS, prefix: true },
   { path: paths.rooms, roles: DIRECTORY_ROLES, prefix: true },
