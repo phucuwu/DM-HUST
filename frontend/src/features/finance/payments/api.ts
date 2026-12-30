@@ -27,21 +27,31 @@ export const useExceptions = (page: number) =>
 export const useAccounts = (page: number) =>
   useQuery({ queryKey: [...paymentKeys.accounts, page], queryFn: () => list<ReceivingVersion>('/receiving-instructions', 'effectiveFrom,desc', page, 20) })
 
-// The first 100, to choose from.
+// Every record, to choose from: money must be able to reach the newest claim too.
+async function all<T extends { id: string }>(path: string, sort: string) {
+  const found = new Map<string, T>()
+  for (let page = 0, pages = 1; page < pages; page++) {
+    const next = await list<T>(path, sort, page, 100, true)
+    next.items.forEach((item) => found.set(item.id, item))
+    pages = next.totalPages
+  }
+  return { items: [...found.values()] }
+}
+
 export const useClaimChoices = () =>
-  useQuery({ queryKey: [...paymentKeys.claims, 'choices'], queryFn: () => list<QueueClaim>('/payment-claims', 'submittedAt,asc', 0, 100, true) })
+  useQuery({ queryKey: [...paymentKeys.claims, 'choices'], queryFn: () => all<QueueClaim>('/payment-claims', 'submittedAt,asc') })
 
 export const useExceptionChoices = () =>
-  useQuery({ queryKey: [...paymentKeys.exceptions, 'choices'], queryFn: () => list<ReceiptException>('/receipt-exceptions', 'openedAt,desc', 0, 100, true) })
+  useQuery({ queryKey: [...paymentKeys.exceptions, 'choices'], queryFn: () => all<ReceiptException>('/receipt-exceptions', 'openedAt,desc') })
 
 export const useAccountChoices = () =>
-  useQuery({ queryKey: [...paymentKeys.accounts, 'choices'], queryFn: () => list<ReceivingVersion>('/receiving-instructions', 'effectiveFrom,desc', 0, 100, true) })
+  useQuery({ queryKey: [...paymentKeys.accounts, 'choices'], queryFn: () => all<ReceivingVersion>('/receiving-instructions', 'effectiveFrom,desc') })
 
 export const useClaimInvoice = (id: string) =>
-  useQuery({ queryKey: [...paymentKeys.invoice, id], queryFn: () => finance<Invoice>(`/invoices/${id}`, quiet) })
+  useQuery({ queryKey: [...paymentKeys.invoice, id], queryFn: () => finance<Invoice>(`/invoices/${id}`, quiet), enabled: !!id })
 
 export const useClaimStudent = (id: string) =>
-  useQuery({ queryKey: ['payments', 'student', id], queryFn: () => request<StudentProfileView>(`/api/students/${id}`, quiet) })
+  useQuery({ queryKey: ['payments', 'student', id], queryFn: () => request<StudentProfileView>(`/api/students/${id}`, quiet), enabled: !!id })
 
 // Every 409 reads the lists again.
 export function useReload() {

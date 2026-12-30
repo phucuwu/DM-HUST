@@ -1527,6 +1527,8 @@ export const en: Dictionary = {
       reason: 'Reason for the correction',
       target: 'Move to a pending claim (optional)',
       noTarget: 'Do not move, only reverse',
+      targetFailed: 'The student and invoice of this claim could not be read. Choose it again.',
+      targetLoading: 'Reading the student and invoice that receive the money. Try again.',
       submit: 'Correct',
       detail: 'This posting will be reversed. It cannot be undone.',
       reversed: 'The posting was reversed. The receipt is on the list to resolve.',

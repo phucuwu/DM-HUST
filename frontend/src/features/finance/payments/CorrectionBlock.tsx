@@ -3,13 +3,15 @@ import { useLocation } from 'react-router'
 import type { PostingCorrection } from '../../../api/types'
 import { formatDate, formatVndText } from '../../../shared/format'
 import { pages, payments } from '../../../shared/messages'
+import { Field } from '../../../shared/ui/Field'
 import { SelectField } from '../../../shared/ui/fields'
 import { Notice, TextArea, TextInput } from '../../../shared/ui/form'
 import { card } from '../../applications/helpers'
 import { primary } from '../../housing/helpers'
 import { FinanceDialog } from '../FinanceDialog'
+import { StudentName } from '../names'
 import { useRequestId } from '../useRequestId'
-import { correctPosting, paymentKeys, useClaimChoices, useReload } from './api'
+import { correctPosting, paymentKeys, useClaimChoices, useClaimInvoice, useClaimStudent, useReload } from './api'
 import { UUID } from './helpers'
 
 type Result = { tone: 'success' | 'warning'; text: string }
@@ -31,11 +33,23 @@ export function CorrectionBlock() {
   // The invoice of the posting is known only when it came from a confirm result.
   const targets = (claims.data?.items ?? []).filter((c) => !from?.invoiceId || postingId !== from.postingId || c.invoiceId !== from.invoiceId)
 
+  // Two claims may report the same reference, amount and date, so the invoice and the student are shown.
+  const chosen = targets.find((c) => c.id === target)
+  const invoice = useClaimInvoice(chosen?.invoiceId ?? '')
+  const student = useClaimStudent(chosen?.studentAccountId ?? '')
+  const destination = chosen && (
+    <dl className="grid grid-cols-2 gap-3">
+      <Field label={payments.claims.student} value={<StudentName id={chosen.studentAccountId} student={student.data} />} />
+      <Field label={payments.claims.invoice} value={<span className="break-all">{invoice.data?.reference ?? chosen.invoiceId}</span>} />
+    </dl>
+  )
+
   const ask = () => {
     const found: Record<string, string> = {}
     if (!postingId.trim()) found.postingId = pages.common.required
     else if (!UUID.test(postingId.trim())) found.postingId = payments.problem.code
     if (!reason.trim()) found.reason = pages.common.required
+    if (target && !(invoice.data && student.data)) found.target = invoice.isError || student.isError ? t.targetFailed : t.targetLoading
     setErrors(found)
     setResult(null)
     if (Object.keys(found).length === 0) setAsking(true)
@@ -80,14 +94,21 @@ export function CorrectionBlock() {
         allowEmpty={false}
         options={{ '': t.noTarget, ...Object.fromEntries(targets.map((c) => [c.id, `${c.reportedReference} · ${formatVndText(c.reportedAmountVnd)} · ${formatDate(c.reportedDate)}`])) }}
         value={target}
+        error={errors.target}
         onChange={(e) => setTarget(e.target.value)}
       />
+      {destination}
       <div>
         <button type="button" className={primary} onClick={ask}>
           {t.submit}
         </button>
       </div>
-      {asking && <FinanceDialog title={t.title} detail={<p>{t.detail}</p>} confirmLabel={t.submit} danger send={send} onDone={done} onClose={close} />}
+      {asking && <FinanceDialog title={t.title} detail={
+            <div className="grid gap-3">
+              <p>{t.detail}</p>
+              {destination}
+            </div>
+          } confirmLabel={t.submit} danger send={send} onDone={done} onClose={close} />}
     </section>
   )
 }

@@ -1563,6 +1563,8 @@ export const payments = {
     reason: 'Lý do đính chính',
     target: 'Chuyển sang yêu cầu đang chờ (không bắt buộc)',
     noTarget: 'Không chuyển, chỉ đảo',
+    targetFailed: 'Chưa đọc được sinh viên và hóa đơn của yêu cầu này. Hãy chọn lại.',
+    targetLoading: 'Đang đọc sinh viên và hóa đơn nhận tiền. Hãy thử lại.',
     submit: 'Đính chính',
     detail: 'Khoản ghi nhận này sẽ bị đảo. Không thể hoàn tác.',
     reversed: 'Đã đảo khoản ghi nhận. Giao dịch đã được đưa vào danh sách cần xử lý.',
