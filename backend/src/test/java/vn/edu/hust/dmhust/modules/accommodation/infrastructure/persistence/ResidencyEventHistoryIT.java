@@ -7,6 +7,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,6 +36,7 @@ class ResidencyEventHistoryIT extends AccommodationIT {
   @Autowired EntityManager entityManager;
 
   @Test
+  @Tag("AC-S2-F14-007-01")
   @Transactional
   void unionMatchesLegacyOrQueryAcrossLinkedMovesCorrectionsReversalsAndTies() {
     UUID student = fixtures.student();

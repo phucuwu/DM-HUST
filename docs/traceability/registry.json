@@ -55078,6 +55078,16 @@
         "AC-S2-F14-009-03"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-007-28",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/ResidencyEventHistoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.persistence.ResidencyEventHistoryIT",
+      "method": "unionMatchesLegacyOrQueryAcrossLinkedMovesCorrectionsReversalsAndTies",
+      "ac_ids": [
+        "AC-S2-F14-007-01"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
@@ -58277,6 +58287,98 @@
       "kind": "liquibase-changeset",
       "ac_ids": [
         "AC-S2-F14-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F14-038",
+      "path": "backend/src/main/resources/db/changelog/accommodation/021-accommodation-hot-path-indexes.xml",
+      "changeset": "accommodation-021-residency-event-target-index",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F14-007-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F14-039",
+      "path": "backend/src/main/resources/db/changelog/accommodation/021-accommodation-hot-path-indexes.xml",
+      "changeset": "accommodation-021-cancellation-request-assignment-submitted-index",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F14-004-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F14-040",
+      "path": "backend/src/main/resources/db/changelog/accommodation/021-accommodation-hot-path-indexes.xml",
+      "changeset": "accommodation-021-room-assignment-overstaying-index",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F14-007-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F13-008",
+      "path": "backend/src/main/resources/db/changelog/application/013-application-hot-path-indexes.xml",
+      "changeset": "application-013-application-student-submitted-index",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F13-003-01",
+        "AC-S2-F13-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F13-009",
+      "path": "backend/src/main/resources/db/changelog/application/013-application-hot-path-indexes.xml",
+      "changeset": "application-013-appeal-application-filed-index",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F13-008-01",
+        "AC-S2-F13-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F13-010",
+      "path": "backend/src/main/resources/db/changelog/application/013-application-hot-path-indexes.xml",
+      "changeset": "application-013-appeal-pending-application-index",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F13-002-09"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F13-011",
+      "path": "backend/src/main/resources/db/changelog/application/013-application-hot-path-indexes.xml",
+      "changeset": "application-013-appeal-status-filed-index",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F13-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F13-012",
+      "path": "backend/src/main/resources/db/changelog/application/013-application-hot-path-indexes.xml",
+      "changeset": "application-013-application-intake-submitted-index",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F13-005-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F13-013",
+      "path": "backend/src/main/resources/db/changelog/application/013-application-hot-path-indexes.xml",
+      "changeset": "application-013-application-intake-status-submitted-index",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F13-005-06"
       ],
       "br_ids": []
     }

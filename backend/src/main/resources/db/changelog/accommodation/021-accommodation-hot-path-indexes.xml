@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
+  TRACE: US-S2-F14-004 AC-S2-F14-004-04 US-S2-F14-007 AC-S2-F14-007-01 AC-S2-F14-007-03
   Measured hot-path indexes for accommodation queries:
   - residency_event.target_event_id (partial, non-null) for ResidencyEventJpaRepository.historyOf
   - cancellation_request (assignment_id, submitted_at DESC, id ASC) for requestsOf and ofAssignment
@@ -12,7 +13,7 @@
     xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
         https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
 
-  <changeSet id="accommodation-018-residency-event-target-index" author="dms-accommodation">
+  <changeSet id="accommodation-021-residency-event-target-index" author="dms-accommodation">
     <sql>
       CREATE INDEX ix_residency_event_target
         ON residency_event (target_event_id) WHERE target_event_id IS NOT NULL;
@@ -20,7 +21,7 @@
     <rollback>DROP INDEX ix_residency_event_target;</rollback>
   </changeSet>
 
-  <changeSet id="accommodation-018-cancellation-request-assignment-submitted-index" author="dms-accommodation">
+  <changeSet id="accommodation-021-cancellation-request-assignment-submitted-index" author="dms-accommodation">
     <sql>
       CREATE INDEX ix_cancellation_request_assignment_submitted
         ON cancellation_request (assignment_id, submitted_at DESC, id ASC);
@@ -28,7 +29,7 @@
     <rollback>DROP INDEX ix_cancellation_request_assignment_submitted;</rollback>
   </changeSet>
 
-  <changeSet id="accommodation-018-room-assignment-overstaying-index" author="dms-accommodation">
+  <changeSet id="accommodation-021-room-assignment-overstaying-index" author="dms-accommodation">
     <sql>
       CREATE INDEX ix_room_assignment_overstaying
         ON room_assignment (reserved_until, id)
