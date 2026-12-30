@@ -1,4 +1,4 @@
-import type { BillingBatch, ChargeLine, ImportRow, Invoice, Meter, MeterAssignment, Reading, Tariff } from '../api/types'
+import type { BalanceReference, BillingBatch, ChargeLine, ImportRow, Invoice, InvoiceAdjustment, Meter, MeterAssignment, Reading, Tariff } from '../api/types'
 import { ROOM_B5_305 } from './housing'
 
 // Finance data behind the mock API (S2-F27). Rebuilt by resetFinance().
@@ -34,6 +34,8 @@ export interface MockImport {
 export type MockInvoice = Omit<Invoice, 'financialReference'>
 
 export interface FinanceData {
+  references: BalanceReference[]
+  adjustments: InvoiceAdjustment[]
   batches: BillingBatch[]
   invoices: MockInvoice[]
   // Students the next preparation cannot complete, or has nothing to charge.
@@ -83,6 +85,28 @@ export function mockLines(billingMonth: string): ChargeLine[] {
   ]
 }
 
+export function mockInvoice(studentAccountId: string, billingMonth: string, seed: Partial<MockInvoice> = {}): MockInvoice {
+  return {
+    id: crypto.randomUUID(),
+    studentAccountId,
+    billingMonth,
+    reference: `HD-${billingMonth.slice(0, 7)}-${String(financeData.invoices.length + 1).padStart(4, '0')}`,
+    issuedAt: mockNow().toISOString(),
+    dueDate: '2026-12-25',
+    originalTotalVnd: '438700',
+    netAdjustmentsVnd: '0',
+    netReceiptsVnd: '0',
+    outstandingVnd: '438700',
+    creditVnd: '0',
+    complete: true,
+    revision: '1',
+    lines: mockLines(billingMonth),
+    knownAmounts: { netAdjustmentsVnd: '0', netReceiptsVnd: '0', outstandingVnd: '438700', creditVnd: '0' },
+    completenessReasons: [],
+    ...seed,
+  }
+}
+
 export function resetFinance() {
   financeData.clock = null
   financeData.replays = new Map()
@@ -104,6 +128,8 @@ export function resetFinance() {
   financeData.imports = []
   financeData.batches = []
   financeData.invoices = []
+  financeData.adjustments = []
+  financeData.references = []
   financeData.incomplete = []
   financeData.noCharge = []
   financeData.readings = []

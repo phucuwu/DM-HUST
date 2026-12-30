@@ -1,6 +1,6 @@
 import { http, HttpResponse, type HttpHandler } from 'msw'
 import type { BillingBatch, ImportRow } from '../api/types'
-import { financeData, mockLines, mockNow, type MockImport } from './finance'
+import { financeData, mockInvoice, mockLines, mockNow, type MockImport } from './finance'
 import { currentAccount, mockState } from './state'
 
 // Follows the controllers of modules/finance (statuses, closed bodies, replay, revisions). Mock only.
@@ -213,30 +213,40 @@ function issue(body: { expectedRevision: string; dueDate: string }, { batchId }:
     c.state = 'ISSUED'
     const id = crypto.randomUUID()
     invoiceIds.push(id)
-    financeData.invoices.push({
-      id,
-      studentAccountId: c.studentAccountId,
-      billingMonth: batch.billingMonth,
-      reference: `HD-${batch.billingMonth.slice(0, 7)}-${String(financeData.invoices.length + 1).padStart(4, '0')}`,
-      issuedAt: mockNow().toISOString(),
-      dueDate: body.dueDate,
-      originalTotalVnd: c.totalVnd!,
-      netAdjustmentsVnd: '0',
-      netReceiptsVnd: '0',
-      outstandingVnd: c.totalVnd,
-      creditVnd: '0',
-      complete: true,
-      revision: '1',
-      lines: c.lines,
-      knownAmounts: { netAdjustmentsVnd: '0', netReceiptsVnd: '0', outstandingVnd: c.totalVnd, creditVnd: '0' },
-      completenessReasons: [],
-    })
+    financeData.invoices.push(mockInvoice(c.studentAccountId, batch.billingMonth, { id, dueDate: body.dueDate, originalTotalVnd: c.totalVnd!, outstandingVnd: c.totalVnd, lines: c.lines, knownAmounts: { netAdjustmentsVnd: '0', netReceiptsVnd: '0', outstandingVnd: c.totalVnd, creditVnd: '0' } }))
   }
   batch.revision = crypto.randomUUID()
   return { batchId, revision: batch.revision, invoiceIds, noChargeResultIds }
 }
 
+// The figures of now, unless a retained reference is asked for.
+function referenceOf(request: Request) {
+  const query = new URL(request.url).searchParams
+  const id = query.get('referenceId')
+  if (!id) {
+    const current = { id: crypto.randomUUID(), asOf: mockNow().toISOString(), ledgerRevision: '1' }
+    financeData.references.push(current)
+    return current
+  }
+  return financeData.references.find((r) => r.id === id) ?? missing()
+}
+
 export const financeHandlers: HttpHandler[] = [
+  read('/invoices', (_, request) => {
+    const query = new URL(request.url).searchParams
+    const reference = referenceOf(request)
+    const items = financeData.invoices
+      .filter((i) => !query.get('billingMonth') || i.billingMonth === query.get('billingMonth'))
+      .filter((i) => !query.get('studentAccountId') || i.studentAccountId === query.get('studentAccountId'))
+      .sort((a, b) => a.issuedAt.localeCompare(b.issuedAt) * (query.get('sort') === 'issuedAt,asc' ? 1 : -1))
+      .map((i) => ({ ...i, financialReference: reference }))
+    return { ...paged(items, request), financialReference: reference }
+  }),
+  read('/invoices/:invoiceId', ({ invoiceId }, request) => ({ ...(financeData.invoices.find((i) => i.id === invoiceId) ?? missing()), financialReference: referenceOf(request) })),
+  read('/invoices/:invoiceId/adjustments', ({ invoiceId }, request) => {
+    const reference = referenceOf(request)
+    return { ...paged(financeData.adjustments.filter((a) => a.invoiceId === invoiceId), request), financialReference: reference }
+  }),
   command<{ billingMonth: string; studentAccountIds: string[] }>('/billing-batches', 201, ['requestId', 'billingMonth', 'studentAccountIds'], prepare),
   read('/billing-batches/:batchId', ({ batchId }) => batchOf(batchId)),
   command<{ expectedRevision: string; dueDate: string }>('/billing-batches/:batchId/issue', 200, ['requestId', 'expectedRevision', 'dueDate'], issue),

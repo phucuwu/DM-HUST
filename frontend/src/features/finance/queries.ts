@@ -19,6 +19,16 @@ export function useStudents(ids: string[]) {
   return new Map(ids.map((id, i) => [id, results[i].data]))
 }
 
+// A number is a student number, anything else a name.
+export function useStudentLookup(search: string, page: number, size: number, enabled = true) {
+  const query = /^\d+$/.test(search) ? { studentId: search } : { name: search || undefined }
+  return useQuery({
+    queryKey: ['students', 'lookup', search, page, size],
+    queryFn: () => request<Page<StudentProfileView>>('/api/students', { query: { ...query, page, size } }),
+    enabled,
+  })
+}
+
 // All meters, for choosing one and for showing identifiers.
 export function useAllMeters() {
   return useQuery({

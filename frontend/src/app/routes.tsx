@@ -33,6 +33,7 @@ import { ClearancesPage } from '../features/residency/staff/ClearancesPage'
 import { WorkListsPage } from '../features/residency/staff/WorkListsPage'
 import { FinanceGate } from '../features/finance/FinanceGate'
 import { ImportPage } from '../features/finance/ImportPage'
+import { InvoicePage } from '../features/finance/InvoicePage'
 import { InvoicesPage } from '../features/finance/InvoicesPage'
 import { MeterPage } from '../features/finance/MeterPage'
 import { MetersPage } from '../features/finance/MetersPage'
@@ -122,6 +123,7 @@ export function AppRoutes() {
                 <Route path={paths.readings} element={<ReadingsPage />} />
                 <Route path={`${paths.readings}/nhap/:importId`} element={<ImportPage />} />
                 <Route path={paths.invoices} element={<InvoicesPage />} />
+                <Route path={`${paths.invoices}/:invoiceId`} element={<InvoicePage />} />
               </Route>
             </Route>
             <Route element={<RequireRole roles={DASHBOARD_ROLES} />}>

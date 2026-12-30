@@ -41,8 +41,8 @@ Tests first, one Vitest test per AC named with its ID. No code before T001 to T0
 
 ## Phase 5: Invoices (US-008)
 
-- [ ] T019 [US8] Tests AC-S2-F27-008-01 to 008-04 in `features/finance/invoices.test.tsx`
-- [ ] T020 [US8] `InvoicesPage.tsx`, `InvoicePage.tsx` with mocks
+- [x] T019 [US8] Tests AC-S2-F27-008-01 to 008-04 in `features/finance/invoices.test.tsx`
+- [x] T020 [US8] `InvoicesPage.tsx`, `InvoicePage.tsx` with mocks
 
 ## Phase 6: Past balances and readings (US-009, US-010)
 

@@ -1,7 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
-import { request } from '../../api/client'
-import type { Page, StudentProfileView } from '../../api/types'
 import { finance as t, pages, text } from '../../shared/messages'
 import { EmptyState } from '../../shared/ui/EmptyState'
 import { ErrorState } from '../../shared/ui/ErrorState'
@@ -9,16 +6,7 @@ import { Pager } from '../../shared/ui/fields'
 import { TextInput } from '../../shared/ui/form'
 import { LoadingState } from '../../shared/ui/LoadingState'
 import { button } from '../housing/helpers'
-
-// A number is a student number, anything else a name.
-export function useStudentLookup(search: string, page: number, size: number, enabled = true) {
-  const query = /^\d+$/.test(search) ? { studentId: search } : { name: search || undefined }
-  return useQuery({
-    queryKey: ['students', 'lookup', search, page, size],
-    queryFn: () => request<Page<StudentProfileView>>('/api/students', { query: { ...query, page, size } }),
-    enabled,
-  })
-}
+import { useStudentLookup } from './queries'
 
 export function StudentSearch({ onSearch }: { onSearch: (search: string) => void }) {
   const [typed, setTyped] = useState('')
