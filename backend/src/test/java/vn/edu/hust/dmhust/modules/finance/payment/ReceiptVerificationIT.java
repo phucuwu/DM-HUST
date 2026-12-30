@@ -12,6 +12,7 @@ import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.sql.Timestamp;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -51,6 +52,8 @@ import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
 import vn.edu.hust.dmhust.modules.identity.application.session.ManageSessionHandler;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsJwtCodec;
+import vn.edu.hust.dmhust.modules.notification.application.notice.ManageNoticeHandler;
+import vn.edu.hust.dmhust.modules.notification.domain.NoticeSource;
 import vn.edu.hust.dmhust.support.LockWaits;
 import vn.edu.hust.dmhust.support.MutableClock;
 import vn.edu.hust.dmhust.support.MutableClockConfig;
@@ -84,6 +87,7 @@ class ReceiptVerificationIT {
   }
 
   @Autowired MockMvc mvc;
+  @Autowired ManageNoticeHandler notices;
   @Autowired JdbcTemplate jdbc;
   @Autowired vn.edu.hust.dmhust.modules.finance.contract.FinancialOutcomeFeed outcomeFeed;
   @Autowired ObjectMapper json;
@@ -916,6 +920,140 @@ class ReceiptVerificationIT {
         .isEqualTo(OpenApiContractSupport.responseCodes(expected));
     assertThat(OpenApiContractSupport.parameters(actual))
         .isEqualTo(OpenApiContractSupport.parameters(expected));
+  }
+
+  @Test
+  @Tag("AC-S2-F16-006-02")
+  @Tag("BR-S2-NOT-01")
+  @Tag("BR-S2-NOT-02")
+  void publishesPrivateReplaySafeOutcomes() throws Exception {
+    var reviewer = sessions.staff("f16-notice-reviewer", RoleCode.FINANCE_STAFF);
+    var first = approvedStudent("f16-notice-source", "STUDYING");
+    var second = approvedStudent("f16-notice-target", "STUDYING");
+    var outsider = approvedStudent("f16-notice-outsider", "STUDYING");
+    UUID firstInvoice = issue(first, LocalDate.of(2026, 11, 1), 100);
+    UUID secondInvoice = issue(second, LocalDate.of(2026, 12, 1), 200);
+    UUID sourceClaim = submit(first, firstInvoice, "40");
+    UUID targetClaim = submit(second, secondInvoice, "40");
+    String bankId = "FT-PRIVATE-" + UUID.randomUUID();
+    byte[] proof = pdf();
+    var original =
+        data(
+            confirm(
+                reviewer, sourceClaim, UUID.randomUUID(), bankId, "40", proof, "application/pdf"),
+            200);
+    UUID sourceAction = UUID.fromString(original.path("activePostingId").asText());
+    UUID receipt = UUID.fromString(original.path("receiptId").asText());
+    UUID request = UUID.randomUUID();
+    String reason = "Private correction " + UUID.randomUUID();
+    String correctedKind = "PAYMENT_POSTING_CORRECTED";
+    while (notices.poll(NoticeSource.FINANCE, 100) == 100) {
+      // Drain the original confirmation and all events already committed by this test class.
+    }
+    long before = outcomeFeed.readAfter(0, 100).highestPosition();
+
+    jdbc.execute(
+        "ALTER TABLE finance_outcome ADD CONSTRAINT f16_test_correction_outcome "
+            + "CHECK (type <> 'PAYMENT_POSTING_CORRECTED' OR owner <> '"
+            + second.accountId()
+            + "') NOT VALID");
+    try {
+      assertThat(correct(reviewer, sourceAction, request, reason, targetClaim).getStatus())
+          .isEqualTo(500);
+      assertThat(outcomeFeed.readAfter(before, 100).events()).isEmpty();
+      assertThat(notices.poll(NoticeSource.FINANCE, 100)).isZero();
+      assertThat(paymentNotices(first, correctedKind)).isEmpty();
+      assertThat(paymentNotices(second, correctedKind)).isEmpty();
+      assertThat(summary(first, firstInvoice).path("outstandingVnd").asText()).isEqualTo("60");
+      assertThat(summary(second, secondInvoice).path("outstandingVnd").asText()).isEqualTo("200");
+    } finally {
+      jdbc.execute("ALTER TABLE finance_outcome DROP CONSTRAINT f16_test_correction_outcome");
+    }
+
+    var committed = data(correct(reviewer, sourceAction, request, reason, targetClaim), 200);
+    UUID action =
+        jdbc.queryForObject(
+            "SELECT action_id FROM finance_active_receipt_posting WHERE receipt_id=?",
+            UUID.class,
+            receipt);
+    var published = outcomeFeed.readAfter(before, 100).events();
+    assertThat(published).hasSize(2);
+    assertThat(published.stream().map(event -> event.studentAccountId()))
+        .containsExactlyInAnyOrder(first.accountId(), second.accountId());
+    assertThat(published)
+        .allSatisfy(event -> {
+          assertThat(event.kind()).isEqualTo(correctedKind);
+          assertThat(event.recordType()).isEqualTo("PAYMENT_ACTION");
+          assertThat(event.recordRef()).isEqualTo(action.toString());
+          assertThat(event.recordedAt())
+              .isEqualTo(Instant.parse(committed.path("recordedAt").asText()));
+          assertThat(json.writeValueAsString(event))
+              .doesNotContain(
+                  bankId,
+                  reason,
+                  receipt.toString(),
+                  firstInvoice.toString(),
+                  secondInvoice.toString(),
+                  Base64.getEncoder().encodeToString(proof));
+        });
+    assertThat(paymentNotices(first, correctedKind)).isEmpty();
+    assertThat(paymentNotices(second, correctedKind)).isEmpty();
+
+    clock.advance(Duration.ofMinutes(5));
+    assertThat(notices.poll(NoticeSource.FINANCE, 100)).isEqualTo(2);
+    assertThat(data(correct(reviewer, sourceAction, request, reason, targetClaim), 200))
+        .isEqualTo(committed);
+    assertThat(notices.poll(NoticeSource.FINANCE, 100)).isZero();
+    assertThat(outcomeFeed.readAfter(before, 100).events()).isEqualTo(published);
+    assertThat(paymentNotices(first, "PAYMENT_CLAIM_CONFIRMED")).hasSize(1);
+    assertThat(paymentNotices(second, "PAYMENT_CLAIM_CONFIRMED")).isEmpty();
+    assertThat(paymentNotices(outsider, correctedKind)).isEmpty();
+
+    var firstNotices = paymentNotices(first, correctedKind);
+    var secondNotices = paymentNotices(second, correctedKind);
+    assertThat(firstNotices).hasSize(1);
+    assertThat(secondNotices).hasSize(1);
+    var firstNotice = firstNotices.getFirst();
+    var secondNotice = secondNotices.getFirst();
+    assertThat(firstNotice.toString())
+        .doesNotContain(
+            secondInvoice.toString(),
+            second.accountId().toString(),
+            secondNotice.path("id").asText());
+    assertThat(secondNotice.toString())
+        .doesNotContain(
+            firstInvoice.toString(), first.accountId().toString(), firstNotice.path("id").asText());
+    assertThat(openNotice(first, secondNotice).getStatus()).isEqualTo(404);
+    assertThat(openNotice(second, firstNotice).getStatus()).isEqualTo(404);
+    assertThat(openNotice(outsider, firstNotice).getStatus()).isEqualTo(404);
+    for (var target :
+        List.of(
+            data(openNotice(first, firstNotice), 200),
+            data(openNotice(second, secondNotice), 200))) {
+      assertThat(target.propertyNames()).containsExactlyInAnyOrder("recordType", "recordRef");
+      assertThat(target.path("recordType").asText()).isEqualTo("PAYMENT_ACTION");
+      assertThat(target.path("recordRef").asText()).isEqualTo(action.toString());
+      assertThat(target.toString()).doesNotContain(bankId, reason, receipt.toString());
+    }
+    // Opening a notice returns the agreed opaque target. Action-to-invoice resolution is separate.
+    assertThat(summary(first, firstInvoice).path("outstandingVnd").asText()).isEqualTo("100");
+    assertThat(summary(second, secondInvoice).path("outstandingVnd").asText()).isEqualTo("160");
+  }
+
+  private List<JsonNode> paymentNotices(TestSessions.Session owner, String kind) throws Exception {
+    return data(read("/api/me/notices", owner), 200).path("items").values().stream()
+        .filter(notice -> kind.equals(notice.path("kind").asText()))
+        .toList();
+  }
+
+  private MockHttpServletResponse openNotice(TestSessions.Session actor, JsonNode notice)
+      throws Exception {
+    return mvc.perform(
+            post("/api/me/notices/" + notice.path("id").asText() + "/open")
+                .cookie(actor.cookie(), new Cookie("XSRF-TOKEN", CSRF))
+                .header("X-XSRF-TOKEN", CSRF))
+        .andReturn()
+        .getResponse();
   }
 
   private JsonNode summary(TestSessions.Session owner, UUID invoice) throws Exception {
