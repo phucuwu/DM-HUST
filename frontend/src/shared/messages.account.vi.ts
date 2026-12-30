@@ -86,6 +86,7 @@ export const accountAreaVi = {
     roles: 'Vai trò',
     role: 'Vai trò',
     status: 'Trạng thái',
+    statuses: { ACTIVE: 'Đang hoạt động', INACTIVE: 'Đã vô hiệu hóa' },
     all: 'Tất cả',
     search: 'Tìm',
     empty: 'Không tìm thấy tài khoản nào.',

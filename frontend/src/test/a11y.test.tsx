@@ -53,6 +53,11 @@ const ROUTES: [string, string, string | null][] = [
   ['S2-F24', '/can-xu-ly', ACCOMMODATION],
   ['S2-F24', '/can-xu-ly?list=overstay', ACCOMMODATION],
   ['S2-F24', '/hoan-tat-tra-phong', ACCOMMODATION],
+  ['S2-F25', '/quen-mat-khau', null],
+  ['S2-F25', '/yeu-cau-mat-khau-tam', null],
+  ['S2-F25', '/reset-password?token=mock-link-usable', null],
+  ['S2-F25', '/temporary-password/confirm?token=mock-link-usable', null],
+  ['S2-F25', '/tai-khoan-can-bo', ADMIN],
 ]
 
 async function violations(root: Element) {

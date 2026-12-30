@@ -44,6 +44,7 @@ import { CorrectionQueuePage } from '../features/review/CorrectionQueuePage'
 import { ReviewQueuePage } from '../features/review/ReviewQueuePage'
 import { SearchPage } from '../features/students/SearchPage'
 import { StudentPage } from '../features/students/StudentPage'
+import { StaffAccountsPage } from '../features/staffAccounts/StaffAccountsPage'
 import { AppShell } from '../shared/ui/AppShell'
 import { NotFoundPage } from '../shared/ui/NotFoundPage'
 
@@ -89,6 +90,7 @@ export function AppRoutes() {
             </Route>
             <Route element={<RequireRole roles={['SYSTEM_ADMINISTRATOR']} />}>
               <Route path={paths.corrections} element={<CorrectionQueuePage />} />
+              <Route path={paths.staffAccounts} element={<StaffAccountsPage />} />
             </Route>
             <Route element={<RequireRole roles={STAFF_ROLES} />}>
               <Route path={paths.students} element={<SearchPage />} />

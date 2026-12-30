@@ -1,5 +1,5 @@
 import type { Me, Role } from '../../api/types'
-import { applications, housing, residency, text } from '../../shared/messages'
+import { accountArea, applications, housing, residency, text } from '../../shared/messages'
 
 // What each role may open and see in the menu, from backend/docs/ba/access-control-matrix.md and
 // the field matrix in specs/003-student-accounts/spec.md. Only pages that exist are listed
@@ -100,6 +100,7 @@ const ROUTES: { path: string; roles: Rule; prefix?: boolean }[] = [
   { path: paths.review, roles: [PROFILE_REVIEWER] },
   { path: paths.corrections, roles: ['SYSTEM_ADMINISTRATOR'] },
   { path: paths.students, roles: STAFF_ROLES, prefix: true },
+  { path: paths.staffAccounts, roles: ['SYSTEM_ADMINISTRATOR'] },
   { path: paths.buildings, roles: DIRECTORY_ROLES, prefix: true },
   { path: paths.roomTypes, roles: ROOM_TYPE_READERS, prefix: true },
   { path: paths.rooms, roles: DIRECTORY_ROLES, prefix: true },
@@ -115,6 +116,7 @@ const NAV: (NavItem & { roles: Rule })[] = [
   { to: paths.students, get label() { return text.nav.students }, roles: STAFF_ROLES },
   { to: paths.review, get label() { return text.nav.review }, roles: [PROFILE_REVIEWER] },
   { to: paths.corrections, get label() { return text.nav.corrections }, roles: ['SYSTEM_ADMINISTRATOR'] },
+  { to: paths.staffAccounts, get label() { return accountArea.nav.staffAccounts }, roles: ['SYSTEM_ADMINISTRATOR'] },
   { to: paths.intakeAdmin, get label() { return applications.nav.intakeAdmin }, roles: ACCOMMODATION_STAFF_ROLES },
   { to: paths.reviewList, get label() { return applications.nav.review }, roles: ACCOMMODATION_STAFF_ROLES },
   { to: paths.appeals, get label() { return applications.nav.appeals }, roles: ACCOMMODATION_STAFF_ROLES },

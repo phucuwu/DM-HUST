@@ -84,6 +84,7 @@ export const accountAreaEn = {
     roles: 'Roles',
     role: 'Role',
     status: 'Status',
+    statuses: { ACTIVE: 'Active', INACTIVE: 'Deactivated' },
     all: 'All',
     search: 'Search',
     empty: 'No accounts found.',

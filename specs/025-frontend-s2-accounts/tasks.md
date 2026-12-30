@@ -28,9 +28,9 @@ Tests first, named with the AC ID. **Gate**: no code before T001 to T003. One sm
 
 **Independent test**: an administrator filters the list, opens a row, creates an account and sees the password once; another role is refused.
 
-- [ ] T012 [P] Tests AC-S2-F25-005-01 to 005-03 in `features/staffAccounts/directory.test.tsx`
-- [ ] T013 [P] Tests AC-S2-F25-006-01 and 006-02 in `features/staffAccounts/create.test.tsx`
-- [ ] T014 `features/staffAccounts/` api, list page, detail dialog, create and one-time password dialogs; route and menu [S]
+- [x] T012 [P] Tests AC-S2-F25-005-01 to 005-03 in `features/staffAccounts/directory.test.tsx`
+- [x] T013 [P] Tests AC-S2-F25-006-01 and 006-02 in `features/staffAccounts/create.test.tsx`
+- [x] T014 `features/staffAccounts/` api, list page, detail dialog, create and one-time password dialogs; route and menu [S]
 
 ## Phase 4: US-007 and US-008 Roles and account state
 
