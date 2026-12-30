@@ -35233,6 +35233,84 @@
         "BR-RT-09",
         "BR-RT-14"
       ]
+    },
+    {
+      "id": "CODE-S2-F15-861",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageMonthlyChargeAdmissionHandler.java",
+      "symbol": "ManageMonthlyChargeAdmissionHandler#admit",
+      "ac_ids": [
+        "AC-S2-F15-004-01",
+        "AC-S2-F15-004-02",
+        "AC-S2-F15-004-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-862",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageMonthlyChargeAdmissionHandler.java",
+      "symbol": "ManageMonthlyChargeAdmissionHandler#admit",
+      "ac_ids": [
+        "AC-S2-F15-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-866",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageMonthlyChargeAdmissionHandler.java",
+      "symbol": "ManageMonthlyChargeAdmissionHandler#admit",
+      "ac_ids": [
+        "AC-S2-F15-004-04"
+      ],
+      "br_ids": [
+        "BR-RT-04",
+        "BR-RT-09",
+        "BR-RT-14"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-867",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageMonthlyChargeAdmissionHandler.java",
+      "symbol": "ManageMonthlyChargeAdmissionHandler#admit",
+      "ac_ids": [
+        "AC-S2-F15-006-02",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-863",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageMonthlyChargeAdmissionHandler.java",
+      "symbol": "ManageMonthlyChargeAdmissionHandler#recheck",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-03",
+        "BR-RT-15",
+        "BR-RT-16"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-864",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadMonthlyRentHandler.java",
+      "symbol": "ReadMonthlyRentHandler#detail",
+      "ac_ids": [
+        "AC-S2-F15-004-04"
+      ],
+      "br_ids": [
+        "BR-RT-04",
+        "BR-RT-09",
+        "BR-RT-14"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-865",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadMonthlyRentHandler.java",
+      "symbol": "ReadMonthlyRentHandler#detail",
+      "ac_ids": [
+        "AC-S2-F15-005-03"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -53645,6 +53723,167 @@
       ],
       "br_ids": [
         "BR-RT-16"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-004-401",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/MonthlyChargeAdmissionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.MonthlyChargeAdmissionIT",
+      "method": "aMidnightTransferAndACheckoutArePricedPerNightAndRoomThenIssued",
+      "ac_ids": [
+        "AC-S2-F15-004-01",
+        "AC-S2-F15-004-02",
+        "AC-S2-F15-004-04",
+        "AC-S2-F15-006-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-004-402",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/MonthlyChargeAdmissionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.MonthlyChargeAdmissionIT",
+      "method": "heldOnlyNoShowAndSameDayMonthsAreCompleteNoChargeThroughTheWiredBeans",
+      "ac_ids": [
+        "AC-S2-F15-004-01",
+        "AC-S2-F15-004-03",
+        "AC-S2-F15-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-401",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/MonthlyChargeAdmissionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.MonthlyChargeAdmissionIT",
+      "method": "theWiredBeanLeavesUtilityIncompleteForEveryBilledRoomEvenWithAnUnselectedCoResident",
+      "ac_ids": [
+        "AC-S2-F15-005-03",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-004-403",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/MonthlyChargeAdmissionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.MonthlyChargeAdmissionIT",
+      "method": "anOverstayKeepsBeingBilledAndFebruaryHasItsActualLength",
+      "ac_ids": [
+        "AC-S2-F15-004-03",
+        "AC-S2-F15-004-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-004-404",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/MonthlyChargeAdmissionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.MonthlyChargeAdmissionIT",
+      "method": "twoRentSegmentsInOneMonthRoundTheTotalAndGiveTheRemainderByLargestRemainder",
+      "ac_ids": [
+        "AC-S2-F15-004-04",
+        "AC-S2-F15-005-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-402",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/MonthlyChargeAdmissionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.MonthlyChargeAdmissionIT",
+      "method": "aRoomWithoutRentInForceGivesAnIncompleteBasisNeverAZero",
+      "ac_ids": [
+        "AC-S2-F15-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-403",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/MonthlyChargeAdmissionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.MonthlyChargeAdmissionIT",
+      "method": "aLateResidencyCorrectionChangesTheStayRevisionAndMakesThePreviewStale",
+      "ac_ids": [
+        "AC-S2-F15-005-03",
+        "AC-S2-F15-006-02",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-004-405",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/MonthlyChargeAdmissionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.MonthlyChargeAdmissionIT",
+      "method": "aHousingChangeCommittedWhileTheIssuerRunsIsDetectedBeforeItWrites",
+      "ac_ids": [
+        "AC-S2-F15-004-05",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": [
+        "BR-RT-03"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-006-401",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageMonthlyChargeAdmissionHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.ManageMonthlyChargeAdmissionHandlerTest",
+      "method": "theGuardsComeBeforeAnySourceAndTheScopeAndMonthAreChecked",
+      "ac_ids": [
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-004-406",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageMonthlyChargeAdmissionHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.ManageMonthlyChargeAdmissionHandlerTest",
+      "method": "theFingerprintIgnoresNewLineIdsButFollowsEveryRetainedRevision",
+      "ac_ids": [
+        "AC-S2-F15-004-04",
+        "AC-S2-F15-005-03",
+        "AC-S2-F15-006-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-004-407",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageMonthlyChargeAdmissionHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.ManageMonthlyChargeAdmissionHandlerTest",
+      "method": "aHeldOnlyMonthIsCompleteWithoutLinesAndAnUnknownStateIsIncomplete",
+      "ac_ids": [
+        "AC-S2-F15-004-03",
+        "AC-S2-F15-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-404",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageMonthlyChargeAdmissionHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.ManageMonthlyChargeAdmissionHandlerTest",
+      "method": "theProductionUtilityPartLeavesEveryBilledRoomIncompleteAndForeignLinesAreRefused",
+      "ac_ids": [
+        "AC-S2-F15-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-004-408",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageMonthlyChargeAdmissionHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.ManageMonthlyChargeAdmissionHandlerTest",
+      "method": "theRecheckRereadsTheRetainedHousingRevisions",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-03"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-004-409",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageBillingIssueHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.ManageBillingIssueHandlerTest",
+      "method": "housingRecheckRunsUnderTheGuardsAfterTheLastReadAndAFailureWritesNothing",
+      "ac_ids": [
+        "AC-S2-F15-004-05",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": [
+        "BR-RT-03"
       ]
     }
   ],

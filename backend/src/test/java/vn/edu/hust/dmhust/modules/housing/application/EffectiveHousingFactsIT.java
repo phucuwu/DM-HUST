@@ -220,24 +220,16 @@ class EffectiveHousingFactsIT extends HousingWebIT {
     UUID room = fixtures.room(building, "1", standard, OPENED);
     rent(standard, 1_240_000, LocalDate.of(2026, 12, 16));
     UUID student = UUID.randomUUID();
-    // A residency double, keyed by student as ReadMonthlyRentHandler still requires (see FC-5).
+    UUID stay = UUID.randomUUID();
+    // A residency double keyed as C-09 delivers it (FC-5): coverage by student, revisions by stay.
     ResidencyFactsPort residency =
         (students, from, to, expected) ->
             new ResidencyFactsBatch(
                 List.of(
                     new ResidencySegment(
-                        student,
-                        UUID.randomUUID(),
-                        room,
-                        from,
-                        to,
-                        "CheckedIn",
-                        false,
-                        from,
-                        "1",
-                        "synthetic")),
+                        student, stay, room, from, to, "CheckedIn", false, from, "1", "synthetic")),
                 Map.of(student, new Coverage(true, Set.of(), from, to)),
-                Map.of(student, "1"));
+                Map.of(stay, "1"));
     var reader = new ReadMonthlyRentHandler(residency, facts);
 
     var rent =
