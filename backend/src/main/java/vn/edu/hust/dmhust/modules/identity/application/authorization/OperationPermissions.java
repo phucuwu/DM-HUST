@@ -102,6 +102,7 @@ public final class OperationPermissions {
             FINANCE_BILLING_ISSUE,
             FINANCE_CHARGE_ADJUST,
             FINANCE_INVOICE_READ,
+            FINANCE_PAYMENT_REVIEW,
             FINANCE_EVIDENCE_READ,
             FINANCE_EVIDENCE_MANAGE,
             FINANCE_AUDIT_READ,

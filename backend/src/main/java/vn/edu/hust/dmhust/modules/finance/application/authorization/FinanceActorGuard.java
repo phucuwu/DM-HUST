@@ -28,6 +28,7 @@ public class FinanceActorGuard {
           Operation.FINANCE_TARIFF_READ,
           Operation.FINANCE_BILLING_READ,
           Operation.FINANCE_INVOICE_READ,
+          Operation.FINANCE_PAYMENT_REVIEW,
           Operation.FINANCE_EVIDENCE_READ,
           Operation.FINANCE_AUDIT_READ);
 

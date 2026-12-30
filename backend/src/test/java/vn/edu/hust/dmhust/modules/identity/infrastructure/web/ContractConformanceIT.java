@@ -99,6 +99,8 @@ class ContractConformanceIT extends PostgresIT {
                     && !path.equals("/api/me/invoices/{id}/payment-claims")
                     && !path.equals("/api/me/payment-claims/{id}/withdraw")
                     && !path.equals("/api/me/payment-claims/{id}/evidence")
+                    && !path.equals("/api/finance/payment-claims")
+                    && !path.equals("/api/finance/payment-claims/{id}/evidence")
                     && !studentPaths.contains(path));
   }
 

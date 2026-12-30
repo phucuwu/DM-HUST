@@ -80,6 +80,7 @@ public enum Operation {
   // F16 owner collection (specs/016-s2-invoice-payments/plan-gate.md).
   STUDENT_PAYMENT_OWN_READ,
   STUDENT_PAYMENT_OWN_CLAIM,
+  FINANCE_PAYMENT_REVIEW,
   FINANCE_EVIDENCE_READ,
   FINANCE_EVIDENCE_MANAGE,
   FINANCE_AUDIT_READ,

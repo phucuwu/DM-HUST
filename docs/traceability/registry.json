@@ -36179,6 +36179,84 @@
       "br_ids": [
         "BR-RM-40"
       ]
+    },
+    {
+      "id": "CODE-S2-F16-QUEUE-01",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinancePaymentClaimReviewController.java",
+      "symbol": "FinancePaymentClaimReviewController#listPendingClaims",
+      "ac_ids": [
+        "AC-S2-F16-004-05"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49",
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F16-QUEUE-02",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinancePaymentClaimReviewController.java",
+      "symbol": "FinancePaymentClaimReviewController#readSubmittedEvidence",
+      "ac_ids": [
+        "AC-S2-F16-004-05"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49",
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F16-QUEUE-03",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/payment/ReadPaymentClaimReviewHandler.java",
+      "symbol": "ReadPaymentClaimReviewHandler#pending",
+      "ac_ids": [
+        "AC-S2-F16-004-05"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49",
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F16-QUEUE-04",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/payment/ReadPaymentClaimReviewHandler.java",
+      "symbol": "ReadPaymentClaimReviewHandler#submittedEvidence",
+      "ac_ids": [
+        "AC-S2-F16-004-05"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49",
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F16-QUEUE-05",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PaymentClaimReviewReadRepositoryAdapter.java",
+      "symbol": "PaymentClaimReviewReadRepositoryAdapter#pending",
+      "ac_ids": [
+        "AC-S2-F16-004-05"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F16-QUEUE-06",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PaymentClaimReviewReadRepositoryAdapter.java",
+      "symbol": "PaymentClaimReviewReadRepositoryAdapter#findSubmittedEvidence",
+      "ac_ids": [
+        "AC-S2-F16-004-05"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
     }
   ],
   "test_links": [

@@ -50,6 +50,16 @@ On 2026-12-29 the requester confirmed that implementation preparation should con
 | T003 migration order | The production master already includes `accommodation/`, then `finance/`, then `notification/` via `includeAll`. Existing evidence stores a byte count bounded at 5 MiB and a meter media allowlist. | Append ordered Finance changes only after checking the latest prefix on the target branch. Sequence instruction/account tables, evidence checks and claims, then receipts/exceptions and posting links. Keep current entries valid and use fresh master, S1 upgrade and pre-F16 upgrade as independent test paths. |
 | T037 activation | Registry strict validation succeeds with 17 blocked and two draft ACs. | Record exact human approvals, confirm applicable BRs and update AC readiness for the chosen slice before writing its behavioral test and code. |
 
+## Finance claim reads contract confirmation
+
+On 2026-12-29 the requester reported ??? ???c A, lead v? b?n d?ng API duy?t c? hai route, tri?n khai ti?p?. This confirms OpenAPI 0.2.0 for GET /api/finance/payment-claims and GET /api/finance/payment-claims/{id}/evidence with FINANCE_PAYMENT_REVIEW granted to active Finance Staff across all buildings. The requester relayed A, lead and consumer review.
+
+The queue returns only Pending claims. It uses the retained student account, reported date, amount and reference with stable pagination. The second GET serves the private student attachment linked to a claim. These reads rely on the real student claim and single decision records in Finance migration 019 and use the existing live identity permission path. The two routes require no new migration, bank proof, binding, receipt posting or producer dependency. Confirm, reject and bank evidence routes retain G4 and G5.
+
+### Finance claim reads test baseline
+
+[Backend verify on the tests-first commit](https://github.com/phucuwu/DM-HUST/actions/runs/52566529413/job/162649782157) ran 1,138 PostgreSQL integration tests on `62c2e27c1f6a2c47d69476e2b28cf02ebc568ad7`. Exactly three tests failed, with zero errors or skips. `PaymentClaimIT` reached the HTTP assertions for the two absent routes and the assertion for the absent OpenAPI operations. All nine student claim cases passed. T041 and T042 also require passing deployment-branch CI evidence.
+
 ## Student invoice read contract confirmation
 
 On 2026-12-29 the requester reported “đã chốt 2 endpoint, hãy làm tiếp cho tôi” in response to the request to confirm the two student read operations in OpenAPI 0.2.0 at `108805f1`. The recorded scope is `GET /api/me/invoices` and `GET /api/me/invoices/{id}`, including `STUDENT_PAYMENT_OWN_READ`, active approved owner access after checkout, the scoped 404 and the incomplete-source 503. The confirmation was relayed by the requester.
@@ -84,9 +94,3 @@ The [backend-verify job](https://github.com/phucuwu/DM-HUST/actions/runs/5256141
 | T038 | `hidesForeignClaimAndAttachment` |
 
 The job also emitted PASS for all three `FinanceMasterActivationIT` methods covering the fresh master and upgrades from pre-Finance and pre-F16 databases. The job had one failure out of 1,135 integration tests. `PaymentClaimIT#publishesAgreedClaimOperationsAndResponses` reached the new response assertion and found the success envelope missing its typed data schema. T019 and its AC delivery status require a successful backend workflow.
-
-## Finance claim reads contract confirmation
-
-On 2026-12-29 the requester reported ??? ???c A, lead v? b?n d?ng API duy?t c? hai route, tri?n khai ti?p?. This confirms OpenAPI 0.2.0 for GET /api/finance/payment-claims and GET /api/finance/payment-claims/{id}/evidence with FINANCE_PAYMENT_REVIEW granted to active Finance Staff across all buildings. The requester relayed A, lead and consumer review.
-
-The queue returns only Pending claims. It uses the retained student account, reported date, amount and reference with stable pagination. The second GET serves the private student attachment linked to a claim. These reads rely on the real student claim and single decision records in Finance migration 019 and use the existing live identity permission path. The two routes require no new migration, bank proof, binding, receipt posting or producer dependency. Confirm, reject and bank evidence routes retain G4 and G5.
