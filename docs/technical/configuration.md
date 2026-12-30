@@ -65,7 +65,7 @@ Spring Boot binds any property from an environment variable (`dms.docs.public` f
 | Property (environment variable) | Purpose | Default |
 | --- | --- | --- |
 | `dms.docs.public` (`DMS_DOCS_PUBLIC`) | Serve `/v3/api-docs` and Swagger UI. On under `local` and `shared-dev`; on in staging, off in production (S3-F21 decision D-07) | `false` |
-| `dms.finance.*.enabled` (`DMS_FINANCE_…_ENABLED`) | One switch per Finance controller; each route group is off unless `true`. The 13 names are in the API reference (`x-dms-opt-in`) and in [`backend/README.md`](../../backend/README.md#finance-routes-opt-in) | `false` |
+| `dms.finance.*.enabled` (`DMS_FINANCE_…_ENABLED`) | One switch per S2-F15 Finance route group. The names are in the API reference (`x-dms-opt-in`) and in [`backend/README.md`](../../backend/README.md#finance-http-routes). The S2-F16 payment routes have no switch | `true` in `application.yml`; off in code when unset |
 | `management.server.port` (`MANAGEMENT_SERVER_PORT`) | Separate internal listener for `/actuator/prometheus` | unset (metrics off) |
 | `management.server.address` (`MANAGEMENT_SERVER_ADDRESS`) | Address of that listener | `127.0.0.1` |
 | `spring.profiles.active` (`SPRING_PROFILES_ACTIVE`) | `local`, `shared-dev` or none (production) | none |
