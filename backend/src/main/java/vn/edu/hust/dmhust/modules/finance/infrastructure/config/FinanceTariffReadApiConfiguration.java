@@ -11,6 +11,7 @@ import vn.edu.hust.dmhust.modules.finance.application.tariff.ManageTariffHandler
 import vn.edu.hust.dmhust.modules.finance.application.tariff.ManageTariffResourceHandler;
 import vn.edu.hust.dmhust.modules.finance.application.tariff.ReadTariffDirectoryHandler;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.*;
+import vn.edu.hust.dmhust.platform.audit.AuditRecorder;
 
 @Configuration(proxyBeanMethods = false)
 @ConditionalOnProperty(name = "dms.finance.tariff-read-api.enabled", havingValue = "true")
@@ -35,7 +36,8 @@ public class FinanceTariffReadApiConfiguration {
       TariffProtectedBasisRepository protectedBasis,
       TariffWriteRepository writes,
       SourceCorrectionWriteRepository origins,
-      ObjectMapper json) {
+      ObjectMapper json,
+      AuditRecorder audit) {
     return new ManageTariffResourceHandler(
         manager,
         actors,
@@ -50,6 +52,7 @@ public class FinanceTariffReadApiConfiguration {
             protectedBasis,
             writes,
             origins,
-            json));
+            json,
+            audit::record));
   }
 }

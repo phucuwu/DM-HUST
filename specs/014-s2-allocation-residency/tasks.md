@@ -320,7 +320,7 @@ Production code lives under `backend/src/main/java/vn/edu/hust/dmhust/`, tests u
 | S2 catalog and scope | 009-01, 009-02, 003-04 | None left for 009-01 and 009-02: both `ready` ([DEC9] Q8-BA-1); operations on `main` (PR #69); A's `AccommodationScope` on `main` (PR #82), its use confirmed ([DEC9] Q8-A-2). 003-04 (transfer authority) was not in Q8-BA-1: its blocker OPEN-02 is delivered, and it waits for the PO's acceptance with S4 | D adds no code of its own; the two ACs are proved by the staff endpoints of S3 onwards |
 | S3 allocation | 001-01 to 001-12 | B (r2 text approved by the lead and D, [DEC9] Q8-LD-1, Q8-D-1; interfaces on `main` since PR #123, 2026-12-18, so 001-01 to 001-05 and 001-12 are `ready` in spec revision 12; B's implementations on `main` since 2026-12-28 (PR #194 for the queue, PR #195 for the claim)); architect (G6 of the S3 schema in a schema-only PR, Q8-LD-2); frontend lead (S3 HTTP shapes, Q8-FE-1); lead (G5 of the S3 tasks, Q8-LD-3). PO acceptance done (Q8-BA-1); A's eligibility and scope delivered | G6 passed, the HTTP shapes frozen and the S3 tasks reviewed; end-to-end proof once B's implementations are on `main`. Tasks: Phase 8 (T051 to T076), draft for G5 |
 | S4 arrival, moves, departure, cancellations | 002-*, 003-*, 004-04, 004-05, 005-*, 006-01, 006-02, 006-06, 009-05 | S3; C (billing guard port, OPEN-15: on `main` since PR #62, not agreed; finance schema in the master since PR #169, so FC-1 is resolved; `student` tier lock first, FC-2); PO acceptance | S3 merged; FC-2 resolved; C's revision agreed |
-| S5 clearance | 006-03 to 006-05, 006-07, 006-08 | C (readiness query C-10, OPEN-03, FC-3; the feed is on `main` since PR #62); lead (OPEN-24 operation); G6 | C's readiness query delivered and agreed |
+| S5 clearance | 006-03 to 006-05, 006-07, 006-08 | C (readiness query C-10, OPEN-03, FC-3; the feed is on `main` since PR #62); lead (OPEN-24 operation); G6 | C's readiness query delivered and agreed. 2026-12-30: interface on `main` (PR #253), D's answers given ([DEC16]), implementation missing. Tasks: Phase 14 |
 | S6 corrections and reversals | 007-*, 008-04 | C (OPEN-15; `REVERSED` segments in C-09, FC-5); G6; frontend lead review of HTTP v1.1 | All recorded |
 | S7 consumers | 009-04, 009-06, 008-03, occupancy switch | PO (009-04 and 009-06; the code of 009-06 is on `main`, PR #168); A (OPEN-23, the 2.08 feed, delegated to A by [DEC11] D-2: mapping of outcome kinds, [DEC6] Q-A-2; OPEN-11 `StudentHome`); C (the map keys of `ReadMonthlyRentHandler`, FC-5; C-09 itself is implemented); lead (owner of `EffectiveHousingFactsPort`, FC-6) | Each part separately |
 
@@ -360,6 +360,7 @@ US8:  T027 OwnRoomAssignmentReadIT  |  T028 MeRoomAssignmentApiIT
 3. **US8** follows on the same branch.
 4. **One S1 PR**, kept as a draft until #59 is merged and Q-A-1 is confirmed. An AC moves to `implemented` only with CI JUnit evidence for the PR SHA (constitution §IX). Local PASS alone is not `implemented`.
 
+[DEC3]: ../../backend/docs/reviews/sprint2/02-approval-record-s2-f14.md
 [DEC5]: ../../backend/docs/reviews/sprint2/05-approval-record-s2-f14.md
 [DEC6]: ../../backend/docs/reviews/sprint2/15-approval-record-s2-f14.md
 [DEC7]: ../../backend/docs/reviews/sprint2/16-approval-record-s2-f14.md
@@ -370,6 +371,7 @@ US8:  T027 OwnRoomAssignmentReadIT  |  T028 MeRoomAssignmentApiIT
 [DEC13]: ../../backend/docs/reviews/sprint2/24-approval-record-s2-f14.md
 [DEC14]: ../../backend/docs/reviews/sprint2/25-approval-record-s2-f14.md
 [DEC15]: ../../backend/docs/reviews/sprint2/26-approval-record-s2-f14.md
+[DEC16]: ../../backend/docs/reviews/sprint2/28-approval-record-s2-f14.md
 [DEC11]: ../../backend/docs/reviews/sprint2/22-approval-record-s2-f17.md
 
 ---
@@ -713,3 +715,90 @@ Both ACs are `blocked` and have no `approval_ref`. **No remaining code task of t
 - [X] T120 [US1] `ResidencyFactsIT`: overstay, held bed, move at midnight, late correction and revision mismatch, reversed move and arrival, a running and a future period, unknown stays. The nights are counted with C's `BillableNightPolicy`.
 - [X] T121 Registry: 001-11 `implemented`; contract and plan updated.
 - [ ] T122 A whole month's rent through C's `ReadMonthlyRentHandler`: NOT RUN. It keys revisions by student (C), and `EffectiveHousingFactsPort` has no producer (FC-6, lead).
+
+---
+
+## Phase 14: S5, clearance and its review items, 2026-12-30
+
+**Status: tasks written, no code.** The questions Q17-* below are open.
+
+**ACs:** 006-03, 006-04, 006-05, 006-07 and 006-08; 009-01 to 009-03 for the new endpoints and writes. It also proves the finance part of 006-02. It adds no route to finalize or hold a clearance ([DEC3] BA-8).
+
+**What can start:** T124 to T138 on a test-scope double of `FinancialReadinessQuery`, in a draft PR, as S3 did with B's queue. T139 needs C's implementation.
+
+### Design, where the code on `main` differs from the plan
+
+| # | Earlier design | On `main` | S5 does |
+| --- | --- | --- | --- |
+| S5-D1 | Clearance keeps `finance_reference_id` (uuid) | C's `BalanceReference` is a time and a ledger revision; it has no uuid | `accommodation-018` adds `finance_reference_at`, `finance_ledger_revision`, `finance_student_revision`, `blocking_categories` and `evaluated_at`. The two old columns stay unused (Q17-AR-1) |
+| S5-D2 | `finance_feed_checkpoint.cursor` is text | `readAfter(long position, int limit)` | `position bigint not null default 0`, no seeded row (Q17-AR-1) |
+| S5-D3 | D adds `SchedulingConfig` (C-16) and advances the checkpoint in a second transaction | `platform.scheduling.SchedulingConfig` and `SingleRunJobs` exist | Reuse both. One event is one `runOnce` transaction: effect and checkpoint commit together, checkpoint last |
+| S5-D4 | Evaluation by the poller "or first read" | Not built | Jobs only: a GET writes nothing. A sweep evaluates PENDING clearances, oldest `evaluated_at` first, so a clearance with no later finance event is still evaluated |
+| S5-D5 | Locks: key → stay → clearance → C | FC-2 is agreed: `student` before C's guard | `StudentEligibility.readLocked` → per-student key → the student's stays, ascending id → their clearances → `FinanceBillingGuard` → capture the reference → `evaluate` ([DEC16] R-3) |
+
+### Gate and foundation
+
+- [ ] T123 Entry gate, before the S5 PR leaves draft, each by a numbered record or a merged PR: C's agreement to [DEC16] and its implementation (Q17-C-1, Q17-C-2); the lead on this phase (G5, Q17-LD-1) and R-5 (Q17-LD-2); G6 for `accommodation-018` to `020` (Q17-AR-1); the PO's acceptance of the five ACs (Q17-PO-1); the BA on Q17-BA-1 and Q17-BA-2; the DTOs of T-17 to T-19 (Q17-FE-1); A on the new operation and the audit events (Q17-A-1, Q17-A-2).
+- [ ] T124 Bring `data-model.md` (sections 3, 4 and 7), `plan.md` (lock order, files) and `research.md` R-07 in line with S5-D1 to S5-D5. Propose the DTOs of T-17 to T-19 in `http-api.md` and `accommodation-api.yaml` as `PROPOSED`.
+- [ ] T125 Schema, with fresh, upgrade, constraint and rollback cases in `AccommodationMigrationIT`. New files only; `accommodation-016` is applied and is never edited.
+  - `accommodation-018`: the columns of S5-D1, all null or all set; no category on a FINAL clearance.
+  - `accommodation-019`: `clearance_review_item` (`clearance_id`, `raised_at`, `finance_event_id`, `blocking_categories`, `resolved_at`, `resolved_by`, `resolution_note` up to 1000), `UNIQUE (clearance_id, finance_event_id)`, resolved time and actor set together, a note only when resolved, an index for the open list.
+  - `accommodation-020`: `finance_feed_checkpoint` (S5-D2).
+- [ ] T126 [P] Test support: `FinancialReadinessDouble` in `src/test` only. It answers ready, each blocking category, a stay-revision mismatch and a failure. No production class answers readiness without C.
+
+### 006-03 and 006-02, evaluate and finalize
+
+- [ ] T127 [US6] Domain test, then code: `Clearance#evaluated` and `Clearance#finalized` (PENDING only; FINAL and VOID refuse; `openedAt` never changes) and `ClearanceReviewItem#resolve`. `ClearanceTest`, `ClearanceReviewItemTest`.
+- [ ] T128 [US6] `ClearanceEvaluationIT` (real PostgreSQL), written to fail first:
+  - each blocking category keeps the clearance PENDING and stores the category and reference time;
+  - ready for the current stay revision → FINAL with `finalized_at` and one audit entry; ready for another revision → PENDING;
+  - a failing query rolls back, and neither the clearance nor the departure changes;
+  - a student with two stays: each clearance is evaluated on its own stay;
+  - no finance row is created or changed.
+- [ ] T129 [US6] `ManageClearanceHandler#evaluate(student)` with the locks of S5-D5. It finalizes only on `readyFor(stay revision)`. The actor is `SYSTEM`. No row is written to `assignment_outcome`: 009-04 lists no clearance outcome.
+
+### 006-04 and 006-07, finance changes
+
+- [ ] T130 [US6] `FinanceFeedIT`, written to fail first:
+  - a payment event turns PENDING into FINAL after one poll; the same event again changes nothing;
+  - after FINAL, a change that leaves a block raises one item and keeps the state and `finalized_at`; a change that leaves none raises nothing;
+  - an event of a student without a clearance only advances the position;
+  - a failure leaves the position where it was, and the next poll retries.
+- [ ] T131 [US6] `ClearanceJobs` with `SingleRunJobs`: the feed poll and the sweep of S5-D4. Both are off unless `dms.accommodation.clearance.enabled=true`; the default stays `false` until T139, because every push to `main` deploys. A failed event is logged with its position only, without student or finance data.
+- [ ] T132 [US6] `ClearanceRaceIT`: a poll against a reversal of the checkout (VOID wins or follows, never a FINAL clearance on an open stay); a poll against a residency correction (no FINAL on an old revision); two pollers, one effect; evaluation against a holder of C's guard, with no deadlock.
+
+### 006-05, 006-07 and 006-08, staff endpoints
+
+- [ ] T133 [US6] Operation `CLEARANCE_REVIEW_RESOLVE` for Accommodation Staff ([DEC15] Q12-LD-3) in `Operation`, `OperationPermissions` and `OperationPermissionsTest`, in its own commit for A's review. The access matrix is a locked BA source and is not edited.
+- [ ] T134 [US6] `ClearanceApiIT` and `ClearanceReviewItemIT`, written to fail first:
+  - T-17 shows the state, the categories and the reference time, and a response-field check finds no amount, invoice id or payment, also when the debt belongs to another building;
+  - scope is the building of the stay's last room; another building's record answers 404 and never appears in a list; a changed building assignment applies to the next request;
+  - other staff roles, students and signed-out callers are refused;
+  - T-18 lists open items only; T-19 resolves with and without a note; a note of 1001 code points → 400; a second resolve, also a concurrent one → `409 CLEARANCE_REVIEW_ITEM_RESOLVED` with nothing changed.
+- [ ] T135 [US6] `ReadClearanceHandler`, `ManageClearanceHandler#resolveReviewItem` and `ClearanceController` for T-17 to T-19.
+- [ ] T136 [US9] Audit `CLEARANCE_FINALIZED` and `CLEARANCE_REVIEW_ITEM_RAISED` (actor `SYSTEM`) and `CLEARANCE_REVIEW_ITEM_RESOLVED` (staff), target `CLEARANCE`. `ReadAuditScopeHandler` resolves that target to the stay's last room, with cases in `ResidencyAuditScopeIT`. An evaluation that leaves the clearance PENDING writes no audit entry.
+
+### Closing
+
+- [ ] T137 `AccommodationContractConformanceIT`, `OpenApiContentIT` and the architecture tests cover the three endpoints. Registry: code, test and db links; an AC becomes `implemented` only after T123 and T139.
+- [ ] T138 Full check: `./mvnw spotless:apply`, `./mvnw -B clean verify` with Docker, and `trace.py validate --strict`.
+- [ ] T139 `RealReadinessClearanceIT` on C's implementation, with no double: an unpaid invoice, its payment, FINAL, then a later charge that raises one item; a month with only a held place ends as `NO_CHARGE` and does not block ([DEC16] R-2). Only then set `dms.accommodation.clearance.enabled=true`. NOT RUN until C delivers.
+
+**Order:** T124 to T126, then T127 to T129, T130 to T132, T133 to T136, T137 and T138. T133 and T126 depend on nothing else in the phase.
+
+### Open questions, with D's default
+
+| ID | To | Question | D's default |
+| --- | --- | --- | --- |
+| Q17-C-1 | C (A) | Does C agree to [DEC16], and when does the implementation of `FinancialReadinessQuery` arrive? Where do `from` and `to` come from under option B? | D adds the stay's bounds to the call if C wants them |
+| Q17-C-2 | C (A) | Does billing record `NO_CHARGE` for a month with only a held place? | Yes, as R-2 needs |
+| Q17-LD-1 | Lead | G5 for this phase | Build in a draft PR |
+| Q17-LD-2 | Lead | R-5: no actor parameter on C's query | Agreed |
+| Q17-LD-3 | Lead | Is S5 in Sprint 2 or Sprint 3 ([DEC15] Q11-LD-1)? | Sprint 3 if C does not deliver in time |
+| Q17-AR-1 | Architect | G6 for `accommodation-018` to `020`, with S5-D1 and S5-D2 | As written |
+| Q17-PO-1 | PO | Accept 006-03, 006-04, 006-05, 006-07 and 006-08 as worded | As worded |
+| Q17-BA-1 | BA | Debt is counted per student. A student with a FINAL clearance who lives here again gets a new invoice each month: may each one raise an item on the old stay? | At most one open item per clearance; a new one may be raised after it is resolved |
+| Q17-BA-2 | BA | What happens to an open item when its clearance becomes VOID? | It leaves the open list and is kept |
+| Q17-FE-1 | Frontend lead | The DTOs of T-17 to T-19 | As T124 proposes |
+| Q17-A-1 | A | The operation `CLEARANCE_REVIEW_RESOLVE` in A's catalog | D adds it in its own commit, A reviews |
+| Q17-A-2 | A | The three audit events, their target `CLEARANCE` and the scope rule | As in T136 |

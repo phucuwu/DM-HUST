@@ -9,11 +9,13 @@ import org.springframework.transaction.*;
 import org.springframework.transaction.support.*;
 import tools.jackson.core.StreamReadFeature;
 import tools.jackson.databind.*;
+import vn.edu.hust.dmhust.modules.finance.application.audit.FinanceAudit;
 import vn.edu.hust.dmhust.modules.finance.application.port.read.*;
 import vn.edu.hust.dmhust.modules.finance.application.port.read.BillingIssueSelectionReadRepository.*;
 import vn.edu.hust.dmhust.modules.finance.contract.FinanceBillingGuard;
 import vn.edu.hust.dmhust.modules.finance.domain.*;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.*;
+import vn.edu.hust.dmhust.platform.audit.AuditEntry;
 
 /**
  * Internal issuer: request identities only, mandatory fresh server calculation, caller transaction.
@@ -90,6 +92,7 @@ public final class ManageBillingIssueHandler {
   private final Function<UUID, Optional<MonthResultReadRepository.Current>> results;
   private final Admit calculate;
   private final Issue issue;
+  private final Consumer<AuditEntry> audit;
   private final ObjectReader reader;
   private final ObjectWriter writer;
 
@@ -103,7 +106,8 @@ public final class ManageBillingIssueHandler {
       MonthResultReadRepository results,
       MonthlyChargeAdmission calculation,
       BillingIssueWriteRepository issues,
-      ObjectMapper json) {
+      ObjectMapper json,
+      Consumer<AuditEntry> audit) {
     transaction = new TransactionTemplate(Objects.requireNonNull(manager));
     transaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_MANDATORY);
     this.clock = Objects.requireNonNull(clock);
@@ -116,6 +120,7 @@ public final class ManageBillingIssueHandler {
     this.results = Objects.requireNonNull(results)::find;
     calculate = Objects.requireNonNull(calculation)::admit;
     issue = Objects.requireNonNull(issues)::issue;
+    this.audit = Objects.requireNonNull(audit);
     reader =
         json.readerFor(Outcome.class)
             .with(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
@@ -127,6 +132,7 @@ public final class ManageBillingIssueHandler {
   // TRACE: US-S2-F15-006 AC-S2-F15-006-01 AC-S2-F15-006-02 AC-S2-F15-006-04
   // TRACE: US-S2-F15-006 AC-S2-F15-006-03 BR-RT-03 BR-RM-55
   // TRACE: US-S2-F15-006 AC-S2-F15-006-05 AC-S2-F15-006-06
+  // TRACE: US-S2-F15-010 AC-S2-F15-010-01
   public Outcome issue(
       UUID actor,
       UUID requestId,
@@ -304,6 +310,7 @@ public final class ManageBillingIssueHandler {
           positive.isEmpty() && zero.isEmpty()
               ? null
               : issue.apply(positive, zero, actor, issuanceAt);
+      if (posted != null) record(actor, positive, zero, posted.revision());
       var outcome =
           new Outcome(
               month,
@@ -314,6 +321,48 @@ public final class ManageBillingIssueHandler {
       complete.accept(key, writer.writeValueAsString(outcome));
       return outcome;
     });
+  }
+
+  /** One entry per issued invoice and per no-charge result, in the issuing transaction. */
+  // TRACE: US-S2-F15-010 AC-S2-F15-010-01
+  private void record(
+      UUID actor,
+      List<BillingIssueRecord> positive,
+      List<BillingIssueWriteRepository.ZeroResult> zero,
+      long ledgerRevision) {
+    for (var invoice : positive)
+      audit.accept(
+          FinanceAudit.byFinanceStaff(
+              actor,
+              FinanceAudit.INVOICE_ISSUED,
+              FinanceAudit.TARGET_INVOICE,
+              invoice.invoiceId(),
+              Map.of(),
+              FinanceAudit.values(
+                  "resultId", invoice.resultId(),
+                  "studentAccountId", invoice.studentAccountId(),
+                  "billingMonth", invoice.billingMonth(),
+                  "originalTotal", invoice.originalTotal(),
+                  "dueDate", invoice.dueDate(),
+                  "basisRevision", invoice.basisRevisionId(),
+                  "ledgerRevision", ledgerRevision),
+              null,
+              FinanceAudit.monthStart(invoice.billingMonth())));
+    for (var result : zero)
+      audit.accept(
+          FinanceAudit.byFinanceStaff(
+              actor,
+              FinanceAudit.MONTH_RESULT_NO_CHARGE,
+              FinanceAudit.TARGET_MONTH_RESULT,
+              result.resultId(),
+              Map.of(),
+              FinanceAudit.values(
+                  "studentAccountId", result.studentAccountId(),
+                  "billingMonth", result.billingMonth(),
+                  "basisRevision", result.basisRevisionId(),
+                  "ledgerRevision", ledgerRevision),
+              null,
+              FinanceAudit.monthStart(result.billingMonth())));
   }
 
   // TRACE: US-S2-F15-006 AC-S2-F15-006-02 AC-S2-F15-006-04

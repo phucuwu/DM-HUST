@@ -9,6 +9,7 @@ import vn.edu.hust.dmhust.modules.finance.application.authorization.FinanceActor
 import vn.edu.hust.dmhust.modules.finance.application.metering.*;
 import vn.edu.hust.dmhust.modules.finance.application.port.read.*;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.*;
+import vn.edu.hust.dmhust.platform.audit.AuditRecorder;
 
 @Configuration(proxyBeanMethods = false)
 @ConditionalOnProperty(name = "dms.finance.import-read-api.enabled", havingValue = "true")
@@ -32,7 +33,8 @@ public class FinanceImportReadApiConfiguration {
       ReadingWriteRepository readings,
       ImportAcceptanceWriteRepository acceptances,
       RequestWriteRepository requests,
-      ObjectMapper json) {
+      ObjectMapper json,
+      AuditRecorder audit) {
     var processor =
         new ReadingImportProcessor(
             manager,
@@ -44,7 +46,8 @@ public class FinanceImportReadApiConfiguration {
             writes,
             readings,
             acceptances,
-            new ManualReadingSourceValidation(json));
+            new ManualReadingSourceValidation(json),
+            audit::record);
     return new ManageImportResourceHandler(
         manager,
         actors,

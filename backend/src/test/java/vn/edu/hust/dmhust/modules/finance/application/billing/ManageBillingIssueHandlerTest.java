@@ -95,7 +95,8 @@ class ManageBillingIssueHandlerTest {
         results,
         calculation,
         issues,
-        JsonMapper.builder().build());
+        JsonMapper.builder().build(),
+        entry -> {});
   }
 
   private ManageBillingIssueHandler.Outcome issue() {
@@ -318,7 +319,8 @@ class ManageBillingIssueHandlerTest {
             results,
             calculation,
             issues,
-            JsonMapper.builder().build());
+            JsonMapper.builder().build(),
+            entry -> {});
     assertThatIllegalArgumentException()
         .isThrownBy(() ->
             handler.issue(

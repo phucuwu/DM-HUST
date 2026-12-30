@@ -54,7 +54,7 @@ Tests first, named with the AC ID. **Gate**: Phase 1 and later only after T001 t
 
 ## Phase 9: Polish
 
-- [ ] T024 Check each page under `frontend/src/features/applications/` at 360 px and desktop with mocks, and once against the backend on `main`. Done 2026-12-27 with mocks at both sizes, and against the backend of this stack; left: repeat on `main` once the S2-F13 PRs are merged
+- [x] T024 Check each page under `frontend/src/features/applications/` at 360 px and desktop with mocks, and once against the backend on `main`. Done 2026-12-27 with mocks at both sizes, and against the backend of this stack; each page opened once more on 2026-12-28 against a local backend, on the code that #222 merged
 - [x] T025 `npm run lint`, `npm run build`, `npm run test:ci`; every AC ID in `frontend/target/junit.xml`. State G8 NOT TESTED in the PR
 
 ## Phase 10: Evidence files in decisions (2026-12-28, needs S2-F13 S7)
