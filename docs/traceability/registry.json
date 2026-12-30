@@ -243,6 +243,14 @@
         "2.06"
       ],
       "spec_path": "specs/027-frontend-s2-billing/spec.md"
+    },
+    {
+      "id": "S2-F28",
+      "title": "Frontend invoices and payments",
+      "wbs": [
+        "2.07"
+      ],
+      "spec_path": "specs/028-frontend-s2-payments/spec.md"
     }
   ],
   "business_rules": [
@@ -8501,6 +8509,394 @@
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
           "locator": "| BIL-Q05 |"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F28-001",
+      "feature": "S2-F28",
+      "title": "See my invoices",
+      "persona": "Student",
+      "wbs": [
+        "2.07"
+      ],
+      "spec_path": "specs/028-frontend-s2-payments/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.2 Actors and access"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 View invoice and obtain transfer instructions"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.4 Payment and settlement states"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-195 |"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F28-002",
+      "feature": "S2-F28",
+      "title": "Read one invoice and its payment history",
+      "persona": "Student",
+      "wbs": [
+        "2.07"
+      ],
+      "spec_path": "specs/028-frontend-s2-payments/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 View invoice and obtain transfer instructions"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.4 Payment and settlement states"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Resolve a rejected claim or incorrect posting"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F28-003",
+      "feature": "S2-F28",
+      "title": "See how to transfer",
+      "persona": "Student",
+      "wbs": [
+        "2.07"
+      ],
+      "spec_path": "specs/028-frontend-s2-payments/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 View invoice and obtain transfer instructions"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q02 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.4 Payment and settlement states"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F28-004",
+      "feature": "S2-F28",
+      "title": "Report a transfer",
+      "persona": "Student",
+      "wbs": [
+        "2.07"
+      ],
+      "spec_path": "specs/028-frontend-s2-payments/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Submit or withdraw evidence of a transfer"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Resolve a rejected claim or incorrect posting"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q01 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-195 |"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F28-005",
+      "feature": "S2-F28",
+      "title": "Withdraw a claim and get my file back",
+      "persona": "Student",
+      "wbs": [
+        "2.07"
+      ],
+      "spec_path": "specs/028-frontend-s2-payments/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Submit or withdraw evidence of a transfer"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q01 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F28-006",
+      "feature": "S2-F28",
+      "title": "Review the claim queue",
+      "persona": "Finance Staff",
+      "wbs": [
+        "2.07"
+      ],
+      "spec_path": "specs/028-frontend-s2-payments/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.2 Actors and access"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Verify receipt and confirm payment"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q03 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-49 |"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F28-007",
+      "feature": "S2-F28",
+      "title": "Reject a claim",
+      "persona": "Finance Staff",
+      "wbs": [
+        "2.07"
+      ],
+      "spec_path": "specs/028-frontend-s2-payments/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Verify receipt and confirm payment"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Resolve a rejected claim or incorrect posting"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q04 |"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F28-008",
+      "feature": "S2-F28",
+      "title": "Confirm a claim against the bank receipt",
+      "persona": "Finance Staff",
+      "wbs": [
+        "2.07"
+      ],
+      "spec_path": "specs/028-frontend-s2-payments/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Verify receipt and confirm payment"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q02 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-49 |"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F28-009",
+      "feature": "S2-F28",
+      "title": "Keep the exception list of bank receipts",
+      "persona": "Finance Staff",
+      "wbs": [
+        "2.07"
+      ],
+      "spec_path": "specs/028-frontend-s2-payments/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Verify receipt and confirm payment"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Resolve a rejected claim or incorrect posting"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q04 |"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F28-010",
+      "feature": "S2-F28",
+      "title": "Correct a wrong posting",
+      "persona": "Finance Staff",
+      "wbs": [
+        "2.07"
+      ],
+      "spec_path": "specs/028-frontend-s2-payments/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Resolve a rejected claim or incorrect posting"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q03 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q04 |"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F28-011",
+      "feature": "S2-F28",
+      "title": "Manage the receiving account",
+      "persona": "Finance Staff",
+      "wbs": [
+        "2.07"
+      ],
+      "spec_path": "specs/028-frontend-s2-payments/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 View invoice and obtain transfer instructions"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.2 Actors and access"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q02 |"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F28-012",
+      "feature": "S2-F28",
+      "title": "Attach the QR image",
+      "persona": "Finance Staff",
+      "wbs": [
+        "2.07"
+      ],
+      "spec_path": "specs/028-frontend-s2-payments/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 View invoice and obtain transfer instructions"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q02 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| BA decision: BR-S2-PAY-02 |"
         }
       ]
     }
@@ -33423,6 +33819,1162 @@
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
           "locator": "| BIL-Q05 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F28-001-01",
+      "story_id": "US-S2-F28-001",
+      "kind": "positive",
+      "given_when_then": "Given a student with an approved profile, When they open \"Hóa đơn của tôi\" (`/hoa-don`), Then `GET /api/me/invoices` (`page`, `size`, `sort=issuedAt,desc`) lists reference, issue date, due date, settlement in Vietnamese, amount due (`outstandingVnd`), credit when it is not \"0\", and \"Quá hạn\" when `overdue` is true; a row opens the invoice.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.2 Actors and access"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 View invoice and obtain transfer instructions"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.4 Payment and settlement states"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-195 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F28-001-02",
+      "story_id": "US-S2-F28-001",
+      "kind": "negative",
+      "given_when_then": "Given an account without the student role, or a `FORBIDDEN` answer, When it opens `/hoa-don`, Then the menu entry is absent for a non-student, the page shows the forbidden state and no amount is shown.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.2 Actors and access"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 View invoice and obtain transfer instructions"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.4 Payment and settlement states"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-195 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F28-001-03",
+      "story_id": "US-S2-F28-001",
+      "kind": "negative",
+      "given_when_then": "Given a `503 PAYMENT_BALANCE_UNAVAILABLE` answer, When the list is loaded, Then the page says that balances cannot be shown now and offers \"Thử lại\"; it shows no row and does not say that there is no invoice.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.2 Actors and access"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 View invoice and obtain transfer instructions"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.4 Payment and settlement states"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-195 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F28-002-01",
+      "story_id": "US-S2-F28-002",
+      "kind": "positive",
+      "given_when_then": "Given an own invoice, When `/hoa-don/:id` is opened, Then `GET /api/me/invoices/{id}` shows the amounts (`originalVnd`, `adjustedVnd`, `netConfirmedVnd`, `outstandingVnd`, `creditVnd`), the lines and adjustments, the postings (`CONFIRM` \"Đã ghi nhận\", `REVERSAL` \"Đã đảo\", `CORRECTED_POSTING` \"Ghi nhận lại\", each with `deltaVnd` as sent) and the claims with status, reported values and, when present, the reason; \"Chờ xác nhận\" is shown apart from confirmed money.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 View invoice and obtain transfer instructions"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.4 Payment and settlement states"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Resolve a rejected claim or incorrect posting"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F28-002-02",
+      "story_id": "US-S2-F28-002",
+      "kind": "negative",
+      "given_when_then": "Given an unknown or another student's id, When the address is opened, Then `404 PAYMENT_RESOURCE_NOT_FOUND` shows the not-found state.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 View invoice and obtain transfer instructions"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.4 Payment and settlement states"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Resolve a rejected claim or incorrect posting"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F28-003-01",
+      "story_id": "US-S2-F28-003",
+      "kind": "positive",
+      "given_when_then": "Given an invoice whose instructions are `AVAILABLE`, When the block \"Chuyển khoản\" is shown, Then `GET /api/me/invoices/{id}/transfer-instructions` gives bank, beneficiary, account number, transfer content (`invoiceReference`) and suggested amount (`suggestedVnd`) with copy buttons, the QR image from `qrPngBase64`, and the notes that the QR holds no amount or content and that one transfer covers one invoice.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 View invoice and obtain transfer instructions"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q02 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.4 Payment and settlement states"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F28-003-02",
+      "story_id": "US-S2-F28-003",
+      "kind": "positive",
+      "given_when_then": "Given the state `TEXT_ONLY`, When the block is shown, Then the same text fields are shown without an image.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 View invoice and obtain transfer instructions"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q02 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.4 Payment and settlement states"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F28-003-03",
+      "story_id": "US-S2-F28-003",
+      "kind": "negative",
+      "given_when_then": "Given the state `DESTINATION_UNAVAILABLE` or `SETTLED`, When the block is shown, Then no account and no QR are shown; the page says that the instructions are not available yet, or that nothing is due, and the history and \"Báo đã chuyển khoản\" stay.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 View invoice and obtain transfer instructions"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q02 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.4 Payment and settlement states"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F28-004-01",
+      "story_id": "US-S2-F28-004",
+      "kind": "positive",
+      "given_when_then": "Given the form \"Báo đã chuyển khoản\" with date, amount, bank reference and one JPEG, PNG or PDF file of at most 5 242 880 bytes, When it is sent, Then `POST /api/me/invoices/{id}/payment-claims` sends multipart with exactly `requestId`, `reportedDate`, `reportedAmountVnd`, `reportedReference` and `evidence`; the invoice is read again and shows the claim \"Chờ xác nhận\". No amount of the invoice changes on the client.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Submit or withdraw evidence of a transfer"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Resolve a rejected claim or incorrect posting"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q01 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-195 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F28-004-02",
+      "story_id": "US-S2-F28-004",
+      "kind": "negative",
+      "given_when_then": "Given a missing field, an amount that is not a whole number above zero, or a file of another type or over the limit, When the form is sent, Then the field is marked and no request is sent. `INVALID_CONTENT` (400), `TOO_LARGE` (413), `UNSUPPORTED_MEDIA` (415) and `VALIDATION_FAILED` keep the typed values.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Submit or withdraw evidence of a transfer"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Resolve a rejected claim or incorrect posting"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q01 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-195 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F28-004-03",
+      "story_id": "US-S2-F28-004",
+      "kind": "positive",
+      "given_when_then": "Given a claim that is `REJECTED` or `WITHDRAWN`, When \"Gửi lại\" is chosen and the form sent, Then the request also carries `priorClaimId`; `409 PAYMENT_CLAIM_STATE_CONFLICT` reloads the invoice.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Submit or withdraw evidence of a transfer"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Resolve a rejected claim or incorrect posting"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q01 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-195 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F28-004-04",
+      "story_id": "US-S2-F28-004",
+      "kind": "negative",
+      "given_when_then": "Given a send whose answer was lost, When the same values and file are sent again, Then the same `requestId` is used; a changed value or file gets a new one.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Submit or withdraw evidence of a transfer"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Resolve a rejected claim or incorrect posting"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q01 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-195 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F28-005-01",
+      "story_id": "US-S2-F28-005",
+      "kind": "positive",
+      "given_when_then": "Given a `PENDING` claim, When \"Rút báo cáo\" is confirmed, Then `POST /api/me/payment-claims/{id}/withdraw` sends `requestId` and the invoice is read again; the dialog says that money already sent is not affected.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Submit or withdraw evidence of a transfer"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q01 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F28-005-02",
+      "story_id": "US-S2-F28-005",
+      "kind": "negative",
+      "given_when_then": "Given a claim decided in the meantime, When the withdrawal is confirmed, Then `409 PAYMENT_CLAIM_STATE_CONFLICT` says that the claim is no longer pending and reloads the invoice; claims that are not `PENDING` have no withdraw button.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Submit or withdraw evidence of a transfer"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q01 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F28-005-03",
+      "story_id": "US-S2-F28-005",
+      "kind": "positive",
+      "given_when_then": "Given any of my claims, When \"Tải chứng từ\" is pressed, Then `GET /api/me/payment-claims/{id}/evidence` is saved as a file and never rendered in the page.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Submit or withdraw evidence of a transfer"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q01 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F28-006-01",
+      "story_id": "US-S2-F28-006",
+      "kind": "positive",
+      "given_when_then": "Given a Finance user on \"Xác nhận thanh toán\" (`/tai-chinh/thanh-toan`), When the page loads, Then `GET /api/finance/payment-claims` (`page`, `size`, `sort=submittedAt,asc`) lists pending claims; a row opens a panel with the reported values and, from `GET /api/finance/invoices/{invoiceId}` and `GET /api/students/{studentAccountId}`, the invoice reference, outstanding amount and student.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.2 Actors and access"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Verify receipt and confirm payment"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q03 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-49 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F28-006-02",
+      "story_id": "US-S2-F28-006",
+      "kind": "positive",
+      "given_when_then": "Given the panel of a claim, When \"Tải chứng từ\" is pressed, Then `GET /api/finance/payment-claims/{id}/evidence` is saved as a file and never rendered in the page.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.2 Actors and access"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Verify receipt and confirm payment"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q03 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-49 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F28-006-03",
+      "story_id": "US-S2-F28-006",
+      "kind": "negative",
+      "given_when_then": "Given an account without `FINANCE_STAFF`, `SYSTEM_ADMINISTRATOR` included, When it opens a payment page under `/tai-chinh`, Then the menu has no payment entry, the forbidden state is shown and no `/api/finance/` request is sent.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.2 Actors and access"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Verify receipt and confirm payment"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q03 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-49 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F28-007-01",
+      "story_id": "US-S2-F28-007",
+      "kind": "positive",
+      "given_when_then": "Given a pending claim and a typed reason, When \"Từ chối\" is confirmed, Then `POST /api/finance/payment-claims/{id}/reject` sends `requestId` and `reason`; the row leaves the queue after it is read again.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Verify receipt and confirm payment"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Resolve a rejected claim or incorrect posting"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q04 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F28-007-02",
+      "story_id": "US-S2-F28-007",
+      "kind": "negative",
+      "given_when_then": "Given an empty reason, or a claim no longer pending, When the rejection is sent, Then an empty reason is refused before any request; `409 PAYMENT_CLAIM_STATE_CONFLICT` says that the claim was already decided or withdrawn and reloads the queue.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Verify receipt and confirm payment"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Resolve a rejected claim or incorrect posting"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q04 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F28-008-01",
+      "story_id": "US-S2-F28-008",
+      "kind": "positive",
+      "given_when_then": "Given the confirm form with receiving account, bank transaction code, received date, optional time, actual amount and the bank extract PDF of at most 5 000 000 bytes, When it is confirmed, Then `POST /api/finance/payment-claims/{id}/confirm` sends multipart with `requestId`, `receivingAccountId`, `canonicalBankId`, `receivedDate`, `receivedAt` only when filled, `creditedCurrency=VND`, `creditedAmountVnd` and `bankExtract`; the panel shows \"Đã ghi nhận\" with `receiptId` and the posting code `activePostingId`, and the queue is read again. Nothing is prefilled from the student's values.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Verify receipt and confirm payment"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q02 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-49 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F28-008-02",
+      "story_id": "US-S2-F28-008",
+      "kind": "positive",
+      "given_when_then": "Given an open exception with a `receiptId` and kind `UNCLAIMED` or `REVERSED`, When it is chosen for the claim and confirmed, Then the same route sends JSON with only `requestId` and `exceptionId`.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Verify receipt and confirm payment"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q02 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-49 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F28-008-03",
+      "story_id": "US-S2-F28-008",
+      "kind": "positive",
+      "given_when_then": "Given an open exception of another kind except `SPLIT`, When it is chosen and the form is confirmed with an extract, Then the multipart request also carries `exceptionId`.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Verify receipt and confirm payment"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q02 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-49 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F28-008-04",
+      "story_id": "US-S2-F28-008",
+      "kind": "negative",
+      "given_when_then": "Given a receipt that cannot be posted, When the claim is confirmed, Then `409 RECEIPT_POSTING_CONFLICT` says that the receipt or claim cannot be confirmed and that nothing was posted; input stays and the queue is read again. No other invoice is named.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Verify receipt and confirm payment"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q02 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-49 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F28-008-05",
+      "story_id": "US-S2-F28-008",
+      "kind": "negative",
+      "given_when_then": "Given a wrong amount or date, or a wrong file, When the form is sent, Then the field is marked before any request; `VALIDATION_FAILED`, `INVALID_CONTENT`, `TOO_LARGE` and `UNSUPPORTED_MEDIA` keep the input.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Verify receipt and confirm payment"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q02 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-49 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F28-009-01",
+      "story_id": "US-S2-F28-009",
+      "kind": "positive",
+      "given_when_then": "Given \"Giao dịch cần xử lý\" (`/tai-chinh/giao-dich`), When the page loads, Then `GET /api/finance/receipt-exceptions` (`page`, `size`, `sort=openedAt,desc`) lists time, kind in Vietnamese, reason, and the claim and receipt codes when present.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Verify receipt and confirm payment"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Resolve a rejected claim or incorrect posting"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q04 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F28-009-02",
+      "story_id": "US-S2-F28-009",
+      "kind": "positive",
+      "given_when_then": "Given a kind (`UNCLAIMED`, `AMBIGUOUS`, `SPLIT`, `UNVERIFIED_ID`, `UNVERIFIED_AMOUNT`), a reason, the extract PDF and any known facts, When \"Ghi nhận giao dịch\" is saved, Then `POST /api/finance/receipt-exceptions` sends multipart with `requestId`, `kind`, `reason`, `bankExtract` and only the filled fields (`claimId`, `receivingAccountId`, `receivedDate`, `receivedAt`, `canonicalBankId`, `creditedCurrency`, `creditedAmount`); the list is read again and the page says that no invoice changed.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Verify receipt and confirm payment"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Resolve a rejected claim or incorrect posting"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q04 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F28-009-03",
+      "story_id": "US-S2-F28-009",
+      "kind": "positive",
+      "given_when_then": "Given a row with a `receiptId`, When \"Tải sao kê\" is pressed, Then `GET /api/finance/receipts/{id}/bank-evidence` is saved as a file.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Verify receipt and confirm payment"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Resolve a rejected claim or incorrect posting"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q04 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F28-009-04",
+      "story_id": "US-S2-F28-009",
+      "kind": "negative",
+      "given_when_then": "Given a receipt already recorded, or a refused file, When the form is saved, Then `409 RECEIPT_POSTING_CONFLICT`, `INVALID_CONTENT`, `TOO_LARGE`, `UNSUPPORTED_MEDIA` or `VALIDATION_FAILED` is shown and the input stays.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Verify receipt and confirm payment"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Resolve a rejected claim or incorrect posting"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q04 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F28-010-01",
+      "story_id": "US-S2-F28-010",
+      "kind": "positive",
+      "given_when_then": "Given a posting code (from the confirm result or typed from the audit history) and a reason, without a target, When \"Đính chính\" is confirmed, Then `POST /api/finance/postings/{id}/correct` sends `requestId` and `reason`; the result says that the posting was reversed and that the receipt is on the exception list, which is read again.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Resolve a rejected claim or incorrect posting"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q03 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q04 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F28-010-02",
+      "story_id": "US-S2-F28-010",
+      "kind": "positive",
+      "given_when_then": "Given a target chosen among pending claims of another invoice, When the correction is confirmed, Then the body also carries `targetClaimId`; when `correctedPostingId` is present the result says that the money was moved.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Resolve a rejected claim or incorrect posting"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q03 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q04 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F28-010-03",
+      "story_id": "US-S2-F28-010",
+      "kind": "negative",
+      "given_when_then": "Given a target that was chosen but an answer without `correctedPostingId`, When the result is shown, Then it says clearly that the posting was only reversed and the money was not moved.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Resolve a rejected claim or incorrect posting"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q03 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q04 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F28-010-04",
+      "story_id": "US-S2-F28-010",
+      "kind": "negative",
+      "given_when_then": "Given an unknown code, a posting already corrected, or a service failure, When the correction is sent, Then `404 PAYMENT_RESOURCE_NOT_FOUND`, `409 RECEIPT_POSTING_CONFLICT` or `503 PAYMENT_POSTING_UNAVAILABLE` is shown; nothing is retried by itself.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Resolve a rejected claim or incorrect posting"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q03 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q04 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F28-011-01",
+      "story_id": "US-S2-F28-011",
+      "kind": "positive",
+      "given_when_then": "Given \"Tài khoản nhận tiền\" (`/tai-chinh/tai-khoan-nhan`), When the page loads, Then `GET /api/finance/receiving-instructions` (`sort=effectiveFrom,desc`) lists bank, beneficiary, account number, effective from and until in Vietnam time, and reason.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 View invoice and obtain transfer instructions"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.2 Actors and access"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q02 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F28-011-02",
+      "story_id": "US-S2-F28-011",
+      "kind": "positive",
+      "given_when_then": "Given bank, beneficiary, account number, a future effective time and a reason, When the change is confirmed, Then `POST /api/finance/receiving-instructions` sends those fields, `requestId` and `expectedCurrentVersionId` (the `id` of the newest version, `null` when there is none); the list is read again.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 View invoice and obtain transfer instructions"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.2 Actors and access"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q02 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F28-011-03",
+      "story_id": "US-S2-F28-011",
+      "kind": "negative",
+      "given_when_then": "Given a list that changed, or a time that is past or not after the newest version, When the change is sent, Then `409 RECEIVING_INSTRUCTION_CONFLICT` is shown, the list is read again and the typed values stay.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 View invoice and obtain transfer instructions"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.2 Actors and access"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q02 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F28-012-01",
+      "story_id": "US-S2-F28-012",
+      "kind": "positive",
+      "given_when_then": "Given a version and a PNG or JPEG of the bank's own MB Bank QR of at most 5 242 880 bytes, When \"Tải QR\" is confirmed, Then `PUT /api/finance/receiving-instructions/{versionId}/qr` sends multipart with exactly `requestId` and `qr`; the page says that the QR is attached.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 View invoice and obtain transfer instructions"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q02 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| BA decision: BR-S2-PAY-02 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F28-012-02",
+      "story_id": "US-S2-F28-012",
+      "kind": "negative",
+      "given_when_then": "Given a version that already has a QR, or an image that does not match the account, When it is sent, Then `409 RECEIVING_QR_CONFLICT` says that this version already has a QR and that a new one needs a new version; `INVALID_CONTENT`, `TOO_LARGE` and `UNSUPPORTED_MEDIA` say why the image is refused.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.07,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 View invoice and obtain transfer instructions"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| PAY-Q02 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
+          "locator": "| BA decision: BR-S2-PAY-02 |"
         }
       ]
     }
