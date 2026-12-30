@@ -22,6 +22,7 @@ import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWri
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWriteRepository.Outcome;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWriteRepository.Posting;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWriteRepository.Stream;
+import vn.edu.hust.dmhust.modules.finance.support.VerifiedReceiptFixtures;
 import vn.edu.hust.dmhust.platform.scheduling.SingleRunJobs;
 
 /**
@@ -211,10 +212,9 @@ class RealReadinessClearanceIT extends ResidencyIT {
   private void publish(UUID invoice, Kind kind, long amount, UUID source) {
     jdbc.queryForList("SELECT id FROM user_account WHERE id = ? FOR KEY SHARE", student);
     jdbc.queryForList("SELECT id FROM finance_invoice WHERE id = ? FOR UPDATE", invoice);
+    UUID leg = UUID.randomUUID();
     publisher.publish(
-        List.of(
-            new Posting(
-                UUID.randomUUID(), invoice, kind, BigInteger.valueOf(amount), source, student)),
+        List.of(new Posting(leg, invoice, kind, BigInteger.valueOf(amount), source, student)),
         List.of(
             new Outcome(
                 UUID.randomUUID(),
@@ -229,6 +229,9 @@ class RealReadinessClearanceIT extends ResidencyIT {
                 "INVOICE",
                 invoice.toString())),
         POSTED);
+    if (kind == Kind.RECEIPT) {
+      VerifiedReceiptFixtures.retain(jdbc, leg); // a balance counts only a verified receipt
+    }
   }
 
   private void inTransaction(Runnable work) {
