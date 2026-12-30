@@ -31,3 +31,16 @@ When the billing or payment routes appear, the BLOCKED stubs log "journey step n
 
 - T016 full `./mvnw verify` (CI does it); T020, T021 release-candidate report and benchmarks (on the release-candidate commit, reference machine); T028 dry run and T029 run of record (A's quiet 4 vCPU / 8 GiB machine); T031 to T033 UAT (humans); T036, T037.
 - T009 to T011, T014: blocked by S2-F15 billing-batch routes and S2-F16; T012's allocation notice blocked by OPEN-9.
+
+## Recheck after merging `origin/main` at `86ea81b5` (2026-12-31)
+
+`main` now includes records S3-02 (#295), the S2-F15 correction routes (#286) and the S2-F14 current-room adapter (#308). The billing-batch routes (#285), S2-F16 and an `AccommodationOutcomeFeed` bean are still not on `main`.
+
+- `RegistrationToPaymentJourneyIT` after the merge: 11 tests, 0 failures, 5 skipped. The other system classes passed on the same tree just before (one Maven run at a time).
+- Still BLOCKED, unchanged: TC-001-06, 07, 08, 23 (billing-batch routes, #285; S2-F16), TC-001-11 to 13 (same), TC-001-21 (OPEN-9).
+- OPEN-10: `CurrentRoomProviderAdapter` exists but is off by default (`dms.accommodation.current-room.enabled`). A home-room assertion in J1.5 failed on the default configuration and was removed again. It is added once the property is on in the release candidate.
+- Registry conflict on merge resolved by id: `main`'s registry plus the S3-F22 entries (1 feature, 4 stories, 23 ACs, 17 test links, 9 delivery links); `trace.py validate --strict` PASS.
+
+## Load-kit smoke (2026-12-30)
+
+See [reports/load-smoke-20261230.md](reports/load-smoke-20261230.md). The k6 cookie reset and the integrity double count were found and fixed. `smoke.js` at 50 VUs had 0 errors and a read p95 of 1,387 ms on a shared 2-CPU VM. This is not a result of record. The stack was taken down with `down -v`.
