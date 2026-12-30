@@ -37,6 +37,7 @@ describe('US-S2-F27-002 meters', () => {
     await user.click(screen.getByRole('button', { name: 'Tất cả' }))
     await user.click(await screen.findByRole('link', { name: 'DIEN-B5-305' }))
     expect(await screen.findByText('B5 – phòng 305')).toBeInTheDocument()
+    expect(screen.getByText(METER_E)).toBeInTheDocument() // what the CSV needs
     expect(screen.getByText('00:00 01/01/2026')).toBeInTheDocument()
     expect(sent.map((s) => s.path)).toContain(`/meters/${METER_E}/assignments`)
   })
