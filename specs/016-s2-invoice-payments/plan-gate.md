@@ -60,6 +60,10 @@ The QR policy confirmation covers generating from the same destination, posted a
 
 The requester confirmed a single shared cashier QR and MB Bank and supplied a reference photo. The 0.3.0 decision retains readable invoice fields and the student GET response shape, replacing invoice-specific QR generation with a validated static QR attached to one immutable instruction version. The requester relayed A, lead and consumer confirmation of the new Finance PUT and limits on 2026-12-30. See the [static QR contract](contracts/mb-static-qr-handoff.md). The operational artifact is supplied in Finance workflow. Tests use synthetic QR content.
 
+### Static MB Bank QR test evidence
+
+The [tests-first PostgreSQL job](https://github.com/phucuwu/DM-HUST/actions/runs/52725109772/job/163182714094) on `e34e7567792efd597d205b408c13952775a686a1` reported exactly three absent-route failures among 1,144 tests, with zero errors or skips. The [initial delivery job](https://github.com/phucuwu/DM-HUST/actions/runs/52725801294/job/163185029782) on `1e1ae12ff9ec91b075aab9626d1005e29a6e2ac4` passed all 1,144 PostgreSQL tests, OpenAPI lint, dependency scanning and strict trace. The JUnit output confirmed all three StaticTransferInstructionsIT methods. Follow-up coverage checks that the deployed QR is suppressed after the invoice settles.
+
 ## Finance claim reads contract confirmation
 
 On 2026-12-29 the requester reported ??? ???c A, lead v? b?n d?ng API duy?t c? hai route, tri?n khai ti?p?. This confirms OpenAPI 0.2.0 for GET /api/finance/payment-claims and GET /api/finance/payment-claims/{id}/evidence with FINANCE_PAYMENT_REVIEW granted to active Finance Staff across all buildings. The requester relayed A, lead and consumer review.

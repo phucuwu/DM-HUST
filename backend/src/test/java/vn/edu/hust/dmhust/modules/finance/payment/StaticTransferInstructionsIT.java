@@ -214,6 +214,7 @@ class StaticTransferInstructionsIT {
     assertThat(data(upload(uploadPath, operator, true, requestId, qr), 200)).isEqualTo(saved);
     assertThat(upload(uploadPath, operator, true, UUID.randomUUID(), qr).getStatus())
         .isEqualTo(409);
+    assertThat(upload(uploadPath, operator, true).getStatus()).isEqualTo(400);
 
     String firstPath = INVOICES + "/" + invoice + "/transfer-instructions";
     var first = data(read(firstPath, owner), 200);
@@ -227,6 +228,21 @@ class StaticTransferInstructionsIT {
     assertThat(second.at("/fields/invoiceReference"))
         .isNotEqualTo(first.at("/fields/invoiceReference"));
 
+    receive(owner, invoice, 40, issuedAt.plusSeconds(1));
+    var after = data(read(firstPath, owner), 200);
+    assertThat(after.at("/fields/suggestedVnd").asText()).isEqualTo("60");
+    assertThat(after.at("/fields/invoiceReference"))
+        .isEqualTo(first.at("/fields/invoiceReference"));
+    assertThat(after.path("qrPngBase64")).isEqualTo(first.path("qrPngBase64"));
+
+    receive(owner, invoice, 60, issuedAt.plusSeconds(2));
+    var settled = data(read(firstPath, owner), 200);
+    assertThat(settled.path("state").asText()).isEqualTo("SETTLED");
+    assertThat(settled.has("fields")).isFalse();
+    assertThat(settled.has("qrPngBase64")).isFalse();
+  }
+
+  private void receive(TestSessions.Session owner, UUID invoice, int amount, Instant at) {
     tx.executeWithoutResult(ignored -> {
       guards.lock(Set.of(owner.accountId()));
       jdbc.queryForList("SELECT id FROM finance_invoice WHERE id=? FOR UPDATE", invoice);
@@ -236,17 +252,12 @@ class StaticTransferInstructionsIT {
                   UUID.randomUUID(),
                   invoice,
                   PublicationWriteRepository.Kind.RECEIPT,
-                  BigInteger.valueOf(-40),
+                  BigInteger.valueOf(-amount),
                   UUID.randomUUID(),
                   finance)),
           List.of(),
-          issuedAt.plusSeconds(1));
+          at);
     });
-    var after = data(read(firstPath, owner), 200);
-    assertThat(after.at("/fields/suggestedVnd").asText()).isEqualTo("60");
-    assertThat(after.at("/fields/invoiceReference"))
-        .isEqualTo(first.at("/fields/invoiceReference"));
-    assertThat(after.path("qrPngBase64")).isEqualTo(first.path("qrPngBase64"));
   }
 
   private static byte[] syntheticMbPng() throws Exception {
