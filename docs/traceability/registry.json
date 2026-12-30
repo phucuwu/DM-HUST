@@ -2658,7 +2658,7 @@
     },
     {
       "id": "BR-RM-56",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "#### General business rules",
       "source_refs": [
         {
@@ -2666,7 +2666,7 @@
           "locator": "| BR-RM-56 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Confirmed 2026-12-31 by the BA and housing owner through A under the delegation in record 36 (D36-2, backend/docs/reviews/sprint2/36-approval-record-s2-closing.md). The BR wording stays owned by the BA file."
     },
     {
       "id": "BR-RT-01",
@@ -23309,6 +23309,62 @@
       "notes": "Accepted by the PO as worded in spec revision 11 (Q8-BA-1); ready since PR #123 merged B's interfaces (2026-12-18). S3 code and tests are linked, on main since PR #172; Proved on 2.04's real AllocationQueue and AllocationClaim too (PRs #194 and #195, RealQueueAllocationIT, T065)."
     },
     {
+      "id": "AC-S2-F14-001-07",
+      "story_id": "US-S2-F14-001",
+      "kind": "temporal",
+      "given_when_then": "Given a requested stay during which existing reservations or the room's effective capacity version change, when staff confirms the allocation, then simultaneous Allocated and CheckedIn reservations are compared with the effective capacity separately in every interval where either changes. The allocation is refused if any interval would exceed it, and the room stays Available. Intervals are half-open: a stay ending at instant t does not overlap one starting at t.",
+      "status": "implemented",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-01",
+        "BR-RM-40",
+        "BR-RM-56",
+        "BR-RT-11"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint2/18-approval-record-s2-f14.md#po-acceptance-of-the-s2-and-s3-acceptance-criteria",
+      "design_findings": [
+        "DR-03",
+        "DR-07",
+        "DR-18",
+        "DR-19"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-01 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-40 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-56 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-11 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "#### Assignment and occupancy definitions"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "### 2.7 Effective-dated interpretation"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.4 Assignment states and dates"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "| The room is Available but an assigned period is full or a scheduled capacity change makes part of it full. |"
+        }
+      ],
+      "notes": "Accepted by the PO as worded (18-approval-record-s2-f14.md Q8-BA-1). It waited only for BR-RM-56, confirmed in 36-approval-record-s2-closing.md D36-2. S3 code and tests are on main since PR #172."
+    },
+    {
       "id": "AC-S2-F14-001-08",
       "story_id": "US-S2-F14-001",
       "kind": "concurrency",
@@ -23727,7 +23783,7 @@
       "story_id": "US-S2-F14-009",
       "kind": "integration",
       "given_when_then": "Given a committed allocation, cancellation decision, staff cancellation, transfer, continuation, check-in, checkout, correction or reversal, when it commits, then exactly one outcome record with an event id, outcome, references, revision and effective time is stored in the same transaction, readable through a cursor-based feed by 2.06, 2.08 and occupancy. A refused or rolled-back command stores none. 2.05 delivers no notification, and a failed notice or a consumer that has not read the feed never blocks or rolls back a 2.05 command.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [
         "BR-S2-NOT-01"
@@ -23760,7 +23816,7 @@
           "locator": "| BA decision: BR-S2-NOT-01 |"
         }
       ],
-      "notes": "Accepted by the PO (26-approval-record-s2-f14.md Q13-PO-2). Proved: each of the nine outcomes is stored once in its command's transaction, refused and rolled-back commands store none, 2.08 reads by cursor, and a failed or idle consumer blocks nothing (AccommodationOutcomeFeedIT). In progress: the criterion also names 2.06 and occupancy as readers of the feed. No contract offers it to them; they read ResidencyFactsPort (C-09) and ResidencyOccupancyQuery (C-18)."
+      "notes": "Accepted by the PO (26-approval-record-s2-f14.md Q13-PO-2). Each of the nine outcomes is stored once in its command's transaction, refused and rolled-back commands store none, 2.08 reads by cursor, and a failed or idle consumer blocks nothing (AccommodationOutcomeFeedIT). For 2.06 and occupancy, C-09 (ResidencyFactsPort) and C-18 (ResidencyOccupancyQuery) satisfy the criterion (36-approval-record-s2-closing.md D36-1)."
     },
     {
       "id": "AC-S2-F17-001-02",
@@ -25693,7 +25749,7 @@
       "story_id": "US-S2-F14-003",
       "kind": "negative",
       "given_when_then": "Given a target room that is not Available, has an Inactive effective type, lacks capacity anywhere in the resulting stay, or would overlap another assignment of the same student, when staff records the transfer, then it is refused and the source assignment and reservation are unchanged.",
-      "status": "draft",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-RM-01",
@@ -25702,7 +25758,7 @@
         "BR-RT-11",
         "BR-RT-22"
       ],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint2/26-approval-record-s2-f14.md#po-acceptance-of-the-s4-s6-and-208-acceptance-criteria",
       "design_findings": [
         "DR-02",
         "DR-07",
@@ -25742,7 +25798,7 @@
           "locator": "| BQ-11 |"
         }
       ],
-      "notes": "Accepted by the PO (26-approval-record-s2-f14.md). S4 code and tests are on main since PR #173; TransferAndCheckoutIT covers every refusal the criterion names. Not ready: BR-RM-56 is still draft in this registry. Its confirmation is relayed (Q9-BA-1), and the owner of housing and room has not set its status."
+      "notes": "Accepted by the PO (26-approval-record-s2-f14.md). BR-RM-56 is confirmed (36-approval-record-s2-closing.md D36-2). S4 code is on main since PR #173; TransferAndCheckoutIT covers every refusal the criterion names."
     },
     {
       "id": "AC-S2-F14-003-03",
@@ -26080,8 +26136,8 @@
       "id": "AC-S2-F14-007-03",
       "story_id": "US-S2-F14-007",
       "kind": "temporal",
-      "given_when_then": "Given a CheckedIn resident X in room R past the end of X's reservation (AC-S2-F14-001-11), and a later reservation of another student in R that X's continued presence would push over capacity, when the conflict exists, then R is flagged for resolution, new allocations into the conflicting interval are refused and check-in of the conflicting reservation is refused until staff resolve it by checking X out, transferring the later student or cancelling. X stays visible as present. X's own next reservation is not a conflict; AC-S2-F14-002-07 handles it.",
-      "status": "in_progress",
+      "given_when_then": "Given a CheckedIn resident X in room R past the end of X's reservation (AC-S2-F14-001-11), and a later reservation of another student in R that X's continued presence would push over capacity, when the conflict exists, then R is flagged for resolution, new allocations into the conflicting interval are refused and check-in of the conflicting reservation is refused until staff resolve it by checking X out or cancelling the later reservation. X stays visible as present. X's own next reservation is not a conflict; AC-S2-F14-002-07 handles it.",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint2/26-approval-record-s2-f14.md#po-acceptance-of-the-s4-s6-and-208-acceptance-criteria",
@@ -26099,7 +26155,7 @@
           "locator": "| S4-9 |"
         }
       ],
-      "notes": "Accepted by the PO (26-approval-record-s2-f14.md). S4 code and tests are on main since PR #173. In progress: the BA will reword \"transferring the later student\", which 003-03 forbids (Q14-BA-3)."
+      "notes": "Accepted by the PO (26-approval-record-s2-f14.md). Reworded by the BA (36-approval-record-s2-closing.md D36-3): \"transferring the later student\" is removed, because 003-03 forbids it. S4 code is on main since PR #173."
     },
     {
       "id": "AC-S2-F14-009-05",
@@ -44162,6 +44218,29 @@
       "br_ids": []
     },
     {
+      "id": "CODE-S2-F14-124",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/domain/AllocationRules.java",
+      "symbol": "AllocationRules#fits",
+      "ac_ids": [
+        "AC-S2-F14-001-07"
+      ],
+      "br_ids": [
+        "BR-RM-01",
+        "BR-RM-40",
+        "BR-RM-56",
+        "BR-RT-11"
+      ]
+    },
+    {
+      "id": "CODE-S2-F14-126",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/room/ReadRoomCapacityHandler.java",
+      "symbol": "ReadRoomCapacityHandler#lock",
+      "ac_ids": [
+        "AC-S2-F14-001-07"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "CODE-S2-F17-901",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/notification/AccommodationOutcomeFeedAdapter.java",
       "symbol": "AccommodationOutcomeFeedAdapter#readAfter",
@@ -61241,6 +61320,7 @@
       "class_name": "vn.edu.hust.dmhust.modules.accommodation.domain.ReservationIntervalTest",
       "method": "touchingIntervalsDoNotOverlapAndASharedDayDoes",
       "ac_ids": [
+        "AC-S2-F14-001-07",
         "AC-S2-F14-001-11"
       ],
       "br_ids": []
@@ -66566,6 +66646,82 @@
         "AC-S2-F14-003-02"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-001-56",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/AllocateRoomIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.AllocateRoomIT",
+      "method": "capacityIsCheckedInEveryIntervalOfTheStay",
+      "ac_ids": [
+        "AC-S2-F14-001-07"
+      ],
+      "br_ids": [
+        "BR-RM-01",
+        "BR-RM-56",
+        "BR-RT-11"
+      ]
+    },
+    {
+      "id": "TC-S2-F14-001-57",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/domain/AllocationRulesTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.domain.AllocationRulesTest",
+      "method": "simultaneousReservationsAreCountedPerInterval",
+      "ac_ids": [
+        "AC-S2-F14-001-07"
+      ],
+      "br_ids": [
+        "BR-RM-01",
+        "BR-RM-40"
+      ]
+    },
+    {
+      "id": "TC-S2-F14-001-58",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/domain/AllocationRulesTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.domain.AllocationRulesTest",
+      "method": "aCapacityChangeDuringTheStayIsCheckedInItsOwnInterval",
+      "ac_ids": [
+        "AC-S2-F14-001-07"
+      ],
+      "br_ids": [
+        "BR-RM-56",
+        "BR-RT-11"
+      ]
+    },
+    {
+      "id": "TC-S2-F14-001-59",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/domain/ReservationIntervalTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.domain.ReservationIntervalTest",
+      "method": "aStayRunsFromMidnightToMidnightAfterItsLastDay",
+      "ac_ids": [
+        "AC-S2-F14-001-07"
+      ],
+      "br_ids": [
+        "BR-RM-40"
+      ]
+    },
+    {
+      "id": "TC-S2-F14-001-60",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/application/RoomCapacityLockIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.application.RoomCapacityLockIT",
+      "method": "theFactsFollowEveryTypeOfTheInterval",
+      "ac_ids": [
+        "AC-S2-F14-001-07"
+      ],
+      "br_ids": [
+        "BR-RT-11"
+      ]
+    },
+    {
+      "id": "TC-S2-F14-001-61",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/application/RoomCapacityLockIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.application.RoomCapacityLockIT",
+      "method": "aCapacityRevisionCommittedDuringTheWaitIsSeen",
+      "ac_ids": [
+        "AC-S2-F14-001-07"
+      ],
+      "br_ids": [
+        "BR-RT-11"
+      ]
     },
     {
       "id": "TC-S3-F22-001-11",
