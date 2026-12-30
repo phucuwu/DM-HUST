@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { ReceiptText } from 'lucide-react'
 import { useState } from 'react'
-import { useParams } from 'react-router'
+import { useParams, useSearchParams } from 'react-router'
 import type { Invoice, InvoiceAdjustment, Page } from '../../api/types'
 import { formatDate, formatDateTime, formatVndText } from '../../shared/format'
 import { finance as t } from '../../shared/messages'
@@ -20,10 +20,14 @@ import { useStudents } from './queries'
 
 export function InvoicePage() {
   const { invoiceId = '' } = useParams()
-  const invoice = useQuery({ queryKey: [...financeKeys.all, 'invoice', invoiceId], queryFn: () => finance<Invoice>(`/invoices/${invoiceId}`) })
+  const reference = useSearchParams()[0].get('reference') ?? ''
+  const invoice = useQuery({
+    queryKey: [...financeKeys.all, 'invoice', invoiceId, reference],
+    queryFn: () => finance<Invoice>(`/invoices/${invoiceId}`, { query: { referenceId: reference || undefined } }),
+  })
   return (
     <section className="grid gap-4">
-      <BackLink to={paths.invoices} />
+      <BackLink to={reference ? `${paths.invoices}?reference=${reference}` : paths.invoices} />
       <DetailState query={invoice}>{() => <Details key={invoiceId} invoice={invoice.data!} />}</DetailState>
     </section>
   )

@@ -6,6 +6,7 @@ import { FilterTabs } from '../applications/staff/FilterTabs'
 import { primary } from '../housing/helpers'
 import { ImportFile } from './ImportFile'
 import { ManualReadings } from './ManualReadings'
+import { ReadingList } from './ReadingList'
 
 export function ReadingsPage() {
   const [entering, setEntering] = useState(false)
@@ -30,6 +31,7 @@ export function ReadingsPage() {
           </div>
           {way === 'manual' && <ManualReadings />}
         </div>
+        <ReadingList />
       </div>
     </section>
   )

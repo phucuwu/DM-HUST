@@ -2,11 +2,12 @@ import { useQuery } from '@tanstack/react-query'
 import { ReceiptText } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
+import { isApiError } from '../../api/errors'
 import type { InvoicePageData } from '../../api/types'
 import { formatDate, formatDateTime } from '../../shared/format'
-import { finance as t } from '../../shared/messages'
+import { finance as t, messageFor } from '../../shared/messages'
 import { SelectField } from '../../shared/ui/fields'
-import { TextInput } from '../../shared/ui/form'
+import { Notice, TextInput } from '../../shared/ui/form'
 import { PageTitle } from '../../shared/ui/PageTitle'
 import { paths } from '../auth/permissions'
 import { button, cell, rowClass } from '../housing/helpers'
@@ -18,6 +19,7 @@ import { finance, financeKeys } from './api'
 import { monthText } from './helpers'
 import { StudentName } from './names'
 import { useStudentLookup, useStudents } from './queries'
+import { ReferenceControl } from './ReferenceControl'
 import { StudentSearch } from './StudentPicker'
 
 const NEWEST = 'issuedAt,desc'
@@ -28,11 +30,12 @@ export function InvoicesPage() {
   const month = params.get('month') ?? ''
   const student = params.get('student') ?? ''
   const sort = params.get('sort') === 'issuedAt,asc' ? 'issuedAt,asc' : NEWEST
+  const reference = params.get('reference') ?? ''
   const list = useQuery({
-    queryKey: [...financeKeys.all, 'invoices', month, student, sort, page],
+    queryKey: [...financeKeys.all, 'invoices', month, student, sort, reference, page],
     queryFn: () =>
       finance<InvoicePageData>('/invoices', {
-        query: { page, size: 20, sort, billingMonth: month ? `${month}-01` : undefined, studentAccountId: student || undefined },
+        query: { page, size: 20, sort, billingMonth: month ? `${month}-01` : undefined, studentAccountId: student || undefined, referenceId: reference || undefined },
       }),
   })
 
@@ -57,16 +60,21 @@ export function InvoicesPage() {
             <SelectField label={t.invoice.sort} allowEmpty={false} options={{ [NEWEST]: t.invoice.newest, 'issuedAt,asc': t.invoice.oldest }} value={sort} onChange={(e) => filter('sort', e.target.value)} />
           </div>
           <StudentFilter chosen={student} onChoose={(id) => filter('student', id)} />
+          <ReferenceControl reference={reference} onChange={(id) => filter('reference', id)} />
         </div>
-        <PagedList query={list} page={page} onPage={setPage} empty={t.invoice.empty}>
-          {(_, data) => <InvoiceTable data={data} />}
-        </PagedList>
+        {reference && isApiError(list.error) && list.error.status < 500 && list.error.status > 0 ? (
+          <Notice tone="danger">{list.error.status === 404 ? t.reference.unknown : messageFor(list.error.code)}</Notice>
+        ) : (
+          <PagedList query={list} page={page} onPage={setPage} empty={t.invoice.empty}>
+            {(_, data) => <InvoiceTable data={data} reference={reference} />}
+          </PagedList>
+        )}
       </div>
     </section>
   )
 }
 
-function InvoiceTable({ data }: { data: InvoicePageData }) {
+function InvoiceTable({ data, reference }: { data: InvoicePageData; reference: string }) {
   const students = useStudents([...new Set(data.items.map((i) => i.studentAccountId))])
   return (
     <>
@@ -75,7 +83,7 @@ function InvoiceTable({ data }: { data: InvoicePageData }) {
         {data.items.map((i) => (
           <tr key={i.id} className={`${rowClass} align-top`}>
             <td className={cell}>
-              <Link to={paths.invoice(i.id)} className="whitespace-nowrap font-medium text-primary hover:underline">
+              <Link to={`${paths.invoice(i.id)}${reference ? `?reference=${reference}` : ''}`} className="whitespace-nowrap font-medium text-primary hover:underline">
                 {i.reference}
               </Link>
               <Incomplete invoice={i} />

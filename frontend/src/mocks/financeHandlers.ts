@@ -231,7 +231,45 @@ function referenceOf(request: Request) {
   return financeData.references.find((r) => r.id === id) ?? missing()
 }
 
+const historyOf = (readingId: string) => {
+  const all = financeData.readings.filter((r) => r.readingId === readingId)
+  return all.length ? all : missing()
+}
+const currentReadings = () => [...new Set(financeData.readings.map((r) => r.readingId))].map((x) => historyOf(x).slice(-1)[0])
+
 export const financeHandlers: HttpHandler[] = [
+  command<{ asOf: string }>('/balance-references', 201, ['requestId', 'asOf'], (body) => {
+    if (Number.isNaN(Date.parse(body.asOf)) || Date.parse(body.asOf) > mockNow().getTime()) invalid('asOf')
+    const reference = { id: crypto.randomUUID(), asOf: body.asOf, ledgerRevision: '1' }
+    financeData.references.push(reference)
+    return reference
+  }),
+  read('/readings', (_, request) => {
+    const query = new URL(request.url).searchParams
+    const [meterId, from, to] = ['meterId', 'from', 'to'].map((k) => query.get(k))
+    const items = currentReadings()
+      .filter((r) => (!meterId || r.meterId === meterId) && (!from || Date.parse(r.observedAt) >= Date.parse(from)) && (!to || Date.parse(r.observedAt) <= Date.parse(to)))
+      .sort((a, b) => Date.parse(b.observedAt) - Date.parse(a.observedAt))
+    return paged(items, request)
+  }),
+  read('/readings/:readingId/history', ({ readingId }, request) => paged(historyOf(readingId), request)),
+  command<{ sourceCorrectionId: string; expectedRevision: string; registerValue: string; observedAt: string; unit: string; evidenceReference: string; reason: string; rolloverEvidenceReference?: string | null }>(
+    '/readings/:readingId/corrections',
+    201,
+    ['requestId', 'sourceCorrectionId', 'expectedRevision', 'registerValue', 'observedAt', 'unit', 'evidenceReference', 'reason'],
+    (body, { readingId }) => {
+      const current = historyOf(readingId).slice(-1)[0]
+      if (!PRICE.test(body.registerValue)) invalid('registerValue')
+      if (!body.reason.trim() || body.reason.length > 1000) invalid('reason')
+      evidenceOf(body.evidenceReference, 'CORRECTION', 'evidenceReference')
+      if (body.rolloverEvidenceReference) evidenceOf(body.rolloverEvidenceReference, 'ROLLOVER', 'rolloverEvidenceReference')
+      if (body.expectedRevision !== current.revision) conflict('REVISION_CONFLICT')
+      const next = { ...current, id: crypto.randomUUID(), registerValue: body.registerValue, observedAt: body.observedAt, revision: String(Number(current.revision) + 1), recordedAt: mockNow().toISOString(), supersedesRevision: current.revision, sourceCorrectionId: body.sourceCorrectionId, reason: body.reason }
+      financeData.readings.push(next)
+      return next
+    },
+    ['rolloverEvidenceReference'],
+  ),
   read('/invoices', (_, request) => {
     const query = new URL(request.url).searchParams
     const reference = referenceOf(request)

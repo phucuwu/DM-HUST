@@ -12,7 +12,8 @@ async function start() {
   const app = open('/tai-chinh/chi-so')
   await app.user.click(await screen.findByRole('button', { name: 'Nhập chỉ số' }))
   await app.user.click(screen.getByRole('button', { name: 'Nhập tay' }))
-  await screen.findByRole('option', { name: 'DIEN-B5-305' })
+  await screen.findAllByRole('option', { name: 'DIEN-B5-305' })
+  await screen.findAllByRole('option', { name: 'NUOC-B5-305' })
   return app
 }
 

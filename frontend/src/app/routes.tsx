@@ -38,6 +38,7 @@ import { InvoicesPage } from '../features/finance/InvoicesPage'
 import { MeterPage } from '../features/finance/MeterPage'
 import { MetersPage } from '../features/finance/MetersPage'
 import { MonthClosePage } from '../features/finance/MonthClosePage'
+import { ReadingPage } from '../features/finance/ReadingPage'
 import { ReadingsPage } from '../features/finance/ReadingsPage'
 import { StaffHomePage } from '../features/home/StaffHomePage'
 import { StudentHomePage } from '../features/home/StudentHomePage'
@@ -122,6 +123,7 @@ export function AppRoutes() {
                 <Route path={`${paths.meters}/:meterId`} element={<MeterPage />} />
                 <Route path={paths.readings} element={<ReadingsPage />} />
                 <Route path={`${paths.readings}/nhap/:importId`} element={<ImportPage />} />
+                <Route path={`${paths.readings}/:readingId`} element={<ReadingPage />} />
                 <Route path={paths.invoices} element={<InvoicesPage />} />
                 <Route path={`${paths.invoices}/:invoiceId`} element={<InvoicePage />} />
               </Route>
