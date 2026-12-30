@@ -77,7 +77,11 @@ public class ManageNoticeHandler {
    * with the email delivery of each new one (S2-F17 T112), and advances the position, in one
    * transaction.
    *
-   * @return the number of events read; a full batch means more may be waiting
+   * <p>A page may end with outcomes the producer does not send (its highest position is above its
+   * last event's); the position still moves past them, so such outcomes never stall the feed.
+   *
+   * @return the number of outcomes the producer read for this batch, sent or not; {@code limit}
+   *     means more may be waiting
    */
   // TRACE: US-S2-F17-001 AC-S2-F17-001-01 AC-S2-F17-001-02 AC-S2-F17-001-06
   // TRACE: US-S2-F17-001 AC-S2-F17-001-03 AC-S2-F17-001-04
@@ -88,7 +92,7 @@ public class ManageNoticeHandler {
           Instant now = clock.instant();
           long position = notices.lockPosition(source, now);
           Optional<OutcomePage> page = read(source, position, limit);
-          if (page.isEmpty() || page.get().events().isEmpty()) {
+          if (page.isEmpty() || page.get().highestPosition() <= position) {
             return 0;
           }
           List<Notice> batch = new ArrayList<>();
@@ -98,7 +102,7 @@ public class ManageNoticeHandler {
           List<UUID> created = notices.createIfAbsent(batch);
           notices.createDeliveries(created, now);
           notices.advancePosition(source, page.get().highestPosition(), now);
-          return page.get().events().size();
+          return read(page.get(), position, limit);
         });
     return read == null ? 0 : read;
   }
@@ -130,6 +134,15 @@ public class ManageNoticeHandler {
       notices.markRead(noticeId, me, clock.instant());
       return new NoticeTarget(notice.recordType(), notice.recordRef());
     });
+  }
+
+  /**
+   * How many outcomes the producer read: its events, or the span of positions it covered when that
+   * is larger (outcomes it does not send), at most {@code limit}.
+   */
+  private static int read(OutcomePage page, long position, int limit) {
+    long covered = Math.min(limit, page.highestPosition() - position);
+    return (int) Math.max(page.events().size(), covered);
   }
 
   private Optional<OutcomePage> read(NoticeSource source, long position, int limit) {
