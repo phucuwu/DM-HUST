@@ -2,7 +2,7 @@
 
 **Date**: 2026-12-30 | **Spec**: [spec.md](./spec.md)
 
-Each decision is a PROPOSAL by the agent. Those that depend on a clarification are marked with the ask-sheet question and stay drafts until A answers.
+Each decision was proposed by the agent. Those that depended on a clarification are marked with the ask-sheet question; A accepted every recommended option (record S3-02).
 
 ## R-1 Defect inventory method
 
@@ -28,7 +28,7 @@ Each decision is a PROPOSAL by the agent. Those that depend on a clarification a
 ## R-4 DEF-04 and DEF-05: adopt PR #188 and PR #183
 
 - **Finding**: `frontend/src/api/client.ts` calls `navigator.locks.request('dms-refresh', task)` without a signal and no request has a time limit. `shared/messages.ts` keeps `produced` as an unbounded `Map`.
-- **Decision (draft, Q-2)**: review PR #188 and PR #183 against AC-S3-F20-003-01 to 003-05. If they meet them, rebase, add the missing AC-named Vitest tests and merge them as the fixes. If not, write the fix in an S3-F20 PR and close them with a reference.
+- **Decision (Q-2, confirmed S3-02)**: review PR #188 and PR #183 against AC-S3-F20-003-01 to 003-05. If they meet them, rebase, add the missing AC-named Vitest tests and merge them as the fixes. If not, write the fix in an S3-F20 PR and close them with a reference.
 - **Rationale**: the PRs already analysed the defects; redoing them wastes the 2-point budget. Their code is still reviewed, not trusted.
 - **Limits**: 15 s for data requests, 10 s for CSRF and refresh, taken from #188. They are client limits, not business rules.
 
@@ -38,7 +38,7 @@ Each decision is a PROPOSAL by the agent. Those that depend on a clarification a
 - **Rationale**: stops new codes from silently falling to the generic message (DEF-12 to DEF-15).
 - **Alternative**: parse the contract Markdown at test time (rejected: brittle; contracts are not uniform).
 
-## R-6 Accessibility checks (draft, Q-7)
+## R-6 Accessibility checks (Q-7, confirmed S3-02)
 
 - **Decision**: two layers.
   1. In CI: add `axe-core` (dev dependency) and run it on each route rendered by the existing `renderApp` test helper with MSW. jsdom has no layout, so the colour-contrast and target-size rules are disabled at this layer; names, roles, labels, landmarks and ARIA rules run. Zero serious or critical violations.
@@ -46,7 +46,7 @@ Each decision is a PROPOSAL by the agent. Those that depend on a clarification a
 - **Rationale**: layer 1 prevents regressions on every PR at low cost; layer 2 covers what jsdom cannot.
 - **Alternatives**: a Playwright JS suite with `@axe-core/playwright` (rejected for Sprint 3: new browser tooling in CI is a CI change needing the lead; can follow later); manual only (rejected: not repeatable).
 
-## R-7 UI test log matrix (draft, Q-6, Q-8)
+## R-7 UI test log matrix (Q-6, Q-8, confirmed S3-02)
 
 - **Viewports**: 360×800 (small Android), 390×844 (common phone), 768×1024 (the shell's breakpoint, `DESIGN.md` ≥768px), 1280×800 (laptop), 1920×1080 (desktop).
 - **Browsers**: Chrome, Edge, Firefox on Windows at desktop sizes; Chrome device emulation at phone sizes; one real Android phone in Chrome at 360 or 390; Safari on iOS only if a device is available.

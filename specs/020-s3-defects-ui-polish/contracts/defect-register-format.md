@@ -1,6 +1,6 @@
 # Format: legacy defect register (Bug resolution list)
 
-**Status**: PROPOSAL (agent, 2026-12-30), pending A. Not an HTTP contract; the document format of the WBS 3.02 deliverable.
+**Status**: Accepted by A, 2026-12-30 (record S3-02). Not an HTTP contract; the document format of the WBS 3.02 deliverable.
 
 File: `specs/020-s3-defects-ui-polish/defect-register.md`. Fields and transitions: [data-model.md](../data-model.md).
 

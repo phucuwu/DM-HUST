@@ -2,7 +2,7 @@
 
 **Input**: [spec.md](./spec.md), [plan.md](./plan.md), [research.md](./research.md), [data-model.md](./data-model.md), [contracts/](./contracts/), [quickstart.md](./quickstart.md)
 
-**Status**: Draft (agent, 2026-12-30). No task starts before T001 (G4 by A or the lead). Paths are from `main` at `dd1c2590`.
+**Status**: G4 and G5 accepted by A (record S3-02). T001 and T002 done 2026-12-30. Paths are from `main` at `dd1c2590`.
 
 **Tests**: required. Constitution VII and X: every backend AC test carries a method-level `@Tag("AC-S3-F20-…")`; every frontend AC has a Vitest test whose name starts with the AC ID.
 
@@ -10,8 +10,8 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Record A's answers to the ask sheet (Q-1 to Q-10) and the G4 decision on the S3-F20 ACs in `specs/020-s3-defects-ui-polish/spec.md` (Status and Clarifications), replacing each "DRAFT: pending A's confirmation" with the answer and its reference; the agent never fills the approval itself
-- [ ] T002 After OPEN-F20-4 is closed and T001 gives the approval reference, add the entries of `specs/020-s3-defects-ui-polish/registry.proposed-delta.json` to `docs/traceability/registry.json` (merge by id, `approval_ref` from T001 only for ACs A or the lead approved) and run `trace.py validate --source-prefix backend/docs/ --strict`; blocks every code task (T016 onward), not the document tasks (constitution VII: registry entries before implementation)
+- [x] T001 Record A's answers to the ask sheet (Q-1 to Q-10) and the G4 decision on the S3-F20 ACs in `specs/020-s3-defects-ui-polish/spec.md` (Status and Clarifications), replacing each "DRAFT: pending A's confirmation" with the answer and its reference; the agent never fills the approval itself
+- [x] T002 After OPEN-F20-4 is closed and T001 gives the approval reference, add the entries of `specs/020-s3-defects-ui-polish/registry.proposed-delta.json` to `docs/traceability/registry.json` (merge by id, `approval_ref` from T001 only for ACs A or the lead approved) and run `trace.py validate --source-prefix backend/docs/ --strict`; blocks every code task (T016 onward), not the document tasks (constitution VII: registry entries before implementation)
 - [ ] T003 Create `specs/020-s3-defects-ui-polish/defect-register.md` in the layout of `contracts/defect-register-format.md`, with one row per item DEF-01 to DEF-17 from the spec's inventory, `found` = 2026-12-30, status `open` (`candidate` for DEF-08, DEF-09, DEF-14, DEF-15; `blocked` for DEF-11; `tracked` for DEF-06, DEF-07)
 - [ ] T004 [P] Create `specs/020-s3-defects-ui-polish/ui-test-log.md` with the matrix, the route table P01 to P22 and the checklist C1 to C10 from `contracts/ui-test-log-format.md`, and an empty `specs/020-s3-defects-ui-polish/evidence/` folder (with a `.gitkeep`)
 

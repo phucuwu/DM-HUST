@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-30
 
-**Status**: Draft. Written by an agent for member A, who owns WBS 3.02 by delegation (the lead's assignment, cited as record S3-01; that record is not yet in `backend/docs/reviews/`). No AC is `ready`. Every clarification below is a DRAFT assumption pending A's confirmation; the questions are in A's ask sheet.
+**Status**: Approved (G4) by A, 2026-12-30, record S3-02 (`backend/docs/reviews/sprint3/02-approval-record-s3.md`, "Tất cả AC"): every AC is `ready` except AC-S3-F20-004-04, which stays `blocked` on OPEN-F20-1. A owns WBS 3.02 under record S3-01 (`backend/docs/reviews/sprint3/01-approval-record-s3.md`). G2 not applicable (S3-02). The clarifications below were confirmed by A as written (S3-02, "tôi đồng ý tất cả phương án đề xuất").
 
 **Input**: WBS 3.02 "Bug/Defect Fixing & UI Polish" (`backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv`, row `2,3.02,`), Fullstack, 2 points, weeks 14 to 15. Deliverable: "Bug resolution list; Mobile/Desktop UI test log". Acceptance: "100% legacy bugs fixed".
 
@@ -74,17 +74,17 @@ The register in US-S3-F20-001 starts from this table. "Owner" is who fixes it; "
 
 ## Clarifications
 
-### Session 2026-12-30 (agent, DRAFT: pending A's confirmation)
+### Session 2026-12-30 (agent drafts, confirmed by A in record S3-02)
 
-The agent cannot ask A directly. Each answer below is the recommended option, recorded as a draft assumption. The questions are in A's ask sheet. None of them is a decision until A or the named addressee answers.
+The agent could not ask A directly; each answer was the recommended option, written as a draft and put to A in the ask sheet. A accepted every recommended option (record S3-02), so each answer below is now a decision.
 
-- Q: What counts as a legacy bug and what is the cut-off? → A (draft): the definition above; cut-off `main` at `dd1c2590`, 2026-12-30; later items count only from the date A adds them. *Pending A's confirmation (Q-1).*
-- Q: How are open PRs that already fix a defect (#183, #188 by a contributor; #189, #288 by other features) handled? → A (draft): #183 and #188 are reviewed against the S3-F20 ACs and adopted if they meet them (tests added where missing); #189 and #288 stay with their owners and the register tracks them to merge. *Pending A's confirmation (Q-2).*
-- Q: Do missing Sprint 2 screens count? → A (draft): no; they are feature gaps, recorded in the register as "not a defect" and raised to the lead. The UI test log covers only existing screens. *Pending the lead (Q-3).*
-- Q: Which browsers and devices does the UI test log use? → A (draft): desktop Chrome, Edge and Firefox (latest stable, Windows); phone Chrome on one real Android device plus Chrome device emulation; Safari on iOS only if a member has an iPhone, otherwise NOT TESTED with the reason. *Pending A's confirmation (Q-6).*
-- Q: How is accessibility checked? → A (draft): an automated axe check per route in the existing test runner (a new dev dependency), target WCAG 2.1 AA with zero serious or critical violations, plus a manual keyboard pass in the UI test log. *Pending A's confirmation (Q-7).*
+- Q: What counts as a legacy bug and what is the cut-off? → A (confirmed, S3-02): the definition above; cut-off `main` at `dd1c2590`, 2026-12-30; later items count only from the date A adds them. *Confirmed by A (Q-1), record S3-02.*
+- Q: How are open PRs that already fix a defect (#183, #188 by a contributor; #189, #288 by other features) handled? → A (confirmed, S3-02): #183 and #188 are reviewed against the S3-F20 ACs and adopted if they meet them (tests added where missing); #189 and #288 stay with their owners and the register tracks them to merge. *Confirmed by A (Q-2), record S3-02.*
+- Q: Do missing Sprint 2 screens count? → A (confirmed, S3-02): no; they are feature gaps, recorded in the register as "not a defect" and raised to the lead. The UI test log covers only existing screens. *Confirmed by A (Q-3), record S3-02.*
+- Q: Which browsers and devices does the UI test log use? → A (confirmed, S3-02): desktop Chrome, Edge and Firefox (latest stable, Windows); phone Chrome on one real Android device plus Chrome device emulation; Safari on iOS only if a member has an iPhone, otherwise NOT TESTED with the reason. *Confirmed by A (Q-6), record S3-02.*
+- Q: How is accessibility checked? → A (confirmed, S3-02): an automated axe check per route in the existing test runner (a new dev dependency), target WCAG 2.1 AA with zero serious or critical violations, plus a manual keyboard pass in the UI test log. *Confirmed by A (Q-7), record S3-02.*
 
-Asked in the ask sheet but not drafted here (quota of five per session, lower impact on the ACs): Q-4 (the `RoomStatus` maintenance TODO, DEF-08), Q-5 (`ROOM_TYPE_INVALID` in the housing contract, DEF-11), Q-8 (where UI evidence is stored), Q-9 (AC-S1-F05-001-06, DEF-09), Q-10 (record S3-01 and who approves G4). The spec uses their recommended options only where stated in Assumptions.
+Also answered with the recommended option in S3-02: Q-4 (DEF-08 is not a legacy bug: Sprint 3 maintenance feature), Q-5 (`ROOM_TYPE_INVALID` goes into the housing contract by its owner; AC-S3-F20-004-04 stays `blocked` until then), Q-8 (evidence storage, see Assumptions), Q-9 (DEF-09 is not a legacy bug: stays a `blocked` AC of S1-F05), Q-10 (S3-01 merged in #291; G4 by A; the checker accepts S3 IDs).
 
 ## User Scenarios & Testing
 
@@ -283,15 +283,15 @@ As member A, I need a repeatable record of how each existing screen behaves on p
 | ID | Item | Owner |
 | --- | --- | --- |
 | OPEN-F20-1 | `ROOM_TYPE_INVALID` is thrown by housing but missing from the housing contract (DEF-11) | Housing contract owner, lead |
-| OPEN-F20-2 | Record S3-01 (A owns WBS 3.02 by delegation) is not yet in `backend/docs/reviews/` | Lead |
-| OPEN-F20-3 | Which account approves the S3-F20 ACs (G4) | Lead |
-| OPEN-F20-4 | The traceability checker does not accept S3 IDs yet; registry entries wait in `registry.proposed-delta.json`. No fix PR starts before they are in `registry.json` (constitution VII) | Lead (separate PR) |
+| OPEN-F20-2 | Closed 2026-12-30: record S3-01 merged (#291) | — |
+| OPEN-F20-3 | Closed 2026-12-30: A approved G4 for all ACs (record S3-02) | — |
+| OPEN-F20-4 | Closed 2026-12-30: the checker accepts S3 IDs (#291); entries applied to `registry.json` | — |
 
 ## Assumptions
 
 - `main` at `dd1c2590` is the baseline; later merges are compared against it when the register is updated.
 - The PR descriptions of #183, #188 and #189 are evidence that a defect exists; their code is reviewed, not trusted.
-- The reference machine for the repeated full check is A's machine (draft, Q-1).
-- UI evidence (draft, Q-8): the log is a Markdown file in this feature directory; screenshots are kept only for FAIL rows and their re-runs, as PNG files of at most 300 KB in `specs/020-s3-defects-ui-polish/evidence/`.
-- DEF-08 and DEF-09 stay classified as candidates, not counted in "100%", until A answers Q-4 and Q-9; the recommended answer for both is "not a legacy bug" (a Sprint 3 maintenance feature, and a blocked AC of S1-F05).
+- The reference machine for the repeated full check is A's machine (Q-1, confirmed S3-02).
+- UI evidence (Q-8, confirmed S3-02): the log is a Markdown file in this feature directory; screenshots are kept only for FAIL rows and their re-runs, as PNG files of at most 300 KB in `specs/020-s3-defects-ui-polish/evidence/`.
+- DEF-08 and DEF-09 are `not_a_defect` (A, Q-4 and Q-9, record S3-02): a Sprint 3 maintenance feature, and a blocked AC of S1-F05. They are not counted in "100%".
 - Screens and routes are those listed in `frontend/src/app/routes.tsx` at the cut-off (29 paths plus the not-found page).

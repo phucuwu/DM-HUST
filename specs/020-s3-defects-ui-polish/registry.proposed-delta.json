@@ -1,5 +1,5 @@
 {
-  "_note": "PROPOSED entries for docs/traceability/registry.json. Not applied: the checker does not accept S3 IDs yet (OPEN-F20-4). No approval_ref: no AC is ready. Apply by T038 only, merging by id.",
+  "_note": "APPLIED 2026-12-30 to docs/traceability/registry.json (T002): ACs ready with approval_ref backend/docs/reviews/sprint3/02-approval-record-s3.md#effect, except AC-S3-F20-004-04 (blocked, OPEN-F20-1). The registry is the source of truth from now on; this file is kept as the history of the proposal.",
   "features": [
     {
       "id": "S3-F20",

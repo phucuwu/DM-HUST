@@ -1,6 +1,6 @@
 # Format: mobile and desktop UI test log
 
-**Status**: PROPOSAL (agent, 2026-12-30), pending A (Q-6, Q-7, Q-8). Not an HTTP contract; the document format of the WBS 3.02 deliverable.
+**Status**: Accepted by A, 2026-12-30 (record S3-02). Not an HTTP contract; the document format of the WBS 3.02 deliverable.
 
 File: `specs/020-s3-defects-ui-polish/ui-test-log.md`. Screenshots: `specs/020-s3-defects-ui-polish/evidence/RUN-NN-NNN.png` (FAIL rows only, at most 300 KB).
 
