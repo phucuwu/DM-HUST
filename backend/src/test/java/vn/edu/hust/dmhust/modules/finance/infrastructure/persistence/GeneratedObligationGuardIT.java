@@ -19,6 +19,7 @@ import vn.edu.hust.dmhust.modules.finance.contract.*;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWriteRepository.*;
 import vn.edu.hust.dmhust.modules.finance.infrastructure.housing.EffectiveHousingFactsAdapter;
 import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.*;
+import vn.edu.hust.dmhust.modules.finance.support.VerifiedReceiptFixtures;
 import vn.edu.hust.dmhust.modules.housing.application.room.ReadRoomRentHistoryHandler;
 import vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.adapter.RoomRentHistoryReadRepositoryAdapter;
 import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
@@ -638,10 +639,9 @@ class GeneratedObligationGuardIT {
   private static void post(Fixture f, UUID invoice, Kind kind, long amount) {
     f.tx.executeWithoutResult(s -> {
       lock(f, invoice);
-      f.publisher.publish(
-          List.of(posting(f, invoice, kind, amount, UUID.randomUUID())),
-          List.of(),
-          ISSUE.plusSeconds(60));
+      var leg = posting(f, invoice, kind, amount, UUID.randomUUID());
+      f.publisher.publish(List.of(leg), List.of(), ISSUE.plusSeconds(60));
+      VerifiedReceiptFixtures.retain(f.jdbc, leg.id());
     });
   }
 

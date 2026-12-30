@@ -29,6 +29,7 @@ import vn.edu.hust.dmhust.modules.finance.domain.repository.write.*;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWriteRepository.Kind;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWriteRepository.Posting;
 import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.*;
+import vn.edu.hust.dmhust.modules.finance.support.VerifiedReceiptFixtures;
 import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
 import vn.edu.hust.dmhust.modules.identity.application.session.ManageSessionHandler;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
@@ -238,10 +239,11 @@ class FinanceInvoiceBalanceReconciliationHttpIT {
     tx.executeWithoutResult(status -> {
       jdbc.queryForList("SELECT id FROM user_account WHERE id=? FOR KEY SHARE", student);
       jdbc.queryForList("SELECT id FROM finance_invoice WHERE id=? FOR UPDATE", invoice);
+      UUID leg = UUID.randomUUID();
       publication.publish(
           List.of(
               new Posting(
-                  UUID.randomUUID(),
+                  leg,
                   invoice,
                   kind,
                   BigInteger.valueOf(amount),
@@ -249,6 +251,7 @@ class FinanceInvoiceBalanceReconciliationHttpIT {
                   finance.accountId())),
           List.of(),
           at);
+      VerifiedReceiptFixtures.retain(jdbc, leg);
     });
   }
 

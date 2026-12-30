@@ -29,6 +29,7 @@ import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWri
 import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.AdjustmentWriteRepositoryAdapter;
 import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.EvidenceWriteRepositoryAdapter;
 import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.PublicationWriteRepositoryAdapter;
+import vn.edu.hust.dmhust.modules.finance.support.VerifiedReceiptFixtures;
 import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
 
 /**
@@ -403,6 +404,7 @@ final class PostedBalanceBenchmarkDataset {
       var chunk = postings.subList(from, Math.min(postings.size(), from + POSTING_BATCH));
       tx.executeWithoutResult(s -> {
         Published p = publisher.publish(chunk, List.of(), at);
+        for (var leg : chunk) VerifiedReceiptFixtures.retain(jdbc, leg.id());
         publications++;
         for (var posting : chunk)
           events.add(

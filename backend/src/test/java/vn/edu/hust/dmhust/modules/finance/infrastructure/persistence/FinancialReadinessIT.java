@@ -24,6 +24,7 @@ import vn.edu.hust.dmhust.modules.finance.contract.*;
 import vn.edu.hust.dmhust.modules.finance.domain.FinanceEvidence;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWriteRepository.*;
 import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.*;
+import vn.edu.hust.dmhust.modules.finance.support.VerifiedReceiptFixtures;
 import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
 import vn.edu.hust.dmhust.support.SharedPostgres;
 
@@ -353,8 +354,10 @@ class FinancialReadinessIT {
   private Published post(Fixture f, UUID invoice, Kind kind, long amount, Instant when) {
     return f.tx.execute(s -> {
       lock(f, invoice);
-      return f.publisher.publish(
-          List.of(posting(f, invoice, kind, amount, UUID.randomUUID())), List.of(), when);
+      var leg = posting(f, invoice, kind, amount, UUID.randomUUID());
+      var published = f.publisher.publish(List.of(leg), List.of(), when);
+      VerifiedReceiptFixtures.retain(f.jdbc, leg.id());
+      return published;
     });
   }
 

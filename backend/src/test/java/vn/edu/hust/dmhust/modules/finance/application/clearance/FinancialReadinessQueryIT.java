@@ -34,6 +34,7 @@ import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWri
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWriteRepository.Kind;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWriteRepository.Posting;
 import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.EvidenceWriteRepositoryAdapter;
+import vn.edu.hust.dmhust.modules.finance.support.VerifiedReceiptFixtures;
 
 /**
  * C-10 as D calls it: the real query bean over D's real C-09 adapter, a stay made by D's own
@@ -344,17 +345,14 @@ class FinancialReadinessQueryIT extends ResidencyIT {
   private void post(UUID invoice, Kind kind, long amount, Instant when) {
     tx.executeWithoutResult(s -> {
       lock(invoice);
+      UUID leg = UUID.randomUUID();
       publisher.publish(
           List.of(
               new Posting(
-                  UUID.randomUUID(),
-                  invoice,
-                  kind,
-                  BigInteger.valueOf(amount),
-                  UUID.randomUUID(),
-                  student)),
+                  leg, invoice, kind, BigInteger.valueOf(amount), UUID.randomUUID(), student)),
           List.of(),
           when);
+      VerifiedReceiptFixtures.retain(jdbc, leg);
     });
   }
 

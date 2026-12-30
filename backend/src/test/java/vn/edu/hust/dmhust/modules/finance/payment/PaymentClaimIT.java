@@ -56,6 +56,7 @@ import vn.edu.hust.dmhust.modules.finance.contract.FinancialOutcomeFeed;
 import vn.edu.hust.dmhust.modules.finance.domain.BillingIssueRecord;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.BillingIssueWriteRepository;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWriteRepository;
+import vn.edu.hust.dmhust.modules.finance.support.VerifiedReceiptFixtures;
 import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
 import vn.edu.hust.dmhust.modules.identity.application.session.ManageSessionHandler;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
@@ -299,10 +300,11 @@ class PaymentClaimIT {
     tx.executeWithoutResult(status -> {
       guards.lock(Set.of(owner.accountId()));
       jdbc.queryForList("SELECT id FROM finance_invoice WHERE id=? FOR UPDATE", invoice);
+      UUID leg = UUID.randomUUID();
       publication.publish(
           List.of(
               new PublicationWriteRepository.Posting(
-                  UUID.randomUUID(),
+                  leg,
                   invoice,
                   PublicationWriteRepository.Kind.RECEIPT,
                   BigInteger.valueOf(-100),
@@ -310,6 +312,7 @@ class PaymentClaimIT {
                   finance)),
           List.of(),
           issuedAt.plusSeconds(1));
+      VerifiedReceiptFixtures.retain(jdbc, leg);
     });
     var settledBalances = data(read(INVOICES, owner), 200);
     var child = data(submit(owner, invoice, UUID.randomUUID(), "30", originalId, png()), 200);

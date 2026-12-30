@@ -50,6 +50,7 @@ import vn.edu.hust.dmhust.modules.finance.contract.FinanceBillingGuard;
 import vn.edu.hust.dmhust.modules.finance.domain.BillingIssueRecord;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.BillingIssueWriteRepository;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWriteRepository;
+import vn.edu.hust.dmhust.modules.finance.support.VerifiedReceiptFixtures;
 import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
 import vn.edu.hust.dmhust.modules.identity.application.session.ManageSessionHandler;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
@@ -295,10 +296,11 @@ class StaticTransferInstructionsIT {
     tx.executeWithoutResult(ignored -> {
       guards.lock(Set.of(owner.accountId()));
       jdbc.queryForList("SELECT id FROM finance_invoice WHERE id=? FOR UPDATE", invoice);
+      UUID leg = UUID.randomUUID();
       publication.publish(
           List.of(
               new PublicationWriteRepository.Posting(
-                  UUID.randomUUID(),
+                  leg,
                   invoice,
                   PublicationWriteRepository.Kind.RECEIPT,
                   BigInteger.valueOf(-amount),
@@ -306,6 +308,7 @@ class StaticTransferInstructionsIT {
                   finance)),
           List.of(),
           at);
+      VerifiedReceiptFixtures.retain(jdbc, leg);
     });
   }
 

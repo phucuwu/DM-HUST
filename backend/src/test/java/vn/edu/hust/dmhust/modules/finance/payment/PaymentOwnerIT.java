@@ -49,6 +49,7 @@ import vn.edu.hust.dmhust.modules.finance.domain.repository.write.BillingIssueWr
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.EvidenceWriteRepository;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWriteRepository;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.SourceCorrectionWriteRepository;
+import vn.edu.hust.dmhust.modules.finance.support.VerifiedReceiptFixtures;
 import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
 import vn.edu.hust.dmhust.modules.identity.application.session.ManageSessionHandler;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
@@ -131,10 +132,11 @@ class PaymentOwnerIT {
     tx.executeWithoutResult(status -> {
       guards.lock(Set.of(owner.accountId()));
       jdbc.queryForList("SELECT id FROM finance_invoice WHERE id=? FOR UPDATE", first);
+      UUID leg = UUID.randomUUID();
       publication.publish(
           List.of(
               new PublicationWriteRepository.Posting(
-                  UUID.randomUUID(),
+                  leg,
                   first,
                   PublicationWriteRepository.Kind.RECEIPT,
                   BigInteger.valueOf(-20),
@@ -142,6 +144,7 @@ class PaymentOwnerIT {
                   finance)),
           List.of(),
           issuedAt.plusSeconds(1));
+      VerifiedReceiptFixtures.retain(jdbc, leg);
     });
 
     var expected = List.of(first, second).stream().map(UUID::toString).sorted().toList();

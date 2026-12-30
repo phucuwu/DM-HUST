@@ -18,6 +18,7 @@ import vn.edu.hust.dmhust.modules.finance.contract.*;
 import vn.edu.hust.dmhust.modules.finance.domain.FinanceEvidence;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWriteRepository.*;
 import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.*;
+import vn.edu.hust.dmhust.modules.finance.support.VerifiedReceiptFixtures;
 import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
 import vn.edu.hust.dmhust.support.SharedPostgres;
 
@@ -327,7 +328,8 @@ class PostedBalanceQueryIT {
     UUID second = original(f, f.student, 11, ISSUE, true);
     var before = f.query.captureReadReference(ISSUE);
     // A synthetic already-posted receipt, not a pending claim or an F16 production integration.
-    post(f, second, Kind.RECEIPT, -300, UUID.randomUUID(), LATE);
+    postVerified(f, second, Kind.RECEIPT, -50, LATE);
+    postVerified(f, second, Kind.RECEIPT, -250, LATE);
     adjustment(f, first, 20, LATE.plusSeconds(1), true);
     var current = f.query.captureReadReference(NOW);
     var page = read(f, current, BalanceFilter.all(), Optional.empty(), 100);
@@ -353,7 +355,7 @@ class PostedBalanceQueryIT {
         .extracting(BalanceRow::invoiceId)
         .containsExactly(first);
     assertThat(f.query.firstOverdueOn(DUE, current, Optional.empty(), 100).rows()).isEmpty();
-    post(f, second, Kind.REVERSAL, 250, UUID.randomUUID(), LATE.plusSeconds(2));
+    postVerified(f, second, Kind.REVERSAL, 250, LATE.plusSeconds(2));
     assertThat(read(f, current, BalanceFilter.all(), Optional.empty(), 100).totals().credit())
         .isEqualTo(BigInteger.valueOf(200));
     assertThat(
@@ -516,10 +518,9 @@ class PostedBalanceQueryIT {
             pool.submit(() ->
                 f.tx.executeWithoutResult(s -> {
                   lock(f, invoice);
-                  f.publisher.publish(
-                      List.of(posting(f, invoice, Kind.RECEIPT, -100, UUID.randomUUID())),
-                      List.of(),
-                      LATE);
+                  var leg = posting(f, invoice, Kind.RECEIPT, -100, UUID.randomUUID());
+                  f.publisher.publish(List.of(leg), List.of(), LATE);
+                  VerifiedReceiptFixtures.retain(f.jdbc, leg.id());
                   held.countDown();
                   try {
                     if (!release.await(15, TimeUnit.SECONDS))
@@ -715,6 +716,15 @@ class PostedBalanceQueryIT {
   private Posting posting(Fixture f, UUID invoice, Kind kind, long amount, UUID source) {
     return new Posting(
         UUID.randomUUID(), invoice, kind, BigInteger.valueOf(amount), source, f.student);
+  }
+
+  private void postVerified(Fixture f, UUID invoice, Kind kind, long amount, Instant when) {
+    f.tx.executeWithoutResult(status -> {
+      lock(f, invoice);
+      var leg = posting(f, invoice, kind, amount, UUID.randomUUID());
+      f.publisher.publish(List.of(leg), List.of(), when);
+      VerifiedReceiptFixtures.retain(f.jdbc, leg.id());
+    });
   }
 
   private Published post(
