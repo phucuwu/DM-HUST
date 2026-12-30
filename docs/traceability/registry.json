@@ -36303,6 +36303,69 @@
       "br_ids": [
         "BR-S2-PAY-02"
       ]
+    },
+    {
+      "id": "CODE-S2-F16-REJECT-01",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceClaimDecisionController.java",
+      "symbol": "FinanceClaimDecisionController#rejectClaim",
+      "ac_ids": [
+        "AC-S2-F16-004-06"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F16-REJECT-02",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/payment/ManagePaymentClaimRejectionHandler.java",
+      "symbol": "ManagePaymentClaimRejectionHandler#reject",
+      "ac_ids": [
+        "AC-S2-F16-004-06"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F16-REJECT-03",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/payment/ManagePaymentClaimRejectionHandler.java",
+      "symbol": "ManagePaymentClaimRejectionHandler#reject",
+      "ac_ids": [
+        "AC-S2-F16-004-06"
+      ],
+      "br_ids": [
+        "BR-S2-NOT-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F16-REJECT-04",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PaymentClaimWriteRepositoryAdapter.java",
+      "symbol": "PaymentClaimWriteRepositoryAdapter#reject",
+      "ac_ids": [
+        "AC-S2-F16-004-06"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F16-REJECT-05",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PaymentClaimWriteRepositoryAdapter.java",
+      "symbol": "PaymentClaimWriteRepositoryAdapter#lockClaimForReview",
+      "ac_ids": [
+        "AC-S2-F16-004-06"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-S2-PAY-02"
+      ]
     }
   ],
   "test_links": [
