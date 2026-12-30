@@ -116,6 +116,30 @@ class PaymentOwnerIT {
   }
 
   @Test
+  @Tag("AC-S2-F16-001-02")
+  @Tag("BR-AUTH-03")
+  @Tag("BR-AUTH-04")
+  @Tag("BR-AUTH-195")
+  @Tag("BR-S2-NOT-02")
+  void exposesAllReviewedPaymentOperations() throws Exception {
+    var contract =
+        OpenApiContractSupport.repoPath(
+            "specs", "016-s2-invoice-payments", "contracts", "openapi.proposed.json");
+    var expected = json.readTree(Files.readString(contract));
+    var live =
+        OpenApiContractSupport.retainPaths(
+            OpenApiContractSupport.fetchApiDocs(mvc, json),
+            path -> expected.path("paths").has(path));
+    assertThat(OpenApiContractSupport.operations(expected)).hasSize(18);
+    assertThat(OpenApiContractSupport.operations(live))
+        .isEqualTo(OpenApiContractSupport.operations(expected));
+    assertThat(OpenApiContractSupport.responseCodes(live))
+        .isEqualTo(OpenApiContractSupport.responseCodes(expected));
+    assertThat(OpenApiContractSupport.queryAndPathParameters(live))
+        .isEqualTo(OpenApiContractSupport.queryAndPathParameters(expected));
+  }
+
+  @Test
   @Tag("AC-S2-F16-001-03")
   @Tag("BR-AUTH-03")
   @Tag("BR-AUTH-04")
