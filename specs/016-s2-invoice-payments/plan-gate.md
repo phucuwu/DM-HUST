@@ -163,3 +163,7 @@ The producer is the real F15 ReceiptPosting v1 from #270, record 29. The caller 
 PR #296 builds on the reviewed student read contract above and the retained Finance claim, receipt and correction records in PRs #281, #290 and #292. The detail reads the owner's issued invoice and its financial history at one database snapshot. A corrected posting linking different owners exposes only the current owner's posting. Student evidence and receiving-bank extracts remain outside this response.
 
 T006 and T007 exercise the real issuance, claim, verification and correction paths before opening the invoice. The foreign/missing checks cover the invoice route. The broader AC-S2-F16-001-02 remains blocked for notice-link integration under T032. T008 and release status require successful backend CI for the delivery SHA.
+
+### Student invoice detail delivery evidence
+
+[Backend verify](https://github.com/phucuwu/DM-HUST/actions/runs/52773297950/job/163358711954) passed on PR #296 head 28e305fedcafd4417a4268a7cc2068dbbdf02cbb, with 1259 PostgreSQL integration tests and zero failures, errors or skips. The test-only baseline on c80f47be failed both new PaymentOwnerIT cases in job 163348124860. Both passed on the delivery SHA, including cross-owner corrections, historical adjustments, scope denials and checkout. Notice-target resolution remains separately tracked.

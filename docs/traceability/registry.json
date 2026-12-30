@@ -7048,7 +7048,7 @@
       "id": "AC-S2-F16-001-01",
       "story_id": "US-S2-F16-001",
       "title": "Owned history",
-      "status": "in_progress",
+      "status": "implemented",
       "kind": "functional",
       "basis": "BR",
       "br_ids": [
@@ -61835,6 +61835,21 @@
         "BR-S2-PAY-02"
       ],
       "notes": "PR #281 head 30f9c958c64fbfcc0dd852566b75e87fff7fef28. Backend CI 52761280076 and Failsafe JUnit method verdicts passed."
+    },
+    {
+      "id": "DELIVERY-S2-F16-001-01",
+      "path": "specs/016-s2-invoice-payments/plan-gate.md",
+      "locator": "### Student invoice detail delivery evidence",
+      "ac_ids": [
+        "AC-S2-F16-001-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-195",
+        "BR-S2-PAY-02"
+      ],
+      "notes": "PR #296 head 28e305fedcafd4417a4268a7cc2068dbbdf02cbb. Backend CI 52773297950 and Failsafe JUnit method verdicts passed."
     }
   ],
   "source_documents": [
