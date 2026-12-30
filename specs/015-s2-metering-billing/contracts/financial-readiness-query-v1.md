@@ -1,6 +1,6 @@
 # FinancialReadinessQuery v1 (C-10) — AGREED
 
-**Status:** AGREED (record 29; R-5 pending lead). Proposed by A acting for C (delegation: record 27, PR #242, merged); D answered R-1 to R-6 in record 28 (PR #258); C accepted those answers and chose C-R1 = A (stay bounds passed by D), relayed 2026-12-30 for record 29. R-5 (no actor parameter) still needs the lead's confirmation. This file records no approval of its own.
+**Status:** AGREED (record 29; R-5 agreed by the lead in record 31). Proposed by A acting for C (delegation: record 27, PR #242, merged); D answered R-1 to R-6 in record 28 (PR #258); C accepted those answers and chose C-R1 = A (stay bounds passed by D), relayed 2026-12-30 for record 29. R-5 (no actor parameter) was agreed by the lead in record 31. This file records no approval of its own.
 **Scope:** F15-remaining-tasks §1.3 item 1; tasks T120–T128, T244; D's finding FC-3 and contract row C-10 in `specs/014-s2-allocation-residency/contracts/dependency-contracts.md` §3.
 **Builds on:** [integration-v1.md](integration-v1.md) (`FinancialReadinessQuery / C → D`, `FinancialReadiness`, `ReadinessBlock`), [external-handoff.md](external-handoff.md) §3, [posted-balance-v1.md](posted-balance-v1.md), D's [DEC5] C-2 to C-4 and C-6.
 
@@ -34,7 +34,7 @@ record FinancialReadiness(UUID studentId, UUID stayId,
 boolean readyFor(String expectedStayRevision)     // no block AND coveredStayRevision == expected
 ```
 
-Differences from integration-v1 text: `hasPositivePostedDebt` is `Optional<Boolean>` (the existing contract records use `Optional`, not nullable boxes); `readyFor` encodes the predicate integration-v1 states in prose. D's C-10 row also lists a "trusted actor" input: there is **no actor parameter** — the query is a trusted module call, D authorizes its staff and its job before calling (same as every other `finance.contract` read). Decision R-5: agreed by D, pending the lead.
+Differences from integration-v1 text: `hasPositivePostedDebt` is `Optional<Boolean>` (the existing contract records use `Optional`, not nullable boxes); `readyFor` encodes the predicate integration-v1 states in prose. D's C-10 row also lists a "trusted actor" input: there is **no actor parameter** — the query is a trusted module call, D authorizes its staff and its job before calling (same as every other `finance.contract` read). Decision R-5: agreed by D (record 28) and the lead (record 31).
 
 **The stay window (C-R1 = A).** `stayFrom` must lie at or before the start of the stay's first held place (the `effective_start_at` of its first assignment): C-09 clips segments to the window, so C cannot see a held month cut off by a narrower one. An earlier instant is harmless, since only the stay's own segments count. `stayToExclusive` must lie at or after the final departure and not after now: C-09 covers nothing later than now, and a window C-09 does not cover to its end is answered as unverified. D's `residency_stay.opened_at` is the **arrival**, so it is not a safe `stayFrom` when the bed was held in an earlier month; `stayToExclusive = residency_stay.closed_at` is the expected value.
 
@@ -110,7 +110,7 @@ Decided: option B, with the window passed by D (C-R1 = A). Held-place months nee
 | R-2 | Required months: do held-place (`Allocated`, before arrival) months need an ISSUED/NO_CHARGE result? Zero-segment stays: no months (ready on debt alone) or refuse? | D + C; BA/lead if rule unclear | **Yes**, `NO_CHARGE` satisfies a held-only month (C-R2: batch preparation records it); a stay with no segment is **refused** |
 | R-3 | Accept the stale-reference rule (any student finance change after the reference revision, or posted after the reference time → `FINANCE_INCOMPLETE`) and "capture reference after the billing guard" for finalize? | D | **Agreed** |
 | R-4 | `hasPositivePostedDebt` as `Optional<Boolean>`; `readyFor(expected)` as the predicate | D | **Agreed** |
-| R-5 | No actor parameter (D authorizes before the trusted call), versus D's C-10 row "trusted actor" | D + lead | No actor: D agreed; **pending the lead** |
+| R-5 | No actor parameter (D authorizes before the trusted call), versus D's C-10 row "trusted actor" | D + lead | No actor: agreed by D and the lead (record 31) |
 | R-6 | May D (or its staff UI) see which months are unresolved, or only the category? | D + BA-9 owner (lead) | **Category only** |
 | R-7 | How an accepted-but-unapplied correction marks a month unresolved before the result is reopened | C (A for C) + architect | **No such state**: acceptance and reopen are one transaction; a reopened `PREVIEW` is `UNRESOLVED_FINAL_CHARGES`; the public correction route stays disabled until that workflow exists |
 | R-8 | Bound of 120 months per call; index on `finance_outcome(owner, stream)` if the readiness read is slow (needs a reviewed changeset, G6) | C + lead | Open |
@@ -118,4 +118,4 @@ Decided: option B, with the window passed by D (C-R1 = A). Held-place months nee
 
 ## 9 Still open
 
-D's S5 consumer (PR #260) moves to the six-argument signature and passes the stay window (§2) instead of its double; its T139 runs its tests on this bean. R-5 needs the lead. T120–T123 acceptance ITs with D's real clearance process (this branch proves the query on D's real residency rows, not D's finalize path), F16 receipts racing finalization (T244), R-8. None is claimed, and no AC changes status here.
+D's S5 consumer (PR #260) moves to the six-argument signature and passes the stay window (§2) instead of its double; its T139 runs its tests on this bean. T120–T123 acceptance ITs with D's real clearance process (this branch proves the query on D's real residency rows, not D's finalize path), F16 receipts racing finalization (T244), R-8. None is claimed, and no AC changes status here.
