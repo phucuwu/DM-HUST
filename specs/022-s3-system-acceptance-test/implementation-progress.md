@@ -1,0 +1,33 @@
+# S3-F22 implementation progress
+
+Branch `feat/s3-f22-system-tests`, from the spec branch at `6202cf90` (record S3-02 applied). Shared machine with other agents: targeted runs only, no full `./mvnw verify` (coordinator's instruction); CI runs the full build on the PR.
+
+## Results of the targeted runs (2026-12-30, local, Docker on A's machine with other builds running)
+
+Command, from `backend/`: `./mvnw test-compile failsafe:integration-test failsafe:verify -Dit.test='JourneyBlockedStepIT,RegistrationToPaymentJourneyIT,DepartureClearanceJourneyIT,LastBedRaceIT,LoadSeedSchemaIT'`. Result: BUILD SUCCESS, 17 tests, 0 failures, 0 errors, 8 skipped.
+
+| Case | Outcome | Note |
+| --- | --- | --- |
+| TC-S3-F22-001-01 to 001-05 (J1.1 to J1.5) | PASS | registration, sign-in with real cookies and CSRF, profile, approval, evidence, intake, application, approval, ranking job, allocation, check-in, all through routes |
+| TC-S3-F22-001-06, 001-07, 001-08, 001-23 | BLOCKED (JUnit SKIPPED) | missing `POST /api/finance/billing-batches`, `GET …/{batchId}`, `POST …/{batchId}/issue` (OPEN-7); S2-F16 routes (OPEN-2) |
+| TC-S3-F22-001-11 to 001-13 (J2) | BLOCKED | same billing routes |
+| TC-S3-F22-001-21 (notices) | BLOCKED | its other checks passed (one `APPLICATION_APPROVED` notice for S, none for T); missing `AccommodationOutcomeFeed` implementation (OPEN-9) |
+| TC-S3-F22-001-22 (isolation) | PASS | |
+| TC-S3-F22-001-24 (last bed race) | PASS | |
+| TC-S3-F22-001-25 (BLOCKED handling) | PASS | |
+| TC-S3-F22-003-05 (seed schema IT) | PASS | 40 students seeded into the test schema; all sign in |
+
+Other checks:
+- `python -m unittest discover -s qa/report/tests -p 'test_*.py'`: 13 tests OK (TC-S3-F22-002-01 to 002-05).
+- `python -m unittest discover -s qa/seed/tests -p 'test_*.py'`: 7 tests OK (TC-S3-F22-003-05).
+- `./mvnw test -Dtest='*Arch*'`: 31 tests OK (ArchUnit does not scan test packages).
+- `k6 inspect` (grafana/k6:0.57.0) parses `student-mix.js`, `intake-burst.js` and `smoke.js`.
+- `trace.py validate --strict`: PASS with 17 test links and 9 delivery links.
+- `pass_rate.py --draft` on the local system-test XML: part (a) gives 7 PASS and 8 BLOCKED. This is a tool check, not the release report: only the system XML was given, so the AC-level cases are NOT RUN.
+
+When the billing or payment routes appear, the BLOCKED stubs log "journey step not written yet (Txxx)" and stay SKIPPED, never PASS. This keeps the producers' own PRs green and shows the gap in the report.
+
+## Not done here
+
+- T016 full `./mvnw verify` (CI does it); T020, T021 release-candidate report and benchmarks (on the release-candidate commit, reference machine); T028 dry run and T029 run of record (A's quiet 4 vCPU / 8 GiB machine); T031 to T033 UAT (humans); T036, T037.
+- T009 to T011, T014: blocked by S2-F15 billing-batch routes and S2-F16; T012's allocation notice blocked by OPEN-9.

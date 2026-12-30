@@ -19,7 +19,7 @@ All are critical. A case BLOCKED by a dependency makes its dependants BLOCKED.
 | TC-S3-F22-001-11 | J2.1 invoice issued; checkout; capacity released | 001-02 | S2-F14 checkout; S2-F15 | 001-05 | OPEN-7 |
 | TC-S3-F22-001-12 | J2.2 clearance not cleared with positive debt and a pending claim | 001-02 | S2-F14 clearance | 001-11 | OPEN-2 |
 | TC-S3-F22-001-13 | J2.3 cleared after confirmed receipt | 001-02 | S2-F14 clearance; S2-F16 | 001-12 | OPEN-2 |
-| TC-S3-F22-001-21 | One notice per in-scope outcome for S; none for T | 001-03 | S2-F17 US-001 | 001-03 … 001-13 that ran | on `main` (feed job entry point) |
+| TC-S3-F22-001-21 | One notice per in-scope outcome for S; none for T | 001-03 | S2-F17 US-001 | 001-03 … 001-13 that ran | `AccommodationOutcomeFeed` implementation (OPEN-9) |
 | TC-S3-F22-001-22 | T refused on S's records at each step | 001-04 | each owner's existence-hiding ACs | each step that ran | on `main` |
 | TC-S3-F22-001-23 | Invoice total equals the hand-computed table; balance 0 after receipt | 001-05 | S2-F15 billing; S2-F16 | 001-06, 001-08 | OPEN-2, OPEN-7 |
 | TC-S3-F22-001-24 | Two concurrent allocations for the last bed: one assignment | 001-06 | S2-F14 allocation concurrency | — | on `main` |

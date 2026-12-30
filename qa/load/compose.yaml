@@ -1,0 +1,66 @@
+# TRACE: US-S3-F22-003 AC-S3-F22-003-04 AC-S3-F22-003-06
+# Environment of record for the S3-F22 load test (contract load-profile.md, record S3-02 Q-1):
+# release-candidate image from the root Dockerfile and postgres:17, limited to 4 CPUs / 8 GiB in
+# total; k6 runs on the host, outside these limits. Every secret comes from the environment
+# (qa/README.md); nothing is committed. No security property is overridden except the ones listed
+# under "Deviations" in qa/README.md, which the load report must repeat.
+#
+#   docker compose -f qa/load/compose.yaml up -d --build
+#   docker compose -f qa/load/compose.yaml down -v      # throwaway data
+name: dms-load
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: dms_load                 # the seed refuses any database not named *_load
+      POSTGRES_USER: ${LOAD_DB_USER:-dms_load}
+      POSTGRES_PASSWORD: ${LOAD_DB_PASSWORD:?set LOAD_DB_PASSWORD}
+    ports:
+      - "127.0.0.1:${LOAD_DB_PORT:-55432}:5432"
+    volumes:
+      - dms-load-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d dms_load"]
+      interval: 5s
+      retries: 20
+    deploy:
+      resources:
+        limits:
+          cpus: "1.5"
+          memory: 5g
+
+  app:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${LOAD_APP_PORT:-8080}:8080"
+    environment:
+      PORT: "8080"
+      DB_URL: jdbc:postgresql://db:5432/dms_load
+      DB_USERNAME: ${LOAD_DB_USER:-dms_load}
+      DB_PASSWORD: ${LOAD_DB_PASSWORD:?set LOAD_DB_PASSWORD}
+      # Non-default setting recorded in the load report (contract: pool 30).
+      DMS_DB_POOL_MAX_SIZE: "30"
+      DMS_JWT_SIGNING_KEY: ${DMS_JWT_SIGNING_KEY:?set DMS_JWT_SIGNING_KEY}
+      DMS_RATE_LIMIT_KEY: ${DMS_RATE_LIMIT_KEY:?set DMS_RATE_LIMIT_KEY}
+      DMS_CORS_ALLOWED_ORIGINS: http://localhost:${LOAD_APP_PORT:-8080}
+      DMS_FRONTEND_BASE_URL: http://localhost:${LOAD_APP_PORT:-8080}
+      # Deviation D-1 (qa/README.md): plain HTTP on loopback, so cookies cannot carry Secure.
+      DMS_COOKIE_SECURE: "false"
+      DMS_TRUSTED_PROXIES: 127.0.0.1         # the image's Caddy proxies from loopback
+      DMS_BOOTSTRAP_ADMIN_EMAIL: load-admin@example.invalid
+      DMS_BOOTSTRAP_ADMIN_FULL_NAME: Load Test Administrator
+      DMS_BOOTSTRAP_ADMIN_PASSWORD: ${DMS_LOAD_ADMIN_PASSWORD:?set DMS_LOAD_ADMIN_PASSWORD}
+    deploy:
+      resources:
+        limits:
+          cpus: "2.5"
+          memory: 3g
+
+volumes:
+  dms-load-db:
