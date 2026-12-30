@@ -48,7 +48,7 @@ Tests first, one Vitest test per AC named with its ID. No code before T001 to T0
 
 ## Phase 7: Exception list (US-009)
 
-- [ ] T016 [US9] Tests AC-S2-F28-009-01 to 009-04 in `features/finance/payments/exceptions.test.tsx`; `ExceptionsPage.tsx`, `ExceptionForm.tsx`
+- [x] T016 [US9] Tests AC-S2-F28-009-01 to 009-04 in `features/finance/payments/exceptions.test.tsx`; `ExceptionsPage.tsx`, `ExceptionForm.tsx`
 
 ## Phase 8: Corrections (US-010, needs Phase 7)
 
