@@ -53362,6 +53362,42 @@
         "BR-RT-09",
         "BR-RT-14"
       ]
+    },
+    {
+      "id": "TC-S2-F15-004-539",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/HousingObligationGuardIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.HousingObligationGuardIT",
+      "method": "aNoChargeMonthWithoutRetainedRoomsBlocksOnlyRoomsTheStudentUsed",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-16"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-004-546",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/GeneratedObligationGuardIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.GeneratedObligationGuardIT",
+      "method": "aNoChargeResultWithoutRetainedRoomsIsAttributedThroughResidency",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-16"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-004-547",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/GeneratedObligationGuardIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.GeneratedObligationGuardIT",
+      "method": "aMonthThatHasNotStartedHasNoResidencyAndBlocksNoRoom",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-16"
+      ]
     }
   ],
   "db_links": [

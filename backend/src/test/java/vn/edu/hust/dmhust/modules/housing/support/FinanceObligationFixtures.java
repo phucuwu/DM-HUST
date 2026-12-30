@@ -97,13 +97,29 @@ public final class FinanceObligationFixtures {
 
   /** A committed NO_CHARGE result whose retained basis names the room and type. */
   public UUID noCharge(UUID student, LocalDate month, UUID room, UUID roomType) {
-    String basis =
+    return noCharge(
+        student,
+        month,
         """
         {"version":"F15-SOURCE-ADMISSION-v1","sourceFingerprint":"synthetic","sources":{},
          "lines":[{"roomId":"%s","roomTypeId":"%s","serviceMonth":"%s","kind":"RENT"}],
          "totalVnd":"0"}
         """
-            .formatted(room, roomType, month);
+            .formatted(room, roomType, month));
+  }
+
+  /** A committed NO_CHARGE result of an empty calculation: its basis names no room. */
+  public UUID noChargeWithoutRooms(UUID student, LocalDate month) {
+    return noCharge(
+        student,
+        month,
+        """
+        {"version":"F15-SOURCE-ADMISSION-v1","sourceFingerprint":"synthetic","sources":{},
+         "lines":[],"totalVnd":"0"}
+        """);
+  }
+
+  private UUID noCharge(UUID student, LocalDate month, String basis) {
     return tx.execute(s -> {
       UUID result = UUID.randomUUID(), revision = UUID.randomUUID();
       jdbc.update(

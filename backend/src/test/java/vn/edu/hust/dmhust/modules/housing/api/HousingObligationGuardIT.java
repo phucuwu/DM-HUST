@@ -143,6 +143,19 @@ class HousingObligationGuardIT extends HousingWebIT {
 
   @Test
   @Tag("AC-S2-F15-004-05")
+  @Tag("BR-RT-16")
+  void aNoChargeMonthWithoutRetainedRoomsBlocksOnlyRoomsTheStudentUsed() {
+    // The student has no residency this month, so the empty calculation rests on no room.
+    finance.noChargeWithoutRooms(fixtures.student(), NOV);
+
+    Response revised = revise(retired.id(), 6);
+
+    assertThat(revised.status()).isEqualTo(201);
+    assertThat(versions(retired.id())).isEqualTo("1:4,2:6");
+  }
+
+  @Test
+  @Tag("AC-S2-F15-004-05")
   @Tag("BR-RT-32")
   void aChangeAfterTheLatestBilledMonthIsAllowed() {
     UUID october = finance.issue(student, OCT, room, retired.id());
