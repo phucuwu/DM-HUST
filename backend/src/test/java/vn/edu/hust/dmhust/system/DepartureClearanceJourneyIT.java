@@ -39,7 +39,10 @@ class DepartureClearanceJourneyIT extends SystemIT {
         .requirePresent(
             JourneySupport.TC_11,
             false,
-            "journey step not written yet (T014): The billing-batch routes exist now: implement J2.1 (task T014)");
+            "journey step not written yet (T014): J2.1 starts from an issued invoice, which J1.6"
+                + " (TC-S3-F22-001-06) cannot issue in the production configuration: the case"
+                + " stays incomplete with ELECTRICITY and WATER ROOM_UTILITY_SOURCES gaps while"
+                + " the Finance meter, reading and tariff routes are off by default");
   }
 
   @Test

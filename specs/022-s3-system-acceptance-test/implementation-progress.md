@@ -44,3 +44,22 @@ When the billing or payment routes appear, the BLOCKED stubs log "journey step n
 ## Load-kit smoke (2026-12-30)
 
 See [reports/load-smoke-20261230.md](reports/load-smoke-20261230.md). The k6 cookie reset and the integrity double count were found and fixed. `smoke.js` at 50 VUs had 0 errors and a read p95 of 1,387 ms on a shared 2-CPU VM. This is not a result of record. The stack was taken down with `down -v`.
+
+## PR #312 review fixes and BLOCKED recheck (2026-12-31)
+
+Codex findings 1 to 6 are fixed in `4f7d1a0b`. Each new test fails on the previous code:
+- 7 of the 21 report tests;
+- the registry check, which finds 17 backslash paths in the old registry;
+- `IntegritySqlIT`'s Jan 1-2 / Jan 2-3 case, run with the old exclusive end date.
+
+After merging `origin/main` (`684d020f`), the run `RegistrationToPaymentJourneyIT,DepartureClearanceJourneyIT` gives 14 tests, 0 failures, 7 skipped, and each skipped test has a BLOCKED entry.
+
+| Case | Outcome | Why |
+| --- | --- | --- |
+| TC-001-01 to 05, 22 | PASS | as before |
+| TC-001-21 | PASS | `AccommodationOutcomeFeedAdapter` (#293): S has exactly APPLICATION_APPROVED (to the application) and ROOM_ALLOCATED (to the ROOM_ASSIGNMENT); check-in sends none; a second poll adds nothing; T has none |
+| TC-001-06 (J1.6) | BLOCKED | `POST /api/finance/billing-batches` gives 201 and `GET …/{batchId}` gives 200 with the production admission. S's February case is incomplete: rent line present, but ELECTRICITY and WATER report `ROOM_UTILITY_SOURCES` MISSING. The routes that would create meters, readings and tariffs are off by default. Not issued; no invoice asserted |
+| TC-001-07, 08, 23 | BLOCKED | depend on TC-001-06; S2-F16 student invoice and claim routes are also still unmapped |
+| TC-001-11 to 13 (J2) | BLOCKED | start from an issued invoice (TC-001-06); 12 and 13 also need S2-F16 |
+
+When the utility source routes are switched on by default (S2-F15 owner's decision), the same J1.6 method issues the batch and asserts one original invoice. No test-only property or bean substitution is used.

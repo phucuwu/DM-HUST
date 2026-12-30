@@ -2,6 +2,7 @@ package vn.edu.hust.dmhust.system;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -70,6 +71,7 @@ class RegistrationToPaymentJourneyIT extends SystemIT {
   private Actor assigner;
   private Actor s;
   private Actor other;
+  private Actor finance;
 
   private String studentId;
   private long profileVersion;
@@ -333,7 +335,9 @@ class RegistrationToPaymentJourneyIT extends SystemIT {
             residencyFeed,
             "AccommodationOutcomeFeed implementation (S2-F14 residency outcomes for"
                 + " NoticeFeedJobs.pollResidency, S2-F17 producer-contracts.md)");
-    assertThat(allocatedNotices.getFirst().get("recordType").asText()).isEqualTo("ASSIGNMENT");
+    // S2-F14 C-11 / S2-F17 record 26 Q13-A-2: an allocation links to ROOM_ASSIGNMENT, the
+    // assignment id (AccommodationOutcomeFeedAdapter); a check-in is not sent.
+    assertThat(allocatedNotices.getFirst().get("recordType").asText()).isEqualTo("ROOM_ASSIGNMENT");
     assertThat(allocatedNotices.getFirst().get("recordRef").asText())
         .isEqualTo(assignment.toString());
     journey().pass(JourneySupport.TC_21);
@@ -410,13 +414,95 @@ class RegistrationToPaymentJourneyIT extends SystemIT {
     // TC-S3-F22-001-06
     journey().requirePassed(JourneySupport.TC_06, JourneySupport.TC_05);
     journey().requireRoutes(JourneySupport.TC_06, BILLING);
-    // The routes exist but the step is not written yet: logged BLOCKED, never PASS, and CI
-    // stays green for the producers' own merges (T009).
-    journey()
-        .requirePresent(
-            JourneySupport.TC_06,
-            false,
-            "journey step not written yet (T009): The S2-F15 billing-batch routes exist now: implement J1.6 through them (task T009)");
+    // After the end of S's first resident month, Finance prepares that month for S and reads it
+    // back (S2-F15 http-api.md, FinanceBillingBatchController), with the production admission.
+    YearMonth month = YearMonth.from(t.stayStart());
+    journey().moveClockTo(month.plusMonths(1).atDay(1).atTime(9, 0));
+    finance = staff("finance", RoleCode.FINANCE_STAFF);
+    signInEveryone();
+    Reply prepared =
+        finance.post(
+            "/api/finance/billing-batches",
+            Map.of(
+                "billingMonth", month.atDay(1).toString(),
+                "studentAccountIds", List.of(s.accountId().toString()),
+                "requestId", UUID.randomUUID().toString()));
+    assertThat(prepared.status()).as(prepared.toString()).isEqualTo(201);
+    UUID batch = prepared.id("id");
+    assertThat(prepared.data().get("billingMonth").asText()).isEqualTo(month.atDay(1).toString());
+    Reply read = finance.get("/api/finance/billing-batches/" + batch);
+    assertThat(read.status()).as(read.toString()).isEqualTo(200);
+    JsonNode data = read.data();
+    assertThat(data.get("revision").asText()).isEqualTo(prepared.data().get("revision").asText());
+    assertThat(data.get("cases")).hasSize(1);
+    JsonNode only = data.get("cases").get(0);
+    assertThat(only.get("studentAccountId").asText()).isEqualTo(s.accountId().toString());
+    String invoices =
+        "SELECT count(*) FROM finance_invoice i JOIN finance_month_result r"
+            + " ON r.id = i.month_result_id WHERE r.student_account_id = ? AND r.billing_month = ?";
+
+    if (!data.get("ready").asBoolean()) {
+      // The production admission could not complete S's case: the batch says so and is not
+      // issued (a batch is issued whole or not at all, AC-S2-F15-006-02).
+      assertThat(only.get("complete").asBoolean()).isFalse();
+      assertThat(only.get("state").asText()).isEqualTo("PREVIEW");
+      assertThat(only.get("reasons")).isNotEmpty();
+      assertThat(only.get("totalVnd").isNull()).isTrue();
+      List<String> reasons = new ArrayList<>();
+      only.get("reasons").forEach(r -> reasons.add(r.asText()));
+      List<String> lines = new ArrayList<>();
+      only.get("lines").forEach(l -> lines.add(l.get("kind").asText()));
+      assertThat(count(invoices, s.accountId(), month.atDay(1))).isZero();
+      // Which source is missing: the admission's own record of each utility of the prepared
+      // result (read only; ManageMonthlyChargeAdmissionHandler writes "utility" items with "gap").
+      List<String> gaps = new ArrayList<>();
+      jdbc.queryForList(
+              "SELECT rv.basis_json::text FROM finance_month_result r"
+                  + " JOIN finance_month_result_revision rv ON rv.id = r.current_revision_id"
+                  + " WHERE r.student_account_id = ? AND r.billing_month = ?",
+              String.class,
+              s.accountId(),
+              month.atDay(1))
+          .forEach(text ->
+              json.readTree(text)
+                  .path("sources")
+                  .path("utility")
+                  .forEach(item -> {
+                    if (item.hasNonNull("gap")) {
+                      gaps.add(item.get("utility").asText() + " " + item.get("gap").asText());
+                    }
+                  }));
+      assertThat(gaps).as("the admission records which utility source is missing").isNotEmpty();
+      journey()
+          .requirePresent(
+              JourneySupport.TC_06,
+              false,
+              "case incomplete in the production configuration: reasons "
+                  + reasons
+                  + ", lines "
+                  + lines
+                  + ", utility gaps "
+                  + gaps
+                  + "; a room's electricity and water need a meter assignment, readings and a"
+                  + " tariff (RoomUtilityShares ROOM_UTILITY_SOURCES), and the Finance meter,"
+                  + " assignment, import/reading and tariff routes are off by default"
+                  + " (dms.finance.meter-read-api, assignment-api, import-read-api,"
+                  + " reading-read-api, tariff-read-api); not issued");
+    }
+
+    Reply issued =
+        finance.post(
+            "/api/finance/billing-batches/" + batch + "/issue",
+            Map.of(
+                "expectedRevision", data.get("revision").asText(),
+                "dueDate", month.plusMonths(1).atEndOfMonth().toString(),
+                "requestId", UUID.randomUUID().toString()));
+    assertThat(issued.status()).as(issued.toString()).isEqualTo(200);
+    assertThat(issued.data().get("invoiceIds")).hasSize(1);
+    assertThat(count(invoices, s.accountId(), month.atDay(1)))
+        .as("one original invoice for the student-month")
+        .isEqualTo(1);
+    journey().pass(JourneySupport.TC_06);
   }
 
   @Test
