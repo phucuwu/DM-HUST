@@ -25554,7 +25554,7 @@
       "story_id": "US-S3-F19-003",
       "kind": "positive",
       "given_when_then": "Given the EI_EXPOSE_REP and EI_EXPOSE_REP2 exclusions on records and value types in backend/spotbugs-exclude.xml (MeResponse, AccountViewResult, CorrectionRequestRules$Checked, AuditEntry, AuditQuery$AuditView), when those types copy their collections defensively, then at least 8 <Match> entries are removed, SpotBugs still reports 0 findings, and the JSON responses of the affected endpoints are unchanged.",
-      "status": "ready",
+      "status": "in_progress",
       "basis": "TECHNICAL",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
@@ -36313,6 +36313,24 @@
       "symbol": "FinanceRequestValues#uuid",
       "ac_ids": [
         "AC-S3-F19-003-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S3-F19-004",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/api/response/MeResponse.java",
+      "symbol": "MeResponse#MeResponse",
+      "ac_ids": [
+        "AC-S3-F19-003-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S3-F19-005",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/account/AccountViewResult.java",
+      "symbol": "AccountViewResult#AccountViewResult",
+      "ac_ids": [
+        "AC-S3-F19-003-06"
       ],
       "br_ids": []
     }
@@ -55536,6 +55554,36 @@
       "method": "aMalformedOrMissingIdentifierIsTheSameValidationErrorAsBefore",
       "ac_ids": [
         "AC-S3-F19-003-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F19-003-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/hygiene/DefensiveCopyTest.java",
+      "class_name": "vn.edu.hust.dmhust.hygiene.DefensiveCopyTest",
+      "method": "meAndAccountViewKeepTheirOwnRoles",
+      "ac_ids": [
+        "AC-S3-F19-003-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F19-003-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/hygiene/DefensiveCopyTest.java",
+      "class_name": "vn.edu.hust.dmhust.hygiene.DefensiveCopyTest",
+      "method": "auditValuesKeepOrderAndNullsAndCannotChange",
+      "ac_ids": [
+        "AC-S3-F19-003-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F19-003-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/hygiene/DefensiveCopyTest.java",
+      "class_name": "vn.edu.hust.dmhust.hygiene.DefensiveCopyTest",
+      "method": "aCheckedCorrectionKeepsItsOwnChanges",
+      "ac_ids": [
+        "AC-S3-F19-003-06"
       ],
       "br_ids": []
     }
