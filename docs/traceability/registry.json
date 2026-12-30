@@ -58827,6 +58827,19 @@
         "BR-AUTH-03",
         "BR-AUTH-04"
       ]
+    },
+    {
+      "id": "TC-S2-F16-004-19",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/payment/ReceiptVerificationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.payment.ReceiptVerificationIT",
+      "method": "postsAColleaguesRetainedReceiptWithoutWaitingForTheirAccount",
+      "ac_ids": [
+        "AC-S2-F16-004-02"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01",
+        "BR-S2-PAY-02"
+      ]
     }
   ],
   "db_links": [

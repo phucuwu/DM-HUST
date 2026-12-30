@@ -214,18 +214,27 @@ public class ReceiptVerificationWriteRepositoryAdapter
   public void appendConfirmation(Action action) {
     requireWrite();
     // An unclaimed bank receipt has no student, so its posting receipt starts here, with the
-    // student of the first confirmed claim. A later confirmation or move keeps that row.
+    // student of the first confirmed claim. A later confirmation or move keeps that row. The
+    // confirming actor records it: their account is already locked, the verifier's is not.
     jdbc.update(
         """
         INSERT INTO finance_payment_receipt(id, student_account_id, amount_vnd, recorded_by, recorded_at)
-        SELECT b.id, m.student_account_id, b.credited_amount_vnd, b.verified_by, b.verified_at
+        SELECT b.id, m.student_account_id, b.credited_amount_vnd, :actor, :postedAt
         FROM finance_bank_receipt b
         JOIN finance_invoice i ON i.id=:invoice
         JOIN finance_month_result m ON m.id=i.month_result_id
         WHERE b.id=:receipt
         ON CONFLICT (id) DO NOTHING
         """,
-        Map.of("receipt", action.receiptId(), "invoice", action.invoiceId()));
+        Map.of(
+            "receipt",
+            action.receiptId(),
+            "invoice",
+            action.invoiceId(),
+            "actor",
+            action.actor(),
+            "postedAt",
+            timestamp(action.postedAt())));
     int linked =
         jdbc.update(
             """
