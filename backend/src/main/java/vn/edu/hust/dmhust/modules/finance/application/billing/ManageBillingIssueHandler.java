@@ -91,6 +91,7 @@ public final class ManageBillingIssueHandler {
   private final BiFunction<LocalDate, Set<UUID>, List<Selection>> selections;
   private final Function<UUID, Optional<MonthResultReadRepository.Current>> results;
   private final Admit calculate;
+  private final BiConsumer<LocalDate, List<MonthlyChargeAdmission.Calculation>> recheck;
   private final Issue issue;
   private final Consumer<AuditEntry> audit;
   private final ObjectReader reader;
@@ -119,6 +120,7 @@ public final class ManageBillingIssueHandler {
     this.selections = Objects.requireNonNull(selections)::read;
     this.results = Objects.requireNonNull(results)::find;
     calculate = Objects.requireNonNull(calculation)::admit;
+    recheck = calculation::recheck;
     issue = Objects.requireNonNull(issues)::issue;
     this.audit = Objects.requireNonNull(audit);
     reader =
@@ -306,6 +308,8 @@ public final class ManageBillingIssueHandler {
           }
         }
       }
+      // G-3 (a): housing changes take no Finance guard; re-read its revisions just before writing.
+      if (!calculations.isEmpty()) recheck.accept(month, List.copyOf(calculations.values()));
       var posted =
           positive.isEmpty() && zero.isEmpty()
               ? null

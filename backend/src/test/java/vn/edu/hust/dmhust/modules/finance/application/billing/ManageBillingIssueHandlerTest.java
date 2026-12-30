@@ -285,6 +285,29 @@ class ManageBillingIssueHandlerTest {
   }
 
   @Test
+  @Tag("AC-S2-F15-004-05")
+  @Tag("AC-S2-F15-006-04")
+  @Tag("BR-RT-03")
+  void housingRecheckRunsUnderTheGuardsAfterTheLastReadAndAFailureWritesNothing() {
+    var order = inOrder(guards, calculation, issues);
+    issue();
+    order.verify(calculation).admit(month, Set.of(student), Set.of(student));
+    order.verify(guards).lock(Set.of(student));
+    order.verify(calculation).recheck(eq(month), argThat(c -> c.size() == 1));
+    order.verify(issues).issue(any(), any(), eq(actor), eq(at));
+
+    clearInvocations(issues, requests);
+    doThrow(new IllegalStateException("Effective housing changed during issuance"))
+        .when(calculation)
+        .recheck(any(), any());
+    assertThatIllegalStateException()
+        .isThrownBy(this::issue)
+        .withMessageContaining("Effective housing changed");
+    verifyNoInteractions(issues);
+    verify(requests, never()).complete(any(), anyString());
+  }
+
+  @Test
   @Tag("AC-S2-F15-006-02")
   @Tag("AC-S2-F15-006-04")
   void batchChangedDuringGuardedSourceAdmissionDoesNotPublish() {
