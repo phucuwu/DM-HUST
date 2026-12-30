@@ -24185,10 +24185,10 @@
       "story_id": "US-S2-F14-006",
       "kind": "integration",
       "given_when_then": "Given a recorded checkout, when the finance result is incomplete, a positive posted balance remains on any of the student's dormitory invoices or final charges are unresolved, then a clearance record linked to the departure exists in a pending state. The departure record is unaffected.",
-      "status": "blocked",
+      "status": "in_progress",
       "basis": "DECISION",
       "br_ids": [],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint2/26-approval-record-s2-f14.md#po-acceptance-of-the-s4-s6-and-208-acceptance-criteria",
       "design_findings": [
         "DR-24"
       ],
@@ -24210,10 +24210,7 @@
           "locator": "## 4 Cross-process handoffs"
         }
       ],
-      "blocked_by": [
-        "OPEN-03"
-      ],
-      "notes": "Accepted by the PO (26-approval-record-s2-f14.md). S4 code and tests are on main since PR #173. Only the opening of the PENDING clearance exists; its evaluation is S5 and waits for C-10."
+      "notes": "Accepted by the PO (26-approval-record-s2-f14.md). The clearance opens since PR #173; its evaluation is tested on Finance's real readiness query (T139) and its jobs are off by default until T123."
     },
     {
       "id": "AC-S2-F14-006-06",
@@ -25062,7 +25059,7 @@
       "story_id": "US-S2-F14-006",
       "kind": "integration",
       "given_when_then": "Given a pending clearance, when Finance reports a complete final-charge result and no positive posted balance across all the student's dormitory invoices, then clearance finalizes automatically, with no staff action. Accommodation Staff can read the result but have no command to finalize or hold it. Pending payment claims do not reduce the balance and a credit on another invoice does not offset positive debt.",
-      "status": "blocked",
+      "status": "draft",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": null,
@@ -25083,17 +25080,14 @@
           "locator": "| BIL-Q05 |"
         }
       ],
-      "blocked_by": [
-        "OPEN-03"
-      ],
-      "notes": "Built and tested on a test double of Finance's readiness query (tasks.md Phase 14). Waits for the PO's acceptance and for C-10 (T123, T139); the jobs are off by default."
+      "notes": "Built, and tested on Finance's real readiness query (tasks.md Phase 14, T139). Waits for the PO's acceptance (Q17-PO-1); the jobs are off by default until T123."
     },
     {
       "id": "AC-S2-F14-006-04",
       "story_id": "US-S2-F14-006",
       "kind": "integration",
       "given_when_then": "Given a pending clearance, when Finance records a change to the student's posted balances or final charges, then D reads the change from C's cursor feed and evaluates clearance again with the new result; reading the same finance event again changes nothing. A finalized clearance and the departure keep their timestamps.",
-      "status": "blocked",
+      "status": "draft",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": null,
@@ -25110,17 +25104,14 @@
           "locator": "| RES-Q03 |"
         }
       ],
-      "blocked_by": [
-        "OPEN-03"
-      ],
-      "notes": "Built and tested on a test double of Finance's readiness query (tasks.md Phase 14). Waits for the PO's acceptance and for C-10 (T123, T139); the jobs are off by default."
+      "notes": "Built, and tested on Finance's real readiness query (tasks.md Phase 14, T139). Waits for the PO's acceptance (Q17-PO-1); the jobs are off by default until T123."
     },
     {
       "id": "AC-S2-F14-006-05",
       "story_id": "US-S2-F14-006",
       "kind": "security",
       "given_when_then": "Given an Accommodation Staff member closing a stay in scope, when they read its clearance, then they see only the clearance state (PENDING, FINAL or VOID), the blocking categories (positive posted balance, unresolved final charges, finance result incomplete) and the reference time of the finance result. They see no amount, invoice id, invoice line, payment or other student's financial data, also when the blocking debt belongs to a building outside their scope.",
-      "status": "blocked",
+      "status": "draft",
       "basis": "BR",
       "br_ids": [
         "BR-AUTH-04"
@@ -25147,18 +25138,14 @@
           "locator": "| BR-AUTH-04 |"
         }
       ],
-      "blocked_by": [
-        "OPEN-03",
-        "OPEN-04"
-      ],
-      "notes": "Built and tested on a test double of Finance's readiness query (tasks.md Phase 14). Waits for the PO's acceptance and for C-10 (T123, T139); the jobs are off by default."
+      "notes": "Built, and tested on Finance's real readiness query (tasks.md Phase 14, T139). Waits for the PO's acceptance (Q17-PO-1); the jobs are off by default until T123."
     },
     {
       "id": "AC-S2-F14-006-07",
       "story_id": "US-S2-F14-006",
       "kind": "integration",
       "given_when_then": "Given a final clearance, when Finance reports a change that leaves a positive posted balance or incomplete final charges for the student, then the clearance keeps its final state and timestamps, a review item for the stay appears in the scoped Accommodation Staff work list, and nothing reopens automatically. One finance event raises at most one review item, also when it is read twice.",
-      "status": "blocked",
+      "status": "draft",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": null,
@@ -25176,17 +25163,14 @@
           "locator": "| RES-Q03 |"
         }
       ],
-      "blocked_by": [
-        "OPEN-03"
-      ],
-      "notes": "Built and tested on a test double of Finance's readiness query (tasks.md Phase 14). Waits for the PO's acceptance and for C-10 (T123, T139); the jobs are off by default."
+      "notes": "Built, and tested on Finance's real readiness query (tasks.md Phase 14, T139). Waits for the PO's acceptance (Q17-PO-1); the jobs are off by default until T123."
     },
     {
       "id": "AC-S2-F14-006-08",
       "story_id": "US-S2-F14-006",
       "kind": "functional",
       "given_when_then": "Given an open clearance review item for a stay in the staff member's scope, when staff mark it reviewed with an optional note of at most 1000 characters, then the item is resolved with the actor, the time and the note, leaves the open work list and is preserved. The clearance keeps its final state. Resolving an item that is already resolved is refused and changes nothing.",
-      "status": "blocked",
+      "status": "draft",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": null,
@@ -25199,11 +25183,7 @@
           "locator": "**Checkout and financial clearance**"
         }
       ],
-      "blocked_by": [
-        "OPEN-03",
-        "OPEN-24"
-      ],
-      "notes": "Built and tested on a test double of Finance's readiness query (tasks.md Phase 14). Waits for the PO's acceptance and for C-10 (T123, T139); the jobs are off by default."
+      "notes": "Built, and tested on Finance's real readiness query (tasks.md Phase 14, T139). Waits for the PO's acceptance (Q17-PO-1); the jobs are off by default until T123."
     }
   ],
   "code_links": [
@@ -35574,6 +35554,15 @@
       "br_ids": [
         "BR-AUTH-04"
       ]
+    },
+    {
+      "id": "CODE-S2-F14-111",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/adapter/ClearanceReadRepositoryAdapter.java",
+      "symbol": "ClearanceReadRepositoryAdapter#startOf",
+      "ac_ids": [
+        "AC-S2-F14-006-03"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -54441,6 +54430,40 @@
       "ac_ids": [
         "AC-S2-F14-006-07",
         "AC-S2-F14-006-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-34",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/ClearanceEvaluationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.ClearanceEvaluationIT",
+      "method": "aStayThatEndedAsItBeganStaysPendingAndHoldsUpNoOne",
+      "ac_ids": [
+        "AC-S2-F14-006-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-35",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/RealReadinessClearanceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.RealReadinessClearanceIT",
+      "method": "aPaidStayIsClearedAndALaterChargeRaisesOneItem",
+      "ac_ids": [
+        "AC-S2-F14-006-02",
+        "AC-S2-F14-006-03",
+        "AC-S2-F14-006-04",
+        "AC-S2-F14-006-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-36",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/RealReadinessClearanceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.RealReadinessClearanceIT",
+      "method": "aMonthWithOnlyAHeldPlaceNeedsItsNoChargeResult",
+      "ac_ids": [
+        "AC-S2-F14-006-02",
+        "AC-S2-F14-006-03"
       ],
       "br_ids": []
     }

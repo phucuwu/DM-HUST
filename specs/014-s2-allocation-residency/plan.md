@@ -56,7 +56,7 @@ Isolated blocked items and what unblocks them:
 | --- | --- | --- | --- |
 | OPEN-01 B's contract r2: text approved by the lead and D ([DEC9] Q8-LD-1, Q8-D-1); interfaces on `main` (PR #123, 2026-12-18, [DEC9] Q8-B-1); B's implementations on `main` since 2026-12-28 (PR #194 for the queue, PR #195 for the claim) | B | 001-01 to 001-05, 001-12, 004-05 | S3 |
 | OPEN-02 building scope (C-04): DELIVERED on `main` by PR #82 (2026-12-12) as `housing.contract.AccommodationScope` (`of`, `lockedOf`); agreed at `backend/docs/reviews/sprint2/07-approval-record-s2-f12.md` X-3 | A | 003-04, 009-02 and every staff endpoint | S2 → S3 to S7 |
-| OPEN-03 C's handoff: readiness and feed (decided in [DEC5]). The feed is on `main` (PR #62); C's readiness query is not (FC-3) | C | 006-02 to 006-05, 006-07, 006-08 | S5 |
+| OPEN-03 C's handoff: readiness and feed (decided in [DEC5]). Both are on `main`; FC-3 is resolved | C | 006-02 to 006-05, 006-07, 006-08 | S5 |
 | OPEN-04 operations in the catalog (on `main` since PR #69 (2026-12-10, re-applying #61)) | lead, A, PO | 006-05, 009-01 | S2 |
 | OPEN-24 operation for resolving a review item | lead, A, PO | 006-08 | S5 |
 | OPEN-11 `StudentHome` change (decided, [DEC5] A-3) | A, frontend lead | 008-03 | S7 |
@@ -291,7 +291,7 @@ No code starts for a slice until its rows below are approved by a human and reco
 | C-14 key, C-16 scheduler | Lead | S1, S5 | Designs accepted ([DEC5] L-15, L-17); code review at merge |
 | C-01, C-02, C-13 r2 | B, D, lead | S3 | Text approved by the lead and D ([DEC9] Q8-LD-1, Q8-D-1); `allocationClosesAt` is fixed after publication, so the claim does not lock `intake` (Q8-B-2). B merged the interfaces (PR #123, 2026-12-18) and D implemented C-13 (PR #131) ([DEC9] Q8-B-1); B's implementations of C-01 and C-02 are on `main` since 2026-12-28 (PR #194 for the queue, PR #195 for the claim). `RealQueueAllocationIT` proves D's side on them |
 | C-03 with the DR-39 lock tier, C-04 | A, B, D, lead | S2, S3 | Delivered on `main`: C-03 as A's C-01 r1.1 (PR #47), C-04 as A's `AccommodationScope` (PR #82). Agreed at `backend/docs/reviews/sprint2/07-approval-record-s2-f12.md` X-1 and X-3 |
-| C-09 (with the billing guard), C-10, C-6 feed | C, D, lead | S4 to S6 | Decided ([DEC5] C-1 to C-4, C-6). On `main` (PR #62): the guard, the declared facts port and the feed; C-10 is not. FC-1 is resolved (PR #169); FC-2 and FC-5 are agreed ([DEC15]); FC-3 (C-10) and FC-6 (the owner of the housing facts) are open |
+| C-09 (with the billing guard), C-10, C-6 feed | C, D, lead | S4 to S6 | Decided ([DEC5] C-1 to C-4, C-6). On `main` (PR #62): the guard, the declared facts port and the feed; C-10 is on `main` since 2026-12-30. FC-1 is resolved (PR #169); FC-2 and FC-5 are agreed ([DEC15]); FC-3 (C-10) is resolved; FC-6 has C's adapter on `main` |
 | C-11, C-15 | A, D, lead | S7 | Declared by A (PR #119), implementation delegated to A by D. C-15 on `main` (PR #168); C-11 follows the S3 schema |
 | OPEN-24: operation for resolving a review item | Lead, A, PO | S5 | Open |
 | Operations (L-4), changelog order (L-10), `btree_gist` (L-11), timeout policy (L-12) | Lead | S2, S3 | On `main` since PR #69 (2026-12-10, re-applying #61); `btree_gist` still needs G6 |
