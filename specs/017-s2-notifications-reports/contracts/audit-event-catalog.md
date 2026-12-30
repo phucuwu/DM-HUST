@@ -85,6 +85,8 @@ A gap (P-08) is shown when the searched record has an outcome of a declared kind
 | `APPEAL_DECIDED` | `APPLICATION` | `APPEAL_UPHELD`, `APPEAL_DISMISSED` | §2.1; B's contract §2 gap rule |
 | `INVOICE_ISSUED` | `FINANCE` | `INVOICE_ISSUED` | §2.3; record 29 AU-7 (target `INVOICE` / invoice id = the outcome's record) |
 | `CHARGE_ADJUSTED` | `FINANCE` | `CHARGE_ADJUSTED` | §2.3; record 29 AU-7 (target `ADJUSTMENT` / adjustment id = the outcome's record) |
+| `PAYMENT_CLAIM_CONFIRMED` | `FINANCE` | `PAYMENT_POSTED` | record 29 P-5/AU-8; C's `ManageReceiptPostingHandler` (target `PAYMENT_ACTION` / F16 action id = the outcome's record); S2-F15 receipt-posting-handoff-v1 §7 |
+| `PAYMENT_POSTING_CORRECTED` | `FINANCE` | `PAYMENT_POSTING_CORRECTED` | as above |
 
 No other kind is declared, so no other kind makes a gap (§4).
 
@@ -98,9 +100,7 @@ These outcome kinds exist in a producer contract, but no code on `main` writes a
 | `ROOM_TRANSFERRED` | D (2.05) | AC-S2-F14-009-03 | not built | none |
 | `ASSIGNMENT_CANCELLED` | D (2.05) | AC-S2-F14-009-03 | not built | none |
 | `CANCELLATION_REQUEST_DECIDED` | D (2.05) | AC-S2-F14-009-03 | not built | none (only submit and withdraw are audited, §2.2) |
-| `PAYMENT_CLAIM_CONFIRMED` | C (2.07) | as above | not built | none |
 | `PAYMENT_CLAIM_REJECTED` | C (2.07) | as above | not built | none |
-| `PAYMENT_POSTING_CORRECTED` | C (2.07) | as above | not built | none |
 
 The two reminder kinds (`REMINDER_BEFORE_DUE`, `REMINDER_FIRST_OVERDUE`) are 2.08's own notices, not producer outcomes, and need no audit entry.
 

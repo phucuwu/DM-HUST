@@ -1,6 +1,6 @@
 # ReceiptPosting handoff v1 (C-F15 side) — AGREED
 
-**Status:** AGREED on 2026-12-30 by C-F16 (P-1 to P-7), with C (A acting for C): [record 29](../../../backend/docs/reviews/sprint2/29-approval-record-s2-f15.md). Proposed by A acting for C (record 27, PR #242, merged). Document only; **no interface or adapter is added** — the production adapter waits for C-F16's authoritative claim/receipt records.
+**Status:** AGREED on 2026-12-30 by C-F16 (P-1 to P-7), with C (A acting for C): [record 29](../../../backend/docs/reviews/sprint2/29-approval-record-s2-f15.md). Proposed by A acting for C (record 27, PR #242, merged). C's side is implemented (§7, user decision of 2026-12-30: F16 delegated to A, scope "only the part F15 needs"); F16's claim/receipt workflow, tables and routes stay with C-F16.
 **Scope:** F15-remaining-tasks §1.3 item 3; T109–T119 (posted balance), T244 (F16 integration).
 **Builds on:** [integration-v1.md](integration-v1.md) (`ReceiptPosting / C-F15 → C-F16`, `ReceiptPostingCommand`, `PostingResult`, receipt command constraints), [posted-balance-v1.md](posted-balance-v1.md), [external-handoff.md](external-handoff.md) §6, `PublicationWriteRepository` (Finance010/011).
 
@@ -104,3 +104,25 @@ Answered on 2026-12-30 by C-F16, relayed by the user: [record 29](../../../backe
 | P-5 | NOTICE types and record type/ref for receipts, and their audit declarations | A + C-F16 | Agreed to this proposal. |
 | P-6 | Add a two-way check ledger `RECEIPT/REVERSAL` ↔ F16 action rows to `PostedBalanceSql` (C reads an F16-owned Finance table in the same module) | C + C-F16 + architect | Yes. |
 | P-7 | Request namespace and retention of the replay row for receipt actions | C-F16 + C | Agreed (one readiness outcome per affected student). |
+
+## 7 C-side implementation (2026-12-30)
+
+Built on branch `feat/s2-f15-receipt-posting`; no changeset, no HTTP route, no F16 table.
+
+| Item | Where |
+| --- | --- |
+| Contract | `finance.contract.ReceiptPosting`, `ReceiptLock`, `ReceiptPostingCommand` (with `Action`, `TrustedActor(accountId, checkedAt)`), `PostingResult` |
+| Implementation and bean | `application/payment/ManageReceiptPostingHandler`, wired by `infrastructure/config/FinanceReceiptPostingConfiguration` (always on, like `GeneratedObligationGuard`) |
+| Ledger reads | `application/port/read/ReceiptActionReadRepository` + `ReceiptActionReadRepositoryAdapter` |
+| Tests | `ReceiptPostingIT` (PostgreSQL, F16 simulated by a test `ReceiptLock`), `ManageReceiptPostingHandlerTest` |
+
+Choices made where §2 to §4 left room (open to C-F16 review):
+
+- **Replay row.** `finance_request(actor_id = actor.accountId, operation = RECEIPT_POSTING_V1, resource_key = receiptId, request_id = actionId)`; the response holds the `PostingResult` plus `action` and `correctsActionId`. Because the key includes the actor and the receipt, a posted `actionId` sent with another actor or receipt gets a new key; C then finds the action's ledger rows and refuses with `IDEMPOTENCY_CONFLICT`. A replay returns the original result **without** calling `ReceiptLock`. `actor.checkedAt` must not be in the future; C cannot prove it came from the current attempt (no authorization receipt type exists yet).
+- **Errors.** Refusals are `DomainException` `CONFLICT`: `IDEMPOTENCY_CONFLICT` (changed payload) and `RECEIPT_POSTING_CONFLICT` (unknown or unissued invoice, over-reversal, correction of an action that is not a posted receipt of the same receipt on the source invoice, fully superseded action). A shape error is an `IllegalArgumentException` from the command constructor. A `ReceiptLock` exception propagates unchanged.
+- **Still-effective amount (P-3).** `|RECEIPT(source_id = corrected, invoice = source)| − Σ REVERSAL(invoice = source, source_id ∈ completed RECEIPT_POSTING_V1 rows of the same receipt whose correctsActionId = corrected)`, read after the invoice locks. Until F16's action table exists, the correction link lives only in C's replay rows.
+- **Outcomes.** For each invoice owner the action touches: one NOTICE (`PAYMENT_CLAIM_CONFIRMED` for CONFIRM, `PAYMENT_POSTING_CORRECTED` for REVERSE/MOVE; recipient = owner, audience `STUDENT`) and one READINESS `FINANCIAL_READINESS_CHANGED` (audience `ACCOMMODATION`). `record_type = PAYMENT_ACTION`, `record_ref = actionId`; `source_id = actionId`, `source_revision = owner id` (keeps a cross-student MOVE inside `uq_finance_outcome_no_recipient`). A's `NoticeKind` already has both kinds (CON-1 met).
+- **Audit (P-5/AU-8).** One FINANCE / `FINANCE_STAFF` entry per committed action, target `PAYMENT_ACTION` / `actionId`: `PAYMENT_POSTED` (CONFIRM) or `PAYMENT_POSTING_CORRECTED` (REVERSE/MOVE), declared in `FinanceAudit.EVENT_TYPES` and in A's `AuditDeclarations` (AU-7 style). None for a replay or a refusal.
+- **FK parents.** C does not lock `student` rows; F16 locks the FK parents of every invoice owner it learned from its unlocked read (§3 step 1).
+
+Still open for C-F16 (T244): the real `ReceiptLock` and caller; **P-6** two-way check `RECEIPT/REVERSAL` ↔ F16 action rows in `PostedBalanceSql` (needs F16's table, so nothing is built); the joint tests of §5; whether F16 writes its own claim audit (then `PAYMENT_CLAIM_REJECTED` can be declared); retention of the replay rows (they are immutable and kept, like every Finance request row).
