@@ -18,6 +18,7 @@ import vn.edu.hust.dmhust.modules.finance.contract.*;
 import vn.edu.hust.dmhust.modules.finance.domain.FinanceEvidence;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWriteRepository.*;
 import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.*;
+import vn.edu.hust.dmhust.modules.finance.support.PaymentActionTestRows;
 import vn.edu.hust.dmhust.modules.finance.support.VerifiedReceiptFixtures;
 import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
 import vn.edu.hust.dmhust.support.SharedPostgres;
@@ -328,8 +329,7 @@ class PostedBalanceQueryIT {
     UUID second = original(f, f.student, 11, ISSUE, true);
     var before = f.query.captureReadReference(ISSUE);
     // A synthetic already-posted receipt, not a pending claim or an F16 production integration.
-    postVerified(f, second, Kind.RECEIPT, -50, LATE);
-    postVerified(f, second, Kind.RECEIPT, -250, LATE);
+    post(f, second, Kind.RECEIPT, -300, UUID.randomUUID(), LATE);
     adjustment(f, first, 20, LATE.plusSeconds(1), true);
     var current = f.query.captureReadReference(NOW);
     var page = read(f, current, BalanceFilter.all(), Optional.empty(), 100);
@@ -355,7 +355,7 @@ class PostedBalanceQueryIT {
         .extracting(BalanceRow::invoiceId)
         .containsExactly(first);
     assertThat(f.query.firstOverdueOn(DUE, current, Optional.empty(), 100).rows()).isEmpty();
-    postVerified(f, second, Kind.REVERSAL, 250, LATE.plusSeconds(2));
+    post(f, second, Kind.REVERSAL, 250, UUID.randomUUID(), LATE.plusSeconds(2));
     assertThat(read(f, current, BalanceFilter.all(), Optional.empty(), 100).totals().credit())
         .isEqualTo(BigInteger.valueOf(200));
     assertThat(
@@ -456,7 +456,11 @@ class PostedBalanceQueryIT {
   void orphanReceiptCannotReduceAuthoritativeDebt() throws Exception {
     var f = fixture();
     UUID invoice = original(f, f.student, 11, ISSUE, true);
-    post(f, invoice, Kind.RECEIPT, -1, UUID.randomUUID(), LATE);
+    f.tx.executeWithoutResult(status -> {
+      lock(f, invoice);
+      f.publisher.publish(
+          List.of(posting(f, invoice, Kind.RECEIPT, -1, UUID.randomUUID())), List.of(), LATE);
+    });
     var cut = f.query.captureReadReference(NOW);
     var page = read(f, cut, BalanceFilter.all(), Optional.empty(), 100);
     assertThat(page.complete()).isFalse();
@@ -478,9 +482,10 @@ class PostedBalanceQueryIT {
     f.jdbc.update(
         """
         INSERT INTO finance_payment_posting_action
-          (id,receipt_id,claim_id,invoice_id,kind,amount_vnd,actor_id,ledger_revision,posted_at,
-           corrects_action_id,reason)
-        SELECT ?,receipt_id,claim_id,invoice_id,'REVERSE',amount_vnd,actor_id,?,?,id,'Synthetic missing leg'
+          (id,receipt_id,claim_id,source_invoice_id,kind,amount_vnd,expected_receipt_revision,actor_id,
+           ledger_revision,posted_at,corrects_action_id,reason)
+        SELECT ?,receipt_id,claim_id,invoice_id,'REVERSE',amount_vnd,id::text,actor_id,?,?,id,
+          'Synthetic missing leg'
         FROM finance_payment_posting_action WHERE invoice_id=? AND kind='CONFIRM'
         """,
         UUID.randomUUID(),
@@ -554,9 +559,11 @@ class PostedBalanceQueryIT {
             pool.submit(() ->
                 f.tx.executeWithoutResult(s -> {
                   lock(f, invoice);
-                  var leg = posting(f, invoice, Kind.RECEIPT, -100, UUID.randomUUID());
-                  f.publisher.publish(List.of(leg), List.of(), LATE);
-                  VerifiedReceiptFixtures.retain(f.jdbc, leg.id());
+                  f.publisher.publish(
+                      List.of(posting(f, invoice, Kind.RECEIPT, -100, UUID.randomUUID())),
+                      List.of(),
+                      LATE);
+                  PaymentActionTestRows.mirrorLedger(f.jdbc, invoice);
                   held.countDown();
                   try {
                     if (!release.await(15, TimeUnit.SECONDS))
@@ -767,8 +774,10 @@ class PostedBalanceQueryIT {
       Fixture f, UUID invoice, Kind kind, long amount, UUID source, Instant when) {
     return f.tx.execute(s -> {
       lock(f, invoice);
-      return f.publisher.publish(
-          List.of(posting(f, invoice, kind, amount, source)), List.of(), when);
+      var published =
+          f.publisher.publish(List.of(posting(f, invoice, kind, amount, source)), List.of(), when);
+      PaymentActionTestRows.mirrorLedger(f.jdbc, invoice);
+      return published;
     });
   }
 

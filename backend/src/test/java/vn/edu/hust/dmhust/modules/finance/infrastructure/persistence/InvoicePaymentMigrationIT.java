@@ -45,7 +45,7 @@ import vn.edu.hust.dmhust.support.SharedPostgres;
 class InvoicePaymentMigrationIT {
 
   private static final String SPRINT_1_MASTER = "db/changelog/sprint1-master.xml";
-  private static final String FIRST_F16 = "019-finance-payment-claims.xml";
+  private static final String FIRST_F16 = "024-finance-payment-claims.xml";
   private static final LocalDate JANUARY = LocalDate.of(2027, 1, 1);
 
   private static final List<String> F16_TABLES =
@@ -59,7 +59,6 @@ class InvoicePaymentMigrationIT {
           "finance_bank_receipt",
           "finance_receipt_exception",
           "finance_receipt_exception_resolution",
-          "finance_payment_posting_action",
           "finance_active_receipt_posting");
 
   @Test
@@ -109,17 +108,25 @@ class InvoicePaymentMigrationIT {
           JANUARY,
           LocalDate.of(2027, 6, 30),
           Instant.parse("2027-01-02T02:00:00Z"));
-      invoice =
-          new FinanceObligationFixtures(jdbc, new DataSourceTransactionManager(source(jdbc)))
-              .issue(resident, JANUARY, room, type.id());
+      var obligations =
+          new FinanceObligationFixtures(jdbc, new DataSourceTransactionManager(source(jdbc)));
+      invoice = obligations.issue(resident, JANUARY, room, type.id());
+      obligations.pay(resident, invoice);
       evidence(jdbc, UUID.randomUUID(), "READING_SOURCE", resident);
       adjust(jdbc, invoice, resident);
       audit(jdbc, resident);
     }
 
     assertUpgradeKeepsEverything(url);
+    // F16 extends F15's action table: the action it finds stays, with no claim made up for it.
+    assertThat(
+            rows(
+                url,
+                "SELECT kind || '|' || coalesce(claim_id::text, 'no claim') || '|'"
+                    + " || (invoice_id = target_invoice_id) FROM finance_payment_posting_action"))
+        .containsExactly("CONFIRM|no claim|true");
 
-    // The invoice reads the same balance, with no payment history made up for it.
+    // The invoice reads the same balance.
     try (var app = AppRunner.start(AppRunner.database(url), null, MutableClockConfig.class)) {
       app.getBean(MutableClock.class).set(Instant.parse("2027-02-05T00:00:00Z"));
       var balances = app.getBean(PostedBalanceQuery.class);
@@ -135,8 +142,9 @@ class InvoicePaymentMigrationIT {
             assertThat(row.invoiceReference()).isEqualTo(invoice.toString());
             assertThat(row.originalTotal()).isEqualTo(BigInteger.valueOf(100));
             assertThat(row.netAdjustments()).isEqualTo(BigInteger.valueOf(-30));
-            assertThat(row.netReceipts()).isEqualTo(BigInteger.ZERO);
-            assertThat(row.positiveOutstanding()).isEqualTo(BigInteger.valueOf(70));
+            assertThat(row.netReceipts()).isEqualTo(BigInteger.valueOf(100));
+            assertThat(row.positiveOutstanding()).isEqualTo(BigInteger.ZERO);
+            assertThat(row.credit()).isEqualTo(BigInteger.valueOf(30));
           });
     }
   }

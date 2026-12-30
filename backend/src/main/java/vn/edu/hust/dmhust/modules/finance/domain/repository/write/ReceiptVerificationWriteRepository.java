@@ -9,6 +9,9 @@ import java.util.UUID;
 
 /** The caller owns authorization, Finance request reservation and write-transaction boundaries. */
 public interface ReceiptVerificationWriteRepository {
+  /** The receipt revision a confirmation holds: the receipt has no active posting. */
+  String UNPOSTED_REVISION = "UNPOSTED_V1";
+
   record Proof(
       UUID accountId,
       String canonicalBankId,

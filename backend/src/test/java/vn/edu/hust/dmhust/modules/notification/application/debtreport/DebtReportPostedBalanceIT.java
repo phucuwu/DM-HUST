@@ -34,7 +34,7 @@ import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.Evi
 import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.PostedBalanceQueryAdapter;
 import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.PostedBalanceReadRepositoryAdapter;
 import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.PublicationWriteRepositoryAdapter;
-import vn.edu.hust.dmhust.modules.finance.support.VerifiedReceiptFixtures;
+import vn.edu.hust.dmhust.modules.finance.support.PaymentActionTestRows;
 import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
 import vn.edu.hust.dmhust.modules.identity.contract.Operation;
 import vn.edu.hust.dmhust.modules.identity.contract.Permissions;
@@ -78,7 +78,12 @@ class DebtReportPostedBalanceIT {
     PostedBalanceQuery balances =
         new PostedBalanceQueryAdapter(new PostedBalanceReadRepositoryAdapter(named, clock));
     reports =
-        new ReadDebtReportHandler(balances, new AllowFinance(), clock, new BusinessCalendar(clock));
+        new ReadDebtReportHandler(
+            balances,
+            new AllowFinance(),
+            clock,
+            new BusinessCalendar(clock),
+            ids -> java.util.Map.of());
     var housing = new HousingFixtures(jdbc);
     var type =
         housing.roomType("Synthetic debt report", 1, 100, "ACTIVE", LocalDate.of(2026, 1, 1));
@@ -297,14 +302,18 @@ class DebtReportPostedBalanceIT {
               UUID.class,
               invoice);
       lock(actor, invoice);
-      UUID leg = UUID.randomUUID();
       publisher.publish(
           List.of(
               new Posting(
-                  leg, invoice, kind, BigInteger.valueOf(signedAmount), UUID.randomUUID(), actor)),
+                  UUID.randomUUID(),
+                  invoice,
+                  kind,
+                  BigInteger.valueOf(signedAmount),
+                  UUID.randomUUID(),
+                  actor)),
           List.of(),
           when);
-      VerifiedReceiptFixtures.retain(jdbc, leg);
+      PaymentActionTestRows.mirrorLedger(jdbc, invoice);
     });
   }
 

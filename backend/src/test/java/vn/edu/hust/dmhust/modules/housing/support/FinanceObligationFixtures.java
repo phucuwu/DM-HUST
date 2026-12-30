@@ -14,7 +14,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWriteRepository.Kind;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWriteRepository.Posting;
 import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.PublicationWriteRepositoryAdapter;
-import vn.edu.hust.dmhust.modules.finance.support.VerifiedReceiptFixtures;
+import vn.edu.hust.dmhust.modules.finance.support.PaymentActionTestRows;
 
 /**
  * Generated Finance obligations written as the schema stores them, for the housing tests of the
@@ -89,19 +89,11 @@ public final class FinanceObligationFixtures {
   public void pay(UUID student, UUID invoice) {
     tx.executeWithoutResult(s -> {
       lock(student, invoice);
-      UUID leg = UUID.randomUUID();
       publisher.publish(
-          List.of(
-              new Posting(
-                  leg,
-                  invoice,
-                  Kind.RECEIPT,
-                  BigInteger.valueOf(-100),
-                  UUID.randomUUID(),
-                  student)),
+          List.of(posting(invoice, Kind.RECEIPT, -100, UUID.randomUUID(), student)),
           List.of(),
           ISSUE.plusSeconds(60));
-      VerifiedReceiptFixtures.retain(jdbc, leg);
+      PaymentActionTestRows.mirrorLedger(jdbc, invoice);
     });
   }
 

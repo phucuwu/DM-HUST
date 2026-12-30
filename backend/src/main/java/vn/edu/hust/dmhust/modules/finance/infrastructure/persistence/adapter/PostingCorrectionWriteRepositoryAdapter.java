@@ -2,6 +2,7 @@ package vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter;
 
 import java.math.BigDecimal;
 import java.sql.Timestamp;
+import java.sql.Types;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -62,6 +63,11 @@ public class PostingCorrectionWriteRepositoryAdapter implements PostingCorrectio
             Map.of("receipt", source.receiptId()),
             UUID.class);
     if (ids.isEmpty()) return false;
+    // Every action of the receipt is inserted under this lock.
+    jdbc.queryForList(
+        "SELECT id FROM finance_payment_receipt WHERE id=:receipt FOR UPDATE",
+        Map.of("receipt", source.receiptId()),
+        UUID.class);
     var active =
         jdbc.queryForList(
             "SELECT action_id FROM finance_active_receipt_posting WHERE receipt_id=:receipt FOR UPDATE",
@@ -88,6 +94,8 @@ public class PostingCorrectionWriteRepositoryAdapter implements PostingCorrectio
             .addValue("original", source.id())
             .addValue("source", source.invoiceId())
             .addValue("invoice", correction.invoiceId())
+            .addValue("target", move ? correction.invoiceId() : null, Types.OTHER)
+            .addValue("receiptRevision", source.id().toString())
             .addValue("claim", correction.claimId())
             .addValue("amount", new BigDecimal(correction.amount()))
             .addValue("actor", correction.actor())
@@ -100,9 +108,11 @@ public class PostingCorrectionWriteRepositoryAdapter implements PostingCorrectio
     int inserted =
         jdbc.update(
             """
-            INSERT INTO finance_payment_posting_action(id, receipt_id, claim_id, invoice_id, kind,
-              amount_vnd, actor_id, ledger_revision, posted_at, corrects_action_id, reason)
-            SELECT :id, :receipt, :claim, :invoice, :kind, :amount, :actor, :revision, :at, :original, :reason
+            INSERT INTO finance_payment_posting_action(id, receipt_id, claim_id, source_invoice_id,
+              target_invoice_id, kind, amount_vnd, expected_receipt_revision, actor_id,
+              ledger_revision, posted_at, corrects_action_id, reason)
+            SELECT :id, :receipt, :claim, :source, :target, :kind, :amount, :receiptRevision, :actor,
+              :revision, :at, :original, :reason
             WHERE EXISTS (
               SELECT 1 FROM finance_ledger_event e
               WHERE e.source_id=:id AND e.kind='REVERSAL' AND e.invoice_id=:source

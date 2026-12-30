@@ -41,7 +41,7 @@ Each item resolves an unknown of the plan's Technical Context. Decisions taken i
   - The CSV request repeats the reference, the filters and the fingerprint. The server recomputes; a different fingerprint gives `409 REPORT_CHANGED` (AC-S2-F17-007-02), an incomplete result `409 REPORT_INCOMPLETE` (006-06, 007-03).
   - Cells that start with `=`, `+`, `-` or `@` are prefixed with `'` (CSV formula injection).
   - The CSV is UTF-8 with a BOM, so spreadsheet tools show Vietnamese names correctly.
-- **Rationale:** a report at a fixed past reference changes only when a posting is recorded later with an earlier posting time, or the grant is lost; the fingerprint detects both without storing the report.
+- **Rationale:** a report at a fixed past reference changes only when a posting is recorded later with an earlier posting time, or the grant is lost; the fingerprint detects both without storing the report. Since record 34 the report also shows each student's ID and name, so the fingerprint covers those labels too: a correction after the view gives `409 REPORT_CHANGED`.
 - **Alternatives:** store each viewed report (storage and retention for a derived view); no check (violates 007-02).
 
 ## R-07 Audit history

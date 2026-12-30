@@ -46,7 +46,7 @@ The query derives adjusted charges, net receipts, due, credit and overdue from F
 
 ## Constraint mapping for migration review
 
-The student Pending claim slice uses Finance migration `019-finance-payment-claims.xml`. It separates the private attachment, submitted claim and terminal decision into `finance_payment_claim_evidence`, `finance_payment_claim` and `finance_payment_claim_decision`. Each claim references exactly one attachment by its ID. The predecessor FK binds both IDs to the same invoice. An absent decision represents Pending; a decision row has a unique claim key. All three records are append-only under the existing Finance history trigger. This preserves the applied metering evidence checks and existing rows. The JDBC adapter uses the caller transaction and rereads the claim after acquiring its lock to observe a concurrent terminal decision.
+The student Pending claim slice uses Finance migration `024-finance-payment-claims.xml`. It separates the private attachment, submitted claim and terminal decision into `finance_payment_claim_evidence`, `finance_payment_claim` and `finance_payment_claim_decision`. Each claim references exactly one attachment by its ID. The predecessor FK binds both IDs to the same invoice. An absent decision represents Pending; a decision row has a unique claim key. All three records are append-only under the existing Finance history trigger. This preserves the applied metering evidence checks and existing rows. The JDBC adapter uses the caller transaction and rereads the claim after acquiring its lock to observe a concurrent terminal decision.
 
 | Task | Canonical fields and proposed constraint |
 | --- | --- |

@@ -5,7 +5,8 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import org.springframework.beans.factory.ObjectProvider;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.edu.hust.dmhust.modules.accommodation.application.AccommodationAudit;
@@ -37,6 +38,8 @@ import vn.edu.hust.dmhust.platform.audit.AuditRecorder;
 @Service
 public class ManageClearanceHandler {
 
+  private static final Logger LOG = LoggerFactory.getLogger(ManageClearanceHandler.class);
+
   /** The name of C's feed in {@code finance_feed_checkpoint}. */
   public static final String FEED = "FINANCE_READINESS";
 
@@ -45,7 +48,7 @@ public class ManageClearanceHandler {
 
   private static final int SWEEP = 100;
 
-  private final ObjectProvider<FinancialReadinessQuery> readiness;
+  private final FinancialReadinessQuery readiness;
   private final PostedBalanceQuery balances;
   private final FinanceReadinessChangeFeed feed;
   private final FinanceFeedCheckpointWriteRepository checkpoints;
@@ -57,7 +60,7 @@ public class ManageClearanceHandler {
   private final AuditRecorder audit;
 
   public ManageClearanceHandler(
-      ObjectProvider<FinancialReadinessQuery> readiness,
+      FinancialReadinessQuery readiness,
       PostedBalanceQuery balances,
       FinanceReadinessChangeFeed feed,
       FinanceFeedCheckpointWriteRepository checkpoints,
@@ -77,11 +80,6 @@ public class ManageClearanceHandler {
     this.clearances = clearances;
     this.items = items;
     this.audit = audit;
-  }
-
-  /** Fails when Finance offers no readiness query, so that the jobs never start without one. */
-  public void requireReadiness() {
-    readiness.getObject();
   }
 
   /** The students whose PENDING clearance is due, the longest waiting first. */
@@ -119,7 +117,12 @@ public class ManageClearanceHandler {
 
   private record Current(ResidencyStay stay, Clearance clearance) {}
 
-  /** {@code financeEvent} is null when no finance change is being handled. */
+  /**
+   * {@code financeEvent} is null when no finance change is being handled. The lock order is the one
+   * of C-10 v1 §5 and constitution §V (FC-2, record 31): {@code user_account} and {@code student}
+   * at their own tier, the per-student key, the stays, the clearances, Finance's billing guard,
+   * then the reference, captured after the guard (R-3), and only then Finance's answer.
+   */
   private void evaluate(UUID student, UUID financeEvent) {
     if (reads.staysWithClearanceOf(student).isEmpty()) {
       return; // A clearance opened after this read is picked up by the sweep.
@@ -169,24 +172,29 @@ public class ManageClearanceHandler {
    * Finance's answer for the stay as it is now. An answer that names no block but covers another
    * revision of the stay proves nothing about this one, so it counts as incomplete. Finance refuses
    * a stay without any residency (R-2); one that ended the moment it began is not asked about and
-   * counts as incomplete, because a refusal would hold up the feed for every other student.
+   * counts as incomplete, because a refusal would hold up the feed for every other student. Any
+   * other refusal counts as incomplete too. {@code from} is the start of the stay's first held bed
+   * (its first assignment's {@code effective_start_at}), not the arrival, and {@code
+   * stayToExclusive} is the departure (C-10 v1 §2).
    */
   private ClearanceEvaluation ask(ResidencyStay stay, BalanceReference reference, Instant now) {
     String revision = Long.toString(stay.revision());
     Instant from = reads.startOf(stay.id());
     if (!from.isBefore(stay.closedAt())) {
-      return new ClearanceEvaluation(
-          now,
-          reference.asOf(),
-          reference.ledgerRevision(),
-          0,
-          List.of(ClearanceBlock.FINANCE_INCOMPLETE));
+      return incomplete(now, reference);
     }
-    FinancialReadiness answer =
-        readiness
-            .getObject()
-            .evaluate(
-                stay.studentAccountId(), stay.id(), revision, from, stay.closedAt(), reference);
+    FinancialReadiness answer;
+    try {
+      answer =
+          readiness.evaluate(
+              stay.studentAccountId(), stay.id(), revision, from, stay.closedAt(), reference);
+    } catch (IllegalArgumentException refused) {
+      // Finance refuses before any effect (C-10 v1 §2). Retrying the same event would hold up the
+      // feed for every other student, so the clearance stays PENDING as incomplete, with no finance
+      // revision, and the sweep asks again after RECHECK_AFTER.
+      LOG.warn("Finance refused a readiness question; the clearance stays pending");
+      return incomplete(now, reference);
+    }
     List<ClearanceBlock> blocks =
         new ArrayList<>(
             answer.blockingCategories().stream()
@@ -201,5 +209,15 @@ public class ManageClearanceHandler {
         answer.reference().ledgerRevision(),
         answer.financeRevision(),
         blocks);
+  }
+
+  /** No answer from Finance: nothing is known, so the clearance cannot become FINAL. */
+  private static ClearanceEvaluation incomplete(Instant now, BalanceReference reference) {
+    return new ClearanceEvaluation(
+        now,
+        reference.asOf(),
+        reference.ledgerRevision(),
+        0,
+        List.of(ClearanceBlock.FINANCE_INCOMPLETE));
   }
 }

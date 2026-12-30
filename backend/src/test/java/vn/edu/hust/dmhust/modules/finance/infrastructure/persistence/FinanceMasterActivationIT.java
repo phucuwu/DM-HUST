@@ -46,7 +46,7 @@ class FinanceMasterActivationIT {
   @Tag("AC-S2-F16-003-01")
   @Tag("BR-S2-PAY-02")
   void upgradesExistingFinanceAndPreservesMeterEvidence() throws Exception {
-    String url = FinanceSchemaFixtureSupport.upgradeFrom("019-finance-payment-claims.xml");
+    String url = FinanceSchemaFixtureSupport.upgradeFrom("024-finance-payment-claims.xml");
     var previous = history(url);
     UUID actor = UUID.randomUUID();
     UUID evidence = UUID.randomUUID();
@@ -83,16 +83,16 @@ class FinanceMasterActivationIT {
     assertThat(migrated.subList(0, previous.size())).isEqualTo(previous);
     assertThat(migrated.subList(previous.size(), previous.size() + 6))
         .hasSize(6)
-        .allMatch(row -> row.contains("019-finance-payment-claims.xml"));
+        .allMatch(row -> row.contains("024-finance-payment-claims.xml"));
     assertThat(migrated.subList(previous.size() + 6, previous.size() + 10))
         .hasSize(4)
-        .allMatch(row -> row.contains("020-finance-receiving-instructions.xml"));
+        .allMatch(row -> row.contains("025-finance-receiving-instructions.xml"));
     assertThat(migrated.subList(previous.size() + 10, previous.size() + 12))
         .hasSize(2)
-        .allMatch(row -> row.contains("021-finance-receiving-qr.xml"));
-    assertThat(migrated.subList(previous.size() + 12, previous.size() + 21))
-        .hasSize(9)
-        .allMatch(row -> row.contains("022-finance-bank-receipt-verification.xml"));
+        .allMatch(row -> row.contains("026-finance-receiving-qr.xml"));
+    assertThat(migrated.subList(previous.size() + 12, previous.size() + 20))
+        .hasSize(8)
+        .allMatch(row -> row.contains("027-finance-bank-receipt-verification.xml"));
     FinanceSchemaFixtureSupport.migrate(url, FinanceSchemaFixtureSupport.MASTER);
     assertThat(history(url)).isEqualTo(migrated);
   }
@@ -102,20 +102,20 @@ class FinanceMasterActivationIT {
   @Tag("BR-AUTH-03")
   @Tag("BR-AUTH-04")
   void addsReceivingInstructionsWithoutSeedingAnAccountOnUpgrade() throws Exception {
-    String url = FinanceSchemaFixtureSupport.upgradeFrom("020-finance-receiving-instructions.xml");
+    String url = FinanceSchemaFixtureSupport.upgradeFrom("025-finance-receiving-instructions.xml");
     var before = history(url);
     FinanceSchemaFixtureSupport.migrate(url, FinanceSchemaFixtureSupport.MASTER);
     var after = history(url);
     assertThat(after.subList(0, before.size())).isEqualTo(before);
     assertThat(after.subList(before.size(), before.size() + 4))
         .hasSize(4)
-        .allMatch(entry -> entry.contains("020-finance-receiving-instructions.xml"));
+        .allMatch(entry -> entry.contains("025-finance-receiving-instructions.xml"));
     assertThat(after.subList(before.size() + 4, before.size() + 6))
         .hasSize(2)
-        .allMatch(entry -> entry.contains("021-finance-receiving-qr.xml"));
-    assertThat(after.subList(before.size() + 6, before.size() + 15))
-        .hasSize(9)
-        .allMatch(entry -> entry.contains("022-finance-bank-receipt-verification.xml"));
+        .allMatch(entry -> entry.contains("026-finance-receiving-qr.xml"));
+    assertThat(after.subList(before.size() + 6, before.size() + 14))
+        .hasSize(8)
+        .allMatch(entry -> entry.contains("027-finance-bank-receipt-verification.xml"));
     assertThat(rows(url, "SELECT count(*)::text FROM finance_bank_receipt")).containsExactly("0");
     assertThat(rows(url, "SELECT count(*)::text FROM finance_receiving_qr")).containsExactly("0");
     assertThat(rows(url, "SELECT count(*)::text FROM finance_receiving_account"))
@@ -130,7 +130,7 @@ class FinanceMasterActivationIT {
   @Tag("AC-S2-F16-004-03")
   @Tag("BR-S2-PAY-01")
   void upgradesReceiptVerificationAndPreservesReceivingHistory() throws Exception {
-    String file = "022-finance-bank-receipt-verification.xml";
+    String file = "027-finance-bank-receipt-verification.xml";
     String url = FinanceSchemaFixtureSupport.upgradeFrom(file);
     var prior = history(url);
     try (var c = FinanceSchemaFixtureSupport.connect(url);
@@ -168,8 +168,8 @@ class FinanceMasterActivationIT {
     FinanceSchemaFixtureSupport.migrate(url, FinanceSchemaFixtureSupport.MASTER);
     var migrated = history(url);
     assertThat(migrated.subList(0, prior.size())).isEqualTo(prior);
-    assertThat(migrated.subList(prior.size(), prior.size() + 9))
-        .hasSize(9)
+    assertThat(migrated.subList(prior.size(), prior.size() + 8))
+        .hasSize(8)
         .allMatch(entry -> entry.contains(file));
     assertThat(
             rows(
@@ -262,7 +262,7 @@ class FinanceMasterActivationIT {
   @Tag("BR-AUTH-03")
   @Tag("BR-AUTH-04")
   void upgradesPostingsWithoutRewritingActionsAndRejectsCompetingCorrections() throws Exception {
-    String file = "023-finance-posting-corrections.xml";
+    String file = "028-finance-posting-corrections.xml";
     String url = FinanceSchemaFixtureSupport.upgradeFrom(file);
     var before = history(url);
     try (var connection = FinanceSchemaFixtureSupport.connect(url);
@@ -291,10 +291,13 @@ class FinanceMasterActivationIT {
             credited_amount_vnd,bank_extract,verified_by,verified_at)
           VALUES ('10000000-0000-4000-8000-000000000008','10000000-0000-4000-8000-000000000007','FT-007',
             current_date,100,decode('01','hex'),'10000000-0000-4000-8000-000000000001',now());
-          INSERT INTO finance_payment_posting_action(id,receipt_id,claim_id,invoice_id,kind,amount_vnd,actor_id,ledger_revision,posted_at)
+          INSERT INTO finance_payment_receipt(id,student_account_id,amount_vnd,recorded_by,recorded_at)
+          VALUES ('10000000-0000-4000-8000-000000000008','10000000-0000-4000-8000-000000000002',100,
+            '10000000-0000-4000-8000-000000000001',now());
+          INSERT INTO finance_payment_posting_action(id,receipt_id,claim_id,target_invoice_id,kind,amount_vnd,expected_receipt_revision,actor_id,ledger_revision,posted_at)
           VALUES ('10000000-0000-4000-8000-000000000009','10000000-0000-4000-8000-000000000008',
             '10000000-0000-4000-8000-000000000006','10000000-0000-4000-8000-000000000005',
-            'CONFIRM',100,'10000000-0000-4000-8000-000000000001',2,now())
+            'CONFIRM',100,'UNPOSTED_V1','10000000-0000-4000-8000-000000000001',2,now())
           """);
       connection.commit();
     }
@@ -313,9 +316,9 @@ class FinanceMasterActivationIT {
         var reverse =
             c.prepareStatement(
                 """
-                INSERT INTO finance_payment_posting_action(id,receipt_id,claim_id,invoice_id,kind,
-                    amount_vnd,actor_id,ledger_revision,posted_at,corrects_action_id,reason)
-                SELECT ?,receipt_id,claim_id,invoice_id,'REVERSE',amount_vnd,actor_id,3,now(),?,?
+                INSERT INTO finance_payment_posting_action(id,receipt_id,claim_id,source_invoice_id,kind,
+                    amount_vnd,expected_receipt_revision,actor_id,ledger_revision,posted_at,corrects_action_id,reason)
+                SELECT ?,receipt_id,claim_id,invoice_id,'REVERSE',amount_vnd,id::text,actor_id,3,now(),?,?
                 FROM finance_payment_posting_action WHERE kind='CONFIRM'
                 """)) {
       var source = UUID.fromString("10000000-0000-4000-8000-000000000009");

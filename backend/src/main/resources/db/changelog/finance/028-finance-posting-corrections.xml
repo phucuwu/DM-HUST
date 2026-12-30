@@ -3,11 +3,13 @@
 <databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
  xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+  <!-- One successor per posting of a claim. Actions without a claim keep the partial corrections
+       that the F15 receipt posting contract allows. -->
   <changeSet id="finance-unique-posting-correction-successor" author="dms-finance">
     <sql>
       CREATE UNIQUE INDEX uq_finance_posting_correction_successor
         ON finance_payment_posting_action(corrects_action_id)
-        WHERE corrects_action_id IS NOT NULL
+        WHERE corrects_action_id IS NOT NULL AND claim_id IS NOT NULL
     </sql>
   </changeSet>
   <changeSet id="finance-nonblank-posting-correction-reason" author="dms-finance">

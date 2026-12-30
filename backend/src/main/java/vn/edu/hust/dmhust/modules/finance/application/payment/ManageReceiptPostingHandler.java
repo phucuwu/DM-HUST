@@ -66,8 +66,9 @@ public final class ManageReceiptPostingHandler implements ReceiptPosting {
   public static final String READINESS = "FINANCIAL_READINESS_CHANGED";
 
   /**
-   * The completed replay response. {@code correctsActionId} sits at the top level because {@link
-   * ReceiptActionReadRepository#CORRECTS_FIELD} reads it to find earlier corrections.
+   * The completed replay response. {@code correctsActionId} sits at the top level under {@link
+   * ReceiptActionReadRepository#CORRECTS_FIELD}; earlier corrections are found from F16's action
+   * rows.
    */
   public record Recorded(PostingResult result, Action action, UUID correctsActionId) {
     public Recorded {

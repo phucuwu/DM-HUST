@@ -242,7 +242,7 @@ public final class ManageReceiptHandler {
               Optional.empty(),
               Optional.of(target.invoiceId()),
               candidate.proof().amount().toBigIntegerExact(),
-              "UNPOSTED_V1",
+              ReceiptVerificationWriteRepository.UNPOSTED_REVISION,
               Optional.empty(),
               new ReceiptPostingCommand.TrustedActor(actor, now));
 
@@ -252,7 +252,7 @@ public final class ManageReceiptHandler {
               command,
               (receiptId, revision) -> {
                 if (!candidate.receiptId().equals(receiptId)
-                    || !"UNPOSTED_V1".equals(revision)
+                    || !ReceiptVerificationWriteRepository.UNPOSTED_REVISION.equals(revision)
                     || !matchesDestination.apply(candidate.proof())) throw conflict();
                 if (observation != null) {
                   var locked =

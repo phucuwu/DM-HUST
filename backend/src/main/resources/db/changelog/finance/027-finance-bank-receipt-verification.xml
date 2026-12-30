@@ -56,37 +56,27 @@
       )
     </sql>
   </changeSet>
-  <changeSet id="finance-create-payment-posting-action" author="dms-finance">
+  <!-- Extends the action table of 023 (payment-action-minimal-v1 §1). Rows without a claim stay valid.
+       invoice_id is the invoice the action leaves its claim on: the target, or the source of a REVERSE. -->
+  <changeSet id="finance-extend-payment-posting-action" author="dms-finance">
     <sql>
-      CREATE TABLE finance_payment_posting_action (
-        id uuid PRIMARY KEY,
-        receipt_id uuid NOT NULL REFERENCES finance_bank_receipt(id),
-        claim_id uuid NOT NULL,
-        invoice_id uuid NOT NULL,
-        kind varchar(16) NOT NULL CHECK (kind IN ('CONFIRM','REVERSE','MOVE')),
-        amount_vnd numeric(28,0) NOT NULL CHECK (
-          amount_vnd &gt; 0 AND amount_vnd &lt; 10000000000000000000000000000),
-        actor_id uuid NOT NULL REFERENCES user_account(id),
-        ledger_revision bigint NOT NULL CHECK (ledger_revision &gt; 0),
-        posted_at timestamptz(6) NOT NULL,
-        corrects_action_id uuid,
-        reason text,
-        CONSTRAINT uq_finance_payment_posting_receipt_action UNIQUE (receipt_id,id),
-        CONSTRAINT fk_finance_payment_posting_invoice_claim FOREIGN KEY (invoice_id,claim_id)
+      ALTER TABLE finance_payment_posting_action
+        ADD COLUMN claim_id uuid,
+        ADD COLUMN reason text,
+        ADD COLUMN invoice_id uuid GENERATED ALWAYS AS (COALESCE(target_invoice_id,source_invoice_id)) STORED,
+        ADD CONSTRAINT fk_finance_payment_posting_invoice_claim FOREIGN KEY (invoice_id,claim_id)
           REFERENCES finance_payment_claim(invoice_id,id),
-        CONSTRAINT fk_finance_payment_posting_correction FOREIGN KEY (receipt_id,corrects_action_id)
-          REFERENCES finance_payment_posting_action(receipt_id,id),
-        CONSTRAINT ck_finance_payment_posting_correction CHECK (
-          (kind = 'CONFIRM' AND corrects_action_id IS NULL AND reason IS NULL)
-          OR (kind IN ('REVERSE','MOVE') AND corrects_action_id IS NOT NULL
-              AND corrects_action_id &lt;&gt; id AND reason IS NOT NULL AND length(btrim(reason)) &gt; 0))
-      )
+        ADD CONSTRAINT ck_finance_payment_posting_claim CHECK (
+          (claim_id IS NULL AND reason IS NULL)
+          OR (claim_id IS NOT NULL AND kind = 'CONFIRM' AND reason IS NULL)
+          OR (claim_id IS NOT NULL AND kind IN ('REVERSE','MOVE') AND reason IS NOT NULL
+              AND length(btrim(reason)) &gt; 0))
     </sql>
   </changeSet>
   <changeSet id="finance-create-active-receipt-posting" author="dms-finance">
     <sql>
       CREATE TABLE finance_active_receipt_posting (
-        receipt_id uuid PRIMARY KEY,
+        receipt_id uuid PRIMARY KEY REFERENCES finance_bank_receipt(id),
         action_id uuid NOT NULL UNIQUE,
         CONSTRAINT fk_finance_active_receipt_action FOREIGN KEY (receipt_id,action_id)
           REFERENCES finance_payment_posting_action(receipt_id,id)
@@ -101,8 +91,5 @@
   </changeSet>
   <changeSet id="finance-immutable-receipt-exception-resolution" author="dms-finance">
     <sql>CREATE TRIGGER immutable_finance_receipt_exception_resolution BEFORE UPDATE OR DELETE ON finance_receipt_exception_resolution FOR EACH ROW EXECUTE FUNCTION finance_reject_history_change()</sql>
-  </changeSet>
-  <changeSet id="finance-immutable-payment-posting-action" author="dms-finance">
-    <sql>CREATE TRIGGER immutable_finance_payment_posting_action BEFORE UPDATE OR DELETE ON finance_payment_posting_action FOR EACH ROW EXECUTE FUNCTION finance_reject_history_change()</sql>
   </changeSet>
 </databaseChangeLog>

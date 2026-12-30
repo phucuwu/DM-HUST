@@ -28,8 +28,14 @@ public final class ManageBillingPrepareHandler {
     List<SavedPreview> apply(List<Preview> previews, UUID actor, Instant at);
   }
 
-  public record Outcome(LocalDate month, String batchRevision, List<SavedPreview> results) {
+  /**
+   * {@code batchId} is the B-1 prepared batch the preparation retained; a replay of the same
+   * request returns the same id (B-2), a new preparation a new one.
+   */
+  public record Outcome(
+      UUID batchId, LocalDate month, String batchRevision, List<SavedPreview> results) {
     public Outcome {
+      Objects.requireNonNull(batchId);
       Objects.requireNonNull(month);
       Objects.requireNonNull(batchRevision);
       results = List.copyOf(results);
@@ -54,6 +60,7 @@ public final class ManageBillingPrepareHandler {
   private final Admit admit;
   private final Consumer<Set<UUID>> lockStudents;
   private final Save save;
+  private final Consumer<BillingBatchWriteRepository.Batch> retain;
   private final ObjectReader reader;
   private final ObjectWriter writer;
 
@@ -66,6 +73,7 @@ public final class ManageBillingPrepareHandler {
       MonthlyChargeAdmission admission,
       FinanceBillingGuard guards,
       MonthResultWriteRepository writes,
+      BillingBatchWriteRepository batches,
       ObjectMapper json) {
     transaction = new TransactionTemplate(Objects.requireNonNull(manager));
     transaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_MANDATORY);
@@ -78,6 +86,7 @@ public final class ManageBillingPrepareHandler {
     admit = Objects.requireNonNull(admission)::admit;
     lockStudents = Objects.requireNonNull(guards)::lock;
     save = Objects.requireNonNull(writes)::savePreviews;
+    retain = Objects.requireNonNull(batches)::save;
     reader =
         json.readerFor(Outcome.class)
             .with(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
@@ -197,9 +206,29 @@ public final class ManageBillingPrepareHandler {
       }
       var output =
           new Outcome(
+              UUID.randomUUID(),
               month,
               ManageBillingIssueHandler.batchRevision(finalSelection),
               ordered.stream().map(saved::get).toList());
+      // B-1: the batch and its cases, before the request completes, in the same transaction.
+      retain.accept(
+          new BillingBatchWriteRepository.Batch(
+              output.batchId(),
+              month,
+              output.batchRevision(),
+              actor,
+              at,
+              key,
+              output.results().stream()
+                  .map(r ->
+                      new BillingBatchWriteRepository.Case(
+                          r.studentAccountId(),
+                          r.resultId(),
+                          r.revision(),
+                          r.currentRevisionId(),
+                          r.state(),
+                          r.preservedCompleted()))
+                  .toList()));
       complete.accept(key, writer.writeValueAsString(output));
       return output;
     });

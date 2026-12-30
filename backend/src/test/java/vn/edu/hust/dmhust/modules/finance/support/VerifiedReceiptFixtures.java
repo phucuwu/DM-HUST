@@ -15,8 +15,8 @@ public final class VerifiedReceiptFixtures {
           jdbc.update(
               """
               INSERT INTO finance_payment_posting_action
-              (id,receipt_id,claim_id,invoice_id,kind,amount_vnd,actor_id,ledger_revision,posted_at,corrects_action_id,reason)
-              SELECT e.source_id,a.receipt_id,a.claim_id,e.invoice_id,'REVERSE',e.signed_amount,e.actor_id,
+              (id,receipt_id,claim_id,source_invoice_id,kind,amount_vnd,expected_receipt_revision,actor_id,ledger_revision,posted_at,corrects_action_id,reason)
+              SELECT e.source_id,a.receipt_id,a.claim_id,e.invoice_id,'REVERSE',e.signed_amount,a.id::text,e.actor_id,
                      e.ledger_revision,e.posted_at,a.id,'Synthetic reversal'
               FROM finance_ledger_event e JOIN finance_payment_posting_action a ON a.invoice_id=e.invoice_id
               JOIN finance_active_receipt_posting active ON active.action_id=a.id
@@ -61,8 +61,17 @@ public final class VerifiedReceiptFixtures {
         leg);
     jdbc.update(
         """
-        INSERT INTO finance_payment_posting_action(id,receipt_id,claim_id,invoice_id,kind,amount_vnd,actor_id,ledger_revision,posted_at)
-        SELECT source_id,?,?,invoice_id,'CONFIRM',-signed_amount,actor_id,ledger_revision,posted_at
+        INSERT INTO finance_payment_receipt(id,student_account_id,amount_vnd,recorded_by,recorded_at)
+        SELECT ?,m.student_account_id,-e.signed_amount,e.actor_id,e.posted_at
+        FROM finance_ledger_event e JOIN finance_invoice i ON i.id=e.invoice_id
+        JOIN finance_month_result m ON m.id=i.month_result_id WHERE e.id=?
+        """,
+        receipt,
+        leg);
+    jdbc.update(
+        """
+        INSERT INTO finance_payment_posting_action(id,receipt_id,claim_id,target_invoice_id,kind,amount_vnd,expected_receipt_revision,actor_id,ledger_revision,posted_at)
+        SELECT source_id,?,?,invoice_id,'CONFIRM',-signed_amount,'UNPOSTED_V1',actor_id,ledger_revision,posted_at
         FROM finance_ledger_event WHERE id=?
         """,
         receipt,
