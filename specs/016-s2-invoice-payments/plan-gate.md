@@ -120,3 +120,14 @@ The job also emitted PASS for all three `FinanceMasterActivationIT` methods cove
 ### Student claim delivery evidence
 
 [Backend verify for PR #255](https://github.com/phucuwu/DM-HUST/actions/runs/52716033079/job/163151451217) passed on `1f52ed2c3036952829424d75dd41ec73ec100f10`. It ran 1135 PostgreSQL integration tests with zero failures, errors or skips. The JUnit XML verdicts are PASS for all nine PaymentClaimIT methods and all three FinanceMasterActivationIT methods. This includes the typed CSRF parameters, attached evidence, replay, Vietnam due date, withdrawal races, linked resubmission with an unchanged posted balance, three schema activation paths and the scopes recorded above. TC-S2-F16-003-17 also covers the approved decoded-pixel bound. T019 is verified for the student routes. The broader submit criterion retains its own Finance queue coverage.
+
+### Static MB Bank QR delivery evidence
+
+[Backend verify](https://github.com/phucuwu/DM-HUST/actions/runs/52729947483/job/163199026053) passed on PR #276 head e5c00068f8d12fcd13c18ca1cd7a8bdc7f06421c, with 1144 PostgreSQL integration tests and zero failures, errors or skips. All three StaticTransferInstructionsIT methods, both ReceivingInstructionsIT methods and four FinanceMasterActivationIT methods passed. Coverage includes shared QR, separate invoice amount and reference, zero remaining balance, account rotation boundary, rejected uploads, QR history foreign-key and immutability checks, and private scope. The environment used synthetic QR content; the official cashier artifact remains a Finance rollout check.
+
+
+### F15 producer availability refresh
+
+On 2026-12-30 the fetched main head was a20c3288. [F15 PR #270](https://github.com/phucuwu/DM-HUST/pull/270) merged ReceiptPosting v1 at 9ecbaef9. The accepted contract and the real Spring bean are in main. F16 supplies the verified receipt, the immutable action link and the ReceiptLock callback. F15 takes ordered billing and invoice locks before the callback and publishes under the caller transaction. Record 29 P-6 still needs the two-way same-module check between F16 actions and posted ledger rows, plus joint concurrency and rollback evidence.
+
+[F15 PR #262](https://github.com/phucuwu/DM-HUST/pull/262) merged the C-10 FinancialReadinessQuery implementation at aa8253a5. The contract explicitly carries R-5 for lead review before the final D handoff. The waiting inputs for G4 are MB's exact stable receipt identifier field and approved bank evidence profile. The QR fixture identifies a receiving destination.
