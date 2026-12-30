@@ -71129,6 +71129,54 @@
       "br_ids": []
     },
     {
+      "id": "DB-S2-F15-207",
+      "path": "backend/src/main/resources/db/changelog/finance/019-finance-hot-path-indexes.xml",
+      "changeset": "finance-index-line-room-kind-month",
+      "kind": "index",
+      "ac_ids": [
+        "AC-S2-F15-002-06",
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": [
+        "BR-RT-03"
+      ]
+    },
+    {
+      "id": "DB-S2-F15-208",
+      "path": "backend/src/main/resources/db/changelog/finance/019-finance-hot-path-indexes.xml",
+      "changeset": "finance-index-month-result-month",
+      "kind": "index",
+      "ac_ids": [
+        "AC-S2-F15-002-06",
+        "AC-S2-F15-003-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-209",
+      "path": "backend/src/main/resources/db/changelog/finance/019-finance-hot-path-indexes.xml",
+      "changeset": "finance-index-month-result-unissued",
+      "kind": "index",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": [
+        "BR-RT-03"
+      ]
+    },
+    {
+      "id": "DB-S2-F15-210",
+      "path": "backend/src/main/resources/db/changelog/finance/019-finance-hot-path-indexes.xml",
+      "changeset": "finance-index-reading-observed",
+      "kind": "index",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "DB-S2-F17-009",
       "path": "backend/src/main/resources/db/changelog/notification/009-notice-delivery.xml",
       "changeset": "notification-009-notice-delivery",
