@@ -41,6 +41,20 @@ public class PaymentClaimWriteRepositoryAdapter implements PaymentClaimWriteRepo
   }
 
   @Override
+  public Optional<ClaimLocation> locateClaim(UUID claimId) {
+    return jdbc
+        .query(
+            "SELECT m.student_account_id,c.invoice_id " + CLAIM_OWNER + " WHERE c.id=:id",
+            new MapSqlParameterSource("id", claimId),
+            (rs, row) ->
+                new ClaimLocation(
+                    rs.getObject("student_account_id", UUID.class),
+                    rs.getObject("invoice_id", UUID.class)))
+        .stream()
+        .findFirst();
+  }
+
+  @Override
   public boolean ownsInvoice(UUID invoiceId, UUID ownerId) {
     return exists(
         "SELECT i.id " + INVOICE_OWNER + " WHERE i.id=:id AND m.student_account_id=:owner",
@@ -170,6 +184,34 @@ public class PaymentClaimWriteRepositoryAdapter implements PaymentClaimWriteRepo
         pending.reportedReference(),
         pending.submittedAt(),
         Status.WITHDRAWN,
+        decisionAt,
+        null);
+  }
+
+  // TRACE: US-S2-F16-004 AC-S2-F16-004-01 BR-S2-PAY-01 BR-AUTH-03 BR-AUTH-04 BR-AUTH-49
+  @Override
+  public Claim confirm(Claim pending, UUID actor, Instant decisionAt) {
+    requireWrite();
+    if (pending.status() != Status.PENDING || decisionAt.isBefore(pending.submittedAt())) {
+      throw new IllegalStateException("Invalid payment claim confirmation");
+    }
+    jdbc.update(
+        """
+        INSERT INTO finance_payment_claim_decision(claim_id,status,decided_at,decided_by)
+        VALUES (:id,'CONFIRMED',:at,:actor)
+        """,
+        new MapSqlParameterSource("id", pending.id())
+            .addValue("at", Timestamp.from(decisionAt))
+            .addValue("actor", actor));
+    return new Claim(
+        pending.id(),
+        pending.invoiceId(),
+        pending.priorClaimId(),
+        pending.reportedDate(),
+        pending.reportedAmountVnd(),
+        pending.reportedReference(),
+        pending.submittedAt(),
+        Status.CONFIRMED,
         decisionAt,
         null);
   }

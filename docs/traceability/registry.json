@@ -36731,6 +36731,132 @@
         "BR-RT-09",
         "BR-RT-14"
       ]
+    },
+    {
+      "id": "CODE-S2-F16-BANK-01",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/payment/ManageReceiptHandler.java",
+      "symbol": "ManageReceiptHandler#confirm",
+      "ac_ids": [
+        "AC-S2-F16-004-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01",
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F16-BANK-02",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/payment/ManageReceiptHandler.java",
+      "symbol": "ManageReceiptHandler#confirm",
+      "ac_ids": [
+        "AC-S2-F16-004-02"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01",
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F16-BANK-03",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/payment/ManageReceiptHandler.java",
+      "symbol": "ManageReceiptHandler#confirm",
+      "ac_ids": [
+        "AC-S2-F16-004-03"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01"
+      ]
+    },
+    {
+      "id": "CODE-S2-F16-BANK-04",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/payment/ManageReceiptHandler.java",
+      "symbol": "ManageReceiptHandler#confirm",
+      "ac_ids": [
+        "AC-S2-F16-004-04"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01",
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F16-BANK-05",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/payment/ManageReceiptHandler.java",
+      "symbol": "ManageReceiptHandler#confirm",
+      "ac_ids": [
+        "AC-S2-F16-003-03"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02",
+        "BR-AUTH-03",
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "CODE-S2-F16-BANK-06",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/payment/ManageReceiptHandler.java",
+      "symbol": "ManageReceiptHandler#register",
+      "ac_ids": [
+        "AC-S2-F16-004-02"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01",
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F16-BANK-07",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceReceiptReviewController.java",
+      "symbol": "FinanceReceiptReviewController#confirmReceipt",
+      "ac_ids": [
+        "AC-S2-F16-004-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01",
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F16-BANK-08",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceReceiptReviewController.java",
+      "symbol": "FinanceReceiptReviewController#readBankExtract",
+      "ac_ids": [
+        "AC-S2-F16-004-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01",
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F16-BANK-09",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceReceiptReviewController.java",
+      "symbol": "FinanceReceiptReviewController#registerReceiptException",
+      "ac_ids": [
+        "AC-S2-F16-004-02"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01",
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F16-BANK-10",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceReceiptReviewController.java",
+      "symbol": "FinanceReceiptReviewController#listOpenExceptions",
+      "ac_ids": [
+        "AC-S2-F16-004-02"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01",
+        "BR-S2-PAY-02"
+      ]
     }
   ],
   "test_links": [
@@ -55626,6 +55752,18 @@
         "BR-AUTH-04",
         "BR-AUTH-49"
       ]
+    },
+    {
+      "id": "TC-S2-F16-004-14",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/FinanceMasterActivationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.FinanceMasterActivationIT",
+      "method": "upgradesReceiptVerificationAndPreservesReceivingHistory",
+      "ac_ids": [
+        "AC-S2-F16-004-03"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01"
+      ]
     }
   ],
   "db_links": [
@@ -58928,6 +59066,114 @@
       "br_ids": [
         "BR-S2-PAY-02"
       ]
+    },
+    {
+      "id": "DB-S2-F16-BANK-01",
+      "path": "backend/src/main/resources/db/changelog/finance/022-finance-bank-receipt-verification.xml",
+      "changeset": "finance-create-bank-receipt",
+      "kind": "schema",
+      "ac_ids": [
+        "AC-S2-F16-004-03"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01"
+      ]
+    },
+    {
+      "id": "DB-S2-F16-BANK-02",
+      "path": "backend/src/main/resources/db/changelog/finance/022-finance-bank-receipt-verification.xml",
+      "changeset": "finance-create-receipt-exception",
+      "kind": "schema",
+      "ac_ids": [
+        "AC-S2-F16-004-03"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01"
+      ]
+    },
+    {
+      "id": "DB-S2-F16-BANK-03",
+      "path": "backend/src/main/resources/db/changelog/finance/022-finance-bank-receipt-verification.xml",
+      "changeset": "finance-create-receipt-exception-resolution",
+      "kind": "schema",
+      "ac_ids": [
+        "AC-S2-F16-004-03"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01"
+      ]
+    },
+    {
+      "id": "DB-S2-F16-BANK-04",
+      "path": "backend/src/main/resources/db/changelog/finance/022-finance-bank-receipt-verification.xml",
+      "changeset": "finance-create-payment-posting-action",
+      "kind": "schema",
+      "ac_ids": [
+        "AC-S2-F16-004-03"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01"
+      ]
+    },
+    {
+      "id": "DB-S2-F16-BANK-05",
+      "path": "backend/src/main/resources/db/changelog/finance/022-finance-bank-receipt-verification.xml",
+      "changeset": "finance-create-active-receipt-posting",
+      "kind": "schema",
+      "ac_ids": [
+        "AC-S2-F16-004-03"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01"
+      ]
+    },
+    {
+      "id": "DB-S2-F16-BANK-06",
+      "path": "backend/src/main/resources/db/changelog/finance/022-finance-bank-receipt-verification.xml",
+      "changeset": "finance-immutable-bank-receipt",
+      "kind": "schema",
+      "ac_ids": [
+        "AC-S2-F16-004-03"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01"
+      ]
+    },
+    {
+      "id": "DB-S2-F16-BANK-07",
+      "path": "backend/src/main/resources/db/changelog/finance/022-finance-bank-receipt-verification.xml",
+      "changeset": "finance-immutable-receipt-exception",
+      "kind": "schema",
+      "ac_ids": [
+        "AC-S2-F16-004-03"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01"
+      ]
+    },
+    {
+      "id": "DB-S2-F16-BANK-08",
+      "path": "backend/src/main/resources/db/changelog/finance/022-finance-bank-receipt-verification.xml",
+      "changeset": "finance-immutable-receipt-exception-resolution",
+      "kind": "schema",
+      "ac_ids": [
+        "AC-S2-F16-004-03"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01"
+      ]
+    },
+    {
+      "id": "DB-S2-F16-BANK-09",
+      "path": "backend/src/main/resources/db/changelog/finance/022-finance-bank-receipt-verification.xml",
+      "changeset": "finance-immutable-payment-posting-action",
+      "kind": "schema",
+      "ac_ids": [
+        "AC-S2-F16-004-03"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01"
+      ]
     }
   ],
   "design_links": [
@@ -60272,6 +60518,58 @@
         "AC-S2-F16-002-03"
       ],
       "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "DESIGN-S2-F16-BANK-01",
+      "path": "specs/016-s2-invoice-payments/contracts/openapi.proposed.json",
+      "locator": "confirmReceipt",
+      "ac_ids": [
+        "AC-S2-F16-004-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01",
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "DESIGN-S2-F16-BANK-02",
+      "path": "specs/016-s2-invoice-payments/contracts/openapi.proposed.json",
+      "locator": "readBankExtract",
+      "ac_ids": [
+        "AC-S2-F16-004-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01",
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "DESIGN-S2-F16-BANK-03",
+      "path": "specs/016-s2-invoice-payments/contracts/openapi.proposed.json",
+      "locator": "listOpenExceptions",
+      "ac_ids": [
+        "AC-S2-F16-004-02"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01",
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "DESIGN-S2-F16-BANK-04",
+      "path": "specs/016-s2-invoice-payments/contracts/openapi.proposed.json",
+      "locator": "registerReceiptException",
+      "ac_ids": [
+        "AC-S2-F16-004-02"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01",
         "BR-S2-PAY-02"
       ]
     }

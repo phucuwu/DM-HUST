@@ -45,6 +45,10 @@ public interface PaymentClaimWriteRepository {
     }
   }
 
+  record ClaimLocation(UUID studentId, UUID invoiceId) {}
+
+  Optional<ClaimLocation> locateClaim(UUID claimId);
+
   boolean ownsInvoice(UUID invoiceId, UUID ownerId);
 
   boolean ownsClaim(UUID claimId, UUID ownerId);
@@ -60,6 +64,8 @@ public interface PaymentClaimWriteRepository {
 
   /** Caller holds the claim lock and has rechecked the current state. */
   Claim withdraw(Claim pending, UUID ownerId, Instant decisionAt);
+
+  Claim confirm(Claim pending, UUID actor, Instant decisionAt);
 
   Optional<Evidence> findOwnedEvidence(UUID claimId, UUID ownerId);
 }

@@ -152,6 +152,10 @@ class OpenApiContentIT extends PostgresIT {
           "POST /api/finance/receiving-instructions",
           "PUT /api/finance/receiving-instructions/{versionId}/qr",
           "GET /api/me/invoices/{id}/transfer-instructions",
+          "POST /api/finance/payment-claims/{id}/confirm",
+          "GET /api/finance/receipts/{id}/bank-evidence",
+          "GET /api/finance/receipt-exceptions",
+          "POST /api/finance/receipt-exceptions",
           // S2-F13 S3: the student's own applications
           "POST /api/me/applications",
           "GET /api/me/applications",
