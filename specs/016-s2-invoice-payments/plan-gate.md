@@ -259,11 +259,7 @@ T003. The [applied order](data-model.md#applied-order) and the [lock schedule](d
 | A posting never locks a second account at its end | `ReceiptVerificationIT#postsAColleaguesRetainedReceiptWithoutWaitingForTheirAccount`, which failed on the first version of this branch |
 | Confirmation, correction, move and rollback on the shared tables | `ReceiptVerificationIT`, `PaymentReconciliationIT`, `PaymentOwnerIT` |
 
-**Review still needed, so T003 stays open.** No reviewer has seen this version yet. The proposals and alternatives are in [the review request](review-request.md).
-
-- Architect (G6): the columns 027 adds to the shared action table.
-- C-F16 and A: `finance_payment_receipt` keeps the first student after a move between students.
-- Lead: the lock schedule.
+**Reviewed.** The requester relayed agreement to the columns in 027, the first student on `finance_payment_receipt` and the lock schedule: [confirmation](#confirmation-of-the-four-proposals).
 
 ### Contract review coverage
 
@@ -283,7 +279,7 @@ T002. All 18 operations of OpenAPI 0.3.0 have a confirmation in this file; the o
 
 Operation grants and denials are checked on all 18 by [the HTTP contract tests](#http-contract-evidence). The producers are on `main`: F15's PostedBalanceQuery for the invoice reads and transfer instructions, and its ReceiptPosting for confirmation and correction. The other operations use F16's own records.
 
-**T002 stays open.** Its evidence asks for a dated review with owner, SHA and routes, and only three operations have a SHA. One reply to question 4 of [the review request](review-request.md) closes it: A and the lead confirm the 18 operations of OpenAPI 0.3.0 as it stands on the branch that goes to `main`.
+**Reviewed.** The [confirmation](#confirmation-of-the-four-proposals) covers the 18 operations together, with a date and a commit.
 
 ### Registry reconciliation
 
@@ -291,7 +287,7 @@ T037. The registry holds 25 F16 criteria. All 25 are `implemented`, name a recor
 
 AC-S2-F16-003-04 was the last draft. The lead's approval of the original 19 criteria covers it, and its text has not changed since the reviewed `bcdbcdbc`. What was missing was a test that Finance can post a transfer reported after settlement. `ReceiptVerificationIT#verifiesACorrectedClaimAndATransferReportedAfterSettlement` (TC-S2-F16-003-20) now covers both halves of the criterion: a rejected claim corrected on the same invoice, and a later transfer that becomes credit on that invoice. The behaviour already existed, so the test has no failing first run.
 
-**T037 stays open** because it depends on T002 and T003.
+T002 and T003 are done, so nothing blocks T037.
 
 ### Working decision on the review request
 
@@ -302,7 +298,7 @@ On 2026-12-31 the requester (member D, finishing F16 for its owner) answered the
 3. the nine-step lock schedule;
 4. the 18 operations of OpenAPI 0.3.0.
 
-This is a decision about how to proceed. It is not a review by the architect, the lead, A or C-F16, and none of them has replied on PR #316. T002, T003 and T037 ask for those reviews, so they stay open. If a reviewer disagrees before the merge, the proposal changes.
+That was a decision about how to proceed. The reviewers' agreement came later the same day: [confirmation](#confirmation-of-the-four-proposals).
 
 ### Check of the finished feature
 
@@ -317,3 +313,16 @@ On 2026-12-31 the contract, the locks and the 25 criteria were read again agains
 | The linked tests of 15 criteria left out a clause, or another test proved it without a link. | Assertions, tags and links were added. No other defect came up. |
 
 The text of five earlier confirmations was damaged by an encoding error and shows `?` in place of Vietnamese letters. Only the person who relayed them can supply the original wording.
+
+### Confirmation of the four proposals
+
+On 2026-12-31 the requester (member D, finishing F16 for its owner) relayed that everyone asked had agreed to the proposals in [the review request](review-request.md): “T002, T003, T037 đã được mọi người đồng ý theo propose và đồng ý làm theo rồi nhé”.
+
+| # | Agreed | Asked |
+| --- | --- | --- |
+| 1 | Changelog 027 extends the shared action table | Architect (G6), C-F16 |
+| 2 | A posting receipt keeps its first student; ownership is read from the invoices | C-F16, A |
+| 3 | The nine-step lock schedule | Lead |
+| 4 | The 18 operations of OpenAPI 0.3.0 | A, lead |
+
+The message names no person and no commit. It is recorded against `8daf9ade`, the head of PR #324 when it arrived, which includes the corrections in [the check of the finished feature](#check-of-the-finished-feature). PR #316 holds no comment or review from the reviewers themselves, as with the earlier relayed confirmations in this file.

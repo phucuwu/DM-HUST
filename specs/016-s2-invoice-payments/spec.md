@@ -1,6 +1,6 @@
 # Feature Specification: Invoice payments
 
-**Feature** S2-F16 · WBS 2.07 · Backend Finance (C) · `feat/s2-invoice-payments` · 2026-12-29 · **Implemented; contract and migration review open**
+**Feature** S2-F16 · WBS 2.07 · Backend Finance (C) · `feat/s2-invoice-payments` · 2026-12-29 · **Implemented; contract and migration review agreed**
 
 The invoice-payment BSP (filename v0.1, internal v0.2) records BA approval of PAY-Q01–04 on 29 November. The WBS row establishes planning scope. On 2026-12-29 the requester confirmed lead approval of the six stories, 19 criteria and G1–G5 as presented after clarification. See the [review record](design-review.md#lead-review-record) for provenance and outstanding evidence.
 
@@ -30,7 +30,7 @@ For AC-S2-F16-004-01 and 006-03, retain the verified fields and a Finance-only e
 
 ## User Scenarios & Testing
 
-Each scenario belongs to the story heading above it. Source keys resolve to repository paths and literal search strings in the source table. Story priorities indicate review order. Scenarios can be exercised independently with the stated starting facts. The [review request](review-request.md) lists what still needs an owner. Blocked items also require the named decisions in [the gate](design-review.md).
+Each scenario belongs to the story heading above it. Source keys resolve to repository paths and literal search strings in the source table. Story priorities indicate review order. Scenarios can be exercised independently with the stated starting facts. The [review request](review-request.md) records the last decisions. Blocked items also require the named decisions in [the gate](design-review.md).
 
 ### US-S2-F16-001 — Read my issued invoices (P1, draft)
 
