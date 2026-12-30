@@ -14,12 +14,14 @@ The [Finance claim reads confirmation](../plan-gate.md#finance-claim-reads-contr
 | --- | --- | --- | --- |
 | GET | `/api/me/invoices` | `STUDENT_PAYMENT_OWN_READ` | PageOfSummary |
 | GET | `/api/me/invoices/{id}` | `STUDENT_PAYMENT_OWN_READ` | Detail |
+| GET | `/api/me/payment-actions/{actionId}/invoices` | `STUDENT_PAYMENT_OWN_READ` | list of invoice effects |
 | GET | `/api/me/invoices/{id}/transfer-instructions` | `STUDENT_PAYMENT_OWN_READ` | Instructions |
 | POST | `/api/me/invoices/{id}/payment-claims` | `STUDENT_PAYMENT_OWN_CLAIM` | Claim |
 | POST | `/api/me/payment-claims/{id}/withdraw` | `STUDENT_PAYMENT_OWN_CLAIM` | Claim |
 | GET | `/api/me/payment-claims/{id}/evidence` | `STUDENT_PAYMENT_OWN_READ` | file |
 | GET | `/api/finance/receiving-instructions` | `FINANCE_PAYMENT_INSTRUCTIONS` | PageOfAccountVersion |
 | POST | `/api/finance/receiving-instructions` | `FINANCE_PAYMENT_INSTRUCTIONS` | AccountVersion |
+| PUT | `/api/finance/receiving-instructions/{versionId}/qr` | `FINANCE_PAYMENT_INSTRUCTIONS` | QR artifact metadata |
 | GET | `/api/finance/payment-claims` | `FINANCE_PAYMENT_REVIEW` | PageOfQueueItem |
 | GET | `/api/finance/payment-claims/{id}/evidence` | `FINANCE_PAYMENT_REVIEW` | file |
 | POST | `/api/finance/payment-claims/{id}/confirm` | `FINANCE_PAYMENT_REVIEW` | Decision |

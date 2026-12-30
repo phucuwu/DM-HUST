@@ -25917,7 +25917,7 @@
       "id": "AC-S2-F16-003-04",
       "story_id": "US-S2-F16-003",
       "title": "Resubmit or report after settlement",
-      "status": "draft",
+      "status": "implemented",
       "kind": "functional",
       "basis": "BR",
       "br_ids": [
@@ -25946,7 +25946,8 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
           "locator": "BR-S2-PAY-02"
         }
-      ]
+      ],
+      "approval_ref": "specs/016-s2-invoice-payments/design-review.md#lead-review-record"
     },
     {
       "id": "AC-S2-F16-004-01",
@@ -38179,6 +38180,30 @@
       "br_ids": [
         "BR-AUTH-04",
         "BR-S2-NOT-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F16-003-04-SUBMIT",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/payment/ManagePaymentClaimHandler.java",
+      "symbol": "ManagePaymentClaimHandler#submit",
+      "ac_ids": [
+        "AC-S2-F16-003-04"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01",
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F16-003-04-CONFIRM",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/payment/ManageReceiptHandler.java",
+      "symbol": "ManageReceiptHandler#confirm",
+      "ac_ids": [
+        "AC-S2-F16-003-04"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01",
+        "BR-S2-PAY-02"
       ]
     }
   ],
@@ -58826,6 +58851,19 @@
       "br_ids": [
         "BR-AUTH-03",
         "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "TC-S2-F16-003-20",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/payment/ReceiptVerificationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.payment.ReceiptVerificationIT",
+      "method": "verifiesACorrectedClaimAndATransferReportedAfterSettlement",
+      "ac_ids": [
+        "AC-S2-F16-003-04"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01",
+        "BR-S2-PAY-02"
       ]
     }
   ],

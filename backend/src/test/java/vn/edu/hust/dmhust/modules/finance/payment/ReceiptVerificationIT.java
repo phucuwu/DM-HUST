@@ -866,6 +866,65 @@ class ReceiptVerificationIT {
         .doesNotContain(exception.toString());
   }
 
+  @Test
+  @Tag("AC-S2-F16-003-04")
+  @Tag("BR-S2-PAY-01")
+  @Tag("BR-S2-PAY-02")
+  void verifiesACorrectedClaimAndATransferReportedAfterSettlement() throws Exception {
+    var reviewer = sessions.staff("late-report-finance", RoleCode.FINANCE_STAFF);
+    var owner = approvedStudent("late-report-owner", "STUDYING");
+    UUID invoice = issue(owner, LocalDate.of(2026, 11, 1), 100);
+    UUID rejected = submit(owner, invoice, "90");
+    var refusal =
+        post(FINANCE_CLAIMS + "/" + rejected + "/reject")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(
+                json.writeValueAsString(
+                    Map.of("requestId", UUID.randomUUID(), "reason", "Amount does not match")))
+            .cookie(reviewer.cookie(), new Cookie("XSRF-TOKEN", CSRF))
+            .header("X-XSRF-TOKEN", CSRF);
+    data(mvc.perform(refusal).andReturn().getResponse(), 200);
+
+    UUID corrected = submit(owner, invoice, "100", rejected);
+    postClaim(reviewer, corrected, "100");
+    assertThat(summary(owner, invoice).path("outstandingVnd").asText()).isEqualTo("0");
+
+    // A second transfer was already on its way when the first one settled the invoice.
+    UUID late = submit(owner, invoice, "30");
+    assertThat(data(read(FINANCE_CLAIMS, reviewer), 200).path("items").toString())
+        .contains(late.toString());
+    postClaim(reviewer, late, "30");
+
+    assertThat(summary(owner, invoice).path("outstandingVnd").asText()).isEqualTo("0");
+    assertThat(summary(owner, invoice).path("creditVnd").asText()).isEqualTo("30");
+    var claims = data(read(INVOICES + "/" + invoice, owner), 200).path("claims").values();
+    assertThat(claims.stream().map(claim -> claim.path("id").asText()))
+        .containsExactlyInAnyOrder(rejected.toString(), corrected.toString(), late.toString());
+    for (var claim : claims) {
+      var id = UUID.fromString(claim.path("id").asText());
+      assertThat(claim.path("status").asText())
+          .isEqualTo(id.equals(rejected) ? "REJECTED" : "CONFIRMED");
+      if (id.equals(rejected))
+        assertThat(claim.path("permittedReason").asText()).isEqualTo("Amount does not match");
+      if (id.equals(corrected))
+        assertThat(claim.path("priorClaimId").asText()).isEqualTo(rejected.toString());
+    }
+  }
+
+  private void postClaim(TestSessions.Session reviewer, UUID claim, String amount)
+      throws Exception {
+    data(
+        confirm(
+            reviewer,
+            claim,
+            UUID.randomUUID(),
+            "FT-LATE-" + UUID.randomUUID(),
+            amount,
+            pdf(),
+            "application/pdf"),
+        200);
+  }
+
   private JsonNode postReceipt(
       TestSessions.Session reviewer, TestSessions.Session owner, UUID invoice, String amount)
       throws Exception {
@@ -1077,6 +1136,11 @@ class ReceiptVerificationIT {
   }
 
   private UUID submit(TestSessions.Session actor, UUID invoice, String amount) throws Exception {
+    return submit(actor, invoice, amount, null);
+  }
+
+  private UUID submit(TestSessions.Session actor, UUID invoice, String amount, UUID priorClaim)
+      throws Exception {
     var request =
         multipart(INVOICES + "/" + invoice + "/payment-claims")
             .part(
@@ -1087,6 +1151,7 @@ class ReceiptVerificationIT {
                 text("reportedReference", "SAME-SUBMITTED-REFERENCE"))
             .cookie(actor.cookie(), new Cookie("XSRF-TOKEN", CSRF))
             .header("X-XSRF-TOKEN", CSRF);
+    if (priorClaim != null) request.part(text("priorClaimId", priorClaim.toString()));
     return UUID.fromString(
         data(mvc.perform(request).andReturn().getResponse(), 200).path("id").asText());
   }

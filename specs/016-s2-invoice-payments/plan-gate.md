@@ -261,3 +261,31 @@ T003. The [applied order](data-model.md#applied-order) and the [lock schedule](d
 - Architect (G6): the columns 027 adds to the shared action table.
 - C-F16 and A: `finance_payment_receipt` keeps the first student after a move between students.
 - Lead: the lock schedule.
+
+### Contract review coverage
+
+T002. All 18 operations of OpenAPI 0.3.0 have a dated confirmation in this file. Each was relayed by the requester; the repository holds no message from the reviewers themselves.
+
+| Operations | Confirmation | Reviewers named | Revision named |
+| --- | --- | --- | --- |
+| `listMyInvoices`, `readMyInvoice` | 2026-12-29, [invoice reads](#student-invoice-read-contract-confirmation) | not named | 0.2.0 at `108805f1` |
+| `submitPaymentClaim`, `withdrawMyClaim`, `readMyClaimEvidence` | 2026-12-29, [claims](#pending-claim-contract-confirmation) | "relevant owners" | 0.2.0 |
+| `listPendingClaims`, `readSubmittedEvidence` | 2026-12-29, [Finance reads](#finance-claim-reads-contract-confirmation) | A, lead, consumer | 0.2.0 |
+| `listInstructionHistory`, `changeReceivingInstructions` | 2026-12-30, [receiving account](#receiving-account-contract-confirmation) | Finance, BA | 0.2.0 |
+| `attachReceivingQr`, `readMyInstructions` | 2026-12-30, [static QR](#static-mb-bank-qr-confirmation) | A, lead, consumer | 0.3.0 |
+| `confirmReceipt`, `readBankExtract`, `listOpenExceptions`, `registerReceiptException` | undated, [bank receipt](#bank-receipt-field-proof-and-api-confirmation) | not named | "OpenAPI F16" |
+| `rejectClaim` | 2026-12-30, [rejection](#finance-claim-rejection-confirmation) | A, lead, consumer | not named |
+| `correctPosting` | 2026-12-30, [correction](#posting-correction-route-confirmation) | A, lead, consumer | 0.2.0 at `9dae45c9` |
+| `readMyPaymentActionInvoices` | 2026-12-30, [notice links](#payment-action-invoice-link-confirmation) | not named | not named |
+
+Operation grants and denials are checked on all 18 by [the HTTP contract tests](#http-contract-evidence). The producers are F15's ReceiptPosting and FinancialReadinessQuery on `main`.
+
+**T002 stays open.** Its evidence asks for a dated review with owner, SHA and routes, and only three operations have a SHA. One reply closes it: A and the lead confirm the 18 operations of OpenAPI 0.3.0 as it stands on the branch that goes to `main`.
+
+### Registry reconciliation
+
+T037. The registry holds 25 F16 criteria. All 25 are `implemented`, name a recorded decision in `approval_ref`, and have code and test links.
+
+AC-S2-F16-003-04 was the last draft. The lead's approval of the original 19 criteria covers it, and its text has not changed since the reviewed `bcdbcdbc`. What was missing was a test that Finance can post a transfer reported after settlement. `ReceiptVerificationIT#verifiesACorrectedClaimAndATransferReportedAfterSettlement` (TC-S2-F16-003-20) now covers both halves of the criterion: a rejected claim corrected on the same invoice, and a later transfer that becomes credit on that invoice. The behaviour already existed, so the test has no failing first run.
+
+**T037 stays open** because it depends on T002 and T003.

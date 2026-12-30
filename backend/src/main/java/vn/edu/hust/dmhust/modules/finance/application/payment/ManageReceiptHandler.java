@@ -187,6 +187,7 @@ public final class ManageReceiptHandler {
   // TRACE: US-S2-F16-004 AC-S2-F16-004-03 BR-S2-PAY-01
   // TRACE: US-S2-F16-004 AC-S2-F16-004-04 BR-S2-PAY-01 BR-S2-PAY-02
   // TRACE: US-S2-F16-003 AC-S2-F16-003-03 BR-AUTH-03 BR-AUTH-04 BR-S2-PAY-02
+  // TRACE: US-S2-F16-003 AC-S2-F16-003-04 BR-S2-PAY-01 BR-S2-PAY-02
   public Decision confirm(UUID claimId, NewProof input, byte[] pdf) {
     actors.requirePreflight(Operation.FINANCE_PAYMENT_REVIEW);
     if (input.creditedAmountVnd() == null || !input.creditedAmountVnd().matches("[1-9][0-9]{0,27}"))
