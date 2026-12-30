@@ -248,9 +248,17 @@ class PaymentOwnerIT {
     var correction =
         data(
             historyCommand(
-                "/api/finance/postings/" + bankPosting.path("activePostingId").asText() + "/correct",
+                "/api/finance/postings/"
+                    + bankPosting.path("activePostingId").asText()
+                    + "/correct",
                 reviewer,
-                Map.of("requestId", UUID.randomUUID(), "reason", "Wrong invoice", "targetClaimId", ownClaim)),
+                Map.of(
+                    "requestId",
+                    UUID.randomUUID(),
+                    "reason",
+                    "Wrong invoice",
+                    "targetClaimId",
+                    ownClaim)),
             200);
     UUID pending = historyClaim(owner, oldInvoice, "15");
 
@@ -287,28 +295,42 @@ class PaymentOwnerIT {
     assertThat(detail.path("claims").values().stream().map(claim -> claim.path("status").asText()))
         .containsExactlyInAnyOrder("CONFIRMED", "PENDING");
     assertThat(detail.toString())
-        .doesNotContain(foreignInvoice.toString(), foreignClaim.toString(), foreign.accountId().toString(),
-            bankPosting.path("activePostingId").asText(), bankPosting.path("receiptId").asText(), bankCode);
+        .doesNotContain(
+            foreignInvoice.toString(),
+            foreignClaim.toString(),
+            foreign.accountId().toString(),
+            bankPosting.path("activePostingId").asText(),
+            bankPosting.path("receiptId").asText(),
+            bankCode);
 
     var expectedOrder = List.of(oldInvoice, latest).stream().map(UUID::toString).sorted().toList();
     for (int page = 0; page < expectedOrder.size(); page++) {
       var result = data(read(INVOICES + "?sort=issuedAt,desc&size=1&page=" + page, owner), 200);
       assertThat(result.path("totalElements").asInt()).isEqualTo(2);
       assertThat(result.path("items").size()).isOne();
-      assertThat(result.path("items").get(0).path("id").asText()).isEqualTo(expectedOrder.get(page));
+      assertThat(result.path("items").get(0).path("id").asText())
+          .isEqualTo(expectedOrder.get(page));
     }
     var latestDetail = data(read(INVOICES + "/" + latest, owner), 200);
     assertThat(latestDetail.path("outstandingVnd").asText()).isEqualTo("200");
     assertThat(latestDetail.path("claims").values()).isEmpty();
 
-    var contract = OpenApiContractSupport.repoPath(
-        "specs", "016-s2-invoice-payments", "contracts", "openapi.proposed.json");
+    var contract =
+        OpenApiContractSupport.repoPath(
+            "specs", "016-s2-invoice-payments", "contracts", "openapi.proposed.json");
     String detailPath = INVOICES + "/{id}";
-    var expected = OpenApiContractSupport.retainPaths(json.readTree(Files.readString(contract)), detailPath::equals);
-    var actual = OpenApiContractSupport.retainPaths(OpenApiContractSupport.fetchApiDocs(mvc, json), detailPath::equals);
-    assertThat(OpenApiContractSupport.operations(actual)).isEqualTo(OpenApiContractSupport.operations(expected));
-    assertThat(OpenApiContractSupport.responseCodes(actual)).isEqualTo(OpenApiContractSupport.responseCodes(expected));
-    assertThat(OpenApiContractSupport.queryAndPathParameters(actual)).isEqualTo(OpenApiContractSupport.queryAndPathParameters(expected));
+    var expected =
+        OpenApiContractSupport.retainPaths(
+            json.readTree(Files.readString(contract)), detailPath::equals);
+    var actual =
+        OpenApiContractSupport.retainPaths(
+            OpenApiContractSupport.fetchApiDocs(mvc, json), detailPath::equals);
+    assertThat(OpenApiContractSupport.operations(actual))
+        .isEqualTo(OpenApiContractSupport.operations(expected));
+    assertThat(OpenApiContractSupport.responseCodes(actual))
+        .isEqualTo(OpenApiContractSupport.responseCodes(expected));
+    assertThat(OpenApiContractSupport.queryAndPathParameters(actual))
+        .isEqualTo(OpenApiContractSupport.queryAndPathParameters(expected));
   }
 
   @Test
@@ -327,10 +349,15 @@ class PaymentOwnerIT {
     assertThat(hidden.getStatus()).isEqualTo(404);
     assertThat(absent.getStatus()).isEqualTo(404);
     assertThat(hidden.getContentAsString()).isEqualTo(absent.getContentAsString());
-    assertThat(hidden.getContentAsString()).doesNotContain(invoice.toString(), owner.accountId().toString());
+    assertThat(hidden.getContentAsString())
+        .doesNotContain(invoice.toString(), owner.accountId().toString());
     assertThat(data(read(INVOICES, foreign), 200).path("items").values()).isEmpty();
-    assertThat(read(resource, sessions.student("f16-history-incomplete")).getStatus()).isEqualTo(403);
-    assertThat(read(resource, sessions.staff("f16-history-admin", RoleCode.SYSTEM_ADMINISTRATOR)).getStatus()).isEqualTo(403);
+    assertThat(read(resource, sessions.student("f16-history-incomplete")).getStatus())
+        .isEqualTo(403);
+    assertThat(
+            read(resource, sessions.staff("f16-history-admin", RoleCode.SYSTEM_ADMINISTRATOR))
+                .getStatus())
+        .isEqualTo(403);
     assertThat(read(resource, null).getStatus()).isEqualTo(401);
     assertThat(read(INVOICES + "/invalid-id", foreign).getStatus()).isEqualTo(400);
     assertThat(read(resource, owner).getStatus()).isEqualTo(200);
@@ -350,64 +377,77 @@ class PaymentOwnerIT {
           (id, account_id, beneficiary, effective_from, reason, recorded_by, recorded_at)
         VALUES (?, ?, 'Fixture dormitory', ?, 'History test destination', ?, ?)
         """,
-        UUID.randomUUID(), account, Timestamp.from(start), finance, Timestamp.from(start));
+        UUID.randomUUID(),
+        account,
+        Timestamp.from(start),
+        finance,
+        Timestamp.from(start));
     return account;
   }
 
-  private UUID historyClaim(TestSessions.Session owner, UUID invoice, String amount) throws Exception {
-    byte[] png = Base64.getDecoder().decode(
-        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4//8/AAX+Av4N70a4AAAAAElFTkSuQmCC");
-    var call = multipart(INVOICES + "/" + invoice + "/payment-claims")
-        .part(
-            historyPart("evidence", "receipt.png", png, MediaType.IMAGE_PNG),
-            historyText("requestId", UUID.randomUUID().toString()),
-            historyText("reportedDate", "2026-12-29"),
-            historyText("reportedAmountVnd", amount),
-            historyText("reportedReference", "Fixture reference"))
-        .cookie(owner.cookie(), new Cookie("XSRF-TOKEN", HISTORY_CSRF))
-        .header("X-XSRF-TOKEN", HISTORY_CSRF);
-    return UUID.fromString(data(mvc.perform(call).andReturn().getResponse(), 200).path("id").asText());
+  private UUID historyClaim(TestSessions.Session owner, UUID invoice, String amount)
+      throws Exception {
+    byte[] png =
+        Base64.getDecoder()
+            .decode(
+                "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4//8/AAX+Av4N70a4AAAAAElFTkSuQmCC");
+    var call =
+        multipart(INVOICES + "/" + invoice + "/payment-claims")
+            .part(
+                historyPart("evidence", "receipt.png", png, MediaType.IMAGE_PNG),
+                historyText("requestId", UUID.randomUUID().toString()),
+                historyText("reportedDate", "2026-12-29"),
+                historyText("reportedAmountVnd", amount),
+                historyText("reportedReference", "Fixture reference"))
+            .cookie(owner.cookie(), new Cookie("XSRF-TOKEN", HISTORY_CSRF))
+            .header("X-XSRF-TOKEN", HISTORY_CSRF);
+    return UUID.fromString(
+        data(mvc.perform(call).andReturn().getResponse(), 200).path("id").asText());
   }
 
-  private JsonNode postHistoryReceipt(TestSessions.Session reviewer, UUID account, UUID claim, String code)
-      throws Exception {
+  private JsonNode postHistoryReceipt(
+      TestSessions.Session reviewer, UUID account, UUID claim, String code) throws Exception {
     byte[] proof;
-    try (var pdf = new PDDocument(); var output = new ByteArrayOutputStream()) {
+    try (var pdf = new PDDocument();
+        var output = new ByteArrayOutputStream()) {
       pdf.addPage(new PDPage());
       pdf.save(output);
       proof = output.toByteArray();
     }
-    var call = multipart("/api/finance/payment-claims/" + claim + "/confirm")
-        .part(
-            historyPart("bankExtract", "bank.pdf", proof, MediaType.APPLICATION_PDF),
-            historyText("requestId", UUID.randomUUID().toString()),
-            historyText("receivingAccountId", account.toString()),
-            historyText("canonicalBankId", code),
-            historyText("receivedDate", "2026-12-29"),
-            historyText("receivedAt", "2026-12-29T00:00:00Z"),
-            historyText("creditedCurrency", "VND"),
-            historyText("creditedAmountVnd", "30"))
-        .cookie(reviewer.cookie(), new Cookie("XSRF-TOKEN", HISTORY_CSRF))
-        .header("X-XSRF-TOKEN", HISTORY_CSRF);
+    var call =
+        multipart("/api/finance/payment-claims/" + claim + "/confirm")
+            .part(
+                historyPart("bankExtract", "bank.pdf", proof, MediaType.APPLICATION_PDF),
+                historyText("requestId", UUID.randomUUID().toString()),
+                historyText("receivingAccountId", account.toString()),
+                historyText("canonicalBankId", code),
+                historyText("receivedDate", "2026-12-29"),
+                historyText("receivedAt", "2026-12-29T00:00:00Z"),
+                historyText("creditedCurrency", "VND"),
+                historyText("creditedAmountVnd", "30"))
+            .cookie(reviewer.cookie(), new Cookie("XSRF-TOKEN", HISTORY_CSRF))
+            .header("X-XSRF-TOKEN", HISTORY_CSRF);
     return data(mvc.perform(call).andReturn().getResponse(), 200);
   }
 
-  private MockHttpServletResponse historyCommand(String path, TestSessions.Session actor, Map<String, Object> body)
-      throws Exception {
+  private MockHttpServletResponse historyCommand(
+      String path, TestSessions.Session actor, Map<String, Object> body) throws Exception {
     return mvc.perform(
-        post(path)
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(json.writeValueAsString(body))
-            .cookie(actor.cookie(), new Cookie("XSRF-TOKEN", HISTORY_CSRF))
-            .header("X-XSRF-TOKEN", HISTORY_CSRF))
-        .andReturn().getResponse();
+            post(path)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(body))
+                .cookie(actor.cookie(), new Cookie("XSRF-TOKEN", HISTORY_CSRF))
+                .header("X-XSRF-TOKEN", HISTORY_CSRF))
+        .andReturn()
+        .getResponse();
   }
 
   private static MockPart historyText(String name, String value) {
     return new MockPart(name, value.getBytes(StandardCharsets.UTF_8));
   }
 
-  private static MockPart historyPart(String name, String filename, byte[] bytes, MediaType mediaType) {
+  private static MockPart historyPart(
+      String name, String filename, byte[] bytes, MediaType mediaType) {
     var part = new MockPart(name, filename, bytes);
     part.getHeaders().setContentType(mediaType);
     return part;
