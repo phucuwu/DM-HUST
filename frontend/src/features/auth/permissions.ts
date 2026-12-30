@@ -1,5 +1,5 @@
 import type { Me, Role } from '../../api/types'
-import { accountArea, applications, finance, housing, notices, residency, text } from '../../shared/messages'
+import { accountArea, applications, finance, housing, notices, residency, text, invoices, payments } from '../../shared/messages'
 
 // What each role may open and see in the menu, from backend/docs/ba/access-control-matrix.md and
 // the field matrix in specs/003-student-accounts/spec.md. Only pages that exist are listed
@@ -89,6 +89,12 @@ export const paths = {
   googleAccount: '/tai-khoan-google',
   staffAccounts: '/tai-khoan-can-bo',
   buildingAccess: '/phan-cong-toa-nha',
+  // S2-F28
+  myInvoices: '/hoa-don',
+  myInvoice: (id: string) => `/hoa-don/${id}`,
+  claimQueue: '/tai-chinh/thanh-toan',
+  receiptExceptions: '/tai-chinh/giao-dich',
+  receivingAccounts: '/tai-chinh/tai-khoan-nhan',
 } as const
 
 export interface NavItem {
@@ -134,6 +140,8 @@ const ROUTES: { path: string; roles: Rule; prefix?: boolean }[] = [
   { path: paths.noticeFailures, roles: RECORD_STAFF_ROLES },
   { path: paths.debtReport, roles: ['FINANCE_STAFF'] },
   { path: paths.auditHistory, roles: RECORD_STAFF_ROLES },
+  // S2-F28. The Finance pages fall under the /tai-chinh rule above.
+  { path: paths.myInvoices, roles: ['STUDENT'], prefix: true },
 ]
 
 const NAV: (NavItem & { roles: Rule })[] = [
@@ -142,6 +150,7 @@ const NAV: (NavItem & { roles: Rule })[] = [
   { to: paths.intakes, get label() { return applications.nav.intakes }, roles: ['STUDENT'] },
   { to: paths.myApplications, get label() { return applications.nav.mine }, roles: ['STUDENT'] },
   { to: paths.myRoom, get label() { return residency.nav.myRoom }, roles: ['STUDENT'] },
+  { to: paths.myInvoices, get label() { return invoices.nav }, roles: ['STUDENT'] },
   { to: paths.students, get label() { return text.nav.students }, roles: STAFF_ROLES },
   { to: paths.review, get label() { return text.nav.review }, roles: [PROFILE_REVIEWER] },
   { to: paths.corrections, get label() { return text.nav.corrections }, roles: ['SYSTEM_ADMINISTRATOR'] },
@@ -159,6 +168,9 @@ const NAV: (NavItem & { roles: Rule })[] = [
   { to: paths.meters, get label() { return finance.nav.meters }, roles: FINANCE_ROLES },
   { to: paths.readings, get label() { return finance.nav.readings }, roles: FINANCE_ROLES },
   { to: paths.invoices, get label() { return finance.nav.invoices }, roles: FINANCE_ROLES },
+  { to: paths.claimQueue, get label() { return payments.nav.claims }, roles: FINANCE_ROLES },
+  { to: paths.receiptExceptions, get label() { return payments.nav.exceptions }, roles: FINANCE_ROLES },
+  { to: paths.receivingAccounts, get label() { return payments.nav.accounts }, roles: FINANCE_ROLES },
   { to: paths.occupancy, get label() { return housing.nav.occupancy }, roles: DASHBOARD_ROLES },
   { to: paths.buildings, get label() { return housing.nav.buildings }, roles: DIRECTORY_ROLES },
   { to: paths.roomTypes, get label() { return housing.nav.roomTypes }, roles: ROOM_TYPE_READERS },

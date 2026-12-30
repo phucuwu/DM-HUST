@@ -1,5 +1,6 @@
 import { NOTICE_KINDS, type AuditGap, type AuditHistoryItem, type DebtReportFlag, type DebtReportRow, type DeliveryStatus, type NoticeFailure, type NoticeKind, type NoticeTeam, type StudentNotice } from '../api/types'
 import { APP_REJECTED } from './applications'
+import { INVOICE_OPEN } from './payments'
 
 // Notices, failed emails, debt report and audit history of the mock backend (S2-F26). Mock only.
 
@@ -100,7 +101,7 @@ export function addNoticesDemo() {
   noticeData.notices = [
     notice(NOTICE_APPROVED, 'APPLICATION_APPROVED', APP_REJECTED, 1),
     notice(NOTICE_ROOM, 'ROOM_ALLOCATED', id('c4000001', 1), 2),
-    notice(NOTICE_INVOICE, 'INVOICE_ISSUED', 'INV-2026-12-0001', 3),
+    notice(NOTICE_INVOICE, 'INVOICE_ISSUED', INVOICE_OPEN, 3),
     notice(NOTICE_APPEAL, 'APPEAL_DECIDED', id('c4000002', 2), 4, true),
     ...NOTICE_KINDS.map((kind, i) => notice(id('c1000010', 10 + i), kind, `REF-${i + 1}`, 24 + i, true)),
     notice(NOTICE_OF_OTHER, 'INVOICE_ISSUED', 'INV-OTHER', 1, false, CHAU),
