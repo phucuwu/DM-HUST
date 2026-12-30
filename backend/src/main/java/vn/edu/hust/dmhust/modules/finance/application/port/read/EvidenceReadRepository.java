@@ -14,8 +14,8 @@ public interface EvidenceReadRepository {
   Optional<byte[]> content(UUID id);
 
   /**
-   * Returns metadata alongside stored size and SHA-256 without forcing callers to materialize the
-   * full content bytes.
+   * Returns metadata with the size and SHA-256 of the stored bytes. The bytes are read because a
+   * retained row must also still be valid UTF-8 before its metadata is served.
    */
   default Optional<EvidenceIntegrity> findWithIntegrity(UUID id) {
     var metadata = find(id);

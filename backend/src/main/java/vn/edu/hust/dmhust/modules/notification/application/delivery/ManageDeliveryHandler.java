@@ -81,6 +81,13 @@ public final class ManageDeliveryHandler {
   /** Database lease key serializing delivery batches across instances. */
   public static final String DELIVERY_LEASE_KEY = "notification.deliver";
 
+  /**
+   * No send starts in the second half of the lease, so half of it must cover the slowest single
+   * send: SMTP bounds each network operation to ten seconds, not the whole send. A shorter lease
+   * could expire mid-send and let another worker send the same email.
+   */
+  static final Duration MIN_LEASE = Duration.ofMinutes(5);
+
   /** Why a delivery batch told the scheduler to stop draining further batches in this tick. */
   public enum StopReason {
     NONE,
@@ -166,8 +173,9 @@ public final class ManageDeliveryHandler {
           int circuitBreakerThreshold,
       @Value("${dms.notification.delivery.max-batch-duration:PT2M}") Duration maxBatchDuration,
       @Value("${dms.notification.delivery.release-backoff:PT1M}") Duration releaseBackoff) {
-    if (lease.isNegative() || lease.isZero()) {
-      throw new IllegalArgumentException("dms.notification.delivery.lease must be positive");
+    if (lease.compareTo(MIN_LEASE) < 0) {
+      throw new IllegalArgumentException(
+          "dms.notification.delivery.lease must be at least " + MIN_LEASE);
     }
     if (dailyLimit < 0) {
       throw new IllegalArgumentException("dms.notification.delivery.daily-limit must be >= 0");

@@ -307,4 +307,29 @@ class EvidenceHandlersTest {
     assertThatIllegalStateException()
         .isThrownBy(() -> new ReadEvidenceHandler(badMediaRepo).metadata(id));
   }
+
+  @Test
+  @Tag("AC-S2-F15-002-02")
+  @Tag("AC-S2-F15-002-07")
+  void metadataRejectsStoredBytesThatAreNotUtf8EvenWhenSizeAndDigestMatch() {
+    UUID id = UUID.randomUUID();
+    byte[] malformed = {(byte) 0xC3, 0x28};
+    var row =
+        new EvidenceRow(
+            id,
+            FinanceEvidence.Kind.CORRECTION,
+            FinanceEvidence.sha256Hex(malformed),
+            malformed.length,
+            "text/plain",
+            actor,
+            at,
+            false);
+    var reads = mock(EvidenceReadRepository.class, CALLS_REAL_METHODS);
+    doReturn(Optional.of(row)).when(reads).find(id);
+    doReturn(Optional.of(malformed)).when(reads).content(id);
+
+    var handler = new ReadEvidenceHandler(reads);
+    assertThatIllegalStateException().isThrownBy(() -> handler.metadata(id));
+    assertThatIllegalStateException().isThrownBy(() -> handler.content(id));
+  }
 }

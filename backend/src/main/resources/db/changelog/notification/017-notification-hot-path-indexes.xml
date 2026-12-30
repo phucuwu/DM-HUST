@@ -9,7 +9,7 @@
     xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
         https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
 
-  <changeSet id="notification-016-notice-record-outcome-index" author="dms-notification">
+  <changeSet id="notification-017-notice-record-outcome-index" author="dms-notification">
     <sql>CREATE INDEX ix_notice_record_outcome
       ON notice (record_type, record_ref, source, kind, outcome_recorded_at)</sql>
     <rollback>
@@ -17,7 +17,7 @@
     </rollback>
   </changeSet>
 
-  <changeSet id="notification-016-notice-delivery-sent-at-index" author="dms-notification">
+  <changeSet id="notification-017-notice-delivery-sent-at-index" author="dms-notification">
     <sql>CREATE INDEX ix_notice_delivery_sent_at
       ON notice_delivery (sent_at) WHERE status = 'SENT'</sql>
     <rollback>
@@ -25,7 +25,7 @@
     </rollback>
   </changeSet>
 
-  <changeSet id="notification-016-notice-delivery-failed-updated-index" author="dms-notification">
+  <changeSet id="notification-017-notice-delivery-failed-updated-index" author="dms-notification">
     <sql>CREATE INDEX ix_notice_delivery_failed_updated
       ON notice_delivery (updated_at DESC, id) WHERE status = 'FAILED'</sql>
     <rollback>

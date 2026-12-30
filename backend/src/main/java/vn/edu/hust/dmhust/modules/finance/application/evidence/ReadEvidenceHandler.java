@@ -21,7 +21,13 @@ public final class ReadEvidenceHandler {
 
   // TRACE: US-S2-F15-002 AC-S2-F15-002-02 AC-S2-F15-002-07
   public Optional<EvidenceRow> metadata(UUID id) {
-    var loaded = evidence.findWithIntegrity(Objects.requireNonNull(id));
+    Objects.requireNonNull(id);
+    Optional<EvidenceReadRepository.EvidenceIntegrity> loaded;
+    try {
+      loaded = evidence.findWithIntegrity(id);
+    } catch (IllegalArgumentException error) {
+      throw new IllegalStateException("Invalid retained evidence facts", error);
+    }
     if (loaded.isEmpty()) return Optional.empty();
     var integrity = loaded.get();
     var row = integrity.metadata();

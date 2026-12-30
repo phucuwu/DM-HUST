@@ -20,6 +20,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import org.junit.jupiter.api.Assumptions;
+import org.springframework.beans.factory.ListableBeanFactory;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
@@ -308,6 +309,7 @@ public final class JourneySupport {
     private final ManageNoticeHandler notices;
     private final ManageClearanceHandler clearances;
     private final SingleRunJobs singleRun;
+    private final ListableBeanFactory beans;
     private final boolean financeFeed;
 
     public Jobs(
@@ -315,11 +317,13 @@ public final class JourneySupport {
         ManageNoticeHandler notices,
         ManageClearanceHandler clearances,
         SingleRunJobs singleRun,
+        ListableBeanFactory beans,
         boolean financeFeed) {
       this.calculations = calculations;
       this.notices = notices;
       this.clearances = clearances;
       this.singleRun = singleRun;
+      this.beans = beans;
       this.financeFeed = financeFeed;
     }
 
@@ -328,7 +332,7 @@ public final class JourneySupport {
     }
 
     NoticeFeedJobs noticeFeeds() {
-      return new NoticeFeedJobs(notices, singleRun, financeFeed);
+      return new NoticeFeedJobs(notices, singleRun, beans, financeFeed);
     }
 
     ClearanceJobs clearance() {
