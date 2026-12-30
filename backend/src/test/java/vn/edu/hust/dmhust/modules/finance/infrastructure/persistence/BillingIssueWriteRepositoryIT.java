@@ -269,6 +269,7 @@ class BillingIssueWriteRepositoryIT {
             admission,
             new FinanceBillingGuardAdapter(f.named),
             new MonthResultWriteRepositoryAdapter(f.named, f.publication),
+            new BillingBatchWriteRepositoryAdapter(f.named),
             json);
     assertThatIllegalStateException()
         .isThrownBy(() ->

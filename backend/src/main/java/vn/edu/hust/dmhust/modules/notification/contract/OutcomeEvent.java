@@ -9,7 +9,7 @@ import java.util.UUID;
  * One recorded outcome as 2.08 reads it (S2-F17 contract N-01, N-02). It carries no amount, reason
  * or other detail: a notice names only the action, the reference and the next step.
  *
- * @param position gapless, taken last in the producer's transaction
+ * @param position ascending in the producer's commit order (S2-F14 record 26 Q13-A-2)
  * @param eventId unique within the producer
  * @param kind the outcome kind, for example {@code APPLICATION_REJECTED}
  * @param studentAccountId the owner of the record
