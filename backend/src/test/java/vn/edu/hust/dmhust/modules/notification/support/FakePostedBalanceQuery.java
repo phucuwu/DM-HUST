@@ -18,6 +18,7 @@ import vn.edu.hust.dmhust.modules.finance.contract.BalanceFilter;
 import vn.edu.hust.dmhust.modules.finance.contract.BalancePage;
 import vn.edu.hust.dmhust.modules.finance.contract.BalanceReference;
 import vn.edu.hust.dmhust.modules.finance.contract.BalanceRow;
+import vn.edu.hust.dmhust.modules.finance.contract.BalanceSlice;
 import vn.edu.hust.dmhust.modules.finance.contract.BalanceTotals;
 import vn.edu.hust.dmhust.modules.finance.contract.Coverage.SourceProblem;
 import vn.edu.hust.dmhust.modules.finance.contract.InvoiceKey;
@@ -200,6 +201,19 @@ public class FakePostedBalanceQuery implements PostedBalanceQuery {
   public synchronized BalancePage firstOverdueOn(
       LocalDate date, BalanceReference reference, Optional<InvoiceKey> after, int limit) {
     return dueOn(date.minusDays(1), reference, after, limit);
+  }
+
+  @Override
+  public synchronized BalanceSlice dueRowsOn(
+      LocalDate date, BalanceReference reference, Optional<InvoiceKey> after, int limit) {
+    BalancePage page = dueOn(date, reference, after, limit);
+    return new BalanceSlice(page.rows(), page.reference(), page.nextKey());
+  }
+
+  @Override
+  public synchronized BalanceSlice firstOverdueRowsOn(
+      LocalDate date, BalanceReference reference, Optional<InvoiceKey> after, int limit) {
+    return dueRowsOn(date.minusDays(1), reference, after, limit);
   }
 
   private BalancePage read(

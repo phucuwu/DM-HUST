@@ -39465,6 +39465,28 @@
       ]
     },
     {
+      "id": "CODE-S2-F15-1666",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PostedBalanceQueryAdapter.java",
+      "symbol": "PostedBalanceQueryAdapter#dueRowsOn",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1667",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PostedBalanceQueryAdapter.java",
+      "symbol": "PostedBalanceQueryAdapter#firstOverdueRowsOn",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
       "id": "CODE-S2-F15-075",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PostedBalanceReadRepositoryAdapter.java",
       "symbol": "PostedBalanceReadRepositoryAdapter#capture",
@@ -39513,6 +39535,27 @@
       "symbol": "PostedBalanceReadRepositoryAdapter#read",
       "ac_ids": [
         "AC-S2-F15-008-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1668",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PostedBalanceReadRepositoryAdapter.java",
+      "symbol": "PostedBalanceReadRepositoryAdapter#readRows",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1669",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PostedBalanceReadRepositoryAdapter.java",
+      "symbol": "PostedBalanceReadRepositoryAdapter#readRows",
+      "ac_ids": [
+        "AC-S2-F15-008-03",
+        "AC-S2-F15-008-04"
       ],
       "br_ids": []
     },
@@ -55188,6 +55231,19 @@
       "br_ids": []
     },
     {
+      "id": "TC-S2-F15-008-943",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/PostedBalanceQueryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.PostedBalanceQueryIT",
+      "method": "reminderRowsMatchFullBalanceQueryAcrossAdjustedUnpostedAndIncompleteInvoices",
+      "ac_ids": [
+        "AC-S2-F15-008-01",
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
       "id": "TC-S2-F15-002-926",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/SourceCorrectionWriteRepositoryAdapterTest.java",
       "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.SourceCorrectionWriteRepositoryAdapterTest",
@@ -61840,6 +61896,16 @@
       "method": "twoRunsOnCsLedgerGiveOneNoticePerOccurrence",
       "ac_ids": [
         "AC-S2-F17-004-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-004-28",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/reminder/ReminderPostedBalanceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.reminder.ReminderPostedBalanceIT",
+      "method": "adjustedAndUnpostedAdjustmentInvoicesFollowPostedBalanceCompleteness",
+      "ac_ids": [
+        "AC-S2-F17-004-03"
       ],
       "br_ids": []
     },

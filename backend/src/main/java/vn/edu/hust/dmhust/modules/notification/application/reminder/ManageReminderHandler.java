@@ -10,9 +10,9 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
-import vn.edu.hust.dmhust.modules.finance.contract.BalancePage;
 import vn.edu.hust.dmhust.modules.finance.contract.BalanceReference;
 import vn.edu.hust.dmhust.modules.finance.contract.BalanceRow;
+import vn.edu.hust.dmhust.modules.finance.contract.BalanceSlice;
 import vn.edu.hust.dmhust.modules.finance.contract.InvoiceKey;
 import vn.edu.hust.dmhust.modules.finance.contract.PostedBalanceQuery;
 import vn.edu.hust.dmhust.modules.notification.domain.Notice;
@@ -31,8 +31,8 @@ import vn.edu.hust.dmhust.modules.notification.domain.repository.write.NoticeWri
 @Service
 public class ManageReminderHandler {
 
-  /** Invoices read per page of C's port (its limit is 100). */
-  static final int PAGE = 100;
+  /** Invoices read per page of C's rows-only port (its limit is 15,000). */
+  static final int PAGE = 5000;
 
   private static final String INVOICE = "INVOICE";
 
@@ -64,7 +64,7 @@ public class ManageReminderHandler {
     for (ReminderOccurrence occurrence : ReminderOccurrence.values()) {
       Optional<InvoiceKey> after = Optional.empty();
       do {
-        BalancePage page = read(occurrence, vietnamDate, reference, after);
+        BalanceSlice page = read(occurrence, vietnamDate, reference, after);
         created += record(occurrence, page.rows());
         after = page.nextKey();
       } while (after.isPresent());
@@ -72,15 +72,16 @@ public class ManageReminderHandler {
     return created;
   }
 
-  private BalancePage read(
+  private BalanceSlice read(
       ReminderOccurrence occurrence,
       LocalDate vietnamDate,
       BalanceReference reference,
       Optional<InvoiceKey> after) {
     return switch (occurrence) {
-      case BEFORE_DUE -> balances.dueOn(occurrence.dueDateOn(vietnamDate), reference, after, PAGE);
+      case BEFORE_DUE ->
+          balances.dueRowsOn(occurrence.dueDateOn(vietnamDate), reference, after, PAGE);
       // C applies the 2.06 due-date boundary to "first overdue day".
-      case FIRST_OVERDUE -> balances.firstOverdueOn(vietnamDate, reference, after, PAGE);
+      case FIRST_OVERDUE -> balances.firstOverdueRowsOn(vietnamDate, reference, after, PAGE);
     };
   }
 
