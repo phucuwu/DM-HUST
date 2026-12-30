@@ -16,6 +16,7 @@ import vn.edu.hust.dmhust.modules.finance.application.port.read.MonthResultReadR
 import vn.edu.hust.dmhust.modules.finance.contract.EffectiveHousingFactsPort;
 import vn.edu.hust.dmhust.modules.finance.contract.FinanceBillingGuard;
 import vn.edu.hust.dmhust.modules.finance.contract.ResidencyFactsPort;
+import vn.edu.hust.dmhust.modules.finance.domain.repository.write.BillingBatchWriteRepository;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.BillingIssueWriteRepository;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.MonthResultWriteRepository;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.RequestWriteRepository;
@@ -23,9 +24,10 @@ import vn.edu.hust.dmhust.platform.audit.AuditRecorder;
 
 /**
  * C's production {@link MonthlyChargeAdmission} over D's C-09 and housing's FC-6, and the internal
- * preparer and issuer that use it. No HTTP route: the billing-batch routes (B-1 tables, G6) are not
- * on this branch. Utility is reported unavailable until a reviewed producer lists every resident of
- * a room ({@link ManageMonthlyChargeAdmissionHandler#FULL_ROOM_ROSTER_UNAVAILABLE}).
+ * preparer and issuer that use it. The billing-batch routes over them are in {@code
+ * FinanceBillingBatchApiConfiguration}. Utility is reported unavailable until a reviewed producer
+ * lists every resident of a room ({@link
+ * ManageMonthlyChargeAdmissionHandler#FULL_ROOM_ROSTER_UNAVAILABLE}).
  */
 @Configuration(proxyBeanMethods = false)
 public class FinanceBillingAdmissionConfiguration {
@@ -56,9 +58,19 @@ public class FinanceBillingAdmissionConfiguration {
       MonthlyChargeAdmission admission,
       FinanceBillingGuard guards,
       MonthResultWriteRepository writes,
+      BillingBatchWriteRepository batches,
       ObjectMapper json) {
     return new ManageBillingPrepareHandler(
-        manager, clock, BUSINESS_ZONE, requests, selections, admission, guards, writes, json);
+        manager,
+        clock,
+        BUSINESS_ZONE,
+        requests,
+        selections,
+        admission,
+        guards,
+        writes,
+        batches,
+        json);
   }
 
   @Bean

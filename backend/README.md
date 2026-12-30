@@ -133,6 +133,10 @@ A signed-in owner links one personal Google identity; it can then sign in with G
 
 Forgot password and temporary-password replacement email single-use links valid for one hour (slice S5): `${DMS_FRONTEND_BASE_URL}/reset-password?token=…` and `${DMS_FRONTEND_BASE_URL}/temporary-password/confirm?token=…`. Set `DMS_FRONTEND_BASE_URL` to the public frontend origin, for example `https://dms.example.edu`. Only the SHA-256 of a link secret is stored (`account_action_link`).
 
+### Finance HTTP routes
+
+Each Finance HTTP candidate has its own opt-in property, `dms.finance.<name>.enabled`, off unless set to `true`. `application.yml` switches on only the billing batches (record 31, PR #282): `dms.finance.billing-batch-api.enabled: true` publishes `POST /api/finance/billing-batches`, `GET /api/finance/billing-batches/{batchId}` and `POST /api/finance/billing-batches/{batchId}/issue` (`specs/015-s2-metering-billing/contracts/billing-batch-routes.md`). Set it to `false` to take them out of the service and its OpenAPI document. The other Finance properties stay off; tests that need them set them.
+
 ### Container runtime
 
 The deployed image comes from the root `Dockerfile`: the backend plus the built frontend behind Caddy, running as non-root user `10001`. The backend runs with `-XX:MaxRAMPercentage=70.0`, `-Duser.timezone=UTC`, and `-XX:+ExitOnOutOfMemoryError`. Hosting and deploys: [`docs/deployment.technical.md`](docs/deployment.technical.md).
