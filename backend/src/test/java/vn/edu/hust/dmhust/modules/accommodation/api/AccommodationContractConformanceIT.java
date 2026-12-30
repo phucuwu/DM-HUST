@@ -51,7 +51,8 @@ class AccommodationContractConformanceIT extends AccommodationWebIT {
                     || p.startsWith("/api/no-show-review")
                     || p.startsWith("/api/overstay-conflicts")
                     || p.startsWith("/api/enrollment-review")
-                    || p.startsWith("/api/residency-events"));
+                    || p.startsWith("/api/residency-events")
+                    || p.startsWith("/api/clearance"));
   }
 
   @Test

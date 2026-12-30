@@ -174,11 +174,9 @@ class ApplicationSubmitIT extends ApplicationWebIT {
         .isEqualTo(201);
   }
 
-  /**
-   * T038: an overlapping room assignment refuses the submission. It runs against 2.05's real probe
-   * (#131); AC-S2-F13-002-06 gets its tag when its registry status changes.
-   */
+  /** T038: an overlapping room assignment refuses the submission (2.05's real probe, #131). */
   @Test
+  @Tag("AC-S2-F13-002-06")
   void aStayOverlappingTheStudentsAssignmentIsRefused() {
     Student student = eligibleStudent();
     UUID intake = openIntake();
@@ -199,6 +197,52 @@ class ApplicationSubmitIT extends ApplicationWebIT {
   }
 
   @Test
+  @Tag("AC-S2-F13-002-06")
+  void bothEndsCountForAllocatedAndCheckedInAndEndedAssignmentsDoNotBlock() {
+    UUID intake = openIntake();
+    AccommodationFixtures accommodation = new AccommodationFixtures(jdbc);
+    for (String status : new String[] {"ALLOCATED", "CHECKED_IN"}) {
+      Student before = eligibleStudent();
+      accommodation.assignment(
+          accommodation.room(), before.id(), status, STAY_START.minusMonths(2), STAY_START);
+      assertThat(submit(before, submitJson(intake)).errorCode())
+          .as(status + " ending on the first requested day")
+          .isEqualTo("ASSIGNMENT_STAY_OVERLAP");
+
+      Student later = eligibleStudent();
+      accommodation.assignment(
+          accommodation.room(), later.id(), status, STAY_END, STAY_END.plusMonths(2));
+      assertThat(submit(later, submitJson(intake)).errorCode())
+          .as(status + " starting on the last requested day")
+          .isEqualTo("ASSIGNMENT_STAY_OVERLAP");
+      assertThat(applications(before.id()) + applications(later.id())).isZero();
+    }
+    for (String status : new String[] {"CHECKED_OUT", "CANCELLED"}) {
+      Student student = eligibleStudent();
+      accommodation.assignment(
+          accommodation.room(), student.id(), status, STAY_START, STAY_START.plusMonths(1));
+      assertThat(submit(student, submitJson(intake)).status()).as(status).isEqualTo(201);
+    }
+  }
+
+  @Test
+  @Tag("AC-S2-F13-002-06")
+  void anEditThatOverlapsTheAssignmentIsRefused() {
+    Student student = eligibleStudent();
+    AccommodationFixtures accommodation = new AccommodationFixtures(jdbc);
+    LocalDate march = LocalDate.of(2027, 3, 1);
+    accommodation.assignment(
+        accommodation.room(), student.id(), "ALLOCATED", STAY_START, march.minusDays(1));
+    UUID id = submit(student, submitJson(openIntake(), march, STAY_END)).id();
+
+    Response r = edit(student, id, editJson(1, march.minusDays(1), STAY_END));
+
+    assertThat(r.status()).isEqualTo(409);
+    assertThat(r.errorCode()).isEqualTo("ASSIGNMENT_STAY_OVERLAP");
+    assertThat(edit(student, id, editJson(1, march.plusDays(1), STAY_END)).status()).isEqualTo(200);
+  }
+
+  @Test
   @Tag("AC-S2-F13-002-01")
   void theDeclarationMustBeAcceptedAndTheIntakeMustExist() {
     Student student = eligibleStudent();
@@ -209,5 +253,38 @@ class ApplicationSubmitIT extends ApplicationWebIT {
     assertThat(submit(student, body).status()).isEqualTo(400);
     assertThat(submit(student, submitJson(UUID.randomUUID())).status()).isEqualTo(404);
     assertThat(applications(student.id())).isZero();
+  }
+
+  @Test
+  @Tag("AC-S2-F13-002-08")
+  void aClaimWithoutACurrentFileOfItsCategoryIsRefused() {
+    UUID intake = openIntake();
+    Student student = studentWithoutFiles();
+    addFile(student.id(), "disability", NOW.minusSeconds(60));
+    addFile(student.id(), "income", NOW.minusSeconds(60));
+
+    Response r = submit(student, submitJson(intake));
+    assertThat(r.status()).isEqualTo(409);
+    assertThat(r.errorCode()).isEqualTo("EVIDENCE_REQUIRED");
+
+    addFile(student.id(), "hardship-household", NOW.minusSeconds(60));
+    removeFile(student.id(), "hardship-household", NOW.minusSeconds(30));
+    assertThat(submit(student, submitJson(intake)).errorCode())
+        .as("a removed file does not count")
+        .isEqualTo("EVIDENCE_REQUIRED");
+    assertThat(applications(student.id())).isZero();
+
+    addFile(student.id(), "hardship-household", NOW.minusSeconds(10));
+    assertThat(submit(student, submitJson(intake)).status()).isEqualTo(201);
+  }
+
+  @Test
+  @Tag("AC-S2-F13-002-08")
+  void anApplicationWithoutAClaimNeedsNoFile() {
+    Student student = studentWithoutFiles();
+    String body =
+        submitJson(openIntake()).replace("\"claimsHardship\":true", "\"claimsHardship\":false");
+
+    assertThat(submit(student, body).status()).isEqualTo(201);
   }
 }

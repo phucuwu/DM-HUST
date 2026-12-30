@@ -54,12 +54,14 @@ class ContractConformanceIT extends PostgresIT {
           // S2-F13 slice S4
           "/api/applications",
           "/api/appeals",
+          "/api/allocation-queue",
           // S2-F14: specs/014-s2-allocation-residency/contracts/accommodation-api.yaml
           "/api/me/room-assignments",
           "/api/me/cancellation-requests",
           "/api/allocation-candidates",
           "/api/room-assignments",
           "/api/cancellation-requests",
+          "/api/clearance",
           "/api/no-show-review",
           "/api/overstay-conflicts",
           "/api/enrollment-review",

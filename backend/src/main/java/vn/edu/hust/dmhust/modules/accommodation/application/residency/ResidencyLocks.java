@@ -103,6 +103,13 @@ public class ResidencyLocks {
     return new Locked(Map.of(), now());
   }
 
+  /** The locks of a change without an actor: the student's rows, then the per-student key. */
+  // TRACE: US-S2-F14-006 AC-S2-F14-006-03
+  public void acquireStudent(UUID student) {
+    eligibility.readLocked(student);
+    keyLock.lock(STUDENT_KEY, student);
+  }
+
   /**
    * C's billing guard, after this module's own rows and before the change ([DEC5] C-1): a charge
    * being issued for the student sees all of the change or none of it.

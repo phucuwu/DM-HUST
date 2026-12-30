@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TRACE: US-S2-F14-006 AC-S2-F14-006-07 AC-S2-F14-006-08
+  G6 for the S5 group: pending the architect (specs/014-s2-allocation-residency/tasks.md, Q17-AR-1).
+  Append only: never edit this file once applied; add a new changeset.
+
+  clearance_review_item: a finance change after a clearance became FINAL, for staff to review. One
+  finance event raises at most one item per clearance. Rows are resolved, never deleted.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="accommodation-019-clearance-review-item" author="dms-accommodation">
+    <sql>
+      CREATE TABLE clearance_review_item (
+        id uuid NOT NULL,
+        clearance_id uuid NOT NULL,
+        raised_at timestamptz NOT NULL,
+        finance_event_id uuid NOT NULL,
+        blocking_categories jsonb NOT NULL,
+        resolved_at timestamptz,
+        resolved_by uuid,
+        resolution_note varchar(1000),
+        version bigint NOT NULL DEFAULT 0,
+        CONSTRAINT pk_clearance_review_item PRIMARY KEY (id),
+        CONSTRAINT fk_clearance_review_item_clearance
+          FOREIGN KEY (clearance_id) REFERENCES clearance (id),
+        CONSTRAINT fk_clearance_review_item_resolved_by
+          FOREIGN KEY (resolved_by) REFERENCES user_account (id),
+        CONSTRAINT uq_clearance_review_item_event UNIQUE (clearance_id, finance_event_id),
+        CONSTRAINT ck_clearance_review_item_blocked CHECK (
+          jsonb_typeof(blocking_categories) = 'array' AND blocking_categories &lt;&gt; '[]'::jsonb),
+        CONSTRAINT ck_clearance_review_item_resolved
+          CHECK ((resolved_at IS NULL) = (resolved_by IS NULL)),
+        CONSTRAINT ck_clearance_review_item_note CHECK (
+          resolution_note IS NULL
+          OR (resolved_at IS NOT NULL AND length(btrim(resolution_note)) &gt; 0))
+      );
+    </sql>
+    <rollback>DROP TABLE clearance_review_item;</rollback>
+  </changeSet>
+
+  <changeSet id="accommodation-019-clearance-review-item-open-index" author="dms-accommodation">
+    <sql>
+      CREATE INDEX ix_clearance_review_item_open ON clearance_review_item (raised_at, id)
+        WHERE resolved_at IS NULL;
+    </sql>
+    <rollback>DROP INDEX ix_clearance_review_item_open;</rollback>
+  </changeSet>
+
+</databaseChangeLog>

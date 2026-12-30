@@ -3,6 +3,7 @@ package vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicReference;
 import org.springframework.jdbc.core.RowCallbackHandler;
 import org.springframework.jdbc.core.namedparam.*;
 import org.springframework.stereotype.Repository;
@@ -30,16 +31,27 @@ public class ReadingSnapshotReadRepositoryAdapter implements ReadingSnapshotRead
   // TRACE: US-S2-F15-002 AC-S2-F15-002-08
   @Override
   public Snapshot readForCorrection(List<SourceRow> source, UUID replacedReadingId) {
-    return snapshot(source, Objects.requireNonNull(replacedReadingId));
+    return snapshot(source, Objects.requireNonNull(replacedReadingId), null);
+  }
+
+  // TRACE: US-S2-F15-002 AC-S2-F15-002-08 AC-S2-F15-002-06
+  @Override
+  public Snapshot readForCorrection(
+      List<SourceRow> source, UUID replacedReadingId, UUID replacementRollover) {
+    return snapshot(
+        source,
+        Objects.requireNonNull(replacedReadingId),
+        Objects.requireNonNull(replacementRollover));
   }
 
   // TRACE: US-S2-F15-002 AC-S2-F15-002-02 AC-S2-F15-002-05 AC-S2-F15-002-06
   @Override
   public Snapshot readFor(List<SourceRow> source) {
-    return snapshot(source, null);
+    return snapshot(source, null, null);
   }
 
-  private Snapshot snapshot(List<SourceRow> source, UUID replacedReadingId) {
+  private Snapshot snapshot(
+      List<SourceRow> source, UUID replacedReadingId, UUID replacementRollover) {
     if (!TransactionSynchronizationManager.isActualTransactionActive()
         || TransactionSynchronizationManager.isCurrentTransactionReadOnly())
       throw new IllegalStateException("Snapshot requires the caller's guarded command transaction");
@@ -63,7 +75,11 @@ public class ReadingSnapshotReadRepositoryAdapter implements ReadingSnapshotRead
         throw new IllegalArgumentException("Missing or foreign corrected reading");
       originalPoint = owner.getFirst();
     }
-    var evidenceIds = input.stream().map(SourceRow::evidenceReference).distinct().sorted().toList();
+    var evidenceIds =
+        new ArrayList<>(input.stream().map(SourceRow::evidenceReference).distinct().toList());
+    if (replacementRollover != null && !evidenceIds.contains(replacementRollover))
+      evidenceIds.add(replacementRollover);
+    evidenceIds.sort(Comparator.naturalOrder());
     var points =
         new ArrayList<>(
             input.stream()
@@ -77,17 +93,27 @@ public class ReadingSnapshotReadRepositoryAdapter implements ReadingSnapshotRead
     var verified = new HashSet<UUID>();
     var proofs = new HashMap<UUID, RolloverProof>();
     evidence(evidenceIds, verified, proofs);
+    if (replacementRollover != null && !proofs.containsKey(replacementRollover))
+      // A named replacement proof that is missing, corrupt or not a decodable cycle never falls
+      // back to an ordinary interval.
+      throw context(CorrectionContextProblem.ROLLOVER_PROOF_UNAVAILABLE, replacementRollover);
     if (originalPoint != null) {
-      retainedCorrectionEvidence(
-          originalPoint, input.getFirst().reading().observedAt(), accepted, verified, proofs);
+      var own =
+          retainedCorrectionEvidence(
+              originalPoint, input.getFirst().reading().observedAt(), accepted, verified, proofs);
+      // The named replacement supersedes the target's own retained proof, so the policy validates
+      // the corrected interval against the replacement alone.
+      if (replacementRollover != null && own != null && !own.equals(replacementRollover))
+        proofs.remove(own);
     }
     return new Snapshot(meters, assignments, accepted, Set.copyOf(ids), verified, proofs);
   }
 
   /**
    * Retain proofs for removed and surviving touched closes, never unrelated sparse/latest edges.
+   * Returns the evidence of the target's current revision when it is a ROLLOVER proof.
    */
-  private void retainedCorrectionEvidence(
+  private UUID retainedCorrectionEvidence(
       Point original,
       Instant replacement,
       List<MeterReadingPolicy.Reading> accepted,
@@ -104,14 +130,25 @@ public class ReadingSnapshotReadRepositoryAdapter implements ReadingSnapshotRead
     if (newSuccessor != null) times.add(newSuccessor);
     var timestamps = times.stream().map(Timestamp::from).toList();
     var seen = new HashSet<Instant>();
+    var own = new AtomicReference<UUID>();
     jdbc.query(
         """
         SELECT t.id AS reading_id,t.observed_at,t.register_value,r.evidence_reference,r.recorded_at,
                (r.id IS NOT NULL AND r.reading_id=t.id AND r.revision=t.source_revision
                 AND r.observed_at=t.observed_at AND r.register_value=t.register_value) AS consistent,
+               (c.id IS NOT NULL AND c.source_kind='READING' AND c.source_id=t.id
+                AND c.corrected_revision=CAST(t.source_revision AS varchar)
+                AND c.evidence_reference=r.evidence_reference AND c.actor_id=r.actor_id
+                AND c.recorded_at=r.recorded_at) AS correction_lineage,
+               (r.source_correction_id IS NULL OR (c.id IS NOT NULL AND c.source_kind='READING'
+                AND c.source_id=t.id AND c.corrected_revision=CAST(t.source_revision AS varchar)
+                AND c.actor_id=r.actor_id AND c.recorded_at=r.recorded_at
+                AND ce.kind='CORRECTION')) AS rollover_lineage,
                e.id AS evidence_id,e.kind,e.content,e.sha256,e.size_bytes,e.media_type,e.actor_id,e.created_at
         FROM finance_reading t
         LEFT JOIN finance_reading_revision r ON r.id=t.current_revision
+        LEFT JOIN finance_source_correction c ON c.id=r.source_correction_id
+        LEFT JOIN finance_evidence ce ON ce.id=c.evidence_reference
         LEFT JOIN finance_evidence e ON e.id=r.evidence_reference
         WHERE t.meter_id=:meter AND t.observed_at IN (:times)
         ORDER BY t.observed_at,t.id
@@ -143,6 +180,11 @@ public class ReadingSnapshotReadRepositoryAdapter implements ReadingSnapshotRead
                   || file.createdAt().isAfter(rs.getTimestamp("recorded_at").toInstant()))
                 throw context(CorrectionContextProblem.EVIDENCE_INTEGRITY, reference);
               if (file.kind() == FinanceEvidence.Kind.ROLLOVER) {
+                // A corrected revision keeps a ROLLOVER proof only next to a retained CORRECTION
+                // origin for this reading and revision (decision ROLL-1); the proof itself is
+                // checked against the corrected observation below.
+                if (!rs.getBoolean("rollover_lineage"))
+                  throw context(CorrectionContextProblem.EVIDENCE_PURPOSE_UNSUPPORTED, reference);
                 var proof =
                     decoder
                         .decode(file)
@@ -154,6 +196,17 @@ public class ReadingSnapshotReadRepositoryAdapter implements ReadingSnapshotRead
                     || proof.closing().compareTo(rs.getBigDecimal("register_value")) != 0)
                   throw context(CorrectionContextProblem.ROLLOVER_PROOF_UNAVAILABLE, reference);
                 proofs.put(reference, proof);
+                if (rs.getTimestamp("observed_at").toInstant().equals(original.at()))
+                  own.set(reference);
+              } else if (file.kind() == FinanceEvidence.Kind.CORRECTION) {
+                // Only the current revision of a retained reading correction may carry CORRECTION
+                // evidence: its origin must name this reading, this revision, the same evidence,
+                // actor and recording time. A corrected revision that closes a retained cycle keeps
+                // its ROLLOVER proof instead (branch above), so a CORRECTION-evidenced revision
+                // closes an ordinary interval and no full cycle is lost. Any other CORRECTION
+                // reference stays opaque.
+                if (!rs.getBoolean("correction_lineage"))
+                  throw context(CorrectionContextProblem.EVIDENCE_PURPOSE_UNSUPPORTED, reference);
               } else if (file.kind() != FinanceEvidence.Kind.READING_SOURCE
                   && file.kind() != FinanceEvidence.Kind.REPLACEMENT) {
                 // An opaque correction/attachment does not establish how an older full cycle
@@ -164,6 +217,7 @@ public class ReadingSnapshotReadRepositoryAdapter implements ReadingSnapshotRead
             });
     if (!seen.equals(times))
       throw context(CorrectionContextProblem.CURRENT_REVISION_UNAVAILABLE, null);
+    return own.get();
   }
 
   private static CorrectionContextUnavailableException context(
