@@ -221,7 +221,7 @@ class EffectiveHousingFactsIT extends HousingWebIT {
     rent(standard, 1_240_000, LocalDate.of(2026, 12, 16));
     UUID student = UUID.randomUUID();
     UUID stay = UUID.randomUUID();
-    // A residency double keyed as C-09 delivers it (FC-5): coverage by student, revisions by stay.
+    // A residency double in D's key shape: coverage by student, revisions by stay (FC-5).
     ResidencyFactsPort residency =
         (students, from, to, expected) ->
             new ResidencyFactsBatch(
