@@ -31,7 +31,7 @@ export function Dialog({ title, children, onClose, footer }: DialogProps) {
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="relative w-full max-w-md rounded-2xl bg-surface p-5 shadow-modal outline-none sm:p-6"
+        className="relative max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-2xl bg-surface p-5 shadow-modal outline-none sm:p-6"
       >
         <h2 id={titleId} className="text-base font-semibold">
           {title}

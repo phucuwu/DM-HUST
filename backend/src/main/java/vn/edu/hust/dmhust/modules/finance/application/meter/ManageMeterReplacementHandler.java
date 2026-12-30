@@ -11,12 +11,14 @@ import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.*;
 import tools.jackson.core.StreamReadFeature;
 import tools.jackson.databind.*;
+import vn.edu.hust.dmhust.modules.finance.application.audit.FinanceAudit;
 import vn.edu.hust.dmhust.modules.finance.application.metering.ReplacementEvidenceDecoder;
 import vn.edu.hust.dmhust.modules.finance.application.port.read.*;
 import vn.edu.hust.dmhust.modules.finance.domain.*;
 import vn.edu.hust.dmhust.modules.finance.domain.MeterAssignmentPolicy.Assignment;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.*;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.ReadingWriteRepository.AcceptedReading;
+import vn.edu.hust.dmhust.platform.audit.AuditEntry;
 
 /** Internal replacement only; caller holds fresh authorization locks for the whole transaction. */
 public final class ManageMeterReplacementHandler {
@@ -75,6 +77,7 @@ public final class ManageMeterReplacementHandler {
   private final Function<List<ReadingBatchPolicy.SourceRow>, ReadingBatchPolicy.Snapshot> snapshot;
   private final Function<List<AcceptedReading>, List<UUID>> insertReadings;
   private final ObjectReader replacementReader;
+  private final Consumer<AuditEntry> audit;
   private final ObjectWriter writer;
 
   public ManageMeterReplacementHandler(
@@ -90,7 +93,8 @@ public final class ManageMeterReplacementHandler {
       EvidenceReadRepository evidence,
       ReadingSnapshotReadRepository snapshots,
       ReadingWriteRepository readings,
-      ObjectMapper json) {
+      ObjectMapper json,
+      Consumer<AuditEntry> audit) {
     transaction = new TransactionTemplate(Objects.requireNonNull(manager));
     transaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_MANDATORY);
     this.clock = Objects.requireNonNull(clock);
@@ -107,6 +111,7 @@ public final class ManageMeterReplacementHandler {
     evidenceContent = evidence::content;
     snapshot = Objects.requireNonNull(snapshots)::readFor;
     insertReadings = Objects.requireNonNull(readings)::insertAll;
+    this.audit = Objects.requireNonNull(audit);
     replacementEvidence = new ReplacementEvidenceDecoder(Objects.requireNonNull(json));
     replacementReader =
         json.readerFor(ReplacementOutcome.class)
@@ -117,6 +122,7 @@ public final class ManageMeterReplacementHandler {
   }
 
   // TRACE: US-S2-F15-002 AC-S2-F15-002-01 AC-S2-F15-002-06 AC-S2-F15-006-05
+  // TRACE: US-S2-F15-010 AC-S2-F15-010-01
   public ReplacementOutcome replace(
       UUID actor,
       UUID requestId,
@@ -294,6 +300,33 @@ public final class ManageMeterReplacementHandler {
               readingIds.get(0),
               readingIds.get(1),
               evidenceReference);
+      audit.accept(
+          FinanceAudit.byFinanceStaff(
+              actor,
+              FinanceAudit.METER_REPLACED,
+              FinanceAudit.TARGET_METER,
+              oldMeterId,
+              FinanceAudit.values(
+                  "assignmentId",
+                  assignmentId,
+                  "assignmentRevision",
+                  expectedRevision,
+                  "from",
+                  current.revision().assignment().from(),
+                  "to",
+                  current.revision().assignment().to()),
+              FinanceAudit.values(
+                  "closedAssignmentId", assignmentId,
+                  "openedAssignmentId", openedId,
+                  "newMeterId", newMeterId,
+                  "boundary", boundary,
+                  "oldFinalReading", oldFinalValue,
+                  "newOpeningReading", newOpeningValue,
+                  "oldFinalReadingId", outcome.oldFinalReadingId(),
+                  "newOpeningReadingId", outcome.newOpeningReadingId(),
+                  "evidenceId", evidenceReference),
+              reason,
+              boundary));
       complete.accept(request, writer.writeValueAsString(outcome));
       return outcome;
     });

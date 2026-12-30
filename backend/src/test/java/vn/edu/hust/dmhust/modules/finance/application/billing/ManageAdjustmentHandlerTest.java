@@ -51,7 +51,8 @@ class ManageAdjustmentHandlerTest {
         balances,
         publication,
         adjustmentWrites,
-        JsonMapper.builder().build());
+        JsonMapper.builder().build(),
+        entry -> {});
   }
 
   @Test

@@ -138,7 +138,8 @@ public class InvoiceSnapshotReadRepositoryAdapter implements InvoiceSnapshotRead
         """
             .replace("/*SCOPE*/", scopeSql)
             .formatted(baseOrder, order);
-    return jdbc.query(
+    return JitOffRead.query(
+        jdbc,
         sql,
         p,
         (ResultSetExtractor<Page>)

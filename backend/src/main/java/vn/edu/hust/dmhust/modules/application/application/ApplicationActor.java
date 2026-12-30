@@ -25,6 +25,7 @@ public class ApplicationActor {
   }
 
   /** The caller's account id, once they hold {@code operation} (009-01). */
+  // TRACE: US-S2-F13-009 AC-S2-F13-009-01 BR-AUTH-04 BR-AUTH-49
   // TRACE: US-S2-F13-009 AC-S2-F13-009-02
   public UUID require(Operation operation) {
     permissions.require(operation);

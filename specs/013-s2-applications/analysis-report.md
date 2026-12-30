@@ -204,3 +204,53 @@ Every S4 AC that is not `blocked` has at least one task. 23 tasks; none is done.
 
 10 tasks; none is done. One schema change (S6-H1), which needs the architect.
 
+
+---
+
+# S2-F13 analysis report, slice S7 (gate G5)
+
+**Scope:** tasks T106 to T115, checked against spec.md (002-08, 005-01, 005-03, 005-05, 008-05, OPEN-02), A's `student.contract.ProfileEvidence` on `main`, contracts/http-api.md and constitution 2.4.0. Written 2026-12-27, **before approval and before code**.
+
+## 1 Findings
+
+| ID | Category | Severity | Location | Summary | Recommendation |
+| --- | --- | --- | --- | --- | --- |
+| S7-H1 | Contract gap | HIGH | 002-08; `EvidenceFile.slot` | A file has a free slot name (letters, digits, `_`, `-`), not a category. Nothing says which file supports disability and which supports hardship | Lead and A agree on two reserved slot prefixes, `disability` and `hardship`. No schema or DTO change; the profile page must use them. Alternative: the student sends file references with the application, which changes a frozen DTO |
+| S7-H2 | Rule gap | HIGH | 005-03; S4-H1, S4-M4 | Not decided whether a point of 1 needs a reference | Yes: a point of 1 needs at least one accepted reference of that category; a point of 0 needs none |
+| S7-H3 | Contract gap | HIGH | 005-03, 005-05; http-api.md | Staff have no route to see a student's files, so they cannot judge a claim or fill `evidenceRefs`. C-02 leaves the access check to 2.04 | Add `GET /api/applications/{id}/evidence` (metadata at the cutoff) and `GET /api/applications/{id}/evidence/{fileId}`, both `ACCOMMODATION_APPLICATION_REVIEW`; the frontend lead freezes them |
+| S7-M1 | Interpretation | MEDIUM | 005-05, 008-05 | "Saved before the closing instant" against `asOf`, which includes a file saved exactly at it | Pass `closes_at` minus one microsecond (the database precision) as the cutoff, so the instant itself is out |
+| S7-M2 | Compatibility | MEDIUM | 002-08 | Applications submitted before S7 may claim a category without a file | No data change: the rule applies to the next submit or edit; a review gives zero for an unsupported claim |
+| S7-M3 | Dependency | MEDIUM | 005-04; S4-H2 | C-02 still has no notice that a file changed | 005-04 stays `blocked`; ask A |
+
+Locks: `asOf` takes the student row `FOR SHARE`, which `readLocked` already holds at that point, so the global order does not change.
+
+## 2 Coverage of slice S7
+
+| Requirement | Tasks | Note |
+| --- | --- | --- |
+| 002-08, evidence per claim | T108, T109 | Waits for S7-H1 |
+| 005-01, recorded references | T110, T112 | — |
+| 005-03, points | T110, T112 | Waits for S7-H2; staff need S7-H3 |
+| 005-05, cutoff | T110, T112 | — |
+| 008-05, appeal | T111, T112 | — |
+| 009-02, access to the files | T113, T114 | Waits for S7-H3 |
+
+10 tasks; none is done. No schema change.
+
+
+---
+
+# S2-F13 analysis report, slice S8
+
+**Scope:** tasks T116 to T125, checked against spec.md (005-04, 008-02), BPS §2.3 steps 5 and 6, §2.5 step 3, C-02 and constitution 2.4.0. Written 2026-12-28, **before code**.
+
+| ID | Category | Severity | Location | Summary | Resolution |
+| --- | --- | --- | --- | --- | --- |
+| S8-M1 | Interpretation | MEDIUM | 005-04; BPS §2.3 step 5 | "Supporting profile files" and "the affected application": a profile may hold files of a category the application does not claim | Only a slot of a claimed category (S7-H1 prefixes) sends the application back |
+| S8-M2 | Interpretation | MEDIUM | 005-04 | A Submitted or UnderReview application is not named by the AC; it is reviewed later anyway, with the files current then | It does not change, and keeps its application time |
+| S8-M3 | Interpretation | MEDIUM | 008-02, 008-05; S7-H2 | Whether a file of an appeal can support a priority point | No: a point still needs a profile file. BPS §2.2 step 2 keeps supporting files on the profile. The appeal file informs the reviewer. **BA may confirm** |
+| S8-M4 | Platform | MEDIUM | `application.yml` | One request may hold 7 MB; 5 files of 5 MB need more | `max-request-size` 31 MB (5 files at the 6 MB file limit, and the text). Applies to every multipart route; the file limit does not change |
+| S8-L1 | Locks | LOW | 005-04 | The notice runs after `student` FOR UPDATE and then locks `application` | Same order as edit and approve; no `intake` lock, a published window does not change (001-02) |
+| S8-L2 | Contract | LOW | 005-04 | `student` may not call `application` | The interface is in `student.contract`; `application` implements it, as housing does for `RoleRemovalParticipant` |
+
+Both ACs are covered: 005-04 by T117 to T119, 008-02 by T120 to T123.

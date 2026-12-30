@@ -82,6 +82,32 @@ class AssignmentCancellationIT extends ResidencyIT {
   }
 
   @Test
+  @Tag("AC-S2-F14-004-03")
+  void aWithdrawnRequestCanNoLongerBeDecided() {
+    UUID id = allocated(room);
+    UUID request = request(id);
+    Map<String, Object> assignment = row(id);
+    asStudent(studentOf(id), () -> studentRequests.withdraw(request));
+
+    assertRefusal(
+        APPROVE,
+        request,
+        "CANCELLATION_REQUEST_STATE_CONFLICT",
+        () -> asStaff(staff, () -> cancellations.approve(request, null)));
+    assertRefusal(
+        REJECT,
+        request,
+        "CANCELLATION_REQUEST_STATE_CONFLICT",
+        () -> asStaff(staff, () -> cancellations.reject(request, "Too late")));
+
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT status FROM cancellation_request WHERE id = ?", String.class, request))
+        .isEqualTo("WITHDRAWN");
+    assertThat(row(id)).isEqualTo(assignment);
+  }
+
+  @Test
   @Tag("AC-S2-F14-004-04")
   @Tag("AC-S2-F14-009-02")
   @Tag("BR-AUTH-04")
