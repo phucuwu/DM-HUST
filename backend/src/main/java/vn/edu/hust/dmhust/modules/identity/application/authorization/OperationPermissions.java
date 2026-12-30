@@ -66,6 +66,7 @@ public final class OperationPermissions {
             RESIDENCY_CORRECT,
             NO_SHOW_LIST_READ,
             CLEARANCE_READ,
+            CLEARANCE_REVIEW_RESOLVE,
             ASSIGNMENT_READ,
             STAFF_BUILDING_ASSIGN,
             BUILDING_ROOM_DIRECTORY_READ,

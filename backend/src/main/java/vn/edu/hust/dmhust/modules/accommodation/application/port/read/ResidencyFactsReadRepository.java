@@ -27,4 +27,12 @@ public interface ResidencyFactsReadRepository {
    */
   List<StayFact> factsOf(
       Set<UUID> studentIds, Set<UUID> expectedStays, Instant from, Instant until);
+
+  /**
+   * One row for each assignment in {@code roomIds}, never empty, that a stay holds or occupies
+   * during {@code [from, until)}, whoever its student is, in room and time order. The rows of one
+   * statement, so the segments and the stay revisions come from one snapshot. Reversed moves and
+   * assignments without an arrival are left out; every row has a residence. Takes no lock.
+   */
+  List<StayFact> factsIn(Set<UUID> roomIds, Instant from, Instant until);
 }
