@@ -42,6 +42,7 @@ jobs:
 
           suites = ("payment.PaymentOwnerIT", "payment.PaymentClaimIT", "payment.ReceivingInstructionsIT",
                     "payment.StaticTransferInstructionsIT",
+                    "payment.ReceiptVerificationIT",
                     "infrastructure.persistence.FinanceMasterActivationIT")
           for qualified in suites:
               suite = qualified.split(".")[-1]
