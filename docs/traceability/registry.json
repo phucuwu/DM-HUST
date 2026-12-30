@@ -211,6 +211,30 @@
         "3.04"
       ],
       "spec_path": "specs/022-s3-system-acceptance-test/spec.md"
+    },
+    {
+      "id": "S2-F25",
+      "title": "Frontend accounts, recovery and building access",
+      "wbs": [
+        "2.03"
+      ],
+      "spec_path": "specs/025-frontend-s2-accounts/spec.md"
+    },
+    {
+      "id": "S2-F26",
+      "title": "Frontend notices, debt report and audit history",
+      "wbs": [
+        "2.08"
+      ],
+      "spec_path": "specs/026-frontend-s2-notices-reports/spec.md"
+    },
+    {
+      "id": "S2-F27",
+      "title": "Frontend metering, billing and invoices for Finance",
+      "wbs": [
+        "2.06"
+      ],
+      "spec_path": "specs/027-frontend-s2-billing/spec.md"
     }
   ],
   "business_rules": [
@@ -7303,6 +7327,912 @@
         {
           "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
           "locator": "2,3.04,"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F25-001",
+      "feature": "S2-F25",
+      "title": "Recover a forgotten password",
+      "persona": "Account owner",
+      "wbs": [
+        "2.03"
+      ],
+      "spec_path": "specs/025-frontend-s2-accounts/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.03,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.16 Confirmed self-service Forgot password scope"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.18 Confirmed reset-link lifecycle"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.19 Confirmed sessions after successful self-service reset"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.20 Confirmed recovery eligibility and public response"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-187 |"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F25-002",
+      "feature": "S2-F25",
+      "title": "Get a new temporary password by email",
+      "persona": "Account owner with a temporary password",
+      "wbs": [
+        "2.03"
+      ],
+      "spec_path": "specs/025-frontend-s2-accounts/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.03,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.5 Request a replacement temporary-password email"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.4 Confirmed temporary-password expiry"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.5 Confirmed reissue after email failure or expiry, 24/11/2026"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "| ACC-Q05 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-193 |"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F25-003",
+      "feature": "S2-F25",
+      "title": "Sign in with Google",
+      "persona": "Account owner with a linked Google identity",
+      "wbs": [
+        "2.03"
+      ],
+      "spec_path": "specs/025-frontend-s2-accounts/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.03,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Link personal Google identity"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "Do not match accounts by email."
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-76 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-180 |"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F25-004",
+      "feature": "S2-F25",
+      "title": "Link my Google account",
+      "persona": "Signed-in account owner",
+      "wbs": [
+        "2.03"
+      ],
+      "spec_path": "specs/025-frontend-s2-accounts/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.03,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Link personal Google identity"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-177 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-178 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-179 |"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F25-005",
+      "feature": "S2-F25",
+      "title": "Find staff accounts",
+      "persona": "System Administrator",
+      "wbs": [
+        "2.03"
+      ],
+      "spec_path": "specs/025-frontend-s2-accounts/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.03,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.6 Browse and filter the staff administration directory"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.11 Confirmed directory filter behavior"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Browse the staff administration directory |"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F25-006",
+      "feature": "S2-F25",
+      "title": "Create a staff account",
+      "persona": "System Administrator",
+      "wbs": [
+        "2.03"
+      ],
+      "spec_path": "specs/025-frontend-s2-accounts/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.03,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Create staff account"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.2 Confirmed initial-password delivery"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-41 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-202 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-204 |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Create/administer staff accounts and assign staff roles |"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F25-007",
+      "feature": "S2-F25",
+      "title": "Change the roles of a staff account",
+      "persona": "System Administrator",
+      "wbs": [
+        "2.03"
+      ],
+      "spec_path": "specs/025-frontend-s2-accounts/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.03,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Assign or revoke staff roles"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.6 Confirmed mandatory administrator reasons"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-31 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-65 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-66 |"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F25-008",
+      "feature": "S2-F25",
+      "title": "Deactivate, reactivate and reset with a reason",
+      "persona": "System Administrator",
+      "wbs": [
+        "2.03"
+      ],
+      "spec_path": "specs/025-frontend-s2-accounts/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.03,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Deactivate, reactivate or reset credentials"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.3 Confirmed reset-password delivery"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.6 Confirmed mandatory administrator reasons"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-192 |"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F25-009",
+      "feature": "S2-F25",
+      "title": "See who works in which building",
+      "persona": "Accommodation Staff",
+      "wbs": [
+        "2.03"
+      ],
+      "spec_path": "specs/025-frontend-s2-accounts/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.03,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.7 Assign or remove Accommodation Staff building access"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.15 Confirmed building-assignment screen"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.23 Adopted facilities/accommodation split"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Assign/remove another Accommodation Staff member's building access |"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F25-010",
+      "feature": "S2-F25",
+      "title": "Change another member's buildings",
+      "persona": "Accommodation Staff",
+      "wbs": [
+        "2.03"
+      ],
+      "spec_path": "specs/025-frontend-s2-accounts/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.03,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.13 Confirmed building-change reasons and immediate effect"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.24 Building assignments for other staff only"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F26-001",
+      "feature": "S2-F26",
+      "title": "See my notices and how many are unread",
+      "persona": "Student",
+      "wbs": [
+        "2.08"
+      ],
+      "spec_path": "specs/026-frontend-s2-notices-reports/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.08,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Create, read and recover notices"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| BA decision: BR-S2-NOT-02 |"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F26-002",
+      "feature": "S2-F26",
+      "title": "Open a notice and mark it read",
+      "persona": "Student",
+      "wbs": [
+        "2.08"
+      ],
+      "spec_path": "specs/026-frontend-s2-notices-reports/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.08,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Create, read and recover notices"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| BA decision: BR-S2-NOT-02 |"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F26-003",
+      "feature": "S2-F26",
+      "title": "Choose whether to get business emails",
+      "persona": "Student",
+      "wbs": [
+        "2.08"
+      ],
+      "spec_path": "specs/026-frontend-s2-notices-reports/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.08,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| NOT-Q02 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| A student opts out of business emails before an eligible reminder. |"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F26-004",
+      "feature": "S2-F26",
+      "title": "See my team's failed notice emails",
+      "persona": "Finance Staff or Accommodation Staff",
+      "wbs": [
+        "2.08"
+      ],
+      "spec_path": "specs/026-frontend-s2-notices-reports/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.08,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Create, read and recover notices"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| An enabled channel exhausts three delivery attempts. |"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F26-005",
+      "feature": "S2-F26",
+      "title": "Retry a failed email",
+      "persona": "Finance Staff or Accommodation Staff",
+      "wbs": [
+        "2.08"
+      ],
+      "spec_path": "specs/026-frontend-s2-notices-reports/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.08,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| An enabled channel exhausts three delivery attempts. |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.2 Actors and access"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F26-006",
+      "feature": "S2-F26",
+      "title": "Read the debt report",
+      "persona": "Finance Staff",
+      "wbs": [
+        "2.08"
+      ],
+      "spec_path": "specs/026-frontend-s2-notices-reports/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.08,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Generate, reconcile and export a debt report"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| NOT-Q03 |"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F26-007",
+      "feature": "S2-F26",
+      "title": "Export the report as CSV",
+      "persona": "Finance Staff",
+      "wbs": [
+        "2.08"
+      ],
+      "spec_path": "specs/026-frontend-s2-notices-reports/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.08,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Generate, reconcile and export a debt report"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| Staff loses report scope after opening a report. |"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F26-008",
+      "feature": "S2-F26",
+      "title": "Review the history of sensitive changes",
+      "persona": "Finance Staff or Accommodation Staff",
+      "wbs": [
+        "2.08"
+      ],
+      "spec_path": "specs/026-frontend-s2-notices-reports/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.08,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Review the trail of sensitive changes"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| NOT-Q04 |"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F27-001",
+      "feature": "S2-F27",
+      "title": "Open the Finance pages",
+      "persona": "Finance Staff",
+      "wbs": [
+        "2.06"
+      ],
+      "spec_path": "specs/027-frontend-s2-billing/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.2 Actors and access"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q01 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-49 |"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F27-002",
+      "feature": "S2-F27",
+      "title": "Keep meters and their rooms",
+      "persona": "Finance Staff",
+      "wbs": [
+        "2.06"
+      ],
+      "spec_path": "specs/027-frontend-s2-billing/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Capture, import and validate meter readings"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q01 |"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F27-003",
+      "feature": "S2-F27",
+      "title": "Keep utility tariffs",
+      "persona": "Finance Staff",
+      "wbs": [
+        "2.06"
+      ],
+      "spec_path": "specs/027-frontend-s2-billing/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q03 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Prepare and reconcile monthly charges"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F27-004",
+      "feature": "S2-F27",
+      "title": "Import readings from a file",
+      "persona": "Finance Staff",
+      "wbs": [
+        "2.06"
+      ],
+      "spec_path": "specs/027-frontend-s2-billing/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Capture, import and validate meter readings"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q01 |"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F27-005",
+      "feature": "S2-F27",
+      "title": "Enter readings by hand",
+      "persona": "Finance Staff",
+      "wbs": [
+        "2.06"
+      ],
+      "spec_path": "specs/027-frontend-s2-billing/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Capture, import and validate meter readings"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q01 |"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F27-006",
+      "feature": "S2-F27",
+      "title": "Prepare the month and review it",
+      "persona": "Finance Staff",
+      "wbs": [
+        "2.06"
+      ],
+      "spec_path": "specs/027-frontend-s2-billing/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Prepare and reconcile monthly charges"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q02 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q04 |"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F27-007",
+      "feature": "S2-F27",
+      "title": "Issue the invoices",
+      "persona": "Finance Staff",
+      "wbs": [
+        "2.06"
+      ],
+      "spec_path": "specs/027-frontend-s2-billing/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Issue monthly invoices and recover a run"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q04 |"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F27-008",
+      "feature": "S2-F27",
+      "title": "Read issued invoices",
+      "persona": "Finance Staff",
+      "wbs": [
+        "2.06"
+      ],
+      "spec_path": "specs/027-frontend-s2-billing/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Adjust issued charges and calculate debt"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q05 |"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F27-009",
+      "feature": "S2-F27",
+      "title": "Read balances at a past time",
+      "persona": "Finance Staff",
+      "wbs": [
+        "2.06"
+      ],
+      "spec_path": "specs/027-frontend-s2-billing/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Adjust issued charges and calculate debt"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q05 |"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F27-010",
+      "feature": "S2-F27",
+      "title": "Read and correct readings",
+      "persona": "Finance Staff",
+      "wbs": [
+        "2.06"
+      ],
+      "spec_path": "specs/027-frontend-s2-billing/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Capture, import and validate meter readings"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Adjust issued charges and calculate debt"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q05 |"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F27-011",
+      "feature": "S2-F27",
+      "title": "Replace a meter",
+      "persona": "Finance Staff",
+      "wbs": [
+        "2.06"
+      ],
+      "spec_path": "specs/027-frontend-s2-billing/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Capture, import and validate meter readings"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F27-012",
+      "feature": "S2-F27",
+      "title": "Change a future tariff",
+      "persona": "Finance Staff",
+      "wbs": [
+        "2.06"
+      ],
+      "spec_path": "specs/027-frontend-s2-billing/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q03 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Prepare and reconcile monthly charges"
+        }
+      ]
+    },
+    {
+      "id": "US-S2-F27-013",
+      "feature": "S2-F27",
+      "title": "Follow a month result and post a linked correction",
+      "persona": "Finance Staff",
+      "wbs": [
+        "2.06"
+      ],
+      "spec_path": "specs/027-frontend-s2-billing/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Adjust issued charges and calculate debt"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q05 |"
         }
       ]
     }
@@ -28452,6 +29382,2792 @@
         }
       ],
       "basis_reason": "WBS 3.04 deliverable/acceptance (and 2.09 where cited); system acceptance has no BR."
+    },
+    {
+      "id": "AC-S2-F25-001-01",
+      "story_id": "US-S2-F25-001",
+      "kind": "positive",
+      "given_when_then": "Given a signed-out visitor on \"Đăng nhập\", When they choose \"Quên mật khẩu?\", enter an email and send, Then `POST /api/auth/password-reset-requests` `{email}` is sent and, on 202, the page shows one fixed message: if the account can use this, an email is on its way. The old text that says to contact the dormitory office is gone.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [
+        "BR-AUTH-187"
+      ],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.16 Confirmed self-service Forgot password scope"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.18 Confirmed reset-link lifecycle"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.19 Confirmed sessions after successful self-service reset"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.20 Confirmed recovery eligibility and public response"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-187 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F25-001-02",
+      "story_id": "US-S2-F25-001",
+      "kind": "negative",
+      "given_when_then": "Given the request form, When the email is blank or not an email address, Then the error shows at the field and nothing is sent. Every email that is sent gets the same 202 message, so the page never says whether an account exists. On 429 `RATE_LIMITED` the page says to try again later, with the seconds of `Retry-After` when present.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [
+        "BR-AUTH-187"
+      ],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.16 Confirmed self-service Forgot password scope"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.18 Confirmed reset-link lifecycle"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.19 Confirmed sessions after successful self-service reset"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.20 Confirmed recovery eligibility and public response"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-187 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F25-001-03",
+      "story_id": "US-S2-F25-001",
+      "kind": "positive",
+      "given_when_then": "Given a link `/reset-password?token=…`, When the page opens and the user enters a new password twice and confirms, Then the token is removed from the address at once and kept only in memory, `POST /api/auth/password-resets` `{token, newPassword}` is sent, and on 204 the page says the password was changed and that every device was signed out, with a link to \"Đăng nhập\". Any signed-in state held by this browser is dropped.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [
+        "BR-AUTH-187"
+      ],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.16 Confirmed self-service Forgot password scope"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.18 Confirmed reset-link lifecycle"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.19 Confirmed sessions after successful self-service reset"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.20 Confirmed recovery eligibility and public response"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-187 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F25-001-04",
+      "story_id": "US-S2-F25-001",
+      "kind": "negative",
+      "given_when_then": "Given the reset page, When there is no token, or the answer is 409 `LINK_UNUSABLE`, Then the page says the link can no longer be used and links to \"Quên mật khẩu\". A password outside 8 to 64 characters or a mismatch is refused before sending; 400 `VALIDATION_FAILED` on `newPassword` (`TOO_SHORT`, `TOO_LONG`, `COMMON`) shows at the field and the same token can be sent again. The token is never written to storage or logs.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [
+        "BR-AUTH-187"
+      ],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.16 Confirmed self-service Forgot password scope"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.18 Confirmed reset-link lifecycle"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.19 Confirmed sessions after successful self-service reset"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.20 Confirmed recovery eligibility and public response"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-187 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F25-002-01",
+      "story_id": "US-S2-F25-002",
+      "kind": "positive",
+      "given_when_then": "Given a signed-out visitor on \"Xin mật khẩu tạm mới\", When they enter an email and send, Then `POST /api/auth/temporary-password/replacement-requests` `{email}` is sent and, on 202, the page shows the same fixed message for every email.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [
+        "BR-AUTH-193"
+      ],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.5 Request a replacement temporary-password email"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.4 Confirmed temporary-password expiry"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.5 Confirmed reissue after email failure or expiry, 24/11/2026"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "| ACC-Q05 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-193 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F25-002-02",
+      "story_id": "US-S2-F25-002",
+      "kind": "positive",
+      "given_when_then": "Given a link `/temporary-password/confirm?token=…`, When the page opens, Then the token is removed from the address and nothing is sent yet. When the user presses \"Xác nhận\", `POST /api/auth/temporary-password/confirmations` `{token}` is sent and, on 202, the page says that a new temporary password was emailed, with a link to \"Đăng nhập\".",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [
+        "BR-AUTH-193"
+      ],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.5 Request a replacement temporary-password email"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.4 Confirmed temporary-password expiry"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.5 Confirmed reissue after email failure or expiry, 24/11/2026"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "| ACC-Q05 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-193 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F25-002-03",
+      "story_id": "US-S2-F25-002",
+      "kind": "negative",
+      "given_when_then": "Given either page, When there is no token, the answer is 409 `LINK_UNUSABLE`, or 429 `RATE_LIMITED`, Then the page shows the matching message: an unusable link offers a new request; a rate limit says to try again later. An invalid email is refused before sending.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [
+        "BR-AUTH-193"
+      ],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.5 Request a replacement temporary-password email"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.4 Confirmed temporary-password expiry"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.5 Confirmed reissue after email failure or expiry, 24/11/2026"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "| ACC-Q05 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-193 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F25-002-04",
+      "story_id": "US-S2-F25-002",
+      "kind": "negative",
+      "given_when_then": "Given a user on \"Đổi mật khẩu\" whose temporary password has expired, When `POST /api/me/password` answers 400 with `currentPassword` `EXPIRED`, Then the field says the temporary password has expired, not that it is wrong, and links to \"Xin mật khẩu tạm mới\".",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [
+        "BR-AUTH-193"
+      ],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.5 Request a replacement temporary-password email"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.4 Confirmed temporary-password expiry"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.5 Confirmed reissue after email failure or expiry, 24/11/2026"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "| ACC-Q05 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-193 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F25-003-01",
+      "story_id": "US-S2-F25-003",
+      "kind": "positive",
+      "given_when_then": "Given a signed-out visitor on \"Đăng nhập\", When they press \"Đăng nhập bằng Google\", Then `POST /api/auth/google/sign-in-requests` is sent once and the browser goes to the returned `authorizationUrl`.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [
+        "BR-AUTH-76",
+        "BR-AUTH-180"
+      ],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Link personal Google identity"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "Do not match accounts by email."
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-76 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-180 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F25-003-02",
+      "story_id": "US-S2-F25-003",
+      "kind": "positive",
+      "given_when_then": "Given the browser comes back to `/google/result?outcome=signed-in`, When the page loads, Then the session is read with `GET /api/me` as after a password sign-in and the user lands on the page their gate or role gives. Without a session the page says that sign-in failed.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [
+        "BR-AUTH-76",
+        "BR-AUTH-180"
+      ],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Link personal Google identity"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "Do not match accounts by email."
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-76 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-180 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F25-003-03",
+      "story_id": "US-S2-F25-003",
+      "kind": "negative",
+      "given_when_then": "Given the browser comes back with `outcome=failed`, When the `reason` is `NOT_LINKED`, `NOT_ELIGIBLE`, `CANCELLED`, `GOOGLE_FAILED`, `REQUEST_INVALID` or anything else, Then a fixed text for that reason (a general one for an unknown value) shows with a way back to \"Đăng nhập\", nothing from the address is printed, the parameters are removed, and no session is assumed.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [
+        "BR-AUTH-76",
+        "BR-AUTH-180"
+      ],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Link personal Google identity"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "Do not match accounts by email."
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-76 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-180 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F25-003-04",
+      "story_id": "US-S2-F25-003",
+      "kind": "negative",
+      "given_when_then": "Given the sign-in request is refused, When the answer is 409 `GOOGLE_NOT_CONFIGURED` or 429 `RATE_LIMITED`, Then for the first the button is hidden and a notice says Google sign-in is not available; for the second the page says to try again later. Password sign-in keeps working.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [
+        "BR-AUTH-76",
+        "BR-AUTH-180"
+      ],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Link personal Google identity"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "Do not match accounts by email."
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-76 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-180 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F25-004-01",
+      "story_id": "US-S2-F25-004",
+      "kind": "positive",
+      "given_when_then": "Given a signed-in user without a gate, not yet linked, with `available` true, When they open \"Liên kết Google\" and press \"Liên kết\", Then `GET /api/me/google-identity` gave the status, `POST /api/me/google-identity/link-requests` is sent and the browser goes to the returned `authorizationUrl`.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [
+        "BR-AUTH-177",
+        "BR-AUTH-178",
+        "BR-AUTH-179"
+      ],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Link personal Google identity"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-177 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-178 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-179 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F25-004-02",
+      "story_id": "US-S2-F25-004",
+      "kind": "positive",
+      "given_when_then": "Given the browser comes back to `/google/result?outcome=linked`, When the page loads, Then it says the Google account is linked, links back to \"Liên kết Google\", and the status is read again.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [
+        "BR-AUTH-177",
+        "BR-AUTH-178",
+        "BR-AUTH-179"
+      ],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Link personal Google identity"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-177 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-178 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-179 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F25-004-03",
+      "story_id": "US-S2-F25-004",
+      "kind": "negative",
+      "given_when_then": "Given a link that cannot be made, When the callback reason is `ALREADY_LINKED` or `IDENTITY_IN_USE`, or the link request answers 409 `GOOGLE_ALREADY_LINKED` or `GOOGLE_NOT_CONFIGURED`, Then the matching text shows and the status is read again; nothing else changes.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [
+        "BR-AUTH-177",
+        "BR-AUTH-178",
+        "BR-AUTH-179"
+      ],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Link personal Google identity"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-177 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-178 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-179 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F25-004-04",
+      "story_id": "US-S2-F25-004",
+      "kind": "negative",
+      "given_when_then": "Given an account that is linked, or `available` false, When the card is shown, Then a linked account shows the link time and offers no unlink and no second link; with `available` false and no link, no button shows and the page says Google is not available.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [
+        "BR-AUTH-177",
+        "BR-AUTH-178",
+        "BR-AUTH-179"
+      ],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Link personal Google identity"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-177 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-178 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-179 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F25-005-01",
+      "story_id": "US-S2-F25-005",
+      "kind": "positive",
+      "given_when_then": "Given a System Administrator on \"Tài khoản cán bộ\", When the page loads or filters change, Then `GET /api/staff-accounts` is called with `fullName`, `email`, `role`, `status`, `page` and `size`, and the table shows name, email, roles and status, with the total and paging. The filters and page are kept in the address. Loading, empty and error states exist.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.6 Browse and filter the staff administration directory"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.11 Confirmed directory filter behavior"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Browse the staff administration directory |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F25-005-02",
+      "story_id": "US-S2-F25-005",
+      "kind": "negative",
+      "given_when_then": "Given a signed-in user without the System Administrator role, When they look at the menu or open the address, Then there is no menu entry, the page shows the forbidden state and no staff account request is made.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.6 Browse and filter the staff administration directory"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.11 Confirmed directory filter behavior"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Browse the staff administration directory |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F25-005-03",
+      "story_id": "US-S2-F25-005",
+      "kind": "positive",
+      "given_when_then": "Given a row of the list, When the administrator opens it, Then a detail panel shows that row's name, email, roles and status, with the actions allowed for it. It closes back to the same filtered page.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.6 Browse and filter the staff administration directory"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.11 Confirmed directory filter behavior"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Browse the staff administration directory |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F25-006-01",
+      "story_id": "US-S2-F25-006",
+      "kind": "positive",
+      "given_when_then": "Given the create form with a full name, an email and at least one staff role, When the administrator sends it, Then `POST /api/staff-accounts` `{fullName, email, roles}` is sent and, on 201, `temporaryPassword` and `expiresAt` show once, with the note that it was also emailed. After closing, the password is in no state, cache, storage or address, and the list is read again.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [
+        "BR-AUTH-41",
+        "BR-AUTH-202",
+        "BR-AUTH-204"
+      ],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Create staff account"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.2 Confirmed initial-password delivery"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-41 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-202 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-204 |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Create/administer staff accounts and assign staff roles |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F25-006-02",
+      "story_id": "US-S2-F25-006",
+      "kind": "negative",
+      "given_when_then": "Given the create form, When a field is missing or too long, no role is chosen, or the answer is 400 `VALIDATION_FAILED` or 409 `EMAIL_ALREADY_USED`, Then the error shows at the field (the email field for `EMAIL_ALREADY_USED`), the typed values stay and no password shows. The Student role is not offered.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [
+        "BR-AUTH-41",
+        "BR-AUTH-202",
+        "BR-AUTH-204"
+      ],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Create staff account"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.2 Confirmed initial-password delivery"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-41 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-202 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-204 |"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Create/administer staff accounts and assign staff roles |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F25-007-01",
+      "story_id": "US-S2-F25-007",
+      "kind": "positive",
+      "given_when_then": "Given the detail panel of a staff account, When the administrator picks a new set of roles, gives a reason (1 to 500 characters) and confirms, Then `PUT /api/staff-accounts/{accountId}/roles` `{roles, reason}` is sent; on 200 with `changed` true the panel and list show the new roles and a note says the account must sign in again.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [
+        "BR-AUTH-31",
+        "BR-AUTH-65",
+        "BR-AUTH-66"
+      ],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Assign or revoke staff roles"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.6 Confirmed mandatory administrator reasons"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-31 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-65 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-66 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F25-007-02",
+      "story_id": "US-S2-F25-007",
+      "kind": "negative",
+      "given_when_then": "Given the role form, When no role or no reason is given, or the answer is `changed` false, 409 `LAST_ADMINISTRATOR`, 400 with `accountId` `NOT_STAFF`, or 404 `NOT_FOUND`, Then missing input is refused before sending; `changed` false says nothing changed; each refusal shows its own text and the list is read again.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [
+        "BR-AUTH-31",
+        "BR-AUTH-65",
+        "BR-AUTH-66"
+      ],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Assign or revoke staff roles"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.6 Confirmed mandatory administrator reasons"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-31 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-65 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-66 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F25-007-03",
+      "story_id": "US-S2-F25-007",
+      "kind": "positive",
+      "given_when_then": "Given an administrator changing their own roles, When the change succeeds and their session is ended by the server, Then the app returns to \"Đăng nhập\" through the usual expired-session handling, with no retry of the change.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [
+        "BR-AUTH-31",
+        "BR-AUTH-65",
+        "BR-AUTH-66"
+      ],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Assign or revoke staff roles"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.6 Confirmed mandatory administrator reasons"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-31 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-65 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-66 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F25-008-01",
+      "story_id": "US-S2-F25-008",
+      "kind": "positive",
+      "given_when_then": "Given the detail panel of a staff account, When the administrator deactivates or reactivates it with a reason, Then `POST /api/accounts/{accountId}/deactivate` or `/reactivate` `{reason}` is sent, the status updates, and `changed` false says it already was in that state.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [
+        "BR-AUTH-192"
+      ],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Deactivate, reactivate or reset credentials"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.3 Confirmed reset-password delivery"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.6 Confirmed mandatory administrator reasons"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-192 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F25-008-02",
+      "story_id": "US-S2-F25-008",
+      "kind": "positive",
+      "given_when_then": "Given a student page \"Sinh viên\" opened by a System Administrator, When they archive, reactivate or reset the password, Then the dialog requires a reason and each call sends `{reason}`; a reset (also offered on a staff account) calls `POST /api/accounts/{accountId}/password-reset`, shows `temporaryPassword` and `expiresAt` once and says it was also emailed.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [
+        "BR-AUTH-192"
+      ],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Deactivate, reactivate or reset credentials"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.3 Confirmed reset-password delivery"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.6 Confirmed mandatory administrator reasons"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-192 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F25-008-03",
+      "story_id": "US-S2-F25-008",
+      "kind": "negative",
+      "given_when_then": "Given any of these dialogs, When the reason is blank or over 500 characters, or the answer is 409 `LAST_ADMINISTRATOR`, 404 `NOT_FOUND` or 403 `FORBIDDEN`, Then a bad reason is refused before sending; a refusal shows its text and the account is read again. Reset is never offered for one's own account.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [
+        "BR-AUTH-192"
+      ],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Deactivate, reactivate or reset credentials"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.3 Confirmed reset-password delivery"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.6 Confirmed mandatory administrator reasons"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-192 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F25-009-01",
+      "story_id": "US-S2-F25-009",
+      "kind": "positive",
+      "given_when_then": "Given an Accommodation Staff member on \"Phân công tòa nhà\", When the page loads or filters change, Then `GET /api/staff-building-access` is called with `fullName`, `email`, `status`, `building`, `page` and `size`, and each row shows name, email, status and building codes, with paging and loading, empty and error states.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.7 Assign or remove Accommodation Staff building access"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.15 Confirmed building-assignment screen"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.23 Adopted facilities/accommodation split"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Assign/remove another Accommodation Staff member's building access |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F25-009-02",
+      "story_id": "US-S2-F25-009",
+      "kind": "negative",
+      "given_when_then": "Given a user without the Accommodation Staff role, Housing Manager and System Administrator included, When they look at the menu or open the address, Then there is no menu entry, the page shows the forbidden state and no request is made. The signed-in member's own row offers no edit.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.7 Assign or remove Accommodation Staff building access"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.15 Confirmed building-assignment screen"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.23 Adopted facilities/accommodation split"
+        },
+        {
+          "path": "backend/docs/ba/access-control-matrix.md",
+          "locator": "| Assign/remove another Accommodation Staff member's building access |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F25-010-01",
+      "story_id": "US-S2-F25-010",
+      "kind": "positive",
+      "given_when_then": "Given another member's row, When the signed-in member ticks or clears buildings, gives a reason and confirms, Then `PUT /api/staff-building-access/{accountId}` `{add, remove, reason}` is sent with only the differences; on 200 the row shows the new codes and `changed` false says nothing changed.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.13 Confirmed building-change reasons and immediate effect"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.24 Building assignments for other staff only"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F25-010-02",
+      "story_id": "US-S2-F25-010",
+      "kind": "negative",
+      "given_when_then": "Given the building dialog, When nothing differs or the reason is blank or too long, or the answer is 403 `SELF_ASSIGNMENT`, 409 `NOT_ACCOMMODATION_STAFF`, 404 `NOT_FOUND` or 400 `VALIDATION_FAILED` (`add` or `remove` `REFERENCE_NOT_FOUND`), Then nothing is sent for the first two; each refusal shows its own text and the list and buildings are read again.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.13 Confirmed building-change reasons and immediate effect"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Account_Profile_Administration_Business_Process_Specification_v0.1.md",
+          "locator": "### 5.24 Building assignments for other staff only"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F26-001-01",
+      "story_id": "US-S2-F26-001",
+      "kind": "positive",
+      "given_when_then": "Given a student with an approved profile, When they open \"Thông báo\", Then `GET /api/me/notices?page&size` lists their notices, newest first, with paging: the text for the kind, the creation time and whether it is read. Without any notice, the page says that there is none.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.08,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Create, read and recover notices"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| BA decision: BR-S2-NOT-02 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F26-001-02",
+      "story_id": "US-S2-F26-001",
+      "kind": "positive",
+      "given_when_then": "Given such a student anywhere in the app, When the shell loads and then every 60 seconds while the tab is visible, Then `GET /api/me/notices?page=0&size=1` is sent with `X-Background-Request: true` and the \"Thông báo\" menu entry shows `unreadCount`. At zero no number shows.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.08,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Create, read and recover notices"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| BA decision: BR-S2-NOT-02 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F26-001-03",
+      "story_id": "US-S2-F26-001",
+      "kind": "negative",
+      "given_when_then": "Given a failed list request, When \"Thông báo\" is shown, Then an error with a retry button shows, not an empty list. A failed count request shows no number and no error.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.08,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Create, read and recover notices"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| BA decision: BR-S2-NOT-02 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F26-001-04",
+      "story_id": "US-S2-F26-001",
+      "kind": "negative",
+      "given_when_then": "Given a staff account, or a student whose profile is not approved, When they use the app, Then there is no \"Thông báo\" entry and `/api/me/notices` is not requested. A staff account that opens the address sees the forbidden page.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.08,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Create, read and recover notices"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| BA decision: BR-S2-NOT-02 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F26-002-01",
+      "story_id": "US-S2-F26-002",
+      "kind": "positive",
+      "given_when_then": "Given a notice whose record has a page, When the student opens it, Then `POST /api/me/notices/{noticeId}/open` is sent and the app goes to the page for the returned `recordType` and `recordRef` (plan.md, notice targets). The count is read again.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.08,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Create, read and recover notices"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| BA decision: BR-S2-NOT-02 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F26-002-02",
+      "story_id": "US-S2-F26-002",
+      "kind": "positive",
+      "given_when_then": "Given an unread notice, When the student chooses \"Đánh dấu đã đọc\", Then `POST /api/me/notices/{noticeId}/read` is sent, and the notice and the count show it as read.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.08,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Create, read and recover notices"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| BA decision: BR-S2-NOT-02 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F26-002-03",
+      "story_id": "US-S2-F26-002",
+      "kind": "positive",
+      "given_when_then": "Given a notice whose `recordType` has no page, When the student opens it, Then it is marked read through the same open request, the student stays on the list and a text says that the record has no page yet, with its reference.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.08,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Create, read and recover notices"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| BA decision: BR-S2-NOT-02 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F26-002-04",
+      "story_id": "US-S2-F26-002",
+      "kind": "negative",
+      "given_when_then": "Given a notice that no longer exists or is not the caller's, When open or mark read answers `NOT_FOUND`, Then a \"not found\" message shows and the list and count are read again. No link is followed.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.08,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Create, read and recover notices"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| BA decision: BR-S2-NOT-02 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F26-003-01",
+      "story_id": "US-S2-F26-003",
+      "kind": "positive",
+      "given_when_then": "Given a student on \"Thông báo\", When the page loads, Then `GET /api/me/notification-preference` sets the \"Nhận email thông báo\" switch from `businessEmails`. A text says that in-app notices are always kept and that account emails such as password recovery are not affected.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.08,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| NOT-Q02 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| A student opts out of business emails before an eligible reminder. |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F26-003-02",
+      "story_id": "US-S2-F26-003",
+      "kind": "positive",
+      "given_when_then": "Given the loaded switch, When the student changes it, Then `PUT /api/me/notification-preference` is sent with a boolean `businessEmails` and the switch shows the returned value with a saved message.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.08,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| NOT-Q02 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| A student opts out of business emails before an eligible reminder. |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F26-003-03",
+      "story_id": "US-S2-F26-003",
+      "kind": "negative",
+      "given_when_then": "Given a change, When it fails with `VALIDATION_FAILED`, `FORBIDDEN` or no network, Then the switch keeps the stored value and the error shows. While the preference is not loaded, the switch cannot be used.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.08,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| NOT-Q02 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| A student opts out of business emails before an eligible reminder. |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F26-004-01",
+      "story_id": "US-S2-F26-004",
+      "kind": "positive",
+      "given_when_then": "Given Finance Staff or Accommodation Staff, When they open \"Thư gửi lỗi\", Then `GET /api/notice-failures?team&page&size` is sent with `team` `FINANCE` or `ACCOMMODATION` for their role and lists, in the returned order, the notice kind, record type and reference, attempts, last error class and failure time. No email address shows. An empty queue says so.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.08,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Create, read and recover notices"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| An enabled channel exhausts three delivery attempts. |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F26-004-02",
+      "story_id": "US-S2-F26-004",
+      "kind": "positive",
+      "given_when_then": "Given an account with both roles, When they switch team, Then the other `team` is requested from page 0.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.08,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Create, read and recover notices"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| An enabled channel exhausts three delivery attempts. |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F26-004-03",
+      "story_id": "US-S2-F26-004",
+      "kind": "negative",
+      "given_when_then": "Given an account with neither role, When it opens the address, Then the forbidden page shows and nothing is requested. A `FORBIDDEN` or `VALIDATION_FAILED` answer shows its message, not an empty queue.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.08,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Create, read and recover notices"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| An enabled channel exhausts three delivery attempts. |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F26-005-01",
+      "story_id": "US-S2-F26-005",
+      "kind": "positive",
+      "given_when_then": "Given a listed failure, When staff confirm \"Gửi lại\", Then `POST /api/notice-failures/{deliveryId}/retry` is sent once, the answer `PENDING` says that the email waits for the next run, and the queue is read again.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.08,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| An enabled channel exhausts three delivery attempts. |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.2 Actors and access"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F26-005-02",
+      "story_id": "US-S2-F26-005",
+      "kind": "positive",
+      "given_when_then": "Given a delivery that is no longer failed, When the retry answers `SENT`, `PENDING` or `SUPPRESSED` or `FAILED`, Then the message for that status shows and the queue is read again.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.08,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| An enabled channel exhausts three delivery attempts. |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.2 Actors and access"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F26-005-03",
+      "story_id": "US-S2-F26-005",
+      "kind": "negative",
+      "given_when_then": "Given a retry, When it answers `NOT_FOUND` or `FORBIDDEN`, or the network fails, Then the message shows, the queue is read again and nothing is retried by itself. While a retry runs, the button cannot be pressed again.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.08,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| An enabled channel exhausts three delivery attempts. |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.2 Actors and access"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F26-006-01",
+      "story_id": "US-S2-F26-006",
+      "kind": "positive",
+      "given_when_then": "Given Finance Staff, When they open \"Báo cáo công nợ\", Then `GET /api/finance/debt-report` shows the report time (`reference`, Vietnam time), the totals `outstanding`, `overdue` and `credit`, and the rows with every field of the contract, amounts in VND. No rows gives an empty state.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.08,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Generate, reconcile and export a debt report"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| NOT-Q03 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F26-006-02",
+      "story_id": "US-S2-F26-006",
+      "kind": "positive",
+      "given_when_then": "Given a shown report, When staff set a report time, billing month, balance status or a row's student, Then the request carries `reference`, `billingMonth`, `status`, `studentId` (the row's `studentAccountId`) and page 0. A change of page keeps the same `reference` and filters.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.08,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Generate, reconcile and export a debt report"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| NOT-Q03 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F26-006-03",
+      "story_id": "US-S2-F26-006",
+      "kind": "positive",
+      "given_when_then": "Given a report with `flags`, When it is shown, Then a warning lists each flag (the invoice or the whole report, incomplete or unreconciled, with its reasons) and says that totals are not reliable and no CSV can be made. A student without a label shows the account id.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.08,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Generate, reconcile and export a debt report"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| NOT-Q03 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F26-006-04",
+      "story_id": "US-S2-F26-006",
+      "kind": "negative",
+      "given_when_then": "Given the report page, When the backend answers `VALIDATION_FAILED` (report time in the future), Then the error shows at the filters and no older result is presented as the answer. A role other than `FINANCE_STAFF` gets no menu entry and the forbidden page.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.08,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Generate, reconcile and export a debt report"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| NOT-Q03 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F26-007-01",
+      "story_id": "US-S2-F26-007",
+      "kind": "positive",
+      "given_when_then": "Given a shown report without flags, When staff choose \"Xuất CSV\", Then `GET /api/finance/debt-report.csv` is sent with the shown `reference`, filters and `resultFingerprint` as `fingerprint`, and the file is saved, not opened in the page.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.08,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Generate, reconcile and export a debt report"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| Staff loses report scope after opening a report. |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F26-007-02",
+      "story_id": "US-S2-F26-007",
+      "kind": "negative",
+      "given_when_then": "Given an export, When it answers `REPORT_CHANGED`, Then the message asks to load the report again, offers that action (same filters) and saves no file.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.08,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Generate, reconcile and export a debt report"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| Staff loses report scope after opening a report. |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F26-007-03",
+      "story_id": "US-S2-F26-007",
+      "kind": "negative",
+      "given_when_then": "Given a report with flags, When it is shown, Then \"Xuất CSV\" is disabled with the reason. When an export answers `REPORT_INCOMPLETE`, `FORBIDDEN` or `VALIDATION_FAILED`, or fails on the network, Then its message shows and no file is saved.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.08,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Generate, reconcile and export a debt report"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| Staff loses report scope after opening a report. |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F26-008-01",
+      "story_id": "US-S2-F26-008",
+      "kind": "positive",
+      "given_when_then": "Given Finance Staff or Accommodation Staff, When they open \"Lịch sử thay đổi\", Then `GET /api/audit-history` is sent with their `domain` (`FINANCE` or `ACCOMMODATION`; an account with both chooses) and lists, newest first: recorded and effective time, event type, record type and reference, actor role, reason, the values before and after, and whether it corrects or is corrected by another entry.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.08,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Review the trail of sensitive changes"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| NOT-Q04 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F26-008-02",
+      "story_id": "US-S2-F26-008",
+      "kind": "positive",
+      "given_when_then": "Given the filters, When staff apply `recordType`, `recordRef`, `eventType`, `actorId`, `from` or `to`, Then the request carries them and starts without `cursor`. While `nextCursor` is set, \"Xem thêm\" sends it and appends the entries, even when a page held none.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.08,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Review the trail of sensitive changes"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| NOT-Q04 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F26-008-03",
+      "story_id": "US-S2-F26-008",
+      "kind": "positive",
+      "given_when_then": "Given a search with `recordType` and `recordRef` that returns `gaps`, When it is shown, Then each gap says which outcome, at what time, has no audit entry. Gaps show once, not per page.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.08,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Review the trail of sensitive changes"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| NOT-Q04 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F26-008-04",
+      "story_id": "US-S2-F26-008",
+      "kind": "negative",
+      "given_when_then": "Given the page, When a search answers `VALIDATION_FAILED` or `FORBIDDEN`, or fails, Then the message shows and no earlier result is presented as the answer. An account with neither role gets no menu entry and the forbidden page.",
+      "status": "draft",
+      "basis": "DECISION",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.08,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Review the trail of sensitive changes"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| NOT-Q04 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F27-001-01",
+      "story_id": "US-S2-F27-001",
+      "kind": "positive",
+      "given_when_then": "Given an account with `FINANCE_STAFF`, When they sign in, Then the menu shows \"Chốt tiền tháng\", \"Công tơ và đơn giá\", \"Chỉ số công tơ\" and \"Hóa đơn\", and each entry opens its page.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.2 Actors and access"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q01 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-49 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F27-001-02",
+      "story_id": "US-S2-F27-001",
+      "kind": "negative",
+      "given_when_then": "Given a signed-in account without `FINANCE_STAFF`, `SYSTEM_ADMINISTRATOR` included, When they open a `/tai-chinh` address, Then the menu has none of these entries, the page shows the forbidden state and no `/api/finance/` request is sent. A `FORBIDDEN` answer from any finance route shows the same state.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 1.2 Actors and access"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q01 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-04 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
+          "locator": "| BR-AUTH-49 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F27-002-01",
+      "story_id": "US-S2-F27-002",
+      "kind": "positive",
+      "given_when_then": "Given a Finance user on \"Công tơ và đơn giá\", When the page opens or the utility filter changes, Then `GET /api/finance/meters` (`page`, `size`, `sort`, `utility`) lists identifier, utility, unit and register limit (\"Chưa cấu hình\" when null). A meter opens its page with `GET /api/finance/meters/{meterId}` and its assignments from `GET /api/finance/meters/{meterId}/assignments`, each with its room, start and end in Vietnam time.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Capture, import and validate meter readings"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q01 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F27-002-02",
+      "story_id": "US-S2-F27-002",
+      "kind": "positive",
+      "given_when_then": "Given the \"Thêm công tơ\" form with utility, identifier and an optional register limit, When it is saved, Then `POST /api/finance/meters` sends `requestId`, `utility`, `identifier`, `registerLimit` (string or null) and `unit` `kWh` for `ELECTRICITY` or `m3` for `WATER`; the page of the new meter opens.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Capture, import and validate meter readings"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q01 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F27-002-03",
+      "story_id": "US-S2-F27-002",
+      "kind": "negative",
+      "given_when_then": "Given an identifier that already exists, When the form is saved, Then `409 METER_IDENTITY_CONFLICT` shows that the meter already exists, the input stays, and no second request is sent by itself. `VALIDATION_FAILED` is shown on the named fields.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Capture, import and validate meter readings"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q01 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F27-002-04",
+      "story_id": "US-S2-F27-002",
+      "kind": "positive",
+      "given_when_then": "Given a meter, a chosen room, a start, an optional end and a chosen evidence file, When \"Gán phòng\" is confirmed, Then the file goes to `POST /api/finance/evidence?kind=REPLACEMENT`, then `POST /api/finance/meters/{meterId}/assignments` sends `requestId`, `roomId`, `effectiveFrom`, `effectiveTo` (null when empty), `evidenceReference` and `expectedRevision` equal to the meter's `revision`; the list is read again.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Capture, import and validate meter readings"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q01 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F27-002-05",
+      "story_id": "US-S2-F27-002",
+      "kind": "negative",
+      "given_when_then": "Given an overlapping assignment or a changed meter, When \"Gán phòng\" is confirmed, Then `409 METER_ASSIGNMENT_CONFLICT` shows that the room or meter already has an assignment in that time or has changed, the meter and its assignments are read again, and nothing is retried by itself.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Capture, import and validate meter readings"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q01 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F27-003-01",
+      "story_id": "US-S2-F27-003",
+      "kind": "positive",
+      "given_when_then": "Given a meter with an assignment, When its page is shown, Then `GET /api/finance/utility-tariffs?meterAssignmentId=` lists the tariffs of that assignment: effective month, unit price as the server sent it, and \"Đã hủy\" when `cancelled` is true (a null price shows a dash).",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q03 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Prepare and reconcile monthly charges"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F27-003-02",
+      "story_id": "US-S2-F27-003",
+      "kind": "positive",
+      "given_when_then": "Given an assignment, an effective month and a unit price, When \"Thêm đơn giá\" is saved, Then `POST /api/finance/utility-tariffs` sends `requestId`, `meterAssignmentId`, `expectedRevision` equal to the assignment's `revision`, `utility`, `effectiveMonth` as `YYYY-MM-01` and `unitPrice` as the typed decimal string (up to 12 integer and 6 fraction digits, zero allowed).",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q03 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Prepare and reconcile monthly charges"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F27-003-03",
+      "story_id": "US-S2-F27-003",
+      "kind": "negative",
+      "given_when_then": "Given a month the server does not accept, a month that already has a tariff, or a changed assignment, When the tariff is saved, Then `409 TARIFF_CONFLICT` shows that the month cannot take this tariff (past, protected or already set), `409 REVISION_CONFLICT` reloads the assignments, and `VALIDATION_FAILED` is shown on the form. The typed values stay.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q03 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Prepare and reconcile monthly charges"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F27-004-01",
+      "story_id": "US-S2-F27-004",
+      "kind": "positive",
+      "given_when_then": "Given a UTF-8 CSV file of at most 5 MiB with the header `meterId,observedAt,registerValue,unit,evidenceReference`, When it is chosen on \"Chỉ số công tơ\" and sent, Then `POST /api/finance/evidence?kind=READING_SOURCE&requestId=` sends the file as `text/csv`, then `POST /api/finance/meter-imports` sends `requestId` and `sourceReference` without `rows`, and the import report opens at its own address.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Capture, import and validate meter readings"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q01 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F27-004-02",
+      "story_id": "US-S2-F27-004",
+      "kind": "positive",
+      "given_when_then": "Given an import report, When it is shown, Then `GET /api/finance/meter-imports/{importId}` gives the counts (total, valid, duplicate, exception) and `GET /api/finance/meter-imports/{importId}/rows` lists every row, paged, with its row number, status and reason in Vietnamese.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Capture, import and validate meter readings"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q01 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F27-004-03",
+      "story_id": "US-S2-F27-004",
+      "kind": "positive",
+      "given_when_then": "Given a report with no exception row and `accepted` false, When \"Chấp nhận\" is confirmed, Then `POST /api/finance/meter-imports/{importId}/accept` sends `requestId` and `expectedRevision` equal to the report's `revision`; the report shows accepted and the reading list is read again.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Capture, import and validate meter readings"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q01 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F27-004-04",
+      "story_id": "US-S2-F27-004",
+      "kind": "negative",
+      "given_when_then": "Given a report with at least one exception row, When it is shown, Then \"Chấp nhận\" is not offered. The user can send a corrected file, which calls `POST /api/finance/meter-imports/{importId}/resubmissions` with `requestId`, the new `sourceReference` and `parentImportId`, and opens the new report.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Capture, import and validate meter readings"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q01 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F27-004-05",
+      "story_id": "US-S2-F27-004",
+      "kind": "negative",
+      "given_when_then": "Given a file over 5 MiB, empty, or not CSV, or a refusal by the server, When it is chosen or sent, Then a too large or wrong file is refused before any request; `VALIDATION_FAILED` from upload or staging is shown with the file kept; `409 REVISION_CONFLICT` on accept reloads the report.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Capture, import and validate meter readings"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q01 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F27-004-06",
+      "story_id": "US-S2-F27-004",
+      "kind": "positive",
+      "given_when_then": "Given the supporting file for the readings (`text/csv`, `text/plain` or `application/json`), When it is uploaded with \"Tải tệp chứng từ\", Then `POST /api/finance/evidence?kind=READING_SOURCE` answers its `id`, which the page shows with a copy button for the `evidenceReference` column.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Capture, import and validate meter readings"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q01 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F27-004-07",
+      "story_id": "US-S2-F27-004",
+      "kind": "positive",
+      "given_when_then": "Given a file uploaded in this visit, When \"Tải về\" is pressed, Then `GET /api/finance/evidence/{evidenceId}/content` returns the bytes, which are saved as a file and never rendered in the page; `NOT_FOUND` shows that the file is not available.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Capture, import and validate meter readings"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q01 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F27-005-01",
+      "story_id": "US-S2-F27-005",
+      "kind": "positive",
+      "given_when_then": "Given rows of meter, observed time (Vietnam time), register value and one chosen supporting file, When \"Gửi kiểm tra\" is pressed, Then the supporting file is uploaded, then a JSON array of exactly `meterId`, `observedAt`, `registerValue`, `unit`, `evidenceReference` (all strings) is uploaded as `application/json` `READING_SOURCE`, then `POST /api/finance/meter-imports` sends the same array as `rows` with that `sourceReference`; the report of AC-S2-F27-004-02 opens. At most 500 rows.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Capture, import and validate meter readings"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q01 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F27-005-02",
+      "story_id": "US-S2-F27-005",
+      "kind": "negative",
+      "given_when_then": "Given a row with a missing value or a register value outside the decimal pattern, When \"Gửi kiểm tra\" is pressed, Then the row is marked and no request is sent. Server row reasons appear in the report and nothing is accepted by itself.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Capture, import and validate meter readings"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q01 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F27-006-01",
+      "story_id": "US-S2-F27-006",
+      "kind": "positive",
+      "given_when_then": "Given an ended month and students chosen from `GET /api/students` (1 to 250, searched by name or student number), When \"Tính thử\" is pressed, Then `POST /api/finance/billing-batches` sends `billingMonth` as `YYYY-MM-01`, `studentAccountIds` and `requestId`; the address keeps the batch id and the review table shows per student the state, lines, total and reasons exactly as the server sent them.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Prepare and reconcile monthly charges"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q02 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q04 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F27-006-02",
+      "story_id": "US-S2-F27-006",
+      "kind": "positive",
+      "given_when_then": "Given an address with a batch id, When the page is opened or reloaded, Then `GET /api/finance/billing-batches/{batchId}` shows the month, prepared time, `ready` and `stale`; the line of a student expands to its calculation (quantity, unit, unit price, nights, month days, rounding) without any recomputation.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Prepare and reconcile monthly charges"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q02 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q04 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F27-006-03",
+      "story_id": "US-S2-F27-006",
+      "kind": "negative",
+      "given_when_then": "Given a batch where a case is incomplete, or `ready` false, or `stale` true, When it is shown, Then the incomplete cases are listed first with their reasons in Vietnamese, \"Phát hành\" is disabled with the cause, and \"Tính lại\" prepares the same selection with a new `requestId`.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Prepare and reconcile monthly charges"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q02 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q04 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F27-006-04",
+      "story_id": "US-S2-F27-006",
+      "kind": "negative",
+      "given_when_then": "Given a month that has not ended, no student, or more than 250, When \"Tính thử\" is pressed, Then an empty or too large selection is refused before any request, and `VALIDATION_FAILED` on `billingMonth` shows that the month has not ended.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Prepare and reconcile monthly charges"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q02 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q04 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F27-006-05",
+      "story_id": "US-S2-F27-006",
+      "kind": "negative",
+      "given_when_then": "Given a preparation that meets a concurrent change, When the server answers `409 CONCURRENT_RETRY` or the request has no answer, Then the page offers \"Thử lại\", which sends the same body with the same `requestId`; `409 IDEMPOTENCY_CONFLICT` discards that id and asks the user to start again.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Prepare and reconcile monthly charges"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q02 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q04 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F27-007-01",
+      "story_id": "US-S2-F27-007",
+      "kind": "positive",
+      "given_when_then": "Given a ready, not stale batch and a due date of today or later, When \"Phát hành\" is confirmed in a dialog that states the month, the number of students and the due date, Then `POST /api/finance/billing-batches/{batchId}/issue` sends `expectedRevision` equal to the batch `revision`, `dueDate` and `requestId`; the page shows the issued invoices and no-charge results as links from `invoiceIds` and `noChargeResultIds`.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Issue monthly invoices and recover a run"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q04 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F27-007-02",
+      "story_id": "US-S2-F27-007",
+      "kind": "negative",
+      "given_when_then": "Given a batch whose sources changed, When issue is confirmed, Then `409 REVISION_CONFLICT` shows that the batch changed, reads it again and offers \"Tính lại\"; `409 BILLING_BATCH_NOT_READY` shows the incomplete cases; nothing is issued by the page on its own.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Issue monthly invoices and recover a run"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q04 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F27-007-03",
+      "story_id": "US-S2-F27-007",
+      "kind": "negative",
+      "given_when_then": "Given an issue request without an answer, or `409 CONCURRENT_RETRY`, When the user presses \"Thử lại\", Then the same body and `requestId` are sent, the button is disabled while a request runs, and the server's original outcome is shown.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Issue monthly invoices and recover a run"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q04 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F27-007-04",
+      "story_id": "US-S2-F27-007",
+      "kind": "negative",
+      "given_when_then": "Given a due date before today, When it is submitted, Then `VALIDATION_FAILED` on `dueDate` is shown in the dialog and the dialog stays open.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.3 Issue monthly invoices and recover a run"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q04 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F27-008-01",
+      "story_id": "US-S2-F27-008",
+      "kind": "positive",
+      "given_when_then": "Given a Finance user on \"Hóa đơn\", When the list opens, is filtered by month or student, or is paged, Then `GET /api/finance/invoices` (`page`, `size`, `sort` default `issuedAt,desc`, `billingMonth` as `YYYY-MM-01`, `studentAccountId`) lists reference, student (from `GET /api/students/{accountId}`), month, due date, original total, outstanding and credit as sent, and the time of the figures (`financialReference.asOf`).",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Adjust issued charges and calculate debt"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q05 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F27-008-02",
+      "story_id": "US-S2-F27-008",
+      "kind": "positive",
+      "given_when_then": "Given an invoice, When it is opened, Then `GET /api/finance/invoices/{invoiceId}` shows its lines with their calculation, the original total, net adjustments, net receipts, outstanding and credit, and its adjustments from `GET /api/finance/invoices/{invoiceId}/adjustments?referenceId=` with the reference of the invoice. No value is added, subtracted or rounded in the browser, and the original lines have no edit control.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Adjust issued charges and calculate debt"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q05 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F27-008-03",
+      "story_id": "US-S2-F27-008",
+      "kind": "negative",
+      "given_when_then": "Given an invoice or list row with `complete` false, When it is shown, Then the net values that are null show \"Chưa đủ dữ liệu\", never 0; `completenessReasons` are listed in Vietnamese; `knownAmounts` appear only under a \"Một phần\" label.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Adjust issued charges and calculate debt"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q05 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F27-008-04",
+      "story_id": "US-S2-F27-008",
+      "kind": "negative",
+      "given_when_then": "Given an invoice address that does not exist, When it is opened and the server answers `NOT_FOUND`, Then the page shows the \"not found\" state.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Adjust issued charges and calculate debt"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q05 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F27-009-01",
+      "story_id": "US-S2-F27-009",
+      "kind": "positive",
+      "given_when_then": "Given the invoice list, When a past date and time is chosen under \"Số liệu tại thời điểm\", Then `POST /api/finance/balance-references` sends `requestId` and `asOf`; the returned `referenceId` is kept in the address, every list page and opened invoice sends it, and the page shows that time.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Adjust issued charges and calculate debt"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q05 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F27-009-02",
+      "story_id": "US-S2-F27-009",
+      "kind": "negative",
+      "given_when_then": "Given a refused time or an unknown reference, When the server answers `VALIDATION_FAILED` or `NOT_FOUND`, Then the refusal is shown and the list returns to current figures only when the user chooses \"Số liệu hiện tại\".",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Adjust issued charges and calculate debt"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q05 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F27-010-01",
+      "story_id": "US-S2-F27-010",
+      "kind": "positive",
+      "given_when_then": "Given a Finance user on \"Chỉ số công tơ\", When the list is filtered by meter or time range, Then `GET /api/finance/readings` (`page`, `size`, `sort` default `observedAt,desc`, `meterId`, `from`, `to`) lists observed time, meter, register value and unit, and a row opens its history from `GET /api/finance/readings/{readingId}/history`, with revision, recorded time and reason.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Capture, import and validate meter readings"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Adjust issued charges and calculate debt"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q05 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F27-010-02",
+      "story_id": "US-S2-F27-010",
+      "kind": "positive",
+      "given_when_then": "Given a current reading, a new value, a reason of 1 to 1000 characters and a chosen evidence file, When \"Đính chính\" is confirmed, Then the file goes to `POST /api/finance/evidence?kind=CORRECTION`, then `POST /api/finance/readings/{readingId}/corrections` sends `requestId`, a new `sourceCorrectionId`, `expectedRevision` of the reading, `registerValue`, `observedAt`, `unit`, `evidenceReference`, `reason` and `rolloverEvidenceReference` (null unless a rollover file was chosen); history, readings, batches and invoices are read again. The dialog says beforehand that charges of affected months can change.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Capture, import and validate meter readings"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Adjust issued charges and calculate debt"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q05 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F27-010-03",
+      "story_id": "US-S2-F27-010",
+      "kind": "negative",
+      "given_when_then": "Given a reading changed by someone else, or a correction the server refuses, When it is confirmed, Then `409 REVISION_CONFLICT` reloads the history; `409 CORRECTION_CONFLICT` shows that the correction cannot be applied and that nothing changed; `409 CONCURRENT_RETRY` offers the same request again.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Capture, import and validate meter readings"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Adjust issued charges and calculate debt"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q05 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F27-011-01",
+      "story_id": "US-S2-F27-011",
+      "kind": "positive",
+      "given_when_then": "Given an open assignment, a new meter, a boundary time, the final value of the old meter, the opening value of the new meter and a reason, When \"Thay công tơ\" is confirmed, Then a JSON file (`version` `v1`, `oldMeterId`, `newMeterId`, `effectiveBoundary`, two `observations` old then new, `reason`) is uploaded to `POST /api/finance/evidence?kind=REPLACEMENT`, then `POST /api/finance/meter-replacements` sends `requestId`, `assignmentId`, `expectedRevision` of that assignment, `newMeterId`, `boundary`, `evidenceReference` and `reason`; both meters are read again.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Capture, import and validate meter readings"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F27-011-02",
+      "story_id": "US-S2-F27-011",
+      "kind": "negative",
+      "given_when_then": "Given a replacement the server refuses, When it is confirmed, Then `409 METER_SOURCE_CONFLICT` or `METER_ASSIGNMENT_CONFLICT` reloads the assignments; `409 PROTECTED_CHARGE_BASIS` shows that issued charges are affected and a correction is needed; nothing is retried by itself.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.1 Capture, import and validate meter readings"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F27-012-01",
+      "story_id": "US-S2-F27-012",
+      "kind": "positive",
+      "given_when_then": "Given a tariff, When \"Lịch sử\" is opened, Then `GET /api/finance/utility-tariffs/{tariffId}/history` lists its revisions, paged, with price, cancelled and revision.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q03 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Prepare and reconcile monthly charges"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F27-012-02",
+      "story_id": "US-S2-F27-012",
+      "kind": "positive",
+      "given_when_then": "Given a future tariff, an action of \"Đổi giá\" or \"Hủy\", a reason and a chosen evidence file, When it is confirmed, Then after the upload (`kind=CORRECTION`), `POST /api/finance/utility-tariffs/{tariffId}/amendments` sends `requestId`, `expectedRevision`, a new `sourceCorrectionId`, `action` `SUPERSEDE_FUTURE` or `CANCEL_FUTURE`, `unitPrice` (null for cancel), `reason` and `evidenceReference`; `CORRECT_EFFECTIVE` is not offered.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q03 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Prepare and reconcile monthly charges"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F27-012-03",
+      "story_id": "US-S2-F27-012",
+      "kind": "negative",
+      "given_when_then": "Given a tariff already used or changed, When the amendment is confirmed, Then `409 TARIFF_CONFLICT`, `REVISION_CONFLICT` or `EVIDENCE_CONFLICT` is shown, and the tariff is read again.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q03 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.2 Prepare and reconcile monthly charges"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F27-013-01",
+      "story_id": "US-S2-F27-013",
+      "kind": "positive",
+      "given_when_then": "Given a result id, from a no-charge link of an issue, When its page is opened, Then `GET /api/finance/billing-results/{resultId}` shows month, student, state (`PREVIEW`, `NO_CHARGE`, `ISSUED`), completeness and invoice link, and `GET /api/finance/billing-results/{resultId}/history` lists its revisions.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Adjust issued charges and calculate debt"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q05 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F27-013-02",
+      "story_id": "US-S2-F27-013",
+      "kind": "positive",
+      "given_when_then": "Given an `ISSUED` or `NO_CHARGE` result, the id of a recorded source correction and a reason, When \"Mở lại\" is confirmed, Then `POST /api/finance/billing-results/{resultId}/reopen` sends `requestId`, `expectedRevision`, `sourceCorrectionReference` and `reason`; the result is read again.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Adjust issued charges and calculate debt"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q05 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F27-013-03",
+      "story_id": "US-S2-F27-013",
+      "kind": "positive",
+      "given_when_then": "Given an invoice, the id of a recorded source correction, a signed whole-VND amount that is not zero and a reason, When \"Ghi điều chỉnh\" is confirmed, Then `POST /api/finance/invoices/{invoiceId}/adjustments` sends `requestId`, `expectedRevision` of the invoice, `sourceCorrectionReference`, `serviceMonth` equal to the invoice month, `deltaVnd` as typed and `reason`; the invoice and its adjustments are read again.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Adjust issued charges and calculate debt"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q05 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S2-F27-013-04",
+      "story_id": "US-S2-F27-013",
+      "kind": "negative",
+      "given_when_then": "Given an amount or origin the server does not accept, or a newer revision, When the command is confirmed, Then `409 CORRECTION_CONFLICT` shows that the amount or origin does not match and nothing was posted; `409 REVISION_CONFLICT` reloads; `VALIDATION_FAILED` marks the form.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,2.06,"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "### 2.4 Adjust issued charges and calculate debt"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "| BIL-Q05 |"
+        }
+      ]
     }
   ],
   "code_links": [
