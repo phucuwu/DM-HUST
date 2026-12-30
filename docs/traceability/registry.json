@@ -38440,7 +38440,17 @@
     {
       "id": "CODE-S2-F12-045",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/adapter/StaffDirectoryReadRepositoryAdapter.java",
-      "symbol": "StaffDirectoryReadRepositoryAdapter#StaffDirectoryReadRepositoryAdapter",
+      "symbol": "StaffDirectoryReadRepositoryAdapter#find",
+      "ac_ids": [
+        "AC-S2-F12-007-01",
+        "AC-S2-F12-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-099",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/adapter/StaffDirectoryReadRepositoryAdapter.java",
+      "symbol": "StaffDirectoryReadRepositoryAdapter#count",
       "ac_ids": [
         "AC-S2-F12-007-01",
         "AC-S2-F12-007-02"
@@ -53325,6 +53335,16 @@
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/StaffAccountsIT.java",
       "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.StaffAccountsIT",
       "method": "anAccentedEmailIsFoundByItselfAndByItsUnaccentedForm",
+      "ac_ids": [
+        "AC-S2-F12-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-007-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/StaffAccountsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.StaffAccountsIT",
+      "method": "emailSearchMatchesLiteralWildcardsAndPreservesOtherScripts",
       "ac_ids": [
         "AC-S2-F12-007-02"
       ],

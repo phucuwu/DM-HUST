@@ -50,6 +50,7 @@ public class StaffDirectoryReadRepositoryAdapter implements StaffDirectoryReadRe
         });
   }
 
+  // TRACE: US-S2-F12-007 AC-S2-F12-007-01 AC-S2-F12-007-02
   @Override
   public long count(StaffDirectoryQuery query) {
     MapSqlParameterSource params = new MapSqlParameterSource();
@@ -80,9 +81,13 @@ public class StaffDirectoryReadRepositoryAdapter implements StaffDirectoryReadRe
       params.addValue("name", "%" + escape(query.fullNameFolded()) + "%");
     }
     if (query.emailFolded() != null && !query.emailFolded().isBlank()) {
-      // Folded like the filter (NameFolding): case and Vietnamese accents are ignored on both
-      // sides.
-      clauses.add("translate(lower(a.login_email), :foldFrom, :foldTo) LIKE :email ESCAPE '!'");
+      // NameFolding.FROM contains only non-ASCII letters. In UTF-8, equal byte and character
+      // lengths prove the lowercased address is ASCII. Other encodings need the full fold.
+      clauses.add(
+          "CASE WHEN current_setting('server_encoding') = 'UTF8'"
+              + " AND octet_length(lower(a.login_email)) = char_length(lower(a.login_email))"
+              + " THEN lower(a.login_email)"
+              + " ELSE translate(lower(a.login_email), :foldFrom, :foldTo) END LIKE :email ESCAPE '!'");
       params.addValue("foldFrom", NameFolding.FROM);
       params.addValue("foldTo", NameFolding.TO);
       params.addValue("email", "%" + escape(query.emailFolded()) + "%");
