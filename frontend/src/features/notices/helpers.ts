@@ -1,5 +1,5 @@
 import { ErrorCode, isApiError } from '../../api/errors'
-import type { NoticeTarget } from '../../api/types'
+import type { NoticeTarget, NoticeTeam, Role } from '../../api/types'
 import { messageFor, notices, pages, text } from '../../shared/messages'
 import { paths } from '../auth/permissions'
 
@@ -36,3 +36,9 @@ export const refusalText = (error: unknown) => (codeOf(error) === ErrorCode.VALI
 
 // Under "could not load": what went wrong.
 export const loadProblem = (error: unknown) => (codeOf(error) === ErrorCode.NETWORK_ERROR ? text.checkNetwork : refusalText(error))
+
+// The teams whose records the signed-in staff may see.
+export const teamsOf = (roles: Role[]): NoticeTeam[] => [
+  ...(roles.includes('ACCOMMODATION_STAFF') ? (['ACCOMMODATION'] as const) : []),
+  ...(roles.includes('FINANCE_STAFF') ? (['FINANCE'] as const) : []),
+]

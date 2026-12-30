@@ -5,7 +5,7 @@ import { text } from '../shared/messages'
 import { ChangePasswordPage } from '../features/auth/ChangePasswordPage'
 import { GateGuard, PublicOnly, RequireAuth, RequireRole } from '../features/auth/guards'
 import { LoginPage } from '../features/auth/LoginPage'
-import { ACCOMMODATION_STAFF_ROLES, DASHBOARD_ROLES, DIRECTORY_ROLES, HISTORY_ROLES, PROFILE_REVIEWER, paths, ROOM_TYPE_READERS, STAFF_ROLES } from '../features/auth/permissions'
+import { ACCOMMODATION_STAFF_ROLES, DASHBOARD_ROLES, DIRECTORY_ROLES, HISTORY_ROLES, PROFILE_REVIEWER, paths, ROOM_TYPE_READERS, STAFF_ROLES, RECORD_STAFF_ROLES } from '../features/auth/permissions'
 import { DocumentsPage } from '../features/applications/DocumentsPage'
 import { IntakesPage } from '../features/applications/IntakesPage'
 import { MyApplicationPage } from '../features/applications/MyApplicationPage'
@@ -31,6 +31,7 @@ import { AssignmentsPage } from '../features/residency/staff/AssignmentsPage'
 import { CancellationRequestsPage } from '../features/residency/staff/CancellationRequestsPage'
 import { ClearancesPage } from '../features/residency/staff/ClearancesPage'
 import { WorkListsPage } from '../features/residency/staff/WorkListsPage'
+import { FailuresPage } from '../features/notices/FailuresPage'
 import { NoticesPage } from '../features/notices/NoticesPage'
 import { StaffHomePage } from '../features/home/StaffHomePage'
 import { StudentHomePage } from '../features/home/StudentHomePage'
@@ -117,6 +118,9 @@ export function AppRoutes() {
             {/* S2-F26 */}
             <Route element={<RequireRole roles={['STUDENT']} />}>
               <Route path={paths.notices} element={<NoticesPage />} />
+            </Route>
+            <Route element={<RequireRole roles={RECORD_STAFF_ROLES} />}>
+              <Route path={paths.noticeFailures} element={<FailuresPage />} />
             </Route>
             <Route path="*" element={<NotFoundPage />} />
           </Route>

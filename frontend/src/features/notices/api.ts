@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { request } from '../../api/client'
-import type { NoticeInbox, NoticeTarget, NotificationPreference } from '../../api/types'
+import type { NoticeFailure, NoticeFailureRetry, NoticeInbox, NoticeTarget, NoticeTeam, NotificationPreference, Page } from '../../api/types'
 
 export const noticeKeys = {
   all: ['notices'] as const,
@@ -29,3 +29,16 @@ export function usePreference() {
 
 export const savePreference = (businessEmails: boolean) =>
   request<NotificationPreference>('/api/me/notification-preference', { method: 'PUT', body: { businessEmails } })
+
+// Failed emails of a team
+
+export const failureKeys = { all: ['notice-failures'] as const }
+
+export function useFailures(team: NoticeTeam, page: number) {
+  return useQuery({
+    queryKey: [...failureKeys.all, team, page],
+    queryFn: () => request<Page<NoticeFailure>>('/api/notice-failures', { query: { team, page, size: 20 } }),
+  })
+}
+
+export const retryFailure = (deliveryId: string) => request<NoticeFailureRetry>(`/api/notice-failures/${deliveryId}/retry`, { method: 'POST' })

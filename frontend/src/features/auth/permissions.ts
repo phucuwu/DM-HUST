@@ -25,6 +25,8 @@ export const HISTORY_ROLES: Role[] = ['HOUSING_MANAGER', 'ACCOMMODATION_STAFF']
 // S2-F13 staff operations (specs/018-frontend-s2-applications/plan.md, decision 1).
 export const ACCOMMODATION_STAFF_ROLES: Role[] = ['ACCOMMODATION_STAFF']
 export const HOUSING_WRITER: Role = 'HOUSING_MANAGER'
+// S2-F26: the teams that own notice failures and audit history.
+export const RECORD_STAFF_ROLES: Role[] = ['ACCOMMODATION_STAFF', 'FINANCE_STAFF']
 
 export const paths = {
   login: '/dang-nhap',
@@ -62,6 +64,7 @@ export const paths = {
   clearances: '/hoan-tat-tra-phong',
   // S2-F26
   notices: '/thong-bao',
+  noticeFailures: '/thu-gui-loi',
   home: '/',
 } as const
 
@@ -100,6 +103,7 @@ const ROUTES: { path: string; roles: Rule; prefix?: boolean }[] = [
   { path: paths.roomHistory, roles: HISTORY_ROLES },
   // S2-F26
   { path: paths.notices, roles: ['STUDENT'] },
+  { path: paths.noticeFailures, roles: RECORD_STAFF_ROLES },
 ]
 
 const NAV: (NavItem & { roles: Rule })[] = [
@@ -125,6 +129,7 @@ const NAV: (NavItem & { roles: Rule })[] = [
   { to: paths.roomHistory, get label() { return housing.nav.history }, roles: HISTORY_ROLES },
   // S2-F26
   { to: paths.notices, get label() { return notices.nav.notices }, roles: ['STUDENT'] },
+  { to: paths.noticeFailures, get label() { return notices.nav.failures }, roles: RECORD_STAFF_ROLES },
 ]
 
 const allows = (rule: Rule, roles: Role[]) => rule === 'any' || rule.some((r) => roles.includes(r))

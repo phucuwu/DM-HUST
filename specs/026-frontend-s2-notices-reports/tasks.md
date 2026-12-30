@@ -22,8 +22,8 @@ Tests first, one Vitest test per AC, its name starting with the AC ID. **Gate**:
 
 ## Phase 3: Failed emails (US-004, 005)
 
-- [ ] T010 Tests AC-S2-F26-004-01 to 004-03, 005-01 to 005-03 in `features/notices/failures.test.tsx`
-- [ ] T011 `FailuresPage.tsx` and its queries in `features/notices/api.ts`; route and menu entry (S)
+- [x] T010 Tests AC-S2-F26-004-01 to 004-03, 005-01 to 005-03 in `features/notices/failures.test.tsx`
+- [x] T011 `FailuresPage.tsx` and its queries in `features/notices/api.ts`; route and menu entry (S)
 
 ## Phase 4: Debt report and CSV (US-006, 007)
 
