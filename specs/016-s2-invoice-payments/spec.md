@@ -58,7 +58,7 @@ Each scenario belongs to the story heading above it. Source keys resolve to repo
 
 **Student.** Record a transfer for review and follow its outcome without changing posted debt. Sources: P2 Q1, W. Rules: BR-S2-PAY-02, BR-AUTH-03, BR-AUTH-04, BR-AUTH-195.
 
-- **AC-S2-F16-003-01 · Submit and retry** (in_progress). Given an owned issued invoice and readable evidence with reported date, amount and bank reference, when the owner submits, retries the exact submission or reports a second distinct transfer, then create one Pending claim per distinct submission with its own reference, invoice, evidence and submission time. Return the existing claim on exact replay. Queue each new claim for Finance. Invalid data, disallowed evidence or failed ownership creates none. Sources: P2 Q1. Rules: BR-S2-PAY-02.
+- **AC-S2-F16-003-01 · Submit and retry** (implemented). Given an owned issued invoice and readable evidence with reported date, amount and bank reference, when the owner submits, retries the exact submission or reports a second distinct transfer, then create one Pending claim per distinct submission with its own reference, invoice, evidence and submission time. Return the existing claim on exact replay. Queue each new claim for Finance. Invalid data, disallowed evidence or failed ownership creates none. Sources: P2 Q1. Rules: BR-S2-PAY-02.
 
 - **AC-S2-F16-003-02 · Pending across due date** (in_progress). Given an undecided claim and positive posted debt, when the Vietnam due date ends and the next day begins, then keep the claim Pending without automatic expiry or financial effect. Mark the outstanding balance overdue only after the due date ends. Sources: P2 S. Rules: BR-S2-PAY-02.
 
@@ -82,7 +82,7 @@ Each scenario belongs to the story heading above it. Source keys resolve to repo
 
 - **AC-S2-F16-004-04 · Distinct receipts and actual amounts** (blocked · G4). Given a 1,000,000 VND adjusted charge and two verified receipts with distinct bank identities but the same submitted reference, when Finance confirms actual amounts of 400,000 and 700,000 VND against their respective claims, then leave 600,000 outstanding after the first and 100,000 credit on this invoice after the second. Preserve positive debt on other invoices. Sources: P3 Q3 B. Rules: BR-S2-PAY-01, BR-S2-PAY-02.
 
-- **AC-S2-F16-004-05 ? Finance reads pending submissions and student evidence** (in_progress). Given a current active Finance Staff member, when they list claims or open a retained student attachment, then return only Pending claims in a stable page across all buildings and privately return the requested submitted file. Deny unauthorized actors. A missing attachment returns not found. Reads do not change any posted balance. Sources: A, P2, P3 and [Finance claim reads confirmation](plan-gate.md#finance-claim-reads-contract-confirmation). Rules: BR-AUTH-03, BR-AUTH-04, BR-AUTH-49, BR-S2-PAY-02.
+- **AC-S2-F16-004-05 ? Finance reads pending submissions and student evidence** (implemented). Given a current active Finance Staff member, when they list claims or open a retained student attachment, then return only Pending claims in a stable page across all buildings and privately return the requested submitted file. Deny unauthorized actors. A missing attachment returns not found. Reads do not change any posted balance. Sources: A, P2, P3 and [Finance claim reads confirmation](plan-gate.md#finance-claim-reads-contract-confirmation). Rules: BR-AUTH-03, BR-AUTH-04, BR-AUTH-49, BR-S2-PAY-02.
 
 ### US-S2-F16-005 — Correct an erroneous posting (P1, draft)
 
