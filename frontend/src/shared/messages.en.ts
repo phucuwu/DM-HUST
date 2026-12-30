@@ -1437,6 +1437,7 @@ export const en: Dictionary = {
   },
   payments: {
     nav: { claims: 'Confirm payments', exceptions: 'Receipts to resolve', accounts: 'Receiving account' },
+    retry: 'Send again',
     exceptionKind: {
       UNCLAIMED: 'Unclaimed',
       AMBIGUOUS: 'Unclear',
@@ -1486,6 +1487,7 @@ export const en: Dictionary = {
       correct: 'Correct',
     },
     problem: {
+      required: 'This field is required.',
       amount: 'Enter a positive whole amount, digits only.',
       decimal: 'Digits only, with a dot before any fraction.',
       futureDate: 'The date cannot be after today.',

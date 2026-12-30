@@ -1473,6 +1473,7 @@ export const invoices = {
 // S2-F28 Finance payment pages.
 export const payments = {
   nav: { claims: 'Xác nhận thanh toán', exceptions: 'Giao dịch cần xử lý', accounts: 'Tài khoản nhận tiền' },
+  retry: 'Gửi lại',
   exceptionKind: {
     UNCLAIMED: 'Chưa có người nhận',
     AMBIGUOUS: 'Chưa rõ',
@@ -1522,6 +1523,7 @@ export const payments = {
     correct: 'Đính chính',
   },
   problem: {
+    required: 'Hãy nhập mục này.',
     amount: 'Nhập số tiền nguyên dương, chỉ gồm chữ số.',
     decimal: 'Chỉ nhập chữ số, phần lẻ ngăn cách bằng dấu chấm.',
     futureDate: 'Ngày không được sau hôm nay.',

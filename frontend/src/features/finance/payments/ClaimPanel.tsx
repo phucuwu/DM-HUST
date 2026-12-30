@@ -13,6 +13,7 @@ import { FinanceDialog } from '../FinanceDialog'
 import { StudentName } from '../names'
 import type { useRequestId } from '../useRequestId'
 import { claimEvidence, paymentKeys, rejectClaim, useClaimInvoice, useClaimStudent, useReload } from './api'
+import { ConfirmForm } from './ConfirmForm'
 
 type Run = ReturnType<typeof useRequestId>
 
@@ -27,7 +28,7 @@ interface Props {
 const EXTENSION: Record<string, string> = { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png' }
 const codeOf = (cause: unknown) => (isApiError(cause) ? cause.code : ErrorCode.UNKNOWN)
 
-export function ClaimPanel({ claim, rejectRun, onClose, onDecided }: Props) {
+export function ClaimPanel({ claim, confirmRun, rejectRun, onClose, onDecided }: Props) {
   const t = payments.claims
   const invoice = useClaimInvoice(claim.invoiceId)
   const student = useClaimStudent(claim.studentAccountId)
@@ -89,6 +90,7 @@ export function ClaimPanel({ claim, rejectRun, onClose, onDecided }: Props) {
           {t.reject}
         </button>
       </div>
+      <ConfirmForm claim={claim} run={confirmRun} />
       {rejecting && (
         <FinanceDialog
           title={t.reject}

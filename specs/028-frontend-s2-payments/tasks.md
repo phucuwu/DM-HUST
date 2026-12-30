@@ -44,7 +44,7 @@ Tests first, one Vitest test per AC named with its ID. No code before T001 to T0
 
 ## Phase 6: Confirmation (US-008)
 
-- [ ] T015 [US8] Tests AC-S2-F28-008-01 to 008-05 in `features/finance/payments/confirm.test.tsx`; `ConfirmForm.tsx`
+- [x] T015 [US8] Tests AC-S2-F28-008-01 to 008-05 in `features/finance/payments/confirm.test.tsx`; `ConfirmForm.tsx`
 
 ## Phase 7: Exception list (US-009)
 
