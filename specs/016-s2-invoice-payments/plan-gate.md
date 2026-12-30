@@ -167,3 +167,9 @@ T006 and T007 exercise the real issuance, claim, verification and correction pat
 ### Student invoice detail delivery evidence
 
 [Backend verify](https://github.com/phucuwu/DM-HUST/actions/runs/52773297950/job/163358711954) passed on PR #296 head 28e305fedcafd4417a4268a7cc2068dbbdf02cbb, with 1259 PostgreSQL integration tests and zero failures, errors or skips. The test-only baseline on c80f47be failed both new PaymentOwnerIT cases in job 163348124860. Both passed on the delivery SHA, including cross-owner corrections, historical adjustments, scope denials and checkout. Notice-target resolution remains separately tracked.
+
+### Posting correction delivery evidence
+
+[Backend verify](https://github.com/phucuwu/DM-HUST/actions/runs/52769504777/job/163332877986) passed on PR #292 head `52f08c22dcbd71815f9fac249a62727f3980215e`. It ran 1,257 PostgreSQL integration tests with zero failures, errors or skips. The JUnit verdicts passed for TC-S2-F16-005-01 through TC-S2-F16-005-05. The tests cover a required correction reason, preservation of the original posting and evidence, cross-owner correction and rollback, opposite-direction moves, replay, and a reversed receipt held until an eligible claim is available. The migration test verifies the 022 to 023 upgrade, preserved action records, and successor and reason constraints. OpenAPI comparison, SpotBugs and strict trace validation passed.
+
+[Tests-first CI](https://github.com/phucuwu/DM-HUST/actions/runs/52765992214/job/163320618968) on `bb025a115c8900543642938cf726d8a9bbf5bc4c` recorded failing behavioral and OpenAPI methods before the correction route and migrations were introduced. The complete baseline ran 1,257 tests with six failures, one error and zero skips. This evidence closes T026 through T030. Downstream notice-link and clearance tasks have separate acceptance evidence.
