@@ -36255,6 +36255,78 @@
       "br_ids": [
         "BR-S2-PAY-02"
       ]
+    },
+    {
+      "id": "CODE-S2-F16-ACCOUNT-01",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceReceivingInstructionsController.java",
+      "symbol": "FinanceReceivingInstructionsController#listInstructionHistory",
+      "ac_ids": [
+        "AC-S2-F16-002-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "CODE-S2-F16-ACCOUNT-02",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceReceivingInstructionsController.java",
+      "symbol": "FinanceReceivingInstructionsController#changeReceivingInstructions",
+      "ac_ids": [
+        "AC-S2-F16-002-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "CODE-S2-F16-ACCOUNT-03",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/payment/ManageReceivingInstructionsHandler.java",
+      "symbol": "ManageReceivingInstructionsHandler#rotate",
+      "ac_ids": [
+        "AC-S2-F16-002-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "CODE-S2-F16-ACCOUNT-04",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/payment/ReadReceivingInstructionsHandler.java",
+      "symbol": "ReadReceivingInstructionsHandler#history",
+      "ac_ids": [
+        "AC-S2-F16-002-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "CODE-S2-F16-ACCOUNT-05",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/ReceivingInstructionWriteRepositoryAdapter.java",
+      "symbol": "ReceivingInstructionWriteRepositoryAdapter#append",
+      "ac_ids": [
+        "AC-S2-F16-002-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "CODE-S2-F16-ACCOUNT-06",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/ReceivingInstructionReadRepositoryAdapter.java",
+      "symbol": "ReceivingInstructionReadRepositoryAdapter#history",
+      "ac_ids": [
+        "AC-S2-F16-002-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04"
+      ]
     }
   ],
   "test_links": [
@@ -53613,6 +53685,19 @@
         "BR-AUTH-03",
         "BR-AUTH-04"
       ]
+    },
+    {
+      "id": "TC-S2-F16-002-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/FinanceMasterActivationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.FinanceMasterActivationIT",
+      "method": "addsReceivingInstructionsWithoutSeedingAnAccountOnUpgrade",
+      "ac_ids": [
+        "AC-S2-F16-002-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04"
+      ]
     }
   ],
   "db_links": [
@@ -56837,6 +56922,58 @@
         "AC-S2-F14-008-04"
       ],
       "br_ids": []
+    },
+    {
+      "id": "DB-S2-F16-ACCOUNT-01",
+      "path": "backend/src/main/resources/db/changelog/finance/020-finance-receiving-instructions.xml",
+      "changeset": "finance-create-receiving-account",
+      "kind": "schema",
+      "ac_ids": [
+        "AC-S2-F16-002-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "DB-S2-F16-ACCOUNT-02",
+      "path": "backend/src/main/resources/db/changelog/finance/020-finance-receiving-instructions.xml",
+      "changeset": "finance-create-receiving-instruction-version",
+      "kind": "schema",
+      "ac_ids": [
+        "AC-S2-F16-002-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "DB-S2-F16-ACCOUNT-03",
+      "path": "backend/src/main/resources/db/changelog/finance/020-finance-receiving-instructions.xml",
+      "changeset": "finance-immutable-receiving-account",
+      "kind": "schema",
+      "ac_ids": [
+        "AC-S2-F16-002-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "DB-S2-F16-ACCOUNT-04",
+      "path": "backend/src/main/resources/db/changelog/finance/020-finance-receiving-instructions.xml",
+      "changeset": "finance-immutable-receiving-instruction-version",
+      "kind": "schema",
+      "ac_ids": [
+        "AC-S2-F16-002-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04"
+      ]
     }
   ],
   "design_links": [
@@ -58135,6 +58272,30 @@
         "BR-AUTH-04",
         "BR-AUTH-49",
         "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "DESIGN-S2-F16-ACCOUNT-01",
+      "path": "specs/016-s2-invoice-payments/contracts/openapi.proposed.json",
+      "locator": "listInstructionHistory",
+      "ac_ids": [
+        "AC-S2-F16-002-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "DESIGN-S2-F16-ACCOUNT-02",
+      "path": "specs/016-s2-invoice-payments/contracts/openapi.proposed.json",
+      "locator": "changeReceivingInstructions",
+      "ac_ids": [
+        "AC-S2-F16-002-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04"
       ]
     }
   ],

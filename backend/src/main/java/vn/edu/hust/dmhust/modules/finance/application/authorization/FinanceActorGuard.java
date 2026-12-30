@@ -19,7 +19,8 @@ public class FinanceActorGuard {
           Operation.FINANCE_BILLING_PREPARE,
           Operation.FINANCE_BILLING_ISSUE,
           Operation.FINANCE_CHARGE_ADJUST,
-          Operation.FINANCE_EVIDENCE_MANAGE);
+          Operation.FINANCE_EVIDENCE_MANAGE,
+          Operation.FINANCE_PAYMENT_INSTRUCTIONS);
 
   private static final Set<Operation> READS =
       EnumSet.of(
@@ -29,6 +30,7 @@ public class FinanceActorGuard {
           Operation.FINANCE_BILLING_READ,
           Operation.FINANCE_INVOICE_READ,
           Operation.FINANCE_PAYMENT_REVIEW,
+          Operation.FINANCE_PAYMENT_INSTRUCTIONS,
           Operation.FINANCE_EVIDENCE_READ,
           Operation.FINANCE_AUDIT_READ);
 

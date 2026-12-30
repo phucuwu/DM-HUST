@@ -40,7 +40,7 @@ jobs:
           from pathlib import Path
           from xml.etree import ElementTree
 
-          suites = ("payment.PaymentOwnerIT", "payment.PaymentClaimIT",
+          suites = ("payment.PaymentOwnerIT", "payment.PaymentClaimIT", "payment.ReceivingInstructionsIT",
                     "infrastructure.persistence.FinanceMasterActivationIT")
           for qualified in suites:
               suite = qualified.split(".")[-1]

@@ -177,7 +177,9 @@ class OperationPermissionsTest {
         EnumSet.allOf(Operation.class).stream()
             .filter(operation -> operation.name().startsWith("FINANCE_"))
             .toList();
-    assertThat(finance).hasSize(19).contains(Operation.FINANCE_PAYMENT_REVIEW);
+    assertThat(finance)
+        .hasSize(20)
+        .contains(Operation.FINANCE_PAYMENT_REVIEW, Operation.FINANCE_PAYMENT_INSTRUCTIONS);
     for (Operation operation : finance) {
       assertThat(holders(operation)).as(operation.name()).containsExactly(RoleCode.FINANCE_STAFF);
     }

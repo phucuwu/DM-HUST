@@ -42,7 +42,8 @@ final class FinanceSchemaFixtureSupport {
           "016-finance-evidence-history.xml",
           "017-finance-meter-register-limit.xml",
           "018-finance-financial-reference.xml",
-          "019-finance-payment-claims.xml");
+          "019-finance-payment-claims.xml",
+          "020-finance-receiving-instructions.xml");
 
   private FinanceSchemaFixtureSupport() {}
 

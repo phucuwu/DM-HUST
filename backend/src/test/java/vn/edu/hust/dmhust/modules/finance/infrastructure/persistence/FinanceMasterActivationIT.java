@@ -78,11 +78,35 @@ class FinanceMasterActivationIT {
     assertThat(rows(url, "SELECT count(*)::text FROM finance_payment_claim")).containsExactly("0");
     var migrated = history(url);
     assertThat(migrated.subList(0, previous.size())).isEqualTo(previous);
-    assertThat(migrated.subList(previous.size(), migrated.size()))
+    assertThat(migrated.subList(previous.size(), previous.size() + 6))
         .hasSize(6)
         .allMatch(row -> row.contains("019-finance-payment-claims.xml"));
+    assertThat(migrated.subList(previous.size() + 6, migrated.size()))
+        .hasSize(4)
+        .allMatch(row -> row.contains("020-finance-receiving-instructions.xml"));
     FinanceSchemaFixtureSupport.migrate(url, FinanceSchemaFixtureSupport.MASTER);
     assertThat(history(url)).isEqualTo(migrated);
+  }
+
+  @Test
+  @Tag("AC-S2-F16-002-01")
+  @Tag("BR-AUTH-03")
+  @Tag("BR-AUTH-04")
+  void addsReceivingInstructionsWithoutSeedingAnAccountOnUpgrade() throws Exception {
+    String url = FinanceSchemaFixtureSupport.upgradeFrom("020-finance-receiving-instructions.xml");
+    var before = history(url);
+    FinanceSchemaFixtureSupport.migrate(url, FinanceSchemaFixtureSupport.MASTER);
+    var after = history(url);
+    assertThat(after.subList(0, before.size())).isEqualTo(before);
+    assertThat(after.subList(before.size(), after.size()))
+        .hasSize(4)
+        .allMatch(entry -> entry.contains("020-finance-receiving-instructions.xml"));
+    assertThat(rows(url, "SELECT count(*)::text FROM finance_receiving_account"))
+        .containsExactly("0");
+    assertThat(rows(url, "SELECT count(*)::text FROM finance_receiving_instruction_version"))
+        .containsExactly("0");
+    FinanceSchemaFixtureSupport.migrate(url, FinanceSchemaFixtureSupport.MASTER);
+    assertThat(history(url)).isEqualTo(after);
   }
 
   @Test
