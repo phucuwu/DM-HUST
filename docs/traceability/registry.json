@@ -47122,6 +47122,35 @@
         "AC-S2-F17-005-01"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-112",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/residency/PresenceRules.java",
+      "symbol": "PresenceRules#blockedIds",
+      "ac_ids": [
+        "AC-S2-F14-007-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-113",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/adapter/PresenceReadRepositoryAdapter.java",
+      "symbol": "PresenceReadRepositoryAdapter#occupantsOf",
+      "ac_ids": [
+        "AC-S2-F14-003-02"
+      ],
+      "br_ids": [
+        "BR-RM-01"
+      ]
+    },
+    {
+      "id": "CODE-S2-F14-114",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/adapter/PresenceReadRepositoryAdapter.java",
+      "symbol": "PresenceReadRepositoryAdapter#occupantsOf",
+      "ac_ids": [
+        "AC-S2-F14-007-03"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -68681,6 +68710,26 @@
       "method": "unionMatchesLegacyOrQueryAcrossLinkedMovesCorrectionsReversalsAndTies",
       "ac_ids": [
         "AC-S2-F14-007-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-007-29",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/roomassignment/OverstayConflictsBatchTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.roomassignment.OverstayConflictsBatchTest",
+      "method": "blockedIdsMatchesSingleAssignmentFitsAcrossMixedCapacityChanges",
+      "ac_ids": [
+        "AC-S2-F14-007-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-007-30",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/roomassignment/OverstayConflictsBatchTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.roomassignment.OverstayConflictsBatchTest",
+      "method": "overstayConflictsChunksStudentLabelsAbove1000DistinctStudents",
+      "ac_ids": [
+        "AC-S2-F14-007-03"
       ],
       "br_ids": []
     }
