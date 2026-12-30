@@ -1,8 +1,21 @@
-import { csrfToken, fetchCsrfToken } from './csrf'
+import { boundedFetch } from './boundedFetch'
+import { csrfToken, fetchCsrfToken, setCsrfTimeoutMs } from './csrf'
 import { ApiError, ErrorCode } from './errors'
 import type { Envelope } from './types'
 
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
+
+export const DEFAULT_REQUEST_TIMEOUT_MS = 15_000
+export const DEFAULT_AUTH_TIMEOUT_MS = 10_000
+
+let requestTimeoutMs = DEFAULT_REQUEST_TIMEOUT_MS
+let authTimeoutMs = DEFAULT_AUTH_TIMEOUT_MS
+
+export function configureApiTimeouts(options: { requestMs?: number; authMs?: number; csrfMs?: number }) {
+  if (options.requestMs !== undefined) requestTimeoutMs = options.requestMs
+  if (options.authMs !== undefined) authTimeoutMs = options.authMs
+  if (options.csrfMs !== undefined) setCsrfTimeoutMs(options.csrfMs)
+}
 
 export interface RequestOptions {
   method?: Method
@@ -14,11 +27,17 @@ export interface RequestOptions {
   skipRefresh?: boolean
   // The Me request reads the gate itself; it must not announce it (that would reload Me again).
   noGateEvent?: boolean
+  // Optional caller cancellation signal (composed with the request timeout).
+  signal?: AbortSignal
+  // Optional per-request timeout override in milliseconds.
+  timeoutMs?: number
 }
 
 export type ApiEvent =
   | { type: 'session-expired' }
   | { type: 'gate'; code: typeof ErrorCode.PASSWORD_CHANGE_REQUIRED | typeof ErrorCode.PROFILE_NOT_APPROVED }
+
+export type RefreshResult = 'refreshed' | 'unauthorized' | 'error'
 
 type Listener = (event: ApiEvent) => void
 let listener: Listener | null = null
@@ -29,7 +48,12 @@ export function setApiListener(next: Listener | null) {
 }
 
 const REFRESH_KEY = 'dms.lastRefreshAt'
-let refreshing: Promise<boolean> | null = null
+let refreshing: Promise<RefreshOutcome> | null = null
+
+interface RefreshOutcome {
+  result: RefreshResult
+  error?: ApiError
+}
 
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const response = await sendWithRefresh(path, options)
@@ -53,9 +77,13 @@ async function sendWithRefresh(path: string, options: RequestOptions): Promise<R
   if (response.status === 401 && !options.skipRefresh) {
     const first = await toError(response)
     if (first.code !== ErrorCode.AUTH_REQUIRED) throw first
-    if (!(await refreshSession(sentAt))) {
+    const outcome = await refreshSessionOutcome(sentAt)
+    if (outcome.result === 'unauthorized') {
       listener?.({ type: 'session-expired' })
       throw first
+    }
+    if (outcome.result === 'error') {
+      throw outcome.error ?? new ApiError(0, ErrorCode.NETWORK_ERROR, 'Network error')
     }
     response = await send(path, options)
   }
@@ -75,21 +103,57 @@ async function refused<T>(response: Response, options: RequestOptions, envelope?
 // One refresh at a time, in this tab and across tabs. A second refresh with an already rotated
 // cookie would revoke the whole session (ERD v1 §11.1, AC-S1-F06-005-03, 005-06).
 export function refreshSession(sentAt: number): Promise<boolean> {
+  return refreshSessionOutcome(sentAt).then((outcome) => outcome.result === 'refreshed')
+}
+
+export function refreshSessionResult(sentAt: number): Promise<RefreshResult> {
+  return refreshSessionOutcome(sentAt).then((outcome) => outcome.result)
+}
+
+function refreshSessionOutcome(sentAt: number): Promise<RefreshOutcome> {
   refreshing ??= withLock(async () => {
-    if (lastRefreshAt() > sentAt) return true
-    const response = await send('/api/auth/refresh', { method: 'POST', background: true }).catch(() => null)
-    if (response?.status !== 204) return false
-    saveRefreshAt(Date.now())
-    return true
-  }).finally(() => {
+    if (lastRefreshAt() >= sentAt) return { result: 'refreshed' as const }
+    let response: Response
+    try {
+      response = await send('/api/auth/refresh', {
+        method: 'POST',
+        background: true,
+        timeoutMs: authTimeoutMs,
+      })
+    } catch (cause) {
+      const error =
+        cause instanceof ApiError ? cause : new ApiError(0, ErrorCode.NETWORK_ERROR, 'Network error')
+      return { result: 'error' as const, error }
+    }
+    if (response.status === 204) {
+      saveRefreshAt(Date.now())
+      return { result: 'refreshed' as const }
+    }
+    const error = await toError(response)
+    if (response.status === 401 || response.status === 403) {
+      return { result: 'unauthorized' as const, error }
+    }
+    return { result: 'error' as const, error }
+  }, authTimeoutMs).finally(() => {
     refreshing = null
   })
   return refreshing
 }
 
-async function withLock<T>(task: () => Promise<T>): Promise<T> {
+async function withLock<T>(task: () => Promise<T>, timeoutMs: number): Promise<T> {
   if (typeof navigator !== 'undefined' && navigator.locks) {
-    return navigator.locks.request('dms-refresh', task)
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), timeoutMs * 2)
+    try {
+      return await navigator.locks.request('dms-refresh', { signal: controller.signal }, task)
+    } catch (cause) {
+      if (cause instanceof Error && cause.name === 'AbortError') {
+        throw new ApiError(0, ErrorCode.NETWORK_ERROR, 'Refresh lock timeout')
+      }
+      throw cause
+    } finally {
+      clearTimeout(timer)
+    }
   }
   return task()
 }
@@ -116,23 +180,27 @@ async function send(path: string, options: RequestOptions): Promise<Response> {
   const headers: Record<string, string> = { Accept: 'application/json' }
   // The browser sets the type of a form itself, with its boundary.
   const form = options.body instanceof FormData ? options.body : null
-  if (options.body !== undefined && !form) headers['Content-Type'] = 'application/json'
+  // A file is sent as is, with its own type.
+  const file = options.body instanceof Blob ? options.body : null
+  if (file) headers['Content-Type'] = file.type
+  else if (options.body !== undefined && !form) headers['Content-Type'] = 'application/json'
   if (options.background) headers['X-Background-Request'] = 'true'
 
-  try {
-    if (method !== 'GET') {
-      const token = await csrfToken()
-      if (token) headers['X-XSRF-TOKEN'] = token
-    }
-    return await fetch(withQuery(path, options.query), {
+  if (options.signal?.aborted) throw new ApiError(0, ErrorCode.NETWORK_ERROR, 'Request aborted')
+  if (method !== 'GET') {
+    const token = await csrfToken()
+    if (token) headers['X-XSRF-TOKEN'] = token
+  }
+  return boundedFetch(
+    withQuery(path, options.query),
+    {
       method,
       headers,
       credentials: 'include',
-      body: form ?? (options.body === undefined ? undefined : JSON.stringify(options.body)),
-    })
-  } catch {
-    throw new ApiError(0, ErrorCode.NETWORK_ERROR, 'Network error')
-  }
+      body: form ?? file ?? (options.body === undefined ? undefined : JSON.stringify(options.body)),
+    },
+    { timeoutMs: options.timeoutMs ?? requestTimeoutMs, signal: options.signal },
+  )
 }
 
 function withQuery(path: string, query: RequestOptions['query']): string {

@@ -29,7 +29,9 @@ class OperationPermissionsTest {
   @Tag("AC-S1-F02-005-01")
   @Tag("BR-AUTH-04")
   void aStudentHoldsNoStaffOrAdministratorOperation() {
-    assertThat(OperationPermissions.of(RoleCode.STUDENT)).isEmpty();
+    assertThat(OperationPermissions.of(RoleCode.STUDENT))
+        .containsExactlyInAnyOrder(
+            Operation.STUDENT_PAYMENT_OWN_READ, Operation.STUDENT_PAYMENT_OWN_CLAIM);
   }
 
   @Test
@@ -176,7 +178,12 @@ class OperationPermissionsTest {
         EnumSet.allOf(Operation.class).stream()
             .filter(operation -> operation.name().startsWith("FINANCE_"))
             .toList();
-    assertThat(finance).hasSize(18);
+    assertThat(finance)
+        .hasSize(21)
+        .contains(
+            Operation.FINANCE_PAYMENT_REVIEW,
+            Operation.FINANCE_PAYMENT_INSTRUCTIONS,
+            Operation.FINANCE_PAYMENT_CORRECT);
     for (Operation operation : finance) {
       assertThat(holders(operation)).as(operation.name()).containsExactly(RoleCode.FINANCE_STAFF);
     }

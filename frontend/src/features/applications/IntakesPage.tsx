@@ -35,9 +35,7 @@ function IntakeCard({ intake, applied, onApply }: { intake: PublishedIntake; app
         <Field label={applications.intake.stay} value={stayText(intake)} />
         <Field label={applications.intake.reviewDeadline} value={formatDateTime(intake.reviewDeadline)} />
         <Field label={applications.intake.allocationClosesAt} value={formatDateTime(intake.allocationClosesAt)} />
-        <div className="sm:col-span-2">
-          <Field label={applications.intake.eligibility} value={intake.eligibilityText} />
-        </div>
+        <Field className="sm:col-span-2" label={applications.intake.eligibility} value={intake.eligibilityText} />
         {rules.length > 0 && (
           <div className="sm:col-span-2">
             <dt className="text-xs text-muted">{applications.intake.documents}</dt>

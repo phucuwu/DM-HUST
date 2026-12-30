@@ -1,6 +1,6 @@
 # Feature Specification: S1-F07 Frontend student profile, review, corrections and history
 
-> Sprint 2 source update, 2026-12-02: Approved 2.03 confirms Accommodation Staff as profile reviewer; 2.04 adds scoped profile evidence and application-only STUDYING gates. OPEN-F07-3 still identifies the pending backend/contract/UI delivery change. Housing Manager review ACs below describe the Sprint 1 agreement and do not prove delivery of the new role split. See the [source reconciliation](../../backend/docs/reviews/sprint2/00-source-reconciliation.md).
+> Sprint 2 source update, 2026-12-02: Approved 2.03 confirms Accommodation Staff as profile reviewer; 2.04 adds scoped profile evidence and application-only STUDYING gates. The backend moved profile review in S2-F12 S8 and the client followed on 2026-12-31 (OPEN-F07-3 closed); the review ACs below name Accommodation Staff. See the [source reconciliation](../../backend/docs/reviews/sprint2/00-source-reconciliation.md).
 
 **Feature Branch**: `docs/fe-s1-f07-f08-specs` (spec)
 
@@ -140,26 +140,26 @@ error. (AC-S1-F03-009-05)
 from the notice's link, **Then** the cached home is refreshed, so the notice is gone when they go
 back. (AC-S1-F03-010-02)
 
-### US-S1-F07-005 Housing Manager reviews profiles (P1)
+### US-S1-F07-005 Accommodation Staff review profiles (P1)
 
 Shows US-S1-F02-013 for the reviewer.
 
 ##### AC-S1-F07-005-01 (positive · DECISION)
 
-**Given** a Housing Manager, **When** they open "Duyệt hồ sơ", **Then** PENDING profiles from
+**Given** an Accommodation Staff account, **When** they open "Duyệt hồ sơ", **Then** PENDING profiles from
 `listProfilesForReview` show oldest submission first, 20 per page, with Student ID, full name and
-submission time; opening one shows every submitted field. Only the Housing Manager sees this menu
-entry; others get the 403 page. (AC-S1-F02-013-11, 013-07)
+submission time; opening one shows every submitted field. Only Accommodation Staff see this menu
+entry; others get the 403 page. (AC-S1-F02-013-11, 013-07, AC-S2-F12-009-01)
 
 ##### AC-S1-F07-005-02 (positive · DECISION)
 
-**Given** an opened PENDING profile, **When** the Housing Manager approves it, **Then** the client
+**Given** an opened PENDING profile, **When** the reviewer approves it, **Then** the client
 sends `approveProfile` with the profile's `version`, says it was approved and removes it from the
 list. (AC-S1-F02-013-05)
 
 ##### AC-S1-F07-005-03 (negative · DECISION)
 
-**Given** an opened PENDING profile, **When** the Housing Manager rejects it, **Then** a reason of
+**Given** an opened PENDING profile, **When** the reviewer rejects it, **Then** a reason of
 1–500 characters is required before `rejectProfile` is sent; on success the profile leaves the
 list. (AC-S1-F02-013-06)
 
@@ -223,7 +223,7 @@ list. (AC-S1-F03-008-10)
 ## Success criteria
 
 - **SC-001**: Every AC has a Vitest test named with its AC ID; `npm run test:ci` passes.
-- **SC-002**: The demo flow register → submit → Housing Manager approves → student home works with
+- **SC-002**: The demo flow register → submit → Accommodation Staff approve → student home works with
   mocks and with the real backend.
 
 ## Open items
@@ -232,7 +232,7 @@ list. (AC-S1-F03-008-10)
 | --- | --- | --- |
 | OPEN-F07-1 | Closed 2026-11-24: FE-09 approved; registry entry added. | — |
 | OPEN-F07-2 | Run against the real backend needs Docker or PostgreSQL on a team machine. | SC-002 |
-| OPEN-F07-3 | BA role split (`Sprint_2_Role_Responsibilities_Decision.md`, 2026-11-24) moves profile approval to Accommodation Staff; the identity contract and backend still allow only the Housing Manager. The client follows the contract (user decision 2026-11-24) and keeps the reviewer role in one constant (`PROFILE_REVIEWER`); AC-S1-F07-005-01 and AC-S1-F06-004-06 change with the backend reconciliation. | AC-S1-F07-005-01, AC-S1-F06-004-06 |
+| OPEN-F07-3 | Closed 2026-12-31: the backend grants `STUDENT_PROFILE_REVIEW` to Accommodation Staff (S2-F12 S8, AC-S2-F12-009-01) and `PROFILE_REVIEWER` follows it. | — |
 
 ## Assumptions
 
