@@ -21915,6 +21915,46 @@
       "notes": "Audit trail of NOT §2.4 and the ERD §1 convention. No BR covers 2.05 audit: BR-AUTH-205 and BR-RM-38 cover account and room operations only. A refused write is a 409 business-rule refusal; 400, 401, 403 and 404 write no audit row (17-approval-record-s2-f14.md, Q7-BA-2). A agreed to the events and targets (records 26 and 33). Linked tests cover every write the AC names: StaffWriteAuditIT the allocation with its skips, arrival, transfer, continuation, checkout, staff cancellation, decisions and reversals; the others the student requests, corrections and clearance changes."
     },
     {
+      "id": "AC-S2-F14-009-04",
+      "story_id": "US-S2-F14-009",
+      "kind": "integration",
+      "given_when_then": "Given a committed allocation, cancellation decision, staff cancellation, transfer, continuation, check-in, checkout, correction or reversal, when it commits, then exactly one outcome record with an event id, outcome, references, revision and effective time is stored in the same transaction, readable through a cursor-based feed by 2.06, 2.08 and occupancy. A refused or rolled-back command stores none. 2.05 delivers no notification, and a failed notice or a consumer that has not read the feed never blocks or rolls back a 2.05 command.",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [
+        "BR-S2-NOT-01"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint2/26-approval-record-s2-f14.md#po-acceptance-of-the-s4-s6-and-208-acceptance-criteria",
+      "design_findings": [
+        "DR-14",
+        "DR-21",
+        "DR-30"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "## 4 Cross-process handoffs"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| Room allocated, transferred or cancelled, or cancellation request decided |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "## 4 Cross-process handoffs"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Business_Process_Specifications.md",
+          "locator": "## Shared handoffs"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| BA decision: BR-S2-NOT-01 |"
+        }
+      ],
+      "notes": "Accepted by the PO (26-approval-record-s2-f14.md Q13-PO-2). The cursor feed is relayed decision L-8 of 02-approval-record-s2-f14.md, which is not in docs/traceability/source-lock.json yet. The 2.05 commands write the outcomes on main. The feed adapter and its tests are A's (record 22 D-2, PR #293); their links are added once that PR is merged."
+    },
+    {
       "id": "AC-S2-F17-001-02",
       "story_id": "US-S2-F17-001",
       "kind": "concurrency",
@@ -52135,7 +52175,8 @@
         "AC-S2-F14-002-01",
         "AC-S2-F14-002-02",
         "AC-S2-F14-003-01",
-        "AC-S2-F14-006-01"
+        "AC-S2-F14-006-01",
+        "AC-S2-F14-007-01"
       ],
       "br_ids": []
     },

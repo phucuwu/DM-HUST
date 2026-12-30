@@ -7,6 +7,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
@@ -24,6 +25,7 @@ import vn.edu.hust.dmhust.modules.accommodation.application.port.read.RoomAssign
 import vn.edu.hust.dmhust.modules.accommodation.domain.AssignmentStatus;
 import vn.edu.hust.dmhust.modules.accommodation.domain.ReservationInterval;
 import vn.edu.hust.dmhust.modules.housing.contract.RoomDirectoryQuery;
+import vn.edu.hust.dmhust.modules.housing.contract.RoomDirectoryQuery.RoomLabel;
 import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
 import vn.edu.hust.dmhust.modules.identity.contract.IdentityQueries;
 import vn.edu.hust.dmhust.platform.error.DomainException;
@@ -61,6 +63,13 @@ public class ReadRoomAssignmentHandler {
 
   public boolean hasBlockingReservation(UUID roomId, LocalDate today) {
     return assignments.blocksInactive(roomId, today);
+  }
+
+  /** The label of the room the student holds on {@code today}, if any (contract C-07). */
+  public Optional<RoomLabel> currentRoom(UUID studentAccountId, LocalDate today) {
+    return assignments
+        .currentRoomOf(studentAccountId, today)
+        .map(room -> rooms.labels(Set.of(room)).get(room));
   }
 
   /**
