@@ -218,6 +218,18 @@ class FinanceBillingBatchHttpIT extends ResidencyIT {
     return students;
   }
 
+  /**
+   * The publication fence is shared by every test on this database and never goes back, so what
+   * this test issues can be stamped later than its own clock. Moves the clock up to the fence.
+   */
+  private void notBeforeTheLastPublication() {
+    var fence =
+        jdbc.queryForObject(
+            "SELECT last_posted_at FROM finance_publication_fence WHERE id=1",
+            java.sql.Timestamp.class);
+    if (fence != null && fence.toInstant().isAfter(clock.instant())) clock.set(fence.toInstant());
+  }
+
   private static Set<String> ids(JsonNode array) {
     var values = new HashSet<String>();
     for (var value : array) values.add(value.asText());
@@ -408,12 +420,7 @@ class FinanceBillingBatchHttpIT extends ResidencyIT {
     var batch = prepared(actor, students).data();
     // Issuance is stamped no earlier than the last publication (one shared fence), so the
     // issuance day is the later of today and that publication's Vietnam date.
-    var fence =
-        jdbc.queryForObject(
-            "SELECT last_posted_at FROM finance_publication_fence WHERE id=1",
-            java.sql.Timestamp.class);
-    var now = clock.instant();
-    if (fence != null && fence.toInstant().isAfter(now)) clock.set(fence.toInstant());
+    notBeforeTheLastPublication();
     var day = clock.instant().atZone(java.time.ZoneId.of("Asia/Ho_Chi_Minh")).toLocalDate();
     actor = finance();
     var before = effects(students);
@@ -775,6 +782,8 @@ class FinanceBillingBatchHttpIT extends ResidencyIT {
     var invoice = UUID.fromString(issued.data().get("invoiceIds").get(0).asText());
 
     // Reopen the first invoice's result with a verified source correction (B-5: GET follows it).
+    // The correction must not be dated before the issued revision.
+    notBeforeTheLastPublication();
     var current =
         jdbc.queryForMap(
             "SELECT m.id,m.revision,m.student_account_id,CAST(v.basis_json AS text) AS basis,"
@@ -811,7 +820,9 @@ class FinanceBillingBatchHttpIT extends ResidencyIT {
             actor.accountId(),
             clock.instant()));
 
-    var read = read(UUID.fromString(batch.get("id").asText()), actor);
+    // The clock may have moved past the first session.
+    var reader = finance();
+    var read = read(UUID.fromString(batch.get("id").asText()), reader);
     assertThat(read.status()).as(read.body().toString()).isEqualTo(200);
     assertThat(read.data().get("stale").asBoolean()).isTrue();
     assertThat(read.data().get("ready").asBoolean()).isFalse();
@@ -823,7 +834,7 @@ class FinanceBillingBatchHttpIT extends ResidencyIT {
     }
     // The reopened result is corrected by adjustment, never prepared again as an original.
     var before = effects(students);
-    var refused = prepare(actor, UUID.randomUUID(), students);
+    var refused = prepare(reader, UUID.randomUUID(), students);
     assertThat(refused.status()).isEqualTo(409);
     assertThat(refused.code()).isEqualTo("BILLING_BATCH_NOT_READY");
     assertThat(effects(students)).isEqualTo(before);
