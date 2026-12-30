@@ -156,9 +156,9 @@ function stage(body: { sourceReference: string; rows?: SourceRow[] }) {
   }
   const rows = values.map((r, i): ImportRow => {
     const reason = rowReason(r)
-    if (reason) return { row: i + 1, status: 'EXCEPTION', reason }
+    if (reason) return { row: i, status: 'EXCEPTION', reason }
     const known = financeData.readings.some((x) => x.meterId === r.meterId && x.observedAt === r.observedAt)
-    return { row: i + 1, status: known ? 'DUPLICATE' : 'VALID', reason: null }
+    return { row: i, status: known ? 'DUPLICATE' : 'VALID', reason: null }
   })
   const staged = { id: crypto.randomUUID(), revision: 1, accepted: false, rows, values }
   financeData.imports.push(staged)
