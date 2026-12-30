@@ -136,6 +136,7 @@ export function localize<T>(value: T): T | string {
 export const roleLabel = root.roleLabel
 export const profileStatusLabel = root.profileStatusLabel
 export const errorText = root.errorText
+export const fieldErrorText = root.fieldErrorText
 export const text = root.text
 export const enrollmentLabel = root.enrollmentLabel
 export const genderLabel = root.genderLabel
@@ -159,6 +160,12 @@ export const applications = root.applications
 export function messageFor(code: string): string {
   const d = dictionaries[currentLang]
   return d.errorText[code] ?? d.housingErrorText[code] ?? d.genericError
+}
+
+// The text for one VALIDATION_FAILED detail code; the generic field text when it has none.
+export function fieldMessage(code: string): string {
+  const d = dictionaries[currentLang]
+  return d.fieldErrorText[code] ?? d.housingErrorText[code] ?? d.text.form.fieldInvalid
 }
 
 export const languageName = (lang: Language) => dictionaries[lang].languageName

@@ -51,6 +51,23 @@ export const errorText: Record<string, string> = {
   EVIDENCE_REQUIRED: 'Hồ sơ cá nhân chưa có giấy tờ cho diện ưu tiên bạn khai.',
   EVIDENCE_QUOTA_EXCEEDED: 'Bạn đã tải lên quá nhiều giấy tờ nên không thêm được nữa. Hãy liên hệ ban quản lý ký túc xá.',
   REVIEW_CLOSED: 'Đã hết hạn xét duyệt của đợt đăng ký.',
+  NOT_FOUND: 'Bản ghi này không còn tồn tại. Trang đã được tải lại.',
+  PROFILE_VERSION_CONFLICT: 'Hồ sơ vừa được thay đổi ở nơi khác. Trang đã được tải lại, hãy làm lại.',
+  PROFILE_STATE_CONFLICT: 'Trạng thái hiện tại của hồ sơ không cho phép thao tác này.',
+  LAST_ADMINISTRATOR: 'Không thể vô hiệu hóa quản trị viên cuối cùng.',
+  STUDENT_ID_TAKEN: 'Mã sinh viên này đã được dùng.',
+  CORRECTION_REQUEST_ALREADY_OPEN: 'Bạn đang có một yêu cầu sửa chờ xử lý.',
+  CORRECTION_REQUEST_STATE_CONFLICT: 'Yêu cầu sửa này đã được xử lý.',
+}
+
+// Reasons of VALIDATION_FAILED details, shown under the field (S3-F20 DEF-13).
+export const fieldErrorText: Record<string, string> = {
+  FIELD_NOT_EDITABLE: 'Trường này không sửa được.',
+  INVALID: 'Giá trị không hợp lệ.',
+  REQUIRED: 'Hãy nhập hoặc chọn giá trị này.',
+  TOO_LARGE: 'Tệp quá lớn (tối đa 5 MB).',
+  TOO_MANY: 'Quá nhiều tệp.',
+  UNSUPPORTED_TYPE: 'Chỉ nhận tệp PDF, JPG hoặc PNG.',
 }
 
 export const genericError = 'Đã có lỗi xảy ra. Hãy thử lại.'
@@ -433,7 +450,7 @@ export const housing = {
   reviseCapacity: 'Đổi sức chứa',
   newCapacity: 'Sức chứa mới',
   capacityRevised: 'Đã đổi sức chứa.',
-  capacityNote: 'Chỉ đổi được khi chưa phòng nào dùng loại này.',
+  capacityNote: 'Chỉ đổi được khi chưa phòng nào dùng loại này và chưa có tháng nào đã lập hóa đơn.',
   // GENERATED_OBLIGATIONS_EXIST with its BILLED_MONTH details, "YYYY-MM" ascending (housing-api.md).
   generatedObligations: (months: readonly string[]) => {
     const month = (m: string) => `${m.slice(5, 7)}/${m.slice(0, 4)}`
@@ -690,6 +707,7 @@ export const vi = {
   roleLabel,
   profileStatusLabel,
   errorText,
+  fieldErrorText,
   genericError,
   text,
   enrollmentLabel,

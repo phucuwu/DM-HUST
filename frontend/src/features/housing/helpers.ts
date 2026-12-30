@@ -1,6 +1,6 @@
 import { ErrorCode, isApiError } from '../../api/errors'
 import type { Building, FieldError } from '../../api/types'
-import { housing, housingErrorText, messageFor, text } from '../../shared/messages'
+import { fieldMessage, housing, messageFor } from '../../shared/messages'
 import { formatMoney } from '../../shared/format'
 
 // Which form field a housing error belongs to (housing-api.md error table).
@@ -32,7 +32,7 @@ export function actionError(cause: unknown): ActionError {
   if (!isApiError(cause)) return { fields: {}, notice: messageFor(ErrorCode.UNKNOWN), conflict: false }
   if (cause.code === ErrorCode.VALIDATION_FAILED && cause.details.length) {
     const fields: Record<string, string> = {}
-    for (const d of cause.details) fields[d.field] = housingErrorText[d.code] ?? text.form.fieldInvalid
+    for (const d of cause.details) fields[d.field] = fieldMessage(d.code)
     return { fields, notice: null, conflict: false }
   }
   if (cause.code === ErrorCode.GENERATED_OBLIGATIONS_EXIST) {
@@ -41,7 +41,9 @@ export function actionError(cause: unknown): ActionError {
   }
   const field = FIELD_OF[cause.code]
   if (field) return { fields: { [field]: messageFor(cause.code) }, notice: null, conflict: false }
-  return { fields: {}, notice: messageFor(cause.code), conflict: cause.code === ErrorCode.VERSION_CONFLICT }
+  // A record that no longer exists is reloaded like a version conflict (S3-F20 DEF-12).
+  const reload = cause.code === ErrorCode.VERSION_CONFLICT || cause.code === ErrorCode.NOT_FOUND
+  return { fields: {}, notice: messageFor(cause.code), conflict: reload }
 }
 
 export function rent(value: number | undefined): string | null {
