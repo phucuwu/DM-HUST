@@ -165,4 +165,8 @@ The correction, adjustment and reopen writes work as follows. The first two reca
 
 ### Container runtime
 
-The deployed image comes from the root `Dockerfile`: the backend plus the built frontend behind Caddy, running as non-root user `10001`. The backend runs with `-XX:MaxRAMPercentage=70.0`, `-Duser.timezone=UTC`, and `-XX:+ExitOnOutOfMemoryError`. Hosting and deploys: [`docs/deployment.technical.md`](docs/deployment.technical.md).
+The deployed image comes from the root `Dockerfile`: the backend plus the built frontend behind Caddy, running as non-root user `10001`. The backend runs with `-XX:MaxRAMPercentage=70.0` (override with `DMS_JAVA_MAX_RAM_PERCENTAGE`; staging sets 50), `-Duser.timezone=UTC`, and `-XX:+ExitOnOutOfMemoryError`. Hosting and deploys: [`docs/deployment.technical.md`](docs/deployment.technical.md).
+
+### Staging (Render + Neon)
+
+The public staging environment (WBS 3.05, S3-F23) runs the same image on Render with a Neon database. Every tip-of-`main` commit is released by `.github/workflows/staging-deploy.yml`, which also writes the smoke evidence; demo data is loaded by hand with `.github/workflows/staging-seed.yml`. The image reports its commit at `/version.json` (build argument `DMS_BUILD_SHA`). Provisioning, settings, limits, cost, restore and rebuild: [`../deploy/render/README.md`](../deploy/render/README.md). The locked `docs/deployment.technical.md` still describes only Heroku; an authorized person updates it.
