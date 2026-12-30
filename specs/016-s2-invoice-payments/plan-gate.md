@@ -56,6 +56,10 @@ On 2026-12-30 the requester relayed Finance and BA confirmation, following the e
 
 The QR policy confirmation covers generating from the same destination, posted amount and stable reference as the text, accepting partial transfers and keeping a textual fallback. Bank-specific delivery awaits the concrete bank format, reference constraints and a specimen that Finance verified.
 
+## Static MB Bank QR confirmation
+
+The requester confirmed a single shared cashier QR and MB Bank and supplied a reference photo. The 0.3.0 decision retains readable invoice fields and the student GET response shape, replacing invoice-specific QR generation with a validated static QR attached to one immutable instruction version. The requester relayed A, lead and consumer confirmation of the new Finance PUT and limits on 2026-12-30. See the [static QR contract](contracts/mb-static-qr-handoff.md). The operational artifact is supplied in Finance workflow. Tests use synthetic QR content.
+
 ## Finance claim reads contract confirmation
 
 On 2026-12-29 the requester reported ??? ???c A, lead v? b?n d?ng API duy?t c? hai route, tri?n khai ti?p?. This confirms OpenAPI 0.2.0 for GET /api/finance/payment-claims and GET /api/finance/payment-claims/{id}/evidence with FINANCE_PAYMENT_REVIEW granted to active Finance Staff across all buildings. The requester relayed A, lead and consumer review.

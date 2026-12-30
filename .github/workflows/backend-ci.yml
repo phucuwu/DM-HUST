@@ -41,6 +41,7 @@ jobs:
           from xml.etree import ElementTree
 
           suites = ("payment.PaymentOwnerIT", "payment.PaymentClaimIT", "payment.ReceivingInstructionsIT",
+                    "payment.StaticTransferInstructionsIT",
                     "infrastructure.persistence.FinanceMasterActivationIT")
           for qualified in suites:
               suite = qualified.split(".")[-1]

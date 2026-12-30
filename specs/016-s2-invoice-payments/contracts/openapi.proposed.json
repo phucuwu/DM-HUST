@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "HUST DMS backend invoice payments · review candidate",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "description": "Proposed additive contract. Detailed outcomes, scope and freeze dependencies in http-handoff.md."
   },
   "security": [{"Session":[]}],
@@ -217,6 +217,94 @@
           "500": {"$ref":"#/components/responses/E500"}
         },
         "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/SetAccount"}}}}
+      }
+    },
+    "/api/finance/receiving-instructions/{versionId}/qr": {
+      "put": {
+        "operationId": "attachReceivingQr",
+        "description": "Associate one verified static MB Bank QR with a receiving instruction version.",
+        "x-proposed-permission": "FINANCE_PAYMENT_INSTRUCTIONS",
+        "x-row-scope": "active Finance, all buildings",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "versionId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-XSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "requestId",
+                  "qr"
+                ],
+                "properties": {
+                  "requestId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "qr": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Associated QR or retained request replay",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceivingQrAttachmentResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
       }
     },
     "/api/finance/payment-claims": {
@@ -608,6 +696,51 @@
           },
           "postings": {"type":"array","items":{"$ref":"#/components/schemas/Posting"}},
           "claims": {"type":"array","items":{"$ref":"#/components/schemas/Claim"}}
+        }
+      },
+      "ReceivingQrAttachmentResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "success",
+          "data",
+          "message"
+        ],
+        "properties": {
+          "success": {
+            "const": true
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "versionId",
+              "associatedAt",
+              "mediaType"
+            ],
+            "properties": {
+              "versionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "associatedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "mediaType": {
+                "type": "string",
+                "enum": [
+                  "image/png"
+                ]
+              }
+            }
+          },
+          "message": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
         }
       },
       "Fields": {
