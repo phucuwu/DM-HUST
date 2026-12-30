@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-31
 
-**Status**: Draft, waiting for approval by the frontend lead
+**Status**: Approved by the frontend lead (G4 and G5), 2026-12-31, the user's message "Duyệt cả ba": the proposed defaults of the open items owned by the frontend lead apply. US-S2-F27-013 is left out of this delivery and stays Draft (OPEN-FE-3). Items of other owners stay open until they answer; the frontend follows the code on `main` meanwhile.
 
 **Input**: WBS 2.06 on the frontend (2.06 is "Fullstack"): Finance Staff keep meters and tariffs, record readings, prepare and issue the month, and read invoices.
 

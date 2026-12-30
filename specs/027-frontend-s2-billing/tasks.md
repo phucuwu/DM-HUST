@@ -8,8 +8,8 @@ Tests first, one Vitest test per AC named with its ID. No code before T001 to T0
 
 ## Phase 0: Approvals
 
-- [ ] T001 Frontend lead approves the spec (G4) and answers OPEN-FE-1, OPEN-FE-2
-- [ ] T002 Frontend lead accepts the plan layouts and this task list (G5)
+- [x] T001 Frontend lead approves the spec (G4) and answers OPEN-FE-1, OPEN-FE-2
+- [x] T002 Frontend lead accepts the plan layouts and this task list (G5)
 - [x] T003 Add the S2-F27 entries to `docs/traceability/registry.json`; `trace.py validate --source-prefix backend/docs/ --strict`
 
 ## Phase 1: Foundation and access (US-001)
@@ -54,7 +54,7 @@ Tests first, one Vitest test per AC named with its ID. No code before T001 to T0
 - [ ] T023 [US11] Tests AC-S2-F27-011-01 and 011-02 in `features/finance/replacement.test.tsx`; `ReplaceDialog.tsx` (needs D-01 answered)
 - [ ] T024 [US12] Tests AC-S2-F27-012-01 to 012-03 in `features/finance/amendment.test.tsx`; history and amend dialogs
 
-## Phase 8: Results and linked corrections (US-013, after OPEN-FE-3)
+## Phase 8: Results and linked corrections (US-013, not in this delivery: OPEN-FE-3)
 
 - [ ] T025 [US13] Tests AC-S2-F27-013-01 to 013-04 in `features/finance/corrections.test.tsx`
 - [ ] T026 [US13] `ResultPage.tsx`, reopen and adjustment dialogs

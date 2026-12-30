@@ -1,6 +1,6 @@
 # Implementation Plan: S2-F25 Frontend accounts, recovery and building access
 
-**Spec**: [spec.md](./spec.md) | **Date**: 2026-12-31 | **Status**: Draft, waiting for approval by the frontend lead
+**Spec**: [spec.md](./spec.md) | **Date**: 2026-12-31 | **Status**: Approved with the spec, 2026-12-31
 
 ## Technical context
 
@@ -15,7 +15,7 @@ Same stack and shared client as the other frontend features: React, TypeScript s
 | IX | S2-F25, 10 stories and 31 ACs are prepared as `draft` registry entries; nothing is marked approved or implemented. |
 | X | **Open**: the new routes are not marked AGREED (OPEN-FE-1); no code before that. No token or password is read from a cookie, stored or logged. Unsafe requests carry the CSRF header through the shared client. MSW follows the controllers. |
 | II, IV, V, VI | Not applicable: no schema, module or stored data on the client. |
-| G4, G5 | Not passed. |
+| G4, G5 | Passed 2026-12-31, the user's message "Duyệt cả ba". |
 | G7 | `npm ci`, `npm run lint`, `npm run build`, `npm run test:ci` in `frontend/`, per PR. |
 | G8 | NOT TESTED. |
 

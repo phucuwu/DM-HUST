@@ -4,8 +4,8 @@ Tests first, named with the AC ID. **Gate**: no code before T001 to T003. One sm
 
 ## Phase 0: Approvals
 
-- [ ] T001 Frontend lead approves the spec and layouts (G4; OPEN-FE-2, FE-4 to FE-6)
-- [ ] T002 Frontend lead confirms the N-1 to N-11 shapes (OPEN-FE-1) and A the reason length (OPEN-FE-3)
+- [x] T001 Frontend lead approves the spec and layouts (G4; OPEN-FE-2, FE-4 to FE-6)
+- [x] T002 Frontend lead confirms the N-1 to N-11 shapes (OPEN-FE-1) ; 500 characters as in the code until A answers OPEN-FE-3
 - [x] T003 Add the S2-F25 entries to `docs/traceability/registry.json` and run `trace.py validate --source-prefix backend/docs/ --strict`
 
 ## Phase 1: Foundation and the reason on student actions (US-008)

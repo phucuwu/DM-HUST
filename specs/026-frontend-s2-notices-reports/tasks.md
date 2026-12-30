@@ -4,8 +4,8 @@ Tests first, one Vitest test per AC, its name starting with the AC ID. **Gate**:
 
 ## Phase 0: Approvals
 
-- [ ] T001 Frontend lead approves spec.md, plan.md and this file; recorded in their Status
-- [ ] T002 Frontend lead confirms the response shapes (OPEN-FE-1); recorded in spec.md Open items
+- [x] T001 Frontend lead approves spec.md, plan.md and this file; recorded in their Status
+- [x] T002 Frontend lead confirms the response shapes (OPEN-FE-1); recorded in spec.md Open items
 - [x] T003 Add S2-F26, 8 stories and 28 ACs to `docs/traceability/registry.json` (S); run `trace.py validate`
 
 ## Phase 1: Foundation

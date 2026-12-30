@@ -1,6 +1,6 @@
 # Implementation Plan: S2-F26 Frontend notices, debt report and audit history
 
-**Spec**: [spec.md](./spec.md) | **Date**: 2026-12-31 | **Status**: Draft, waiting for approval by the frontend lead
+**Spec**: [spec.md](./spec.md) | **Date**: 2026-12-31 | **Status**: Approved with the spec, 2026-12-31
 
 ## Technical context
 

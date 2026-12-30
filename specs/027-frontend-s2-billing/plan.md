@@ -1,6 +1,6 @@
 # Implementation Plan: S2-F27 Frontend metering, billing and invoices for Finance
 
-**Spec**: [spec.md](./spec.md) | **Date**: 2026-12-31 | **Status**: Draft, waiting for approval by the frontend lead
+**Spec**: [spec.md](./spec.md) | **Date**: 2026-12-31 | **Status**: Approved with the spec, 2026-12-31
 
 ## Technical context
 
@@ -10,12 +10,12 @@ Same stack and shared client: React, TypeScript strict, Vite, TanStack Query, MS
 
 | Item | Result |
 | --- | --- |
-| I, X | Only routes of the controllers are used. PENDING: the contract is not marked AGREED and differs (OPEN-FE-1, D-01 to D-08). No code before that answer. |
+| I, X | Only routes of the controllers are used. The frontend lead confirmed the shapes of the code on 2026-12-31 (OPEN-FE-1, D-01 to D-08). |
 | II, IV, V | Not applicable on the client. |
 | III | PASS planned: shared client with CSRF, menus by `Me.roles`, no token handling, no evidence content opened in the page. |
 | VII | PASS planned: one Vitest test per AC named with its ID; loading, empty and error states. |
 | IX | S2-F27, 13 stories, 46 ACs enter the registry as `draft`. |
-| G4, G5 | Not passed: waiting for the frontend lead. |
+| G4, G5 | Passed 2026-12-31, the user's message "Duyệt cả ba". |
 | G7 | `npm ci`, `npm run lint`, `npm run build`, `npm test` in `frontend/`. |
 | G8 | NOT TESTED. |
 | G9 | Review by the frontend lead and the repository owner. |
