@@ -363,6 +363,7 @@ export const en: Dictionary = {
     VERSION_CONFLICT: 'Someone else changed this. The page has been reloaded; please try again.',
     FLOOR_OUT_OF_RANGE: 'The building has no such floor.',
     REFERENCE_NOT_FOUND: 'The building or room type no longer exists.',
+    GENERATED_OBLIGATIONS_EXIST: 'Payment obligations have already been generated for an affected month, so this cannot change yet.',
   },
   housing: {
     nav: { buildings: 'Buildings', roomTypes: 'Room types', rooms: 'Rooms', occupancy: 'Occupancy', history: 'Room history' },
@@ -410,6 +411,11 @@ export const en: Dictionary = {
     newCapacity: 'New capacity',
     capacityRevised: 'Capacity changed.',
     capacityNote: 'Only possible while no room uses this type.',
+    generatedObligations: (months: readonly string[]) => {
+      const names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+      const month = (m: string) => `${names[Number(m.slice(5, 7)) - 1]} ${m.slice(0, 4)}`
+      return `Payment obligations have already been generated for ${months.map(month).join(', ')}. The change can take effect only after ${month(months[months.length - 1])}.`
+    },
     readOnlyRent: 'Capacity and rent are not edited here.',
     changeStatus: 'Change status',
     newStatus: 'New status',

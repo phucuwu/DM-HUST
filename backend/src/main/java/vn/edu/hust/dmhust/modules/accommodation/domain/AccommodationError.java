@@ -42,7 +42,10 @@ public enum AccommodationError {
   RESIDENCY_EVENT_NOT_CORRECTABLE("This event cannot be changed, or it was already reversed."),
   CORRECTION_UNCHANGED("The event already has this effective time."),
   REVERSAL_BLOCKED_BY_LATER_EVENT(
-      "A later event depends on this one. Reverse the later one first.");
+      "A later event depends on this one. Reverse the later one first."),
+
+  // Clearance after a departure.
+  CLEARANCE_REVIEW_ITEM_RESOLVED("This review item is already resolved.");
 
   private final String message;
 

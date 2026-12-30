@@ -1,8 +1,8 @@
 # S2-F14 backend HTTP API handoff (v1)
 
 **Producer** D (accommodation module) · **Consumers** frontend (screens are out of this assignment), and nothing else in the backend · **Date** 2026-12-05, updated 2026-12-27
-**Status:** the student endpoints S-1 to S-4 are **FROZEN as v1** by [DEC5] L-14 ("A", relayed 2026-12-06, no name). The relay does not show whether the lead, the frontend lead or both gave that answer. T-1 to T-16 and the status `REVERSED` (v1.1) are **FROZEN** as implemented by [DEC15] (relayed 2026-12-28, no name). The other staff endpoints are BLOCKED shapes: their DTOs are frozen with the lead and the frontend lead before code.
-**Machine-readable form:** [accommodation-api.yaml](accommodation-api.yaml) (OpenAPI 3.0.3; `x-status: FROZEN` on S-1 to S-4 and T-1 to T-16, `BLOCKED` elsewhere). `AccommodationContractConformanceIT` reads it and compares the live operations, parameters, status codes and required success fields of S-1 to S-4 with it, as `OccupancyContractConformanceIT` does for occupancy; `BLOCKED` operations are left out.
+**Status:** the student endpoints S-1 to S-4 are **FROZEN as v1** by [DEC5] L-14 ("A", relayed 2026-12-06, no name). The relay does not show whether the lead, the frontend lead or both gave that answer. T-1 to T-16 and the status `REVERSED` (v1.1) are **FROZEN** as implemented by [DEC15] (relayed 2026-12-28, no name), and T-17 to T-19 by [DEC18] (relayed 2026-12-30, no name). The other staff endpoints are BLOCKED shapes: their DTOs are frozen with the lead and the frontend lead before code.
+**Machine-readable form:** [accommodation-api.yaml](accommodation-api.yaml) (OpenAPI 3.0.3; `x-status: FROZEN` on S-1 to S-4 and T-1 to T-19, `BLOCKED` elsewhere). `AccommodationContractConformanceIT` reads it and compares the live operations, parameters, status codes and required success fields of S-1 to S-4 with it, as `OccupancyContractConformanceIT` does for occupancy; `BLOCKED` operations are left out.
 
 This handoff is for the backend contract only. It contains no client code.
 
@@ -12,7 +12,7 @@ This handoff is for the backend contract only. It contains no client code.
 | --- | --- |
 | **FROZEN** | Serves `ready` ACs that need no blocked command; frozen as v1 ([DEC5] L-14). Changes follow section 5 |
 | **BLOCKED** | Serves a `blocked` AC, or needs a blocked producer such as building scope (OPEN-02). The shape is shown so that producers can agree their contracts; it is not proposed for freeze yet and is not exposed before its slice ships |
-| **PROPOSED** | The full shape is sent for the frontend lead's review. The review freezes it. None is left since 2026-12-28 ([DEC15]) |
+| **PROPOSED** | The full shape is sent for the frontend lead's review. The review freezes it. None is left since 2026-12-30 ([DEC18]) |
 
 ## 2 Common rules (all endpoints)
 
@@ -175,15 +175,15 @@ Every staff endpoint needs the operation below and the record's building in the 
 | T-14 | GET `/api/enrollment-review` | `ASSIGNMENT_READ` | → Allocated assignments whose student is no longer STUDYING | 200 | 002-06 | FROZEN ([DEC15]) |
 | T-15 | POST `/api/residency-events/{eventId}/corrections` | `RESIDENCY_CORRECT` | `{correctedEffectiveAt, reason}` → `ResidencyEvent` | 201 | 007-01, 007-02 | FROZEN ([DEC15]) |
 | T-16 | POST `/api/residency-events/{eventId}/reversal` | `RESIDENCY_CORRECT` | `{reason}` → `ResidencyEvent` | 201 | 007-04 to 007-07 | FROZEN ([DEC15]) |
-| T-17 | GET `/api/clearances?status=` and `/api/clearances/{id}` | `CLEARANCE_READ` | → `Clearance` (state, blocking categories, reference time only, BA-9) | 200 | 006-05 | OPEN-02, OPEN-03, OPEN-04 |
-| T-18 | GET `/api/clearance-review-items` | `CLEARANCE_READ` | → page of review items | 200 | 006-07 | OPEN-02, OPEN-03 |
-| T-19 | POST `/api/clearance-review-items/{reviewItemId}/resolve` | open (OPEN-24) | `{note?}`, at most 1000 code points → the review item, resolved with actor, time and note | 200 | 006-08 | OPEN-02, OPEN-03, OPEN-24 |
+| T-17 | GET `/api/clearances?status=` and `/api/clearances/{id}` | `CLEARANCE_READ` | → `Clearance` (state, blocking categories, reference time only, BA-9) | 200 | 006-05 | FROZEN ([DEC18]) |
+| T-18 | GET `/api/clearance-review-items` | `CLEARANCE_READ` | → page of review items | 200 | 006-07 | FROZEN ([DEC18]) |
+| T-19 | POST `/api/clearance-review-items/{reviewItemId}/resolve` | `CLEARANCE_REVIEW_RESOLVE` | `{note?}`, at most 1000 code points → the review item, resolved with actor, time and note | 200 | 006-08 | FROZEN ([DEC18]) |
 
 Notes:
 
 - **T-2.** D asks B's claim inside its own transaction and refuses with D codes (research R-14). The response never includes a candidate's profile data.
 - **T-5.** A repeat with identical facts returns `200` with `alreadyCompleted: true` and writes nothing (002-02).
-- **T-18, T-19.** Staff resolve a review item with T-19, which [DEC5] G-1 decided (AC 006-08). The lead still chooses its operation (OPEN-24). Resolving an item twice gives `409 CLEARANCE_REVIEW_ITEM_RESOLVED`.
+- **T-18, T-19.** Staff resolve a review item with T-19, which [DEC5] G-1 decided (AC 006-08). Its operation is `CLEARANCE_REVIEW_RESOLVE` ([DEC15] Q12-LD-3). Resolving an item twice gives `409 CLEARANCE_REVIEW_ITEM_RESOLVED`.
 - **Display fields.** The staff DTO's student fields (Student ID, full name) come from `student.contract.StudentLabels` (S2-F12 C-04, on `main`), agreed for staff views and limited to labels. Earlier text said they waited for A's contract (G-2 in [DEC5]); that contract is now delivered.
 - **Audit history.** 2.05 serves no audit-history endpoint. 2.08 (A) serves it and calls D's scope check (C-15, [DEC3] L-9).
 
@@ -323,6 +323,17 @@ Q14-FE-1 (the shapes), Q14-FE-2 (two codes not proposed before) and Q14-FE-3 (`4
 
 Q15-FE-1 to Q15-FE-3, with D's defaults, are in [DEC14].
 
+### S5 shapes (T-17 to T-19), frozen by [DEC18]
+
+- **T-17** answers `id`, `stayId`, `status`, `openedAt`, `blockingCategories`, `referenceTime`, `finalizedAt`, `room` and `student`. `blockingCategories` and `referenceTime` are null until the first evaluation, and `blockingCategories` is empty on a `FINAL` clearance. Filter by `status`; sort by `openedAt`, oldest first by default.
+- **Categories:** `POSITIVE_POSTED_BALANCE`, `UNRESOLVED_FINAL_CHARGES`, `FINANCE_INCOMPLETE`. No amount, invoice, payment or finance event id appears in any answer.
+- **No finalize command.** A clearance becomes `FINAL` by itself; reading it never evaluates it.
+- **T-18** lists the open items only, oldest first by default. An item of a clearance that became `VOID` leaves the list.
+- **T-19** takes an optional `note`; a blank note counts as none. The answer is the item with `resolvedAt`, `resolvedBy` and `note`.
+- **Scope:** the building of the room the student left. Outside it, `404 NOT_FOUND`.
+
+These shapes are implemented as proposed; the review is Q17-FE-1 in tasks.md, Phase 14.
+
 ### Staff error codes (proposed; shapes for review, not freeze)
 
 | Code | HTTP | Source |
@@ -382,3 +393,4 @@ Q15-FE-1 to Q15-FE-3, with D's defaults, are in [DEC14].
 [DEC13]: ../../../backend/docs/reviews/sprint2/24-approval-record-s2-f14.md
 [DEC14]: ../../../backend/docs/reviews/sprint2/25-approval-record-s2-f14.md
 [DEC15]: ../../../backend/docs/reviews/sprint2/26-approval-record-s2-f14.md
+[DEC18]: ../../../backend/docs/reviews/sprint2/33-approval-record-s2-f14.md
