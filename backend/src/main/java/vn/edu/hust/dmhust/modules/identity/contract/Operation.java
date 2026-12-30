@@ -62,6 +62,7 @@ public enum Operation {
   RESIDENCY_CORRECT,
   NO_SHOW_LIST_READ,
   CLEARANCE_READ,
+  CLEARANCE_REVIEW_RESOLVE,
   ASSIGNMENT_READ,
   // 2.06 and 2.07 (specs/015-s2-metering-billing/contracts/http-api.md, permission catalog
   // handoff): Finance Staff, dormitory-wide

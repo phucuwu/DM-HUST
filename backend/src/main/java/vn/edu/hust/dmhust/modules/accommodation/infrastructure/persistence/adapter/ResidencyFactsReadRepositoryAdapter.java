@@ -58,6 +58,35 @@ public class ResidencyFactsReadRepositoryAdapter implements ResidencyFactsReadRe
                 residence(r)));
   }
 
+  // TRACE: US-S2-F15-005 AC-S2-F15-005-01 AC-S2-F15-005-03
+  @Override
+  public List<StayFact> factsIn(Set<UUID> roomIds, Instant from, Instant until) {
+    MapSqlParameterSource parameters =
+        new MapSqlParameterSource("rooms", roomIds)
+            .addValue("from", Timestamp.from(from))
+            .addValue("until", Timestamp.from(until));
+    // One statement, so that the segments and the stay revisions come from the same snapshot.
+    return jdbc.query(
+        "SELECT s.id AS stay_id, s.student_account_id, s.revision, COALESCE((SELECT"
+            + " max(e.recorded_at) FROM residency_event e WHERE e.stay_id = s.id), s.updated_at)"
+            + " AS recorded_at, a.id AS assignment_id, a.room_id, a.effective_start_at,"
+            + " a.checked_in_at, a.checked_out_at FROM room_assignment a"
+            + " JOIN residency_stay s ON s.id = a.stay_id"
+            + " WHERE a.room_id IN (:rooms)"
+            + " AND a.status IN ('CHECKED_IN', 'CHECKED_OUT')"
+            + " AND least(a.effective_start_at, a.checked_in_at) < :until"
+            + " AND (a.checked_out_at IS NULL OR a.checked_out_at > :from)"
+            + " ORDER BY a.room_id, a.checked_in_at, a.id",
+        parameters,
+        (r, n) ->
+            new StayFact(
+                r.getObject("stay_id", UUID.class),
+                r.getObject("student_account_id", UUID.class),
+                r.getLong("revision"),
+                instant(r, "recorded_at"),
+                residence(r)));
+  }
+
   private static Residence residence(ResultSet row) throws SQLException {
     UUID assignment = row.getObject("assignment_id", UUID.class);
     return assignment == null

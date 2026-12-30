@@ -158,6 +158,7 @@ On 2026-12-30 the requester relayed A, lead and API consumer review for the F16 
 
 The producer is the real F15 ReceiptPosting v1 from #270, record 29. The caller reserves a Finance command after authorization and owner locks. F15 locks the sorted students and invoices before the F16 callback rechecks the active source under its receipt lock. One F15 MOVE publishes a REVERSAL and RECEIPT with different ledger IDs under one action and revision. The two result IDs name those legs. The source route accepts an active action ID or the positive receipt leg of a prior move. A REVERSE without an eligible destination retains its receipt in a REVERSED exception. Finance later uses the existing-proof confirmation path with a pending claim. Verification uses the retained bank destination and amount. The approval applies to the Finance producer. Consumer history, final clearance and cross-team fixtures still need their own evidence.
 
+
 ### Student invoice detail integration
 
 PR #296 builds on the reviewed student read contract above and the retained Finance claim, receipt and correction records in PRs #281, #290 and #292. The detail reads the owner's issued invoice and its financial history at one database snapshot. A corrected posting linking different owners exposes only the current owner's posting. Student evidence and receiving-bank extracts remain outside this response.
@@ -178,4 +179,9 @@ T006 and T007 exercise the real issuance, claim, verification and correction pat
 ### Payment action invoice link confirmation
 
 The requester confirmed the proposed owner-filtered route on 2026-12-30. The notice keeps its PAYMENT_ACTION UUID. Finance resolves committed legs by the authenticated invoice owner. A move can return both REVERSED and CREDITED to one owner, or one effect to each of two owners. Unknown and foreign actions return the same scoped 404. Cookie authentication and read permissions match invoice detail. A successful response contains only invoiceId and effect for each leg.
+
+
+### C-10 authorization and clearance integration evidence
+
+Record 31 closes R-5 in [the C-10 contract](../015-s2-metering-billing/contracts/financial-readiness-query-v1.md). D authorizes the caller before the trusted Finance query. The D implementation is included from PR #260. On integration SHA `f7cf5437e2b0371e0d09a35f708c3166b4d2049b` the [PostgreSQL backend job](https://github.com/phucuwu/DM-HUST/actions/runs/52775510120/job/163353981487) recorded passing JUnit results for PaymentReconciliationIT.reconcilesPinnedCutsAndLiveClearance, clearanceWaitsForCommittedReceiptAndFinalizesOnThatReference and clearanceRemainsPendingWhenConcurrentReceiptRollsBack. The two transactions race on the real billing guard. The full T031 record still requires its failing behavioral baseline.
 

@@ -15,9 +15,13 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,6 +29,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.support.TransactionTemplate;
+import vn.edu.hust.dmhust.modules.accommodation.application.clearance.ManageClearanceHandler;
 import vn.edu.hust.dmhust.modules.accommodation.support.ResidencyIT;
 import vn.edu.hust.dmhust.modules.finance.application.payment.ManagePaymentClaimHandler;
 import vn.edu.hust.dmhust.modules.finance.application.payment.ManageReceiptHandler;
@@ -54,6 +59,7 @@ import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
 import vn.edu.hust.dmhust.modules.identity.contract.RoleCode;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsAuthentication;
 import vn.edu.hust.dmhust.support.IdentityFixtures;
+import vn.edu.hust.dmhust.support.LockWaits;
 import vn.edu.hust.dmhust.support.SharedPostgres;
 
 /** Real F16 claims and receipts, F15 ledger, and C-09 residency facts behind the C-10 offer. */
@@ -63,9 +69,6 @@ class PaymentReconciliationIT extends ResidencyIT {
   private static final LocalDate JANUARY = LocalDate.of(2027, 1, 1);
   private static final LocalDate MARCH = LocalDate.of(2027, 3, 1);
   private static final LocalDate APRIL = LocalDate.of(2027, 4, 1);
-  private static final LocalDate DUE = LocalDate.of(2027, 4, 9);
-  private static final Instant ISSUED = hanoi(DUE, 9);
-  private static final Instant PAID = hanoi(DUE.plusDays(1), 9);
   private static final byte[] PNG =
       Base64.getDecoder()
           .decode(
@@ -73,11 +76,12 @@ class PaymentReconciliationIT extends ResidencyIT {
 
   @DynamicPropertySource
   static void reconciliationDatabase(DynamicPropertyRegistry registry) {
-    registry.add("DB_URL", () -> URL);
+    registry.add("spring.datasource.url", () -> URL);
     registry.add("DB_USERNAME", SharedPostgres.CONTAINER::getUsername);
     registry.add("DB_PASSWORD", SharedPostgres.CONTAINER::getPassword);
   }
 
+  @Autowired private ManageClearanceHandler clearances;
   @Autowired private ManagePaymentClaimHandler claims;
   @Autowired private ManageReceiptHandler receipts;
   @Autowired private PostedBalanceQuery balances;
@@ -90,6 +94,23 @@ class PaymentReconciliationIT extends ResidencyIT {
   @Autowired private SourceCorrectionWriteRepository origins;
   @Autowired private AdjustmentWriteRepository adjustments;
 
+  private LocalDate due;
+  private Instant issued;
+  private Instant paidAt;
+
+  @BeforeEach
+  void financeTimeline() {
+    var previous =
+        jdbc.queryForObject(
+            "SELECT last_posted_at FROM finance_publication_fence WHERE id=1", Timestamp.class);
+    due =
+        previous == null
+            ? LocalDate.of(2027, 4, 9)
+            : LocalDate.ofInstant(previous.toInstant(), VIETNAM).plusDays(1);
+    issued = hanoi(due, 9);
+    paidAt = hanoi(due.plusDays(1), 9);
+  }
+
   @Test
   @Tag("AC-S2-F16-006-01")
   @Tag("BR-S2-PAY-02")
@@ -99,7 +120,7 @@ class PaymentReconciliationIT extends ResidencyIT {
     clock.set(hanoi(MARCH, 9));
     checkIn(assignment, null);
     var departure = hanoi(LocalDate.of(2027, 4, 5), 9);
-    clock.set(ISSUED);
+    clock.set(issued);
     checkOut(assignment, departure);
     UUID stay = (UUID) row(assignment).get("stay_id");
     String revision =
@@ -107,30 +128,24 @@ class PaymentReconciliationIT extends ResidencyIT {
             "SELECT revision::text FROM residency_stay WHERE id=?", String.class, stay);
     Instant from = time(assignment, "effective_start_at");
 
-    UUID finance =
-        new IdentityFixtures(jdbc)
-            .staff(
-                IdentityFixtures.email("reconcile"),
-                "fixture password 1",
-                false,
-                vn.edu.hust.dmhust.modules.identity.domain.RoleCode.FINANCE_STAFF);
+    UUID finance = financeStaff();
     UUID january = issue(student, finance, JANUARY, 40);
     UUID february = issue(student, finance, FEB_1, 100);
     UUID march = issue(student, finance, MARCH, 100);
     UUID account = receivingAccount(finance);
     byte[] pdf = bankProof();
 
-    clock.set(PAID);
+    clock.set(paidAt);
     UUID first = submit(student, march, 25);
     UUID second = submit(student, march, 75);
     UUID overpayment = submit(student, february, 120);
-    var pending = balances.captureReadReference(PAID);
+    var pending = balances.captureReadReference(paidAt);
     assertThat(rowAt(report(student, pending), march).netReceipts()).isEqualTo(BigInteger.ZERO);
     confirm(finance, account, first, 25, pdf);
-    var partial = balances.captureReadReference(PAID);
+    var partial = balances.captureReadReference(paidAt);
     confirm(finance, account, second, 75, pdf);
     confirm(finance, account, overpayment, 120, pdf);
-    var paid = balances.captureReadReference(PAID);
+    var paid = balances.captureReadReference(paidAt);
 
     assertThat(partial.asOf()).isEqualTo(paid.asOf());
     assertThat(partial.ledgerRevision()).isLessThan(paid.ledgerRevision());
@@ -143,7 +158,7 @@ class PaymentReconciliationIT extends ResidencyIT {
     assertThat(committed.totals().positiveOutstanding()).isEqualTo(BigInteger.valueOf(40));
     assertThat(committed.totals().credit()).isEqualTo(BigInteger.valueOf(20));
     assertThat(
-            balances.firstOverdueOn(DUE.plusDays(1), paid, Optional.empty(), 100).rows().stream()
+            balances.firstOverdueOn(due.plusDays(1), paid, Optional.empty(), 100).rows().stream()
                 .filter(row -> row.studentAccountId().equals(student))
                 .map(BalanceRow::invoiceId))
         .containsExactly(january);
@@ -153,7 +168,7 @@ class PaymentReconciliationIT extends ResidencyIT {
     assertThat(owing.blockingCategories())
         .contains(ReadinessBlock.POSITIVE_POSTED_BALANCE, ReadinessBlock.UNRESOLVED_FINAL_CHARGES);
 
-    clock.set(PAID.plusSeconds(60));
+    clock.set(paidAt.plusSeconds(60));
     zeroByAdjustment(student, finance, january);
     var current = balances.captureReadReference(clock.instant());
     assertThat(rowAt(report(student, current), january).adjustedCharges())
@@ -176,6 +191,112 @@ class PaymentReconciliationIT extends ResidencyIT {
     assertThat(
             readiness.evaluate(student, stay, revision, from, departure, fresh).readyFor(revision))
         .isTrue();
+  }
+
+  @Test
+  @Tag("AC-S2-F16-006-01")
+  @Tag("BR-S2-PAY-02")
+  void clearanceWaitsForCommittedReceiptAndFinalizesOnThatReference() throws Exception {
+    racesFinalizationAgainstReceipt(false);
+  }
+
+  @Test
+  @Tag("AC-S2-F16-006-01")
+  @Tag("BR-S2-PAY-02")
+  void clearanceRemainsPendingWhenConcurrentReceiptRollsBack() throws Exception {
+    racesFinalizationAgainstReceipt(true);
+  }
+
+  private void racesFinalizationAgainstReceipt(boolean rollBack) throws Exception {
+    UUID assignment = allocated(room);
+    UUID student = studentOf(assignment);
+    clock.set(hanoi(MARCH, 9));
+    checkIn(assignment, null);
+    clock.set(issued);
+    UUID clearance = checkOut(assignment, hanoi(MARCH.plusDays(5), 9)).clearance().id();
+    UUID finance = financeStaff();
+    UUID invoice = issue(student, finance, MARCH, 100);
+    noCharge(student, finance, FEB_1);
+    UUID account = receivingAccount(finance);
+    clock.set(paidAt);
+    UUID claim = submit(student, invoice, 100);
+    byte[] proof = bankProof();
+
+    clearances.evaluate(student);
+    assertThat(clearanceRow(clearance))
+        .containsEntry("status", "PENDING")
+        .containsEntry("blocks", "[\"POSITIVE_POSTED_BALANCE\"]");
+
+    var posted = new CountDownLatch(1);
+    var finish = new CountDownLatch(1);
+    try (var executor = Executors.newFixedThreadPool(2)) {
+      var payment =
+          executor.submit(() ->
+              new TransactionTemplate(transactions)
+                  .executeWithoutResult(status -> {
+                    confirm(finance, account, claim, 100, proof);
+                    posted.countDown();
+                    await(finish);
+                    if (rollBack) status.setRollbackOnly();
+                  }));
+      try {
+        await(posted);
+        var evaluation = executor.submit(() -> clearances.evaluate(student));
+        LockWaits.awaitWaiters(jdbc, 1);
+        assertThat(clearanceRow(clearance)).containsEntry("status", "PENDING");
+        assertThat(
+                jdbc.queryForObject(
+                    "SELECT count(*) FROM finance_payment_claim_decision WHERE claim_id=?",
+                    Long.class,
+                    claim))
+            .isZero();
+        finish.countDown();
+        payment.get(10, TimeUnit.SECONDS);
+        evaluation.get(10, TimeUnit.SECONDS);
+      } finally {
+        finish.countDown();
+      }
+    }
+
+    var fresh = balances.captureReadReference(paidAt);
+    var finalRow = clearanceRow(clearance);
+    assertThat(finalRow).containsEntry("finance_ledger_revision", fresh.ledgerRevision());
+    if (rollBack) {
+      assertThat(finalRow)
+          .containsEntry("status", "PENDING")
+          .containsEntry("blocks", "[\"POSITIVE_POSTED_BALANCE\"]");
+      assertThat(rowAt(report(student, fresh), invoice).positiveOutstanding())
+          .isEqualTo(BigInteger.valueOf(100));
+    } else {
+      assertThat(finalRow).containsEntry("status", "FINAL").containsEntry("blocks", "[]");
+      assertThat(rowAt(report(student, fresh), invoice).positiveOutstanding())
+          .isEqualTo(BigInteger.ZERO);
+      assertThat(fixtures.auditRows("CLEARANCE_FINALIZED", clearance, "SUCCESS")).hasSize(1);
+    }
+  }
+
+  private java.util.Map<String, Object> clearanceRow(UUID clearance) {
+    return jdbc.queryForMap(
+        "SELECT status,finance_ledger_revision,blocking_categories::text AS blocks FROM clearance WHERE id=?",
+        clearance);
+  }
+
+  private static void await(CountDownLatch latch) {
+    try {
+      assertThat(latch.await(10, TimeUnit.SECONDS)).isTrue();
+    } catch (InterruptedException failure) {
+      Thread.currentThread().interrupt();
+      throw new AssertionError("Interrupted while coordinating payment and clearance", failure);
+    }
+  }
+
+  private UUID financeStaff() {
+    return new IdentityFixtures(jdbc)
+        .staff(
+            IdentityFixtures.email("reconcile"),
+            "fixture password 1",
+            false,
+            vn.edu.hust.dmhust.modules.identity.domain.RoleCode.FINANCE_STAFF);
   }
 
   private BalancePage report(UUID student, BalanceReference reference) {
@@ -238,7 +359,7 @@ class PaymentReconciliationIT extends ResidencyIT {
                       basis.currentRevisionId(),
                       student,
                       month,
-                      DUE,
+                      due,
                       total,
                       List.of(line))),
               List.of(),
@@ -276,6 +397,11 @@ class PaymentReconciliationIT extends ResidencyIT {
 
   private UUID receivingAccount(UUID finance) {
     UUID account = UUID.randomUUID();
+    var oldAccount =
+        jdbc.queryForList(
+            "SELECT id FROM finance_receiving_account WHERE bank='MB' AND account_number='0000000301'",
+            UUID.class);
+    if (!oldAccount.isEmpty()) return oldAccount.getFirst();
     jdbc.update(
         "INSERT INTO finance_receiving_account(id,bank,account_number) VALUES (?, 'MB', '0000000301')",
         account);
@@ -287,9 +413,9 @@ class PaymentReconciliationIT extends ResidencyIT {
         """,
         UUID.randomUUID(),
         account,
-        Timestamp.from(ISSUED),
+        Timestamp.from(issued),
         finance,
-        Timestamp.from(ISSUED));
+        Timestamp.from(issued));
     return account;
   }
 
@@ -304,7 +430,7 @@ class PaymentReconciliationIT extends ResidencyIT {
                     new Submission(
                         invoice,
                         null,
-                        LocalDate.ofInstant(PAID, VIETNAM),
+                        LocalDate.ofInstant(paidAt, VIETNAM),
                         BigInteger.valueOf(amount),
                         "Payment reconciliation"),
                     new Evidence("image/png", PNG))
@@ -324,8 +450,8 @@ class PaymentReconciliationIT extends ResidencyIT {
                         null,
                         account,
                         "RECON-" + UUID.randomUUID(),
-                        LocalDate.ofInstant(PAID, VIETNAM),
-                        PAID,
+                        LocalDate.ofInstant(paidAt, VIETNAM),
+                        paidAt,
                         "VND",
                         Long.toString(amount)),
                     pdf));
