@@ -1,5 +1,5 @@
-import { text } from '../messages'
-import { BadgeCheck, BedDouble, BedSingle, Building2, CalendarCog, CalendarDays, CalendarX, ChartColumnBig, ClipboardCheck, ClipboardList, DoorOpen, FilePen, FileText, History, House, KeyRound, LogIn, MessageSquareWarning, TriangleAlert, UserRound, Users, type LucideIcon } from 'lucide-react'
+import { notices, text } from '../messages'
+import { BadgeCheck, BedDouble, BedSingle, Bell, Building2, CalendarCog, CalendarDays, CalendarX, ChartColumnBig, ClipboardCheck, ClipboardList, DoorOpen, FilePen, FileText, History, House, KeyRound, LogIn, MailWarning, MessageSquareWarning, ReceiptText, ScrollText, TriangleAlert, type LucideIcon, UserRound, Users } from 'lucide-react'
 import { NavLink } from 'react-router'
 import { paths, type NavItem } from '../../features/auth/permissions'
 
@@ -25,9 +25,14 @@ const icons: Record<string, LucideIcon> = {
   [paths.cancellationRequests]: CalendarX,
   [paths.workLists]: TriangleAlert,
   [paths.clearances]: BadgeCheck,
+  [paths.notices]: Bell,
+  [paths.noticeFailures]: MailWarning,
+  [paths.debtReport]: ReceiptText,
+  [paths.auditHistory]: ScrollText,
 }
 
-export function NavList({ items, onNavigate, onDark = false }: { items: NavItem[]; onNavigate?: () => void; onDark?: boolean }) {
+// `unread`: the number of unread notices, shown at "Thông báo".
+export function NavList({ items, onNavigate, onDark = false, unread = 0 }: { items: NavItem[]; onNavigate?: () => void; onDark?: boolean; unread?: number }) {
   return (
     <nav aria-label={text.mainNav} className="flex flex-col gap-1">
       {items.map((item) => {
@@ -52,6 +57,12 @@ export function NavList({ items, onNavigate, onDark = false }: { items: NavItem[
           >
             <Icon className="size-4 shrink-0" aria-hidden />
             <span className="truncate">{item.label}</span>
+            {item.to === paths.notices && unread > 0 && (
+              <span className="ml-auto shrink-0 rounded-full bg-danger-bg px-2 text-xs font-semibold tabular-nums text-danger">
+                <span aria-hidden>{unread > 99 ? '99+' : unread}</span>
+                <span className="sr-only">{notices.unread(unread)}</span>
+              </span>
+            )}
           </NavLink>
         )
       })}

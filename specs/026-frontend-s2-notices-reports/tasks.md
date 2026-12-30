@@ -10,30 +10,30 @@ Tests first, one Vitest test per AC, its name starting with the AC ID. **Gate**:
 
 ## Phase 1: Foundation
 
-- [ ] T004 Types of the routes in `frontend/src/api/types.ts` (S); `REPORT_CHANGED`, `REPORT_INCOMPLETE` in `api/errors.ts` (S) with texts in `shared/messages.ts`, `messages.vi.ts`, `messages.en.ts` (S)
-- [ ] T005 MSW data and handlers in `mocks/notices.ts`, `mocks/noticeHandlers.ts`; register in `mocks/handlers.ts` (S)
+- [x] T004 Types of the routes in `frontend/src/api/types.ts` (S); `REPORT_CHANGED`, `REPORT_INCOMPLETE` in `api/errors.ts` (S) with texts in `shared/messages.ts`, `messages.vi.ts`, `messages.en.ts` (S)
+- [x] T005 MSW data and handlers in `mocks/notices.ts`, `mocks/noticeHandlers.ts`; register in `mocks/handlers.ts` (S)
 
 ## Phase 2: Notices and preference (US-001 to 003)
 
-- [ ] T006 Tests AC-S2-F26-001-01 to 001-04, 002-01 to 002-04, 003-01 to 003-03 in `features/notices/notices.test.tsx`
-- [ ] T007 `features/notices/api.ts`, `helpers.ts` (kind texts, targets)
-- [ ] T008 `useUnreadCount.ts`; number in `shared/ui/NavList.tsx` and `AppShell.tsx` (S)
-- [ ] T009 `NoticesPage.tsx`, `EmailPreference.tsx`; route, menu entry and icon in `permissions.ts`, `routes.tsx`, `NavList.tsx` (S)
+- [x] T006 Tests AC-S2-F26-001-01 to 001-04, 002-01 to 002-04, 003-01 to 003-03 in `features/notices/notices.test.tsx`
+- [x] T007 `features/notices/api.ts`, `helpers.ts` (kind texts, targets)
+- [x] T008 `useUnreadCount.ts`; number in `shared/ui/NavList.tsx` and `AppShell.tsx` (S)
+- [x] T009 `NoticesPage.tsx`, `EmailPreference.tsx`; route, menu entry and icon in `permissions.ts`, `routes.tsx`, `NavList.tsx` (S)
 
 ## Phase 3: Failed emails (US-004, 005)
 
-- [ ] T010 Tests AC-S2-F26-004-01 to 004-03, 005-01 to 005-03 in `features/notices/failures.test.tsx`
-- [ ] T011 `FailuresPage.tsx` and its queries in `features/notices/api.ts`; route and menu entry (S)
+- [x] T010 Tests AC-S2-F26-004-01 to 004-03, 005-01 to 005-03 in `features/notices/failures.test.tsx`
+- [x] T011 `FailuresPage.tsx` and its queries in `features/notices/api.ts`; route and menu entry (S)
 
 ## Phase 4: Debt report and CSV (US-006, 007)
 
-- [ ] T012 Tests AC-S2-F26-006-01 to 006-04, 007-01 to 007-03 in `features/reports/debtReport.test.tsx`
-- [ ] T013 `features/reports/api.ts` (with `requestFile`), `DebtReportPage.tsx`; route and menu entry (S)
+- [x] T012 Tests AC-S2-F26-006-01 to 006-04, 007-01 to 007-03 in `features/reports/debtReport.test.tsx`
+- [x] T013 `features/reports/api.ts` (with `requestFile`), `DebtReportPage.tsx`; route and menu entry (S)
 
 ## Phase 5: Audit history (US-008)
 
-- [ ] T014 Tests AC-S2-F26-008-01 to 008-04 in `features/audit/audit.test.tsx`
-- [ ] T015 `features/audit/api.ts`, `AuditHistoryPage.tsx`; route and menu entry (S)
+- [x] T014 Tests AC-S2-F26-008-01 to 008-04 in `features/audit/audit.test.tsx`
+- [x] T015 `features/audit/api.ts`, `AuditHistoryPage.tsx`; route and menu entry (S)
 
 ## Phase 6: Checks
 

@@ -81,7 +81,7 @@ export interface OccupancyRoom extends OccupancyBuilding {
 
 export interface OccupancySnapshot {
   reference: string
-  source: 'SYNTHETIC_DEV_ONLY' | 'UNAVAILABLE'
+  source: 'SYNTHETIC_DEV_ONLY' | 'UNAVAILABLE' | 'LIVE'
   rooms: OccupancyRoom[]
   buildings: OccupancyBuilding[]
 }
@@ -239,7 +239,7 @@ export interface CapacityHistoryEntry extends RoomHistoryEntryBase {
 }
 
 export interface RoomHistory<T> {
-  source: 'SYNTHETIC_DEV_ONLY' | 'UNAVAILABLE'
+  source: 'SYNTHETIC_DEV_ONLY' | 'UNAVAILABLE' | 'LIVE'
   entries: T[]
 }
 
@@ -564,4 +564,125 @@ export interface ClearanceReviewItem {
   note: string | null
   room: RoomLabel
   student: StudentLabel
+}
+
+// S2-F26: notices, failed emails, debt report and audit history (modules/notification/api).
+
+export const NOTICE_KINDS = [
+  'APPLICATION_APPROVED', 'APPLICATION_REJECTED', 'APPEAL_DECIDED',
+  'ROOM_ALLOCATED', 'ROOM_TRANSFERRED', 'ASSIGNMENT_CANCELLED', 'CANCELLATION_REQUEST_DECIDED',
+  'INVOICE_ISSUED', 'CHARGE_ADJUSTED', 'PAYMENT_CLAIM_CONFIRMED', 'PAYMENT_CLAIM_REJECTED', 'PAYMENT_POSTING_CORRECTED',
+  'REMINDER_BEFORE_DUE', 'REMINDER_FIRST_OVERDUE',
+] as const
+export type NoticeKind = (typeof NOTICE_KINDS)[number]
+
+export interface NoticeTarget {
+  recordType: string
+  recordRef: string
+}
+
+export interface StudentNotice extends NoticeTarget {
+  id: string
+  kind: NoticeKind
+  createdAt: string
+  read: boolean
+}
+
+export interface NoticeInbox extends Page<StudentNotice> {
+  unreadCount: number
+}
+
+export interface NotificationPreference {
+  businessEmails: boolean
+}
+
+export type NoticeTeam = 'ACCOMMODATION' | 'FINANCE'
+
+export interface NoticeFailure extends NoticeTarget {
+  id: string
+  kind: NoticeKind
+  attempts: number
+  lastErrorClass: string
+  failedAt: string
+}
+
+export type DeliveryStatus = 'PENDING' | 'SENT' | 'FAILED' | 'SUPPRESSED'
+
+export interface NoticeFailureRetry {
+  id: string
+  status: DeliveryStatus
+}
+
+export type DebtStatus = 'OUTSTANDING' | 'SETTLED' | 'CREDIT' | 'ALL'
+
+export interface DebtReportRow {
+  invoiceRef: string
+  studentAccountId: string
+  studentId: string | null
+  studentName: string | null
+  billingMonth: string
+  dueDate: string
+  originalCharges: number | null
+  netAdjustments: number | null
+  adjustedCharges: number | null
+  netConfirmedReceipts: number | null
+  outstanding: number | null
+  credit: number | null
+}
+
+export interface DebtReportFlag {
+  scope: 'INVOICE' | 'REPORT'
+  invoiceRef: string | null
+  problem: 'INCOMPLETE' | 'UNRECONCILED'
+  reasons: string[]
+}
+
+export interface DebtReport {
+  reference: string
+  coverage: { complete: boolean; reasons: string[]; sourceRevision: number; invoiceCount: number }
+  filters: { studentId: string | null; billingMonth: string | null; status: DebtStatus[] }
+  rows: DebtReportRow[]
+  page: number
+  size: number
+  totalElements: number
+  totalPages: number
+  studentTotals: { studentAccountId: string; outstanding: number | null; credit: number | null }[]
+  totals: { outstanding: number | null; overdue: number | null; credit: number | null }
+  flags: DebtReportFlag[]
+  resultFingerprint: string
+}
+
+export type AuditDomain = 'ACCOMMODATION' | 'FINANCE'
+
+export interface AuditHistoryItem {
+  id: string
+  domain: string
+  eventType: string
+  actorId: string | null
+  actorRole: string | null
+  recordedAt: string
+  effectiveAt: string | null
+  recordType: string
+  recordRef: string
+  changes: { before: Record<string, unknown> | null; after: Record<string, unknown> | null }
+  reason: string | null
+  correctsId: string | null
+  correctedBy: string[]
+}
+
+export interface AuditGap {
+  domain: string
+  outcomeKind: string
+  expectedEventTypes: string[]
+  recordType: string
+  recordRef: string
+  outcomeRecordedAt: string
+}
+
+export interface AuditHistory {
+  items: AuditHistoryItem[]
+  gaps: AuditGap[]
+  size: number
+  hasMore: boolean
+  nextCursor: string | null
 }

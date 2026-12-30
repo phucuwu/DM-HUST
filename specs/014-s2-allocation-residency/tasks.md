@@ -707,7 +707,7 @@ Both ACs are `blocked` and have no `approval_ref`. **No remaining code task of t
 - [X] T115 `LiveOccupancyReadRepositoryAdapter`, `source=LIVE` and `roomId`; the synthetic source stays opt-in for development: `OccupancySourceProfileTest`.
 - [X] T116 The dashboard over real 2.05 commands, against a tally of the stored statuses: future, present, cancelled, departed, moved, reversed, overstay, no-show, type change, scope and histories: `LiveOccupancyIT`.
 - [X] T117 `occupancy-api.yaml`, the S1-F05 plan and quickstart, and the registry links.
-- [ ] T118 Frontend: add `'LIVE'` to the two `source` types in `frontend/src/api/types.ts` (frontend lead). Nothing breaks without it: the pages only test for the two old values.
+- [X] T118 Frontend: add `'LIVE'` to the two `source` types in `frontend/src/api/types.ts` (frontend lead). Nothing breaks without it: the pages only test for the two old values.
 
 ---
 

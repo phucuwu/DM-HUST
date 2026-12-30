@@ -1,5 +1,5 @@
 import type { Me, Role } from '../../api/types'
-import { applications, housing, residency, text } from '../../shared/messages'
+import { applications, housing, notices, residency, text } from '../../shared/messages'
 
 // What each role may open and see in the menu, from backend/docs/ba/access-control-matrix.md and
 // the field matrix in specs/003-student-accounts/spec.md. Only pages that exist are listed
@@ -25,6 +25,8 @@ export const HISTORY_ROLES: Role[] = ['HOUSING_MANAGER', 'ACCOMMODATION_STAFF']
 // S2-F13 staff operations (specs/018-frontend-s2-applications/plan.md, decision 1).
 export const ACCOMMODATION_STAFF_ROLES: Role[] = ['ACCOMMODATION_STAFF']
 export const HOUSING_WRITER: Role = 'HOUSING_MANAGER'
+// S2-F26: the teams that own notice failures and audit history.
+export const RECORD_STAFF_ROLES: Role[] = ['ACCOMMODATION_STAFF', 'FINANCE_STAFF']
 
 export const paths = {
   login: '/dang-nhap',
@@ -62,6 +64,11 @@ export const paths = {
   cancellationRequests: '/yeu-cau-huy-cho',
   workLists: '/can-xu-ly',
   clearances: '/hoan-tat-tra-phong',
+  // S2-F26
+  notices: '/thong-bao',
+  noticeFailures: '/thu-gui-loi',
+  debtReport: '/bao-cao-cong-no',
+  auditHistory: '/lich-su-thay-doi',
   home: '/',
 } as const
 
@@ -99,6 +106,11 @@ const ROUTES: { path: string; roles: Rule; prefix?: boolean }[] = [
   { path: paths.rooms, roles: DIRECTORY_ROLES, prefix: true },
   { path: paths.occupancy, roles: DASHBOARD_ROLES },
   { path: paths.roomHistory, roles: HISTORY_ROLES },
+  // S2-F26
+  { path: paths.notices, roles: ['STUDENT'] },
+  { path: paths.noticeFailures, roles: RECORD_STAFF_ROLES },
+  { path: paths.debtReport, roles: ['FINANCE_STAFF'] },
+  { path: paths.auditHistory, roles: RECORD_STAFF_ROLES },
 ]
 
 const NAV: (NavItem & { roles: Rule })[] = [
@@ -123,6 +135,11 @@ const NAV: (NavItem & { roles: Rule })[] = [
   { to: paths.roomTypes, get label() { return housing.nav.roomTypes }, roles: ROOM_TYPE_READERS },
   { to: paths.rooms, get label() { return housing.nav.rooms }, roles: DIRECTORY_ROLES },
   { to: paths.roomHistory, get label() { return housing.nav.history }, roles: HISTORY_ROLES },
+  // S2-F26
+  { to: paths.notices, get label() { return notices.nav.notices }, roles: ['STUDENT'] },
+  { to: paths.noticeFailures, get label() { return notices.nav.failures }, roles: RECORD_STAFF_ROLES },
+  { to: paths.debtReport, get label() { return notices.nav.debtReport }, roles: ['FINANCE_STAFF'] },
+  { to: paths.auditHistory, get label() { return notices.nav.audit }, roles: RECORD_STAFF_ROLES },
 ]
 
 const allows = (rule: Rule, roles: Role[]) => rule === 'any' || rule.some((r) => roles.includes(r))
