@@ -55712,6 +55712,18 @@
       ]
     },
     {
+      "id": "TC-S2-F16-004-15",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/payment/ReceiptVerificationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.payment.ReceiptVerificationIT",
+      "method": "rollsBackF15PostingWhenF16CannotRetainTheAction",
+      "ac_ids": [
+        "AC-S2-F16-004-03"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01"
+      ]
+    },
+    {
       "id": "TC-S2-F16-004-04",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/payment/ReceiptVerificationIT.java",
       "class_name": "vn.edu.hust.dmhust.modules.finance.payment.ReceiptVerificationIT",

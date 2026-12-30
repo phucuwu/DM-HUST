@@ -51,6 +51,7 @@ import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
 import vn.edu.hust.dmhust.modules.identity.application.session.ManageSessionHandler;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsJwtCodec;
+import vn.edu.hust.dmhust.support.LockWaits;
 import vn.edu.hust.dmhust.support.MutableClock;
 import vn.edu.hust.dmhust.support.MutableClockConfig;
 import vn.edu.hust.dmhust.support.OpenApiContractSupport;
@@ -73,7 +74,7 @@ class ReceiptVerificationIT {
   private static final String RECEIPTS = "/api/finance/receipts";
   private static final ZoneId BUSINESS_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
   private static final UUID ACCOUNT = UUID.randomUUID();
-  private static final Instant DESTINATION_START = Instant.parse("2026-12-01T00:00:00Z");
+  private static final Instant DESTINATION_START = Instant.parse("2026-12-28T00:00:00Z");
 
   @DynamicPropertySource
   static void database(DynamicPropertyRegistry properties) {
@@ -169,8 +170,48 @@ class ReceiptVerificationIT {
         .isEqualTo(413);
     assertThat(summary(owner, invoice).path("outstandingVnd").asText()).isEqualTo("100");
 
+    var revoked = sessions.staff("receipt-removed", RoleCode.FINANCE_STAFF);
+    try (var pool = Executors.newSingleThreadExecutor();
+        var connection = java.util.Objects.requireNonNull(jdbc.getDataSource()).getConnection()) {
+      connection.setAutoCommit(false);
+      try (var account =
+              connection.prepareStatement("SELECT id FROM user_account WHERE id=? FOR UPDATE");
+          var remove =
+              connection.prepareStatement(
+                  "DELETE FROM account_role WHERE account_id=? AND role_code=?")) {
+        account.setObject(1, revoked.accountId());
+        try (var locked = account.executeQuery()) {
+          assertThat(locked.next()).isTrue();
+        }
+        var waiting =
+            pool.submit(
+                () -> confirm(revoked, claim, request, bankId, "25", proof, "application/pdf"));
+        LockWaits.awaitWaiters(jdbc, 1);
+        remove.setObject(1, revoked.accountId());
+        remove.setString(2, RoleCode.FINANCE_STAFF.name());
+        assertThat(remove.executeUpdate()).isEqualTo(1);
+        connection.commit();
+        assertThat(waiting.get(10, TimeUnit.SECONDS).getStatus()).isEqualTo(403);
+      } finally {
+        connection.rollback();
+      }
+    }
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT count(*) FROM finance_bank_receipt WHERE canonical_bank_id=?",
+                Long.class,
+                bankId))
+        .isZero();
     var decision =
         data(confirm(reviewer, claim, request, bankId, "25", proof, "application/pdf"), 200);
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT count(*) FROM finance_bank_receipt WHERE canonical_bank_id=? AND verified_by=? AND verified_at=?",
+                Long.class,
+                bankId,
+                reviewer.accountId(),
+                Timestamp.from(clock.instant())))
+        .isEqualTo(1L);
     assertThat(decision.at("/claim/status").asText()).isEqualTo("CONFIRMED");
     assertThat(decision.path("activePostingId").asText()).isNotBlank();
     assertThat(data(confirm(reviewer, claim, request, bankId, "25", proof, "application/pdf"), 200))
@@ -224,6 +265,115 @@ class ReceiptVerificationIT {
     assertThat(result.path("receiptId")).isEqualTo(entry.path("receiptId"));
     assertThat(data(read(EXCEPTIONS, reviewer), 200).path("items").values()).doesNotContain(entry);
     assertThat(summary(owner, invoice).path("outstandingVnd").asText()).isEqualTo("75");
+
+    UUID unresolvedInvoice = issue(owner, LocalDate.of(2026, 12, 1), 300_000);
+    UUID unresolvedClaim = submit(owner, unresolvedInvoice, "250000");
+    UUID foreignObservation = null;
+    String foreignBankId = "FT-FOREIGN-" + UUID.randomUUID();
+    for (var observation :
+        List.of(
+            new String[] {"UNVERIFIED_AMOUNT", "USD", "10"},
+            new String[] {"UNVERIFIED_AMOUNT", "VND", "249000.50"},
+            new String[] {"SPLIT", "VND", "249000"})) {
+      var saved =
+          data(
+              registerException(
+                  reviewer,
+                  UUID.randomUUID(),
+                  "USD".equals(observation[1])
+                      ? foreignBankId
+                      : "FT-UNRESOLVED-" + UUID.randomUUID(),
+                  date,
+                  proof,
+                  observation[0],
+                  observation[1],
+                  observation[2]),
+              200);
+      var unresolved = UUID.fromString(saved.path("id").asText());
+      if ("USD".equals(observation[1])) foreignObservation = unresolved;
+      assertThat(
+              confirmExisting(reviewer, unresolvedClaim, UUID.randomUUID(), unresolved).getStatus())
+          .isEqualTo(409);
+      assertThat(data(read(EXCEPTIONS, reviewer), 200).path("items").values()).contains(saved);
+      assertThat(summary(owner, unresolvedInvoice).path("outstandingVnd").asText())
+          .isEqualTo("300000");
+    }
+    assertThat(foreignObservation).isNotNull();
+    var verified =
+        data(
+            confirm(
+                reviewer,
+                unresolvedClaim,
+                UUID.randomUUID(),
+                foreignBankId,
+                "249000",
+                proof,
+                "application/pdf",
+                foreignObservation),
+            200);
+    assertThat(verified.at("/claim/status").asText()).isEqualTo("CONFIRMED");
+    assertThat(summary(owner, unresolvedInvoice).path("outstandingVnd").asText())
+        .isEqualTo("51000");
+    assertThat(data(read(EXCEPTIONS, reviewer), 200).path("items").toString())
+        .doesNotContain(foreignObservation.toString());
+  }
+
+  @Test
+  @Tag("AC-S2-F16-004-03")
+  @Tag("BR-S2-PAY-01")
+  void rollsBackF15PostingWhenF16CannotRetainTheAction() throws Exception {
+    var reviewer = sessions.staff("receipt-rollback-finance", RoleCode.FINANCE_STAFF);
+    var owner = approvedStudent("receipt-rollback-owner", "STUDYING");
+    UUID invoice = issue(owner, LocalDate.of(2026, 11, 1), 100);
+    UUID claim = submit(owner, invoice, "40");
+    var requestId = UUID.randomUUID();
+    var bankId = "FT-ROLLBACK-" + UUID.randomUUID();
+    byte[] proof = pdf();
+    jdbc.execute(
+        "ALTER TABLE finance_payment_posting_action ADD CONSTRAINT f16_test_rollback "
+            + "CHECK (claim_id <> '"
+            + claim
+            + "') NOT VALID");
+    try {
+      assertThat(
+              confirm(reviewer, claim, requestId, bankId, "40", proof, "application/pdf")
+                  .getStatus())
+          .isEqualTo(500);
+      assertThat(summary(owner, invoice).path("outstandingVnd").asText()).isEqualTo("100");
+      assertThat(
+              jdbc.queryForObject(
+                  "SELECT count(*) FROM finance_bank_receipt WHERE canonical_bank_id=?",
+                  Long.class,
+                  bankId))
+          .isZero();
+      assertThat(
+              jdbc.queryForObject(
+                  "SELECT count(*) FROM finance_payment_claim_decision WHERE claim_id=?",
+                  Long.class,
+                  claim))
+          .isZero();
+      assertThat(
+              jdbc.queryForObject(
+                  "SELECT count(*) FROM finance_ledger_event WHERE invoice_id=? AND kind='RECEIPT'",
+                  Long.class,
+                  invoice))
+          .isZero();
+      assertThat(
+              jdbc.queryForObject(
+                  "SELECT count(*) FROM finance_request WHERE actor_id=? AND request_id=?",
+                  Long.class,
+                  reviewer.accountId(),
+                  requestId))
+          .isZero();
+    } finally {
+      jdbc.execute("ALTER TABLE finance_payment_posting_action DROP CONSTRAINT f16_test_rollback");
+    }
+    assertThat(
+            data(confirm(reviewer, claim, requestId, bankId, "40", proof, "application/pdf"), 200)
+                .at("/claim/status")
+                .asText())
+        .isEqualTo("CONFIRMED");
+    assertThat(summary(owner, invoice).path("outstandingVnd").asText()).isEqualTo("60");
   }
 
   @Test
@@ -241,11 +391,49 @@ class ReceiptVerificationIT {
     var bankId = "FT-RACE-" + UUID.randomUUID();
     byte[] proof = pdf();
 
+    var previous = UUID.randomUUID();
+    var started = Timestamp.from(DESTINATION_START.minusSeconds(86400));
+    jdbc.update(
+        "INSERT INTO finance_receiving_account(id, bank, account_number) VALUES (?, 'MB', '0000000111')",
+        previous);
+    jdbc.update(
+        """
+        INSERT INTO finance_receiving_instruction_version
+          (id, account_id, beneficiary, effective_from, reason, recorded_by, recorded_at)
+        VALUES (?, ?, 'Former dormitory destination', ?, 'Previous destination', ?, ?)
+        """,
+        UUID.randomUUID(),
+        previous,
+        started,
+        finance,
+        started);
+    var creditedBeforeRotation = DESTINATION_START.minusSeconds(1);
     var outcomes =
         race(
-            () -> confirm(staff1, first, UUID.randomUUID(), bankId, "40", proof, "application/pdf"),
             () ->
-                confirm(staff2, second, UUID.randomUUID(), bankId, "40", proof, "application/pdf"));
+                confirm(
+                    staff1,
+                    first,
+                    UUID.randomUUID(),
+                    bankId,
+                    "40",
+                    proof,
+                    "application/pdf",
+                    null,
+                    previous,
+                    creditedBeforeRotation),
+            () ->
+                confirm(
+                    staff2,
+                    second,
+                    UUID.randomUUID(),
+                    bankId,
+                    "40",
+                    proof,
+                    "application/pdf",
+                    null,
+                    previous,
+                    creditedBeforeRotation));
     assertThat(outcomes.stream().map(MockHttpServletResponse::getStatus))
         .containsExactlyInAnyOrder(200, 409);
     boolean firstWon = outcomes.getFirst().getStatus() == 200;
@@ -259,6 +447,17 @@ class ReceiptVerificationIT {
     assertThat(data(read(FINANCE_CLAIMS, firstWon ? staff2 : staff1), 200).path("items").toString())
         .contains((firstWon ? second : first).toString())
         .doesNotContain((firstWon ? first : second).toString());
+    assertThat(
+            jdbc.queryForObject(
+                """
+                SELECT count(*) FROM finance_active_receipt_posting active
+                JOIN finance_bank_receipt receipt ON receipt.id=active.receipt_id
+                WHERE receipt.receiving_account_id=? AND receipt.canonical_bank_id=?
+                """,
+                Long.class,
+                previous,
+                bankId))
+        .isEqualTo(1L);
   }
 
   @Test
@@ -333,6 +532,25 @@ class ReceiptVerificationIT {
                 String.class,
                 claim))
         .isEqualTo(financeWon ? "CONFIRMED" : "WITHDRAWN");
+    assertThat(data(read(FINANCE_CLAIMS, reviewer), 200).path("items").toString())
+        .doesNotContain(claim.toString());
+    assertThat(
+            jdbc.queryForObject(
+                """
+                SELECT count(*) FROM finance_payment_posting_action WHERE claim_id=?
+                """,
+                Long.class,
+                claim))
+        .isEqualTo(financeWon ? 1L : 0L);
+    assertThat(
+            jdbc.queryForList(
+                """
+                SELECT event_type FROM audit_event WHERE target_type='PAYMENT_CLAIM' AND target_id=?
+                  AND event_type IN ('PAYMENT_CLAIM_CONFIRMED','PAYMENT_CLAIM_WITHDRAWN')
+                """,
+                String.class,
+                claim.toString()))
+        .containsExactly(financeWon ? "PAYMENT_CLAIM_CONFIRMED" : "PAYMENT_CLAIM_WITHDRAWN");
   }
 
   @Test
@@ -391,13 +609,50 @@ class ReceiptVerificationIT {
       byte[] proof,
       String mediaType)
       throws Exception {
-    var received = clock.instant().minusSeconds(1);
+    return confirm(actor, claim, requestId, bankId, amount, proof, mediaType, null);
+  }
+
+  private MockHttpServletResponse confirm(
+      TestSessions.Session actor,
+      UUID claim,
+      UUID requestId,
+      String bankId,
+      String amount,
+      byte[] proof,
+      String mediaType,
+      UUID exceptionId)
+      throws Exception {
+    return confirm(
+        actor,
+        claim,
+        requestId,
+        bankId,
+        amount,
+        proof,
+        mediaType,
+        exceptionId,
+        ACCOUNT,
+        clock.instant().minusSeconds(1));
+  }
+
+  private MockHttpServletResponse confirm(
+      TestSessions.Session actor,
+      UUID claim,
+      UUID requestId,
+      String bankId,
+      String amount,
+      byte[] proof,
+      String mediaType,
+      UUID exceptionId,
+      UUID destination,
+      Instant received)
+      throws Exception {
     var request =
         multipart(FINANCE_CLAIMS + "/" + claim + "/confirm")
             .part(
                 file("bankExtract", "bank-proof.pdf", proof, mediaType),
                 text("requestId", requestId.toString()),
-                text("receivingAccountId", ACCOUNT.toString()),
+                text("receivingAccountId", destination.toString()),
                 text("canonicalBankId", bankId),
                 text("receivedDate", LocalDate.ofInstant(received, BUSINESS_ZONE).toString()),
                 text("receivedAt", received.toString()),
@@ -406,24 +661,38 @@ class ReceiptVerificationIT {
             .cookie(new Cookie("XSRF-TOKEN", CSRF))
             .header("X-XSRF-TOKEN", CSRF);
     if (actor != null) request.cookie(actor.cookie());
+    if (exceptionId != null) request.part(text("exceptionId", exceptionId.toString()));
     return mvc.perform(request).andReturn().getResponse();
   }
 
   private MockHttpServletResponse registerException(
       TestSessions.Session actor, UUID request, String bankId, LocalDate date, byte[] proof)
       throws Exception {
+    return registerException(actor, request, bankId, date, proof, "UNCLAIMED", "VND", "25");
+  }
+
+  private MockHttpServletResponse registerException(
+      TestSessions.Session actor,
+      UUID request,
+      String bankId,
+      LocalDate date,
+      byte[] proof,
+      String kind,
+      String currency,
+      String amount)
+      throws Exception {
     return mvc.perform(
             multipart(EXCEPTIONS)
                 .part(
                     file("bankExtract", "bank-proof.pdf", proof, "application/pdf"),
                     text("requestId", request.toString()),
-                    text("kind", "UNCLAIMED"),
+                    text("kind", kind),
                     text("reason", "No claim on arrival"),
                     text("receivingAccountId", ACCOUNT.toString()),
                     text("receivedDate", date.toString()),
                     text("canonicalBankId", bankId),
-                    text("creditedCurrency", "VND"),
-                    text("creditedAmount", "25"))
+                    text("creditedCurrency", currency),
+                    text("creditedAmount", amount))
                 .cookie(actor.cookie(), new Cookie("XSRF-TOKEN", CSRF))
                 .header("X-XSRF-TOKEN", CSRF))
         .andReturn()

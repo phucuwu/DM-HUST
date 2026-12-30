@@ -317,6 +317,13 @@ public final class ManageReceiptHandler {
       return new Candidate(stored.id(), stored.proof(), true);
     }
     if (newProof == null) throw conflict();
+    var observed = observation.proof();
+    if (observed.accountId() != null && !observed.accountId().equals(newProof.accountId())
+        || observed.receivedDate() != null
+            && !observed.receivedDate().equals(newProof.receivedDate())
+        || observed.canonicalBankId() != null
+            && !"UNVERIFIED_ID".equals(observation.kind())
+            && !observed.canonicalBankId().equals(newProof.canonicalBankId())) throw conflict();
     return new Candidate(UUID.randomUUID(), newProof, false);
   }
 

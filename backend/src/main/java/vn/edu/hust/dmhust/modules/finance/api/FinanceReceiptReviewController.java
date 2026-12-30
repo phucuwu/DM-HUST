@@ -31,6 +31,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.multipart.MultipartHttpServletRequest;
+import org.springframework.web.util.WebUtils;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.StreamReadFeature;
 import tools.jackson.databind.DeserializationFeature;
@@ -353,7 +354,8 @@ public class FinanceReceiptReviewController {
       produces = MediaType.APPLICATION_JSON_VALUE)
   public ApiResponse<ReceiptDecision> confirmReceipt(
       @PathVariable UUID id, HttpServletRequest request) throws IOException, ServletException {
-    if (request instanceof MultipartHttpServletRequest multipart) {
+    var multipart = WebUtils.getNativeRequest(request, MultipartHttpServletRequest.class);
+    if (multipart != null) {
       var form = form(multipart, CONFIRM_FIELDS, CONFIRM_REQUIRED);
       var input = confirmInput(form.fields());
       return ApiResponse.ok(

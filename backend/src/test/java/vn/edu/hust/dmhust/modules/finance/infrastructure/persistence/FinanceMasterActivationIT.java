@@ -191,7 +191,8 @@ class FinanceMasterActivationIT {
         var sql = c.createStatement()) {
       var firstAccount = UUID.fromString("10000000-0000-4000-8000-000000000002");
       var secondAccount = UUID.fromString("10000000-0000-4000-8000-000000000003");
-      insert.setObject(1, UUID.randomUUID());
+      var firstReceipt = UUID.randomUUID();
+      insert.setObject(1, firstReceipt);
       insert.setObject(2, firstAccount);
       insert.setString(3, "0007");
       insert.setBytes(4, new byte[] {1});
@@ -210,6 +211,33 @@ class FinanceMasterActivationIT {
       assertThat(insert.executeUpdate()).isEqualTo(1);
 
       insert.setObject(1, UUID.randomUUID());
+      insert.setObject(2, UUID.randomUUID());
+      insert.setString(3, "unknown-account");
+      assertThatThrownBy(insert::executeUpdate)
+          .isInstanceOfSatisfying(
+              SQLException.class, failure -> assertThat(failure.getSQLState()).isEqualTo("23503"));
+
+      insert.setObject(2, firstAccount);
+      insert.setString(3, "   ");
+      assertThatThrownBy(insert::executeUpdate)
+          .isInstanceOfSatisfying(
+              SQLException.class, failure -> assertThat(failure.getSQLState()).isEqualTo("23514"));
+      insert.setString(3, null);
+      assertThatThrownBy(insert::executeUpdate)
+          .isInstanceOfSatisfying(
+              SQLException.class, failure -> assertThat(failure.getSQLState()).isEqualTo("23502"));
+
+      try (var active =
+          c.prepareStatement(
+              "INSERT INTO finance_active_receipt_posting(receipt_id,action_id) VALUES (?,?)")) {
+        active.setObject(1, firstReceipt);
+        active.setObject(2, UUID.randomUUID());
+        assertThatThrownBy(active::executeUpdate)
+            .isInstanceOfSatisfying(
+                SQLException.class,
+                failure -> assertThat(failure.getSQLState()).isEqualTo("23503"));
+      }
+
       insert.setString(3, "oversize");
       insert.setBytes(4, new byte[5_000_001]);
       assertThatThrownBy(insert::executeUpdate)

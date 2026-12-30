@@ -206,29 +206,37 @@ public class ReceiptVerificationWriteRepositoryAdapter
   @Override
   public void appendConfirmation(Action action) {
     requireWrite();
-    jdbc.update(
-        """
-        INSERT INTO finance_payment_posting_action(id, receipt_id, claim_id, invoice_id, kind,
-          amount_vnd, actor_id, ledger_revision, posted_at)
-        VALUES (:id, :receipt, :claim, :invoice, 'CONFIRM', :amount, :actor, :revision, :postedAt)
-        """,
-        Map.of(
-            "id",
-            action.id(),
-            "receipt",
-            action.receiptId(),
-            "claim",
-            action.claimId(),
-            "invoice",
-            action.invoiceId(),
-            "amount",
-            new BigDecimal(action.amount()),
-            "actor",
-            action.actor(),
-            "revision",
-            action.ledgerRevision(),
-            "postedAt",
-            timestamp(action.postedAt())));
+    int linked =
+        jdbc.update(
+            """
+            INSERT INTO finance_payment_posting_action(id, receipt_id, claim_id, invoice_id, kind,
+              amount_vnd, actor_id, ledger_revision, posted_at)
+            SELECT :id, :receipt, :claim, :invoice, 'CONFIRM', :amount, :actor, :revision, :postedAt
+            WHERE (SELECT count(*) FROM finance_ledger_event e WHERE e.source_id=:id
+              AND e.kind IN ('RECEIPT', 'REVERSAL')) = 1
+              AND EXISTS (SELECT 1 FROM finance_ledger_event e WHERE e.source_id=:id
+                AND e.kind='RECEIPT' AND e.invoice_id=:invoice AND e.signed_amount = -:amount
+                AND e.actor_id=:actor AND e.ledger_revision=:revision AND e.posted_at=:postedAt)
+            """,
+            Map.of(
+                "id",
+                action.id(),
+                "receipt",
+                action.receiptId(),
+                "claim",
+                action.claimId(),
+                "invoice",
+                action.invoiceId(),
+                "amount",
+                new BigDecimal(action.amount()),
+                "actor",
+                action.actor(),
+                "revision",
+                action.ledgerRevision(),
+                "postedAt",
+                timestamp(action.postedAt())));
+    if (linked != 1)
+      throw new IllegalStateException("The confirmed receipt has no matching ledger effect");
     jdbc.update(
         "INSERT INTO finance_active_receipt_posting(receipt_id, action_id) VALUES (:receipt, :action)",
         Map.of("receipt", action.receiptId(), "action", action.id()));
