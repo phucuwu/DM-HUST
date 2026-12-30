@@ -18,7 +18,7 @@ Tests first, one Vitest test per AC named with its ID. No code before T001 to T0
 
 ## Phase 1: Shared base (both sides)
 
-- [ ] T004 Types, error codes, the five routes with placeholder pages and menu entries, the two message blocks, mock store; take from S2-F27 or add `FINANCE_ROLES`, `formatVndText`, the `requestId` hook
+- [x] T004 Types, error codes, the five routes with placeholder pages and menu entries, the two message blocks, mock store; take from S2-F27 or add `FINANCE_ROLES`, `formatVndText`, the `requestId` hook
 
 ## Phase 2: Student invoices (US-001, US-002)
 

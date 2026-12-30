@@ -48,6 +48,17 @@ export const errorText: Record<string, string> = {
   EVIDENCE_CONFLICT: 'Chứng từ không dùng được cho việc này.',
   BILLING_BATCH_NOT_READY: 'Đợt tính còn trường hợp thiếu dữ liệu nên chưa phát hành được.',
   CORRECTION_CONFLICT: 'Không áp dụng được đính chính này. Chưa có gì thay đổi.',
+  PAYMENT_RESOURCE_NOT_FOUND: 'Không tìm thấy nội dung này, hoặc bạn không được xem.',
+  PAYMENT_BALANCE_UNAVAILABLE: 'Hiện chưa lấy được số dư. Vui lòng thử lại sau.',
+  PAYMENT_POSTING_UNAVAILABLE: 'Hệ thống chưa ghi nhận được lúc này. Chưa có gì thay đổi, hãy thử lại sau.',
+  PAYMENT_CLAIM_STATE_CONFLICT: 'Yêu cầu này đã được xử lý hoặc đã rút, không còn chờ xác nhận. Dữ liệu đã được tải lại.',
+  RECEIPT_POSTING_CONFLICT: 'Không ghi nhận được giao dịch hoặc yêu cầu này. Chưa có gì thay đổi.',
+  RECEIVING_INSTRUCTION_CONFLICT: 'Tài khoản nhận tiền vừa thay đổi, hoặc thời điểm hiệu lực không còn hợp lệ. Chưa có gì được lưu.',
+  RECEIVING_INSTRUCTION_NOT_FOUND: 'Không tìm thấy phiên bản tài khoản nhận tiền này.',
+  RECEIVING_QR_CONFLICT: 'Phiên bản này đã có mã QR. Muốn dùng mã mới thì tạo phiên bản mới.',
+  INVALID_CONTENT: 'Không đọc được nội dung tệp, hoặc nội dung không hợp lệ.',
+  TOO_LARGE: 'Tệp quá lớn.',
+  UNSUPPORTED_MEDIA: 'Loại tệp không được hỗ trợ.',
   STAY_OUTSIDE_INTAKE: 'Ngày ở phải nằm trong thời gian ở của đợt đăng ký.',
   APPLICATION_ACTIVE_EXISTS: 'Bạn đã có một hồ sơ trong đợt đăng ký này.',
   ASSIGNMENT_STAY_OVERLAP: 'Ngày ở trùng với thời gian bạn đã được xếp phòng.',
@@ -1380,6 +1391,24 @@ export const finance = {
   },
 }
 
+// S2-F28 student invoices.
+export const invoices = {
+  nav: 'Hóa đơn của tôi',
+}
+
+// S2-F28 Finance payment pages.
+export const payments = {
+  nav: { claims: 'Xác nhận thanh toán', exceptions: 'Giao dịch cần xử lý', accounts: 'Tài khoản nhận tiền' },
+  exceptionKind: {
+    UNCLAIMED: 'Chưa có người nhận',
+    AMBIGUOUS: 'Chưa rõ',
+    SPLIT: 'Cho nhiều hóa đơn',
+    UNVERIFIED_ID: 'Chưa xác minh mã giao dịch',
+    UNVERIFIED_AMOUNT: 'Chưa xác minh số tiền',
+    REVERSED: 'Đã đảo',
+  },
+}
+
 export const vi = {
   roleLabel,
   profileStatusLabel,
@@ -1408,6 +1437,8 @@ export const vi = {
   residency,
   notices,
   finance,
+  invoices,
+  payments,
   languageName: 'Tiếng Việt',
   languageLabel: 'Ngôn ngữ',
 }

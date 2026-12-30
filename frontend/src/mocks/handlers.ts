@@ -4,6 +4,8 @@ import { applicationHandlers } from './applicationHandlers'
 import { financeHandlers } from './financeHandlers'
 import { residencyHandlers } from './residencyHandlers'
 import { noticeHandlers } from './noticeHandlers'
+import { paymentsFinanceHandlers } from './paymentsFinanceHandlers'
+import { paymentsStudentHandlers } from './paymentsStudentHandlers'
 import { capacityHistory, MOCK_PASSWORD, occupancy, rentHistory } from './fixtures'
 import { housingHandlers } from './housingHandlers'
 import { profileHandlers } from './profileHandlers'
@@ -164,5 +166,7 @@ export const handlers: HttpHandler[] = [
   ...applicationHandlers,
   ...residencyHandlers,
   ...noticeHandlers,
+  ...paymentsStudentHandlers,
+  ...paymentsFinanceHandlers,
   ...financeHandlers,
 ]
