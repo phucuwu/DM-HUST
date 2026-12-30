@@ -58883,6 +58883,36 @@
         "AC-S3-F23-002-01"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-811",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/FinanceFeedIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.FinanceFeedIT",
+      "method": "aRefusalWrappedByARepositoryMovesTheFeedOnButAnyOtherMisuseDoesNot",
+      "ac_ids": [
+        "AC-S2-F14-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-812",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/FinanceFeedIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.FinanceFeedIT",
+      "method": "aRefusalAfterFinalRaisesACautiousReviewItem",
+      "ac_ids": [
+        "AC-S2-F14-006-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-813",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/RealReadinessClearanceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.RealReadinessClearanceIT",
+      "method": "aReferenceBeyondTheHeadIsRefusedInsideARepository",
+      "ac_ids": [
+        "AC-S2-F14-006-04"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
