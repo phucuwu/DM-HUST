@@ -41,7 +41,10 @@ final class FinanceSchemaFixtureSupport {
           "015-finance-balance-query-support.xml",
           "016-finance-evidence-history.xml",
           "017-finance-meter-register-limit.xml",
-          "018-finance-financial-reference.xml");
+          "018-finance-financial-reference.xml",
+          "020-finance-billing-batch.xml",
+          "021-finance-guard-read-indexes.xml",
+          "023-finance-payment-receipt-action.xml");
 
   private FinanceSchemaFixtureSupport() {}
 
