@@ -27,6 +27,26 @@ final class PostedBalanceSql {
     ), lines AS (
       SELECT l.invoice_id,COUNT(*) AS line_count,SUM(l.rounded_amount) AS line_amount
       FROM finance_invoice_line l JOIN base b ON b.id=l.invoice_id GROUP BY l.invoice_id
+    ), expected_effects AS (
+      SELECT a.id AS action_id,a.invoice_id,'RECEIPT' AS kind,-a.amount_vnd AS amount,
+             a.actor_id,a.ledger_revision,a.posted_at
+      FROM finance_payment_posting_action a JOIN base b ON b.id=a.invoice_id
+      WHERE a.kind IN ('CONFIRM','MOVE') AND a.ledger_revision<=:revision AND a.posted_at<=:asOf
+      UNION ALL
+      SELECT a.id,p.invoice_id,'REVERSAL',a.amount_vnd,a.actor_id,a.ledger_revision,a.posted_at
+      FROM finance_payment_posting_action a
+      JOIN finance_payment_posting_action p ON p.id=a.corrects_action_id AND p.receipt_id=a.receipt_id
+      JOIN base b ON b.id=p.invoice_id
+      WHERE a.kind IN ('REVERSE','MOVE') AND a.ledger_revision<=:revision AND a.posted_at<=:asOf
+    ), actual_effects AS (
+      SELECT e.source_id AS action_id,e.invoice_id,e.kind,e.signed_amount AS amount,
+             e.actor_id,e.ledger_revision,e.posted_at
+      FROM finance_ledger_event e JOIN base b ON b.id=e.invoice_id
+      WHERE e.kind IN ('RECEIPT','REVERSAL') AND e.ledger_revision<=:revision AND e.posted_at<=:asOf
+    ), inconsistent_effects AS (
+      (SELECT * FROM actual_effects EXCEPT ALL SELECT * FROM expected_effects)
+      UNION ALL
+      (SELECT * FROM expected_effects EXCEPT ALL SELECT * FROM actual_effects)
     ), sums AS (
       SELECT b.id,b.invoice_reference,b.student_account_id,b.billing_month,b.due_date,b.original_total,
         COALESCE(SUM(e.signed_amount) FILTER(WHERE e.kind='ORIGINAL'),0) AS original_postings,
@@ -52,6 +72,7 @@ final class PostedBalanceSql {
     ), checks AS (
       SELECT *,original_count=0 OR line_count=0 AS row_missing,
         original_count>1 OR original_bad>0 OR adjustment_bad>0 OR adjustment_unposted>0
+        OR EXISTS(SELECT 1 FROM inconsistent_effects mismatch WHERE mismatch.invoice_id=sums.id)
         OR (original_count>0 AND original_postings<>original_total)
         OR (line_count>0 AND line_amount<>original_total)
         OR original_postings+net_adjustments<0 OR net_receipts<0 AS row_inconsistent,
