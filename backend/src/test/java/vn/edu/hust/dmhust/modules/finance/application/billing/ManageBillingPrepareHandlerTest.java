@@ -30,6 +30,7 @@ class ManageBillingPrepareHandlerTest {
   private final MonthlyChargeAdmission admission = mock(MonthlyChargeAdmission.class);
   private final FinanceBillingGuard guards = mock(FinanceBillingGuard.class);
   private final MonthResultWriteRepository writes = mock(MonthResultWriteRepository.class);
+  private final BillingBatchWriteRepository batches = mock(BillingBatchWriteRepository.class);
 
   private Selection missing() {
     return new Selection(student, month, State.MISSING, null, 0, null, null, null, null, null);
@@ -60,6 +61,7 @@ class ManageBillingPrepareHandlerTest {
         admission,
         guards,
         writes,
+        batches,
         JsonMapper.builder().build());
   }
 
@@ -171,5 +173,41 @@ class ManageBillingPrepareHandlerTest {
             handler(Clock.fixed(Instant.parse("2026-11-30T16:59:59Z"), ZoneOffset.UTC))
                 .prepare(actor, UUID.randomUUID(), month, Set.of(student)));
     verifyNoInteractions(admission, writes);
+  }
+
+  @Test
+  @Tag("AC-S2-F15-006-02")
+  @Tag("AC-S2-F15-006-05")
+  void retainsOneBatchWithItsCasesBeforeCompletingAndAReplayKeepsTheBatchId() {
+    var cache = new AtomicReference<String>();
+    var request = UUID.randomUUID();
+    when(requests.claim(any())).thenAnswer(inv -> Optional.ofNullable(cache.get()));
+    doAnswer(
+            inv -> {
+              cache.set(inv.getArgument(1));
+              return null;
+            })
+        .when(requests)
+        .complete(any(), anyString());
+    var handler = handler(Clock.fixed(at, ZoneOffset.UTC));
+    var prepared = handler.prepare(actor, request, month, Set.of(student));
+    var saved = org.mockito.ArgumentCaptor.forClass(BillingBatchWriteRepository.Batch.class);
+    var order = inOrder(writes, batches, requests);
+    order.verify(writes).savePreviews(any(), eq(actor), eq(at));
+    order.verify(batches).save(saved.capture());
+    order.verify(requests).complete(any(), anyString());
+    var batch = saved.getValue();
+    assertThat(batch.id()).isEqualTo(prepared.batchId());
+    assertThat(batch.revision()).isEqualTo(prepared.batchRevision());
+    assertThat(batch.preparedBy()).isEqualTo(actor);
+    assertThat(batch.preparedAt()).isEqualTo(at);
+    assertThat(batch.request().requestId()).isEqualTo(request);
+    assertThat(batch.cases())
+        .singleElement()
+        .isEqualTo(
+            new BillingBatchWriteRepository.Case(student, result, 1, revision, "PREVIEW", false));
+    var replay = handler.prepare(actor, request, month, Set.of(student));
+    assertThat(replay.batchId()).isEqualTo(prepared.batchId());
+    verify(batches, times(1)).save(any());
   }
 }

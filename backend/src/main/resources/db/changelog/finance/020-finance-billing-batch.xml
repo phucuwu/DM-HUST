@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- B-1 prepared billing batches (G6 PASS, record 31; design:
+     specs/015-s2-metering-billing/contracts/billing-batch-read-prerequisites.md §2).
+     A batch row and its cases are written once by the preparer, in its transaction, and never
+     change. They are not financial records (B-6): they point to the month results, which are.
+     TRACE: US-S2-F15-006 AC-S2-F15-006-02 AC-S2-F15-006-05
+     Append only. -->
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+ xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+ xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+  <changeSet id="finance-create-finance_billing_batch" author="dms-finance">
+    <createTable tableName="finance_billing_batch">
+      <column name="id" type="uuid"><constraints nullable="false"/></column>
+      <column name="billing_month" type="date"><constraints nullable="false"/></column>
+      <column name="batch_revision" type="varchar(128)"><constraints nullable="false"/></column>
+      <column name="prepared_by" type="uuid"><constraints nullable="false"/></column>
+      <column name="prepared_at" type="timestamptz(6)"><constraints nullable="false"/></column>
+      <column name="request_actor" type="uuid"><constraints nullable="false"/></column>
+      <column name="request_operation" type="varchar(128)"><constraints nullable="false"/></column>
+      <column name="request_resource" type="varchar(128)"><constraints nullable="false"/></column>
+      <column name="request_id" type="uuid"><constraints nullable="false"/></column>
+      <column name="selected_count" type="int"><constraints nullable="false"/></column>
+    </createTable>
+  </changeSet>
+
+  <changeSet id="finance-pk-finance_billing_batch" author="dms-finance">
+    <addPrimaryKey tableName="finance_billing_batch" columnNames="id" constraintName="pk_finance_billing_batch"/>
+  </changeSet>
+
+  <changeSet id="finance-uq-finance_billing_batch-request" author="dms-finance">
+    <addUniqueConstraint tableName="finance_billing_batch" columnNames="request_actor,request_operation,request_resource,request_id" constraintName="uq_finance_billing_batch_request"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_billing_batch-request" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_billing_batch" baseColumnNames="request_actor,request_operation,request_resource,request_id" referencedTableName="finance_request" referencedColumnNames="actor_id,operation,resource_key,request_id" constraintName="fk_finance_billing_batch_request"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_billing_batch-preparer" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_billing_batch" baseColumnNames="prepared_by" referencedTableName="user_account" referencedColumnNames="id" constraintName="fk_finance_billing_batch_preparer"/>
+  </changeSet>
+
+  <changeSet id="finance-ck-finance_billing_batch" author="dms-finance">
+    <sql>ALTER TABLE finance_billing_batch ADD CONSTRAINT ck_finance_billing_batch CHECK (extract(day from billing_month)=1 AND length(btrim(batch_revision))&gt;0 AND selected_count BETWEEN 1 AND 250 AND prepared_by=request_actor AND isfinite(prepared_at))</sql>
+  </changeSet>
+
+  <changeSet id="finance-create-finance_billing_batch_case" author="dms-finance">
+    <createTable tableName="finance_billing_batch_case">
+      <column name="batch_id" type="uuid"><constraints nullable="false"/></column>
+      <column name="student_account_id" type="uuid"><constraints nullable="false"/></column>
+      <column name="result_id" type="uuid"><constraints nullable="false"/></column>
+      <column name="result_revision" type="bigint"><constraints nullable="false"/></column>
+      <column name="result_revision_id" type="uuid"><constraints nullable="false"/></column>
+      <column name="state_at_prepare" type="varchar(16)"><constraints nullable="false"/></column>
+      <column name="preserved_completed" type="boolean"><constraints nullable="false"/></column>
+    </createTable>
+  </changeSet>
+
+  <changeSet id="finance-pk-finance_billing_batch_case" author="dms-finance">
+    <addPrimaryKey tableName="finance_billing_batch_case" columnNames="batch_id,student_account_id" constraintName="pk_finance_billing_batch_case"/>
+  </changeSet>
+
+  <changeSet id="finance-uq-finance_billing_batch_case-result" author="dms-finance">
+    <addUniqueConstraint tableName="finance_billing_batch_case" columnNames="batch_id,result_id" constraintName="uq_finance_billing_batch_case_result"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_billing_batch_case-batch" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_billing_batch_case" baseColumnNames="batch_id" referencedTableName="finance_billing_batch" referencedColumnNames="id" constraintName="fk_finance_billing_batch_case_batch"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_billing_batch_case-student" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_billing_batch_case" baseColumnNames="student_account_id" referencedTableName="student" referencedColumnNames="account_id" constraintName="fk_finance_billing_batch_case_student"/>
+  </changeSet>
+
+  <changeSet id="finance-fk-finance_billing_batch_case-revision" author="dms-finance">
+    <addForeignKeyConstraint baseTableName="finance_billing_batch_case" baseColumnNames="result_revision_id,result_id,result_revision,state_at_prepare" referencedTableName="finance_month_result_revision" referencedColumnNames="id,result_id,revision,state" constraintName="fk_finance_billing_batch_case_revision"/>
+  </changeSet>
+
+  <changeSet id="finance-ck-finance_billing_batch_case" author="dms-finance">
+    <sql>ALTER TABLE finance_billing_batch_case ADD CONSTRAINT ck_finance_billing_batch_case CHECK (result_revision&gt;=1 AND state_at_prepare IN ('PREVIEW','NO_CHARGE','ISSUED') AND preserved_completed=(state_at_prepare&lt;&gt;'PREVIEW'))</sql>
+  </changeSet>
+
+  <changeSet id="finance-immutable-finance_billing_batch" author="dms-finance">
+    <sql>CREATE TRIGGER immutable_finance_billing_batch BEFORE UPDATE OR DELETE ON finance_billing_batch FOR EACH ROW EXECUTE FUNCTION finance_reject_history_change()</sql>
+  </changeSet>
+
+  <changeSet id="finance-immutable-finance_billing_batch_case" author="dms-finance">
+    <sql>CREATE TRIGGER immutable_finance_billing_batch_case BEFORE UPDATE OR DELETE ON finance_billing_batch_case FOR EACH ROW EXECUTE FUNCTION finance_reject_history_change()</sql>
+  </changeSet>
+</databaseChangeLog>

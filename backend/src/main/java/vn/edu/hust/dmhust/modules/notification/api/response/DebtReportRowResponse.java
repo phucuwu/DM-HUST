@@ -4,6 +4,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigInteger;
 import java.time.LocalDate;
 import java.util.UUID;
+import vn.edu.hust.dmhust.modules.notification.application.debtreport.DebtReport;
+import vn.edu.hust.dmhust.modules.notification.application.debtreport.DebtReportStudent;
 import vn.edu.hust.dmhust.modules.notification.domain.DebtReportLine;
 
 /**
@@ -14,6 +16,10 @@ import vn.edu.hust.dmhust.modules.notification.domain.DebtReportLine;
 public record DebtReportRowResponse(
     String invoiceRef,
     UUID studentAccountId,
+    @Schema(description = "The Student ID; null when the student's label is not known.")
+        String studentId,
+    @Schema(description = "The student's full name; null when the label is not known.")
+        String studentName,
     @Schema(description = "Billing month as YYYY-MM.") String billingMonth,
     LocalDate dueDate,
     BigInteger originalCharges,
@@ -23,10 +29,14 @@ public record DebtReportRowResponse(
     BigInteger outstanding,
     BigInteger credit) {
 
-  public static DebtReportRowResponse from(DebtReportLine line) {
+  // TRACE: US-S2-F17-006 AC-S2-F17-006-01
+  public static DebtReportRowResponse from(DebtReportLine line, DebtReport report) {
+    var student = report.student(line.studentAccountId());
     return new DebtReportRowResponse(
         line.invoiceRef(),
         line.studentAccountId(),
+        student.map(DebtReportStudent::studentId).orElse(null),
+        student.map(DebtReportStudent::fullName).orElse(null),
         line.billingMonth().toString(),
         line.dueDate(),
         line.originalCharges(),
