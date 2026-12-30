@@ -37,6 +37,16 @@ export const errorText: Record<string, string> = {
   INTAKE_VERSION_CHANGED: 'Đợt đăng ký vừa được người khác thay đổi. Trang đã được tải lại, hãy làm lại.',
   INTAKE_NOT_OPEN: 'Đợt đăng ký không trong thời gian nhận hồ sơ.',
   STUDENT_NOT_ELIGIBLE: 'Bạn chưa đủ điều kiện đăng ký. Tài khoản phải đang hoạt động và bạn phải đang học.',
+  IDEMPOTENCY_CONFLICT: 'Mã yêu cầu này đã được dùng cho nội dung khác. Hãy làm lại từ đầu.',
+  REVISION_CONFLICT: 'Dữ liệu vừa thay đổi nên chưa có gì được ghi. Trang đã được tải lại, hãy kiểm tra rồi làm lại.',
+  METER_IDENTITY_CONFLICT: 'Công tơ này đã có.',
+  METER_ASSIGNMENT_CONFLICT: 'Phòng hoặc công tơ đã được gán trong khoảng thời gian đó, hoặc vừa thay đổi.',
+  METER_SOURCE_CONFLICT: 'Số liệu công tơ không khớp hoặc vừa thay đổi nên chưa thay được.',
+  PROTECTED_CHARGE_BASIS: 'Việc này ảnh hưởng tới khoản đã phát hành. Cần đính chính thay vì sửa trực tiếp.',
+  TARIFF_CONFLICT: 'Tháng này không nhận được đơn giá: đã qua, đã bị khóa hoặc đã có đơn giá.',
+  EVIDENCE_CONFLICT: 'Chứng từ không dùng được cho việc này.',
+  BILLING_BATCH_NOT_READY: 'Đợt tính còn trường hợp thiếu dữ liệu nên chưa phát hành được.',
+  CORRECTION_CONFLICT: 'Không áp dụng được đính chính này. Chưa có gì thay đổi.',
   STAY_OUTSIDE_INTAKE: 'Ngày ở phải nằm trong thời gian ở của đợt đăng ký.',
   APPLICATION_ACTIVE_EXISTS: 'Bạn đã có một hồ sơ trong đợt đăng ký này.',
   ASSIGNMENT_STAY_OVERLAP: 'Ngày ở trùng với thời gian bạn đã được xếp phòng.',
@@ -983,6 +993,22 @@ export const residency = {
   },
 }
 
+export const finance = {
+  nav: { monthClose: 'Chốt tiền tháng', meters: 'Công tơ và đơn giá', readings: 'Chỉ số công tơ', invoices: 'Hóa đơn' },
+  lost: 'Chưa nhận được phản hồi từ hệ thống. Nhấn "Thử lại" để gửi lại đúng yêu cầu này, không bị ghi hai lần.',
+  retry: 'Thử lại',
+  unitMoney: 'đ',
+  file: {
+    required: 'Hãy chọn tệp.',
+    empty: 'Tệp rỗng.',
+    tooLarge: 'Tệp quá lớn (tối đa 5 MB).',
+    notCsv: 'Chỉ nhận tệp CSV.',
+    type: 'Chỉ nhận tệp CSV, TXT hoặc JSON.',
+    choose: 'Chọn tệp',
+    none: 'Chưa chọn tệp',
+  },
+}
+
 export const vi = {
   roleLabel,
   profileStatusLabel,
@@ -1008,6 +1034,7 @@ export const vi = {
   intakeStatusLabel,
   applications,
   residency,
+  finance,
   languageName: 'Tiếng Việt',
   languageLabel: 'Ngôn ngữ',
 }

@@ -1,5 +1,5 @@
 import { text } from '../messages'
-import { BadgeCheck, BedDouble, Building2, CalendarCog, CalendarDays, CalendarX, ChartColumnBig, ClipboardCheck, ClipboardList, DoorOpen, FilePen, FileText, History, House, KeyRound, LogIn, MessageSquareWarning, TriangleAlert, UserRound, Users, type LucideIcon } from 'lucide-react'
+import { BadgeCheck, BedDouble, Building2, Calculator, CalendarCog, CalendarDays, CalendarX, ChartColumnBig, ClipboardCheck, ClipboardList, DoorOpen, FilePen, FileText, Gauge, History, House, KeyRound, ListChecks, LogIn, ReceiptText, MessageSquareWarning, TriangleAlert, UserRound, Users, type LucideIcon } from 'lucide-react'
 import { NavLink } from 'react-router'
 import { paths, type NavItem } from '../../features/auth/permissions'
 
@@ -24,6 +24,10 @@ const icons: Record<string, LucideIcon> = {
   [paths.cancellationRequests]: CalendarX,
   [paths.workLists]: TriangleAlert,
   [paths.clearances]: BadgeCheck,
+  [paths.monthClose]: Calculator,
+  [paths.meters]: Gauge,
+  [paths.readings]: ListChecks,
+  [paths.invoices]: ReceiptText,
 }
 
 export function NavList({ items, onNavigate, onDark = false }: { items: NavItem[]; onNavigate?: () => void; onDark?: boolean }) {

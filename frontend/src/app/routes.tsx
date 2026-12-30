@@ -5,7 +5,7 @@ import { text } from '../shared/messages'
 import { ChangePasswordPage } from '../features/auth/ChangePasswordPage'
 import { GateGuard, PublicOnly, RequireAuth, RequireRole } from '../features/auth/guards'
 import { LoginPage } from '../features/auth/LoginPage'
-import { ACCOMMODATION_STAFF_ROLES, DASHBOARD_ROLES, DIRECTORY_ROLES, HISTORY_ROLES, PROFILE_REVIEWER, paths, ROOM_TYPE_READERS, STAFF_ROLES } from '../features/auth/permissions'
+import { ACCOMMODATION_STAFF_ROLES, DASHBOARD_ROLES, DIRECTORY_ROLES, FINANCE_ROLES, HISTORY_ROLES, PROFILE_REVIEWER, paths, ROOM_TYPE_READERS, STAFF_ROLES } from '../features/auth/permissions'
 import { DocumentsPage } from '../features/applications/DocumentsPage'
 import { IntakesPage } from '../features/applications/IntakesPage'
 import { MyApplicationPage } from '../features/applications/MyApplicationPage'
@@ -31,6 +31,11 @@ import { AssignmentsPage } from '../features/residency/staff/AssignmentsPage'
 import { CancellationRequestsPage } from '../features/residency/staff/CancellationRequestsPage'
 import { ClearancesPage } from '../features/residency/staff/ClearancesPage'
 import { WorkListsPage } from '../features/residency/staff/WorkListsPage'
+import { FinanceGate } from '../features/finance/FinanceGate'
+import { InvoicesPage } from '../features/finance/InvoicesPage'
+import { MetersPage } from '../features/finance/MetersPage'
+import { MonthClosePage } from '../features/finance/MonthClosePage'
+import { ReadingsPage } from '../features/finance/ReadingsPage'
 import { StaffHomePage } from '../features/home/StaffHomePage'
 import { StudentHomePage } from '../features/home/StudentHomePage'
 import { CorrectionRequestPage } from '../features/profile/CorrectionRequestPage'
@@ -106,6 +111,14 @@ export function AppRoutes() {
               <Route path={paths.cancellationRequests} element={<CancellationRequestsPage />} />
               <Route path={paths.workLists} element={<WorkListsPage />} />
               <Route path={paths.clearances} element={<ClearancesPage />} />
+            </Route>
+            <Route element={<RequireRole roles={FINANCE_ROLES} />}>
+              <Route element={<FinanceGate />}>
+                <Route path={paths.monthClose} element={<MonthClosePage />} />
+                <Route path={paths.meters} element={<MetersPage />} />
+                <Route path={paths.readings} element={<ReadingsPage />} />
+                <Route path={paths.invoices} element={<InvoicesPage />} />
+              </Route>
             </Route>
             <Route element={<RequireRole roles={DASHBOARD_ROLES} />}>
               <Route path={paths.occupancy} element={<OccupancyPage />} />

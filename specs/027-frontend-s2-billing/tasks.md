@@ -14,9 +14,9 @@ Tests first, one Vitest test per AC named with its ID. No code before T001 to T0
 
 ## Phase 1: Foundation and access (US-001)
 
-- [ ] T004 [US1] Tests AC-S2-F27-001-01 and 001-02 in `frontend/src/features/finance/access.test.tsx`; tests of `Blob` bodies and `formatVndText`
-- [ ] T005 Types and error codes in `api/types.ts`, `api/errors.ts`; raw body in `api/client.ts`; `formatVndText` in `shared/format.ts`; `useRequestId.ts`, `evidence.ts`
-- [ ] T006 `FINANCE_ROLES`, menu and routes; `finance` messages (vi, en); mock base with replay and revisions
+- [x] T004 [US1] Tests AC-S2-F27-001-01 and 001-02 in `frontend/src/features/finance/access.test.tsx`; tests of `Blob` bodies and `formatVndText`
+- [x] T005 Types and error codes in `api/types.ts`, `api/errors.ts`; raw body in `api/client.ts`; `formatVndText` in `shared/format.ts`; `useRequestId.ts`, `evidence.ts`
+- [x] T006 `FINANCE_ROLES`, menu and routes; `finance` messages (vi, en); mock base with replay and revisions
 
 ## Phase 2: Meters and tariffs (US-002, US-003)
 
