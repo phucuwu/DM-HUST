@@ -3,6 +3,7 @@ package vn.edu.hust.dmhust.modules.application.application.review;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -19,13 +20,17 @@ import java.util.UUID;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.support.SimpleTransactionStatus;
 import vn.edu.hust.dmhust.modules.application.application.ApplicationActor;
+import vn.edu.hust.dmhust.modules.application.application.ApplicationEvidence;
+import vn.edu.hust.dmhust.modules.application.application.allocationqueue.ManageQueueCalculationHandler;
 import vn.edu.hust.dmhust.modules.application.application.port.read.StaffApplicationReadRepository;
 import vn.edu.hust.dmhust.modules.application.domain.Application;
 import vn.edu.hust.dmhust.modules.application.domain.ApplicationDetails;
+import vn.edu.hust.dmhust.modules.application.domain.ApplicationOutcome;
 import vn.edu.hust.dmhust.modules.application.domain.ApplicationStatus;
 import vn.edu.hust.dmhust.modules.application.domain.ReviewDecision;
 import vn.edu.hust.dmhust.modules.application.domain.ReviewResult;
@@ -59,6 +64,7 @@ class ManageReviewHandlerTest {
     verify(applications, never()).saveRejectedBatch(any());
     verify(applications, never()).createReview(any());
     verify(applications, never()).createReviewsBatch(any());
+    verify(applications, never()).createOutcomes(any());
     verifyNoInteractions(audit);
   }
 
@@ -87,9 +93,12 @@ class ManageReviewHandlerTest {
     ArgumentCaptor<List<Application>> appsCap = ArgumentCaptor.forClass(List.class);
     ArgumentCaptor<List<ReviewDecision>> reviewsCap = ArgumentCaptor.forClass(List.class);
     ArgumentCaptor<List<AuditEntry>> auditCap = ArgumentCaptor.forClass(List.class);
-    verify(applications).saveRejectedBatch(appsCap.capture());
-    verify(applications).createReviewsBatch(reviewsCap.capture());
-    verify(audit).recordBatch(auditCap.capture());
+    ArgumentCaptor<List<ApplicationOutcome>> outcomesCap = ArgumentCaptor.forClass(List.class);
+    InOrder order = inOrder(applications, audit);
+    order.verify(applications).saveRejectedBatch(appsCap.capture());
+    order.verify(applications).createReviewsBatch(reviewsCap.capture());
+    order.verify(audit).recordBatch(auditCap.capture());
+    order.verify(applications).createOutcomes(outcomesCap.capture());
 
     assertThat(appsCap.getValue()).containsExactly(first, second);
     assertThat(first.status()).isEqualTo(ApplicationStatus.REJECTED);
@@ -128,12 +137,20 @@ class ManageReviewHandlerTest {
         .containsEntry("hardshipPoint", 0)
         .containsEntry("decidedAt", d1.toString())
         .containsEntry("appealOpenUntil", savedReviews.get(0).appealOpenUntil().toString());
+    assertThat(entries.get(0).context().domain()).isEqualTo("APPLICATION");
+    assertThat(entries.get(0).context().actorRole()).isEqualTo("SYSTEM");
+    assertThat(entries.get(0).context().effectiveAt()).isEqualTo(d1);
+    assertThat(entries.get(0).context().correctsEventId()).isNull();
     assertThat(entries.get(1).targetId()).isEqualTo(second.id().toString());
+    assertThat(entries.get(1).context().domain()).isEqualTo("APPLICATION");
+    assertThat(entries.get(1).context().actorRole()).isEqualTo("SYSTEM");
+    assertThat(entries.get(1).context().effectiveAt()).isEqualTo(d2);
     assertThat(entries.get(1).oldValues()).isEqualTo(Map.of("status", "UNDER_REVIEW"));
     assertThat(entries.get(1).newValues())
         .containsEntry("revision", 4L)
         .containsEntry("reviewedRevision", 3L)
         .containsEntry("reviewId", savedReviews.get(1).id().toString());
+    assertThat(outcomesCap.getValue()).hasSize(2);
   }
 
   private static ManageReviewHandler handler(
@@ -146,6 +163,8 @@ class ManageReviewHandlerTest {
         applications,
         mock(StaffApplicationReadRepository.class),
         mock(StudentEligibility.class),
+        mock(ApplicationEvidence.class),
+        mock(ManageQueueCalculationHandler.class),
         audit,
         tx,
         Clock.fixed(NOW, ZoneOffset.UTC),

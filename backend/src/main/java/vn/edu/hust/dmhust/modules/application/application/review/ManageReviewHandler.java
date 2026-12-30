@@ -11,10 +11,15 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import vn.edu.hust.dmhust.modules.application.application.ApplicationActor;
+import vn.edu.hust.dmhust.modules.application.application.ApplicationAudit;
+import vn.edu.hust.dmhust.modules.application.application.ApplicationEvidence;
+import vn.edu.hust.dmhust.modules.application.application.allocationqueue.ManageQueueCalculationHandler;
 import vn.edu.hust.dmhust.modules.application.application.port.read.StaffApplicationReadRepository;
 import vn.edu.hust.dmhust.modules.application.application.port.read.StaffApplicationRow;
 import vn.edu.hust.dmhust.modules.application.domain.Application;
 import vn.edu.hust.dmhust.modules.application.domain.ApplicationError;
+import vn.edu.hust.dmhust.modules.application.domain.ApplicationOutcome;
+import vn.edu.hust.dmhust.modules.application.domain.QueueTrigger;
 import vn.edu.hust.dmhust.modules.application.domain.ReviewDecision;
 import vn.edu.hust.dmhust.modules.application.domain.ReviewDecision.Points;
 import vn.edu.hust.dmhust.modules.application.domain.ReviewResult;
@@ -23,7 +28,6 @@ import vn.edu.hust.dmhust.modules.application.domain.repository.write.Applicatio
 import vn.edu.hust.dmhust.modules.application.domain.repository.write.ApplicationWriteRepository.Owner;
 import vn.edu.hust.dmhust.modules.identity.contract.Operation;
 import vn.edu.hust.dmhust.modules.student.contract.StudentEligibility;
-import vn.edu.hust.dmhust.platform.audit.ActorType;
 import vn.edu.hust.dmhust.platform.audit.AuditEntry;
 import vn.edu.hust.dmhust.platform.audit.AuditRecorder;
 import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
@@ -37,12 +41,12 @@ import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
 @Service
 public class ManageReviewHandler {
 
-  static final String TARGET = "APPLICATION";
-
   private final ApplicationActor actor;
   private final ApplicationWriteRepository applications;
   private final StaffApplicationReadRepository reads;
   private final StudentEligibility eligibility;
+  private final ApplicationEvidence evidence;
+  private final ManageQueueCalculationHandler calculations;
   private final AuditRecorder audit;
   private final TransactionTemplate transaction;
   private final Clock clock;
@@ -53,6 +57,8 @@ public class ManageReviewHandler {
       ApplicationWriteRepository applications,
       StaffApplicationReadRepository reads,
       StudentEligibility eligibility,
+      ApplicationEvidence evidence,
+      ManageQueueCalculationHandler calculations,
       AuditRecorder audit,
       PlatformTransactionManager transactions,
       Clock clock,
@@ -61,12 +67,15 @@ public class ManageReviewHandler {
     this.applications = applications;
     this.reads = reads;
     this.eligibility = eligibility;
+    this.evidence = evidence;
+    this.calculations = calculations;
     this.audit = audit;
     this.transaction = new TransactionTemplate(transactions);
     this.clock = clock;
     this.calendar = calendar;
   }
 
+  // TRACE: US-S2-F13-005 AC-S2-F13-005-01 AC-S2-F13-005-03 AC-S2-F13-005-05
   // TRACE: US-S2-F13-005 AC-S2-F13-005-02 AC-S2-F13-005-06 AC-S2-F13-005-07
   // TRACE: US-S2-F13-009 AC-S2-F13-009-02 AC-S2-F13-009-03
   public StaffApplicationRow approve(UUID id, Long revision, Points points) {
@@ -75,6 +84,9 @@ public class ManageReviewHandler {
     return transaction.execute(status -> {
       var facts = eligibility.readLocked(owner.studentAccountId());
       Instant now = clock.instant();
+      Instant closesAt = applications.closesAt(owner.intakeId()).orElseThrow();
+      var files =
+          evidence.asOf(owner.studentAccountId(), ApplicationEvidence.reviewCutoff(closesAt, now));
       Application application = open(id, owner, revision, now);
       long seen = application.revision();
       String before = application.status().name();
@@ -83,12 +95,15 @@ public class ManageReviewHandler {
         throw ApplicationError.STUDENT_NOT_STUDYING.exception();
       }
       ReviewDecision review = ReviewDecision.approve(application, seen, points, by, now, null);
+      ApplicationEvidence.requireReferences(points, files);
       record(application, review, before, by, "APPLICATION_APPROVED");
+      calculations.recordDecision(application, QueueTrigger.REVIEW_DECISION, now);
+      applications.createOutcomes(List.of(ApplicationOutcome.reviewed(application, review)));
       return reads.application(id).orElseThrow();
     });
   }
 
-  // TRACE: US-S2-F13-005 AC-S2-F13-005-02 AC-S2-F13-005-06 AC-S2-F13-005-07
+  // TRACE: US-S2-F13-005 AC-S2-F13-005-01 AC-S2-F13-005-02 AC-S2-F13-005-06 AC-S2-F13-005-07
   // TRACE: US-S2-F13-009 AC-S2-F13-009-02 AC-S2-F13-009-03
   public StaffApplicationRow reject(UUID id, Long revision, String reason) {
     UUID by = actor.require(Operation.ACCOMMODATION_APPLICATION_REVIEW);
@@ -101,6 +116,7 @@ public class ManageReviewHandler {
       application.decide(ReviewResult.REJECTED);
       ReviewDecision review = ReviewDecision.reject(application, seen, reason, by, now, calendar);
       record(application, review, before, by, "APPLICATION_REJECTED");
+      applications.createOutcomes(List.of(ApplicationOutcome.reviewed(application, review)));
       return reads.application(id).orElseThrow();
     });
   }
@@ -123,6 +139,7 @@ public class ManageReviewHandler {
           List<Application> rejected = new ArrayList<>(due.size());
           List<ReviewDecision> reviews = new ArrayList<>(due.size());
           List<AuditEntry> entries = new ArrayList<>(due.size());
+          List<ApplicationOutcome> outcomes = new ArrayList<>(due.size());
           for (Overdue o : due) {
             Application application = o.application();
             long seen = application.revision();
@@ -133,17 +150,19 @@ public class ManageReviewHandler {
             rejected.add(application);
             reviews.add(review);
             entries.add(
-                AuditEntry.withoutAccount(
-                    ActorType.SYSTEM,
+                ApplicationAudit.bySystem(
                     "APPLICATION_REJECTED",
-                    TARGET,
-                    application.id().toString(),
+                    ApplicationAudit.TARGET_APPLICATION,
+                    application.id(),
                     Map.of("status", before),
-                    values(application, review)));
+                    values(application, review),
+                    o.reviewDeadline()));
+            outcomes.add(ApplicationOutcome.reviewed(application, review));
           }
           applications.saveRejectedBatch(rejected);
           applications.createReviewsBatch(reviews);
           audit.recordBatch(entries);
+          applications.createOutcomes(outcomes);
           return due.size();
         });
     return done == null ? 0 : done;
@@ -179,11 +198,11 @@ public class ManageReviewHandler {
     applications.save(application, by, false);
     applications.createReview(review);
     audit.record(
-        AuditEntry.byUser(
+        ApplicationAudit.byStaff(
             by,
             event,
-            TARGET,
-            application.id().toString(),
+            ApplicationAudit.TARGET_APPLICATION,
+            application.id(),
             Map.of("status", before),
             values(application, review)));
   }

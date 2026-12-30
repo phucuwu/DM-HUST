@@ -15,6 +15,9 @@ public interface OccupancyReadRepository {
     }
   }
 
+  /** The name the reports carry, so that demonstration data is never taken for real data. */
+  String source();
+
   List<RoomFactsRow> rooms(
       Instant reference, OccupancyScope scope, String building, String roomStatus);
 

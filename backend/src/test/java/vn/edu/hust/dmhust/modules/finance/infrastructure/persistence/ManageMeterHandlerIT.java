@@ -36,7 +36,8 @@ class ManageMeterHandlerIT {
             Clock.fixed(Instant.parse("2026-12-01T00:00:00Z"), ZoneOffset.UTC),
             new RequestWriteRepositoryAdapter(named, JsonMapper.builder().build()),
             new MeterWriteRepositoryAdapter(named),
-            JsonMapper.builder().build());
+            JsonMapper.builder().build(),
+            entry -> {});
     var actor = UUID.randomUUID();
     jdbc.update(
         "INSERT INTO user_account(id,login_email,classification,full_name,password_hash,created_at,updated_at) VALUES (?,?,'STAFF','Synthetic Finance','no-login',now(),now())",
@@ -94,7 +95,8 @@ class ManageMeterHandlerIT {
             Clock.systemUTC(),
             new RequestWriteRepositoryAdapter(named, JsonMapper.builder().build()),
             new MeterWriteRepositoryAdapter(named),
-            JsonMapper.builder().build());
+            JsonMapper.builder().build(),
+            entry -> {});
     var actor = UUID.randomUUID();
     jdbc.update(
         "INSERT INTO user_account(id,login_email,classification,full_name,password_hash,created_at,updated_at) VALUES (?,?,'STAFF','Synthetic Finance','no-login',now(),now())",

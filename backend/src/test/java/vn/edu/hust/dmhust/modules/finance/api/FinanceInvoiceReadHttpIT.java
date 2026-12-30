@@ -200,7 +200,8 @@ class FinanceInvoiceReadHttpIT {
         balances,
         publication,
         adjustments,
-        json);
+        json,
+        entry -> {});
   }
 
   private void adjust(int sequence, int target) {

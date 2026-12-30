@@ -253,6 +253,23 @@ class ResidencyCorrectionIT extends ResidencyIT {
   }
 
   @Test
+  @Tag("AC-S2-F14-007-01")
+  @Tag("AC-S2-F14-007-04")
+  void aDepartureStaysBeforeTheStudentsNextStay() {
+    UUID id = resident(room);
+    clock.set(hanoi(MAR_1.plusDays(3), 9));
+    checkOut(id, hanoi(MAR_1, 9));
+    fixtures.assignment(room(1), studentOf(id), "ALLOCATED", MAR_1.plusDays(1), JUN_30);
+    UUID departure = event(id, "CHECKED_OUT");
+
+    refuseCorrection(departure, hanoi(MAR_1.plusDays(2), 9), "STUDENT_ASSIGNMENT_OVERLAP");
+    refuseReversal(departure, "STUDENT_ASSIGNMENT_OVERLAP");
+    correct(departure, hanoi(MAR_1.plusDays(1), 0));
+
+    assertThat(status(id)).isEqualTo("CHECKED_OUT");
+  }
+
+  @Test
   @Tag("AC-S2-F14-007-05")
   void aReversedCancellationRestoresTheReservationAndKeepsTheDecision() {
     UUID id = allocated(room);
@@ -410,6 +427,30 @@ class ResidencyCorrectionIT extends ResidencyIT {
     assertThat(outcome(reversed).get("outcome_type")).isEqualTo("REVERSED");
     checkIn(next, null);
     assertThat(row(next).get("previous_assignment_id")).isEqualTo(current);
+  }
+
+  @Test
+  @Tag("AC-S2-F14-007-07")
+  void aContinuationStaysWhenItsFormerBedIsTakenOrTheStudentHasLeft() {
+    UUID single = room(1);
+    UUID student = studying();
+    UUID current = allocated(single, student, FEB_1, JUN_30);
+    UUID next = allocated(room(1), student, JUL_1, DEC_31);
+    UUID mover = allocated(room, studying(), FEB_1, DEC_31);
+    clock.set(ARRIVAL);
+    checkIn(current, null);
+    checkIn(mover, null);
+    clock.set(hanoi(JUL_1, 12));
+    checkIn(next, hanoi(JUL_1, 10));
+    UUID continuation = event(next, "CONTINUED_IN");
+    UUID moved = transfer(mover, single, hanoi(JUL_1, 11)).created().assignment().id();
+
+    refuseReversal(continuation, "ROOM_CAPACITY_EXCEEDED");
+
+    reverse(event(moved, "TRANSFERRED_IN"));
+    checkOut(next, null);
+    refuseReversal(continuation, "REVERSAL_BLOCKED_BY_LATER_EVENT");
+    assertThat(status(current)).isEqualTo("CHECKED_OUT");
   }
 
   // --- Scope -----------------------------------------------------------------------------------

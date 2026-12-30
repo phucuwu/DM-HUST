@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.health.actuate.endpoint.HealthEndpoint;
 import org.springframework.boot.health.contributor.Status;
 import org.springframework.context.ConfigurableApplicationContext;
+import vn.edu.hust.dmhust.modules.accommodation.application.clearance.ClearanceJobs;
 import vn.edu.hust.dmhust.modules.notification.api.DebtReportController;
 import vn.edu.hust.dmhust.modules.notification.application.notice.NoticeFeedJobs;
 import vn.edu.hust.dmhust.modules.notification.application.reminder.ReminderJobs;
@@ -121,6 +122,9 @@ class FinanceMasterActivationIT {
       assertThatCode(() -> app.getBean(NoticeFeedJobs.class).pollFinance())
           .doesNotThrowAnyException();
       assertThatCode(() -> app.getBean(ReminderJobs.class).remind()).doesNotThrowAnyException();
+      // S2-F14 S5 reads Finance's readiness query and feed, on in production (record 33).
+      assertThatCode(() -> app.getBean(ClearanceJobs.class).pollFinance())
+          .doesNotThrowAnyException();
     }
     assertThat(history(url)).isEqualTo(upgraded);
   }

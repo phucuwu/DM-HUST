@@ -24,13 +24,15 @@ public class ReadingWriteRepositoryAdapter implements ReadingWriteRepository {
       UUID id,
       long expectedRevision,
       MeterReadingPolicy.Reading replacement,
-      SourceCorrection origin) {
+      SourceCorrection origin,
+      UUID revisionEvidence) {
     if (!TransactionSynchronizationManager.isActualTransactionActive()
         || TransactionSynchronizationManager.isCurrentTransactionReadOnly())
       throw new IllegalStateException("Reading correction requires a caller write transaction");
     Objects.requireNonNull(id);
     Objects.requireNonNull(replacement);
     Objects.requireNonNull(origin);
+    Objects.requireNonNull(revisionEvidence);
     if (expectedRevision < 1
         || expectedRevision == Long.MAX_VALUE
         || replacement.observedAt().getNano() % 1000 != 0
@@ -55,6 +57,7 @@ public class ReadingWriteRepositoryAdapter implements ReadingWriteRepository {
             .addValue("previous", origin.previousRevision())
             .addValue("corrected", origin.correctedRevision())
             .addValue("evidence", origin.evidenceReference())
+            .addValue("revisionEvidence", revisionEvidence)
             .addValue("actor", origin.actorId())
             .addValue("reason", origin.reason())
             .addValue("at", Timestamp.from(origin.recordedAt()));
@@ -71,6 +74,11 @@ public class ReadingWriteRepositoryAdapter implements ReadingWriteRepository {
               AND c.previous_revision=:previous AND c.corrected_revision=:corrected
               AND c.evidence_reference=:evidence AND c.actor_id=:actor AND c.reason=:reason AND c.recorded_at=:at
               AND e.id=c.evidence_reference AND e.kind='CORRECTION' AND e.created_at<=:at
+              AND (CAST(:revisionEvidence AS uuid)=c.evidence_reference
+                OR (EXISTS(SELECT 1 FROM finance_evidence x WHERE x.id=:revisionEvidence
+                      AND x.kind='ROLLOVER' AND x.created_at<=:at)
+                  AND (CAST(:revisionEvidence AS uuid)<>r.evidence_reference
+                    OR (r.observed_at=:observed AND r.register_value=:value))))
             """,
             p);
     if (updated != 1)
@@ -79,7 +87,7 @@ public class ReadingWriteRepositoryAdapter implements ReadingWriteRepository {
         """
         INSERT INTO finance_reading_revision(id,reading_id,revision,register_value,observed_at,
           evidence_reference,recorded_at,actor_id,source_correction_id)
-        VALUES(:revisionId,:id,:revision,:value,:observed,:evidence,:at,:actor,:origin)
+        VALUES(:revisionId,:id,:revision,:value,:observed,:revisionEvidence,:at,:actor,:origin)
         """,
         p);
   }

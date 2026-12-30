@@ -1,8 +1,8 @@
 # S2-F14 backend HTTP API handoff (v1)
 
 **Producer** D (accommodation module) · **Consumers** frontend (screens are out of this assignment), and nothing else in the backend · **Date** 2026-12-05, updated 2026-12-27
-**Status:** the student endpoints S-1 to S-4 are **FROZEN as v1** by [DEC5] L-14 ("A", relayed 2026-12-06, no name). The relay does not show whether the lead, the frontend lead or both gave that answer. The staff endpoints are BLOCKED shapes, not frozen: before code, each one's DTOs are frozen with the lead and the frontend lead (`backend/docs/architecture.md`: "freeze each endpoint's DTOs with the frontend before shipping it"). Operation names wait for the catalog change ([DEC2] L-4). S-1 to S-4 are implemented on `main` (PR #77 and #79, merged 2026-12-11); no staff endpoint is. T-1 and T-2 (S3), T-3 to T-14 (S4) and T-15 and T-16 (S6) are PROPOSED for the frontend lead's review ([DEC9] Q8-FE-1, [DEC13] Q14-FE-1, [DEC14] Q15-FE-1) and implemented on draft branches only.
-**Machine-readable form:** [accommodation-api.yaml](accommodation-api.yaml) (OpenAPI 3.0.3; `x-status: FROZEN` on S-1 to S-4, `PROPOSED` on T-1 to T-16, `BLOCKED` elsewhere). `AccommodationContractConformanceIT` reads it and compares the live operations, parameters, status codes and required success fields of S-1 to S-4 with it, as `OccupancyContractConformanceIT` does for occupancy; `BLOCKED` operations are left out.
+**Status:** the student endpoints S-1 to S-4 are **FROZEN as v1** by [DEC5] L-14 ("A", relayed 2026-12-06, no name). The relay does not show whether the lead, the frontend lead or both gave that answer. T-1 to T-16 and the status `REVERSED` (v1.1) are **FROZEN** as implemented by [DEC15] (relayed 2026-12-28, no name), and T-17 to T-19 by [DEC18] (relayed 2026-12-30, no name). The other staff endpoints are BLOCKED shapes: their DTOs are frozen with the lead and the frontend lead before code.
+**Machine-readable form:** [accommodation-api.yaml](accommodation-api.yaml) (OpenAPI 3.0.3; `x-status: FROZEN` on S-1 to S-4 and T-1 to T-19, `BLOCKED` elsewhere). `AccommodationContractConformanceIT` reads it and compares the live operations, parameters, status codes and required success fields of S-1 to S-4 with it, as `OccupancyContractConformanceIT` does for occupancy; `BLOCKED` operations are left out.
 
 This handoff is for the backend contract only. It contains no client code.
 
@@ -12,7 +12,7 @@ This handoff is for the backend contract only. It contains no client code.
 | --- | --- |
 | **FROZEN** | Serves `ready` ACs that need no blocked command; frozen as v1 ([DEC5] L-14). Changes follow section 5 |
 | **BLOCKED** | Serves a `blocked` AC, or needs a blocked producer such as building scope (OPEN-02). The shape is shown so that producers can agree their contracts; it is not proposed for freeze yet and is not exposed before its slice ships |
-| **PROPOSED** | The full shape is sent for the frontend lead's review and is implemented on a draft branch, with `x-status: PROPOSED` and an `x-review` note in the YAML. It is not on `main`. The review freezes it |
+| **PROPOSED** | The full shape is sent for the frontend lead's review. The review freezes it. None is left since 2026-12-30 ([DEC18]) |
 
 ## 2 Common rules (all endpoints)
 
@@ -155,43 +155,43 @@ All identifiers in examples are synthetic.
 
 ## 4 Staff endpoints (Accommodation Staff)
 
-Every staff endpoint needs the operation below and the record's building in the caller's current building scope, read per request from A's contract (C-04). That contract, `housing.contract.AccommodationScope`, is on `main` (PR #82; its use confirmed in [DEC9] Q8-A-2). T-1 and T-2, T-3 to T-14, and T-15 and T-16 (S3, S4 and S6 subsections below) are PROPOSED; the others stay BLOCKED until their slice ships.
+Every staff endpoint needs the operation below and the record's building in the caller's current building scope, read per request from A's contract (C-04). That contract, `housing.contract.AccommodationScope`, is on `main` (PR #82; its use confirmed in [DEC9] Q8-A-2). T-1 and T-2, T-3 to T-14, and T-15 and T-16 (S3, S4 and S6 subsections below) are FROZEN ([DEC15]); the others stay BLOCKED until their slice ships.
 
 | # | Method and path | Operation (proposed, L-4) | Request → response | Success | ACs | Blocked by |
 | --- | --- | --- | --- | --- | --- | --- |
-| T-1 | GET `/api/allocation-candidates?roomId=` | `ROOM_ALLOCATE` | → candidates in B's order, each with D's room-specific result (qualifies, or a skip reason code) | 200 | 001-01, 001-02 | PROPOSED (below): the review (Q8-FE-1), G6 and G5 of S3; B's implementations of C-01 and C-02 |
-| T-2 | POST `/api/room-assignments` | `ROOM_ALLOCATE` | `{roomId, applicationId, applicationRevision}` → `RoomAssignment` | 201 | 001-01 to 001-12 | PROPOSED (below): as T-1 |
-| T-3 | GET `/api/room-assignments` | `ASSIGNMENT_READ` | `roomId`, `buildingId`, `status`, `studentAccountId`; sort `startDate`, `createdAt` → page of `RoomAssignment` | 200 | 009-02 | PROPOSED (below): the review and the gates of S4 |
-| T-4 | GET `/api/room-assignments/{id}` | `ASSIGNMENT_READ` | → `RoomAssignment` with residency events and requests | 200 | 009-02, 007-01 | PROPOSED (below): the review and the gates of S4 |
-| T-5 | POST `/api/room-assignments/{id}/check-in` | `CHECK_IN_RECORD` | `{effectiveAt?}` → `{assignment, alreadyCompleted}`; continuation when the student holds a CheckedIn stay | 200 | 002-01 to 002-08 | PROPOSED (below): the review and the gates of S4 |
-| T-6 | POST `/api/room-assignments/{id}/transfer` | `ROOM_TRANSFER` | `{targetRoomId, effectiveAt?, reason, revisedExpectedEndDate?}` → `{closed, created}` | 201 | 003-01 to 003-05 | PROPOSED (below): the review and the gates of S4 |
-| T-7 | POST `/api/room-assignments/{id}/checkout` | `CHECK_OUT_RECORD` | `{effectiveAt?, reason?}` → `{assignment, clearance}` | 200 | 006-01, 006-02, 006-06 | PROPOSED (below): the review and the gates of S4 |
-| T-8 | POST `/api/room-assignments/{id}/cancel` | `ASSIGNMENT_CANCEL` | `{reason, effectiveAt?}` → `RoomAssignment` | 200 | 005-02, 005-03 | PROPOSED (below): the review and the gates of S4 |
-| T-9 | GET `/api/cancellation-requests?status=` | `ASSIGNMENT_CANCELLATION_DECIDE` | sort `submittedAt` (default asc) → page of `StaffCancellationRequest` | 200 | 004-04 | PROPOSED (below): the review and the gates of S4 |
-| T-10 | POST `/api/cancellation-requests/{id}/approve` | `ASSIGNMENT_CANCELLATION_DECIDE` | `{reason?}` → `StaffCancellationRequest` | 200 | 004-04, 004-05 | PROPOSED (below): the review and the gates of S4 |
-| T-11 | POST `/api/cancellation-requests/{id}/reject` | `ASSIGNMENT_CANCELLATION_DECIDE` | `{reason?}` → `StaffCancellationRequest` | 200 | 004-04 | PROPOSED (below): the review and the gates of S4 |
-| T-12 | GET `/api/no-show-review` | `NO_SHOW_LIST_READ` | sort `reservedUntil` (default asc) → page of `RoomAssignment` | 200 | 005-01 | PROPOSED (below): the review and the gates of S4 |
-| T-13 | GET `/api/overstay-conflicts` | `ASSIGNMENT_READ` | → page of conflicts | 200 | 007-03 | PROPOSED (below): the review and the gates of S4 |
-| T-14 | GET `/api/enrollment-review` | `ASSIGNMENT_READ` | → Allocated assignments whose student is no longer STUDYING | 200 | 002-06 | PROPOSED (below): the review and the gates of S4 |
-| T-15 | POST `/api/residency-events/{eventId}/corrections` | `RESIDENCY_CORRECT` | `{correctedEffectiveAt, reason}` → `ResidencyEvent` | 201 | 007-01, 007-02 | PROPOSED (below): the review and the gates of S6 |
-| T-16 | POST `/api/residency-events/{eventId}/reversal` | `RESIDENCY_CORRECT` | `{reason}` → `ResidencyEvent` | 201 | 007-04 to 007-07 | PROPOSED (below): the review and the gates of S6 |
-| T-17 | GET `/api/clearances?status=` and `/api/clearances/{id}` | `CLEARANCE_READ` | → `Clearance` (state, blocking categories, reference time only, BA-9) | 200 | 006-05 | OPEN-02, OPEN-03, OPEN-04 |
-| T-18 | GET `/api/clearance-review-items` | `CLEARANCE_READ` | → page of review items | 200 | 006-07 | OPEN-02, OPEN-03 |
-| T-19 | POST `/api/clearance-review-items/{reviewItemId}/resolve` | open (OPEN-24) | `{note?}`, at most 1000 code points → the review item, resolved with actor, time and note | 200 | 006-08 | OPEN-02, OPEN-03, OPEN-24 |
+| T-1 | GET `/api/allocation-candidates?roomId=` | `ROOM_ALLOCATE` | → candidates in B's order, each with D's room-specific result (qualifies, or a skip reason code) | 200 | 001-01, 001-02 | FROZEN ([DEC15]) |
+| T-2 | POST `/api/room-assignments` | `ROOM_ALLOCATE` | `{roomId, applicationId, applicationRevision}` → `RoomAssignment` | 201 | 001-01 to 001-12 | FROZEN ([DEC15]) |
+| T-3 | GET `/api/room-assignments` | `ASSIGNMENT_READ` | `roomId`, `buildingId`, `status`, `studentAccountId`; sort `startDate`, `createdAt` → page of `RoomAssignment` | 200 | 009-02 | FROZEN ([DEC15]) |
+| T-4 | GET `/api/room-assignments/{id}` | `ASSIGNMENT_READ` | → `RoomAssignment` with residency events and requests | 200 | 009-02, 007-01 | FROZEN ([DEC15]) |
+| T-5 | POST `/api/room-assignments/{id}/check-in` | `CHECK_IN_RECORD` | `{effectiveAt?}` → `{assignment, alreadyCompleted}`; continuation when the student holds a CheckedIn stay | 200 | 002-01 to 002-08 | FROZEN ([DEC15]) |
+| T-6 | POST `/api/room-assignments/{id}/transfer` | `ROOM_TRANSFER` | `{targetRoomId, effectiveAt?, reason, revisedExpectedEndDate?}` → `{closed, created}` | 201 | 003-01 to 003-05 | FROZEN ([DEC15]) |
+| T-7 | POST `/api/room-assignments/{id}/checkout` | `CHECK_OUT_RECORD` | `{effectiveAt?, reason?}` → `{assignment, clearance}` | 200 | 006-01, 006-02, 006-06 | FROZEN ([DEC15]) |
+| T-8 | POST `/api/room-assignments/{id}/cancel` | `ASSIGNMENT_CANCEL` | `{reason, effectiveAt?}` → `RoomAssignment` | 200 | 005-02, 005-03 | FROZEN ([DEC15]) |
+| T-9 | GET `/api/cancellation-requests?status=` | `ASSIGNMENT_CANCELLATION_DECIDE` | sort `submittedAt` (default asc) → page of `StaffCancellationRequest` | 200 | 004-04 | FROZEN ([DEC15]) |
+| T-10 | POST `/api/cancellation-requests/{id}/approve` | `ASSIGNMENT_CANCELLATION_DECIDE` | `{reason?}` → `StaffCancellationRequest` | 200 | 004-04, 004-05 | FROZEN ([DEC15]) |
+| T-11 | POST `/api/cancellation-requests/{id}/reject` | `ASSIGNMENT_CANCELLATION_DECIDE` | `{reason?}` → `StaffCancellationRequest` | 200 | 004-04 | FROZEN ([DEC15]) |
+| T-12 | GET `/api/no-show-review` | `NO_SHOW_LIST_READ` | sort `reservedUntil` (default asc) → page of `RoomAssignment` | 200 | 005-01 | FROZEN ([DEC15]) |
+| T-13 | GET `/api/overstay-conflicts` | `ASSIGNMENT_READ` | → page of conflicts | 200 | 007-03 | FROZEN ([DEC15]) |
+| T-14 | GET `/api/enrollment-review` | `ASSIGNMENT_READ` | → Allocated assignments whose student is no longer STUDYING | 200 | 002-06 | FROZEN ([DEC15]) |
+| T-15 | POST `/api/residency-events/{eventId}/corrections` | `RESIDENCY_CORRECT` | `{correctedEffectiveAt, reason}` → `ResidencyEvent` | 201 | 007-01, 007-02 | FROZEN ([DEC15]) |
+| T-16 | POST `/api/residency-events/{eventId}/reversal` | `RESIDENCY_CORRECT` | `{reason}` → `ResidencyEvent` | 201 | 007-04 to 007-07 | FROZEN ([DEC15]) |
+| T-17 | GET `/api/clearances?status=` and `/api/clearances/{id}` | `CLEARANCE_READ` | → `Clearance` (state, blocking categories, reference time only, BA-9) | 200 | 006-05 | FROZEN ([DEC18]) |
+| T-18 | GET `/api/clearance-review-items` | `CLEARANCE_READ` | → page of review items | 200 | 006-07 | FROZEN ([DEC18]) |
+| T-19 | POST `/api/clearance-review-items/{reviewItemId}/resolve` | `CLEARANCE_REVIEW_RESOLVE` | `{note?}`, at most 1000 code points → the review item, resolved with actor, time and note | 200 | 006-08 | FROZEN ([DEC18]) |
 
 Notes:
 
 - **T-2.** D asks B's claim inside its own transaction and refuses with D codes (research R-14). The response never includes a candidate's profile data.
 - **T-5.** A repeat with identical facts returns `200` with `alreadyCompleted: true` and writes nothing (002-02).
-- **T-18, T-19.** Staff resolve a review item with T-19, which [DEC5] G-1 decided (AC 006-08). The lead still chooses its operation (OPEN-24). Resolving an item twice gives `409 CLEARANCE_REVIEW_ITEM_RESOLVED`.
+- **T-18, T-19.** Staff resolve a review item with T-19, which [DEC5] G-1 decided (AC 006-08). Its operation is `CLEARANCE_REVIEW_RESOLVE` ([DEC15] Q12-LD-3). Resolving an item twice gives `409 CLEARANCE_REVIEW_ITEM_RESOLVED`.
 - **Display fields.** The staff DTO's student fields (Student ID, full name) come from `student.contract.StudentLabels` (S2-F12 C-04, on `main`), agreed for staff views and limited to labels. Earlier text said they waited for A's contract (G-2 in [DEC5]); that contract is now delivered.
 - **Audit history.** 2.05 serves no audit-history endpoint. 2.08 (A) serves it and calls D's scope check (C-15, [DEC3] L-9).
 
 ### S3 shapes for the frontend lead's review (T-1, T-2)
 
-**Status: PROPOSED, 2026-12-21; implemented as proposed on the draft S3 branch, 2026-12-26 ([DEC12]).** Not frozen: the frontend lead has not answered. The rest of this paragraph is as sent for the review. [DEC9] Q8-FE-1 asks D to send the S3 shapes to the frontend lead now that r2 is approved; the DTOs are frozen at that review. Until then T-1 and T-2 stay `x-status: PROPOSED` in [accommodation-api.yaml](accommodation-api.yaml), which now holds their full schemas and an `x-review` note. They are not exposed before S3 ships (section 5). The questions put to the frontend lead with this text are Q11-FE-1 to Q11-FE-3 (round 11).
+**Status: FROZEN as implemented, 2026-12-28 ([DEC15]).** The rest of this paragraph is as sent for the review. [DEC9] Q8-FE-1 asks D to send the S3 shapes to the frontend lead now that r2 is approved; the DTOs are frozen at that review. Until then T-1 and T-2 stay `x-status: PROPOSED` in [accommodation-api.yaml](accommodation-api.yaml), which now holds their full schemas and an `x-review` note. They are not exposed before S3 ships (section 5). The questions put to the frontend lead with this text are Q11-FE-1 to Q11-FE-3 (round 11).
 
-What is on `main` for these two endpoints: B's interfaces `AllocationQueue` and `AllocationClaim` (PR #123), but not B's implementations; A's `AccommodationScope` (PR #82); `StudentLabels` (S2-F12 C-04), for the Student ID and full name only; the operation `ROOM_ALLOCATE` (PR #69).
+What is on `main` for these two endpoints: B's interfaces `AllocationQueue` and `AllocationClaim` (PR #123) and B's implementations (PRs #194 and #195); A's `AccommodationScope` (PR #82); `StudentLabels` (S2-F12 C-04), for the Student ID and full name only; the operation `ROOM_ALLOCATE` (PR #69).
 
 #### T-1 GET `/api/allocation-candidates?roomId=` (`listAllocationCandidates`)
 
@@ -323,6 +323,17 @@ Q14-FE-1 (the shapes), Q14-FE-2 (two codes not proposed before) and Q14-FE-3 (`4
 
 Q15-FE-1 to Q15-FE-3, with D's defaults, are in [DEC14].
 
+### S5 shapes (T-17 to T-19), frozen by [DEC18]
+
+- **T-17** answers `id`, `stayId`, `status`, `openedAt`, `blockingCategories`, `referenceTime`, `finalizedAt`, `room` and `student`. `blockingCategories` and `referenceTime` are null until the first evaluation, and `blockingCategories` is empty on a `FINAL` clearance. Filter by `status`; sort by `openedAt`, oldest first by default.
+- **Categories:** `POSITIVE_POSTED_BALANCE`, `UNRESOLVED_FINAL_CHARGES`, `FINANCE_INCOMPLETE`. No amount, invoice, payment or finance event id appears in any answer.
+- **No finalize command.** A clearance becomes `FINAL` by itself; reading it never evaluates it.
+- **T-18** lists the open items only, oldest first by default. An item of a clearance that became `VOID` leaves the list.
+- **T-19** takes an optional `note`; a blank note counts as none. The answer is the item with `resolvedAt`, `resolvedBy` and `note`.
+- **Scope:** the building of the room the student left. Outside it, `404 NOT_FOUND`.
+
+These shapes are implemented as proposed; the review is Q17-FE-1 in tasks.md, Phase 14.
+
 ### Staff error codes (proposed; shapes for review, not freeze)
 
 | Code | HTTP | Source |
@@ -370,6 +381,7 @@ Q15-FE-1 to Q15-FE-3, with D's defaults, are in [DEC14].
 | S4 (implemented as proposed) | T-3 to T-14 on the draft S4 branch, checked by `AccommodationContractConformanceIT`; Q14-FE-1 to Q14-FE-3 | — | D's default ([DEC13]), pending the frontend lead; not frozen | 2026-12-27 |
 | S6 (implemented as proposed) | T-15 and T-16 on the draft S6 branch; Q15-FE-1, Q15-FE-2 | — | D's default ([DEC14]), pending the frontend lead; not frozen | 2026-12-27 |
 | v1.1 (proposed) | `REVERSED` in `OwnRoomAssignment.status` (DR-40), on the draft S6 branch; Q15-FE-3 | — | D's default ([DEC14]), pending the frontend lead; not frozen | 2026-12-27 |
+| v1.1 and T-1 to T-16 | Frozen as implemented; no shape change (Q11-FE-0 to 3, Q14-FE-1 to 3, Q15-FE-1 to 3) | D | Frontend lead, relayed, no name ([DEC15]) | 2026-12-28 |
 
 [DEC5]: ../../../backend/docs/reviews/sprint2/05-approval-record-s2-f14.md
 [DEC6]: ../../../backend/docs/reviews/sprint2/15-approval-record-s2-f14.md
@@ -380,3 +392,5 @@ Q15-FE-1 to Q15-FE-3, with D's defaults, are in [DEC14].
 [DEC12]: ../../../backend/docs/reviews/sprint2/23-approval-record-s2-f14.md
 [DEC13]: ../../../backend/docs/reviews/sprint2/24-approval-record-s2-f14.md
 [DEC14]: ../../../backend/docs/reviews/sprint2/25-approval-record-s2-f14.md
+[DEC15]: ../../../backend/docs/reviews/sprint2/26-approval-record-s2-f14.md
+[DEC18]: ../../../backend/docs/reviews/sprint2/33-approval-record-s2-f14.md

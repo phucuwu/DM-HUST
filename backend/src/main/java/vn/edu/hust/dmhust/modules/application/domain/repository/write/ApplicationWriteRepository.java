@@ -5,7 +5,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import vn.edu.hust.dmhust.modules.application.domain.Appeal;
+import vn.edu.hust.dmhust.modules.application.domain.AppealFile;
 import vn.edu.hust.dmhust.modules.application.domain.Application;
+import vn.edu.hust.dmhust.modules.application.domain.ApplicationOutcome;
 import vn.edu.hust.dmhust.modules.application.domain.ReviewDecision;
 
 /** Application writes. Every check query runs after the caller holds its locks. */
@@ -26,6 +28,12 @@ public interface ApplicationWriteRepository {
    */
   boolean activeExists(UUID intakeId, UUID studentAccountId, UUID exceptId);
 
+  /**
+   * The student's Approved, unallocated applications whose intake is open at {@code at}, read
+   * without a lock (005-04).
+   */
+  List<UUID> approvedInOpenWindow(UUID studentAccountId, Instant at);
+
   /** Whether the student has a pending appeal in the intake (002-09). */
   boolean pendingAppealExists(UUID intakeId, UUID studentAccountId);
 
@@ -43,6 +51,18 @@ public interface ApplicationWriteRepository {
    * published (001-02).
    */
   Optional<Instant> reviewDeadline(UUID intakeId);
+
+  /**
+   * The closing instant of an intake's window, read without a lock: it cannot change once the
+   * intake is published (001-02).
+   */
+  Optional<Instant> closesAt(UUID intakeId);
+
+  /**
+   * The allocation closing instant of an intake, read without a lock: it cannot change once the
+   * intake is published (001-02).
+   */
+  Optional<Instant> allocationClosesAt(UUID intakeId);
 
   /** Inserts a review decision (S4). */
   void createReview(ReviewDecision review);
@@ -64,6 +84,9 @@ public interface ApplicationWriteRepository {
 
   void createAppeal(Appeal appeal);
 
+  /** The files of a new appeal, stored at its filing instant (008-02). */
+  void createAppealFiles(Appeal appeal, List<AppealFile> files);
+
   /** Stores an appeal's decision. */
   void saveAppeal(Appeal appeal);
 
@@ -72,6 +95,12 @@ public interface ApplicationWriteRepository {
    * at or before {@code now}, locked {@code FOR UPDATE SKIP LOCKED} (005-08).
    */
   List<Overdue> overdueForUpdate(Instant now, int limit);
+
+  /**
+   * Adds outcomes for 2.08 at the next positions. It locks the position counter until commit, so it
+   * is the last write of a decision transaction (S6-H1).
+   */
+  void createOutcomes(List<ApplicationOutcome> outcomes);
 
   /** An application past its intake's review deadline. */
   record Overdue(Application application, Instant reviewDeadline) {}

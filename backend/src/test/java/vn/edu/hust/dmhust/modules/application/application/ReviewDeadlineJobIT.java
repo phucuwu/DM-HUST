@@ -211,9 +211,24 @@ class ReviewDeadlineJobIT extends ApplicationWebIT {
                 + " AND e.target_type = 'APPLICATION'"
                 + " AND e.actor_type = 'SYSTEM'"
                 + " AND e.actor_account_id IS NULL"
+                + " AND e.domain = 'APPLICATION'"
+                + " AND e.actor_role = 'SYSTEM'"
+                + " AND e.effective_at = ?"
                 + " AND e.outcome = 'SUCCESS'",
-            intake);
+            intake,
+            Timestamp.from(deadline));
     assertThat(auditCount).isEqualTo(105);
+    assertThat(
+            count(
+                "SELECT count(*) FROM application_outcome o"
+                    + " JOIN accommodation_application a ON a.id::text = o.record_ref"
+                    + " WHERE a.intake_id = ?"
+                    + " AND o.record_type = 'APPLICATION'"
+                    + " AND o.kind = 'APPLICATION_REJECTED'"
+                    + " AND o.recorded_at = ?",
+                intake,
+                Timestamp.from(deadline)))
+        .isEqualTo(105);
 
     UUID sample = overdueIds.get(104);
     List<String> sampleOldKeys =
