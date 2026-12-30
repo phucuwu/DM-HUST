@@ -13,6 +13,8 @@ import { signIn, write, think, studentEmail, password } from './lib/session.js';
 const VUS = parseInt(__ENV.VUS || '1000', 10);
 
 export const options = {
+  // A VU is one signed-in user: keep its cookies across iterations (k6 resets them by default).
+  noCookiesReset: true,
   scenarios: {
     intake_burst: {
       executor: 'per-vu-iterations',

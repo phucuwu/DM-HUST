@@ -20,11 +20,14 @@ reserving AS (
   FROM room_assignment
   WHERE status IN ('ALLOCATED', 'CHECKED_IN')
 ),
+days AS (
+  SELECT DISTINCT room_id, start_date AS day FROM reserving
+),
 load_per_day AS (
-  SELECT d.room_id, d.start_date AS day, count(*) AS reserved
-  FROM reserving d
-  JOIN reserving r ON r.room_id = d.room_id AND r.start_date <= d.start_date AND r.end_date > d.start_date
-  GROUP BY d.room_id, d.start_date
+  SELECT d.room_id, d.day, count(r.id) AS reserved
+  FROM days d
+  JOIN reserving r ON r.room_id = d.room_id AND r.start_date <= d.day AND r.end_date > d.day
+  GROUP BY d.room_id, d.day
 ),
 over AS (
   SELECT l.room_id FROM load_per_day l JOIN current_type t ON t.room_id = l.room_id

@@ -37,7 +37,8 @@ This folder holds what runs **outside** the backend and frontend builds for the 
 ## Run order (load test of record, A's machine)
 
 ```sh
-# 0. quiet machine: no other Docker build, Maven run or agent
+# 0. quiet machine: no other Docker build, Maven run or agent; Docker VM 4 CPUs / 8 GiB
+#    (WSL2 .wslconfig processors=4, memory=8GB); no LOAD_*_CPUS / LOAD_*_MEMORY overrides
 docker compose -f qa/load/compose.yaml up -d --build
 # 1. hash: see seed/README.md, then
 python3 qa/seed/generate_seed.py --password-hash-file build/load-hash.txt --out build/load-seed.sql
@@ -48,11 +49,13 @@ k6 run --summary-export build/k6-summary.json qa/load/student-mix.js
 psql "$LOAD_DB_URL" -X -A -t -f qa/load/integrity.sql
 k6 run -e INTAKE_ID=... -e STAY_START=... -e STAY_END=... qa/load/intake-burst.js
 psql "$LOAD_DB_URL" -X -A -t -f qa/load/integrity.sql
-docker compose -f qa/load/compose.yaml logs app | grep -c ' ERROR '   # must be 0
+docker compose -f qa/load/compose.yaml logs app | grep -c '"level":"ERROR"'   # must be 0 (JSON logs)
 docker compose -f qa/load/compose.yaml down -v
 ```
 
 Write the result in `specs/022-s3-system-acceptance-test/reports/load-report-<date>.md` from `load-report-TEMPLATE.md`.
+
+A first smoke of the kit (≤ 50 VUs, shared machine, not a result) is in `specs/022-s3-system-acceptance-test/reports/load-smoke-20261230.md`.
 
 ## Execution report
 

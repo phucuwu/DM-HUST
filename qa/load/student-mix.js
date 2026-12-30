@@ -77,6 +77,8 @@ function thresholds() {
 }
 
 export const options = {
+  // A VU is one signed-in user: keep its cookies across iterations (k6 resets them by default).
+  noCookiesReset: true,
   scenarios: {
     student_mix: {
       executor: 'ramping-vus',

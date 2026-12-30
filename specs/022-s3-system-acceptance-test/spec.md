@@ -420,6 +420,7 @@ Each was a draft assumption of the clarification round; A confirmed all of them 
 | OPEN-7 | Month-end billing (prepare and issue) has no HTTP route on `dd1c2590`: `FinanceBillingAdmissionConfiguration` says "the billing-batch routes (B-1 tables, G6) are not on this branch" | J1.6, J1.7, J1.8, J2.1 to J2.3 BLOCKED until the routes merge (Q-15) |
 | OPEN-8 | Resolved by Q-16 (`delivery_links` to the report files; status at most `in_progress` until a human reviews). Background: `implemented` needs a JUnit test in a real CI run (TRACEABILITY_CONTRACT); the ACs of US-002 to US-004 are shown by Python tool tests, k6 results and human forms, which `trace.py` does not read | How these ACs are recorded in the registry (Q-16) |
 | OPEN-9 | Found in implementation (2026-12-30): no bean implements `notification.contract.AccommodationOutcomeFeed` on `main`, so `NoticeFeedJobs.pollResidency` creates no allocation, check-in or checkout notice (S2-F17 AC-001-01 for 2.05 outcomes; owner D / A) | TC-S3-F22-001-21 BLOCKED after its other assertions pass; a Sprint 2 dependency, not fixed here |
+| OPEN-10 | Found in the load smoke (2026-12-30): no bean implements `student.contract.CurrentRoomProvider` on `main`, so `GET /api/me/home` shows `UNASSIGNED` for a CheckedIn student (US-S1-F03-006 via 2.05, owner D) | UAT-STU-05 and the home weight of the load mix read a wrong room state; reported, not fixed here |
 
 ## Gate status
 

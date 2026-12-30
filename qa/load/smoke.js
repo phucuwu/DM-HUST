@@ -15,6 +15,8 @@ import { read, signIn, keepFresh, think, studentEmail, password } from './lib/se
 const VUS = Math.min(parseInt(__ENV.VUS || '50', 10), 50);
 
 export const options = {
+  // A VU is one signed-in user: keep its cookies across iterations (k6 resets them by default).
+  noCookiesReset: true,
   scenarios: {
     smoke: { executor: 'constant-vus', vus: VUS, duration: __ENV.DURATION || '5m' },
   },

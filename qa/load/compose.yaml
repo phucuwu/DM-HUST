@@ -7,6 +7,11 @@
 #
 #   docker compose -f qa/load/compose.yaml up -d --build
 #   docker compose -f qa/load/compose.yaml down -v      # throwaway data
+#
+# The defaults are the run of record and need a Docker VM with 4 CPUs and 8 GiB (WSL2: set
+# processors=4, memory=8GB in .wslconfig, as for the 2026-12-30 reference benchmark). The
+# LOAD_*_CPUS / LOAD_*_MEMORY overrides exist only for smoke and dry runs on a smaller VM; a run
+# with overrides is never the result of record and the report must say so.
 name: dms-load
 
 services:
@@ -27,8 +32,8 @@ services:
     deploy:
       resources:
         limits:
-          cpus: "1.5"
-          memory: 5g
+          cpus: "${LOAD_DB_CPUS:-1.5}"
+          memory: ${LOAD_DB_MEMORY:-5g}
 
   app:
     build:
@@ -59,8 +64,8 @@ services:
     deploy:
       resources:
         limits:
-          cpus: "2.5"
-          memory: 3g
+          cpus: "${LOAD_APP_CPUS:-2.5}"
+          memory: ${LOAD_APP_MEMORY:-3g}
 
 volumes:
   dms-load-db:
