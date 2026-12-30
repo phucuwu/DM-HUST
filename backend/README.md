@@ -135,7 +135,7 @@ Forgot password and temporary-password replacement email single-use links valid 
 
 ### Finance HTTP routes
 
-Each Finance HTTP candidate has its own opt-in property, `dms.finance.<name>.enabled`, off unless set to `true`. `application.yml` switches on only the billing batches (record 31, PR #282): `dms.finance.billing-batch-api.enabled: true` publishes `POST /api/finance/billing-batches`, `GET /api/finance/billing-batches/{batchId}` and `POST /api/finance/billing-batches/{batchId}/issue` (`specs/015-s2-metering-billing/contracts/billing-batch-routes.md`). Set it to `false` to take them out of the service and its OpenAPI document. The other Finance properties stay off; tests that need them set them.
+Each Finance HTTP candidate has its own opt-in property, `dms.finance.<name>.enabled`, off unless set to `true`. `application.yml` switches on only the billing batches (record 31, `docs/reviews/sprint2/31-approval-record-s2-f15.md`): `dms.finance.billing-batch-api.enabled: true` publishes `POST /api/finance/billing-batches`, `GET /api/finance/billing-batches/{batchId}` and `POST /api/finance/billing-batches/{batchId}/issue` (`specs/015-s2-metering-billing/contracts/billing-batch-routes.md`). Set it to `false` to take them out of the service and its OpenAPI document. The other Finance properties stay off; tests that need them set them.
 
 ### Container runtime
 
