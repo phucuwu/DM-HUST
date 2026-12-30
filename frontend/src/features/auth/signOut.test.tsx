@@ -2,6 +2,9 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { mockState, signInAs } from '../../mocks/state'
+import { reloadLanguage } from '../../shared/language'
+import { localize, text } from '../../shared/messages'
+import { en } from '../../shared/messages.en'
 import { failWith } from '../../test/helpers'
 import { renderApp } from '../../test/renderApp'
 
@@ -14,6 +17,12 @@ async function clickSignOut() {
 describe('US-S1-F06-005 sign out and expiry', () => {
   it('AC-S1-F06-005-01 ends the session, clears data and replaces history with sign-in', async () => {
     signInAs('ha.pt@ktx.hust.edu.vn')
+    const greeting = text.home.hello('Phạm Thu Hà')
+    localStorage.setItem('dms.lang', 'en')
+    reloadLanguage()
+    expect(localize(greeting)).toBe(en.text.home.hello('Phạm Thu Hà'))
+    localStorage.setItem('dms.lang', 'vi')
+    reloadLanguage()
     const app = renderApp('/')
     await screen.findByText('1')
     await clickSignOut()
@@ -21,6 +30,9 @@ describe('US-S1-F06-005 sign out and expiry', () => {
     expect(mockState.session).toBeNull()
     expect(app.queryClient.getQueryData(['student-profiles', 'pending', 'count'])).toBeUndefined()
     expect(screen.queryByText('Phạm Thu Hà')).not.toBeInTheDocument()
+    localStorage.setItem('dms.lang', 'en')
+    reloadLanguage()
+    expect(localize(greeting)).toBe(greeting)
   })
 
   it('AC-S1-F06-005-01 treats 401 on logout as signed out', async () => {
