@@ -6,6 +6,11 @@ import { ChangePasswordPage } from '../features/auth/ChangePasswordPage'
 import { GateGuard, PublicOnly, RequireAuth, RequireRole } from '../features/auth/guards'
 import { LoginPage } from '../features/auth/LoginPage'
 import { ACCOMMODATION_STAFF_ROLES, DASHBOARD_ROLES, DIRECTORY_ROLES, FINANCE_ROLES, HISTORY_ROLES, paths, PROFILE_REVIEWER, RECORD_STAFF_ROLES, ROOM_TYPE_READERS, STAFF_ROLES } from '../features/auth/permissions'
+import { AccountsPage } from '../features/finance/payments/AccountsPage'
+import { ClaimQueuePage } from '../features/finance/payments/ClaimQueuePage'
+import { ExceptionsPage } from '../features/finance/payments/ExceptionsPage'
+import { InvoiceListPage } from '../features/invoices/InvoiceListPage'
+import { InvoicePage as MyInvoicePage } from '../features/invoices/InvoicePage'
 import { DocumentsPage } from '../features/applications/DocumentsPage'
 import { IntakesPage } from '../features/applications/IntakesPage'
 import { MyApplicationPage } from '../features/applications/MyApplicationPage'
@@ -104,6 +109,8 @@ export function AppRoutes() {
               <Route path={paths.intakes} element={<IntakesPage />} />
               <Route path={paths.myApplications} element={<MyApplicationsPage />} />
               <Route path={`${paths.myApplications}/:applicationId`} element={<MyApplicationPage />} />
+              <Route path={paths.myInvoices} element={<InvoiceListPage />} />
+              <Route path={`${paths.myInvoices}/:invoiceId`} element={<MyInvoicePage />} />
               <Route path={paths.myRoom} element={<MyRoomPage />} />
               <Route path={`${paths.myRoom}/:assignmentId`} element={<MyAssignmentPage />} />
             </Route>
@@ -152,6 +159,9 @@ export function AppRoutes() {
                 <Route path={`${paths.readings}/:readingId`} element={<ReadingPage />} />
                 <Route path={paths.invoices} element={<InvoicesPage />} />
                 <Route path={`${paths.invoices}/:invoiceId`} element={<InvoicePage />} />
+                <Route path={paths.claimQueue} element={<ClaimQueuePage />} />
+                <Route path={paths.receiptExceptions} element={<ExceptionsPage />} />
+                <Route path={paths.receivingAccounts} element={<AccountsPage />} />
               </Route>
             </Route>
             <Route element={<RequireRole roles={DASHBOARD_ROLES} />}>

@@ -26,7 +26,7 @@ describe('US-S1-F06-004 shell', () => {
   it('AC-S1-F06-004-02 shows only the entries the roles allow', async () => {
     signInAs('an.nv213001@sis.hust.edu.vn')
     const student = renderApp('/')
-    expect(await navLinks()).toEqual(['Trang chủ', 'Hồ sơ của tôi', 'Đợt đăng ký', 'Hồ sơ đăng ký của tôi', 'Phòng của tôi', 'Thông báo'])
+    expect(await navLinks()).toEqual(['Trang chủ', 'Hồ sơ của tôi', 'Đợt đăng ký', 'Hồ sơ đăng ký của tôi', 'Phòng của tôi', 'Hóa đơn của tôi', 'Thông báo'])
     student.unmount()
 
     signInAs('long.bd@ktx.hust.edu.vn')
