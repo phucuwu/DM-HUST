@@ -7,7 +7,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * PROPOSED C-10 v1 answer
+ * C-10 v1 answer, AGREED (record 29; R-5 pending the lead)
  * (specs/015-s2-metering-billing/contracts/financial-readiness-query-v1.md). It carries no amount,
  * invoice id, payment or evidence data. {@code hasPositivePostedDebt} is empty when the debt basis
  * is unknown or stale. {@code coveredStayRevision} is the stay revision C's scope was verified
