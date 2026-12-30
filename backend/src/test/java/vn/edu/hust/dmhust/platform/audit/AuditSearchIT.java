@@ -13,8 +13,11 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Slice;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
+import vn.edu.hust.dmhust.platform.audit.AuditQuery.AuditCorrectionRef;
 import vn.edu.hust.dmhust.support.PostgresIT;
 
 /** S2-F17 T038: the audit search with business context, on the real schema. */
@@ -23,6 +26,7 @@ class AuditSearchIT extends PostgresIT {
   @Autowired private AuditRecorder recorder;
   @Autowired private AuditQuery query;
   @Autowired private PlatformTransactionManager transactions;
+  @Autowired private JdbcTemplate jdbc;
 
   private TransactionTemplate tx;
 
@@ -149,6 +153,90 @@ class AuditSearchIT extends PostgresIT {
                 0,
                 20))
         .isInstanceOf(IllegalArgumentException.class);
+  }
+
+  @Test
+  @Tag("AC-S2-F17-008-01")
+  void searchSliceMatchesSearchAndDetectsNextWithoutCounting() {
+    String invoice = "INV-" + UUID.randomUUID();
+    for (int i = 0; i < 3; i++) {
+      record(UUID.randomUUID(), "CHARGE_ADJUSTED", "INVOICE", invoice, "FINANCE", null);
+    }
+
+    Slice<AuditSearchView> first =
+        query.searchSlice(
+            new AuditSearch(
+                Set.of("FINANCE"), "INVOICE", invoice, null, null, null, null, null, 0, 2));
+    AuditSearchView secondRow = first.getContent().get(1);
+    Slice<AuditSearchView> rest =
+        query.searchSlice(
+            new AuditSearch(
+                    Set.of("FINANCE"), "INVOICE", invoice, null, null, null, null, null, 0, 2)
+                .olderThan(secondRow.occurredAt(), secondRow.id()));
+
+    assertThat(first.getContent()).hasSize(2);
+    assertThat(first.hasNext()).isTrue();
+    assertThat(rest.getContent()).hasSize(1);
+    assertThat(rest.hasNext()).isFalse();
+  }
+
+  @Test
+  @Tag("AC-S2-F17-008-02")
+  void correctionsForBatchesAcrossOriginalsOrdersNewestFirstAndCapsPerOriginal() {
+    UUID actor = UUID.randomUUID();
+    String invoice = "INV-" + UUID.randomUUID();
+    UUID originalA = record(actor, "PAYMENT_CONFIRMED", "INVOICE", invoice, "FINANCE", null);
+    UUID originalB = record(actor, "PAYMENT_CONFIRMED", "INVOICE", invoice, "FINANCE", null);
+    UUID corr1 = record(actor, "PAYMENT_REVERSED", "INVOICE", invoice, "FINANCE", originalA);
+    UUID corr2 = record(actor, "PAYMENT_REVERSED", "INVOICE", invoice, "FINANCE", originalA);
+    UUID corr3 = record(actor, "PAYMENT_REVERSED", "INVOICE", invoice, "FINANCE", originalA);
+    UUID corrB = record(actor, "CHARGE_ADJUSTED", "INVOICE", invoice, "FINANCE", originalB);
+    // Other domain and REJECTED rows must never leak into the FINANCE correction list.
+    record(actor, "ROOM_ALLOCATED", "ASSIGNMENT", invoice, "RESIDENCY", originalA);
+    tx.executeWithoutResult(status ->
+        recorder.recordRejected(
+            AuditEntry.byUser(actor, "PAYMENT_REVERSED", "INVOICE", invoice, null, Map.of())
+                .withContext(new AuditContext("FINANCE", "FINANCE_STAFF", null, originalA)),
+            "denied"));
+
+    Map<UUID, List<AuditCorrectionRef>> capped =
+        query.correctionsFor(Set.of("FINANCE"), List.of(originalA, originalB, originalA), 2);
+
+    assertThat(capped.get(originalA))
+        .containsExactly(
+            new AuditCorrectionRef(originalA, corr3, "FINANCE"),
+            new AuditCorrectionRef(originalA, corr2, "FINANCE"));
+    assertThat(capped.get(originalA))
+        .doesNotContain(new AuditCorrectionRef(originalA, corr1, "FINANCE"));
+    assertThat(capped.get(originalB))
+        .containsExactly(new AuditCorrectionRef(originalB, corrB, "FINANCE"));
+  }
+
+  @Test
+  @Tag("AC-S2-F17-008-06")
+  void existsChecksSuccessRowsInDomainOnly() {
+    UUID actor = UUID.randomUUID();
+    String ref = "APP-" + UUID.randomUUID();
+    record(actor, "APPEAL_DISMISSED", "APPEAL", ref, "APPLICATION", null);
+
+    assertThat(
+            query.exists("APPLICATION", "APPEAL", ref, Set.of("APPEAL_DISMISSED", "APPEAL_UPHELD")))
+        .isTrue();
+    assertThat(query.exists("APPLICATION", "APPEAL", ref, Set.of("APPEAL_UPHELD"))).isFalse();
+    assertThat(query.exists("RESIDENCY", "APPEAL", ref, Set.of("APPEAL_DISMISSED"))).isFalse();
+  }
+
+  @Test
+  @Tag("AC-S2-F17-008-01")
+  @Tag("AC-S2-F17-008-02")
+  void auditHistoryPartialIndexesExist() {
+    List<String> indexes =
+        jdbc.queryForList(
+            "SELECT indexname FROM pg_indexes WHERE tablename = 'audit_event'"
+                + " AND indexname IN ('ix_audit_event_corrects', 'ix_audit_event_domain_success')"
+                + " ORDER BY indexname",
+            String.class);
+    assertThat(indexes).containsExactly("ix_audit_event_corrects", "ix_audit_event_domain_success");
   }
 
   private static AuditSearch search(
