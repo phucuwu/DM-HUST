@@ -121,6 +121,10 @@ class Session:
         self.timeout = timeout
         self.jar = CookieJar()
         self.opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(self.jar))
+        # Set after a successful sign-in, kept in memory only: lets the session sign in again when
+        # its DMS session has ended (30 minutes idle) and the refresh token is refused.
+        self.credentials: tuple[str, str] | None = None
+        self.renewals = 0
 
     def _xsrf(self) -> str | None:
         for cookie in self.jar:
@@ -128,11 +132,32 @@ class Session:
                 return cookie.value
         return None
 
+    # Endpoints that never trigger a renewal: they are the renewal, or need no session.
+    NO_RENEWAL = ("/api/auth/login", "/api/auth/refresh", "/api/auth/register", "/api/auth/csrf")
+
     def request(
         self, method: str, path: str, body: Any = None, ok: tuple[int, ...] = (200, 201, 204)
     ) -> tuple[int, Any]:
         """Returns (status, data). Raises ApiError for a status outside `ok` unless it is listed
-        by the caller; the error code (never the body) is kept for decisions."""
+        by the caller; the error code (never the body) is kept for decisions.
+
+        Access tokens live 10 minutes and the seeding outlives them (it waits for intake windows),
+        so a 401 on a protected call renews the session once and retries once: first the refresh
+        token (rotated by the server, kept by the cookie jar), then a fresh sign-in if the session
+        itself has ended. A 403 CSRF_INVALID fetches a new CSRF token and retries once. Never more
+        than one retry per call, and no cookie or credential is ever printed."""
+        route = path.split("?")[0]
+        status, parsed = self._send(method, path, body)
+        if status == 401 and route not in self.NO_RENEWAL and self._renew():
+            status, parsed = self._send(method, path, body)
+        elif status == 403 and _error_code(parsed) == "CSRF_INVALID" and route != "/api/auth/csrf":
+            self.raw("GET", "/api/auth/csrf")
+            status, parsed = self._send(method, path, body)
+        if status in ok:
+            return status, (parsed or {}).get("data") if isinstance(parsed, dict) else None
+        raise ApiError(method, route, status, _error_code(parsed))
+
+    def _send(self, method: str, path: str, body: Any) -> tuple[int, Any]:
         if method != "GET" and self._xsrf() is None:
             self.raw("GET", "/api/auth/csrf")
         headers = {"Accept": "application/json"}
@@ -141,16 +166,22 @@ class Session:
             payload = json.dumps(body).encode("utf-8")
             headers["Content-Type"] = "application/json"
         if method != "GET":
-            token = self._xsrf()
+            token = self._xsrf()  # read every time: the server may have rotated it
             if token:
                 headers["X-XSRF-TOKEN"] = token
-        status, parsed = self.raw(method, path, payload, headers)
-        if status in ok:
-            return status, (parsed or {}).get("data") if isinstance(parsed, dict) else None
-        code = None
-        if isinstance(parsed, dict) and isinstance(parsed.get("error"), dict):
-            code = parsed["error"].get("code")
-        raise ApiError(method, path.split("?")[0], status, code)
+        return self.raw(method, path, payload, headers)
+
+    def _renew(self) -> bool:
+        """One renewal attempt: refresh, else sign in again. True when a retry is worth it."""
+        self.renewals += 1
+        status, _ = self._send("POST", "/api/auth/refresh", {})
+        if status == 204:
+            return True
+        if self.credentials is None:
+            return False
+        email, password = self.credentials
+        status, parsed = self._send("POST", "/api/auth/login", {"email": email, "password": password})
+        return status == 200 and not ((parsed or {}).get("data") or {}).get("mustChangePassword")
 
     def raw(self, method, path, payload=None, headers=None) -> tuple[int, Any]:
         req = urllib.request.Request(
@@ -274,6 +305,7 @@ class Seeder:
                     self.log("planned", "password-change", actor)
                     return None
                 session.post("/api/me/password", {"currentPassword": fallback, "newPassword": password})
+                session.credentials = (email, password)
                 self.log("created", "password-change", actor)
         if me is None:
             return None
@@ -286,6 +318,7 @@ class Seeder:
     def _login(session: Session, email: str, password: str) -> dict | None:
         try:
             _, data = session.post("/api/auth/login", {"email": email, "password": password})
+            session.credentials = (email, password)
             return data or {}
         except ApiError as err:
             if err.status == 401:
@@ -686,6 +719,12 @@ class Seeder:
 # ---------------------------------------------------------------------------------------------
 # Helpers.
 # ---------------------------------------------------------------------------------------------
+
+
+def _error_code(parsed: Any) -> str | None:
+    if isinstance(parsed, dict) and isinstance(parsed.get("error"), dict):
+        return parsed["error"].get("code")
+    return None
 
 
 def iso(value: dt.datetime) -> str:

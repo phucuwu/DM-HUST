@@ -31,6 +31,7 @@ seed_staging.py --base-url URL --expect-url URL [--dry-run] [--dataset PATH]
 ## Behaviour
 
 - Uses the public HTTP API only, with the same CSRF and cookie handling as the browser (`GET /api/auth/csrf`, then the token header on writes).
+- The run outlives an access token (10 minutes) while it waits for the intake windows. Every actor's session therefore renews itself on a 401: one `POST /api/auth/refresh` (the server rotates the refresh cookie), or one fresh sign-in if the DMS session has ended (30 minutes idle), then one retry of the call. A `403 CSRF_INVALID` fetches a new CSRF token and retries once. There is never more than one retry per call.
 - For each record in `data-model.md` order: look up by its idempotency key; create only if absent; log `exists|created|skipped <kind> <key>` (keys are synthetic, so logging them reveals nothing personal).
 - A step whose route is off or missing (for example a Finance route) is logged `skipped` with the reason, and the run continues.
 - Never prints passwords, tokens, cookies or response bodies that contain them.
