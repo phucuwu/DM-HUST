@@ -51,7 +51,8 @@ class ManageReadingCorrectionHandlerTest {
           scopes,
           origins,
           writes,
-          json);
+          json,
+          entry -> {});
 
   private static org.springframework.transaction.PlatformTransactionManager manager() {
     var manager = mock(org.springframework.transaction.PlatformTransactionManager.class);

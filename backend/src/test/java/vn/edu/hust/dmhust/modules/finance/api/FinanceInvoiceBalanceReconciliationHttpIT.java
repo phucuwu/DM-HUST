@@ -221,7 +221,8 @@ class FinanceInvoiceBalanceReconciliationHttpIT {
                 balances,
                 publication,
                 adjustments,
-                json)
+                json,
+                entry -> {})
             .adjust(
                 finance.accountId(),
                 UUID.randomUUID(),

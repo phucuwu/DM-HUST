@@ -42,7 +42,8 @@ class ReadingImportProcessorTest {
         writes,
         readings,
         acceptances,
-        new ManualReadingSourceValidation(JsonMapper.builder().build()));
+        new ManualReadingSourceValidation(JsonMapper.builder().build()),
+        entry -> {});
   }
 
   private FinanceEvidence source(String value) {

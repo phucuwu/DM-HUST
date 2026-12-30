@@ -13,6 +13,7 @@ import vn.edu.hust.dmhust.modules.finance.application.meter.ReadMeterDirectoryHa
 import vn.edu.hust.dmhust.modules.finance.application.port.read.MeterAssignmentReadRepository;
 import vn.edu.hust.dmhust.modules.finance.application.port.read.MeterReadRepository;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.*;
+import vn.edu.hust.dmhust.platform.audit.AuditRecorder;
 
 /** Opt-in candidate: production activation requires reviewed HTTP and Finance schema rollout. */
 @Configuration(proxyBeanMethods = false)
@@ -37,8 +38,11 @@ public class FinanceMeterReadApiConfiguration {
       FinanceActorGuard actors,
       RequestWriteRepository requests,
       MeterWriteRepository meters,
-      ObjectMapper json) {
+      ObjectMapper json,
+      AuditRecorder audit) {
     return new ManageMeterCatalogHandler(
-        manager, actors, new ManageMeterHandler(manager, clock, requests, meters, json));
+        manager,
+        actors,
+        new ManageMeterHandler(manager, clock, requests, meters, json, audit::record));
   }
 }

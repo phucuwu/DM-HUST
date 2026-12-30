@@ -6,14 +6,17 @@ import java.security.*;
 import java.time.Clock;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
+import java.util.Map;
 import java.util.function.Consumer;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.*;
 import tools.jackson.core.StreamReadFeature;
 import tools.jackson.databind.*;
+import vn.edu.hust.dmhust.modules.finance.application.audit.FinanceAudit;
 import vn.edu.hust.dmhust.modules.finance.domain.*;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.*;
+import vn.edu.hust.dmhust.platform.audit.AuditEntry;
 
 /** Internal command; the caller must hold fresh actor authorization in its write transaction. */
 public final class ManageMeterHandler {
@@ -21,6 +24,7 @@ public final class ManageMeterHandler {
   private final Clock clock;
   private final RequestWriteRepository requests;
   private final Consumer<Meter> insertMeter;
+  private final Consumer<AuditEntry> audit;
   private final ObjectReader reader;
   private final ObjectWriter writer;
 
@@ -29,12 +33,14 @@ public final class ManageMeterHandler {
       Clock clock,
       RequestWriteRepository requests,
       MeterWriteRepository meters,
-      ObjectMapper json) {
+      ObjectMapper json,
+      Consumer<AuditEntry> audit) {
     transaction = new TransactionTemplate(Objects.requireNonNull(manager));
     transaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_MANDATORY);
     this.clock = Objects.requireNonNull(clock);
     this.requests = Objects.requireNonNull(requests);
     insertMeter = Objects.requireNonNull(meters)::insert;
+    this.audit = Objects.requireNonNull(audit);
     reader =
         Objects.requireNonNull(json)
             .readerFor(Meter.class)
@@ -45,6 +51,7 @@ public final class ManageMeterHandler {
   }
 
   // TRACE: US-S2-F15-002 AC-S2-F15-002-01 AC-S2-F15-006-05
+  // TRACE: US-S2-F15-010 AC-S2-F15-010-01
   public Meter create(
       UUID actor,
       UUID requestId,
@@ -74,6 +81,20 @@ public final class ManageMeterHandler {
         return original;
       }
       insertMeter.accept(input);
+      audit.accept(
+          FinanceAudit.byFinanceStaff(
+              actor,
+              FinanceAudit.METER_CREATED,
+              FinanceAudit.TARGET_METER,
+              input.id(),
+              Map.of(),
+              FinanceAudit.values(
+                  "utility", input.utility().name(),
+                  "unit", input.unit(),
+                  "identifier", input.identifier(),
+                  "registerLimit", input.registerLimit()),
+              null,
+              null));
       requests.complete(request, writer.writeValueAsString(input));
       return input;
     });
