@@ -11,12 +11,8 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
-import org.springframework.dao.DataAccessResourceFailureException;
-import org.springframework.dao.TransientDataAccessException;
-import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.transaction.CannotCreateTransactionException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -147,7 +143,9 @@ public class FinancePostingCorrectionController {
       @PathVariable UUID id, @Parameter(hidden = true) @RequestBody byte[] body) {
     var request = parse(body);
     var result =
-        corrections.correct(id, request.requestId(), request.reason(), request.targetClaimId());
+        PostingAvailability.require(() ->
+            corrections.correct(
+                id, request.requestId(), request.reason(), request.targetClaimId()));
     return ApiResponse.ok(
         new Correction(
             result.originalPostingId(),
@@ -158,15 +156,10 @@ public class FinancePostingCorrectionController {
             result.recordedAt()));
   }
 
-  @ExceptionHandler({
-    DataAccessResourceFailureException.class,
-    TransientDataAccessException.class,
-    CannotCreateTransactionException.class
-  })
-  public ResponseEntity<ApiErrorResponse> postingUnavailable() {
-    return ResponseEntity.status(503)
-        .cacheControl(CacheControl.noStore())
-        .body(ApiErrorResponse.of("PAYMENT_POSTING_UNAVAILABLE", "Posting data is unavailable."));
+  @ExceptionHandler
+  ResponseEntity<ApiErrorResponse> postingUnavailable(
+      PostingAvailability.UnavailableException failure) {
+    return failure.response();
   }
 
   private Correct parse(byte[] body) {

@@ -411,7 +411,57 @@ class PaymentOwnerIT {
     assertThat(read(resource, owner).getStatus()).isIn(401, 403);
   }
 
+  @Test
+  @Tag("AC-S2-F16-006-01")
+  @Tag("AC-S2-F16-001-01")
+  @Tag("BR-S2-PAY-02")
+  void derivesSettlementFromAdjustedChargesAndConfirmedMoney() throws Exception {
+    var owner = approvedStudent("f16-settled-current", "STUDYING");
+    checkedIn(owner);
+    var reviewer = sessions.staff("f16-settled-reviewer", RoleCode.FINANCE_STAFF);
+    UUID paid = issue(owner, LocalDate.of(2026, 9, 1), 30);
+    UUID overpaid = issue(owner, LocalDate.of(2026, 10, 1), 20);
+    UUID waived = issue(owner, LocalDate.of(2026, 11, 1), 100);
+    UUID unpaid = issue(owner, LocalDate.of(2026, 12, 1), 100);
+    UUID account = historyReceivingAccount();
+    var posting =
+        postHistoryReceipt(
+            reviewer, account, historyClaim(owner, paid, "30"), "FT-PAID-" + UUID.randomUUID());
+    postHistoryReceipt(
+        reviewer, account, historyClaim(owner, overpaid, "31"), "FT-OVER-" + UUID.randomUUID());
+    adjustHistoryInvoice(owner.accountId(), waived, LocalDate.of(2026, 11, 1), -100);
+
+    assertSettlement(owner, paid, "PAID", "0", "0");
+    assertSettlement(owner, overpaid, "PAID", "0", "10");
+    assertSettlement(owner, waived, "SETTLED_BY_ADJUSTMENT", "0", "0");
+    assertSettlement(owner, unpaid, "UNPAID", "100", "0");
+
+    var before = data(read(INVOICES + "/" + paid, owner), 200);
+    correctHistoryPosting(reviewer, posting.path("activePostingId").asText(), Map.of());
+    assertSettlement(owner, paid, "UNPAID", "30", "0");
+    assertSettlement(owner, overpaid, "PAID", "0", "10");
+    var after = data(read(INVOICES + "/" + paid, owner), 200);
+    for (var kept : List.of("dueDate", "issuedAt", "invoiceReference", "lines")) {
+      assertThat(before.path(kept).isMissingNode()).isFalse();
+      assertThat(after.path(kept)).isEqualTo(before.path(kept));
+    }
+  }
+
+  private void assertSettlement(
+      TestSessions.Session owner, UUID invoice, String settlement, String owed, String credit)
+      throws Exception {
+    var detail = data(read(INVOICES + "/" + invoice, owner), 200);
+    assertThat(detail.path("settlement").asText()).isEqualTo(settlement);
+    assertThat(detail.path("outstandingVnd").asText()).isEqualTo(owed);
+    assertThat(detail.path("creditVnd").asText()).isEqualTo(credit);
+  }
+
   private ChargeAdjustment adjustHistoryInvoice(UUID owner, UUID invoice, LocalDate month) {
+    return adjustHistoryInvoice(owner, invoice, month, -10);
+  }
+
+  private ChargeAdjustment adjustHistoryInvoice(
+      UUID owner, UUID invoice, LocalDate month, int change) {
     Instant at = clock.instant().plusSeconds(1);
     clock.set(at);
     return tx.execute(status -> {
@@ -439,7 +489,7 @@ class PaymentOwnerIT {
               finance,
               at));
       UUID adjustmentId = UUID.randomUUID();
-      BigInteger delta = BigInteger.valueOf(-10);
+      BigInteger delta = BigInteger.valueOf(change);
       var posted =
           publication.publish(
               List.of(
@@ -469,6 +519,7 @@ class PaymentOwnerIT {
   }
 
   @Test
+  @Tag("AC-S2-F16-005-01")
   @Tag("AC-S2-F16-001-02")
   @Tag("AC-S2-F16-006-02")
   @Tag("BR-AUTH-03")
@@ -659,6 +710,19 @@ class PaymentOwnerIT {
         enrollment,
         profileReviewer);
     return student;
+  }
+
+  private void checkedIn(TestSessions.Session owner) {
+    var housing = new HousingFixtures(jdbc);
+    var start = LocalDate.of(2026, 11, 1);
+    var room = housing.room(housing.building(1), "1", housing.roomType(1, start), start);
+    housing.assignment(
+        room,
+        owner.accountId(),
+        "CHECKED_IN",
+        start,
+        LocalDate.of(2027, 6, 30),
+        Instant.parse("2026-11-01T02:00:00Z"));
   }
 
   private void checkedOut(TestSessions.Session owner) {

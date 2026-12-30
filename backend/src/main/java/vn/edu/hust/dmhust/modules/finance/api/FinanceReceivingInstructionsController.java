@@ -57,9 +57,9 @@ public class FinanceReceivingInstructionsController {
       additionalProperties = Schema.AdditionalPropertiesValue.FALSE)
   public record SetAccount(
       @NotNull UUID requestId,
-      @NotBlank String bank,
+      @NotBlank @Schema(minLength = 1, maxLength = 255) String bank,
       @NotBlank String beneficiary,
-      @NotBlank String accountNumber,
+      @NotBlank @Schema(minLength = 1, maxLength = 255) String accountNumber,
       @NotNull Instant effectiveFrom,
       @NotBlank @Schema(minLength = 1) String reason,
       @JsonProperty(required = true)

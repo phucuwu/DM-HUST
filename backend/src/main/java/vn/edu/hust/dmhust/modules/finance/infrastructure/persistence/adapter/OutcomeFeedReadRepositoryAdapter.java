@@ -15,6 +15,7 @@ public class OutcomeFeedReadRepositoryAdapter implements OutcomeFeedReadReposito
     this.jdbc = jdbc;
   }
 
+  // TRACE: US-S2-F15-010 AC-S2-F15-010-02 BR-S2-NOT-01
   // TRACE: US-S2-F15-006 AC-S2-F15-006-06 US-S2-F15-009 AC-S2-F15-009-03
   @Override
   public Page readAfter(Stream stream, long position, int limit) {

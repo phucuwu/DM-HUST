@@ -1,0 +1,709 @@
+{
+  "_comment": "Synthetic demo data for the staging environment only (S3-F23, specs/023-s3-staging-deploy/data-model.md). Every person is fictional; emails use the reserved example.com domain; student numbers start with 2099. No password is stored here: passwords come from the staging secrets.",
+  "staff": [
+    {
+      "key": "accommodation-staff-2",
+      "fullName": "Cán bộ Lưu trú Demo Hai",
+      "emailTag": "as2",
+      "roles": [
+        "ACCOMMODATION_STAFF"
+      ]
+    },
+    {
+      "key": "finance-staff",
+      "fullName": "Cán bộ Tài chính Demo",
+      "emailTag": "finance",
+      "roles": [
+        "FINANCE_STAFF"
+      ]
+    },
+    {
+      "key": "maintenance-staff",
+      "fullName": "Cán bộ Bảo trì Demo",
+      "emailTag": "maintenance",
+      "roles": [
+        "MAINTENANCE_STAFF"
+      ]
+    }
+  ],
+  "buildings": [
+    {
+      "code": "DEMO-A",
+      "address": "Số 1 Đường Demo, Phường Mẫu, Hà Nội (dữ liệu giả lập)",
+      "floorCount": 5
+    },
+    {
+      "code": "DEMO-B",
+      "address": "Số 2 Đường Demo, Phường Mẫu, Hà Nội (dữ liệu giả lập)",
+      "floorCount": 5
+    }
+  ],
+  "roomTypes": [
+    {
+      "name": "Phòng 4 giường (demo)",
+      "description": "Loại phòng giả lập cho staging",
+      "bedCapacity": 4,
+      "monthlyRent": 450000
+    },
+    {
+      "name": "Phòng 6 giường (demo)",
+      "description": "Loại phòng giả lập cho staging",
+      "bedCapacity": 6,
+      "monthlyRent": 350000
+    },
+    {
+      "name": "Phòng 8 giường (demo)",
+      "description": "Loại phòng giả lập cho staging",
+      "bedCapacity": 8,
+      "monthlyRent": 280000
+    }
+  ],
+  "rooms": [
+    {
+      "building": "DEMO-A",
+      "floor": "1",
+      "roomNumber": "101",
+      "roomType": "Phòng 8 giường (demo)",
+      "status": "AVAILABLE"
+    },
+    {
+      "building": "DEMO-A",
+      "floor": "1",
+      "roomNumber": "102",
+      "roomType": "Phòng 4 giường (demo)",
+      "status": "AVAILABLE"
+    },
+    {
+      "building": "DEMO-A",
+      "floor": "1",
+      "roomNumber": "103",
+      "roomType": "Phòng 6 giường (demo)",
+      "status": "AVAILABLE"
+    },
+    {
+      "building": "DEMO-A",
+      "floor": "1",
+      "roomNumber": "104",
+      "roomType": "Phòng 8 giường (demo)",
+      "status": "AVAILABLE"
+    },
+    {
+      "building": "DEMO-A",
+      "floor": "2",
+      "roomNumber": "201",
+      "roomType": "Phòng 4 giường (demo)",
+      "status": "AVAILABLE"
+    },
+    {
+      "building": "DEMO-A",
+      "floor": "2",
+      "roomNumber": "202",
+      "roomType": "Phòng 6 giường (demo)",
+      "status": "AVAILABLE"
+    },
+    {
+      "building": "DEMO-A",
+      "floor": "2",
+      "roomNumber": "203",
+      "roomType": "Phòng 8 giường (demo)",
+      "status": "AVAILABLE"
+    },
+    {
+      "building": "DEMO-A",
+      "floor": "2",
+      "roomNumber": "204",
+      "roomType": "Phòng 4 giường (demo)",
+      "status": "AVAILABLE"
+    },
+    {
+      "building": "DEMO-A",
+      "floor": "3",
+      "roomNumber": "301",
+      "roomType": "Phòng 6 giường (demo)",
+      "status": "AVAILABLE"
+    },
+    {
+      "building": "DEMO-A",
+      "floor": "3",
+      "roomNumber": "302",
+      "roomType": "Phòng 8 giường (demo)",
+      "status": "AVAILABLE"
+    },
+    {
+      "building": "DEMO-A",
+      "floor": "3",
+      "roomNumber": "303",
+      "roomType": "Phòng 4 giường (demo)",
+      "status": "AVAILABLE"
+    },
+    {
+      "building": "DEMO-A",
+      "floor": "3",
+      "roomNumber": "304",
+      "roomType": "Phòng 6 giường (demo)",
+      "status": "AVAILABLE"
+    },
+    {
+      "building": "DEMO-A",
+      "floor": "4",
+      "roomNumber": "401",
+      "roomType": "Phòng 8 giường (demo)",
+      "status": "AVAILABLE"
+    },
+    {
+      "building": "DEMO-A",
+      "floor": "4",
+      "roomNumber": "402",
+      "roomType": "Phòng 4 giường (demo)",
+      "status": "AVAILABLE"
+    },
+    {
+      "building": "DEMO-A",
+      "floor": "4",
+      "roomNumber": "403",
+      "roomType": "Phòng 6 giường (demo)",
+      "status": "AVAILABLE"
+    },
+    {
+      "building": "DEMO-A",
+      "floor": "4",
+      "roomNumber": "404",
+      "roomType": "Phòng 8 giường (demo)",
+      "status": "AVAILABLE"
+    },
+    {
+      "building": "DEMO-A",
+      "floor": "5",
+      "roomNumber": "501",
+      "roomType": "Phòng 4 giường (demo)",
+      "status": "AVAILABLE"
+    },
+    {
+      "building": "DEMO-A",
+      "floor": "5",
+      "roomNumber": "502",
+      "roomType": "Phòng 6 giường (demo)",
+      "status": "AVAILABLE"
+    },
+    {
+      "building": "DEMO-A",
+      "floor": "5",
+      "roomNumber": "503",
+      "roomType": "Phòng 8 giường (demo)",
+      "status": "AVAILABLE"
+    },
+    {
+      "building": "DEMO-A",
+      "floor": "5",
+      "roomNumber": "504",
+      "roomType": "Phòng 4 giường (demo)",
+      "status": "AVAILABLE"
+    },
+    {
+      "building": "DEMO-B",
+      "floor": "1",
+      "roomNumber": "101",
+      "roomType": "Phòng 8 giường (demo)",
+      "status": "AVAILABLE"
+    },
+    {
+      "building": "DEMO-B",
+      "floor": "1",
+      "roomNumber": "102",
+      "roomType": "Phòng 4 giường (demo)",
+      "status": "AVAILABLE"
+    },
+    {
+      "building": "DEMO-B",
+      "floor": "1",
+      "roomNumber": "103",
+      "roomType": "Phòng 6 giường (demo)",
+      "status": "AVAILABLE"
+    },
+    {
+      "building": "DEMO-B",
+      "floor": "1",
+      "roomNumber": "104",
+      "roomType": "Phòng 8 giường (demo)",
+      "status": "AVAILABLE"
+    },
+    {
+      "building": "DEMO-B",
+      "floor": "2",
+      "roomNumber": "201",
+      "roomType": "Phòng 4 giường (demo)",
+      "status": "AVAILABLE"
+    },
+    {
+      "building": "DEMO-B",
+      "floor": "2",
+      "roomNumber": "202",
+      "roomType": "Phòng 6 giường (demo)",
+      "status": "AVAILABLE"
+    },
+    {
+      "building": "DEMO-B",
+      "floor": "2",
+      "roomNumber": "203",
+      "roomType": "Phòng 8 giường (demo)",
+      "status": "AVAILABLE"
+    },
+    {
+      "building": "DEMO-B",
+      "floor": "2",
+      "roomNumber": "204",
+      "roomType": "Phòng 4 giường (demo)",
+      "status": "AVAILABLE"
+    },
+    {
+      "building": "DEMO-B",
+      "floor": "3",
+      "roomNumber": "301",
+      "roomType": "Phòng 6 giường (demo)",
+      "status": "AVAILABLE"
+    },
+    {
+      "building": "DEMO-B",
+      "floor": "3",
+      "roomNumber": "302",
+      "roomType": "Phòng 8 giường (demo)",
+      "status": "AVAILABLE"
+    },
+    {
+      "building": "DEMO-B",
+      "floor": "3",
+      "roomNumber": "303",
+      "roomType": "Phòng 4 giường (demo)",
+      "status": "AVAILABLE"
+    },
+    {
+      "building": "DEMO-B",
+      "floor": "3",
+      "roomNumber": "304",
+      "roomType": "Phòng 6 giường (demo)",
+      "status": "AVAILABLE"
+    },
+    {
+      "building": "DEMO-B",
+      "floor": "4",
+      "roomNumber": "401",
+      "roomType": "Phòng 8 giường (demo)",
+      "status": "AVAILABLE"
+    },
+    {
+      "building": "DEMO-B",
+      "floor": "4",
+      "roomNumber": "402",
+      "roomType": "Phòng 4 giường (demo)",
+      "status": "AVAILABLE"
+    },
+    {
+      "building": "DEMO-B",
+      "floor": "4",
+      "roomNumber": "403",
+      "roomType": "Phòng 6 giường (demo)",
+      "status": "AVAILABLE"
+    },
+    {
+      "building": "DEMO-B",
+      "floor": "4",
+      "roomNumber": "404",
+      "roomType": "Phòng 8 giường (demo)",
+      "status": "AVAILABLE"
+    },
+    {
+      "building": "DEMO-B",
+      "floor": "5",
+      "roomNumber": "501",
+      "roomType": "Phòng 4 giường (demo)",
+      "status": "AVAILABLE"
+    },
+    {
+      "building": "DEMO-B",
+      "floor": "5",
+      "roomNumber": "502",
+      "roomType": "Phòng 6 giường (demo)",
+      "status": "AVAILABLE"
+    },
+    {
+      "building": "DEMO-B",
+      "floor": "5",
+      "roomNumber": "503",
+      "roomType": "Phòng 8 giường (demo)",
+      "status": "AVAILABLE"
+    },
+    {
+      "building": "DEMO-B",
+      "floor": "5",
+      "roomNumber": "504",
+      "roomType": "Phòng 4 giường (demo)",
+      "status": "UNDER_MAINTENANCE"
+    }
+  ],
+  "intakes": {
+    "first": {
+      "name": "Đợt đăng ký demo 1 (staging)",
+      "eligibilityText": "Đợt giả lập để trình diễn trên staging.",
+      "documentRules": {
+        "DISABILITY": [
+          "Giấy xác nhận khuyết tật (demo)"
+        ],
+        "FINANCIAL_HARDSHIP": [
+          "Giấy xác nhận hộ nghèo (demo)"
+        ]
+      },
+      "stayDays": 150
+    },
+    "second": {
+      "name": "Đợt đăng ký demo 2 (staging)",
+      "eligibilityText": "Đợt giả lập đang mở để trình diễn việc duyệt hồ sơ.",
+      "documentRules": {
+        "DISABILITY": [
+          "Giấy xác nhận khuyết tật (demo)"
+        ],
+        "FINANCIAL_HARDSHIP": [
+          "Giấy xác nhận hộ nghèo (demo)"
+        ]
+      },
+      "stayDays": 150
+    }
+  },
+  "reasons": {
+    "profileReject": "Ảnh thẻ sinh viên chưa rõ (dữ liệu demo).",
+    "applicationReject": "Không đáp ứng điều kiện của đợt (dữ liệu demo).",
+    "withdraw": "Sinh viên tự rút hồ sơ (dữ liệu demo).",
+    "buildingAccess": "Phân công tòa demo cho staging (S3-F23)."
+  },
+  "students": [
+    {
+      "key": "student-01",
+      "fullName": "Nguyễn Văn An",
+      "email": "an.nguyen.01@example.com",
+      "studentId": "20990001",
+      "phone": "0900000001",
+      "faculty": "Trường Công nghệ Thông tin và Truyền thông (demo)",
+      "academicProgram": "Khoa học Máy tính (demo)",
+      "gender": "MALE",
+      "plan": "not_submitted"
+    },
+    {
+      "key": "student-02",
+      "fullName": "Trần Thu Bình",
+      "email": "binh.tran.02@example.com",
+      "studentId": "20990002",
+      "phone": "0900000002",
+      "faculty": "Trường Cơ khí (demo)",
+      "academicProgram": "Kỹ thuật Cơ điện tử (demo)",
+      "gender": "FEMALE",
+      "plan": "not_submitted"
+    },
+    {
+      "key": "student-03",
+      "fullName": "Lê Đức Chi",
+      "email": "chi.le.03@example.com",
+      "studentId": "20990003",
+      "phone": "0900000003",
+      "faculty": "Trường Điện - Điện tử (demo)",
+      "academicProgram": "Kỹ thuật Điều khiển (demo)",
+      "gender": "MALE",
+      "plan": "not_submitted"
+    },
+    {
+      "key": "student-04",
+      "fullName": "Phạm Bảo Dũng",
+      "email": "dung.pham.04@example.com",
+      "studentId": "20990004",
+      "phone": "0900000004",
+      "faculty": "Viện Kinh tế và Quản lý (demo)",
+      "academicProgram": "Quản trị Kinh doanh (demo)",
+      "gender": "FEMALE",
+      "plan": "not_submitted"
+    },
+    {
+      "key": "student-05",
+      "fullName": "Hoàng Minh Giang",
+      "email": "giang.hoang.05@example.com",
+      "studentId": "20990005",
+      "phone": "0900000005",
+      "faculty": "Trường Công nghệ Thông tin và Truyền thông (demo)",
+      "academicProgram": "Khoa học Máy tính (demo)",
+      "gender": "MALE",
+      "plan": "profile_pending"
+    },
+    {
+      "key": "student-06",
+      "fullName": "Vũ Ngọc Hà",
+      "email": "ha.vu.06@example.com",
+      "studentId": "20990006",
+      "phone": "0900000006",
+      "faculty": "Trường Cơ khí (demo)",
+      "academicProgram": "Kỹ thuật Cơ điện tử (demo)",
+      "gender": "FEMALE",
+      "plan": "profile_pending"
+    },
+    {
+      "key": "student-07",
+      "fullName": "Đặng Hải Hiếu",
+      "email": "hieu.dang.07@example.com",
+      "studentId": "20990007",
+      "phone": "0900000007",
+      "faculty": "Trường Điện - Điện tử (demo)",
+      "academicProgram": "Kỹ thuật Điều khiển (demo)",
+      "gender": "MALE",
+      "plan": "profile_pending"
+    },
+    {
+      "key": "student-08",
+      "fullName": "Bùi Thị Hương",
+      "email": "huong.bui.08@example.com",
+      "studentId": "20990008",
+      "phone": "0900000008",
+      "faculty": "Viện Kinh tế và Quản lý (demo)",
+      "academicProgram": "Quản trị Kinh doanh (demo)",
+      "gender": "FEMALE",
+      "plan": "profile_pending"
+    },
+    {
+      "key": "student-09",
+      "fullName": "Đỗ Quốc Khánh",
+      "email": "khanh.do.09@example.com",
+      "studentId": "20990009",
+      "phone": "0900000009",
+      "faculty": "Trường Công nghệ Thông tin và Truyền thông (demo)",
+      "academicProgram": "Khoa học Máy tính (demo)",
+      "gender": "MALE",
+      "plan": "profile_rejected"
+    },
+    {
+      "key": "student-10",
+      "fullName": "Hồ Thanh Lâm",
+      "email": "lam.ho.10@example.com",
+      "studentId": "20990010",
+      "phone": "0900000010",
+      "faculty": "Trường Cơ khí (demo)",
+      "academicProgram": "Kỹ thuật Cơ điện tử (demo)",
+      "gender": "FEMALE",
+      "plan": "profile_rejected"
+    },
+    {
+      "key": "student-11",
+      "fullName": "Ngô Văn Linh",
+      "email": "linh.ngo.11@example.com",
+      "studentId": "20990011",
+      "phone": "0900000011",
+      "faculty": "Trường Điện - Điện tử (demo)",
+      "academicProgram": "Kỹ thuật Điều khiển (demo)",
+      "gender": "MALE",
+      "plan": "intake1_check_in"
+    },
+    {
+      "key": "student-12",
+      "fullName": "Dương Thu Long",
+      "email": "long.duong.12@example.com",
+      "studentId": "20990012",
+      "phone": "0900000012",
+      "faculty": "Viện Kinh tế và Quản lý (demo)",
+      "academicProgram": "Quản trị Kinh doanh (demo)",
+      "gender": "FEMALE",
+      "plan": "intake1_check_in"
+    },
+    {
+      "key": "student-13",
+      "fullName": "Lý Đức Mai",
+      "email": "mai.ly.13@example.com",
+      "studentId": "20990013",
+      "phone": "0900000013",
+      "faculty": "Trường Công nghệ Thông tin và Truyền thông (demo)",
+      "academicProgram": "Khoa học Máy tính (demo)",
+      "gender": "MALE",
+      "plan": "intake1_check_in"
+    },
+    {
+      "key": "student-14",
+      "fullName": "Phan Bảo Nam",
+      "email": "nam.phan.14@example.com",
+      "studentId": "20990014",
+      "phone": "0900000014",
+      "faculty": "Trường Cơ khí (demo)",
+      "academicProgram": "Kỹ thuật Cơ điện tử (demo)",
+      "gender": "FEMALE",
+      "plan": "intake1_check_in"
+    },
+    {
+      "key": "student-15",
+      "fullName": "Võ Minh Ngân",
+      "email": "ngan.vo.15@example.com",
+      "studentId": "20990015",
+      "phone": "0900000015",
+      "faculty": "Trường Điện - Điện tử (demo)",
+      "academicProgram": "Kỹ thuật Điều khiển (demo)",
+      "gender": "MALE",
+      "plan": "intake1_check_in"
+    },
+    {
+      "key": "student-16",
+      "fullName": "Nguyễn Ngọc Phong",
+      "email": "phong.nguyen.16@example.com",
+      "studentId": "20990016",
+      "phone": "0900000016",
+      "faculty": "Viện Kinh tế và Quản lý (demo)",
+      "academicProgram": "Quản trị Kinh doanh (demo)",
+      "gender": "FEMALE",
+      "plan": "intake1_check_in"
+    },
+    {
+      "key": "student-17",
+      "fullName": "Trần Hải Phúc",
+      "email": "phuc.tran.17@example.com",
+      "studentId": "20990017",
+      "phone": "0900000017",
+      "faculty": "Trường Công nghệ Thông tin và Truyền thông (demo)",
+      "academicProgram": "Khoa học Máy tính (demo)",
+      "gender": "MALE",
+      "plan": "intake1_allocate"
+    },
+    {
+      "key": "student-18",
+      "fullName": "Lê Thị Quân",
+      "email": "quan.le.18@example.com",
+      "studentId": "20990018",
+      "phone": "0900000018",
+      "faculty": "Trường Cơ khí (demo)",
+      "academicProgram": "Kỹ thuật Cơ điện tử (demo)",
+      "gender": "FEMALE",
+      "plan": "intake1_allocate"
+    },
+    {
+      "key": "student-19",
+      "fullName": "Phạm Quốc Quỳnh",
+      "email": "quynh.pham.19@example.com",
+      "studentId": "20990019",
+      "phone": "0900000019",
+      "faculty": "Trường Điện - Điện tử (demo)",
+      "academicProgram": "Kỹ thuật Điều khiển (demo)",
+      "gender": "MALE",
+      "plan": "intake1_reject"
+    },
+    {
+      "key": "student-20",
+      "fullName": "Hoàng Thanh Sơn",
+      "email": "son.hoang.20@example.com",
+      "studentId": "20990020",
+      "phone": "0900000020",
+      "faculty": "Viện Kinh tế và Quản lý (demo)",
+      "academicProgram": "Quản trị Kinh doanh (demo)",
+      "gender": "FEMALE",
+      "plan": "intake1_reject"
+    },
+    {
+      "key": "student-21",
+      "fullName": "Vũ Văn Tâm",
+      "email": "tam.vu.21@example.com",
+      "studentId": "20990021",
+      "phone": "0900000021",
+      "faculty": "Trường Công nghệ Thông tin và Truyền thông (demo)",
+      "academicProgram": "Khoa học Máy tính (demo)",
+      "gender": "MALE",
+      "plan": "intake1_withdraw"
+    },
+    {
+      "key": "student-22",
+      "fullName": "Đặng Thu Thảo",
+      "email": "thao.dang.22@example.com",
+      "studentId": "20990022",
+      "phone": "0900000022",
+      "faculty": "Trường Cơ khí (demo)",
+      "academicProgram": "Kỹ thuật Cơ điện tử (demo)",
+      "gender": "FEMALE",
+      "plan": "intake1_withdraw"
+    },
+    {
+      "key": "student-23",
+      "fullName": "Bùi Đức Trang",
+      "email": "trang.bui.23@example.com",
+      "studentId": "20990023",
+      "phone": "0900000023",
+      "faculty": "Trường Điện - Điện tử (demo)",
+      "academicProgram": "Kỹ thuật Điều khiển (demo)",
+      "gender": "MALE",
+      "plan": "intake2_pending"
+    },
+    {
+      "key": "student-24",
+      "fullName": "Đỗ Bảo Trung",
+      "email": "trung.do.24@example.com",
+      "studentId": "20990024",
+      "phone": "0900000024",
+      "faculty": "Viện Kinh tế và Quản lý (demo)",
+      "academicProgram": "Quản trị Kinh doanh (demo)",
+      "gender": "FEMALE",
+      "plan": "intake2_pending"
+    },
+    {
+      "key": "student-25",
+      "fullName": "Hồ Minh Tú",
+      "email": "tu.ho.25@example.com",
+      "studentId": "20990025",
+      "phone": "0900000025",
+      "faculty": "Trường Công nghệ Thông tin và Truyền thông (demo)",
+      "academicProgram": "Khoa học Máy tính (demo)",
+      "gender": "MALE",
+      "plan": "intake2_pending"
+    },
+    {
+      "key": "student-26",
+      "fullName": "Ngô Ngọc Uyên",
+      "email": "uyen.ngo.26@example.com",
+      "studentId": "20990026",
+      "phone": "0900000026",
+      "faculty": "Trường Cơ khí (demo)",
+      "academicProgram": "Kỹ thuật Cơ điện tử (demo)",
+      "gender": "FEMALE",
+      "plan": "intake2_pending"
+    },
+    {
+      "key": "student-27",
+      "fullName": "Dương Hải Việt",
+      "email": "viet.duong.27@example.com",
+      "studentId": "20990027",
+      "phone": "0900000027",
+      "faculty": "Trường Điện - Điện tử (demo)",
+      "academicProgram": "Kỹ thuật Điều khiển (demo)",
+      "gender": "MALE",
+      "plan": "approved_only"
+    },
+    {
+      "key": "student-28",
+      "fullName": "Lý Thị Vy",
+      "email": "vy.ly.28@example.com",
+      "studentId": "20990028",
+      "phone": "0900000028",
+      "faculty": "Viện Kinh tế và Quản lý (demo)",
+      "academicProgram": "Quản trị Kinh doanh (demo)",
+      "gender": "FEMALE",
+      "plan": "approved_only"
+    },
+    {
+      "key": "student-29",
+      "fullName": "Phan Quốc Yến",
+      "email": "yen.phan.29@example.com",
+      "studentId": "20990029",
+      "phone": "0900000029",
+      "faculty": "Trường Công nghệ Thông tin và Truyền thông (demo)",
+      "academicProgram": "Khoa học Máy tính (demo)",
+      "gender": "MALE",
+      "plan": "approved_only"
+    },
+    {
+      "key": "student-30",
+      "fullName": "Võ Thanh Đạt",
+      "email": "dat.vo.30@example.com",
+      "studentId": "20990030",
+      "phone": "0900000030",
+      "faculty": "Trường Cơ khí (demo)",
+      "academicProgram": "Kỹ thuật Cơ điện tử (demo)",
+      "gender": "FEMALE",
+      "plan": "approved_only"
+    }
+  ]
+}

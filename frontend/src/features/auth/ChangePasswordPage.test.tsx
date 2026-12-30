@@ -58,16 +58,16 @@ describe('US-S1-F06-003 change password', () => {
   })
 
   it('AC-S1-F06-003-03 goes to change password on 403 PASSWORD_CHANGE_REQUIRED', async () => {
-    signInAs('ha.pt@ktx.hust.edu.vn')
-    const ha = accounts.find((a) => a.me.email === 'ha.pt@ktx.hust.edu.vn')!
+    signInAs('huy.dq@ktx.hust.edu.vn')
+    const huy = accounts.find((a) => a.me.email === 'huy.dq@ktx.hust.edu.vn')!
     server.use(
       http.get('/api/student-profiles', () => {
-        ha.me.mustChangePassword = true
+        huy.me.mustChangePassword = true
         return HttpResponse.json({ success: false, data: null, error: { code: 'PASSWORD_CHANGE_REQUIRED', message: 'x' } }, { status: 403 })
       }),
     )
     const app = renderApp('/')
     await waitFor(() => expect(app.location()).toBe('/doi-mat-khau'))
-    ha.me.mustChangePassword = false
+    huy.me.mustChangePassword = false
   })
 })

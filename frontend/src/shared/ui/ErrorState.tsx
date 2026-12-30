@@ -20,7 +20,7 @@ export function ErrorState({ title, detail, onRetry, fullPage = false }: ErrorSt
             <button
               type="button"
               onClick={onRetry}
-              className="mt-4 h-9 rounded-lg border border-border-strong bg-surface px-3 text-sm font-medium hover:bg-item-hover"
+              className="mt-4 h-9 max-md:h-11 rounded-lg border border-border-strong bg-surface px-3 text-sm font-medium hover:bg-item-hover"
             >
               {text.retry}
             </button>

@@ -134,6 +134,20 @@ class StaticTransferInstructionsIT {
     var destination = createDestination(writer);
     assertThat(destination.path("accountNumber").asText()).isEqualTo("0001");
 
+    var evidence = new MockPart("evidence", "transfer.png", syntheticMbPng());
+    evidence.getHeaders().setContentType(MediaType.IMAGE_PNG);
+    var submission =
+        multipart(INVOICES + "/" + invoice + "/payment-claims")
+            .part(
+                evidence,
+                field("requestId", UUID.randomUUID().toString()),
+                field("reportedDate", "2026-11-29"),
+                field("reportedAmountVnd", "25"),
+                field("reportedReference", "REPORTED-BEFORE-READING"))
+            .cookie(student.cookie(), new Cookie("XSRF-TOKEN", CSRF))
+            .header("X-XSRF-TOKEN", CSRF);
+    var claim = data(mvc.perform(submission).andReturn().getResponse(), 200);
+
     var first = data(read(path, student), 200);
     assertThat(first.path("state").asText()).isEqualTo("TEXT_ONLY");
     var fields = first.path("fields");
@@ -148,6 +162,12 @@ class StaticTransferInstructionsIT {
     assertThat(
             data(read(INVOICES, student), 200).path("items").get(0).path("outstandingVnd").asText())
         .isEqualTo("100");
+    assertThat(data(read(INVOICES + "/" + invoice, student), 200).path("claims").values())
+        .singleElement()
+        .satisfies(kept -> {
+          assertThat(kept.path("id")).isEqualTo(claim.path("id"));
+          assertThat(kept.path("status").asText()).isEqualTo("PENDING");
+        });
   }
 
   @Test
@@ -173,6 +193,10 @@ class StaticTransferInstructionsIT {
                 .path("state")
                 .asText())
         .isEqualTo("TEXT_ONLY");
+  }
+
+  private static MockPart field(String name, String value) {
+    return new MockPart(name, value.getBytes(StandardCharsets.UTF_8));
   }
 
   private JsonNode createDestination(TestSessions.Session actor) throws Exception {

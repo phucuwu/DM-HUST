@@ -24,40 +24,21 @@ audit, not a new test run, consumer approval or production activation.
 Java paths above are relative to `backend/src/main/java/vn/edu/hust/dmhust/`;
 test names resolve under `backend/src/test/java`.
 
-## Dependencies still absent
+## Dependencies absent on 2026-12-24, state on 2026-12-31
 
-- No production implementation of Finance `ResidencyFactsPort` or
-  `EffectiveHousingFactsPort` was found. `MonthlyChargeAdmission` remains an
-  interface without a production implementation. D S3 residency schema is still
-  under `specs/014-s2-allocation-residency/schema-draft/s3/`, not a delivered
-  residency producer. Full-room contributor discovery, stable revisions and
-  early locks remain required for T063–T097/T214/T216.
-- D FC-5 student/stay lock and held-place mapping and FC-6 ownership of effective
-  rent/room-type history remain explicit handoffs. Room labels cannot replace
-  these facts. The remote S7 feed-scope branch is planning, not runtime delivery.
-- No D consumer of Finance readiness query/change feed was found in
-  accommodation/housing. Clearance integration T120–T128/T138 remains open.
-- No real F16 payment-claim/receipt writer or posting/reversal integration was
-  established by this audit. Keep receipt, claim, reversal and adjustment races
-  open; reminder fixtures cannot substitute for that producer.
-- Production `db.changelog-master.xml` includes notification but not Finance.
-  Finance polling and reminder activation stay distinct from consumer delivery.
-  T027/T140–T142 still require coordinated migration/activation and final review.
+| Dependency | State on main at `147c4e87` |
+| --- | --- |
+| Residency facts and full-room roster (D, FC-5) | Delivered: PRs #233, #272 and #284 |
+| Effective room, room-type and rent history (housing, FC-6) | Delivered: PR #269 |
+| Production `MonthlyChargeAdmission` | Delivered: PRs #279 and #284 |
+| D's clearance on Finance's readiness query and feed | Delivered: PRs #260, #262 and #288 (follow-up owned by D's session) |
+| Receipt posting, reversal and move | Finance side and minimal F16 tables delivered: PRs #270 and #287 |
+| F16's payment claims, bank receipts and payment views | Absent: F16's own open PRs |
+| Finance audit emission | Delivered: PRs #264, #270 and #286 |
+| Finance schema activation | Delivered: PR #169 |
+| Retained-line decoder and rollover correction | Delivered: PR #161 |
 
-## C work newly clarified
-
-1. Wire reviewed Finance mutation audit events to the available platform audit
-   context/recorder. Main has no `AuditRecorder`/`AuditContext` use in Finance.
-2. Verify retained Finance notice/report/reminder contracts against the actual A
-   consumers, including publication/reference consistency; reuse PR159's real
-   adapter test rather than creating a fake producer.
-3. Prepare the Finance schema activation dependency order and fresh/populated
-   upgrade evidence with the lead; consumer existence alone cannot activate it.
-4. Record precise D/housing/F16 handoffs and add real source/clearance/receipt
-   composition tests when those producers exist.
-5. Deliver the retained-line decoder and rollover correction to main. PR135 and
-   PR136 were merged into stacked feature bases; `c91bc514` is not an ancestor
-   of audited main. Their merged PR state did not place their code on main.
+What is still missing in F15 itself: [current-delivery-gaps.md](contracts/current-delivery-gaps.md).
 
 No original whole task or AC status is promoted by this audit. Historical task
 notes describe their pinned commits; this dated audit supersedes only blanket

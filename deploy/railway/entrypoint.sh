@@ -1,7 +1,14 @@
 #!/bin/bash
 set -u
 
-java -XX:MaxRAMPercentage=70.0 -Duser.timezone=UTC -XX:+ExitOnOutOfMemoryError \
+# Heap share of the container memory. Default 70 (Heroku, ContainerImageIT). Staging on a 512 MB
+# instance sets it lower: measured there, the JVM alone reached about 460 MB at 70 (S3-F23 R4).
+heap_percent="${DMS_JAVA_MAX_RAM_PERCENTAGE:-70.0}"
+case "$heap_percent" in
+  ''|*[!0-9.]*) echo "DMS_JAVA_MAX_RAM_PERCENTAGE must be a number" >&2; exit 64 ;;
+esac
+
+java -XX:MaxRAMPercentage="$heap_percent" -Duser.timezone=UTC -XX:+ExitOnOutOfMemoryError \
   -jar /app/app.jar --server.address=127.0.0.1 --server.port=8090 \
   --server.forward-headers-strategy=framework &
 backend_pid=$!

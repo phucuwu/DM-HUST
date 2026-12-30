@@ -5,10 +5,8 @@ import { applications, housing, text } from '../../shared/messages'
 // the field matrix in specs/003-student-accounts/spec.md. Only pages that exist are listed
 // (AC-S1-F06-004-02). The backend still checks every call.
 
-// The identity contract lets only the Housing Manager review profiles. The BA has moved this to
-// Accommodation Staff (Sprint_2_Role_Responsibilities_Decision.md); change it here together with
-// the backend (OPEN-F07-3, OPEN-F06-7).
-export const PROFILE_REVIEWER: Role = 'HOUSING_MANAGER'
+// Profile review belongs to Accommodation Staff since S2-F12 S8 (AC-S2-F12-009-01).
+export const PROFILE_REVIEWER: Role = 'ACCOMMODATION_STAFF'
 
 export const STAFF_ROLES: Role[] = [
   'HOUSING_MANAGER',
