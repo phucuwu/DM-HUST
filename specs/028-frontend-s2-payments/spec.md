@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-31
 
-**Status**: Draft, waiting for approval by the frontend lead.
+**Status**: Approved by the frontend lead (G4 and G5), 2026-12-31, the user's message "Duyệt cả hai": the proposed defaults of OPEN-FE-1 to OPEN-FE-3 apply.
 
 **Input**: WBS 2.07 on the frontend (2.07 is "Fullstack"): students read their invoices and report transfers; Finance Staff verify them, keep the exception list, correct postings and keep the receiving account.
 

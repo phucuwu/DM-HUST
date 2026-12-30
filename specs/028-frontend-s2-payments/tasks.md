@@ -12,9 +12,9 @@ Tests first, one Vitest test per AC named with its ID. No code before T001 to T0
 
 ## Phase 0: Approvals
 
-- [ ] T001 Frontend lead approves the spec (G4) and answers OPEN-FE-1 to OPEN-FE-3
-- [ ] T002 Frontend lead accepts the plan layouts and this task list (G5)
-- [ ] T003 Add the S2-F28 entries to `docs/traceability/registry.json`; `trace.py validate --source-prefix backend/docs/ --strict`
+- [x] T001 Frontend lead approves the spec (G4) and answers OPEN-FE-1 to OPEN-FE-3
+- [x] T002 Frontend lead accepts the plan layouts and this task list (G5)
+- [x] T003 Add the S2-F28 entries to `docs/traceability/registry.json`; `trace.py validate --source-prefix backend/docs/ --strict`
 
 ## Phase 1: Shared base (both sides)
 
