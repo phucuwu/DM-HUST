@@ -1,0 +1,515 @@
+{
+  "proposal_type": "feature-specific-registry-append-proposal",
+  "schema_version": 1,
+  "target_registry": "docs/traceability/registry.json",
+  "status": "draft",
+  "feature_id": "S3-F19",
+  "review_note": "Drafted by an agent on 2026-12-30. Not applied: the checker accepts S3 IDs only after PR #291, and the S3-01 record path resolves only once #291 is merged. All stories and ACs are draft with approval_ref null; no approval or review ID is invented. Apply in the first implementation PR after A's answers are recorded (tasks T002).",
+  "proposed_additions": {
+    "features": [
+      {
+        "id": "S3-F19",
+        "title": "Code review and behaviour-preserving refactoring",
+        "wbs": [
+          "3.01"
+        ],
+        "spec_path": "specs/019-s3-code-review-refactor/spec.md"
+      }
+    ],
+    "business_rules": [],
+    "stories": [
+      {
+        "id": "US-S3-F19-001",
+        "feature": "S3-F19",
+        "title": "Know, by running checks, that the release candidate has zero code defects",
+        "persona": "Reviewer",
+        "wbs": [
+          "3.01"
+        ],
+        "spec_path": "specs/019-s3-code-review-refactor/spec.md",
+        "status": "draft",
+        "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.01,"
+          },
+          {
+            "path": "backend/docs/reviews/sprint3/01-approval-record-s3.md",
+            "locator": "| 3.01 | Code Review & Refactoring | S3-F19 |"
+          }
+        ]
+      },
+      {
+        "id": "US-S3-F19-002",
+        "feature": "S3-F19",
+        "title": "Review the codebase once and record every finding",
+        "persona": "Reviewer, Maintainer",
+        "wbs": [
+          "3.01"
+        ],
+        "spec_path": "specs/019-s3-code-review-refactor/spec.md",
+        "status": "draft",
+        "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.01,"
+          },
+          {
+            "path": "backend/docs/reviews/sprint3/01-approval-record-s3.md",
+            "locator": "| 3.01 | Code Review & Refactoring | S3-F19 |"
+          }
+        ]
+      },
+      {
+        "id": "US-S3-F19-003",
+        "feature": "S3-F19",
+        "title": "Remove duplication and dead code without changing behaviour",
+        "persona": "Maintainer",
+        "wbs": [
+          "3.01"
+        ],
+        "spec_path": "specs/019-s3-code-review-refactor/spec.md",
+        "status": "draft",
+        "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.01,"
+          },
+          {
+            "path": "backend/docs/reviews/sprint3/01-approval-record-s3.md",
+            "locator": "| 3.01 | Code Review & Refactoring | S3-F19 |"
+          }
+        ]
+      },
+      {
+        "id": "US-S3-F19-004",
+        "feature": "S3-F19",
+        "title": "Keep a log of structural changes",
+        "persona": "Maintainer",
+        "wbs": [
+          "3.01"
+        ],
+        "spec_path": "specs/019-s3-code-review-refactor/spec.md",
+        "status": "draft",
+        "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.01,"
+          },
+          {
+            "path": "backend/docs/reviews/sprint3/01-approval-record-s3.md",
+            "locator": "| 3.01 | Code Review & Refactoring | S3-F19 |"
+          }
+        ]
+      },
+      {
+        "id": "US-S3-F19-005",
+        "feature": "S3-F19",
+        "title": "Stop known problems from coming back",
+        "persona": "Maintainer",
+        "wbs": [
+          "3.01"
+        ],
+        "spec_path": "specs/019-s3-code-review-refactor/spec.md",
+        "status": "draft",
+        "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.01,"
+          },
+          {
+            "path": "backend/docs/reviews/sprint3/01-approval-record-s3.md",
+            "locator": "| 3.01 | Code Review & Refactoring | S3-F19 |"
+          }
+        ]
+      }
+    ],
+    "acceptance_criteria": [
+      {
+        "id": "AC-S3-F19-001-01",
+        "story_id": "US-S3-F19-001",
+        "kind": "positive",
+        "given_when_then": "Given the release-candidate commit, when ./mvnw verify runs from a clean checkout, then formatting, unit tests, PostgreSQL integration tests, ArchUnit rules and SpotBugs (effort Max, threshold Medium) all pass, SpotBugs reports 0 findings, and no test is skipped or disabled.",
+        "status": "draft",
+        "basis": "WBS",
+        "br_ids": [],
+        "approval_ref": null,
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.01,"
+          }
+        ],
+        "basis_reason": "WBS 3.01 deliverable/acceptance; no BA business rule applies.",
+        "notes": "Verification: CI run of the release-candidate commit; closure per spec C-11 (draft)."
+      },
+      {
+        "id": "AC-S3-F19-001-02",
+        "story_id": "US-S3-F19-001",
+        "kind": "positive",
+        "given_when_then": "Given the release-candidate commit, when npm ci, npm run lint, npm run build and npm run test:ci run in frontend/, then each succeeds, ESLint reports 0 errors and 0 warnings, and src/ contains no eslint-disable, @ts-ignore or @ts-expect-error.",
+        "status": "draft",
+        "basis": "WBS",
+        "br_ids": [],
+        "approval_ref": null,
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.01,"
+          }
+        ],
+        "basis_reason": "WBS 3.01 deliverable/acceptance; no BA business rule applies.",
+        "notes": "Verification: CI run of the release-candidate commit; closure per spec C-11 (draft)."
+      },
+      {
+        "id": "AC-S3-F19-001-03",
+        "story_id": "US-S3-F19-001",
+        "kind": "security",
+        "given_when_then": "Given the release-candidate commit, when the backend dependency scan, the container image scan and npm audit run, then there is no HIGH or CRITICAL vulnerability that has a fix, in production or in development dependencies, and no CVE exception was added.",
+        "status": "draft",
+        "basis": "TECHNICAL",
+        "br_ids": [],
+        "approval_ref": null,
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.01,"
+          }
+        ],
+        "basis_reason": "Engineering refactor or gate target derived from WBS 3.01 acceptance 'Zero code defects; Codebase is easily operable, maintainable, and scalable'; no BA business rule applies.",
+        "notes": "Verification: CI run of the release-candidate commit; closure per spec C-11 (draft)."
+      },
+      {
+        "id": "AC-S3-F19-001-04",
+        "story_id": "US-S3-F19-001",
+        "kind": "positive",
+        "given_when_then": "Given the release-candidate commit and its CI run, when trace.py validate --strict and trace.py evidence --strict run with --source-prefix backend/docs/, then both pass and no AC changed status because of a 3.01 change.",
+        "status": "draft",
+        "basis": "TECHNICAL",
+        "br_ids": [],
+        "approval_ref": null,
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.01,"
+          }
+        ],
+        "basis_reason": "Engineering refactor or gate target derived from WBS 3.01 acceptance 'Zero code defects; Codebase is easily operable, maintainable, and scalable'; no BA business rule applies.",
+        "notes": "Verification: CI run of the release-candidate commit; closure per spec C-11 (draft)."
+      },
+      {
+        "id": "AC-S3-F19-001-05",
+        "story_id": "US-S3-F19-001",
+        "kind": "negative",
+        "given_when_then": "Given every 3.01 pull request, when its diff is compared with main, then it adds no SpotBugs exclusion, CVE exception, @Disabled or skipped test, eslint-disable, @ts-ignore or relaxed ArchUnit rule, and the count of <Match> entries in backend/spotbugs-exclude.xml is not higher than before the PR.",
+        "status": "draft",
+        "basis": "TECHNICAL",
+        "br_ids": [],
+        "approval_ref": null,
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.01,"
+          }
+        ],
+        "basis_reason": "Engineering refactor or gate target derived from WBS 3.01 acceptance 'Zero code defects; Codebase is easily operable, maintainable, and scalable'; no BA business rule applies.",
+        "notes": "Verification: CI run of the release-candidate commit; closure per spec C-11 (draft)."
+      },
+      {
+        "id": "AC-S3-F19-001-06",
+        "story_id": "US-S3-F19-001",
+        "kind": "positive",
+        "given_when_then": "Given the review log at the release candidate, when its findings are counted by severity and state, then no Critical or High finding is open, and each open Medium or Low finding has a recorded reason and an owner.",
+        "status": "draft",
+        "basis": "WBS",
+        "br_ids": [],
+        "approval_ref": null,
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.01,"
+          }
+        ],
+        "basis_reason": "WBS 3.01 deliverable/acceptance; no BA business rule applies.",
+        "notes": "Verification: review record checked by A (G9); closure per spec C-11 (draft)."
+      },
+      {
+        "id": "AC-S3-F19-002-01",
+        "story_id": "US-S3-F19-002",
+        "kind": "positive",
+        "given_when_then": "Given the codebase at the review commit, when the review is done, then the review log lists each backend module (accommodation, application, finance, housing, identity, notification, occupancy, student), platform, and each frontend feature folder, with the result of each review check in [research.md](research.md#r-03-review-checklist) for it.",
+        "status": "draft",
+        "basis": "WBS",
+        "br_ids": [],
+        "approval_ref": null,
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.01,"
+          }
+        ],
+        "basis_reason": "WBS 3.01 deliverable/acceptance; no BA business rule applies.",
+        "notes": "Verification: review record checked by A (G9); closure per spec C-11 (draft)."
+      },
+      {
+        "id": "AC-S3-F19-002-02",
+        "story_id": "US-S3-F19-002",
+        "kind": "positive",
+        "given_when_then": "Given a finding, when it is recorded, then it has an ID RF-NN, a severity (Critical, High, Medium, Low), a file and line or symbol, and exactly one disposition: fixed in 3.01 (with the PR), routed to another item or owner (with the item), or accepted (with the reason and who accepted it).",
+        "status": "draft",
+        "basis": "WBS",
+        "br_ids": [],
+        "approval_ref": null,
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.01,"
+          }
+        ],
+        "basis_reason": "WBS 3.01 deliverable/acceptance; no BA business rule applies.",
+        "notes": "Verification: review record checked by A (G9); closure per spec C-11 (draft)."
+      },
+      {
+        "id": "AC-S3-F19-002-03",
+        "story_id": "US-S3-F19-002",
+        "kind": "positive",
+        "given_when_then": "Given each open pull request in B-12, when the triage is done, then the review log records one decision for it: review and merge under 3.01 (behaviour-preserving, no schema), route to 3.02, 3.04 or 3.05 (with the reason), or recommend closing (with the reason). A PR that adds a Liquibase changeset or changes visible behaviour is never merged under 3.01.",
+        "status": "draft",
+        "basis": "WBS",
+        "br_ids": [],
+        "approval_ref": null,
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.01,"
+          }
+        ],
+        "basis_reason": "WBS 3.01 deliverable/acceptance; no BA business rule applies.",
+        "notes": "Verification: review record checked by A (G9); closure per spec C-11 (draft)."
+      },
+      {
+        "id": "AC-S3-F19-003-01",
+        "story_id": "US-S3-F19-003",
+        "kind": "negative",
+        "given_when_then": "Given any 3.01 refactor PR, when it is compared with main, then the exported OpenAPI document is byte-identical, no Liquibase changeset is added or changed, no AC changes status, no existing test assertion is changed or removed (tests change only to follow a moved or renamed symbol), and ./mvnw verify and the frontend checks pass.",
+        "status": "draft",
+        "basis": "TECHNICAL",
+        "br_ids": [],
+        "approval_ref": null,
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.01,"
+          }
+        ],
+        "basis_reason": "Engineering refactor or gate target derived from WBS 3.01 acceptance 'Zero code defects; Codebase is easily operable, maintainable, and scalable'; no BA business rule applies.",
+        "notes": "Verification: review record checked by A (G9); closure per spec C-11 (draft)."
+      },
+      {
+        "id": "AC-S3-F19-003-02",
+        "story_id": "US-S3-F19-003",
+        "kind": "positive",
+        "given_when_then": "Given the SHA-256 code in the 16 Finance classes listed in B-7 (research R-05), when their shared part (SHA-256 of the UTF-8 payload, lowercase hex, and the length-prefixed line encoding where a caller uses it) moves into one Finance helper, then each caller keeps its own payload prefix and field order and produces byte-identical digests for the same input, proven by a test with fixed inputs and expected hex values captured from the current code before the change, and hashing a whole string or byte array to lowercase SHA-256 hex is implemented once in finance (an incremental digest such as ReadingImportRequestIdentity may keep its own MessageDigest).",
+        "status": "draft",
+        "basis": "TECHNICAL",
+        "br_ids": [],
+        "approval_ref": null,
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.01,"
+          }
+        ],
+        "basis_reason": "Engineering refactor or gate target derived from WBS 3.01 acceptance 'Zero code defects; Codebase is easily operable, maintainable, and scalable'; no BA business rule applies.",
+        "notes": "Verification: JUnit test tagged with this AC."
+      },
+      {
+        "id": "AC-S3-F19-003-03",
+        "story_id": "US-S3-F19-003",
+        "kind": "negative",
+        "given_when_then": "Given the private uuid( helpers in the Finance controllers listed in B-7, when they are replaced by one shared parser, then a malformed or missing identifier gets the same HTTP status, error code and body as before on every affected route, proven by the existing HTTP tests plus one test per distinct error shape found.",
+        "status": "draft",
+        "basis": "TECHNICAL",
+        "br_ids": [],
+        "approval_ref": null,
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.01,"
+          }
+        ],
+        "basis_reason": "Engineering refactor or gate target derived from WBS 3.01 acceptance 'Zero code defects; Codebase is easily operable, maintainable, and scalable'; no BA business rule applies.",
+        "notes": "Verification: JUnit test tagged with this AC."
+      },
+      {
+        "id": "AC-S3-F19-003-04",
+        "story_id": "US-S3-F19-003",
+        "kind": "positive",
+        "given_when_then": "Given the 18 classes in B-8, when they are changed to take the zone from BusinessCalendar (or its DEFAULT_ZONE), then no class outside platform.time calls ZoneId.of with a literal zone, an ArchUnit rule fails the build if one does, and the date and time results of the affected handlers are unchanged under the existing tests.",
+        "status": "draft",
+        "basis": "TECHNICAL",
+        "br_ids": [],
+        "approval_ref": null,
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.01,"
+          }
+        ],
+        "basis_reason": "Engineering refactor or gate target derived from WBS 3.01 acceptance 'Zero code defects; Codebase is easily operable, maintainable, and scalable'; no BA business rule applies.",
+        "notes": "Verification: JUnit test tagged with this AC."
+      },
+      {
+        "id": "AC-S3-F19-003-05",
+        "story_id": "US-S3-F19-003",
+        "kind": "negative",
+        "given_when_then": "Given each dead-code candidate in B-9, when the review decides it, then it is either removed (with tests that only exercised it) or kept with a recorded reason in the review log. A class that carries a TRACE marker or a registry link is not removed without the owning feature's decision.",
+        "status": "draft",
+        "basis": "TECHNICAL",
+        "br_ids": [],
+        "approval_ref": null,
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.01,"
+          }
+        ],
+        "basis_reason": "Engineering refactor or gate target derived from WBS 3.01 acceptance 'Zero code defects; Codebase is easily operable, maintainable, and scalable'; no BA business rule applies.",
+        "notes": "Verification: review record checked by A (G9); closure per spec C-11 (draft)."
+      },
+      {
+        "id": "AC-S3-F19-003-06",
+        "story_id": "US-S3-F19-003",
+        "kind": "positive",
+        "given_when_then": "Given the EI_EXPOSE_REP and EI_EXPOSE_REP2 exclusions on records and value types in backend/spotbugs-exclude.xml (MeResponse, AccountViewResult, CorrectionRequestRules$Checked, AuditEntry, AuditQuery$AuditView), when those types copy their collections defensively, then at least 8 <Match> entries are removed, SpotBugs still reports 0 findings, and the JSON responses of the affected endpoints are unchanged.",
+        "status": "draft",
+        "basis": "TECHNICAL",
+        "br_ids": [],
+        "approval_ref": null,
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.01,"
+          }
+        ],
+        "basis_reason": "Engineering refactor or gate target derived from WBS 3.01 acceptance 'Zero code defects; Codebase is easily operable, maintainable, and scalable'; no BA business rule applies.",
+        "notes": "Verification: JUnit test tagged with this AC."
+      },
+      {
+        "id": "AC-S3-F19-003-07",
+        "story_id": "US-S3-F19-003",
+        "kind": "positive",
+        "given_when_then": "Given the release candidate, when production code is searched for TODO, FIXME, XXX and HACK, then each hit is resolved, turned into a review-log finding with the marker pointing at it, or removed with a reason; the RoomStatus marker (B-10) is decided against the Sprint 2 maintenance rules without changing behaviour.",
+        "status": "draft",
+        "basis": "TECHNICAL",
+        "br_ids": [],
+        "approval_ref": null,
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.01,"
+          }
+        ],
+        "basis_reason": "Engineering refactor or gate target derived from WBS 3.01 acceptance 'Zero code defects; Codebase is easily operable, maintainable, and scalable'; no BA business rule applies.",
+        "notes": "Verification: review record checked by A (G9); closure per spec C-11 (draft)."
+      },
+      {
+        "id": "AC-S3-F19-004-01",
+        "story_id": "US-S3-F19-004",
+        "kind": "positive",
+        "given_when_then": "Given a merged 3.01 pull request that moves, adds, merges or removes a class, package, shared helper or rule, when it is merged, then the architecture update log has an entry with the date, the PR, the change, the enforcing ArchUnit rule or test (or \"none\" with a reason) and the reason.",
+        "status": "draft",
+        "basis": "WBS",
+        "br_ids": [],
+        "approval_ref": null,
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.01,"
+          }
+        ],
+        "basis_reason": "WBS 3.01 deliverable/acceptance; no BA business rule applies.",
+        "notes": "Verification: review record checked by A (G9); closure per spec C-11 (draft)."
+      },
+      {
+        "id": "AC-S3-F19-004-02",
+        "story_id": "US-S3-F19-004",
+        "kind": "negative",
+        "given_when_then": "Given backend/docs/architecture.md and the code at the review commit, when the review compares them, then each difference (a rule the document states that the code does not follow, or a structure the code has that the document does not describe) is a log entry, and the locked document is not edited.",
+        "status": "draft",
+        "basis": "TECHNICAL",
+        "br_ids": [],
+        "approval_ref": null,
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.01,"
+          }
+        ],
+        "basis_reason": "Engineering refactor or gate target derived from WBS 3.01 acceptance 'Zero code defects; Codebase is easily operable, maintainable, and scalable'; no BA business rule applies.",
+        "notes": "Verification: review record checked by A (G9); closure per spec C-11 (draft)."
+      },
+      {
+        "id": "AC-S3-F19-005-01",
+        "story_id": "US-S3-F19-005",
+        "kind": "boundary",
+        "given_when_then": "Given the production classes over 400 lines at the review commit (B-6), when the build runs, then a test fails if any of them grows or if any other production class exceeds 400 lines; the list of allowed large classes can only shrink.",
+        "status": "draft",
+        "basis": "TECHNICAL",
+        "br_ids": [],
+        "approval_ref": null,
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.01,"
+          }
+        ],
+        "basis_reason": "Engineering refactor or gate target derived from WBS 3.01 acceptance 'Zero code defects; Codebase is easily operable, maintainable, and scalable'; no BA business rule applies.",
+        "notes": "Verification: JUnit test tagged with this AC."
+      },
+      {
+        "id": "AC-S3-F19-005-02",
+        "story_id": "US-S3-F19-005",
+        "kind": "positive",
+        "given_when_then": "Given B-4 and B-5, when 3.01 ends, then a proposal for (a) running backend-ci on pushes to main and (b) failing frontend CI on a HIGH or CRITICAL production-dependency audit finding is recorded for the lead, with the change ready as a separate PR if the lead agrees. 3.01 does not change .github/workflows/ without that agreement.",
+        "status": "draft",
+        "basis": "TECHNICAL",
+        "br_ids": [],
+        "approval_ref": null,
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.01,"
+          }
+        ],
+        "basis_reason": "Engineering refactor or gate target derived from WBS 3.01 acceptance 'Zero code defects; Codebase is easily operable, maintainable, and scalable'; no BA business rule applies.",
+        "notes": "Verification: review record checked by A (G9); closure per spec C-11 (draft)."
+      }
+    ]
+  }
+}
