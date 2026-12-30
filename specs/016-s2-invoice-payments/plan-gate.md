@@ -209,3 +209,17 @@ With the behaviour in place all of these pass.
 | AC-S2-F16-006-03 | The [bank extract](#bank-receipt-field-proof-and-api-confirmation) and [student evidence](#pending-claim-contract-confirmation) confirmations above, and the audit declarations and linkage (record 29, AU-6 and P-5/AU-8). |
 
 Nothing in the service deletes financial evidence, and database triggers refuse changes to it, so it outlives the ten-year floor. Any later clean-up job needs its own review.
+
+### Upgrade regression evidence
+
+T004. `InvoicePaymentMigrationIT` upgrades two databases that already hold data through the whole production master: one built from the Sprint 1 changelogs, and one that stops before Finance changelog 019. The FinanceMasterActivationIT cases written with each slice stay as they are.
+
+| Checked after the upgrade | Sprint 1 database | Pre-F16 database |
+| --- | --- | --- |
+| Every earlier row, in its earlier columns | accounts, profile, room, assignment, audit | the same, with stay, invoice, ledger, adjustment and meter evidence |
+| Every earlier changeset and checksum | unchanged | unchanged |
+| Columns, constraints, indexes and triggers | equal to a fresh database | equal to a fresh database |
+| Claim, receipt and posting action tables | empty | empty |
+| The real service start | applies nothing more; Hibernate validates | the same; the invoice still owes 70 after a 30 adjustment on 100 |
+
+The slices were merged before this class existed, so it has no tests-first run.
