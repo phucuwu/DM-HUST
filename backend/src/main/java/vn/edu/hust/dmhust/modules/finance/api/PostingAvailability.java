@@ -9,7 +9,9 @@ import org.springframework.dao.TransientDataAccessException;
 import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.orm.jpa.JpaSystemException;
 import org.springframework.transaction.CannotCreateTransactionException;
+import org.springframework.transaction.TransactionSystemException;
 import vn.edu.hust.dmhust.platform.web.ApiErrorResponse;
 
 /**
@@ -28,8 +30,16 @@ final class PostingAvailability {
       throw contention;
     } catch (DataAccessResourceFailureException
         | TransientDataAccessException
-        | CannotCreateTransactionException unavailable) {
+        | CannotCreateTransactionException
+        | TransactionSystemException unavailable) {
       throw new UnavailableException(unavailable);
+    } catch (JpaSystemException failure) {
+      // A connection lost mid-transaction also fails the rollback, and that failure replaces the
+      // original one. Other uncategorized errors are not an outage.
+      if (failure.getCause() instanceof org.hibernate.TransactionException) {
+        throw new UnavailableException(failure);
+      }
+      throw failure;
     }
   }
 

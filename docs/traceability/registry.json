@@ -59589,6 +59589,18 @@
         "AC-S3-F23-002-01"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F16-004-22",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/PostingAvailabilityRouteTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.PostingAvailabilityRouteTest",
+      "method": "newProofSeparatesOutageFromContention",
+      "ac_ids": [
+        "AC-S2-F16-004-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01"
+      ]
     }
   ],
   "db_links": [
