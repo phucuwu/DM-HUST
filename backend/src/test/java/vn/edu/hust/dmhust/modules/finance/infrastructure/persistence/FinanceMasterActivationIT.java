@@ -89,7 +89,7 @@ class FinanceMasterActivationIT {
     assertThat(migrated.subList(previous.size() + 10, previous.size() + 12))
         .hasSize(2)
         .allMatch(row -> row.contains("021-finance-receiving-qr.xml"));
-    assertThat(migrated.subList(previous.size() + 12, migrated.size()))
+    assertThat(migrated.subList(previous.size() + 12, previous.size() + 21))
         .hasSize(9)
         .allMatch(row -> row.contains("022-finance-bank-receipt-verification.xml"));
     FinanceSchemaFixtureSupport.migrate(url, FinanceSchemaFixtureSupport.MASTER);
@@ -112,7 +112,7 @@ class FinanceMasterActivationIT {
     assertThat(after.subList(before.size() + 4, before.size() + 6))
         .hasSize(2)
         .allMatch(entry -> entry.contains("021-finance-receiving-qr.xml"));
-    assertThat(after.subList(before.size() + 6, after.size()))
+    assertThat(after.subList(before.size() + 6, before.size() + 15))
         .hasSize(9)
         .allMatch(entry -> entry.contains("022-finance-bank-receipt-verification.xml"));
     assertThat(rows(url, "SELECT count(*)::text FROM finance_bank_receipt")).containsExactly("0");
@@ -167,7 +167,7 @@ class FinanceMasterActivationIT {
     FinanceSchemaFixtureSupport.migrate(url, FinanceSchemaFixtureSupport.MASTER);
     var migrated = history(url);
     assertThat(migrated.subList(0, prior.size())).isEqualTo(prior);
-    assertThat(migrated.subList(prior.size(), migrated.size()))
+    assertThat(migrated.subList(prior.size(), prior.size() + 9))
         .hasSize(9)
         .allMatch(entry -> entry.contains(file));
     assertThat(
@@ -251,6 +251,94 @@ class FinanceMasterActivationIT {
     assertThat(rows(url, "SELECT count(*)::text FROM finance_bank_receipt")).containsExactly("3");
     FinanceSchemaFixtureSupport.migrate(url, FinanceSchemaFixtureSupport.MASTER);
     assertThat(history(url)).isEqualTo(migrated);
+  }
+
+  @Test
+  @Tag("AC-S2-F16-005-01")
+  @Tag("AC-S2-F16-005-02")
+  @Tag("AC-S2-F16-005-03")
+  @Tag("BR-S2-PAY-01")
+  @Tag("BR-AUTH-03")
+  @Tag("BR-AUTH-04")
+  void upgradesPostingsWithoutRewritingActionsAndRejectsCompetingCorrections() throws Exception {
+    String file = "023-finance-posting-corrections.xml";
+    String url = FinanceSchemaFixtureSupport.upgradeFrom(file);
+    var before = history(url);
+    try (var connection = FinanceSchemaFixtureSupport.connect(url);
+        var sql = connection.createStatement()) {
+      connection.setAutoCommit(false);
+      sql.executeUpdate(
+          """
+          INSERT INTO user_account(id,login_email,classification,full_name,password_hash,created_at,updated_at)
+          VALUES ('10000000-0000-4000-8000-000000000001','correction@example.invalid','STAFF','Verifier','synthetic',now(),now()),
+                 ('10000000-0000-4000-8000-000000000002','owner@example.invalid','STUDENT',NULL,'synthetic',now(),now());
+          INSERT INTO student(account_id,student_id,full_name,profile_status,submitted_at,created_at,updated_at)
+          VALUES ('10000000-0000-4000-8000-000000000002','20260001','Owner','PENDING',now(),now(),now());
+          INSERT INTO finance_month_result(id,student_account_id,billing_month,revision,state,current_revision_id)
+          VALUES ('10000000-0000-4000-8000-000000000003','10000000-0000-4000-8000-000000000002','2026-11-01',1,'ISSUED','10000000-0000-4000-8000-000000000004');
+          INSERT INTO finance_month_result_revision(id,result_id,revision,state,basis_json,source_coverage_json,recorded_at,actor_id)
+          VALUES ('10000000-0000-4000-8000-000000000004','10000000-0000-4000-8000-000000000003',1,'ISSUED','{}','{}',now(),'10000000-0000-4000-8000-000000000001');
+          INSERT INTO finance_invoice(id,month_result_id,reference,issued_at,due_date,original_total,basis_revision,issued_ledger_revision)
+          VALUES ('10000000-0000-4000-8000-000000000005','10000000-0000-4000-8000-000000000003','CORRECTION-TEST',now(),current_date+7,100,'10000000-0000-4000-8000-000000000004',1);
+          INSERT INTO finance_payment_claim_evidence(id,content_type,content)
+          VALUES ('10000000-0000-4000-8000-000000000006','image/png',decode('01','hex'));
+          INSERT INTO finance_payment_claim(id,invoice_id,reported_date,reported_amount_vnd,reported_reference,submitted_at)
+          VALUES ('10000000-0000-4000-8000-000000000006','10000000-0000-4000-8000-000000000005',current_date,100,'Synthetic proof',now());
+          INSERT INTO finance_receiving_account(id,bank,account_number)
+          VALUES ('10000000-0000-4000-8000-000000000007','MB Bank','0007');
+          INSERT INTO finance_bank_receipt(id,receiving_account_id,canonical_bank_id,received_date,
+            credited_amount_vnd,bank_extract,verified_by,verified_at)
+          VALUES ('10000000-0000-4000-8000-000000000008','10000000-0000-4000-8000-000000000007','FT-007',
+            current_date,100,decode('01','hex'),'10000000-0000-4000-8000-000000000001',now());
+          INSERT INTO finance_payment_posting_action(id,receipt_id,claim_id,invoice_id,kind,amount_vnd,actor_id,ledger_revision,posted_at)
+          VALUES ('10000000-0000-4000-8000-000000000009','10000000-0000-4000-8000-000000000008',
+            '10000000-0000-4000-8000-000000000006','10000000-0000-4000-8000-000000000005',
+            'CONFIRM',100,'10000000-0000-4000-8000-000000000001',2,now())
+          """);
+      connection.commit();
+    }
+    String historyQuery =
+        "SELECT row_to_json(a)::text FROM finance_payment_posting_action a WHERE kind='CONFIRM'";
+    var original = rows(url, historyQuery);
+    assertThat(original).hasSize(1);
+    FinanceSchemaFixtureSupport.migrate(url, FinanceSchemaFixtureSupport.MASTER);
+    var after = history(url);
+    assertThat(after.subList(0, before.size())).isEqualTo(before);
+    assertThat(after.subList(before.size(), after.size()))
+        .hasSize(2)
+        .allMatch(row -> row.contains(file));
+    assertThat(rows(url, historyQuery)).isEqualTo(original);
+    try (var c = FinanceSchemaFixtureSupport.connect(url);
+        var reverse =
+            c.prepareStatement(
+                """
+                INSERT INTO finance_payment_posting_action(id,receipt_id,claim_id,invoice_id,kind,
+                    amount_vnd,actor_id,ledger_revision,posted_at,corrects_action_id,reason)
+                SELECT ?,receipt_id,claim_id,invoice_id,'REVERSE',amount_vnd,actor_id,3,now(),?,?
+                FROM finance_payment_posting_action WHERE kind='CONFIRM'
+                """)) {
+      var source = UUID.fromString("10000000-0000-4000-8000-000000000009");
+      reverse.setObject(1, UUID.randomUUID());
+      reverse.setObject(2, source);
+      reverse.setString(3, "\t\n");
+      assertThatThrownBy(reverse::executeUpdate)
+          .isInstanceOfSatisfying(
+              SQLException.class, error -> assertThat(error.getSQLState()).isEqualTo("23514"));
+      reverse.setString(3, "Wrong invoice");
+      reverse.setObject(2, UUID.randomUUID());
+      assertThatThrownBy(reverse::executeUpdate)
+          .isInstanceOfSatisfying(
+              SQLException.class, error -> assertThat(error.getSQLState()).isEqualTo("23503"));
+      reverse.setObject(2, source);
+      assertThat(reverse.executeUpdate()).isEqualTo(1);
+      reverse.setObject(1, UUID.randomUUID());
+      assertThatThrownBy(reverse::executeUpdate)
+          .isInstanceOfSatisfying(
+              SQLException.class, error -> assertThat(error.getSQLState()).isEqualTo("23505"));
+    }
+    assertThat(rows(url, historyQuery)).isEqualTo(original);
+    FinanceSchemaFixtureSupport.migrate(url, FinanceSchemaFixtureSupport.MASTER);
+    assertThat(history(url)).isEqualTo(after);
   }
 
   @Test

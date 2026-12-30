@@ -639,6 +639,279 @@ class ReceiptVerificationIT {
         .isEqualTo(OpenApiContractSupport.parameters(expected));
   }
 
+  @Test
+  @Tag("AC-S2-F16-005-01")
+  @Tag("BR-S2-PAY-01")
+  @Tag("BR-AUTH-03")
+  @Tag("BR-AUTH-04")
+  void requiresReasonAndRetainsOriginal() throws Exception {
+    var verifier = sessions.staff("verified-original", RoleCode.FINANCE_STAFF);
+    var reviewer = sessions.staff("explained-correction", RoleCode.FINANCE_STAFF);
+    var owner = approvedStudent("correction-source", "STUDYING");
+    UUID invoice = issue(owner, LocalDate.of(2026, 11, 1), 100);
+    var original = postReceipt(verifier, owner, invoice, "40");
+    var posting = UUID.fromString(original.path("activePostingId").asText());
+    var receipt = UUID.fromString(original.path("receiptId").asText());
+    var request = UUID.randomUUID();
+    var originalRow =
+        jdbc.queryForMap("SELECT * FROM finance_payment_posting_action WHERE id=?", posting);
+    var decision =
+        jdbc.queryForMap(
+            "SELECT * FROM finance_payment_claim_decision WHERE claim_id=?",
+            originalRow.get("claim_id"));
+    byte[] proof =
+        read(RECEIPTS + "/" + receipt + "/bank-evidence", reviewer).getContentAsByteArray();
+    assertThat(correct(null, posting, request, "Wrong invoice", null).getStatus()).isEqualTo(401);
+    assertThat(correct(owner, posting, request, "Wrong invoice", null).getStatus()).isEqualTo(403);
+    assertThat(correct(reviewer, posting, request, "", null).getStatus()).isEqualTo(400);
+    assertThat(correct(reviewer, posting, request, "   ", null).getStatus()).isEqualTo(400);
+    assertThat(summary(owner, invoice).path("outstandingVnd").asText()).isEqualTo("60");
+    var result = data(correct(reviewer, posting, request, "Wrong invoice", null), 200);
+    assertThat(result.path("originalPostingId").asText()).isEqualTo(posting.toString());
+    assertThat(result.path("receiptId").asText()).isEqualTo(receipt.toString());
+    assertThat(result.path("correctedPostingId").isNull()).isTrue();
+    var reversal = UUID.fromString(result.path("reversalPostingId").asText());
+    assertThat(reversal).isNotEqualTo(posting);
+    assertThat(jdbc.queryForMap("SELECT * FROM finance_payment_posting_action WHERE id=?", posting))
+        .isEqualTo(originalRow);
+    assertThat(
+            jdbc.queryForMap(
+                "SELECT * FROM finance_payment_claim_decision WHERE claim_id=?",
+                originalRow.get("claim_id")))
+        .isEqualTo(decision);
+    assertThat(decision)
+        .containsEntry("status", "CONFIRMED")
+        .containsEntry("decided_by", verifier.accountId());
+    assertThat(
+            jdbc.queryForObject(
+                """
+                SELECT count(*) FROM finance_payment_posting_action a
+                JOIN finance_ledger_event l ON l.source_id=a.id
+                WHERE l.id=? AND a.receipt_id=? AND a.corrects_action_id=? AND a.kind='REVERSE'
+                  AND a.actor_id=? AND a.reason=? AND a.posted_at=l.posted_at
+                """,
+                Long.class,
+                reversal,
+                receipt,
+                posting,
+                reviewer.accountId(),
+                "Wrong invoice"))
+        .isEqualTo(1L);
+    assertThat(read(RECEIPTS + "/" + receipt + "/bank-evidence", reviewer).getContentAsByteArray())
+        .isEqualTo(proof);
+    assertThat(summary(owner, invoice).path("outstandingVnd").asText()).isEqualTo("100");
+    assertThat(data(correct(reviewer, posting, request, "Wrong invoice", null), 200))
+        .isEqualTo(result);
+    assertThat(correct(reviewer, posting, request, "Changed reason", null).getStatus())
+        .isEqualTo(409);
+    assertThat(correct(reviewer, posting, UUID.randomUUID(), "Wrong invoice", null).getStatus())
+        .isEqualTo(409);
+  }
+
+  @Test
+  @Tag("AC-S2-F16-005-02")
+  @Tag("BR-S2-PAY-01")
+  void movesBothBalancesOrRollsBack() throws Exception {
+    var reviewer = sessions.staff("move-finance", RoleCode.FINANCE_STAFF);
+    var peer = sessions.staff("move-peer", RoleCode.FINANCE_STAFF);
+    var first = approvedStudent("move-first", "STUDYING");
+    var second = approvedStudent("move-second", "STUDYING");
+    UUID a = issue(first, LocalDate.of(2026, 11, 1), 100);
+    UUID b = issue(second, LocalDate.of(2026, 12, 1), 200);
+    var posting = postReceipt(reviewer, first, a, "40");
+    var source = UUID.fromString(posting.path("activePostingId").asText());
+    var receipt = UUID.fromString(posting.path("receiptId").asText());
+    var target = submit(second, b, "40");
+    var requestId = UUID.randomUUID();
+    long before = outcomeFeed.readAfter(0, 100).highestPosition();
+    jdbc.execute(
+        "ALTER TABLE finance_ledger_event ADD CONSTRAINT f16_test_target "
+            + "CHECK (invoice_id <> '"
+            + b
+            + "' OR kind <> 'RECEIPT') NOT VALID");
+    try {
+      assertThat(correct(reviewer, source, requestId, "Wrong account", target).getStatus())
+          .isEqualTo(500);
+      assertThat(summary(first, a).path("outstandingVnd").asText()).isEqualTo("60");
+      assertThat(summary(second, b).path("outstandingVnd").asText()).isEqualTo("200");
+      assertThat(
+              jdbc.queryForObject(
+                  "SELECT action_id FROM finance_active_receipt_posting WHERE receipt_id=?",
+                  UUID.class,
+                  receipt))
+          .isEqualTo(source);
+      assertThat(
+              jdbc.queryForObject(
+                  "SELECT count(*) FROM finance_ledger_event WHERE invoice_id=? AND kind='REVERSAL'",
+                  Long.class,
+                  a))
+          .isZero();
+      assertThat(outcomeFeed.readAfter(before, 100).events()).isEmpty();
+    } finally {
+      jdbc.execute("ALTER TABLE finance_ledger_event DROP CONSTRAINT f16_test_target");
+    }
+    var result = data(correct(reviewer, source, requestId, "Wrong account", target), 200);
+    assertThat(data(correct(reviewer, source, requestId, "Wrong account", target), 200))
+        .isEqualTo(result);
+    assertThat(result.path("receiptId")).isEqualTo(posting.path("receiptId"));
+    assertThat(result.path("exceptionId").isNull()).isTrue();
+    var reversal = UUID.fromString(result.path("reversalPostingId").asText());
+    var corrected = UUID.fromString(result.path("correctedPostingId").asText());
+    assertThat(reversal).isNotEqualTo(corrected);
+    UUID moved =
+        jdbc.queryForObject(
+            """
+            SELECT debit.source_id FROM finance_ledger_event debit
+            JOIN finance_ledger_event credit ON credit.source_id = debit.source_id
+              AND credit.ledger_revision=debit.ledger_revision AND credit.posted_at=debit.posted_at
+            WHERE debit.id=? AND debit.kind='REVERSAL' AND debit.invoice_id=?
+              AND credit.id=? AND credit.kind='RECEIPT' AND credit.invoice_id=?
+            """,
+            UUID.class,
+            reversal,
+            a,
+            corrected,
+            b);
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT action_id FROM finance_active_receipt_posting WHERE receipt_id=?",
+                UUID.class,
+                receipt))
+        .isEqualTo(moved);
+    assertThat(summary(first, a).path("outstandingVnd").asText()).isEqualTo("100");
+    assertThat(summary(second, b).path("outstandingVnd").asText()).isEqualTo("160");
+    assertThat(
+            outcomeFeed.readAfter(before, 100).events().stream()
+                .filter(event -> "PAYMENT_POSTING_CORRECTED".equals(event.kind()))
+                .map(event -> event.studentAccountId()))
+        .containsExactlyInAnyOrder(first.accountId(), second.accountId());
+
+    var other = postReceipt(peer, first, a, "30");
+    UUID otherSource = UUID.fromString(other.path("activePostingId").asText());
+    UUID toFirst = submit(first, a, "40");
+    UUID toSecond = submit(second, b, "30");
+    var outcomes =
+        race(
+            () -> correct(reviewer, moved, UUID.randomUUID(), "Move back", toFirst),
+            () -> correct(peer, otherSource, UUID.randomUUID(), "Reconcile second", toSecond));
+    assertThat(outcomes.stream().map(MockHttpServletResponse::getStatus)).containsExactly(200, 200);
+    assertThat(summary(first, a).path("outstandingVnd").asText()).isEqualTo("60");
+    assertThat(summary(second, b).path("outstandingVnd").asText()).isEqualTo("170");
+    assertThat(
+            jdbc.queryForList(
+                "SELECT receipt_id FROM finance_active_receipt_posting WHERE receipt_id IN (?,?)",
+                UUID.class,
+                receipt,
+                UUID.fromString(other.path("receiptId").asText())))
+        .containsExactlyInAnyOrder(receipt, UUID.fromString(other.path("receiptId").asText()));
+  }
+
+  @Test
+  @Tag("AC-S2-F16-005-03")
+  @Tag("BR-S2-PAY-01")
+  void holdsReversedReceiptUntilEligibleTarget() throws Exception {
+    var reviewer = sessions.staff("reverse-reviewer", RoleCode.FINANCE_STAFF);
+    var owner = approvedStudent("reverse-owner", "STUDYING");
+    UUID invoice = issue(owner, LocalDate.of(2026, 11, 1), 100);
+    UUID target = issue(owner, LocalDate.of(2026, 12, 1), 300);
+    var original = postReceipt(reviewer, owner, invoice, "40");
+    UUID posting = UUID.fromString(original.path("activePostingId").asText());
+    UUID receipt = UUID.fromString(original.path("receiptId").asText());
+    var result =
+        data(correct(reviewer, posting, UUID.randomUUID(), "No eligible claim", null), 200);
+    var exception = UUID.fromString(result.path("exceptionId").asText());
+    assertThat(result.path("receiptId")).isEqualTo(original.path("receiptId"));
+    assertThat(result.path("correctedPostingId").isNull()).isTrue();
+    assertThat(
+            data(read(EXCEPTIONS, reviewer), 200).path("items").values().stream()
+                .filter(item -> item.path("id").asText().equals(exception.toString())))
+        .singleElement()
+        .satisfies(item -> {
+          assertThat(item.path("kind").asText()).isEqualTo("REVERSED");
+          assertThat(item.path("receiptId")).isEqualTo(original.path("receiptId"));
+        });
+    assertThat(summary(owner, invoice).path("outstandingVnd").asText()).isEqualTo("100");
+    assertThat(summary(owner, target).path("outstandingVnd").asText()).isEqualTo("300");
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT count(*) FROM finance_active_receipt_posting WHERE receipt_id=?",
+                Long.class,
+                receipt))
+        .isZero();
+    UUID pending = submit(owner, target, "42");
+    var request = UUID.randomUUID();
+    var relinked = data(confirmExisting(reviewer, pending, request, exception), 200);
+    assertThat(relinked.path("receiptId")).isEqualTo(original.path("receiptId"));
+    assertThat(data(confirmExisting(reviewer, pending, request, exception), 200))
+        .isEqualTo(relinked);
+    assertThat(summary(owner, invoice).path("outstandingVnd").asText()).isEqualTo("100");
+    assertThat(summary(owner, target).path("outstandingVnd").asText()).isEqualTo("260");
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT action_id FROM finance_active_receipt_posting WHERE receipt_id=?",
+                UUID.class,
+                receipt))
+        .isEqualTo(UUID.fromString(relinked.path("activePostingId").asText()));
+    assertThat(data(read(EXCEPTIONS, reviewer), 200).path("items").toString())
+        .doesNotContain(exception.toString());
+  }
+
+  private JsonNode postReceipt(
+      TestSessions.Session reviewer, TestSessions.Session owner, UUID invoice, String amount)
+      throws Exception {
+    UUID claim = submit(owner, invoice, amount);
+    return data(
+        confirm(
+            reviewer,
+            claim,
+            UUID.randomUUID(),
+            "FT-CORRECTION-" + UUID.randomUUID(),
+            amount,
+            pdf(),
+            "application/pdf"),
+        200);
+  }
+
+  private MockHttpServletResponse correct(
+      TestSessions.Session reviewer, UUID posting, UUID request, String reason, UUID target)
+      throws Exception {
+    var command = new java.util.HashMap<String, Object>();
+    command.put("requestId", request);
+    command.put("reason", reason);
+    if (target != null) command.put("targetClaimId", target);
+    var call =
+        post("/api/finance/postings/" + posting + "/correct")
+            .cookie(new Cookie("XSRF-TOKEN", CSRF))
+            .header("X-XSRF-TOKEN", CSRF)
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(json.writeValueAsString(command));
+    if (reviewer != null) call.cookie(reviewer.cookie());
+    return mvc.perform(call).andReturn().getResponse();
+  }
+
+  @Test
+  @Tag("AC-S2-F16-005-01")
+  @Tag("BR-S2-PAY-01")
+  @Tag("BR-AUTH-03")
+  @Tag("BR-AUTH-04")
+  void publishesTheApprovedPostingCorrectionOperation() throws Exception {
+    var path =
+        OpenApiContractSupport.repoPath(
+            "specs", "016-s2-invoice-payments", "contracts", "openapi.proposed.json");
+    String route = "/api/finance/postings/{id}/correct";
+    var expected =
+        OpenApiContractSupport.retainPaths(json.readTree(Files.readString(path)), route::equals);
+    var actual =
+        OpenApiContractSupport.retainPaths(
+            OpenApiContractSupport.fetchApiDocs(mvc, json), route::equals);
+    assertThat(OpenApiContractSupport.operations(actual))
+        .isEqualTo(OpenApiContractSupport.operations(expected));
+    assertThat(OpenApiContractSupport.responseCodes(actual))
+        .isEqualTo(OpenApiContractSupport.responseCodes(expected));
+    assertThat(OpenApiContractSupport.parameters(actual))
+        .isEqualTo(OpenApiContractSupport.parameters(expected));
+  }
+
   private JsonNode summary(TestSessions.Session owner, UUID invoice) throws Exception {
     return data(read(INVOICES, owner), 200).path("items").values().stream()
         .filter(item -> item.path("id").asText().equals(invoice.toString()))

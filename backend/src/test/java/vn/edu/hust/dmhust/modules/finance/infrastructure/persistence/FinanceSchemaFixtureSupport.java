@@ -45,7 +45,8 @@ final class FinanceSchemaFixtureSupport {
           "019-finance-payment-claims.xml",
           "020-finance-receiving-instructions.xml",
           "021-finance-receiving-qr.xml",
-          "022-finance-bank-receipt-verification.xml");
+          "022-finance-bank-receipt-verification.xml",
+          "023-finance-posting-corrections.xml");
 
   private FinanceSchemaFixtureSupport() {}
 

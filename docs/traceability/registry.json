@@ -7493,7 +7493,7 @@
       "id": "AC-S2-F16-005-01",
       "story_id": "US-S2-F16-005",
       "title": "Reverse with an explanation",
-      "status": "blocked",
+      "status": "in_progress",
       "kind": "functional",
       "basis": "BR",
       "br_ids": [
@@ -7524,15 +7524,13 @@
           "locator": "BR-AUTH-04"
         }
       ],
-      "blocked_by": [
-        "G4"
-      ]
+      "approval_ref": "specs/016-s2-invoice-payments/plan-gate.md#posting-correction-route-confirmation"
     },
     {
       "id": "AC-S2-F16-005-02",
       "story_id": "US-S2-F16-005",
       "title": "Eligible move or rollback",
-      "status": "blocked",
+      "status": "in_progress",
       "kind": "functional",
       "basis": "BR",
       "br_ids": [
@@ -7553,15 +7551,13 @@
           "locator": "BR-S2-PAY-01"
         }
       ],
-      "blocked_by": [
-        "G4"
-      ]
+      "approval_ref": "specs/016-s2-invoice-payments/plan-gate.md#posting-correction-route-confirmation"
     },
     {
       "id": "AC-S2-F16-005-03",
       "story_id": "US-S2-F16-005",
       "title": "Ineligible target",
-      "status": "blocked",
+      "status": "in_progress",
       "kind": "functional",
       "basis": "BR",
       "br_ids": [
@@ -7586,9 +7582,7 @@
           "locator": "BR-S2-PAY-01"
         }
       ],
-      "blocked_by": [
-        "G4"
-      ]
+      "approval_ref": "specs/016-s2-invoice-payments/plan-gate.md#posting-correction-route-confirmation"
     },
     {
       "id": "AC-S2-F16-006-01",
@@ -55781,6 +55775,58 @@
       ]
     },
     {
+      "id": "TC-S2-F16-005-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/payment/ReceiptVerificationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.payment.ReceiptVerificationIT",
+      "method": "requiresReasonAndRetainsOriginal",
+      "ac_ids": [
+        "AC-S2-F16-005-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01",
+        "BR-AUTH-03",
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "TC-S2-F16-005-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/payment/ReceiptVerificationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.payment.ReceiptVerificationIT",
+      "method": "movesBothBalancesOrRollsBack",
+      "ac_ids": [
+        "AC-S2-F16-005-02"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01"
+      ]
+    },
+    {
+      "id": "TC-S2-F16-005-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/payment/ReceiptVerificationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.payment.ReceiptVerificationIT",
+      "method": "holdsReversedReceiptUntilEligibleTarget",
+      "ac_ids": [
+        "AC-S2-F16-005-03"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01"
+      ]
+    },
+    {
+      "id": "TC-S2-F16-005-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/payment/ReceiptVerificationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.payment.ReceiptVerificationIT",
+      "method": "publishesTheApprovedPostingCorrectionOperation",
+      "ac_ids": [
+        "AC-S2-F16-005-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01",
+        "BR-AUTH-03",
+        "BR-AUTH-04"
+      ]
+    },
+    {
       "id": "TC-S2-F16-004-01",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/payment/ReceiptVerificationIT.java",
       "class_name": "vn.edu.hust.dmhust.modules.finance.payment.ReceiptVerificationIT",
@@ -55889,6 +55935,20 @@
         "BR-AUTH-03",
         "BR-AUTH-04",
         "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "TC-S2-F16-005-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/FinanceMasterActivationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.FinanceMasterActivationIT",
+      "method": "upgradesPostingsWithoutRewritingActionsAndRejectsCompetingCorrections",
+      "ac_ids": [
+        "AC-S2-F16-005-01",
+        "AC-S2-F16-005-02",
+        "AC-S2-F16-005-03"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01"
       ]
     },
     {
