@@ -1,7 +1,6 @@
 package vn.edu.hust.dmhust.modules.finance.application.metering;
 
 import java.math.BigDecimal;
-import java.nio.charset.StandardCharsets;
 import java.security.*;
 import java.time.*;
 import java.time.temporal.ChronoUnit;
@@ -19,6 +18,7 @@ import vn.edu.hust.dmhust.modules.finance.application.billing.ReadCorrectionResu
 import vn.edu.hust.dmhust.modules.finance.application.input.FinanceJsonBody;
 import vn.edu.hust.dmhust.modules.finance.application.port.read.*;
 import vn.edu.hust.dmhust.modules.finance.domain.*;
+import vn.edu.hust.dmhust.modules.finance.domain.Sha256;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.RequestWriteRepository;
 import vn.edu.hust.dmhust.modules.identity.contract.Operation;
 import vn.edu.hust.dmhust.platform.error.*;
@@ -263,14 +263,7 @@ public final class ManageReadingCorrectionResourceHandler {
       lines.add("rollover=" + c.rolloverEvidenceReference());
     var payload = new StringBuilder("F15-READING-CORRECTION-HTTP:v1");
     for (var line : lines) payload.append('\n').append(line.length()).append(':').append(line);
-    try {
-      return HexFormat.of()
-          .formatHex(
-              MessageDigest.getInstance("SHA-256")
-                  .digest(payload.toString().getBytes(StandardCharsets.UTF_8)));
-    } catch (NoSuchAlgorithmException error) {
-      throw new IllegalStateException("SHA-256 unavailable", error);
-    }
+    return Sha256.hex(payload);
   }
 
   private static DomainException conflict(String code, String message) {

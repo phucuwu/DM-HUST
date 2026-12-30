@@ -1,7 +1,6 @@
 package vn.edu.hust.dmhust.modules.finance.application.evidence;
 
 import java.io.*;
-import java.nio.charset.StandardCharsets;
 import java.security.*;
 import java.time.*;
 import java.time.temporal.ChronoUnit;
@@ -15,6 +14,7 @@ import tools.jackson.databind.*;
 import vn.edu.hust.dmhust.modules.finance.application.port.read.EvidenceRow;
 import vn.edu.hust.dmhust.modules.finance.domain.FinanceEvidence;
 import vn.edu.hust.dmhust.modules.finance.domain.FinanceRequest;
+import vn.edu.hust.dmhust.modules.finance.domain.Sha256;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.*;
 
 /** Internal command after fresh caller authorization; no public upload or permission adapter. */
@@ -100,12 +100,6 @@ public final class ManageEvidenceHandler {
             + evidence.sha256()
             + "\n"
             + evidence.sizeBytes();
-    try {
-      return HexFormat.of()
-          .formatHex(
-              MessageDigest.getInstance("SHA-256").digest(input.getBytes(StandardCharsets.UTF_8)));
-    } catch (NoSuchAlgorithmException error) {
-      throw new IllegalStateException("SHA-256 unavailable", error);
-    }
+    return Sha256.hex(input);
   }
 }

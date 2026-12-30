@@ -25478,7 +25478,7 @@
       "story_id": "US-S3-F19-003",
       "kind": "positive",
       "given_when_then": "Given the SHA-256 code in the 16 Finance classes listed in B-7 (research R-05), when their shared part (SHA-256 of the UTF-8 payload, lowercase hex, and the length-prefixed line encoding where a caller uses it) moves into one Finance helper, then each caller keeps its own payload prefix and field order and produces byte-identical digests for the same input, proven by a test with fixed inputs and expected hex values captured from the current code before the change, and hashing a whole string or byte array to lowercase SHA-256 hex is implemented once in finance (an incremental digest such as ReadingImportRequestIdentity may keep its own MessageDigest).",
-      "status": "ready",
+      "status": "in_progress",
       "basis": "TECHNICAL",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
@@ -36295,6 +36295,15 @@
       "symbol": "BusinessCalendar#defaultZone",
       "ac_ids": [
         "AC-S3-F19-003-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S3-F19-002",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/domain/Sha256.java",
+      "symbol": "Sha256#hex",
+      "ac_ids": [
+        "AC-S3-F19-003-02"
       ],
       "br_ids": []
     }
@@ -55468,6 +55477,36 @@
       "method": "aLiteralZoneInAModuleFails",
       "ac_ids": [
         "AC-S3-F19-003-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F19-003-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/FingerprintGoldenTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.FingerprintGoldenTest",
+      "method": "tariffFingerprintIsUnchanged",
+      "ac_ids": [
+        "AC-S3-F19-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F19-003-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/FingerprintGoldenTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.FingerprintGoldenTest",
+      "method": "meterReplacementFingerprintIsUnchanged",
+      "ac_ids": [
+        "AC-S3-F19-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F19-003-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/FingerprintGoldenTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.FingerprintGoldenTest",
+      "method": "sha256MatchesTheStandardVectors",
+      "ac_ids": [
+        "AC-S3-F19-003-02"
       ],
       "br_ids": []
     }

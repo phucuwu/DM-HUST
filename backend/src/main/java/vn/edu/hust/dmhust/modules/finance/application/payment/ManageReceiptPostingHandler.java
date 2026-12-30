@@ -1,13 +1,9 @@
 package vn.edu.hust.dmhust.modules.finance.application.payment;
 
 import java.math.BigInteger;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
-import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -37,6 +33,7 @@ import vn.edu.hust.dmhust.modules.finance.contract.ReceiptPostingCommand;
 import vn.edu.hust.dmhust.modules.finance.contract.ReceiptPostingCommand.Action;
 import vn.edu.hust.dmhust.modules.finance.domain.FinanceRequest;
 import vn.edu.hust.dmhust.modules.finance.domain.InvoiceIdentity;
+import vn.edu.hust.dmhust.modules.finance.domain.Sha256;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.InvoiceWriteRepository;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWriteRepository;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWriteRepository.Kind;
@@ -328,14 +325,7 @@ public final class ManageReceiptPostingHandler implements ReceiptPosting {
     line(payload, c.expectedReceiptRevision());
     line(payload, c.correctsActionId().map(UUID::toString).orElse("-"));
     line(payload, c.actor().accountId().toString());
-    try {
-      return HexFormat.of()
-          .formatHex(
-              MessageDigest.getInstance("SHA-256")
-                  .digest(payload.toString().getBytes(StandardCharsets.UTF_8)));
-    } catch (NoSuchAlgorithmException error) {
-      throw new IllegalStateException("SHA-256 unavailable", error);
-    }
+    return Sha256.hex(payload);
   }
 
   private static void line(StringBuilder payload, String value) {

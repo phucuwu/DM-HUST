@@ -16,6 +16,7 @@ import vn.edu.hust.dmhust.modules.finance.application.metering.ReplacementEviden
 import vn.edu.hust.dmhust.modules.finance.application.port.read.*;
 import vn.edu.hust.dmhust.modules.finance.domain.*;
 import vn.edu.hust.dmhust.modules.finance.domain.MeterAssignmentPolicy.Assignment;
+import vn.edu.hust.dmhust.modules.finance.domain.Sha256;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.*;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.ReadingWriteRepository.AcceptedReading;
 import vn.edu.hust.dmhust.platform.audit.AuditEntry;
@@ -342,13 +343,6 @@ public final class ManageMeterReplacementHandler {
   private static String digest(String prefix, String... values) {
     var payload = new StringBuilder(prefix);
     for (var value : values) payload.append('\n').append(value.length()).append(':').append(value);
-    try {
-      return HexFormat.of()
-          .formatHex(
-              MessageDigest.getInstance("SHA-256")
-                  .digest(payload.toString().getBytes(StandardCharsets.UTF_8)));
-    } catch (NoSuchAlgorithmException error) {
-      throw new IllegalStateException("SHA-256 unavailable", error);
-    }
+    return Sha256.hex(payload);
   }
 }

@@ -1,6 +1,5 @@
 package vn.edu.hust.dmhust.modules.finance.application.billing;
 
-import java.nio.charset.StandardCharsets;
 import java.security.*;
 import java.time.LocalDate;
 import java.util.*;
@@ -8,6 +7,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 import vn.edu.hust.dmhust.modules.finance.application.port.read.*;
 import vn.edu.hust.dmhust.modules.finance.application.port.read.BillingIssueSelectionReadRepository.Selection;
 import vn.edu.hust.dmhust.modules.finance.domain.Meter;
+import vn.edu.hust.dmhust.modules.finance.domain.Sha256;
 
 /**
  * Reads the current generated month results of an explicitly admitted student/month scope for a
@@ -359,13 +359,6 @@ public final class ReadCorrectionResultScopeHandler {
           .append(r.currentRevisionId())
           .append(',')
           .append(r.originalInvoiceId());
-    try {
-      return HexFormat.of()
-          .formatHex(
-              MessageDigest.getInstance("SHA-256")
-                  .digest(text.toString().getBytes(StandardCharsets.UTF_8)));
-    } catch (NoSuchAlgorithmException error) {
-      throw new IllegalStateException("SHA-256 unavailable", error);
-    }
+    return Sha256.hex(text);
   }
 }
