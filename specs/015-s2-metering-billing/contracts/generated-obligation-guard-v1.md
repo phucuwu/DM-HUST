@@ -122,3 +122,12 @@ Details fixed by the implementation, within §§3–6:
 - **(a)** — issuance re-checking the effective housing revision after `EffectiveHousingFactsPort` — is issuance-side work and is not part of this branch.
 - **`financeRevision`** is `finance_publication_fence.ledger_revision`, read in the same statement as the conflicts. A missing fence is an `IllegalStateException`.
 - **Indexes (R-8/G-8).** No changeset. The issued room path can use `ix_finance_line_room_kind_month` once PR #187 lands; the room-type, student and `NO_CHARGE` paths scan. Not measured at 15k scale.
+
+## 10 Wiring by housing (branch `feat/s2-housing-obligation-guard-history`)
+
+Done by A for the housing owner (delegation recorded in record 30), within G-1 to G-7; C's review of the two Finance adapters is still needed.
+
+- **Boundary.** `finance` already depends on `housing.contract` (`RoomDirectoryQuery`), so a housing dependency on `finance.contract` would fail ArchUnit's module-cycle rule. Housing therefore declares `housing.contract.GeneratedObligationProbe` (scope, instants, `ChangeKind` `RENT_RATE`/`ROOM_TYPE`/`CAPACITY`) and Finance implements it in `finance.infrastructure.housing.GeneratedObligationProbeAdapter`, which calls this guard with an empty `studentIds` and `changeKind = kind.name()` and folds the conflicts into protected months, invoice ids (G-7) and a NO_CHARGE count. The guard itself is unchanged.
+- **Callers.** `ManageRoomTypeHandler#reviseCapacity` (the only rent/type/capacity change housing has today): after the `room_type FOR UPDATE` lock and the Sprint 1 in-use check, scope `roomTypeIds = {type}`, `[today 00:00 business time, ∞)`. Rent scheduling and room-type reassignment do not exist yet (US-S1-F04-009 deferred); they must call `housing.application.HousingObligations#requireNoneGenerated` the same way.
+- **HTTP.** 409 `GENERATED_OBLIGATIONS_EXIST`, one `BILLED_MONTH` detail per protected month (`YYYY-MM`); invoice ids only in the server log (`specs/004-housing/contracts/housing-api.md`, "Generated obligations").
+- **Not done here.** (a) of G-3 (issuance re-checking the housing revision) is issuance-side; the housing revision it needs is now returned by `EffectiveHousingFactsPort` (FC-6, `finance.infrastructure.housing.EffectiveHousingFactsAdapter` over `housing.contract.EffectiveHousingHistory`).

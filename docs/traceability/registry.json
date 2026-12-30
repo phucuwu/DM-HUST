@@ -35115,6 +35115,86 @@
         "BR-RT-32",
         "BR-RM-55"
       ]
+    },
+    {
+      "id": "CODE-S2-F15-1503",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/HousingObligations.java",
+      "symbol": "HousingObligations#requireNoneGenerated",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-15",
+        "BR-RT-16",
+        "BR-RT-32",
+        "BR-RM-55"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1504",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/housing/GeneratedObligationProbeAdapter.java",
+      "symbol": "GeneratedObligationProbeAdapter#check",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-15",
+        "BR-RT-16",
+        "BR-RT-32",
+        "BR-RM-55"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1505",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/roomtype/ManageRoomTypeHandler.java",
+      "symbol": "ManageRoomTypeHandler#reviseCapacity",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-15",
+        "BR-RT-16",
+        "BR-RM-55"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1506",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/room/ReadRoomRentHistoryHandler.java",
+      "symbol": "ReadRoomRentHistoryHandler#read",
+      "ac_ids": [
+        "AC-S2-F15-004-04"
+      ],
+      "br_ids": [
+        "BR-RT-04",
+        "BR-RT-09",
+        "BR-RT-14"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1507",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/room/ReadRoomRentHistoryHandler.java",
+      "symbol": "ReadRoomRentHistoryHandler#read",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-03",
+        "BR-RT-15",
+        "BR-RT-16"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1508",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/housing/EffectiveHousingFactsAdapter.java",
+      "symbol": "EffectiveHousingFactsAdapter#readFacts",
+      "ac_ids": [
+        "AC-S2-F15-004-04"
+      ],
+      "br_ids": [
+        "BR-RT-04",
+        "BR-RT-09",
+        "BR-RT-14"
+      ]
     }
   ],
   "test_links": [
@@ -53119,6 +53199,168 @@
       ],
       "br_ids": [
         "BR-RT-16"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-004-531",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/HousingObligationGuardIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.HousingObligationGuardIT",
+      "method": "anUnpaidInvoiceThisMonthRefusesTheCapacityRevisionWithMonthsOnly",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-16",
+        "BR-RM-55"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-004-532",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/HousingObligationGuardIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.HousingObligationGuardIT",
+      "method": "aPaidInvoiceInALaterMonthAfterAGapStillRefuses",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-15",
+        "BR-RT-16",
+        "BR-RT-32"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-004-533",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/HousingObligationGuardIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.HousingObligationGuardIT",
+      "method": "aNoChargeMonthThatTheChangeTouchesRefuses",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-16"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-004-534",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/HousingObligationGuardIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.HousingObligationGuardIT",
+      "method": "aChangeAfterTheLatestBilledMonthIsAllowed",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-32"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-004-535",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/HousingObligationGuardIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.HousingObligationGuardIT",
+      "method": "permissionAndCsrfAreCheckedBeforeFinanceIsAsked",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-004-536",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/HousingObligationGuardIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.HousingObligationGuardIT",
+      "method": "rentRateAndRoomTypeChangesAreRefusedThroughTheSameCall",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-15",
+        "BR-RT-32",
+        "BR-RM-55"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-004-537",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/HousingObligationGuardIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.HousingObligationGuardIT",
+      "method": "aRefusedHousingWriteRollsBackAndLeavesFinanceUntouched",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-16"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-004-538",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/application/roomtype/ManageRoomTypeHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.application.roomtype.ManageRoomTypeHandlerTest",
+      "method": "aCapacityRevisionAsksFinanceFromTodaysBusinessMidnightBeforeItWrites",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-004-541",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/application/EffectiveHousingFactsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.application.EffectiveHousingFactsIT",
+      "method": "aMidMonthRentChangeSplitsTheMonthAtVietnamMidnight",
+      "ac_ids": [
+        "AC-S2-F15-004-04"
+      ],
+      "br_ids": [
+        "BR-RT-04",
+        "BR-RT-14"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-004-542",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/application/EffectiveHousingFactsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.application.EffectiveHousingFactsIT",
+      "method": "aRoomTypeChangeIsASegmentOfTheNewTypeAndRate",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-03",
+        "BR-RT-15"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-004-543",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/application/EffectiveHousingFactsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.application.EffectiveHousingFactsIT",
+      "method": "anOldRateAndItsRevisionSurviveALaterSchedule",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-15",
+        "BR-RT-16"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-004-544",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/application/EffectiveHousingFactsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.application.EffectiveHousingFactsIT",
+      "method": "completenessReportsMissingInconsistentAndRoomsCreatedMidMonth",
+      "ac_ids": [
+        "AC-S2-F15-004-04"
+      ],
+      "br_ids": [
+        "BR-RT-04"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-004-545",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/application/EffectiveHousingFactsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.application.EffectiveHousingFactsIT",
+      "method": "financesRentReaderPricesEachNightAtTheRateOfItsBilledPeriod",
+      "ac_ids": [
+        "AC-S2-F15-004-04"
+      ],
+      "br_ids": [
+        "BR-RT-04",
+        "BR-RT-09",
+        "BR-RT-14"
       ]
     }
   ],
