@@ -61,6 +61,14 @@ const ROUTES: [string, string, string | null][] = [
   ['S2-F26', '/thu-gui-loi', ACCOMMODATION],
   ['S2-F26', '/bao-cao-cong-no', FINANCE],
   ['S2-F26', '/lich-su-thay-doi', FINANCE],
+  ['S2-F25', '/quen-mat-khau', null],
+  ['S2-F25', '/yeu-cau-mat-khau-tam', null],
+  ['S2-F25', '/reset-password?token=mock-link-usable', null],
+  ['S2-F25', '/temporary-password/confirm?token=mock-link-usable', null],
+  ['S2-F25', '/tai-khoan-can-bo', ADMIN],
+  ['S2-F25', '/phan-cong-toa-nha', ACCOMMODATION],
+  ['S2-F25', '/google/result?outcome=failed&reason=CANCELLED', null],
+  ['S2-F25', '/tai-khoan-google', STUDENT],
 ]
 
 async function violations(root: Element) {

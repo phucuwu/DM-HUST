@@ -80,9 +80,9 @@ describe('US-S1-F06-002 sign in', () => {
     await waitFor(() => expect(calls.value).toBe(1))
   })
 
-  it('AC-S1-F06-002-08 shows the forgotten-password line and no reset link', async () => {
+  it('AC-S1-F06-002-08 offers the reset request instead of the old line (replaced by AC-S2-F25-001-01)', async () => {
     renderApp('/dang-nhap')
-    expect(await screen.findByText('Quên mật khẩu? Liên hệ Ban quản lý ký túc xá để được cấp mật khẩu tạm.')).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: /quên mật khẩu/i })).not.toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: 'Quên mật khẩu?' })).toHaveAttribute('href', '/quen-mat-khau')
+    expect(screen.queryByText(/Liên hệ Ban quản lý ký túc xá để được cấp mật khẩu tạm/)).not.toBeInTheDocument()
   })
 })

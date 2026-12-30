@@ -1,5 +1,5 @@
 import type { Me, Role } from '../../api/types'
-import { applications, housing, notices, residency, text } from '../../shared/messages'
+import { accountArea, applications, housing, notices, residency, text } from '../../shared/messages'
 
 // What each role may open and see in the menu, from backend/docs/ba/access-control-matrix.md and
 // the field matrix in specs/003-student-accounts/spec.md. Only pages that exist are listed
@@ -70,6 +70,15 @@ export const paths = {
   debtReport: '/bao-cao-cong-no',
   auditHistory: '/lich-su-thay-doi',
   home: '/',
+  // S2-F25. The reset, confirmation and Google result paths are fixed by the backend.
+  forgotPassword: '/quen-mat-khau',
+  temporaryPasswordRequest: '/yeu-cau-mat-khau-tam',
+  resetPassword: '/reset-password',
+  temporaryPasswordConfirm: '/temporary-password/confirm',
+  googleResult: '/google/result',
+  googleAccount: '/tai-khoan-google',
+  staffAccounts: '/tai-khoan-can-bo',
+  buildingAccess: '/phan-cong-toa-nha',
 } as const
 
 export interface NavItem {
@@ -101,6 +110,9 @@ const ROUTES: { path: string; roles: Rule; prefix?: boolean }[] = [
   { path: paths.review, roles: [PROFILE_REVIEWER] },
   { path: paths.corrections, roles: ['SYSTEM_ADMINISTRATOR'] },
   { path: paths.students, roles: STAFF_ROLES, prefix: true },
+  { path: paths.staffAccounts, roles: ['SYSTEM_ADMINISTRATOR'] },
+  { path: paths.buildingAccess, roles: ACCOMMODATION_STAFF_ROLES },
+  { path: paths.googleAccount, roles: 'any' },
   { path: paths.buildings, roles: DIRECTORY_ROLES, prefix: true },
   { path: paths.roomTypes, roles: ROOM_TYPE_READERS, prefix: true },
   { path: paths.rooms, roles: DIRECTORY_ROLES, prefix: true },
@@ -122,6 +134,8 @@ const NAV: (NavItem & { roles: Rule })[] = [
   { to: paths.students, get label() { return text.nav.students }, roles: STAFF_ROLES },
   { to: paths.review, get label() { return text.nav.review }, roles: [PROFILE_REVIEWER] },
   { to: paths.corrections, get label() { return text.nav.corrections }, roles: ['SYSTEM_ADMINISTRATOR'] },
+  { to: paths.staffAccounts, get label() { return accountArea.nav.staffAccounts }, roles: ['SYSTEM_ADMINISTRATOR'] },
+  { to: paths.buildingAccess, get label() { return accountArea.nav.buildingAccess }, roles: ACCOMMODATION_STAFF_ROLES },
   { to: paths.intakeAdmin, get label() { return applications.nav.intakeAdmin }, roles: ACCOMMODATION_STAFF_ROLES },
   { to: paths.reviewList, get label() { return applications.nav.review }, roles: ACCOMMODATION_STAFF_ROLES },
   { to: paths.appeals, get label() { return applications.nav.appeals }, roles: ACCOMMODATION_STAFF_ROLES },

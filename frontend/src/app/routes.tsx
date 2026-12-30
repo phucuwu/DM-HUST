@@ -27,6 +27,12 @@ import { RegisterPage } from '../features/auth/RegisterPage'
 import { useCurrentUser } from '../features/auth/useAuth'
 import { MyAssignmentPage } from '../features/residency/MyAssignmentPage'
 import { MyRoomPage } from '../features/residency/MyRoomPage'
+import { ConfirmReplacementPage } from '../features/recovery/ConfirmReplacementPage'
+import { GoogleAccountPage } from '../features/google/GoogleAccountPage'
+import { GoogleResultPage } from '../features/google/GoogleResultPage'
+import { ForgotPasswordPage } from '../features/recovery/ForgotPasswordPage'
+import { ReplacementRequestPage } from '../features/recovery/ReplacementRequestPage'
+import { ResetPasswordPage } from '../features/recovery/ResetPasswordPage'
 import { AllocationPage } from '../features/residency/staff/AllocationPage'
 import { AssignmentPage } from '../features/residency/staff/AssignmentPage'
 import { AssignmentsPage } from '../features/residency/staff/AssignmentsPage'
@@ -46,6 +52,8 @@ import { CorrectionQueuePage } from '../features/review/CorrectionQueuePage'
 import { ReviewQueuePage } from '../features/review/ReviewQueuePage'
 import { SearchPage } from '../features/students/SearchPage'
 import { StudentPage } from '../features/students/StudentPage'
+import { BuildingAccessPage } from '../features/buildingAccess/BuildingAccessPage'
+import { StaffAccountsPage } from '../features/staffAccounts/StaffAccountsPage'
 import { AppShell } from '../shared/ui/AppShell'
 import { NotFoundPage } from '../shared/ui/NotFoundPage'
 
@@ -66,11 +74,19 @@ export function AppRoutes() {
         <Route path={paths.register} element={<RegisterPage />} />
       </Route>
 
+      {/* Open to everyone, so an email link also works in a signed-in browser. */}
+      <Route path={paths.forgotPassword} element={<ForgotPasswordPage />} />
+      <Route path={paths.temporaryPasswordRequest} element={<ReplacementRequestPage />} />
+      <Route path={paths.resetPassword} element={<ResetPasswordPage />} />
+      <Route path={paths.temporaryPasswordConfirm} element={<ConfirmReplacementPage />} />
+      <Route path={paths.googleResult} element={<GoogleResultPage />} />
+
       <Route element={<RequireAuth />}>
         <Route element={<GateGuard />}>
           <Route element={<AppShell />}>
             <Route index element={<HomePage />} />
             <Route path={paths.changePassword} element={<ChangePasswordPage />} />
+            <Route path={paths.googleAccount} element={<GoogleAccountPage />} />
             <Route element={<RequireRole roles={['STUDENT']} />}>
               <Route path={paths.profile} element={<ProfilePage />} />
               <Route path={paths.correctionRequest} element={<CorrectionRequestPage />} />
@@ -87,6 +103,7 @@ export function AppRoutes() {
             </Route>
             <Route element={<RequireRole roles={['SYSTEM_ADMINISTRATOR']} />}>
               <Route path={paths.corrections} element={<CorrectionQueuePage />} />
+              <Route path={paths.staffAccounts} element={<StaffAccountsPage />} />
             </Route>
             <Route element={<RequireRole roles={STAFF_ROLES} />}>
               <Route path={paths.students} element={<SearchPage />} />
@@ -114,6 +131,7 @@ export function AppRoutes() {
               <Route path={paths.cancellationRequests} element={<CancellationRequestsPage />} />
               <Route path={paths.workLists} element={<WorkListsPage />} />
               <Route path={paths.clearances} element={<ClearancesPage />} />
+              <Route path={paths.buildingAccess} element={<BuildingAccessPage />} />
             </Route>
             <Route element={<RequireRole roles={DASHBOARD_ROLES} />}>
               <Route path={paths.occupancy} element={<OccupancyPage />} />
