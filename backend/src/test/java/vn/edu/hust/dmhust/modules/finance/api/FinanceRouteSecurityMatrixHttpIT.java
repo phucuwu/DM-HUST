@@ -38,6 +38,9 @@ import vn.edu.hust.dmhust.support.*;
       "dms.finance.meter-replacement-api.enabled=true",
       "dms.finance.reading-read-api.enabled=true",
       "dms.finance.tariff-read-api.enabled=true",
+      "dms.finance.reading-correction-api.enabled=true",
+      "dms.finance.adjustment-write-api.enabled=true",
+      "dms.finance.result-reopen-api.enabled=true",
       "dms.cors.allowed-origins=http://localhost:5173",
       "spring.liquibase.change-log=classpath:db/changelog/db.changelog-master.xml"
     })
@@ -76,7 +79,7 @@ class FinanceRouteSecurityMatrixHttpIT {
     return new Route(HttpMethod.POST, path, "application/json");
   }
 
-  /** All 27 Finance routes present on main (17 GET, 10 POST). */
+  /** All 30 Finance routes present on main (17 GET, 13 POST). */
   private static final List<Route> ROUTES =
       List.of(
           get("/api/finance/billing-results/" + BAD + BAD_QUERY),
@@ -105,7 +108,10 @@ class FinanceRouteSecurityMatrixHttpIT {
           post("/api/finance/meters/" + BAD + "/assignments"),
           post("/api/finance/meter-replacements"),
           post("/api/finance/utility-tariffs"),
-          post("/api/finance/utility-tariffs/" + BAD + "/amendments"));
+          post("/api/finance/utility-tariffs/" + BAD + "/amendments"),
+          post("/api/finance/readings/" + BAD + "/corrections"),
+          post("/api/finance/invoices/" + BAD + "/adjustments"),
+          post("/api/finance/billing-results/" + BAD + "/reopen"));
 
   @Autowired MockMvc mvc;
   @Autowired JdbcTemplate jdbc;
