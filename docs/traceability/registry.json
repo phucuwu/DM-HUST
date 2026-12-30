@@ -57635,6 +57635,16 @@
       "br_ids": []
     },
     {
+      "id": "TC-S2-F17-007-12",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/domain/CsvWriterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.domain.CsvWriterTest",
+      "method": "writesExactUtf8BytesForQuotedFormulasAndMultilineText",
+      "ac_ids": [
+        "AC-S2-F17-007-01"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "TC-S2-F17-007-08",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/domain/DebtReportFingerprintTest.java",
       "class_name": "vn.edu.hust.dmhust.modules.notification.domain.DebtReportFingerprintTest",

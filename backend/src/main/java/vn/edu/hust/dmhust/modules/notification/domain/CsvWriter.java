@@ -1,6 +1,7 @@
 package vn.edu.hust.dmhust.modules.notification.domain;
 
 import java.util.List;
+import java.util.function.Function;
 
 /**
  * CSV for the debt-report export (S2-F17 research R-06): UTF-8 with a byte-order mark, so that
@@ -15,11 +16,14 @@ public final class CsvWriter {
   private CsvWriter() {}
 
   // TRACE: US-S2-F17-007 AC-S2-F17-007-01
-  public static String write(List<String> header, List<List<String>> rows) {
+  public static <T> String write(
+      List<String> header, List<T> rows, Function<T, List<String>> cells) {
+    // A typical debt row takes about 120 characters. Allow space for the header too.
     StringBuilder csv = new StringBuilder(BOM);
+    csv.ensureCapacity(256 + 128 * rows.size());
     line(csv, header);
-    for (List<String> row : rows) {
-      line(csv, row);
+    for (T row : rows) {
+      line(csv, cells.apply(row));
     }
     return csv.toString();
   }
