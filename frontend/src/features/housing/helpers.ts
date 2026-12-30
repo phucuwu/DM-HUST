@@ -1,6 +1,6 @@
 import { ErrorCode, isApiError } from '../../api/errors'
-import type { Building } from '../../api/types'
-import { housingErrorText, messageFor, text } from '../../shared/messages'
+import type { Building, FieldError } from '../../api/types'
+import { housing, housingErrorText, messageFor, text } from '../../shared/messages'
 import { formatMoney } from '../../shared/format'
 
 // Which form field a housing error belongs to (housing-api.md error table).
@@ -11,6 +11,14 @@ const FIELD_OF: Record<string, string> = {
   BUILDING_INACTIVE: 'buildingId',
   ROOM_TYPE_INACTIVE: 'roomTypeId',
   FLOOR_COUNT_BELOW_USED_FLOOR: 'floorCount',
+}
+
+// The protected months of GENERATED_OBLIGATIONS_EXIST (BILLED_MONTH details, "YYYY-MM"), sorted.
+function billedMonths(details: FieldError[]): string[] {
+  const months = details
+    .filter((d) => d.code === 'BILLED_MONTH' && d.field === 'billingMonth' && /^\d{4}-(0[1-9]|1[0-2])$/.test(d.message))
+    .map((d) => d.message)
+  return [...new Set(months)].sort()
 }
 
 export interface ActionError {
@@ -26,6 +34,10 @@ export function actionError(cause: unknown): ActionError {
     const fields: Record<string, string> = {}
     for (const d of cause.details) fields[d.field] = housingErrorText[d.code] ?? text.form.fieldInvalid
     return { fields, notice: null, conflict: false }
+  }
+  if (cause.code === ErrorCode.GENERATED_OBLIGATIONS_EXIST) {
+    const months = billedMonths(cause.details)
+    return { fields: {}, notice: months.length ? housing.generatedObligations(months) : messageFor(cause.code), conflict: false }
   }
   const field = FIELD_OF[cause.code]
   if (field) return { fields: { [field]: messageFor(cause.code) }, notice: null, conflict: false }
