@@ -88,6 +88,11 @@ dms:
     reminders:
       # Due-date reminders from C's posted balances (record 22 C-3).
       enabled: true
+  finance:
+    billing-batch-api:
+      # Billing-batch prepare, read and issue routes (record 31: on once their tests pass).
+      # The other Finance HTTP candidates keep their own opt-in properties, off by default.
+      enabled: true
 
 springdoc:
   api-docs:

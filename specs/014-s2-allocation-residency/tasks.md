@@ -640,10 +640,11 @@ Both ACs are `blocked` and have no `approval_ref`. **No remaining code task of t
 
 ### 009-04, with S3 (after T061), implemented by A ([DEC11] D-2)
 
-- [ ] T085 [P] [US9] `AccommodationOutcomeFeedIT` (real PostgreSQL), tag `AC-S2-F14-009-04`: `readAfter(position, limit)` returns at most `limit` events above `position`, ascending; `highestPosition` lets a consumer advance past outcome types that are not sent to 2.08 (Q13-A-2); a rolled-back allocation leaves no event; each event carries the kind, student, record type and reference of Q13-A-2 and Q13-A-3 and no reason or personal data; a read while another transaction holds the outcome-sequence lock returns at once (snapshot, no lock).
-- [ ] T086 [US9] Race test: two allocations commit in the opposite order of the reads of a polling consumer; the consumer never skips a committed event (DM-3, the commit-order sequence of DM-16).
-- [ ] T087 [US9] `accommodation.infrastructure.notification.AccommodationOutcomeFeedAdapter implements AccommodationOutcomeFeed`, reading `assignment_outcome` through a focused read repository and mapping `outcome_type` to 2.08's kinds as Q13-A-2 decides; `// TRACE: US-S2-F14-009 AC-S2-F14-009-04`.
-- [ ] T088 [US9] Consumer test: `ManageNoticeHandler#poll(RESIDENCY, …)` on a committed allocation creates one ROOM_ALLOCATED notice for the student, and a second poll creates none (event id deduplication). Registry: CODE and TC links for 009-04, `in_progress` until S4 to S6 write their outcomes; `implemented` only once every outcome the AC lists is written and proved.
+- [X] T085 [P] [US9] `AccommodationOutcomeFeedIT` (real PostgreSQL), tag `AC-S2-F14-009-04`: `readAfter(position, limit)` returns at most `limit` events above `position`, ascending; `highestPosition` lets a consumer advance past outcome types that are not sent to 2.08 (Q13-A-2); a rolled-back allocation leaves no event; each event carries the kind, student, record type and reference of Q13-A-2 and Q13-A-3 and no reason or personal data; a read while another transaction holds the outcome-sequence lock returns at once (snapshot, no lock).
+- [X] T086 [US9] Race test: two allocations commit in the opposite order of the reads of a polling consumer; the consumer never skips a committed event (DM-3, the commit-order sequence of DM-16).
+- [X] T087 [US9] `accommodation.infrastructure.notification.AccommodationOutcomeFeedAdapter implements AccommodationOutcomeFeed`, reading `assignment_outcome` through a focused read repository and mapping `outcome_type` to 2.08's kinds as Q13-A-2 decides; `// TRACE: US-S2-F14-009 AC-S2-F14-009-04`.
+- [X] T088 [US9] Consumer test: `ManageNoticeHandler#poll(RESIDENCY, …)` on a committed allocation creates one ROOM_ALLOCATED notice for the student, and a second poll creates none (event id deduplication). Registry: CODE and TC links for 009-04, `in_progress` until S4 to S6 write their outcomes; `implemented` only once every outcome the AC lists is written and proved.
+  - **2026-12-30:** T085 to T088 done by A (record 22 D-2) on `feat/s2-f17-real-producer-acceptance`: `AccommodationOutcomeFeedAdapter`, `AssignmentOutcomeReadRepositoryAdapter`, and `AccommodationOutcomeFeedIT` (contract, skipped types, rollback, no lock either way, concurrent commits never show a reader a hole, and 2.08's poller: one notice per outcome and owner, none on a re-read). 009-04 is not in the registry yet, so its links wait for that entry; D reviews the feed.
 
 ---
 
@@ -723,7 +724,7 @@ Both ACs are `blocked` and have no `approval_ref`. **No remaining code task of t
 
 ## Phase 14: S5, clearance and its review items, 2026-12-30
 
-**Status: tasks written, no code.** The questions Q17-* below are open.
+**Status: on `main` since 2026-12-30 (PR #260).** The questions Q17-* below are answered ([DEC18]).
 
 **ACs:** 006-03, 006-04, 006-05, 006-07 and 006-08; 009-01 to 009-03 for the new endpoints and writes. It also proves the finance part of 006-02. It adds no route to finalize or hold a clearance ([DEC3] BA-8).
 
@@ -789,6 +790,7 @@ Both ACs are `blocked` and have no `approval_ref`. **No remaining code task of t
 - [x] T138 Full check: `./mvnw spotless:apply`, `./mvnw -B clean verify` with Docker, and `trace.py validate --strict`.
   - **2026-12-30:** passed in CI on `761c99f4`: 770 unit tests, 1,251 integration tests, SpotBugs with 0 findings.
 - [x] T139 `RealReadinessClearanceIT` on C's implementation, with no double: an unpaid invoice, its payment, FINAL, then a later charge that raises one item; a month with only a held place ends as `NO_CHARGE` and does not block ([DEC16] R-2). The setting `dms.accommodation.clearance.enabled=true` waits for T123, because a merge deploys.
+  - **2026-12-30, A under record 31 (branch `feat/s2-f14-clearance-real-readiness`, after #260 merged):** `RealReadinessClearanceIT` also proves, on the real query, ledger and feed: not-yet-due debt blocks and another invoice's credit does not clear it; an inconsistent finance source blocks; a reference captured before a receipt is never read as clear; a receipt posted through C's `ReceiptPosting` (#270) or a charge issued while the evaluation waits on the billing guard is seen by it; FC-2 (the evaluation waits on the `student` row before it takes the per-student key or the guard); a replayed feed raises no second item; staff see only the categories and the reference time. A refusal of the query (C-10 v1 §2) now counts as `FINANCE_INCOMPLETE` and the feed moves on (`FinanceFeedIT`); `ManageClearanceHandler` takes the query bean directly, and `ClearanceJobsWiringIT` starts the application with the jobs on and the real query bean. Tests TC-S2-F14-006-800 to 809.
   - The finance rows of the test are synthetic, but posted and published by C's own writer. C's preparation of `NO_CHARGE` for a held month is C's to prove.
   - D passes the window of the stay (`ClearanceReadRepository#startOf` to `closedAt`). A stay that ended the moment it began has no residency and C refuses it (R-2), so D does not ask: the clearance stays PENDING as `FINANCE_INCOMPLETE` and the feed goes on. Staff can only reverse such a departure.
 
@@ -814,3 +816,12 @@ The user confirmed these defaults for D on 2026-12-30 ([DEC17]). Later that day 
 | Q17-FE-1 | Frontend lead | The DTOs of T-17 to T-19 | As T124 proposes |
 | Q17-A-1 | A | The operation `CLEARANCE_REVIEW_RESOLVE` in A's catalog | D adds it in its own commit, A reviews |
 | Q17-A-2 | A | The three audit events, their target `CLEARANCE` and the scope rule | As in T136 |
+
+---
+
+## Phase 15: 008-03, the current room for the student home, 2026-12-30
+
+**ACs:** 008-03. It stays `blocked`: the PO has not accepted it, and A has not changed the `StudentHome` response (OPEN-11).
+
+- [X] T140 [US8] `CurrentRoomProviderAdapter` implements `student.contract.CurrentRoomProvider` (C-07): the room of a CHECKED_IN assignment, also past its expected end, else of an ALLOCATED one whose dates include today. It is off by default (`dms.accommodation.current-room.enabled`), so `GET /api/me/home` still answers `UNASSIGNED` ([DEC5] A-3): `CurrentRoomProviderAdapterIT`.
+- [ ] T141 A turns the adapter on in the change that adds the new `StudentHome.room` values, with a test of `GET /api/me/home` on a real assignment. Registry: 008-03 with its links, once the PO accepts it.
