@@ -34,10 +34,10 @@ Tests first, one Vitest test per AC named with its ID. No code before T001 to T0
 
 ## Phase 4: Prepare and issue (US-006, US-007)
 
-- [ ] T015 [US6] Tests AC-S2-F27-006-01 to 006-05 in `features/finance/prepare.test.tsx`
-- [ ] T016 [US7] Tests AC-S2-F27-007-01 to 007-04 in `features/finance/issue.test.tsx`
-- [ ] T017 [US6] `MonthClosePage.tsx`, `StudentPicker.tsx`, `BatchReview.tsx`, `CalculationDetails.tsx` with mocks
-- [ ] T018 [US7] Issue bar, confirm dialog and result links
+- [x] T015 [US6] Tests AC-S2-F27-006-01 to 006-05 in `features/finance/prepare.test.tsx`
+- [x] T016 [US7] Tests AC-S2-F27-007-01 to 007-04 in `features/finance/issue.test.tsx`
+- [x] T017 [US6] `MonthClosePage.tsx`, `StudentPicker.tsx`, `BatchReview.tsx`, `CalculationDetails.tsx` with mocks
+- [x] T018 [US7] Issue bar, confirm dialog and result links
 
 ## Phase 5: Invoices (US-008)
 

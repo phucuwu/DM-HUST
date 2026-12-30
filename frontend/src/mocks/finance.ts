@@ -1,4 +1,4 @@
-import type { ImportRow, Meter, MeterAssignment, Reading, Tariff } from '../api/types'
+import type { BillingBatch, ChargeLine, ImportRow, Invoice, Meter, MeterAssignment, Reading, Tariff } from '../api/types'
 import { ROOM_B5_305 } from './housing'
 
 // Finance data behind the mock API (S2-F27). Rebuilt by resetFinance().
@@ -31,7 +31,14 @@ export interface MockImport {
   values: { meterId: string; observedAt: string; registerValue: string; unit: string }[]
 }
 
+export type MockInvoice = Omit<Invoice, 'financialReference'>
+
 export interface FinanceData {
+  batches: BillingBatch[]
+  invoices: MockInvoice[]
+  // Students the next preparation cannot complete, or has nothing to charge.
+  incomplete: string[]
+  noCharge: string[]
   imports: MockImport[]
   // Every revision of every reading, oldest first.
   readings: Reading[]
@@ -49,6 +56,32 @@ export interface FinanceData {
 export const financeData = {} as FinanceData
 
 export const mockNow = () => (financeData.clock ? new Date(financeData.clock) : new Date())
+
+// Fixed amounts: the mock never calculates money.
+export function mockLines(billingMonth: string): ChargeLine[] {
+  const [year, month] = billingMonth.split('-').map(Number)
+  const periodStart = new Date(Date.UTC(year, month - 1, 1) - 7 * 3_600_000).toISOString()
+  const periodEnd = new Date(Date.UTC(year, month, 1) - 7 * 3_600_000).toISOString()
+  const shared = { periodStart, periodEnd, residentBillableNights: 30, actualMonthDays: 30, roundingAdjustmentVnd: '0', roundingRuleVersion: 'S2-F15-VND-HALFUP-LR-UUID-BYTE-V1' }
+  return [
+    {
+      id: crypto.randomUUID(),
+      roomId: ROOM_B5_305,
+      serviceMonth: billingMonth,
+      kind: 'RENT',
+      amountVnd: '350000',
+      calculation: { ...shared, unit: 'resident-night', quantity: '30', unitRateVnd: '350000', roomBillableNights: null, roomConsumption: null, roundedRoomChargeVnd: null, exactAmountVnd: { numerator: '350000', denominator: '1' } },
+    },
+    {
+      id: crypto.randomUUID(),
+      roomId: ROOM_B5_305,
+      serviceMonth: billingMonth,
+      kind: 'ELECTRICITY',
+      amountVnd: '88700',
+      calculation: { ...shared, unit: 'kWh', quantity: '118.25', unitRateVnd: '3000.5', roomBillableNights: 120, roomConsumption: '118.25', roundedRoomChargeVnd: '354809', exactAmountVnd: { numerator: '354809', denominator: '4' } },
+    },
+  ]
+}
 
 export function resetFinance() {
   financeData.clock = null
@@ -69,6 +102,10 @@ export function resetFinance() {
   ]
   financeData.evidence = []
   financeData.imports = []
+  financeData.batches = []
+  financeData.invoices = []
+  financeData.incomplete = []
+  financeData.noCharge = []
   financeData.readings = []
 }
 

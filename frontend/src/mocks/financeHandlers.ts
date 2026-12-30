@@ -1,6 +1,6 @@
 import { http, HttpResponse, type HttpHandler } from 'msw'
-import type { ImportRow } from '../api/types'
-import { financeData, mockNow, type MockImport } from './finance'
+import type { BillingBatch, ImportRow } from '../api/types'
+import { financeData, mockLines, mockNow, type MockImport } from './finance'
 import { currentAccount, mockState } from './state'
 
 // Follows the controllers of modules/finance (statuses, closed bodies, replay, revisions). Mock only.
@@ -165,7 +165,81 @@ function stage(body: { sourceReference: string; rows?: SourceRow[] }) {
   return summaryOf(staged)
 }
 
+const today = () => new Date(mockNow().getTime() + 7 * 3_600_000).toISOString().slice(0, 10)
+const batchOf = (batchId: string) => financeData.batches.find((b) => b.id === batchId) ?? missing()
+
+function prepare(body: { billingMonth: string; studentAccountIds: string[] }) {
+  const ids = body.studentAccountIds
+  if (!Array.isArray(ids) || ids.length === 0 || ids.length > 250 || new Set(ids).size !== ids.length) invalid('studentAccountIds')
+  if (!/^\d{4}-\d{2}-01$/.test(body.billingMonth) || body.billingMonth.slice(0, 7) >= today().slice(0, 7)) invalid('billingMonth')
+  const batch: BillingBatch = {
+    id: crypto.randomUUID(),
+    billingMonth: body.billingMonth,
+    revision: crypto.randomUUID(),
+    preparedAt: mockNow().toISOString(),
+    stale: false,
+    ready: ids.every((id) => !financeData.incomplete.includes(id)),
+    cases: ids.map((studentAccountId) => {
+      const complete = !financeData.incomplete.includes(studentAccountId)
+      const free = financeData.noCharge.includes(studentAccountId)
+      return {
+        studentAccountId,
+        state: 'PREVIEW',
+        complete,
+        lines: complete && !free ? mockLines(body.billingMonth) : [],
+        totalVnd: !complete ? null : free ? '0' : '438700',
+        reasons: complete ? [] : ['MISSING_READING'],
+      }
+    }),
+  }
+  financeData.batches.push(batch)
+  return batch
+}
+
+function issue(body: { expectedRevision: string; dueDate: string }, { batchId }: Record<string, string>) {
+  const batch = batchOf(batchId)
+  if (batch.stale || body.expectedRevision !== batch.revision) conflict('REVISION_CONFLICT')
+  if (!batch.ready) conflict('BILLING_BATCH_NOT_READY')
+  if (body.dueDate < today()) invalid('dueDate')
+  const invoiceIds: string[] = []
+  const noChargeResultIds: string[] = []
+  for (const c of batch.cases) {
+    if (c.state !== 'PREVIEW') conflict('REVISION_CONFLICT')
+    if (c.totalVnd === '0') {
+      c.state = 'NO_CHARGE'
+      noChargeResultIds.push(crypto.randomUUID())
+      continue
+    }
+    c.state = 'ISSUED'
+    const id = crypto.randomUUID()
+    invoiceIds.push(id)
+    financeData.invoices.push({
+      id,
+      studentAccountId: c.studentAccountId,
+      billingMonth: batch.billingMonth,
+      reference: `HD-${batch.billingMonth.slice(0, 7)}-${String(financeData.invoices.length + 1).padStart(4, '0')}`,
+      issuedAt: mockNow().toISOString(),
+      dueDate: body.dueDate,
+      originalTotalVnd: c.totalVnd!,
+      netAdjustmentsVnd: '0',
+      netReceiptsVnd: '0',
+      outstandingVnd: c.totalVnd,
+      creditVnd: '0',
+      complete: true,
+      revision: '1',
+      lines: c.lines,
+      knownAmounts: { netAdjustmentsVnd: '0', netReceiptsVnd: '0', outstandingVnd: c.totalVnd, creditVnd: '0' },
+      completenessReasons: [],
+    })
+  }
+  batch.revision = crypto.randomUUID()
+  return { batchId, revision: batch.revision, invoiceIds, noChargeResultIds }
+}
+
 export const financeHandlers: HttpHandler[] = [
+  command<{ billingMonth: string; studentAccountIds: string[] }>('/billing-batches', 201, ['requestId', 'billingMonth', 'studentAccountIds'], prepare),
+  read('/billing-batches/:batchId', ({ batchId }) => batchOf(batchId)),
+  command<{ expectedRevision: string; dueDate: string }>('/billing-batches/:batchId/issue', 200, ['requestId', 'expectedRevision', 'dueDate'], issue),
   http.get('/api/finance/evidence/:evidenceId/content', ({ request, params }) => {
     const no = denied(request)
     if (no) return no
