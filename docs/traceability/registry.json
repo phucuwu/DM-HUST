@@ -21891,7 +21891,7 @@
       "story_id": "US-S2-F14-009",
       "kind": "audit",
       "given_when_then": "Given any successful 2.05 write (allocation, skip record, check-in, transfer, cancellation request, withdrawal or decision, staff cancellation, checkout, correction, clearance change), when it commits, then one audit entry in the same transaction records actor, action, affected records, old and new values, reason when given, and effective and recorded times. A refused write changes no business record and leaves only its REJECTED audit entry.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint2/05-approval-record-s2-f14.md#po-1-accepted-acceptance-criteria",
@@ -21912,7 +21912,7 @@
           "locator": "## 1 Conventions"
         }
       ],
-      "notes": "Audit trail of NOT §2.4 and the ERD §1 convention. No BR covers 2.05 audit: BR-AUTH-205 and BR-RM-38 cover account and room operations only. A refused write is a 409 business-rule refusal; 400, 401, 403 and 404 write no audit row (17-approval-record-s2-f14.md, Q7-BA-2). A agreed to the events and targets (records 26 and 33). Linked tests cover cancellation requests and decisions, staff cancellation, check-in, transfer, checkout, correction and clearance; in progress because no linked test covers the allocation, the skip record and the reversals."
+      "notes": "Audit trail of NOT §2.4 and the ERD §1 convention. No BR covers 2.05 audit: BR-AUTH-205 and BR-RM-38 cover account and room operations only. A refused write is a 409 business-rule refusal; 400, 401, 403 and 404 write no audit row (17-approval-record-s2-f14.md, Q7-BA-2). A agreed to the events and targets (records 26 and 33). Linked tests cover every write the AC names: StaffWriteAuditIT the allocation with its skips, arrival, transfer, continuation, checkout, staff cancellation, decisions and reversals; the others the student requests, corrections and clearance changes."
     },
     {
       "id": "AC-S2-F17-001-02",
@@ -35849,6 +35849,338 @@
       "symbol": "AccommodationOutcomeFeedAdapter#linkType",
       "ac_ids": [
         "AC-S2-F17-008-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1691",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/payment/ManagePaymentActionHandler.java",
+      "symbol": "ManagePaymentActionHandler#post",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1692",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PaymentActionReadRepositoryAdapter.java",
+      "symbol": "PaymentActionReadRepositoryAdapter#receiptStudent",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1693",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PaymentActionReadRepositoryAdapter.java",
+      "symbol": "PaymentActionReadRepositoryAdapter#receiptOfAction",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1694",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PaymentActionWriteRepositoryAdapter.java",
+      "symbol": "PaymentActionWriteRepositoryAdapter#lockParents",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1695",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PaymentActionWriteRepositoryAdapter.java",
+      "symbol": "PaymentActionWriteRepositoryAdapter#lockReceipt",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1696",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PaymentActionWriteRepositoryAdapter.java",
+      "symbol": "PaymentActionWriteRepositoryAdapter#record",
+      "ac_ids": [
+        "AC-S2-F15-008-01",
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1631",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchController.java",
+      "symbol": "FinanceBillingBatchController#prepare",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1632",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchController.java",
+      "symbol": "FinanceBillingBatchController#prepare",
+      "ac_ids": [
+        "AC-S2-F15-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1633",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchController.java",
+      "symbol": "FinanceBillingBatchController#prepare",
+      "ac_ids": [
+        "AC-S2-F15-006-01",
+        "AC-S2-F15-006-02",
+        "AC-S2-F15-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1634",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchController.java",
+      "symbol": "FinanceBillingBatchController#read",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1635",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchController.java",
+      "symbol": "FinanceBillingBatchController#read",
+      "ac_ids": [
+        "AC-S2-F15-006-02",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1636",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchController.java",
+      "symbol": "FinanceBillingBatchController#issue",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1637",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchController.java",
+      "symbol": "FinanceBillingBatchController#issue",
+      "ac_ids": [
+        "AC-S2-F15-001-02",
+        "AC-S2-F15-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1638",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchController.java",
+      "symbol": "FinanceBillingBatchController#issue",
+      "ac_ids": [
+        "AC-S2-F15-006-01",
+        "AC-S2-F15-006-02",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1639",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchController.java",
+      "symbol": "FinanceBillingBatchController#issue",
+      "ac_ids": [
+        "AC-S2-F15-006-03"
+      ],
+      "br_ids": [
+        "BR-RT-03",
+        "BR-RM-55"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1640",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchController.java",
+      "symbol": "FinanceBillingBatchController#issue",
+      "ac_ids": [
+        "AC-S2-F15-006-05",
+        "AC-S2-F15-006-06"
+      ],
+      "br_ids": [
+        "BR-S2-NOT-01"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1641",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageBillingBatchHandler.java",
+      "symbol": "ManageBillingBatchHandler#prepare",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1642",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageBillingBatchHandler.java",
+      "symbol": "ManageBillingBatchHandler#prepare",
+      "ac_ids": [
+        "AC-S2-F15-001-02",
+        "AC-S2-F15-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1643",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageBillingBatchHandler.java",
+      "symbol": "ManageBillingBatchHandler#prepare",
+      "ac_ids": [
+        "AC-S2-F15-006-01",
+        "AC-S2-F15-006-02",
+        "AC-S2-F15-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1644",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageBillingBatchHandler.java",
+      "symbol": "ManageBillingBatchHandler#issue",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1645",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageBillingBatchHandler.java",
+      "symbol": "ManageBillingBatchHandler#issue",
+      "ac_ids": [
+        "AC-S2-F15-001-02",
+        "AC-S2-F15-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1646",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageBillingBatchHandler.java",
+      "symbol": "ManageBillingBatchHandler#issue",
+      "ac_ids": [
+        "AC-S2-F15-006-01",
+        "AC-S2-F15-006-02",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1647",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageBillingBatchHandler.java",
+      "symbol": "ManageBillingBatchHandler#issue",
+      "ac_ids": [
+        "AC-S2-F15-006-03"
+      ],
+      "br_ids": [
+        "BR-RT-03",
+        "BR-RM-55"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1648",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageBillingBatchHandler.java",
+      "symbol": "ManageBillingBatchHandler#issue",
+      "ac_ids": [
+        "AC-S2-F15-006-05",
+        "AC-S2-F15-006-06"
+      ],
+      "br_ids": [
+        "BR-S2-NOT-01"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1649",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadBillingBatchHandler.java",
+      "symbol": "ReadBillingBatchHandler#read",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1650",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadBillingBatchHandler.java",
+      "symbol": "ReadBillingBatchHandler#read",
+      "ac_ids": [
+        "AC-S2-F15-006-02",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1651",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/BillingBatchProjection.java",
+      "symbol": "BillingBatchProjection#project",
+      "ac_ids": [
+        "AC-S2-F15-006-02",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1652",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/BillingBatchReadRepositoryAdapter.java",
+      "symbol": "BillingBatchReadRepositoryAdapter#find",
+      "ac_ids": [
+        "AC-S2-F15-006-02",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1653",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/BillingBatchWriteRepositoryAdapter.java",
+      "symbol": "BillingBatchWriteRepositoryAdapter#save",
+      "ac_ids": [
+        "AC-S2-F15-006-02",
+        "AC-S2-F15-006-05"
       ],
       "br_ids": []
     }
@@ -55130,6 +55462,427 @@
       "method": "rowsNameTheStudentsIdAndNameAndTheReferenceDefaultsToNow",
       "ac_ids": [
         "AC-S2-F17-006-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-880",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/PaymentActionPostingIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.PaymentActionPostingIT",
+      "method": "confirmReverseAndMoveRecordOneActionEachAndOldReferencesReproduceOldBalances",
+      "ac_ids": [
+        "AC-S2-F15-008-01",
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-881",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/PaymentActionPostingIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.PaymentActionPostingIT",
+      "method": "aReplayReturnsTheOriginalResultWithoutASecondActionAndAChangedPayloadConflicts",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-882",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/PaymentActionPostingIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.PaymentActionPostingIT",
+      "method": "aStaleRevisionAnUnknownReceiptOrAConfirmationBeyondTheReceiptIsRefusedWithNoRows",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-883",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/PaymentActionPostingIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.PaymentActionPostingIT",
+      "method": "overReversalAndAWrongInvoiceMoveAreRefusedWithNoRows",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-884",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/PaymentActionPostingIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.PaymentActionPostingIT",
+      "method": "aRollbackAfterPublishLeavesLedgerOutcomesCountersRequestsAndActionsUnchanged",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-885",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/PaymentActionPostingIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.PaymentActionPostingIT",
+      "method": "theStudentParentIsLockedBeforeAnyFinanceTier",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-886",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/PaymentActionPostingIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.PaymentActionPostingIT",
+      "method": "aReceiptRacingAnAdjustmentSerializesOnTheInvoiceAndEveryCutStaysReconciled",
+      "ac_ids": [
+        "AC-S2-F15-008-01",
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-887",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/PaymentActionPostingIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.PaymentActionPostingIT",
+      "method": "aReceiptLedgerRowWithoutItsActionMakesTheInvoiceInconsistentFromItsCutOn",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-888",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/PaymentActionPostingIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.PaymentActionPostingIT",
+      "method": "anActionWithoutItsLedgerRowOrWithAnotherAmountMakesTheInvoiceInconsistent",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-889",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/PaymentActionPostingIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.PaymentActionPostingIT",
+      "method": "actionAndReceiptRowsAreImmutable",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-811",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceBillingBatchHttpIT",
+      "method": "aReadyBatchIsPreparedReadByAnyFinanceActorAndIssuedAsOneOriginalInvoicePerStudentMonth",
+      "ac_ids": [
+        "AC-S2-F15-006-03",
+        "AC-S2-F15-001-02"
+      ],
+      "br_ids": [
+        "BR-RT-03",
+        "BR-RM-55"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-006-812",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceBillingBatchHttpIT",
+      "method": "aMonthIsPreparedOnlyAfterItEndsAndTheDueDateCannotPrecedeIssuance",
+      "ac_ids": [
+        "AC-S2-F15-006-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-813",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceBillingBatchHttpIT",
+      "method": "oneIncompleteCaseBlocksTheWholeSelectedBatchWithItsExceptionDetails",
+      "ac_ids": [
+        "AC-S2-F15-006-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-814",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceBillingBatchHttpIT",
+      "method": "aBatchMadeStaleByANewerPreparationOrByChangedSourcesIsRejectedUntilPreparedAgain",
+      "ac_ids": [
+        "AC-S2-F15-006-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-815",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceBillingBatchHttpIT",
+      "method": "aCompleteZeroMonthIsRetainedAsNoChargeWithoutAnInvoiceAndFoundAgainByARerun",
+      "ac_ids": [
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-816",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceBillingBatchHttpIT",
+      "method": "replaysKeepTheBatchAnInterruptedIssueLeavesNothingAndConcurrentIssuesIssueOnce",
+      "ac_ids": [
+        "AC-S2-F15-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-817",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceBillingBatchHttpIT",
+      "method": "aRecordedIssuanceIsPublishedOnceAndARefusedOneNotAtAll",
+      "ac_ids": [
+        "AC-S2-F15-006-06"
+      ],
+      "br_ids": [
+        "BR-S2-NOT-01"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-006-818",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceBillingBatchHttpIT",
+      "method": "onlyAnActiveFinanceActorReadsOrWritesAndUnsafeCallsNeedTheCsrfToken",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03",
+        "AC-S2-F15-001-05"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-006-819",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/BillingBatchSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.BillingBatchSchemaIT",
+      "method": "freshSchemaKeepsOneImmutableBatchPerRequestAndCasesBoundToTheirResultRevision",
+      "ac_ids": [
+        "AC-S2-F15-006-02",
+        "AC-S2-F15-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-825",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/BillingBatchSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.BillingBatchSchemaIT",
+      "method": "upgradingAnExistingFinanceDatabaseKeepsItsRowsAndAppliesEachChangesetOnce",
+      "ac_ids": [
+        "AC-S2-F15-006-05",
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-826",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageBillingPrepareHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.ManageBillingPrepareHandlerTest",
+      "method": "retainsOneBatchWithItsCasesBeforeCompletingAndAReplayKeepsTheBatchId",
+      "ac_ids": [
+        "AC-S2-F15-006-02",
+        "AC-S2-F15-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-827",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceBillingBatchHttpIT",
+      "method": "aBatchWhoseIssuedResultWasReopenedShowsItsCurrentPreviewAndIsStale",
+      "ac_ids": [
+        "AC-S2-F15-006-02",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-800",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/RealReadinessClearanceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.RealReadinessClearanceIT",
+      "method": "debtNotYetDueBlocksAndACreditOnAnotherInvoiceDoesNotClearIt",
+      "ac_ids": [
+        "AC-S2-F14-006-03",
+        "AC-S2-F15-009-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-801",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/RealReadinessClearanceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.RealReadinessClearanceIT",
+      "method": "anInconsistentFinanceSourceKeepsTheClearancePending",
+      "ac_ids": [
+        "AC-S2-F14-006-03",
+        "AC-S2-F15-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-802",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/RealReadinessClearanceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.RealReadinessClearanceIT",
+      "method": "aReferenceTakenBeforeAReceiptNeverReadsAsClear",
+      "ac_ids": [
+        "AC-S2-F14-006-03",
+        "AC-S2-F15-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-803",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/RealReadinessClearanceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.RealReadinessClearanceIT",
+      "method": "aReceiptPostedWhileTheEvaluationWaitsIsSeenByIt",
+      "ac_ids": [
+        "AC-S2-F14-006-03",
+        "AC-S2-F14-006-04",
+        "AC-S2-F15-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-804",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/RealReadinessClearanceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.RealReadinessClearanceIT",
+      "method": "aChargeIssuedWhileTheEvaluationWaitsKeepsItPending",
+      "ac_ids": [
+        "AC-S2-F14-006-03",
+        "AC-S2-F15-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-805",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/RealReadinessClearanceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.RealReadinessClearanceIT",
+      "method": "theEvaluationTakesTheStudentRowBeforeItsKeyAndTheGuard",
+      "ac_ids": [
+        "AC-S2-F14-006-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-806",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/RealReadinessClearanceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.RealReadinessClearanceIT",
+      "method": "aReplayedFeedRaisesNoSecondItem",
+      "ac_ids": [
+        "AC-S2-F14-006-04",
+        "AC-S2-F14-006-07",
+        "AC-S2-F15-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-807",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/RealReadinessClearanceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.RealReadinessClearanceIT",
+      "method": "staffSeeOnlyTheCategoriesAndTheReferenceTime",
+      "ac_ids": [
+        "AC-S2-F14-006-05",
+        "AC-S2-F15-009-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-808",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/FinanceFeedIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.FinanceFeedIT",
+      "method": "aRefusedQuestionKeepsTheClearancePendingAndMovesTheFeedOn",
+      "ac_ids": [
+        "AC-S2-F14-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-809",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/ClearanceJobsWiringIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.ClearanceJobsWiringIT",
+      "method": "theJobsStartOnFinancesRealReadinessQuery",
+      "ac_ids": [
+        "AC-S2-F14-006-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-009-22",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/StaffWriteAuditIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.StaffWriteAuditIT",
+      "method": "anAllocationAndTheCandidatesItSkippedAreOneEntry",
+      "ac_ids": [
+        "AC-S2-F14-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-009-23",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/StaffWriteAuditIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.StaffWriteAuditIT",
+      "method": "anArrivalAMoveAndADepartureShowBothSidesAndBothTimes",
+      "ac_ids": [
+        "AC-S2-F14-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-009-24",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/StaffWriteAuditIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.StaffWriteAuditIT",
+      "method": "aCancellationAndADecisionShowWhatBecameOfTheAssignment",
+      "ac_ids": [
+        "AC-S2-F14-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-009-25",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/StaffWriteAuditIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.StaffWriteAuditIT",
+      "method": "aContinuationAndItsReversalShowBothStayPeriods",
+      "ac_ids": [
+        "AC-S2-F14-009-03",
+        "AC-S2-F14-007-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-009-26",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/StaffWriteAuditIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.StaffWriteAuditIT",
+      "method": "everyKindOfReversalNamesTheEventItUndoesAndTheValuesItRestores",
+      "ac_ids": [
+        "AC-S2-F14-009-03",
+        "AC-S2-F14-007-04",
+        "AC-S2-F14-007-05",
+        "AC-S2-F14-007-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-009-27",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/StaffWriteAuditIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.StaffWriteAuditIT",
+      "method": "aRefusedAllocationLeavesOnlyItsRejectedEntry",
+      "ac_ids": [
+        "AC-S2-F14-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-009-28",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/StaffWriteAuditIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.StaffWriteAuditIT",
+      "method": "aRefusedReversalLeavesOnlyItsRejectedEntry",
+      "ac_ids": [
+        "AC-S2-F14-009-03"
       ],
       "br_ids": []
     }

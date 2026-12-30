@@ -28,6 +28,7 @@ import vn.edu.hust.dmhust.modules.finance.contract.ReceiptPostingCommand.Trusted
 import vn.edu.hust.dmhust.modules.finance.domain.*;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.*;
 import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.MonthResultWriteRepositoryAdapter;
+import vn.edu.hust.dmhust.modules.finance.support.PaymentActionTestRows;
 import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
 import vn.edu.hust.dmhust.modules.notification.application.notice.ManageNoticeHandler;
 import vn.edu.hust.dmhust.modules.notification.domain.NoticeSource;
@@ -507,8 +508,23 @@ class ReceiptPostingIT {
         result.ledgerRevision());
   }
 
+  /**
+   * Posts in one transaction and, when the simulated F16 lock ran (not a replay), records the F16
+   * action row that the posted balance reconciles with (P-6, record 31).
+   */
   private PostingResult post(ReceiptPostingCommand command, ReceiptLock lock) {
-    return tx.execute(s -> posting.apply(command, lock));
+    return tx.execute(s -> {
+      var locked = new boolean[1];
+      var result =
+          posting.apply(
+              command,
+              (receipt, revision) -> {
+                lock.lockAndRecheck(receipt, revision);
+                locked[0] = true;
+              });
+      if (locked[0]) PaymentActionTestRows.record(jdbc, command, result);
+      return result;
+    });
   }
 
   private void refused(ReceiptPostingCommand command, String code) {

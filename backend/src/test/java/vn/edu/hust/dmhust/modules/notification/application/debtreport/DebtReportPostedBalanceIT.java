@@ -34,6 +34,7 @@ import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.Evi
 import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.PostedBalanceQueryAdapter;
 import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.PostedBalanceReadRepositoryAdapter;
 import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.PublicationWriteRepositoryAdapter;
+import vn.edu.hust.dmhust.modules.finance.support.PaymentActionTestRows;
 import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
 import vn.edu.hust.dmhust.modules.identity.contract.Operation;
 import vn.edu.hust.dmhust.modules.identity.contract.Permissions;
@@ -312,6 +313,7 @@ class DebtReportPostedBalanceIT {
                   actor)),
           List.of(),
           when);
+      PaymentActionTestRows.mirrorLedger(jdbc, invoice);
     });
   }
 
