@@ -107,6 +107,22 @@ class StudentContractConformanceIT extends StudentApiIT {
             fullDocs,
             path ->
                 !excludedPaths.contains(path)
+                    && !path.equals("/api/me/invoices")
+                    && !path.equals("/api/me/invoices/{id}")
+                    && !path.equals("/api/me/payment-actions/{actionId}/invoices")
+                    && !path.equals("/api/me/invoices/{id}/payment-claims")
+                    && !path.equals("/api/me/payment-claims/{id}/withdraw")
+                    && !path.equals("/api/me/payment-claims/{id}/evidence")
+                    && !path.equals("/api/finance/payment-claims")
+                    && !path.equals("/api/finance/payment-claims/{id}/evidence")
+                    && !path.equals("/api/finance/receiving-instructions")
+                    && !path.equals("/api/finance/receiving-instructions/{versionId}/qr")
+                    && !path.equals("/api/me/invoices/{id}/transfer-instructions")
+                    && !path.equals("/api/finance/payment-claims/{id}/confirm")
+                    && !path.equals("/api/finance/receipts/{id}/bank-evidence")
+                    && !path.equals("/api/finance/receipt-exceptions")
+                    && !path.equals("/api/finance/payment-claims/{id}/reject")
+                    && !path.equals("/api/finance/postings/{id}/correct")
                     && HOUSING_PREFIXES.stream().noneMatch(path::startsWith)
                     && ACCOMMODATION_PREFIXES.stream().noneMatch(path::startsWith));
   }

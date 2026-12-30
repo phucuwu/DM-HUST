@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TRACE: US-S2-F16-004 AC-S2-F16-004-01 AC-S2-F16-004-02 AC-S2-F16-004-03 AC-S2-F16-004-04 BR-S2-PAY-01 BR-S2-PAY-02 -->
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+ xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+ xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+  <changeSet id="finance-create-bank-receipt" author="dms-finance">
+    <sql>
+      CREATE TABLE finance_bank_receipt (
+        id uuid PRIMARY KEY,
+        receiving_account_id uuid NOT NULL REFERENCES finance_receiving_account(id),
+        canonical_bank_id text COLLATE "C" NOT NULL,
+        received_date date NOT NULL,
+        received_at timestamptz(6),
+        credited_amount_vnd numeric(28,0) NOT NULL CHECK (
+          credited_amount_vnd &gt; 0 AND credited_amount_vnd &lt; 10000000000000000000000000000),
+        bank_extract bytea NOT NULL CHECK (octet_length(bank_extract) BETWEEN 1 AND 5000000),
+        verified_by uuid NOT NULL REFERENCES user_account(id),
+        verified_at timestamptz(6) NOT NULL,
+        CONSTRAINT uq_finance_bank_receipt_identity UNIQUE (receiving_account_id, canonical_bank_id),
+        CONSTRAINT ck_finance_bank_receipt_identity
+          CHECK (length(btrim(canonical_bank_id)) &gt; 0 AND octet_length(canonical_bank_id) &lt;= 2048),
+        CONSTRAINT ck_finance_bank_receipt_received_date
+          CHECK (received_at IS NULL OR timezone('Asia/Ho_Chi_Minh',received_at)::date = received_date)
+      )
+    </sql>
+  </changeSet>
+  <changeSet id="finance-create-receipt-exception" author="dms-finance">
+    <sql>
+      CREATE TABLE finance_receipt_exception (
+        id uuid PRIMARY KEY,
+        kind varchar(24) NOT NULL CHECK (kind IN ('UNCLAIMED','AMBIGUOUS','SPLIT','UNVERIFIED_ID','UNVERIFIED_AMOUNT','REVERSED')),
+        reason text NOT NULL CHECK (length(btrim(reason)) &gt; 0),
+        claim_id uuid REFERENCES finance_payment_claim(id),
+        receipt_id uuid REFERENCES finance_bank_receipt(id),
+        receiving_account_id uuid REFERENCES finance_receiving_account(id),
+        canonical_bank_id text COLLATE "C",
+        received_date date,
+        received_at timestamptz(6),
+        credited_currency text,
+        credited_amount numeric CHECK (credited_amount &gt;= 0 AND credited_amount &lt; 'Infinity'::numeric),
+        bank_extract bytea NOT NULL CHECK (octet_length(bank_extract) BETWEEN 1 AND 5000000),
+        opened_by uuid NOT NULL REFERENCES user_account(id),
+        opened_at timestamptz(6) NOT NULL,
+        CONSTRAINT ck_finance_receipt_exception_received_date CHECK (
+          received_at IS NULL OR (received_date IS NOT NULL AND timezone('Asia/Ho_Chi_Minh',received_at)::date = received_date))
+      )
+    </sql>
+  </changeSet>
+  <changeSet id="finance-create-receipt-exception-resolution" author="dms-finance">
+    <sql>
+      CREATE TABLE finance_receipt_exception_resolution (
+        exception_id uuid PRIMARY KEY REFERENCES finance_receipt_exception(id),
+        receipt_id uuid NOT NULL REFERENCES finance_bank_receipt(id),
+        resolved_by uuid NOT NULL REFERENCES user_account(id),
+        resolved_at timestamptz(6) NOT NULL
+      )
+    </sql>
+  </changeSet>
+  <!-- Extends the action table of 023 (payment-action-minimal-v1 §1). Rows without a claim stay valid.
+       invoice_id is the invoice the action leaves its claim on: the target, or the source of a REVERSE. -->
+  <changeSet id="finance-extend-payment-posting-action" author="dms-finance">
+    <sql>
+      ALTER TABLE finance_payment_posting_action
+        ADD COLUMN claim_id uuid,
+        ADD COLUMN reason text,
+        ADD COLUMN invoice_id uuid GENERATED ALWAYS AS (COALESCE(target_invoice_id,source_invoice_id)) STORED,
+        ADD CONSTRAINT fk_finance_payment_posting_invoice_claim FOREIGN KEY (invoice_id,claim_id)
+          REFERENCES finance_payment_claim(invoice_id,id),
+        ADD CONSTRAINT ck_finance_payment_posting_claim CHECK (
+          (claim_id IS NULL AND reason IS NULL)
+          OR (claim_id IS NOT NULL AND kind = 'CONFIRM' AND reason IS NULL)
+          OR (claim_id IS NOT NULL AND kind IN ('REVERSE','MOVE') AND reason IS NOT NULL
+              AND length(btrim(reason)) &gt; 0))
+    </sql>
+  </changeSet>
+  <changeSet id="finance-create-active-receipt-posting" author="dms-finance">
+    <sql>
+      CREATE TABLE finance_active_receipt_posting (
+        receipt_id uuid PRIMARY KEY REFERENCES finance_bank_receipt(id),
+        action_id uuid NOT NULL UNIQUE,
+        CONSTRAINT fk_finance_active_receipt_action FOREIGN KEY (receipt_id,action_id)
+          REFERENCES finance_payment_posting_action(receipt_id,id)
+      )
+    </sql>
+  </changeSet>
+  <changeSet id="finance-immutable-bank-receipt" author="dms-finance">
+    <sql>CREATE TRIGGER immutable_finance_bank_receipt BEFORE UPDATE OR DELETE ON finance_bank_receipt FOR EACH ROW EXECUTE FUNCTION finance_reject_history_change()</sql>
+  </changeSet>
+  <changeSet id="finance-immutable-receipt-exception" author="dms-finance">
+    <sql>CREATE TRIGGER immutable_finance_receipt_exception BEFORE UPDATE OR DELETE ON finance_receipt_exception FOR EACH ROW EXECUTE FUNCTION finance_reject_history_change()</sql>
+  </changeSet>
+  <changeSet id="finance-immutable-receipt-exception-resolution" author="dms-finance">
+    <sql>CREATE TRIGGER immutable_finance_receipt_exception_resolution BEFORE UPDATE OR DELETE ON finance_receipt_exception_resolution FOR EACH ROW EXECUTE FUNCTION finance_reject_history_change()</sql>
+  </changeSet>
+</databaseChangeLog>

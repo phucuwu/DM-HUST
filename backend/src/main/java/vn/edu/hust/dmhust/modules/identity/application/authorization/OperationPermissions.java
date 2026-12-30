@@ -103,6 +103,9 @@ public final class OperationPermissions {
             FINANCE_BILLING_ISSUE,
             FINANCE_CHARGE_ADJUST,
             FINANCE_INVOICE_READ,
+            FINANCE_PAYMENT_REVIEW,
+            FINANCE_PAYMENT_CORRECT,
+            FINANCE_PAYMENT_INSTRUCTIONS,
             FINANCE_EVIDENCE_READ,
             FINANCE_EVIDENCE_MANAGE,
             FINANCE_AUDIT_READ,
@@ -127,7 +130,7 @@ public final class OperationPermissions {
             STAFF_ACCOUNT_CREATE,
             STAFF_ROLE_CHANGE,
             STAFF_DIRECTORY_READ));
-    GRANTS.put(RoleCode.STUDENT, EnumSet.noneOf(Operation.class));
+    GRANTS.put(RoleCode.STUDENT, EnumSet.of(STUDENT_PAYMENT_OWN_READ, STUDENT_PAYMENT_OWN_CLAIM));
   }
 
   // TRACE: US-S1-F02-005 AC-S1-F02-005-01 AC-S1-F02-005-03 AC-S1-F02-005-04

@@ -7,6 +7,7 @@ final class PostedBalanceSql {
   private PostedBalanceSql() {}
 
   // TRACE: US-S2-F15-008 AC-S2-F15-008-03
+  // TRACE: US-S2-F16-006 AC-S2-F16-006-01 BR-S2-PAY-02
   // P-6 (record 29, record 31): RECEIPT/REVERSAL rows and F16's posting actions reconcile both
   // ways,
   // like adjustments: a ledger row without its action, or an action inside the cut without its

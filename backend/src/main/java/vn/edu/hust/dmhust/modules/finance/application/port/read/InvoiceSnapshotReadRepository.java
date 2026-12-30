@@ -24,7 +24,7 @@ public interface InvoiceSnapshotReadRepository {
     }
   }
 
-  record Page(List<Invoice> items, long total, int page, int size) {
+  record Page(List<Invoice> items, long total, int page, int size, boolean scopeComplete) {
     public Page {
       items = List.copyOf(items);
     }
