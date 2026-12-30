@@ -192,8 +192,11 @@ public final class ReadCorrectionResultScopeHandler {
               request.utility(),
               request.fromMonth(),
               request.untilMonthExclusive());
-    } catch (UtilityCorrectionTargetReadRepository.TargetLimitExceededException overflow) {
-      throw new ScopeRefusedException(Refusal.TOO_LARGE, List.of());
+    } catch (RuntimeException failure) {
+      if (persistenceCause(failure)
+          instanceof UtilityCorrectionTargetReadRepository.TargetLimitExceededException)
+        throw new ScopeRefusedException(Refusal.TOO_LARGE, List.of());
+      throw failure;
     }
     for (var invoice : invoices) {
       var key = new Key(invoice.studentAccountId(), invoice.billingMonth());
@@ -205,7 +208,10 @@ public final class ReadCorrectionResultScopeHandler {
       // Empty means no current PREVIEW/NO_CHARGE result exists in the window (or no room).
       unissued.targets(
           request.roomIds(), request.utility(), request.fromMonth(), request.untilMonthExclusive());
-    } catch (UnissuedUtilityCorrectionTargetReadRepository.ScopeUnavailableException scope) {
+    } catch (RuntimeException failure) {
+      if (!(persistenceCause(failure)
+          instanceof UnissuedUtilityCorrectionTargetReadRepository.ScopeUnavailableException scope))
+        throw failure;
       if (scope.reason()
           == UnissuedUtilityCorrectionTargetReadRepository.Reason.TARGET_LIMIT_EXCEEDED)
         throw new ScopeRefusedException(
@@ -232,6 +238,60 @@ public final class ReadCorrectionResultScopeHandler {
       throw new ScopeRefusedException(Refusal.STALE, stale.stream().limit(LIMIT + 1).toList());
     var results = List.copyOf(current.values());
     return new Scope(results, token(request, results));
+  }
+
+  /**
+   * The conservative server admission used until a stable full-room source admission exists
+   * (correction-building-blocks, "Still open for Section 2.3"): every issued invoice with a line of
+   * the utility in the touched rooms, plus every current PREVIEW/NO_CHARGE result anywhere in the
+   * month window, becomes an admitted key. Run inside the caller's write transaction before it
+   * takes the student guards; {@link #recheck} under the guards then refuses any change since.
+   */
+  // TRACE: US-S2-F15-002 US-S2-F15-007 AC-S2-F15-002-08 AC-S2-F15-007-02
+  public Request admitConservatively(
+      Set<UUID> roomIds, Meter.Utility utility, LocalDate fromMonth, LocalDate untilMonth) {
+    if (!TransactionSynchronizationManager.isActualTransactionActive()
+        || TransactionSynchronizationManager.isCurrentTransactionReadOnly())
+      throw new IllegalStateException(
+          "Correction result admission requires caller write transaction");
+    var rooms = Set.copyOf(roomIds);
+    if (rooms.size() > LIMIT) throw new ScopeRefusedException(Refusal.TOO_LARGE, List.of());
+    var keys = new TreeSet<Key>(ORDER);
+    try {
+      for (var invoice : issued.issuedTargets(rooms, utility, fromMonth, untilMonth))
+        keys.add(new Key(invoice.studentAccountId(), invoice.billingMonth()));
+    } catch (RuntimeException failure) {
+      if (persistenceCause(failure)
+          instanceof UtilityCorrectionTargetReadRepository.TargetLimitExceededException)
+        throw new ScopeRefusedException(Refusal.TOO_LARGE, List.of());
+      throw failure;
+    }
+    try {
+      unissued.targets(rooms, utility, fromMonth, untilMonth);
+    } catch (RuntimeException failure) {
+      if (!(persistenceCause(failure)
+          instanceof UnissuedUtilityCorrectionTargetReadRepository.ScopeUnavailableException scope))
+        throw failure;
+      if (scope.reason()
+          == UnissuedUtilityCorrectionTargetReadRepository.Reason.TARGET_LIMIT_EXCEEDED)
+        throw new ScopeRefusedException(Refusal.TOO_LARGE, List.of());
+      for (var target : scope.sample())
+        keys.add(new Key(target.studentAccountId(), target.billingMonth()));
+    }
+    if (keys.size() > LIMIT)
+      throw new ScopeRefusedException(Refusal.TOO_LARGE, keys.stream().limit(LIMIT + 1).toList());
+    return new Request(rooms, utility, fromMonth, untilMonth, keys);
+  }
+
+  /**
+   * A typed refusal thrown by a Spring {@code @Repository} adapter arrives wrapped by the
+   * persistence exception translation; this returns the original exception.
+   */
+  private static Throwable persistenceCause(RuntimeException failure) {
+    return failure instanceof org.springframework.dao.InvalidDataAccessApiUsageException
+            && failure.getCause() != null
+        ? failure.getCause()
+        : failure;
   }
 
   /** Rereads the scope and refuses with STALE unless it still has the expected token. */
