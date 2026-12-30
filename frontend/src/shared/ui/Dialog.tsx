@@ -50,25 +50,32 @@ interface ConfirmProps {
   detail?: ReactNode
   confirmLabel: string
   danger?: boolean
-  // When set, a reason of 1–500 characters is required before confirming.
+  // When set, a reason is asked for, of at most `reasonMax` characters (500 unless given).
   reasonLabel?: string
+  reasonMax?: number
+  reasonOptional?: boolean
+  // An error of the backend about the reason.
+  reasonError?: string | null
   busy?: boolean
   onConfirm: (reason: string) => void
   onClose: () => void
 }
 
-export function ConfirmDialog({ title, detail, confirmLabel, danger, reasonLabel, busy, onConfirm, onClose }: ConfirmProps) {
+export function ConfirmDialog({ title, detail, confirmLabel, danger, reasonLabel, reasonMax, reasonOptional, reasonError, busy, onConfirm, onClose }: ConfirmProps) {
   const [reason, setReason] = useState('')
-  const [error, setError] = useState<string | null>(null)
+  const [problem, setProblem] = useState<string | null>(null)
+  const error = problem ?? reasonError
   const fieldId = useId()
 
   const confirm = () => {
     if (busy) return
     if (reasonLabel) {
       const value = reason.trim()
-      if (!value) return setError(pages.common.reasonRequired)
-      if (value.length > 500) return setError(pages.common.reasonTooLong)
+      if (!value && !reasonOptional) return setProblem(pages.common.reasonRequired)
+      // Counted in characters, not UTF-16 units, as the backend does.
+      if ([...value].length > (reasonMax ?? 500)) return setProblem(reasonMax ? pages.common.tooLong(reasonMax) : pages.common.reasonTooLong)
     }
+    setProblem(null)
     onConfirm(reason.trim())
   }
 
@@ -104,15 +111,16 @@ export function ConfirmDialog({ title, detail, confirmLabel, danger, reasonLabel
           <textarea
             id={fieldId}
             rows={3}
-            maxLength={500}
+            maxLength={reasonMax ? undefined : 500}
             value={reason}
             aria-invalid={error ? true : undefined}
+            aria-describedby={error ? `${fieldId}-error` : undefined}
             onChange={(e) => setReason(e.target.value)}
             className={`mt-1.5 w-full rounded-xl border bg-surface px-3 py-2 text-sm text-foreground outline-none focus:border-border-focus focus:ring-3 focus:ring-ring-focus ${
               error ? 'border-danger' : 'border-border-strong'
             }`}
           />
-          {error && <p className="mt-1 text-xs text-danger">{localize(error)}</p>}
+          {error && <p id={`${fieldId}-error`} className="mt-1 text-xs text-danger">{localize(error)}</p>}
         </div>
       )}
     </Dialog>

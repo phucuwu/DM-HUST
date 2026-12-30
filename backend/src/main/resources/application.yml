@@ -72,6 +72,9 @@ dms:
     rate-window: ${DMS_REGISTRATION_RATE_WINDOW:PT1H}
     trusted-proxies: ${DMS_TRUSTED_PROXIES:}
   accommodation:
+    current-room:
+      # The student home answers ASSIGNED for a student with a room today (S2-F14 T141, OPEN-11).
+      enabled: true
     clearance:
       # Evaluates financial clearances after checkout (S2-F14 S5; record 33). Needs Finance's
       # readiness query: the application does not start with this on and the query missing.

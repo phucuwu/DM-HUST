@@ -1,8 +1,9 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router'
 import { ErrorCode, isApiError } from '../../api/errors'
-import { messageFor, text } from '../../shared/messages'
+import { accountArea, messageFor, text } from '../../shared/messages'
 import { AuthCard, Notice, PasswordInput, SubmitButton, TextInput } from '../../shared/ui/form'
+import { GoogleButton } from '../google/GoogleButton'
 import { paths } from './permissions'
 import { useAuth } from './useAuth'
 
@@ -78,11 +79,17 @@ export function LoginPage() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
+        <Link to={paths.forgotPassword} className="-mt-2 justify-self-end text-sm font-medium text-primary hover:underline">
+          {accountArea.login.forgot}
+        </Link>
         <SubmitButton busy={busy} busyLabel={text.login.busy}>
           {text.login.submit}
         </SubmitButton>
+        <GoogleButton />
 
-        <p className="text-xs text-muted">{text.forgotPassword}</p>
+        <Link to={paths.temporaryPasswordRequest} className="text-sm text-muted hover:text-foreground hover:underline">
+          {accountArea.login.replacement}
+        </Link>
         <p className="border-t border-border-strong pt-4 text-sm text-muted">
           {text.login.noAccount}{' '}
           <Link to={paths.register} className="font-medium text-primary hover:underline">
