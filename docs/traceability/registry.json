@@ -21891,7 +21891,7 @@
       "story_id": "US-S2-F14-009",
       "kind": "audit",
       "given_when_then": "Given any successful 2.05 write (allocation, skip record, check-in, transfer, cancellation request, withdrawal or decision, staff cancellation, checkout, correction, clearance change), when it commits, then one audit entry in the same transaction records actor, action, affected records, old and new values, reason when given, and effective and recorded times. A refused write changes no business record and leaves only its REJECTED audit entry.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint2/05-approval-record-s2-f14.md#po-1-accepted-acceptance-criteria",
@@ -21912,7 +21912,7 @@
           "locator": "## 1 Conventions"
         }
       ],
-      "notes": "Audit trail of NOT §2.4 and the ERD §1 convention. No BR covers 2.05 audit: BR-AUTH-205 and BR-RM-38 cover account and room operations only. A refused write is a 409 business-rule refusal; 400, 401, 403 and 404 write no audit row (17-approval-record-s2-f14.md, Q7-BA-2). A agreed to the events and targets (records 26 and 33). Linked tests cover cancellation requests and decisions, staff cancellation, check-in, transfer, checkout, correction and clearance; in progress because no linked test covers the allocation, the skip record and the reversals."
+      "notes": "Audit trail of NOT §2.4 and the ERD §1 convention. No BR covers 2.05 audit: BR-AUTH-205 and BR-RM-38 cover account and room operations only. A refused write is a 409 business-rule refusal; 400, 401, 403 and 404 write no audit row (17-approval-record-s2-f14.md, Q7-BA-2). A agreed to the events and targets (records 26 and 33). Linked tests cover every write the AC names: StaffWriteAuditIT the allocation with its skips, arrival, transfer, continuation, checkout, staff cancellation, decisions and reversals; the others the student requests, corrections and clearance changes."
     },
     {
       "id": "AC-S2-F17-001-02",
@@ -55362,6 +55362,80 @@
       "ac_ids": [
         "AC-S2-F14-006-02",
         "AC-S2-F14-006-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-009-22",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/StaffWriteAuditIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.StaffWriteAuditIT",
+      "method": "anAllocationAndTheCandidatesItSkippedAreOneEntry",
+      "ac_ids": [
+        "AC-S2-F14-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-009-23",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/StaffWriteAuditIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.StaffWriteAuditIT",
+      "method": "anArrivalAMoveAndADepartureShowBothSidesAndBothTimes",
+      "ac_ids": [
+        "AC-S2-F14-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-009-24",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/StaffWriteAuditIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.StaffWriteAuditIT",
+      "method": "aCancellationAndADecisionShowWhatBecameOfTheAssignment",
+      "ac_ids": [
+        "AC-S2-F14-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-009-25",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/StaffWriteAuditIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.StaffWriteAuditIT",
+      "method": "aContinuationAndItsReversalShowBothStayPeriods",
+      "ac_ids": [
+        "AC-S2-F14-009-03",
+        "AC-S2-F14-007-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-009-26",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/StaffWriteAuditIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.StaffWriteAuditIT",
+      "method": "everyKindOfReversalNamesTheEventItUndoesAndTheValuesItRestores",
+      "ac_ids": [
+        "AC-S2-F14-009-03",
+        "AC-S2-F14-007-04",
+        "AC-S2-F14-007-05",
+        "AC-S2-F14-007-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-009-27",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/StaffWriteAuditIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.StaffWriteAuditIT",
+      "method": "aRefusedAllocationLeavesOnlyItsRejectedEntry",
+      "ac_ids": [
+        "AC-S2-F14-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-009-28",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/StaffWriteAuditIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.StaffWriteAuditIT",
+      "method": "aRefusedReversalLeavesOnlyItsRejectedEntry",
+      "ac_ids": [
+        "AC-S2-F14-009-03"
       ],
       "br_ids": []
     }
