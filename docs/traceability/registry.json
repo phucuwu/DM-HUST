@@ -2596,7 +2596,7 @@
     },
     {
       "id": "BR-RT-01",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 2.6 Cross-process business rules",
       "source_refs": [
         {
@@ -2604,7 +2604,7 @@
           "locator": "| BR-RT-01 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Confirmed 2026-12-30 by the BA through A under the delegation in record 30 (backend/docs/reviews/sprint2/30-approval-record-s2-f15.md). The BR wording stays owned by the BA file."
     },
     {
       "id": "BR-RT-02",
@@ -3348,25 +3348,25 @@
     },
     {
       "id": "BR-S2-NOT-01",
-      "status": "draft",
+      "status": "confirmed",
       "source_refs": [
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
           "locator": "| BA decision: BR-S2-NOT-01 |"
         }
       ],
-      "notes": "Real source BR; proposed registration only. No approval or implementation claimed."
+      "notes": "Confirmed 2026-12-30 by the BA through A under the delegation in record 30 (backend/docs/reviews/sprint2/30-approval-record-s2-f15.md). The BR wording stays owned by the BA file."
     },
     {
       "id": "BR-S2-NOT-02",
-      "status": "draft",
+      "status": "confirmed",
       "source_refs": [
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
           "locator": "| BA decision: BR-S2-NOT-02 |"
         }
       ],
-      "notes": "Real source BR; proposed registration only. No approval or implementation claimed."
+      "notes": "Confirmed 2026-12-30 by the BA through A under the delegation in record 30 (backend/docs/reviews/sprint2/30-approval-record-s2-f15.md). The BR wording stays owned by the BA file."
     },
     {
       "id": "BR-S2-PAY-02",
@@ -19983,7 +19983,7 @@
       "title": "No room rent or capacity override",
       "kind": "positive",
       "given_when_then": "Given a tariff operation or billing input, When a room-level rent/capacity override is offered, Then reject the override; rent and capacity remain derived from the effective type, and Housing Manager retains rent-schedule authority.",
-      "status": "blocked",
+      "status": "ready",
       "basis": "BR",
       "basis_reason": "Existing source BRs constrain this scenario; BSP decisions refine Sprint 2 behavior.",
       "br_ids": [
@@ -20014,10 +20014,8 @@
           "locator": "| BR-RT-09 |"
         }
       ],
-      "approval_ref": "backend/docs/reviews/sprint2/29-approval-record-s2-f15.md#q-1-acceptance-criteria-that-become-ready",
-      "blocked_by": [
-        "BR-RT-01"
-      ]
+      "approval_ref": "backend/docs/reviews/sprint2/30-approval-record-s2-f15.md#effect-on-acceptance-criteria",
+      "blocked_by": []
     },
     {
       "id": "AC-S2-F15-004-01",
@@ -21135,7 +21133,7 @@
       "title": "Consumer delivery failure leaves posting intact",
       "kind": "positive",
       "given_when_then": "Given an invoice issued or adjustment changing amount owed, When 2.08 delivery is delayed, duplicated or fails, Then retain the finance outcome and stable source identity for deduplication; delivery and read state do not alter invoice or balance state.",
-      "status": "blocked",
+      "status": "ready",
       "basis": "BR",
       "basis_reason": "Existing source BRs constrain this scenario; BSP decisions refine Sprint 2 behavior.",
       "br_ids": [
@@ -21166,10 +21164,8 @@
           "locator": "| BA decision: BR-S2-NOT-01 |"
         }
       ],
-      "blocked_by": [
-        "BR-S2-NOT-01"
-      ],
-      "approval_ref": "backend/docs/reviews/sprint2/29-approval-record-s2-f15.md#q-1-acceptance-criteria-that-become-ready"
+      "blocked_by": [],
+      "approval_ref": "backend/docs/reviews/sprint2/30-approval-record-s2-f15.md#effect-on-acceptance-criteria"
     },
     {
       "id": "AC-S2-F15-010-03",
@@ -21204,7 +21200,7 @@
       "title": "Protect history and evidence retrieval",
       "kind": "security",
       "given_when_then": "Given an audit query or consumer link, When access is evaluated, Then apply current source permissions, omit credentials/raw receipt copies/profile files from audit responses and retrieve evidence only through its authorized owner record; report unavailable expected history as a gap.",
-      "status": "blocked",
+      "status": "ready",
       "basis": "BR",
       "basis_reason": "Existing source BRs constrain this scenario; BSP decisions refine Sprint 2 behavior.",
       "br_ids": [
@@ -21228,10 +21224,8 @@
           "locator": "| BA decision: BR-S2-NOT-02 |"
         }
       ],
-      "blocked_by": [
-        "BR-S2-NOT-02"
-      ],
-      "approval_ref": "backend/docs/reviews/sprint2/29-approval-record-s2-f15.md#q-1-acceptance-criteria-that-become-ready"
+      "blocked_by": [],
+      "approval_ref": "backend/docs/reviews/sprint2/30-approval-record-s2-f15.md#effect-on-acceptance-criteria"
     },
     {
       "id": "AC-S2-F12-006-01",
