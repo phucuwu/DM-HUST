@@ -1,0 +1,626 @@
+{
+  "_note": "PROPOSED entries for docs/traceability/registry.json. Not applied: the checker does not accept S3 IDs yet (OPEN-F20-4). No approval_ref: no AC is ready. Apply by T038 only, merging by id.",
+  "features": [
+    {
+      "id": "S3-F20",
+      "title": "Legacy defect fixing and UI polish",
+      "wbs": [
+        "3.02"
+      ],
+      "spec_path": "specs/020-s3-defects-ui-polish/spec.md"
+    }
+  ],
+  "stories": [
+    {
+      "id": "US-S3-F20-001",
+      "feature": "S3-F20",
+      "title": "Keep a legacy defect register",
+      "persona": "Member A (defect owner)",
+      "wbs": [
+        "3.02"
+      ],
+      "spec_path": "specs/020-s3-defects-ui-polish/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.02,"
+        }
+      ]
+    },
+    {
+      "id": "US-S3-F20-002",
+      "feature": "S3-F20",
+      "title": "Make the test suite deterministic",
+      "persona": "Contributor",
+      "wbs": [
+        "3.02"
+      ],
+      "spec_path": "specs/020-s3-defects-ui-polish/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.02,"
+        }
+      ]
+    },
+    {
+      "id": "US-S3-F20-003",
+      "feature": "S3-F20",
+      "title": "Keep the web client usable when the network or server fails",
+      "persona": "Student or staff member",
+      "wbs": [
+        "3.02"
+      ],
+      "spec_path": "specs/020-s3-defects-ui-polish/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.02,"
+        }
+      ]
+    },
+    {
+      "id": "US-S3-F20-004",
+      "feature": "S3-F20",
+      "title": "Say what went wrong",
+      "persona": "Student or staff member",
+      "wbs": [
+        "3.02"
+      ],
+      "spec_path": "specs/020-s3-defects-ui-polish/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.02,"
+        }
+      ]
+    },
+    {
+      "id": "US-S3-F20-005",
+      "feature": "S3-F20",
+      "title": "Use the app with a keyboard and a screen reader",
+      "persona": "Keyboard or assistive-technology user",
+      "wbs": [
+        "3.02"
+      ],
+      "spec_path": "specs/020-s3-defects-ui-polish/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.02,"
+        }
+      ]
+    },
+    {
+      "id": "US-S3-F20-006",
+      "feature": "S3-F20",
+      "title": "Record a mobile and desktop UI test log",
+      "persona": "Member A (defect owner)",
+      "wbs": [
+        "3.02"
+      ],
+      "spec_path": "specs/020-s3-defects-ui-polish/spec.md",
+      "status": "draft",
+      "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.02,"
+        }
+      ]
+    }
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC-S3-F20-001-01",
+      "story_id": "US-S3-F20-001",
+      "kind": "positive",
+      "given_when_then": "Given the cut-off sources, When the register is published, Then it lists every item found there with: ID, source and locator, area, class (defect, test defect, doc defect, contract defect, candidate, not a defect), severity, owner, status (`open`, `in_progress`, `fixed`, `tracked`, `wont_fix`, `not_a_defect`), the fixing PR and the evidence.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.02,"
+        }
+      ],
+      "basis_reason": "WBS 3.02 deliverable 'Bug resolution list; Mobile/Desktop UI test log', acceptance '100% legacy bugs fixed'; no BR applies.",
+      "approval_ref": null
+    },
+    {
+      "id": "AC-S3-F20-001-02",
+      "story_id": "US-S3-F20-001",
+      "kind": "positive",
+      "given_when_then": "Given an item that contradicts nothing approved, When it is classified, Then it is marked `not_a_defect` with the reason and the name of the person who decided (A or the lead); it is never removed from the register.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.02,"
+        }
+      ],
+      "basis_reason": "WBS 3.02 deliverable 'Bug resolution list; Mobile/Desktop UI test log', acceptance '100% legacy bugs fixed'; no BR applies.",
+      "approval_ref": null
+    },
+    {
+      "id": "AC-S3-F20-001-03",
+      "story_id": "US-S3-F20-001",
+      "kind": "positive",
+      "given_when_then": "Given an in-scope defect, When it is marked `fixed`, Then it cites a merged PR and either an automated test that failed before the fix and passes in CI after it, or a UI test log row that passes after the fix.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.02,"
+        }
+      ],
+      "basis_reason": "WBS 3.02 deliverable 'Bug resolution list; Mobile/Desktop UI test log', acceptance '100% legacy bugs fixed'; no BR applies.",
+      "approval_ref": null
+    },
+    {
+      "id": "AC-S3-F20-001-04",
+      "story_id": "US-S3-F20-001",
+      "kind": "negative",
+      "given_when_then": "Given an in-scope defect, When someone wants to close it without a fix, Then it can be marked `wont_fix` only with a recorded decision by A or the lead; an agent's note alone is refused.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.02,"
+        }
+      ],
+      "basis_reason": "WBS 3.02 deliverable 'Bug resolution list; Mobile/Desktop UI test log', acceptance '100% legacy bugs fixed'; no BR applies.",
+      "approval_ref": null
+    },
+    {
+      "id": "AC-S3-F20-001-05",
+      "story_id": "US-S3-F20-001",
+      "kind": "positive",
+      "given_when_then": "Given the register at the end of Sprint 3, When the closure is reported, Then the report gives the in-scope count, the `fixed` count, the `wont_fix` count and the percentage `fixed / (in-scope − wont_fix)`, and names every item still open. Items added after the cut-off are listed separately with their dates.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.02,"
+        }
+      ],
+      "basis_reason": "WBS 3.02 deliverable 'Bug resolution list; Mobile/Desktop UI test log', acceptance '100% legacy bugs fixed'; no BR applies.",
+      "approval_ref": null
+    },
+    {
+      "id": "AC-S3-F20-002-01",
+      "story_id": "US-S3-F20-002",
+      "kind": "positive",
+      "given_when_then": "Given `DeliveryRetryIT`, When its setup is slowed down by several seconds, Then every test still passes, because every due time it writes and reads comes from the same test clock (DEF-01).",
+      "status": "draft",
+      "basis": "TECHNICAL",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.02,"
+        },
+        {
+          "path": "backend/docs/conventions/development.md",
+          "locator": "## Tests and checks"
+        }
+      ],
+      "basis_reason": "Test determinism is an engineering rule (constitution VII); WBS 3.02 acceptance '100% legacy bugs fixed'.",
+      "approval_ref": null
+    },
+    {
+      "id": "AC-S3-F20-002-02",
+      "story_id": "US-S3-F20-002",
+      "kind": "positive",
+      "given_when_then": "Given `AccountStatusQueryIT#aHeldShareLockMakesAConcurrentDeactivationWaitUntilTheHolderCommits`, When the full check runs 5 times in a row on the reference machine, Then it passes every time; its wait for the blocked session does not depend on a fixed 2-second window that load can exceed (DEF-02).",
+      "status": "draft",
+      "basis": "TECHNICAL",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.02,"
+        },
+        {
+          "path": "backend/docs/conventions/development.md",
+          "locator": "## Tests and checks"
+        }
+      ],
+      "basis_reason": "Test determinism is an engineering rule (constitution VII); WBS 3.02 acceptance '100% legacy bugs fixed'.",
+      "approval_ref": null
+    },
+    {
+      "id": "AC-S3-F20-002-03",
+      "story_id": "US-S3-F20-002",
+      "kind": "negative",
+      "given_when_then": "Given any flaky test, When it is fixed, Then the fix does not disable, skip, retry or weaken an assertion of the behaviour under test, and the count of executed tests does not drop.",
+      "status": "draft",
+      "basis": "TECHNICAL",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.02,"
+        },
+        {
+          "path": "backend/docs/conventions/development.md",
+          "locator": "## Tests and checks"
+        }
+      ],
+      "basis_reason": "Test determinism is an engineering rule (constitution VII); WBS 3.02 acceptance '100% legacy bugs fixed'.",
+      "approval_ref": null
+    },
+    {
+      "id": "AC-S3-F20-003-01",
+      "story_id": "US-S3-F20-003",
+      "kind": "positive",
+      "given_when_then": "Given a request the server never answers, When the time limit passes (15 s for data requests, 10 s for the CSRF fetch and the session refresh), Then the page shows the shared error card with \"Thử lại\" and the user stays signed in.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.02,"
+        }
+      ],
+      "basis_reason": "WBS 3.02 deliverable 'Bug resolution list; Mobile/Desktop UI test log', acceptance '100% legacy bugs fixed'; no BR applies.",
+      "approval_ref": null
+    },
+    {
+      "id": "AC-S3-F20-003-02",
+      "story_id": "US-S3-F20-003",
+      "kind": "positive",
+      "given_when_then": "Given a failed or stalled CSRF fetch, When the user retries an unsafe action, Then the client fetches the CSRF cookie again instead of reusing the failed attempt.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.02,"
+        }
+      ],
+      "basis_reason": "WBS 3.02 deliverable 'Bug resolution list; Mobile/Desktop UI test log', acceptance '100% legacy bugs fixed'; no BR applies.",
+      "approval_ref": null
+    },
+    {
+      "id": "AC-S3-F20-003-03",
+      "story_id": "US-S3-F20-003",
+      "kind": "negative",
+      "given_when_then": "Given a session refresh that answers 5xx or times out, When the client handles it, Then it does not end the session or show \"session expired\"; only a 401 or 403 from refresh ends the session.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.02,"
+        }
+      ],
+      "basis_reason": "WBS 3.02 deliverable 'Bug resolution list; Mobile/Desktop UI test log', acceptance '100% legacy bugs fixed'; no BR applies.",
+      "approval_ref": null
+    },
+    {
+      "id": "AC-S3-F20-003-04",
+      "story_id": "US-S3-F20-003",
+      "kind": "positive",
+      "given_when_then": "Given two open tabs whose access expires at the same time, When both refresh, Then one refresh runs, the other waits a bounded time and continues, and neither tab hangs.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.02,"
+        }
+      ],
+      "basis_reason": "WBS 3.02 deliverable 'Bug resolution list; Mobile/Desktop UI test log', acceptance '100% legacy bugs fixed'; no BR applies.",
+      "approval_ref": null
+    },
+    {
+      "id": "AC-S3-F20-003-05",
+      "story_id": "US-S3-F20-003",
+      "kind": "positive",
+      "given_when_then": "Given a user who signs out or whose session expires, When the next user signs in on the same tab, Then no localized text produced for the previous user is kept by the client.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.02,"
+        }
+      ],
+      "basis_reason": "WBS 3.02 deliverable 'Bug resolution list; Mobile/Desktop UI test log', acceptance '100% legacy bugs fixed'; no BR applies.",
+      "approval_ref": null
+    },
+    {
+      "id": "AC-S3-F20-004-01",
+      "story_id": "US-S3-F20-004",
+      "kind": "positive",
+      "given_when_then": "Given the room-type capacity form, When it is shown, Then its hint says, in both languages, that capacity can change only while no room uses the type and no month has been billed; a `GENERATED_OBLIGATIONS_EXIST` refusal still lists the billed months.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.02,"
+        }
+      ],
+      "basis_reason": "WBS 3.02 deliverable 'Bug resolution list; Mobile/Desktop UI test log', acceptance '100% legacy bugs fixed'; no BR applies.",
+      "approval_ref": null
+    },
+    {
+      "id": "AC-S3-F20-004-02",
+      "story_id": "US-S3-F20-004",
+      "kind": "positive",
+      "given_when_then": "Given a housing change or an application command, When the backend answers `NOT_FOUND`, Then the page says the record no longer exists and reloads the list or record.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.02,"
+        }
+      ],
+      "basis_reason": "WBS 3.02 deliverable 'Bug resolution list; Mobile/Desktop UI test log', acceptance '100% legacy bugs fixed'; no BR applies.",
+      "approval_ref": null
+    },
+    {
+      "id": "AC-S3-F20-004-03",
+      "story_id": "US-S3-F20-004",
+      "kind": "positive",
+      "given_when_then": "Given a form, When a `VALIDATION_FAILED` detail carries `FIELD_NOT_EDITABLE`, `INVALID`, `TOO_LARGE`, `TOO_MANY` or `UNSUPPORTED_TYPE`, Then the field shows the message for that reason.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.02,"
+        }
+      ],
+      "basis_reason": "WBS 3.02 deliverable 'Bug resolution list; Mobile/Desktop UI test log', acceptance '100% legacy bugs fixed'; no BR applies.",
+      "approval_ref": null
+    },
+    {
+      "id": "AC-S3-F20-004-04",
+      "story_id": "US-S3-F20-004",
+      "kind": "negative",
+      "given_when_then": "Given a room or room-type change, When the backend answers `ROOM_TYPE_INVALID`, Then the page shows its own message. Blocked until the housing contract lists the code (the frontend must not map a code that no agreed contract names).",
+      "status": "blocked",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.02,"
+        }
+      ],
+      "basis_reason": "WBS 3.02 deliverable 'Bug resolution list; Mobile/Desktop UI test log', acceptance '100% legacy bugs fixed'; no BR applies.",
+      "approval_ref": null,
+      "blocked_by": [
+        "OPEN-F20-1: ROOM_TYPE_INVALID is not in the housing contract"
+      ]
+    },
+    {
+      "id": "AC-S3-F20-004-05",
+      "story_id": "US-S3-F20-004",
+      "kind": "positive",
+      "given_when_then": "Given the agreed contracts of every route the frontend calls, When the message catalogue is checked by a test, Then every listed error code has an entry in both languages or is listed as handled elsewhere (gates, field errors, the client); `PROFILE_VERSION_CONFLICT`, `PROFILE_STATE_CONFLICT` and `LAST_ADMINISTRATOR` get a message on the pages whose routes list them (DEF-14, DEF-15).",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.02,"
+        }
+      ],
+      "basis_reason": "WBS 3.02 deliverable 'Bug resolution list; Mobile/Desktop UI test log', acceptance '100% legacy bugs fixed'; no BR applies.",
+      "approval_ref": null
+    },
+    {
+      "id": "AC-S3-F20-005-01",
+      "story_id": "US-S3-F20-005",
+      "kind": "positive",
+      "given_when_then": "Given any control with an accessible name, When the language is switched, Then the name is in the selected language; the phone menu button is no longer hard-coded English.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.02,"
+        }
+      ],
+      "basis_reason": "WBS 3.02 deliverable 'Bug resolution list; Mobile/Desktop UI test log', acceptance '100% legacy bugs fixed'; no BR applies.",
+      "approval_ref": null
+    },
+    {
+      "id": "AC-S3-F20-005-02",
+      "story_id": "US-S3-F20-005",
+      "kind": "positive",
+      "given_when_then": "Given each route in the UI test log, When the automated accessibility check runs on it, both in the frontend test run on every PR and in a real browser at 360 px and 1280 px wide during the UI test run, Then it reports no serious or critical violation (WCAG 2.1 AA rules).",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.02,"
+        }
+      ],
+      "basis_reason": "WBS 3.02 deliverable 'Bug resolution list; Mobile/Desktop UI test log', acceptance '100% legacy bugs fixed'; no BR applies.",
+      "approval_ref": null
+    },
+    {
+      "id": "AC-S3-F20-005-03",
+      "story_id": "US-S3-F20-005",
+      "kind": "positive",
+      "given_when_then": "Given each route, When it is used with the keyboard only, Then every action is reachable in a logical order with a visible focus, dialogs and the phone menu keep focus inside and close on Escape, and focus returns to the control that opened them.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.02,"
+        }
+      ],
+      "basis_reason": "WBS 3.02 deliverable 'Bug resolution list; Mobile/Desktop UI test log', acceptance '100% legacy bugs fixed'; no BR applies.",
+      "approval_ref": null
+    },
+    {
+      "id": "AC-S3-F20-005-04",
+      "story_id": "US-S3-F20-005",
+      "kind": "negative",
+      "given_when_then": "Given a phone width, When a page is shown, Then no primary control (buttons, inputs, nav items, pager) is smaller than 44 px in height, and no text overlaps or is cut off.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.02,"
+        }
+      ],
+      "basis_reason": "WBS 3.02 deliverable 'Bug resolution list; Mobile/Desktop UI test log', acceptance '100% legacy bugs fixed'; no BR applies.",
+      "approval_ref": null
+    },
+    {
+      "id": "AC-S3-F20-006-01",
+      "story_id": "US-S3-F20-006",
+      "kind": "positive",
+      "given_when_then": "Given the routes on `main` at the cut-off and the roles that open them, When a test run is logged, Then it covers every route at the five viewports (360×800, 390×844, 768×1024, 1280×800, 1920×1080) in Chrome, and at 360×800 and 1280×800 in each other agreed browser, with each route opened by a role allowed to see it and, for one route per role group, by a role that is not (403).",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.02,"
+        }
+      ],
+      "basis_reason": "WBS 3.02 deliverable 'Bug resolution list; Mobile/Desktop UI test log', acceptance '100% legacy bugs fixed'; no BR applies.",
+      "approval_ref": null
+    },
+    {
+      "id": "AC-S3-F20-006-02",
+      "story_id": "US-S3-F20-006",
+      "kind": "positive",
+      "given_when_then": "Given a log row, When it is filled, Then it records the checklist items (layout and overflow, navigation and shell, loading / empty / error states, forms, lists and tables, both languages, keyboard and focus, touch size) each as PASS, FAIL, BLOCKED or NOT TESTED with a reason, and every FAIL cites a register ID.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.02,"
+        }
+      ],
+      "basis_reason": "WBS 3.02 deliverable 'Bug resolution list; Mobile/Desktop UI test log', acceptance '100% legacy bugs fixed'; no BR applies.",
+      "approval_ref": null
+    },
+    {
+      "id": "AC-S3-F20-006-03",
+      "story_id": "US-S3-F20-006",
+      "kind": "positive",
+      "given_when_then": "Given a test run, When it is logged, Then its header names the commit SHA, the backend mode (real backend or mocks, per route), the date, the tester and the browser versions; a FAIL row has a screenshot.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.02,"
+        }
+      ],
+      "basis_reason": "WBS 3.02 deliverable 'Bug resolution list; Mobile/Desktop UI test log', acceptance '100% legacy bugs fixed'; no BR applies.",
+      "approval_ref": null
+    },
+    {
+      "id": "AC-S3-F20-006-04",
+      "story_id": "US-S3-F20-006",
+      "kind": "negative",
+      "given_when_then": "Given a page that lacks a loading, empty or error state, or scrolls horizontally at 360 px outside a table wrapper, When it is logged, Then its row is FAIL, not PASS.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.02,"
+        }
+      ],
+      "basis_reason": "WBS 3.02 deliverable 'Bug resolution list; Mobile/Desktop UI test log', acceptance '100% legacy bugs fixed'; no BR applies.",
+      "approval_ref": null
+    },
+    {
+      "id": "AC-S3-F20-006-05",
+      "story_id": "US-S3-F20-006",
+      "kind": "positive",
+      "given_when_then": "Given the defects fixed during Sprint 3, When the closing run is logged on the release-candidate commit, Then every earlier FAIL row is re-run and its result recorded.",
+      "status": "draft",
+      "basis": "WBS",
+      "br_ids": [],
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.02,"
+        }
+      ],
+      "basis_reason": "WBS 3.02 deliverable 'Bug resolution list; Mobile/Desktop UI test log', acceptance '100% legacy bugs fixed'; no BR applies.",
+      "approval_ref": null
+    }
+  ]
+}
