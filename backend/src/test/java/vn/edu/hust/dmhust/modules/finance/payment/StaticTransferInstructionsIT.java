@@ -12,6 +12,7 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.nio.charset.StandardCharsets;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -35,7 +36,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletResponse;
-import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.mock.web.MockPart;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -286,10 +287,13 @@ class StaticTransferInstructionsIT {
   private MockHttpServletResponse upload(
       String path, TestSessions.Session actor, boolean csrf, UUID requestId, byte[] bytes)
       throws Exception {
+    var qr = new MockPart("qr", "synthetic.png", bytes);
+    qr.getHeaders().setContentType(MediaType.IMAGE_PNG);
     var request =
         multipart(HttpMethod.PUT, path)
-            .file(new MockMultipartFile("qr", "synthetic.png", "image/png", bytes))
-            .param("requestId", requestId.toString());
+            .part(
+                qr,
+                new MockPart("requestId", requestId.toString().getBytes(StandardCharsets.UTF_8)));
     if (actor != null) request.cookie(actor.cookie());
     if (csrf) request.cookie(new Cookie("XSRF-TOKEN", CSRF)).header("X-XSRF-TOKEN", CSRF);
     return mvc.perform(request).andReturn().getResponse();

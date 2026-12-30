@@ -81,9 +81,12 @@ class FinanceMasterActivationIT {
     assertThat(migrated.subList(previous.size(), previous.size() + 6))
         .hasSize(6)
         .allMatch(row -> row.contains("019-finance-payment-claims.xml"));
-    assertThat(migrated.subList(previous.size() + 6, migrated.size()))
+    assertThat(migrated.subList(previous.size() + 6, previous.size() + 10))
         .hasSize(4)
         .allMatch(row -> row.contains("020-finance-receiving-instructions.xml"));
+    assertThat(migrated.subList(previous.size() + 10, migrated.size()))
+        .hasSize(2)
+        .allMatch(row -> row.contains("021-finance-receiving-qr.xml"));
     FinanceSchemaFixtureSupport.migrate(url, FinanceSchemaFixtureSupport.MASTER);
     assertThat(history(url)).isEqualTo(migrated);
   }
@@ -98,9 +101,13 @@ class FinanceMasterActivationIT {
     FinanceSchemaFixtureSupport.migrate(url, FinanceSchemaFixtureSupport.MASTER);
     var after = history(url);
     assertThat(after.subList(0, before.size())).isEqualTo(before);
-    assertThat(after.subList(before.size(), after.size()))
+    assertThat(after.subList(before.size(), before.size() + 4))
         .hasSize(4)
         .allMatch(entry -> entry.contains("020-finance-receiving-instructions.xml"));
+    assertThat(after.subList(before.size() + 4, after.size()))
+        .hasSize(2)
+        .allMatch(entry -> entry.contains("021-finance-receiving-qr.xml"));
+    assertThat(rows(url, "SELECT count(*)::text FROM finance_receiving_qr")).containsExactly("0");
     assertThat(rows(url, "SELECT count(*)::text FROM finance_receiving_account"))
         .containsExactly("0");
     assertThat(rows(url, "SELECT count(*)::text FROM finance_receiving_instruction_version"))

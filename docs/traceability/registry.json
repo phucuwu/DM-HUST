@@ -36323,6 +36323,86 @@
         "BR-AUTH-03",
         "BR-AUTH-04"
       ]
+    },
+    {
+      "id": "CODE-S2-F16-MBQR-01",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/StaticTransferInstructionsController.java",
+      "symbol": "StaticTransferInstructionsController#attachReceivingQr",
+      "ac_ids": [
+        "AC-S2-F16-002-02"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F16-MBQR-02",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/StaticTransferInstructionsController.java",
+      "symbol": "StaticTransferInstructionsController#readMyInstructions",
+      "ac_ids": [
+        "AC-S2-F16-002-02",
+        "AC-S2-F16-002-03"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F16-MBQR-03",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/payment/ManageReceivingQrHandler.java",
+      "symbol": "ManageReceivingQrHandler#attach",
+      "ac_ids": [
+        "AC-S2-F16-002-02"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F16-MBQR-04",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/payment/ReadTransferInstructionsHandler.java",
+      "symbol": "ReadTransferInstructionsHandler#read",
+      "ac_ids": [
+        "AC-S2-F16-002-02",
+        "AC-S2-F16-002-03"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F16-MBQR-05",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/payment/StaticReceivingQrValidator.java",
+      "symbol": "StaticReceivingQrValidator#validate",
+      "ac_ids": [
+        "AC-S2-F16-002-02"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F16-MBQR-06",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/ReceivingQrWriteRepositoryAdapter.java",
+      "symbol": "ReceivingQrWriteRepositoryAdapter#insert",
+      "ac_ids": [
+        "AC-S2-F16-002-02"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F16-MBQR-07",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/ReceivingQrReadRepositoryAdapter.java",
+      "symbol": "ReceivingQrReadRepositoryAdapter#effectiveAt",
+      "ac_ids": [
+        "AC-S2-F16-002-02",
+        "AC-S2-F16-002-03"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
     }
   ],
   "test_links": [
@@ -53732,6 +53812,42 @@
       "br_ids": [
         "BR-S2-PAY-02"
       ]
+    },
+    {
+      "id": "TC-S2-F16-002-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/payment/StaticReceivingQrValidatorTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.payment.StaticReceivingQrValidatorTest",
+      "method": "acceptsOneStaticMbAccountAndRendersReusablePng",
+      "ac_ids": [
+        "AC-S2-F16-002-02"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "TC-S2-F16-002-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/payment/StaticReceivingQrValidatorTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.payment.StaticReceivingQrValidatorTest",
+      "method": "rejectsWrongDestinationBeneficiaryAndCorruptedChecksum",
+      "ac_ids": [
+        "AC-S2-F16-002-02"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "TC-S2-F16-002-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/payment/StaticReceivingQrValidatorTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.payment.StaticReceivingQrValidatorTest",
+      "method": "rejectsPrefilledFieldsAndWrongMedia",
+      "ac_ids": [
+        "AC-S2-F16-002-02"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
     }
   ],
   "db_links": [
@@ -57008,6 +57124,32 @@
         "BR-AUTH-03",
         "BR-AUTH-04"
       ]
+    },
+    {
+      "id": "DB-S2-F16-MBQR-01",
+      "path": "backend/src/main/resources/db/changelog/finance/021-finance-receiving-qr.xml",
+      "changeset": "finance-create-receiving-qr",
+      "kind": "schema",
+      "ac_ids": [
+        "AC-S2-F16-002-02",
+        "AC-S2-F16-002-03"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "DB-S2-F16-MBQR-02",
+      "path": "backend/src/main/resources/db/changelog/finance/021-finance-receiving-qr.xml",
+      "changeset": "finance-immutable-receiving-qr",
+      "kind": "schema",
+      "ac_ids": [
+        "AC-S2-F16-002-02",
+        "AC-S2-F16-002-03"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
     }
   ],
   "design_links": [
@@ -58330,6 +58472,29 @@
       "br_ids": [
         "BR-AUTH-03",
         "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "DESIGN-S2-F16-MBQR-01",
+      "path": "specs/016-s2-invoice-payments/contracts/openapi.proposed.json",
+      "locator": "attachReceivingQr",
+      "ac_ids": [
+        "AC-S2-F16-002-02"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "DESIGN-S2-F16-MBQR-02",
+      "path": "specs/016-s2-invoice-payments/contracts/openapi.proposed.json",
+      "locator": "readMyInstructions",
+      "ac_ids": [
+        "AC-S2-F16-002-02",
+        "AC-S2-F16-002-03"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
       ]
     }
   ],

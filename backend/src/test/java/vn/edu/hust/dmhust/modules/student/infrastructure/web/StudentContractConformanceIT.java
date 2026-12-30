@@ -102,6 +102,8 @@ class StudentContractConformanceIT extends StudentApiIT {
                     && !path.equals("/api/finance/payment-claims")
                     && !path.equals("/api/finance/payment-claims/{id}/evidence")
                     && !path.equals("/api/finance/receiving-instructions")
+                    && !path.equals("/api/finance/receiving-instructions/{versionId}/qr")
+                    && !path.equals("/api/me/invoices/{id}/transfer-instructions")
                     && HOUSING_PREFIXES.stream().noneMatch(path::startsWith)
                     && ACCOMMODATION_PREFIXES.stream().noneMatch(path::startsWith));
   }
