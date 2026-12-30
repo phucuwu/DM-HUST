@@ -324,6 +324,47 @@ class ReceiptVerificationIT {
   }
 
   @Test
+  @Tag("AC-S2-F16-004-02")
+  @Tag("BR-S2-PAY-01")
+  @Tag("BR-S2-PAY-02")
+  void postsAColleaguesRetainedReceiptWithoutWaitingForTheirAccount() throws Exception {
+    var registrar = sessions.staff("receipt-registrar", RoleCode.FINANCE_STAFF);
+    var reviewer = sessions.staff("receipt-colleague", RoleCode.FINANCE_STAFF);
+    var owner = approvedStudent("receipt-colleague-owner", "STUDYING");
+    UUID invoice = issue(owner, LocalDate.of(2026, 11, 1), 100);
+    var date = LocalDate.ofInstant(clock.instant(), BUSINESS_ZONE);
+    var entry =
+        data(
+            registerException(
+                registrar, UUID.randomUUID(), "FT-COLLEAGUE-" + UUID.randomUUID(), date, pdf()),
+            200);
+    UUID claim = submit(owner, invoice, "25");
+    UUID exception = UUID.fromString(entry.path("id").asText());
+    // Accounts come first in the lock order, so a posting that reaches for another account at
+    // its end can deadlock with that account's own command.
+    try (var pool = Executors.newSingleThreadExecutor();
+        var connection = java.util.Objects.requireNonNull(jdbc.getDataSource()).getConnection()) {
+      connection.setAutoCommit(false);
+      try (var account =
+          connection.prepareStatement("SELECT id FROM user_account WHERE id=? FOR UPDATE")) {
+        account.setObject(1, registrar.accountId());
+        account.executeQuery().close();
+        var posting =
+            pool.submit(() -> confirmExisting(reviewer, claim, UUID.randomUUID(), exception));
+        assertThat(posting.get(10, TimeUnit.SECONDS).getStatus()).isEqualTo(200);
+      } finally {
+        connection.rollback();
+      }
+    }
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT recorded_by FROM finance_payment_receipt WHERE id=?",
+                UUID.class,
+                UUID.fromString(entry.path("receiptId").asText())))
+        .isEqualTo(reviewer.accountId());
+  }
+
+  @Test
   @Tag("AC-S2-F16-004-03")
   @Tag("BR-S2-PAY-01")
   void rollsBackF15PostingWhenF16CannotRetainTheAction() throws Exception {

@@ -1,5 +1,7 @@
 # F16 backend dependency handoff
 
+**Status on 2026-12-31.** The tables below describe the planning baseline. Since then `main` has received the producers they list as missing: F15's `ReceiptPosting` (#270), the C-10 `FinancialReadinessQuery` (#262) and F15's receipt and action tables (#287). F16 uses the real ones; see [the migration and lock contract](../plan-gate.md#migration-and-lock-contract).
+
 **Baseline** `98cac25b`. Lead acceptance covers the behavior in the clarification record. The candidate payment API and integration cases below still require a revision-specific producer/consumer review. Rows describing B/D allocation are regression boundaries for the existing system. F16 introduces no B or D application-state mutations.
 
 ## Dependency direction

@@ -14,6 +14,8 @@
 
 For freeze, record the actual human response, date, reviewed commit/contract revision and covered operations. Reconcile disagreements by a proposal against the owning spec; retain compatibility or obtain explicit consumer approval for a change. Update the affected registry entries only from real evidence. No runtime verification is claimed for this plan.
 
+**Migration numbers in older entries.** Entries written before 2026-12-31 use F16's first numbers, 019 to 023. These files are now 024 to 028, in the same order.
+
 ## Analysis remediation record
 
 On 2026-12-29 the requester authorized the proposed corrections with the reply “tôi duyệt các cách sửa đề xuất của bạn, hoàn thành bước phân tích này cho tôi thật tốt để chuẩn bị vào implement”. The analysis baseline is `50ebbff6`. This record authorizes the documentation corrections and registration of the draft/blocked baseline.
@@ -247,16 +249,17 @@ Its first run failed on `listMyInvoices` and `readMyPaymentActionInvoices`: thei
 
 ### Migration and lock contract
 
-T003. The [applied order](data-model.md#applied-order) and the [lock schedule](data-model.md#lock-schedule) describe the code on the branch that brings F16 onto `main` at `684d020f`.
+T003. The [applied order](data-model.md#applied-order) and the [lock schedule](data-model.md#lock-schedule) describe the code on the branch that brings F16 onto `main` at `1ef65df6`.
 
 | Check | Evidence |
 | --- | --- |
 | Fresh, Sprint 1 and pre-F16 databases end with the same schema | `InvoicePaymentMigrationIT` |
 | Changelogs 024 to 028 apply in order and keep earlier rows | `FinanceMasterActivationIT` |
 | F15 receipt posting, with partial reversals, still works on the extended table | `ReceiptPostingIT`, `PaymentActionPostingIT` |
+| A posting never locks a second account at its end | `ReceiptVerificationIT#postsAColleaguesRetainedReceiptWithoutWaitingForTheirAccount`, which failed on the first version of this branch |
 | Confirmation, correction, move and rollback on the shared tables | `ReceiptVerificationIT`, `PaymentReconciliationIT`, `PaymentOwnerIT` |
 
-**Review still needed, so T003 stays open.** No reviewer has seen this version yet.
+**Review still needed, so T003 stays open.** No reviewer has seen this version yet. The proposals and alternatives are in [the review request](review-request.md).
 
 - Architect (G6): the columns 027 adds to the shared action table.
 - C-F16 and A: `finance_payment_receipt` keeps the first student after a move between students.
@@ -280,7 +283,7 @@ T002. All 18 operations of OpenAPI 0.3.0 have a dated confirmation in this file.
 
 Operation grants and denials are checked on all 18 by [the HTTP contract tests](#http-contract-evidence). The producers are F15's ReceiptPosting and FinancialReadinessQuery on `main`.
 
-**T002 stays open.** Its evidence asks for a dated review with owner, SHA and routes, and only three operations have a SHA. One reply closes it: A and the lead confirm the 18 operations of OpenAPI 0.3.0 as it stands on the branch that goes to `main`.
+**T002 stays open.** Its evidence asks for a dated review with owner, SHA and routes, and only three operations have a SHA. One reply to question 4 of [the review request](review-request.md) closes it: A and the lead confirm the 18 operations of OpenAPI 0.3.0 as it stands on the branch that goes to `main`.
 
 ### Registry reconciliation
 
