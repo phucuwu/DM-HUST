@@ -47,7 +47,7 @@ Added on 2026-11-21 by the `/speckit.analyze` remediation (findings C1, M2). **A
 | --- | --- | --- | --- |
 | `POST /api/room-types` | `name`, `description`?, `bedCapacity`, `monthlyRent` (positive integers) | 201 `RoomType` | 400; 409 `ROOM_TYPE_NAME_TAKEN` |
 | `PATCH /api/room-types/{roomTypeId}` | `version`; `name`? and `description`? only. `bedCapacity` and `monthlyRent` are forbidden fields; their message names the capacity-revision and rent-scheduling operations. | 200 `RoomType` | 409 `ROOM_TYPE_NAME_TAKEN`, `VERSION_CONFLICT` |
-| `POST /api/room-types/{roomTypeId}/capacity-versions` | `bedCapacity` | 201 `RoomType` with the new version, or 200 no-op if unchanged | 409 `ROOM_TYPE_IN_USE` |
+| `POST /api/room-types/{roomTypeId}/capacity-versions` | `bedCapacity` | 201 `RoomType` with the new version, or 200 no-op if unchanged | 409 `ROOM_TYPE_IN_USE`, `GENERATED_OBLIGATIONS_EXIST` |
 | `POST /api/room-types/{roomTypeId}/deactivate` | — | 200 `RoomType` | 409 `ROOM_TYPE_HAS_PENDING_REASSIGNMENT` (REJECTED audit row) |
 | `POST /api/room-types/{roomTypeId}/reactivate` | — | 200 `RoomType` | — |
 
@@ -84,9 +84,30 @@ There is **no** `DELETE` route for rooms (BR-RM-13).
 | `ROOM_HAS_RESERVATIONS` | 409 | Inactive while a current or future reservation exists |
 | `MAINTENANCE_COMPLETION_REQUIRED` | 409 | Transition to Available in Sprint 1 (AR-2) |
 | `VERSION_CONFLICT` | 409 | Stale `version` on an edit |
+| `GENERATED_OBLIGATIONS_EXIST` | 409 | A rent-rate, room-type or capacity change would touch a billing month with a generated obligation (issued invoice, paid or unpaid, or a NO_CHARGE result). `error.details` holds one `BILLED_MONTH` entry per protected month: `field` is `billingMonth`, `message` is the month as `YYYY-MM`, ascending. See "Generated obligations" below |
 | `FIELD_NOT_EDITABLE`, `FLOOR_OUT_OF_RANGE`, `REFERENCE_NOT_FOUND` | 400 detail codes | Inside `error.details` of `VALIDATION_FAILED` |
+| `BILLED_MONTH` | 409 detail code | Inside `error.details` of `GENERATED_OBLIGATIONS_EXIST` only |
 
 Messages never reveal another record's data (Constitution VI). For example, `ROOM_NUMBER_TAKEN` names the number the caller sent, not the existing room's id.
+
+## Generated obligations (record 29; housing owner's delegation to A, record 30)
+
+Housing calls Finance's GeneratedObligationGuard v1 (`specs/015-s2-metering-billing/contracts/generated-obligation-guard-v1.md`) before every rent-rate, room-type or capacity change (G-1). Today only the capacity revision exists; rent scheduling (US-S1-F04-009) and room-type reassignment will make the same call when they are delivered.
+
+- **Order (G-3).** The change locks its own `room_type` and `room` rows (constitution §V), then asks Finance in the same transaction, then writes. Finance takes no lock and writes nothing; a refusal rolls the housing transaction back.
+- **Interval (G-6).** Instants mapped to Vietnam months. A capacity revision applies from today's business midnight, open-ended, to the type (`roomTypeIds`). A rent schedule is `[effectiveFrom, next schedule start)` or open-ended, to the type; a room's type change is `[effectiveFrom, ∞)` to the room.
+- **Refusal.** 409 `GENERATED_OBLIGATIONS_EXIST` when an issued invoice, paid or unpaid, or a NO_CHARGE result (G-5) is attributed to the scope in a touched month, including a billed month after an unbilled gap. A NO_CHARGE result whose basis names no room is attributed through its student's residency in that month; it blocks every room only when that residency cannot be decided (guard contract §9). The message names the latest protected month; the change can take effect only from the month after it.
+- **Data minimisation (G-7).** Finance gives housing the invoice list. The Housing Manager receives only the protected months (`BILLED_MONTH` details) and never an invoice, result, student or amount; the invoice ids are written to the server log with the refusal.
+- **Module boundary.** Finance already depends on `housing.contract`, so housing declares `housing.contract.GeneratedObligationProbe` and Finance implements it over its guard (`finance.infrastructure.housing.GeneratedObligationProbeAdapter`), as accommodation implements `RoomReservationProbe`.
+
+## Effective housing history (FC-6)
+
+`housing.contract.EffectiveHousingHistory#read(roomIds, from, toExclusive, expectedRevisions)` answers, for at most 1000 rooms and a half-open interval, each room's segments of one room type and one monthly rent (whole VND), with coverage and a revision keyed by room. It reads the existing immutable `room_type_association` and `room_type_rent_price` rows only (no new table or changeset); a later schedule never replaces an earlier rate. It joins the caller's transaction and takes no lock. Finance adapts it to its `EffectiveHousingFactsPort` (`finance.infrastructure.housing.EffectiveHousingFactsAdapter`); the reasons map one to one to `Coverage.SourceProblem`.
+
+- Boundaries are 00:00 in the business zone of each `effective_from` date.
+- Before a room's first association it did not exist: no segment, not a gap, coverage still complete.
+- `MISSING`: unknown room, or an expected revision of a room that was not requested (every room). `INCONSISTENT`: no association, or a span whose type has no rent in force. `REVISION_MISMATCH`: the expected revision differs; current facts are still returned.
+- Revision: `housing-v1:` and the SHA-256 of the association and rent rows that decide the interval, so a housing change inside the interval changes it and one outside does not.
 
 ## Directory reads (DEP-F09-1, DEP-F09-2, DEP-F09-3)
 

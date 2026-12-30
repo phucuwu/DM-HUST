@@ -98,7 +98,8 @@ class ManageTariffHandlerIT {
             new TariffProtectedBasisRepositoryAdapter(named),
             new TariffWriteRepositoryAdapter(named),
             new SourceCorrectionWriteRepositoryAdapter(named),
-            JsonMapper.builder().build());
+            JsonMapper.builder().build(),
+            entry -> {});
     return new Setup(jdbc, tx, actor, assignment, correctionEvidence, handler, rates);
   }
 
@@ -379,7 +380,8 @@ class ManageTariffHandlerIT {
             new TariffProtectedBasisRepositoryAdapter(named),
             new TariffWriteRepositoryAdapter(named),
             new SourceCorrectionWriteRepositoryAdapter(named),
-            JsonMapper.builder().build());
+            JsonMapper.builder().build(),
+            entry -> {});
     var held = new java.util.concurrent.CountDownLatch(1);
     var release = new java.util.concurrent.CountDownLatch(1);
     try (var pool = java.util.concurrent.Executors.newFixedThreadPool(2)) {

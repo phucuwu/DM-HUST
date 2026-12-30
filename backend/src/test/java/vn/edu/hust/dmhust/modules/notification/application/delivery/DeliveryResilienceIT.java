@@ -10,6 +10,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.sql.DataSource;
@@ -62,6 +67,9 @@ class DeliveryResilienceIT extends NotificationIT {
     jdbc.update(
         "UPDATE notice_delivery SET status = 'SUPPRESSED', next_attempt_at = NULL"
             + " WHERE status = 'PENDING'");
+    jdbc.update(
+        "DELETE FROM notification_job_lease WHERE job_key = ?",
+        ManageDeliveryHandler.DELIVERY_LEASE_KEY);
     jdbc.update(
         "DELETE FROM notice_delivery WHERE sent_at >= ?", Timestamp.from(DAY.minusSeconds(3600)));
     clock = new MutableClock(DAY);
@@ -278,6 +286,95 @@ class DeliveryResilienceIT extends NotificationIT {
         .containsEntry("status", "PENDING")
         .containsEntry("last_error_class", "RECLAIMED")
         .containsEntry("attempts", 0);
+  }
+
+  @Test
+  @Tag("AC-S2-F17-003-01")
+  @Tag("AC-S2-F17-005-01")
+  void concurrentWorkersDoNotExceedDailyLimit() throws Exception {
+    seedPending(student.accountId(), 5, "CONC-LIM");
+    CountDownLatch enteredSend = new CountDownLatch(1);
+    CountDownLatch allowProceed = new CountDownLatch(1);
+    AtomicInteger sent = new AtomicInteger();
+    ManageDeliveryHandler workerA =
+        handler(
+            mail -> {
+              if (sent.incrementAndGet() == 1) {
+                enteredSend.countDown();
+                try {
+                  allowProceed.await(5, TimeUnit.SECONDS);
+                } catch (InterruptedException e) {
+                  Thread.currentThread().interrupt();
+                }
+              }
+            },
+            transactions,
+            2);
+    ManageDeliveryHandler workerB = handler(mail -> sent.incrementAndGet(), transactions, 2);
+
+    try (ExecutorService pool = Executors.newSingleThreadExecutor()) {
+      Future<BatchResult> first = pool.submit(() -> workerA.deliverBatch(50));
+      assertThat(enteredSend.await(5, TimeUnit.SECONDS)).isTrue();
+
+      BatchResult second = workerB.deliverBatch(50);
+      assertThat(second.claimed()).isZero();
+      assertThat(second.sent()).isZero();
+      assertThat(second.stopRun()).isTrue();
+      assertThat(second.stopReason()).isEqualTo(StopReason.LOCKED);
+
+      allowProceed.countDown();
+      BatchResult firstResult = first.get(5, TimeUnit.SECONDS);
+      assertThat(firstResult.sent()).isEqualTo(2);
+      assertThat(firstResult.failed()).isEqualTo(3);
+      assertThat(firstResult.stopReason()).isEqualTo(StopReason.DAILY_LIMIT);
+    }
+
+    assertThat(sent.get()).isEqualTo(2);
+    assertThat(countWhere("d.status = 'SENT'")).isEqualTo(2);
+    assertThat(countWhere("d.last_error_class = 'DAILY_LIMIT' AND d.attempts = 1")).isEqualTo(3);
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT count(*) FROM notification_job_lease WHERE job_key = ?",
+                Integer.class,
+                ManageDeliveryHandler.DELIVERY_LEASE_KEY))
+        .isZero();
+  }
+
+  @Test
+  @Tag("AC-S2-F17-005-01")
+  void slowRecipientLookupPastLeaseBudgetSendsNothingAndReleasesRows() {
+    seedPending(student.accountId(), 3, "SLOW-LOOKUP");
+    AtomicInteger sends = new AtomicInteger();
+    AccountDirectory slowDirectory =
+        ids -> {
+          clock.advance(Duration.ofMinutes(6));
+          return directory.emailsOf(ids);
+        };
+    ManageDeliveryHandler handler =
+        new ManageDeliveryHandler(
+            deliveryWrites,
+            slowDirectory,
+            accounts,
+            texts,
+            mail -> sends.incrementAndGet(),
+            clock,
+            new BusinessCalendar(clock),
+            transactions,
+            Duration.ofMinutes(5),
+            100,
+            3,
+            Duration.ofMinutes(2),
+            Duration.ofMinutes(1));
+
+    BatchResult result = handler.deliverBatch(50);
+
+    assertThat(sends.get()).isZero();
+    assertThat(result.sent()).isZero();
+    assertThat(result.failed()).isZero();
+    assertThat(result.released()).isEqualTo(3);
+    assertThat(result.stopRun()).isTrue();
+    assertThat(result.stopReason()).isEqualTo(StopReason.DEADLINE);
+    assertThat(countWhere("d.status = 'PENDING' AND d.attempts = 0")).isEqualTo(3);
   }
 
   private ManageDeliveryHandler handler(

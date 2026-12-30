@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { act, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -6,6 +6,9 @@ import { TYPE_4, TYPE_8, TYPE_OLD } from '../../mocks/housing'
 import { server } from '../../mocks/server'
 import { signInAs } from '../../mocks/state'
 import { renderApp } from '../../test/renderApp'
+import { setLanguage } from '../../shared/language'
+import { housing } from '../../shared/messages'
+import { en } from '../../shared/messages.en'
 import { capture, dialog } from './testUtils'
 
 afterEach(() => server.events.removeAllListeners())
@@ -82,6 +85,42 @@ describe('US-S1-F09-003 manage room types', () => {
     await user.type(screen.getByLabelText('Sức chứa mới'), '12')
     await user.click(screen.getAllByRole('button', { name: 'Đổi sức chứa' }).slice(-1)[0])
     expect(await screen.findByText('Đã đổi sức chứa.')).toBeInTheDocument()
+  })
+
+  it('AC-S1-F09-003-03 names the billed months when payment obligations already exist', async () => {
+    const billed = (details: { field: string; code: string; message: string }[]) =>
+      server.use(
+        http.post('/api/room-types/:id/capacity-versions', () =>
+          HttpResponse.json(
+            { success: false, data: null, error: { code: 'GENERATED_OBLIGATIONS_EXIST', message: 'server text', details } },
+            { status: 409 },
+          ),
+        ),
+      )
+    billed([
+      { field: 'billingMonth', code: 'BILLED_MONTH', message: '2026-11' },
+      { field: 'billingMonth', code: 'BILLED_MONTH', message: '2026-12' },
+    ])
+    const user = await openType(TYPE_OLD)
+    const revise = async (beds: string) => {
+      await user.click(screen.getByRole('button', { name: housing.reviseCapacity }))
+      await user.type(screen.getByLabelText(housing.newCapacity), beds)
+      await user.click(screen.getAllByRole('button', { name: housing.reviseCapacity }).slice(-1)[0])
+    }
+    await revise('12')
+    expect(
+      await screen.findByText('Đã phát sinh nghĩa vụ thanh toán cho tháng 11/2026, 12/2026. Thay đổi chỉ có thể áp dụng từ sau tháng 12/2026.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByText('server text')).not.toBeInTheDocument()
+
+    act(() => setLanguage('en'))
+    expect(
+      await screen.findByText('Payment obligations have already been generated for Nov 2026, Dec 2026. The change can take effect only after Dec 2026.'),
+    ).toBeInTheDocument()
+
+    billed([])
+    await revise('14')
+    expect(await screen.findByText(en.housingErrorText.GENERATED_OBLIGATIONS_EXIST)).toBeInTheDocument()
   })
 
   it('AC-S1-F09-003-04 deactivates a type and explains a pending reassignment', async () => {

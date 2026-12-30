@@ -96,6 +96,8 @@ class ReadingCorrectionProofSnapshotTest {
     row.putAll(reading(seconds, value));
     row.put("reading_id", seconds == 60 ? target : UUID.randomUUID());
     row.put("consistent", true);
+    // The SQL projection is true for an imported revision without a correction origin.
+    row.put("rollover_lineage", true);
     row.put("recorded_at", Timestamp.from(AT.plusSeconds(600)));
     return row;
   }
@@ -233,6 +235,21 @@ class ReadingCorrectionProofSnapshotTest {
   @Tag("AC-S2-F15-002-06")
   void opaqueCurrentCorrectionEvidenceDoesNotCertifyAbsenceOfAnOlderCycle() {
     retained.set(1, retained(120, "20", source));
+    assertThatThrownBy(() -> repository.readForCorrection(List.of(replacement()), target))
+        .isInstanceOfSatisfying(
+            CorrectionContextUnavailableException.class,
+            error ->
+                assertThat(error.problem())
+                    .isEqualTo(CorrectionContextProblem.EVIDENCE_PURPOSE_UNSUPPORTED));
+  }
+
+  @Test
+  @Tag("AC-S2-F15-002-08")
+  @Tag("AC-S2-F15-002-06")
+  void aRetainedProofOnACorrectedRevisionWithoutAMatchingCorrectionOriginIsRefused() {
+    // ROLL-1: a corrected revision may keep a ROLLOVER proof only next to a matching CORRECTION
+    // origin; any other lineage never certifies the cycle.
+    retained.get(1).put("rollover_lineage", false);
     assertThatThrownBy(() -> repository.readForCorrection(List.of(replacement()), target))
         .isInstanceOfSatisfying(
             CorrectionContextUnavailableException.class,

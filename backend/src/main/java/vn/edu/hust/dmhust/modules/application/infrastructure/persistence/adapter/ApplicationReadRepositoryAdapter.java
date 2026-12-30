@@ -4,7 +4,10 @@ import static vn.edu.hust.dmhust.modules.application.infrastructure.persistence.
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.time.Clock;
 import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.JdbcOperations;
@@ -18,26 +21,40 @@ import vn.edu.hust.dmhust.modules.application.application.port.read.ReadSlice;
 public class ApplicationReadRepositoryAdapter implements ApplicationReadRepository {
 
   private static final String SELECT =
-      "SELECT a.id, a.reference, a.intake_id, i.name AS intake_name, a.status,"
+      AllocationQueueReadRepositoryAdapter.QUEUE_CTE
+          + "SELECT a.id, a.reference, a.intake_id, i.name AS intake_name, a.status,"
           + " a.allocated_at IS NOT NULL AS allocated, a.stay_start, a.stay_end, a.preferences,"
           + " a.claims_disability, a.claims_hardship, a.submitted_at, a.application_time,"
           + " a.revision, a.withdrawn_at, a.withdrawal_reason,"
           + " r.decision, r.reason AS decision_reason,"
           + " r.disability_point + r.hardship_point AS score, r.decided_at, r.appeal_open_until,"
           + " p.status AS appeal_status, p.filed_at AS appeal_filed_at,"
-          + " p.decision_note AS appeal_decision_note, p.decided_at AS appeal_decided_at"
+          + " p.decision_note AS appeal_decision_note, p.decided_at AS appeal_decided_at,"
+          + " q.position AS queue_position"
           + " FROM accommodation_application a"
           + " JOIN intake i ON i.id = a.intake_id"
           + " LEFT JOIN LATERAL (SELECT * FROM application_review r WHERE r.application_id = a.id"
           + " ORDER BY r.application_revision DESC, r.decided_at DESC LIMIT 1) r ON true"
           + " LEFT JOIN LATERAL (SELECT * FROM application_appeal p WHERE p.application_id = a.id"
           + " ORDER BY p.filed_at DESC, p.id DESC LIMIT 1) p ON true"
+          + " LEFT JOIN queue q ON q.id = a.id"
           + " WHERE a.student_account_id = ?";
 
   private final JdbcOperations jdbc;
+  private final Clock clock;
 
-  public ApplicationReadRepositoryAdapter(JdbcOperations jdbc) {
+  public ApplicationReadRepositoryAdapter(JdbcOperations jdbc, Clock clock) {
     this.jdbc = jdbc;
+    this.clock = clock;
+  }
+
+  /** The queue CTE's instants, then {@code rest}. */
+  private Object[] params(Object... rest) {
+    Timestamp now = Timestamp.from(clock.instant());
+    Object[] all = new Object[AllocationQueueReadRepositoryAdapter.QUEUE_PARAMS + rest.length];
+    Arrays.fill(all, 0, AllocationQueueReadRepositoryAdapter.QUEUE_PARAMS, now);
+    System.arraycopy(rest, 0, all, AllocationQueueReadRepositoryAdapter.QUEUE_PARAMS, rest.length);
+    return all;
   }
 
   // TRACE: US-S2-F13-003 AC-S2-F13-003-01 AC-S2-F13-003-02
@@ -53,9 +70,7 @@ public class ApplicationReadRepositoryAdapter implements ApplicationReadReposito
         jdbc.query(
             SELECT + " ORDER BY a.submitted_at DESC, a.reference ASC LIMIT ? OFFSET ?",
             (rs, n) -> row(rs),
-            studentAccountId,
-            size,
-            offset);
+            params(studentAccountId, size, offset));
     return new ReadSlice<>(items, total == null ? 0 : total);
   }
 
@@ -63,7 +78,8 @@ public class ApplicationReadRepositoryAdapter implements ApplicationReadReposito
   @Override
   public Optional<OwnApplicationRow> ownApplication(UUID studentAccountId, UUID applicationId) {
     return jdbc
-        .query(SELECT + " AND a.id = ?", (rs, n) -> row(rs), studentAccountId, applicationId)
+        .query(
+            SELECT + " AND a.id = ?", (rs, n) -> row(rs), params(studentAccountId, applicationId))
         .stream()
         .findFirst();
   }
@@ -97,6 +113,7 @@ public class ApplicationReadRepositoryAdapter implements ApplicationReadReposito
         rs.getString("appeal_status"),
         instant(rs, "appeal_filed_at"),
         rs.getString("appeal_decision_note"),
-        instant(rs, "appeal_decided_at"));
+        instant(rs, "appeal_decided_at"),
+        rs.getObject("queue_position", Long.class) == null ? null : rs.getInt("queue_position"));
   }
 }

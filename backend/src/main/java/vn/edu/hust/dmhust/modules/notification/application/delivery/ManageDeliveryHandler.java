@@ -38,13 +38,15 @@ import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
  * Sends the email deliveries that are due (S2-F17 T118, with the failure path of T125). One batch:
  *
  * <ol>
- *   <li>in one short transaction, claims due {@code PENDING} rows with {@code FOR UPDATE SKIP
- *       LOCKED}, leases them for {@code dms.notification.delivery.lease} (5 minutes, record 19
- *       Q-2), and counts deliveries already sent today;
+ *   <li>in one short transaction, acquires a short-lived database lease for {@value
+ *       #DELIVERY_LEASE_KEY} (so concurrent instances cannot overspend the global daily quota),
+ *       claims due {@code PENDING} rows with {@code FOR UPDATE SKIP LOCKED}, leases them for {@code
+ *       dms.notification.delivery.lease} (5 minutes, record 19 Q-2), and counts deliveries already
+ *       sent today;
  *   <li>outside any database transaction or row lock, reads recipient addresses and statuses from
  *       identity and sends through one reusable {@link MailPort.Batch} session;
- *   <li>in one short transaction, records every outcome in batched JDBC updates guarded by each
- *       row's claimed version.
+ *   <li>in one short transaction (in {@code finally}), records every outcome in batched JDBC
+ *       updates guarded by each row's claimed version and releases the delivery lease.
  * </ol>
  *
  * <p>An Inactive account, an unknown account or one without an address is {@code SUPPRESSED}, with
@@ -76,10 +78,14 @@ public final class ManageDeliveryHandler {
   /** The failure class of an unexpected error of the mail port. */
   public static final String UNEXPECTED = "UNEXPECTED";
 
+  /** Database lease key serializing delivery batches across instances. */
+  public static final String DELIVERY_LEASE_KEY = "notification.deliver";
+
   /** Why a delivery batch told the scheduler to stop draining further batches in this tick. */
   public enum StopReason {
     NONE,
     EMPTY,
+    LOCKED,
     PARTIAL,
     DAILY_LIMIT,
     CIRCUIT_OPEN,
@@ -214,110 +220,121 @@ public final class ManageDeliveryHandler {
     if (limit < 1) {
       throw new IllegalArgumentException("limit must be at least 1");
     }
+    // Start the monotonic budget before claiming so lookup latency counts against the lease.
+    long deadlineNanos = System.nanoTime() + maxBatchDuration.toNanos();
     Instant claimedAt = clock.instant();
     Instant leaseUntil = claimedAt.plus(lease);
     LocalDate initialDay = calendar.dateOf(claimedAt);
+    UUID leaseToken = UUID.randomUUID();
     ClaimSnapshot snapshot =
         transaction.execute(status -> {
+          if (!deliveries.acquireJobLease(DELIVERY_LEASE_KEY, leaseToken, claimedAt, leaseUntil)) {
+            return ClaimSnapshot.LOCKED;
+          }
           List<ClaimedDelivery> rows = deliveries.claimDue(claimedAt, leaseUntil, limit);
           if (rows == null || rows.isEmpty()) {
+            deliveries.releaseJobLease(DELIVERY_LEASE_KEY, leaseToken);
             return ClaimSnapshot.EMPTY;
           }
-          return new ClaimSnapshot(rows, sentBetweenCount(initialDay));
+          return new ClaimSnapshot(rows, sentBetweenCount(initialDay), false);
         });
-    if (snapshot == null || snapshot.claimed().isEmpty()) {
+    if (snapshot == null || snapshot.locked()) {
+      return new BatchResult(0, 0, 0, 0, 0, true, StopReason.LOCKED);
+    }
+    if (snapshot.claimed().isEmpty()) {
       return new BatchResult(0, 0, 0, 0, 0, true, StopReason.EMPTY);
     }
 
     List<ClaimedDelivery> claimed = snapshot.claimed();
-    Set<UUID> recipients =
-        claimed.stream().map(ClaimedDelivery::recipientAccountId).collect(Collectors.toSet());
-    Map<UUID, AccountStatus> statuses = accounts.findAll(recipients);
-    Map<UUID, String> addresses = directory.emailsOf(recipients);
-
-    LocalDate day = initialDay;
-    int remaining = dailyLimit - snapshot.sentOnInitialDay();
-    int consecutiveNetworkFailures = 0;
-    boolean quotaExhausted = false;
-    StopReason stopReason = StopReason.NONE;
-    long deadlineNanos = System.nanoTime() + maxBatchDuration.toNanos();
-
     List<OutcomeUpdate> outcomes = new ArrayList<>(claimed.size());
     int sent = 0;
     int suppressed = 0;
     int failed = 0;
     int released = 0;
+    boolean quotaExhausted = false;
+    StopReason stopReason = StopReason.NONE;
 
-    try (MailPort.Batch batch = mail.openBatch()) {
-      for (ClaimedDelivery delivery : claimed) {
-        AccountStatus status = statuses.get(delivery.recipientAccountId());
-        String address = addresses.get(delivery.recipientAccountId());
-        // A batch that crosses Vietnam midnight takes the new day's allowance (Codex, PR #150).
-        // Include buffered SENT outcomes from this batch that have not yet been flushed.
-        LocalDate today = calendar.dateOf(clock.instant());
-        if (!today.equals(day)) {
-          day = today;
-          remaining = dailyLimit - sentOn(day, outcomes);
-          quotaExhausted = false;
-        }
-        if (status == null || !status.active() || address == null || address.isBlank()) {
-          outcomes.add(OutcomeUpdate.suppressed(delivery, clock.instant()));
-          suppressed++;
-        } else if (stopReason != StopReason.NONE) {
-          Instant now = clock.instant();
-          outcomes.add(OutcomeUpdate.released(delivery, releaseAt(now, leaseUntil), now));
-          released++;
-        } else if (remaining <= 0) {
-          // Record 19 Q-7 option A: a send refused by the daily limit counts as a failed attempt.
-          quotaExhausted = true;
-          Instant now = clock.instant();
-          outcomes.add(
-              OutcomeUpdate.failed(
-                  delivery,
-                  DAILY_LIMIT,
-                  RetrySchedule.after(delivery.attempts() + 1).map(now::plus),
-                  now));
-          failed++;
-        } else if (System.nanoTime() >= deadlineNanos) {
-          stopReason = StopReason.DEADLINE;
-          Instant now = clock.instant();
-          outcomes.add(OutcomeUpdate.released(delivery, releaseAt(now, leaseUntil), now));
-          released++;
-        } else {
-          SendResult result = send(batch, delivery, address);
-          Instant now = clock.instant();
-          if (result.succeeded()) {
-            remaining--;
-            consecutiveNetworkFailures = 0;
-            outcomes.add(OutcomeUpdate.sent(delivery, now));
-            sent++;
-          } else {
+    try {
+      Set<UUID> recipients =
+          claimed.stream().map(ClaimedDelivery::recipientAccountId).collect(Collectors.toSet());
+      Map<UUID, AccountStatus> statuses = accounts.findAll(recipients);
+      Map<UUID, String> addresses = directory.emailsOf(recipients);
+
+      LocalDate day = initialDay;
+      int remaining = dailyLimit - snapshot.sentOnInitialDay();
+      int consecutiveNetworkFailures = 0;
+
+      try (MailPort.Batch batch = mail.openBatch()) {
+        for (ClaimedDelivery delivery : claimed) {
+          AccountStatus status = statuses.get(delivery.recipientAccountId());
+          String address = addresses.get(delivery.recipientAccountId());
+          // A batch that crosses Vietnam midnight takes the new day's allowance (Codex, PR #150).
+          // Include buffered SENT outcomes from this batch that have not yet been flushed.
+          LocalDate today = calendar.dateOf(clock.instant());
+          if (!today.equals(day)) {
+            day = today;
+            remaining = dailyLimit - sentOn(day, outcomes);
+            quotaExhausted = false;
+          }
+          if (status == null || !status.active() || address == null || address.isBlank()) {
+            outcomes.add(OutcomeUpdate.suppressed(delivery, clock.instant()));
+            suppressed++;
+          } else if (stopReason != StopReason.NONE) {
+            Instant now = clock.instant();
+            outcomes.add(OutcomeUpdate.released(delivery, releaseAt(now, leaseUntil), now));
+            released++;
+          } else if (remaining <= 0) {
+            // Record 19 Q-7 option A: a send refused by the daily limit counts as a failed attempt.
+            quotaExhausted = true;
+            Instant now = clock.instant();
             outcomes.add(
                 OutcomeUpdate.failed(
                     delivery,
-                    result.errorClass(),
+                    DAILY_LIMIT,
                     RetrySchedule.after(delivery.attempts() + 1).map(now::plus),
                     now));
             failed++;
-            Failure failure = result.failure();
-            if (failure == Failure.NOT_CONFIGURED) {
-              stopReason = StopReason.NOT_CONFIGURED;
-            } else if (failure == Failure.AUTH) {
-              stopReason = StopReason.AUTH;
-            } else if (failure == Failure.CONNECT || failure == Failure.TIMEOUT) {
-              consecutiveNetworkFailures++;
-              if (consecutiveNetworkFailures >= circuitBreakerThreshold) {
-                stopReason = StopReason.CIRCUIT_OPEN;
-              }
-            } else {
+          } else if (System.nanoTime() >= deadlineNanos || !clock.instant().isBefore(leaseUntil)) {
+            stopReason = StopReason.DEADLINE;
+            Instant now = clock.instant();
+            outcomes.add(OutcomeUpdate.released(delivery, releaseAt(now, leaseUntil), now));
+            released++;
+          } else {
+            SendResult result = send(batch, delivery, address);
+            Instant now = clock.instant();
+            if (result.succeeded()) {
+              remaining--;
               consecutiveNetworkFailures = 0;
+              outcomes.add(OutcomeUpdate.sent(delivery, now));
+              sent++;
+            } else {
+              outcomes.add(
+                  OutcomeUpdate.failed(
+                      delivery,
+                      result.errorClass(),
+                      RetrySchedule.after(delivery.attempts() + 1).map(now::plus),
+                      now));
+              failed++;
+              Failure failure = result.failure();
+              if (failure == Failure.NOT_CONFIGURED) {
+                stopReason = StopReason.NOT_CONFIGURED;
+              } else if (failure == Failure.AUTH) {
+                stopReason = StopReason.AUTH;
+              } else if (failure == Failure.CONNECT || failure == Failure.TIMEOUT) {
+                consecutiveNetworkFailures++;
+                if (consecutiveNetworkFailures >= circuitBreakerThreshold) {
+                  stopReason = StopReason.CIRCUIT_OPEN;
+                }
+              } else {
+                consecutiveNetworkFailures = 0;
+              }
             }
           }
         }
       }
+    } finally {
+      record(outcomes, leaseToken);
     }
-
-    record(outcomes);
 
     boolean stopRun;
     StopReason finalReason;
@@ -338,8 +355,10 @@ public final class ManageDeliveryHandler {
         claimed.size(), sent, suppressed, failed, released, stopRun, finalReason);
   }
 
-  private record ClaimSnapshot(List<ClaimedDelivery> claimed, int sentOnInitialDay) {
-    static final ClaimSnapshot EMPTY = new ClaimSnapshot(List.of(), 0);
+  private record ClaimSnapshot(
+      List<ClaimedDelivery> claimed, int sentOnInitialDay, boolean locked) {
+    static final ClaimSnapshot EMPTY = new ClaimSnapshot(List.of(), 0, false);
+    static final ClaimSnapshot LOCKED = new ClaimSnapshot(List.of(), 0, true);
   }
 
   private Instant releaseAt(Instant now, Instant leaseUntil) {
@@ -375,11 +394,13 @@ public final class ManageDeliveryHandler {
   }
 
   // TRACE: US-S2-F17-005 AC-S2-F17-005-01
-  private void record(List<OutcomeUpdate> outcomes) {
-    if (outcomes.isEmpty()) {
-      return;
-    }
-    List<UUID> stale = transaction.execute(status -> deliveries.recordOutcomes(outcomes));
+  private void record(List<OutcomeUpdate> outcomes, UUID leaseToken) {
+    List<UUID> stale =
+        transaction.execute(status -> {
+          List<UUID> missed = outcomes.isEmpty() ? List.of() : deliveries.recordOutcomes(outcomes);
+          deliveries.releaseJobLease(DELIVERY_LEASE_KEY, leaseToken);
+          return missed;
+        });
     if (stale != null) {
       for (UUID deliveryId : stale) {
         LOG.warn("Delivery {} was claimed again before its result was recorded", deliveryId);

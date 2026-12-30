@@ -9,11 +9,13 @@ import org.springframework.stereotype.Component;
 
 /**
  * Sends due email deliveries every minute ([DEC19] AR-6; S2-F17 T119). Concurrency across instances
- * relies on {@code FOR UPDATE SKIP LOCKED} and the row lease in {@link ManageDeliveryHandler}, so
- * no database connection or advisory lock is held across SMTP I/O. Each tick is bounded by {@code
+ * relies on a short-lived database lease, {@code FOR UPDATE SKIP LOCKED}, and the row lease in
+ * {@link ManageDeliveryHandler}, so global daily quota is enforced across workers while no database
+ * connection or advisory lock is held across SMTP I/O. Each tick is bounded by {@code
  * dms.notification.delivery.max-batches-per-run} and {@code
- * dms.notification.delivery.max-run-duration}, and stops immediately when the daily quota is
- * exhausted, mail is unconfigured, authentication fails, or the SMTP circuit breaker opens.
+ * dms.notification.delivery.max-run-duration}, and stops immediately when another worker holds the
+ * lease, the daily quota is exhausted, mail is unconfigured, authentication fails, or the SMTP
+ * circuit breaker opens.
  *
  * <p>Disabled with {@code dms.notification.polling.enabled=false}, as the feed pollers are; tests
  * call {@link ManageDeliveryHandler#deliverDue} or {@link ManageDeliveryHandler#deliverBatch}

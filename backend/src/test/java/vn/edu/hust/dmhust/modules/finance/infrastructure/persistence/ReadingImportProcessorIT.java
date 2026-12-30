@@ -22,6 +22,7 @@ import vn.edu.hust.dmhust.modules.finance.domain.repository.write.ImportAcceptan
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.RequestWriteRepository;
 import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.*;
 import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
+import vn.edu.hust.dmhust.platform.audit.AuditEntry;
 import vn.edu.hust.dmhust.support.SharedPostgres;
 
 class ReadingImportProcessorIT {
@@ -105,6 +106,14 @@ class ReadingImportProcessorIT {
       DataSourceTransactionManager manager,
       NamedParameterJdbcTemplate named,
       ImportAcceptanceWriteRepository acceptances) {
+    return processor(manager, named, acceptances, entry -> {});
+  }
+
+  private ReadingImportProcessor processor(
+      DataSourceTransactionManager manager,
+      NamedParameterJdbcTemplate named,
+      ImportAcceptanceWriteRepository acceptances,
+      java.util.function.Consumer<AuditEntry> audit) {
     var json = JsonMapper.builder().build();
     return new ReadingImportProcessor(
         manager,
@@ -116,7 +125,8 @@ class ReadingImportProcessorIT {
         new ImportWriteRepositoryAdapter(named, json),
         new ReadingWriteRepositoryAdapter(named),
         acceptances,
-        new ManualReadingSourceValidation(json));
+        new ManualReadingSourceValidation(json),
+        audit);
   }
 
   private void parents(Fixture f) {
@@ -546,6 +556,91 @@ class ReadingImportProcessorIT {
         .isEqualTo(2);
     assertThat(f.jdbc.queryForObject("SELECT count(*) FROM finance_reading", Integer.class))
         .isOne();
+  }
+
+  @Test
+  @Tag("AC-S2-F15-010-01")
+  void acceptanceWritesOneSourceLinkedAuditEntryAndReplayRefusalOrAuditFailureWriteNone()
+      throws Exception {
+    var f = fixture();
+    var staged = stage(f, "1");
+    var json = JsonMapper.builder().build();
+    var requests = new RequestWriteRepositoryAdapter(f.named, json);
+    var broken =
+        new ReadingImportCommands(
+            f.manager,
+            Clock.fixed(AT, ZoneOffset.UTC),
+            requests,
+            processor(
+                f.manager,
+                f.named,
+                f.acceptances,
+                entry -> {
+                  throw new IllegalStateException("Synthetic audit store failure");
+                }),
+            json);
+    UUID request = UUID.randomUUID();
+    assertThatIllegalStateException()
+        .isThrownBy(() ->
+            f.tx.execute(s -> {
+              parents(f);
+              return broken.accept(f.acceptor, request, staged.id(), 0);
+            }))
+        .withMessage("Synthetic audit store failure");
+    assertThat(f.imports.find(staged.id())).contains(staged);
+    for (String table :
+        List.of(
+            "finance_request",
+            "finance_reading",
+            "finance_reading_revision",
+            "finance_import_accepted_row"))
+      assertThat(f.jdbc.queryForObject("SELECT count(*) FROM " + table, Integer.class)).isZero();
+
+    var entries = new ArrayList<AuditEntry>();
+    var commands =
+        new ReadingImportCommands(
+            f.manager,
+            Clock.fixed(AT, ZoneOffset.UTC),
+            requests,
+            processor(f.manager, f.named, f.acceptances, entries::add),
+            json);
+    var accepted =
+        f.tx.execute(s -> {
+          parents(f);
+          return commands.accept(f.acceptor, request, staged.id(), 0);
+        });
+    var replay =
+        f.tx.execute(s -> {
+          parents(f);
+          return commands.accept(f.acceptor, request, staged.id(), 0);
+        });
+    assertThat(replay).isEqualTo(accepted);
+    assertThatIllegalStateException()
+        .isThrownBy(() ->
+            f.tx.execute(s -> {
+              parents(f);
+              return commands.accept(f.acceptor, UUID.randomUUID(), staged.id(), 0);
+            }));
+
+    assertThat(entries).hasSize(1);
+    var entry = entries.getFirst();
+    assertThat(entry.eventType()).isEqualTo("READING_IMPORT_ACCEPTED");
+    assertThat(entry.targetType()).isEqualTo("READING_IMPORT");
+    assertThat(entry.targetId()).isEqualTo(staged.id().toString());
+    assertThat(entry.actorAccountId()).isEqualTo(f.acceptor);
+    assertThat(entry.context().domain()).isEqualTo("FINANCE");
+    assertThat(entry.context().actorRole()).isEqualTo("FINANCE_STAFF");
+    assertThat(entry.context().effectiveAt()).isEqualTo(AT);
+    assertThat(entry.context().correctsEventId()).isNull();
+    assertThat(entry.reason()).isNull();
+    assertThat(entry.newValues())
+        .containsEntry("sourceEvidenceId", staged.sourceReference().toString())
+        .containsEntry("importRevision", 1L)
+        .containsEntry("readingCount", 1)
+        .containsEntry(
+            "readingRevisions", List.of(accepted.rows().getFirst().canonicalReadingId().toString()))
+        .containsEntry("periodFrom", AT.toString())
+        .containsEntry("periodTo", AT.toString());
   }
 
   @Test

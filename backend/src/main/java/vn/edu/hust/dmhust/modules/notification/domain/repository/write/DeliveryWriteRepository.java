@@ -76,6 +76,17 @@ public interface DeliveryWriteRepository {
    */
   List<UUID> recordOutcomes(List<OutcomeUpdate> outcomes);
 
+  /**
+   * Acquires a short-lived database lease for {@code jobKey} until {@code leaseUntil}, or takes
+   * over an expired lease whose {@code lease_until <= now}.
+   *
+   * @return {@code true} if {@code ownerToken} now holds the lease
+   */
+  boolean acquireJobLease(String jobKey, UUID ownerToken, Instant now, Instant leaseUntil);
+
+  /** Releases the lease for {@code jobKey} only if {@code ownerToken} still owns it. */
+  void releaseJobLease(String jobKey, UUID ownerToken);
+
   /** The number of deliveries sent in {@code [from, to)}, for the daily sending limit. */
   int sentBetween(Instant from, Instant to);
 

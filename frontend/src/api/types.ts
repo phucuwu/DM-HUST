@@ -242,3 +242,156 @@ export interface RoomHistory<T> {
   source: 'SYNTHETIC_DEV_ONLY' | 'UNAVAILABLE'
   entries: T[]
 }
+
+// S2-F18: specs/013-s2-applications/contracts/http-api.md (student DTOs)
+
+export type PriorityCategory = 'DISABILITY' | 'FINANCIAL_HARDSHIP'
+export type ApplicationStatus = 'SUBMITTED' | 'UNDER_REVIEW' | 'APPROVED' | 'REJECTED' | 'WITHDRAWN'
+export type AppealStatus = 'PENDING' | 'UPHELD' | 'DISMISSED'
+
+export interface PublishedIntake {
+  id: string
+  name: string
+  opensAt: string
+  closesAt: string
+  stayStart: string
+  stayEnd: string
+  reviewDeadline: string
+  allocationClosesAt: string
+  eligibilityText: string | null
+  documentRules: Partial<Record<PriorityCategory, string[]>> | null
+  rankingPolicy: string
+}
+
+export interface ApplicationInput {
+  stayStart: string
+  stayEnd: string
+  preferences: string | null
+  claimsDisability: boolean
+  claimsHardship: boolean
+}
+
+export interface OwnApplication extends ApplicationInput {
+  id: string
+  reference: string
+  intakeId: string
+  intakeName: string
+  status: ApplicationStatus
+  allocated: boolean
+  submittedAt: string
+  applicationTime: string
+  revision: number
+  withdrawnAt: string | null
+  withdrawalReason: string | null
+  decision: {
+    result: 'APPROVED' | 'REJECTED'
+    reason: string | null
+    score: number | null
+    decidedAt: string
+    appealOpenUntil: string | null
+  } | null
+  appeal: { status: AppealStatus; filedAt: string; decisionNote: string | null; decidedAt: string | null } | null
+  queuePosition: number | null
+  positionMayChange: boolean
+}
+
+// S2-F18: staff DTOs of the same contract
+
+export interface Intake extends Omit<PublishedIntake, 'opensAt' | 'closesAt' | 'stayStart' | 'stayEnd' | 'reviewDeadline' | 'allocationClosesAt'> {
+  // Null while a draft is incomplete.
+  opensAt: string | null
+  closesAt: string | null
+  stayStart: string | null
+  stayEnd: string | null
+  reviewDeadline: string | null
+  allocationClosesAt: string | null
+  status: 'DRAFT' | 'PUBLISHED' | 'CANCELLED'
+  publishedAt: string | null
+  cancelledAt: string | null
+  version: number
+}
+
+export type IntakeDraft = Pick<
+  Intake,
+  'name' | 'opensAt' | 'closesAt' | 'stayStart' | 'stayEnd' | 'reviewDeadline' | 'allocationClosesAt' | 'eligibilityText' | 'documentRules'
+>
+
+export interface ApplicationSummary {
+  id: string
+  reference: string
+  intakeId: string
+  intakeName: string
+  studentAccountId: string
+  studentId: string
+  studentName: string
+  status: ApplicationStatus
+  allocated: boolean
+  stayStart: string
+  stayEnd: string
+  claimsDisability: boolean
+  claimsHardship: boolean
+  submittedAt: string
+  applicationTime: string
+  revision: number
+}
+
+export interface ApplicationRevision extends ApplicationInput {
+  revision: number
+  changedAt: string
+}
+
+export interface EvidenceRef {
+  fileId: string
+  version: number
+}
+
+// A profile file the next decision may use (S2-F13 http-api.md, "Evidence routes (S7)").
+export interface EvidenceFile extends EvidenceRef {
+  slot: string
+  contentType: string
+  sizeBytes: number
+  sha256: string
+  uploadedAt: string
+}
+
+// A file sent with an appeal (http-api.md, "Appeal files (S8)").
+export type AppealFile = Pick<EvidenceFile, 'fileId' | 'contentType' | 'sizeBytes' | 'sha256' | 'uploadedAt'>
+
+export interface ApplicationReview {
+  id: string
+  revision: number
+  result: 'APPROVED' | 'REJECTED'
+  reason: string | null
+  disabilityPoint: number | null
+  hardshipPoint: number | null
+  score: number | null
+  evidenceRefs: EvidenceRef[]
+  // Null for the automatic rejection at the review deadline.
+  decidedBy: string | null
+  decidedAt: string
+  appealOpenUntil: string | null
+  viaAppealId: string | null
+}
+
+export interface Appeal {
+  id: string
+  applicationId: string
+  reference: string
+  studentName: string
+  rejectionReviewId: string
+  reason: string
+  filedAt: string
+  status: AppealStatus
+  decisionNote: string | null
+  decidedBy: string | null
+  decidedAt: string | null
+}
+
+export interface StaffApplication extends ApplicationSummary {
+  preferences: string | null
+  withdrawnAt: string | null
+  withdrawalReason: string | null
+  revisions: ApplicationRevision[]
+  reviews: ApplicationReview[]
+  appeal: Appeal | null
+}

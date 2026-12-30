@@ -66,7 +66,7 @@ The per-command locks are in [data-model.md](../data-model.md) section 3.
 | Contract | Revision | Producer | Consumers | Lead | Date |
 | --- | --- | --- | --- | --- | --- |
 | C-01 with `AccountStatusQuery` | r1 with clarifications | A | B and D agreed (07 X-1) | approved (07 L-1) | 2026-12-06 |
-| C-02 | built in S9 (`ReadProfileEvidenceHandler`) | A | B agreed the shape (07 X-2) | — | 2026-12-06 |
+| C-02 | built in S9 (`ReadProfileEvidenceHandler`); the change notice `ProfileEvidenceChanged` by B in S2-F13 S8, at A's request (2026-12-28, relayed) | A | B agreed the shape (07 X-2) | — | 2026-12-06 |
 | C-03 | built in S7, with the locked read `lockedOf` | A | D and C agreed the shape (07 X-3) | — | 2026-12-06 |
 | C-04 | built in S2 | A | D and C agreed for labels (07 X-4) | — | 2026-12-06 |
 | C-06 | built in S3 | A | — | accepted with conditions (07 L-5) | 2026-12-06 |

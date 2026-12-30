@@ -29,11 +29,10 @@ class IntakeAuthorizationIT extends IntakeWebIT {
         new Route(HttpMethod.POST, "/api/intakes/" + id + "/cancel", versionJson(0)));
   }
 
-  /**
-   * Only Accommodation Staff reach the staff routes. The role grant itself is AC-S2-F13-009-01,
-   * which stays blocked (OPEN-05) until the catalog change is on main; this test then gets its tag.
-   */
+  /** Only Accommodation Staff reach the staff routes. */
   @Test
+  @Tag("AC-S2-F13-009-01")
+  @Tag("BR-AUTH-04")
   void otherRolesAndStudentsAreRefusedTheStaffRoutes() {
     UUID id = draftIntake(freshYear());
     long intakes = count("SELECT count(*) FROM intake");

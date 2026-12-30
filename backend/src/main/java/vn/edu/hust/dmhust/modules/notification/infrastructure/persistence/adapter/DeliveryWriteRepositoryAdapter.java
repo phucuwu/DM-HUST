@@ -58,6 +58,18 @@ public class DeliveryWriteRepositoryAdapter implements DeliveryWriteRepository {
           + " updated_at = :now, version = version + 1"
           + OWN_CLAIM;
 
+  private static final String ACQUIRE_LEASE =
+      "INSERT INTO notification_job_lease (job_key, owner_token, lease_until, updated_at)"
+          + " VALUES (:jobKey, :ownerToken, :leaseUntil, :now)"
+          + " ON CONFLICT (job_key) DO UPDATE"
+          + " SET owner_token = EXCLUDED.owner_token,"
+          + "     lease_until = EXCLUDED.lease_until,"
+          + "     updated_at = EXCLUDED.updated_at"
+          + " WHERE notification_job_lease.lease_until <= :now";
+
+  private static final String RELEASE_LEASE =
+      "DELETE FROM notification_job_lease WHERE job_key = :jobKey AND owner_token = :ownerToken";
+
   private final NamedParameterJdbcOperations jdbc;
 
   public DeliveryWriteRepositoryAdapter(NamedParameterJdbcOperations jdbc) {
@@ -204,6 +216,27 @@ public class DeliveryWriteRepositoryAdapter implements DeliveryWriteRepository {
         stale.add(items.get(i).delivery().deliveryId());
       }
     }
+  }
+
+  // TRACE: US-S2-F17-003 AC-S2-F17-003-01 US-S2-F17-005 AC-S2-F17-005-01
+  @Override
+  public boolean acquireJobLease(String jobKey, UUID ownerToken, Instant now, Instant leaseUntil) {
+    return jdbc.update(
+            ACQUIRE_LEASE,
+            new MapSqlParameterSource()
+                .addValue("jobKey", jobKey)
+                .addValue("ownerToken", ownerToken)
+                .addValue("leaseUntil", ts(leaseUntil))
+                .addValue("now", ts(now)))
+        == 1;
+  }
+
+  // TRACE: US-S2-F17-003 AC-S2-F17-003-01 US-S2-F17-005 AC-S2-F17-005-01
+  @Override
+  public void releaseJobLease(String jobKey, UUID ownerToken) {
+    jdbc.update(
+        RELEASE_LEASE,
+        new MapSqlParameterSource().addValue("jobKey", jobKey).addValue("ownerToken", ownerToken));
   }
 
   // TRACE: US-S2-F17-003 AC-S2-F17-003-01
