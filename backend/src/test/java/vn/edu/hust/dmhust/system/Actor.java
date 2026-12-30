@@ -10,6 +10,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.mock.web.MockPart;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
@@ -134,6 +135,23 @@ public final class Actor {
     MockMultipartHttpServletRequestBuilder request = MockMvcRequestBuilders.multipart(path);
     request.file(file);
     texts.forEach(request::param);
+    return perform(request, "POST", path);
+  }
+
+  /** A POST whose body is the file itself, as the Finance evidence route takes it. */
+  public Reply postRaw(String path, MediaType type, byte[] content) {
+    return perform(
+        MockMvcRequestBuilders.post(path).contentType(type).content(content), "POST", path);
+  }
+
+  /** A multipart form sent as a browser does: every field, and one PDF file, is a part. */
+  public Reply submitForm(String path, String fileField, byte[] pdf, Map<String, String> fields) {
+    MockMultipartHttpServletRequestBuilder request = MockMvcRequestBuilders.multipart(path);
+    MockPart file = new MockPart(fileField, fileField + ".pdf", pdf);
+    file.getHeaders().setContentType(MediaType.APPLICATION_PDF);
+    request.part(file);
+    fields.forEach(
+        (name, value) -> request.part(new MockPart(name, value.getBytes(StandardCharsets.UTF_8))));
     return perform(request, "POST", path);
   }
 
