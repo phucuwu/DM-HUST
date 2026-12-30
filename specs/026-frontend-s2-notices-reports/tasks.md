@@ -10,8 +10,8 @@ Tests first, one Vitest test per AC, its name starting with the AC ID. **Gate**:
 
 ## Phase 1: Foundation
 
-- [ ] T004 Types of the routes in `frontend/src/api/types.ts` (S); `REPORT_CHANGED`, `REPORT_INCOMPLETE` in `api/errors.ts` (S) with texts in `shared/messages.ts`, `messages.vi.ts`, `messages.en.ts` (S)
-- [ ] T005 MSW data and handlers in `mocks/notices.ts`, `mocks/noticeHandlers.ts`; register in `mocks/handlers.ts` (S)
+- [x] T004 Types of the routes in `frontend/src/api/types.ts` (S); `REPORT_CHANGED`, `REPORT_INCOMPLETE` in `api/errors.ts` (S) with texts in `shared/messages.ts`, `messages.vi.ts`, `messages.en.ts` (S)
+- [x] T005 MSW data and handlers in `mocks/notices.ts`, `mocks/noticeHandlers.ts`; register in `mocks/handlers.ts` (S)
 
 ## Phase 2: Notices and preference (US-001 to 003)
 

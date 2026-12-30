@@ -156,6 +156,7 @@ export const appealStatusLabel = root.appealStatusLabel
 export const intakeStatusLabel = root.intakeStatusLabel
 export const applications = root.applications
 export const residency = root.residency
+export const notices = root.notices
 
 // One text per error code; server `message` text is never shown (S1-F06 FR-003).
 export function messageFor(code: string): string {

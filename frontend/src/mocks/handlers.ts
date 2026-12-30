@@ -1,6 +1,7 @@
 import { http, HttpResponse, type HttpHandler } from 'msw'
 import { applicationHandlers } from './applicationHandlers'
 import { residencyHandlers } from './residencyHandlers'
+import { noticeHandlers } from './noticeHandlers'
 import { capacityHistory, MOCK_PASSWORD, occupancy, rentHistory } from './fixtures'
 import { housingHandlers } from './housingHandlers'
 import { profileHandlers } from './profileHandlers'
@@ -158,4 +159,5 @@ export const handlers: HttpHandler[] = [
   ...housingHandlers,
   ...applicationHandlers,
   ...residencyHandlers,
+  ...noticeHandlers,
 ]
