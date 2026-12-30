@@ -1,6 +1,6 @@
-# GeneratedObligationGuard v1 — AGREED
+# GeneratedObligationGuard v1 — AGREED (record 29) — implemented, not wired
 
-**Status:** AGREED on 2026-12-30 by the housing owner (G-1, G-2, G-6, G-7) and the lead/architect (G-3, G-5), with C (A acting for C): [record 29](../../../backend/docs/reviews/sprint2/29-approval-record-s2-f15.md). Proposed by A acting for C (record 27, PR #242, merged). Contract document only: **no interface, implementation or wiring on `main` or on this branch**.
+**Status:** AGREED on 2026-12-30 by the housing owner (G-1, G-2, G-6, G-7) and the lead/architect (G-3, G-5), with C (A acting for C): [record 29](../../../backend/docs/reviews/sprint2/29-approval-record-s2-f15.md). Proposed by A acting for C (record 27, PR #242, merged). Implemented on branch `feat/s2-f15-obligation-guard` as a Finance Spring bean; **not wired**: housing owns the call (§9).
 **Scope:** F15-remaining-tasks §1.3 item 2; T067/T073 (AC-S2-F15-004-05), T138; FC-6 in `specs/014-s2-allocation-residency/contracts/dependency-contracts.md`.
 **Builds on:** [integration-v1.md](integration-v1.md) row `GeneratedObligationGuard / C → housing`, `ObligationConflict`; [external-handoff.md](external-handoff.md) §6; constitution §V lock order.
 
@@ -102,3 +102,23 @@ Answered on 2026-12-30, relayed by the user: [record 29](../../../backend/docs/r
 | G-6 | Effective-time semantics: instant vs business date; inclusive month mapping in Vietnam time | Housing owner + C | Instant, mapped to Vietnam months. |
 | G-7 | Does housing need the conflict list (invoice ids) at all, or only `allowed` + months? (data minimisation) | Housing owner + lead | Housing needs the invoice list. |
 | G-8 | Indexes for room-type and student paths | C + lead (reviewed changeset) | Yes, by a reviewed changeset (G6). |
+
+## 9 Implementation (branch `feat/s2-f15-obligation-guard`, not wired)
+
+| Part | Class |
+| --- | --- |
+| Contract | `finance.contract.GeneratedObligationGuard`, `ObligationChange`, `ObligationCheck`, `ObligationConflict`, `ConflictKind` |
+| Implementation | `finance.application.obligation.ReadGeneratedObligationHandler`, bean `generatedObligationGuard` in `finance.infrastructure.config.FinanceObligationGuardConfiguration` (no feature flag, no HTTP route) |
+| Read port | `finance.application.port.read.GeneratedObligationReadRepository` → `GeneratedObligationReadRepositoryAdapter` (one SQL statement, Finance tables only) |
+| Tests | `GeneratedObligationGuardIT` (8 methods, PostgreSQL), `GeneratedObligationGuardWiringIT` |
+
+Details fixed by the implementation, within §§3–6:
+
+- **Signature** as §3. `changeKind` is a non-blank `String`, kept for diagnostics; it does not narrow the check (every generated line of the scope protects its month, whatever its kind). `basisRevision` is the text of the month-result revision UUID (`finance_invoice.basis_revision`, or the current revision of a `NO_CHARGE` result). `ObligationCheck` adds two derived helpers, `invoiceIds()` and `latestConflictMonth()`; they are not record components. The conflict list is complete (no cut-off); each scope set is ≤ 1000 ids.
+- **Ordering** of conflicts: month, student, kind (`ISSUED_INVOICE` before `NO_CHARGE_RESULT`), invoice, result, room, room type. One conflict per invoice × room × room type (several lines of one room collapse).
+- **Months (G-6).** `fromMonth` is the `Asia/Ho_Chi_Minh` month containing `effectiveFrom` (23:59:59 on the last day still touches that month). `toMonth` is the first Vietnam month wholly at or after `effectiveToExclusive` (exactly 00:00 on day 1 leaves that month untouched).
+- **NO_CHARGE (G-5).** Read from the current revision's `basis_json` (`F15-SOURCE-ADMISSION-v1`, `lines[].roomId/roomTypeId`). A basis of another version, a `lines` value that is not an array or is empty, or a line whose room or room type is not a UUID string blocks any room- or type-scoped change in its month with empty `roomId`/`roomTypeId` (fail-closed). An empty calculation (`lines: []`) does not prove that the result covered none of the affected rooms, and the retained `sources` object names no rooms reliably, so it is treated as unknown (Codex review on PR #266). A student-scoped match blocks whatever rooms the basis names. `PREVIEW` results are not read.
+- **Transaction and locks.** The caller must have an active transaction (`IllegalStateException` otherwise); read-only or read-write both work. The check is lock-free and writes nothing: it does **not** take §5 step 2's `finance_student_guard` locks. Those locks could only be taken for students already found in conflict, so they cannot turn an allowed answer into a blocked one or the reverse; the protection is (c) plus (a) (G-3). A caller that re-checks in the same transaction (READ COMMITTED) sees an issue committed meanwhile; the IT proves it. Proposed for the lead to confirm: drop §5 step 2.
+- **(a)** — issuance re-checking the effective housing revision after `EffectiveHousingFactsPort` — is issuance-side work and is not part of this branch.
+- **`financeRevision`** is `finance_publication_fence.ledger_revision`, read in the same statement as the conflicts. A missing fence is an `IllegalStateException`.
+- **Indexes (R-8/G-8).** No changeset. The issued room path can use `ix_finance_line_room_kind_month` once PR #187 lands; the room-type, student and `NO_CHARGE` paths scan. Not measured at 15k scale.

@@ -35085,6 +35085,36 @@
         "AC-S2-F15-008-05"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1501",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/obligation/ReadGeneratedObligationHandler.java",
+      "symbol": "ReadGeneratedObligationHandler#checkChange",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-03",
+        "BR-RT-15",
+        "BR-RT-16",
+        "BR-RT-32",
+        "BR-RM-55"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1502",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/GeneratedObligationReadRepositoryAdapter.java",
+      "symbol": "GeneratedObligationReadRepositoryAdapter#read",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-03",
+        "BR-RT-15",
+        "BR-RT-16",
+        "BR-RT-32",
+        "BR-RM-55"
+      ]
     }
   ],
   "test_links": [
@@ -52982,6 +53012,114 @@
         "AC-S2-F15-008-03"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-004-501",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/GeneratedObligationGuardIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.GeneratedObligationGuardIT",
+      "method": "paidAndUnpaidInvoicesInAffectedMonthsBlockWithTheirInvoiceList",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-03",
+        "BR-RT-16"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-004-502",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/GeneratedObligationGuardIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.GeneratedObligationGuardIT",
+      "method": "aBilledMonthAfterAnUnbilledGapStillBlocks",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-15",
+        "BR-RT-32",
+        "BR-RM-55"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-004-503",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/GeneratedObligationGuardIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.GeneratedObligationGuardIT",
+      "method": "effectiveInstantsMapToVietnamMonthsAtLocalMidnight",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-32"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-004-504",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/GeneratedObligationGuardIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.GeneratedObligationGuardIT",
+      "method": "aRoomTypeChangeAffectsOnlyRoomsBilledUnderThatType",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-32",
+        "BR-RM-55"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-004-505",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/GeneratedObligationGuardIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.GeneratedObligationGuardIT",
+      "method": "aNoChargeMonthBlocksFailClosedAndAPreviewDoesNot",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-16"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-004-506",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/GeneratedObligationGuardIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.GeneratedObligationGuardIT",
+      "method": "theCheckJoinsTheCallerTransactionTakesNoLockAndWritesNothing",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-004-507",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/GeneratedObligationGuardIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.GeneratedObligationGuardIT",
+      "method": "aRecheckInTheCallersTransactionSeesAnIssueCommittedMeanwhile",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-32"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-004-508",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/GeneratedObligationGuardWiringIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.GeneratedObligationGuardWiringIT",
+      "method": "theGuardIsOneBeanThatAnswersInTheCallersTransaction",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-004-509",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/GeneratedObligationGuardIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.GeneratedObligationGuardIT",
+      "method": "aNoChargeBasisWithoutLinesCannotProveItsRoomsAndBlocks",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-16"
+      ]
     }
   ],
   "db_links": [
