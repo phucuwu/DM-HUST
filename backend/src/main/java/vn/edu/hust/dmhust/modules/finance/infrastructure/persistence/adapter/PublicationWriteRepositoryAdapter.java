@@ -11,6 +11,7 @@ import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWri
 
 @Repository
 public class PublicationWriteRepositoryAdapter implements PublicationWriteRepository {
+  private static final int BATCH_SIZE = 100;
   private final NamedParameterJdbcOperations jdbc;
 
   public PublicationWriteRepositoryAdapter(NamedParameterJdbcOperations jdbc) {
@@ -47,54 +48,63 @@ public class PublicationWriteRepositoryAdapter implements PublicationWriteReposi
     if (fence == null) throw new IllegalStateException("Missing publication fence");
     long revision = Math.incrementExact(fence.revision());
     var postedAt = requested.isBefore(fence.postedAt()) ? fence.postedAt() : requested;
-    int ordinal = 0;
-    for (var entry : entries) {
-      var p =
-          new MapSqlParameterSource("id", entry.id())
-              .addValue("invoice", entry.invoiceId())
-              .addValue("kind", entry.kind().name())
-              .addValue("amount", new java.math.BigDecimal(entry.signedAmount()))
-              .addValue("source", entry.sourceId())
-              .addValue("actor", entry.actorId())
-              .addValue("revision", revision)
-              .addValue("ordinal", ordinal++)
-              .addValue("posted", Timestamp.from(postedAt));
-      jdbc.update(
+    for (int start = 0; start < entries.size(); ) {
+      var batch = new SqlParameterSource[Math.min(BATCH_SIZE, entries.size() - start)];
+      for (int i = 0; i < batch.length; i++) {
+        var entry = entries.get(start + i);
+        batch[i] =
+            new MapSqlParameterSource("id", entry.id())
+                .addValue("invoice", entry.invoiceId())
+                .addValue("kind", entry.kind().name())
+                .addValue("amount", new java.math.BigDecimal(entry.signedAmount()))
+                .addValue("source", entry.sourceId())
+                .addValue("actor", entry.actorId())
+                .addValue("revision", revision)
+                .addValue("ordinal", start + i)
+                .addValue("posted", Timestamp.from(postedAt));
+      }
+      jdbc.batchUpdate(
           """
           INSERT INTO finance_ledger_event(id,invoice_id,kind,signed_amount,source_id,actor_id,ledger_revision,event_ordinal,posted_at)
           VALUES (:id,:invoice,:kind,:amount,:source,:actor,:revision,:ordinal,:posted)
           """,
-          p);
+          batch);
+      start += batch.length;
     }
     long noticePosition = fence.noticePosition(), readinessPosition = fence.readinessPosition();
-    for (var event : notices) {
-      Long position =
-          switch (event.stream()) {
-            case NOTICE -> noticePosition = Math.incrementExact(noticePosition);
-            case READINESS -> readinessPosition = Math.incrementExact(readinessPosition);
-            case INTERNAL -> null;
-          };
-      var p =
-          new MapSqlParameterSource("id", event.eventId())
-              .addValue("source", event.sourceId())
-              .addValue("sourceRevision", event.sourceRevision())
-              .addValue("owner", event.owner())
-              .addValue("recipient", event.recipient())
-              .addValue("audience", event.audience())
-              .addValue("type", event.type())
-              .addValue("stream", event.stream().name())
-              .addValue("position", position)
-              .addValue("corrects", event.correctsEventId())
-              .addValue("recordType", event.recordType())
-              .addValue("recordRef", event.recordRef())
-              .addValue("revision", revision)
-              .addValue("posted", Timestamp.from(postedAt));
-      jdbc.update(
+    for (int start = 0; start < notices.size(); ) {
+      var batch = new SqlParameterSource[Math.min(BATCH_SIZE, notices.size() - start)];
+      for (int i = 0; i < batch.length; i++) {
+        var event = notices.get(start + i);
+        Long position =
+            switch (event.stream()) {
+              case NOTICE -> noticePosition = Math.incrementExact(noticePosition);
+              case READINESS -> readinessPosition = Math.incrementExact(readinessPosition);
+              case INTERNAL -> null;
+            };
+        batch[i] =
+            new MapSqlParameterSource("id", event.eventId())
+                .addValue("source", event.sourceId())
+                .addValue("sourceRevision", event.sourceRevision())
+                .addValue("owner", event.owner())
+                .addValue("recipient", event.recipient())
+                .addValue("audience", event.audience())
+                .addValue("type", event.type())
+                .addValue("stream", event.stream().name())
+                .addValue("position", position)
+                .addValue("corrects", event.correctsEventId())
+                .addValue("recordType", event.recordType())
+                .addValue("recordRef", event.recordRef())
+                .addValue("revision", revision)
+                .addValue("posted", Timestamp.from(postedAt));
+      }
+      jdbc.batchUpdate(
           """
           INSERT INTO finance_outcome(event_id,source_id,source_revision,owner,recipient,audience,type,stream,position,corrects_event_id,record_type,record_ref,ledger_revision,posted_at)
           VALUES (:id,:source,:sourceRevision,:owner,:recipient,:audience,:type,:stream,:position,:corrects,:recordType,:recordRef,:revision,:posted)
           """,
-          p);
+          batch);
+      start += batch.length;
     }
     jdbc.update(
         """

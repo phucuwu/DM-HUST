@@ -53769,6 +53769,17 @@
       "br_ids": []
     },
     {
+      "id": "TC-S2-F15-006-899",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ChargeHistorySchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ChargeHistorySchemaIT",
+      "method": "publicationPreservesOrderAndRollsBackAcrossBatchBoundaries",
+      "ac_ids": [
+        "AC-S2-F15-006-06",
+        "AC-S2-F15-009-03"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "TC-S2-F15-006-863",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ChargeHistorySchemaIT.java",
       "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ChargeHistorySchemaIT",
