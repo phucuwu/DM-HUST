@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { localize, pages } from '../messages'
+import { useFocusTrap } from './useFocusTrap'
 
 interface DialogProps {
   title: string
@@ -12,6 +13,7 @@ interface DialogProps {
 export function Dialog({ title, children, onClose, footer }: DialogProps) {
   const titleId = useId()
   const panelRef = useRef<HTMLDivElement>(null)
+  useFocusTrap(panelRef, true)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -76,7 +78,7 @@ export function ConfirmDialog({ title, detail, confirmLabel, danger, reasonLabel
       onClose={onClose}
       footer={
         <>
-          <button type="button" onClick={onClose} className="h-10 rounded-xl border border-border-strong px-4 text-sm font-medium hover:bg-item-hover">
+          <button type="button" onClick={onClose} className="h-10 max-md:h-11 rounded-xl border border-border-strong px-4 text-sm font-medium hover:bg-item-hover">
             {pages.common.cancel}
           </button>
           <button
@@ -84,7 +86,7 @@ export function ConfirmDialog({ title, detail, confirmLabel, danger, reasonLabel
             onClick={confirm}
             disabled={busy}
             aria-busy={busy}
-            className={`h-10 rounded-xl px-4 text-sm font-medium disabled:opacity-60 ${
+            className={`h-10 max-md:h-11 rounded-xl px-4 text-sm font-medium disabled:opacity-60 ${
               danger ? 'bg-danger-bg text-danger hover:bg-danger-bg-hover' : 'bg-primary bg-brand text-primary-foreground transition-[filter] hover:brightness-110'
             }`}
           >

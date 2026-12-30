@@ -1,5 +1,5 @@
 import type { FieldError } from '../../api/types'
-import { text } from '../../shared/messages'
+import { fieldMessage, text } from '../../shared/messages'
 
 // Same limits as the contract: email ≤ 254, password 8–64 (identity-api.yaml, BQ-27a).
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -31,7 +31,7 @@ export function serverFieldErrors<K extends string>(
   const result: FieldErrors<K> = {}
   for (const detail of details) {
     const field = detail.field as K
-    result[field] = texts[field] ?? text.form.fieldInvalid
+    result[field] = texts[field] ?? fieldMessage(detail.code)
   }
   return result
 }
