@@ -1,5 +1,6 @@
 import { http, HttpResponse, type HttpHandler } from 'msw'
-import { financeData, mockNow } from './finance'
+import type { ImportRow } from '../api/types'
+import { financeData, mockNow, type MockImport } from './finance'
 import { currentAccount, mockState } from './state'
 
 // Follows the controllers of modules/finance (statuses, closed bodies, replay, revisions). Mock only.
@@ -114,7 +115,88 @@ export const evidenceOf = (evidenceId: string, kind: string, field: string) => {
   return row.kind === kind ? row : invalid(field)
 }
 
+type SourceRow = { meterId: string; observedAt: string; registerValue: string; unit: string; evidenceReference: string }
+const ROW_FIELDS = ['meterId', 'observedAt', 'registerValue', 'unit', 'evidenceReference']
+
+function rowReason(r: SourceRow): string | null {
+  const meter = financeData.meters.find((m) => m.id === r.meterId)
+  if (!meter) return 'METER_UNKNOWN'
+  if (!PRICE.test(r.registerValue)) return 'DECIMAL_INVALID'
+  if (Number.isNaN(Date.parse(r.observedAt))) return 'TIMESTAMP_INVALID'
+  if (r.unit !== meter.unit) return 'METER_UNIT_MISMATCH'
+  return financeData.evidence.some((e) => e.id === r.evidenceReference && e.kind === 'READING_SOURCE') ? null : 'EVIDENCE_UNVERIFIED'
+}
+
+const summaryOf = (i: MockImport) => ({
+  id: i.id,
+  revision: String(i.revision),
+  accepted: i.accepted,
+  rowResults: i.rows.slice(0, 100),
+  totalRows: i.rows.length,
+  validRows: i.rows.filter((r) => r.status === 'VALID').length,
+  duplicateRows: i.rows.filter((r) => r.status === 'DUPLICATE').length,
+  exceptionRows: i.rows.filter((r) => r.status === 'EXCEPTION').length,
+})
+
+const importOf = (importId: string) => financeData.imports.find((i) => i.id === importId) ?? missing()
+
+// The CSV of a file, or the rows typed by hand, which must match their retained JSON source.
+function stage(body: { sourceReference: string; rows?: SourceRow[] }) {
+  const source = evidenceOf(body.sourceReference, 'READING_SOURCE', 'sourceReference')
+  let values: SourceRow[]
+  if (body.rows) {
+    if (body.rows.length === 0 || body.rows.length > 500) invalid('rows')
+    if (body.rows.some((r) => Object.keys(r).join() !== ROW_FIELDS.join() || Object.values(r).some((v) => typeof v !== 'string'))) invalid('rows')
+    if (source.mediaType !== 'application/json' || source.content !== JSON.stringify(body.rows)) invalid('rows')
+    values = body.rows
+  } else {
+    const [header, ...lines] = source.content.trim().split(/\r?\n/)
+    if (header !== ROW_FIELDS.join()) invalid('sourceReference')
+    values = lines.map((line) => Object.fromEntries(line.split(',').map((v, i) => [ROW_FIELDS[i], v])) as SourceRow)
+  }
+  const rows = values.map((r, i): ImportRow => {
+    const reason = rowReason(r)
+    if (reason) return { row: i + 1, status: 'EXCEPTION', reason }
+    const known = financeData.readings.some((x) => x.meterId === r.meterId && x.observedAt === r.observedAt)
+    return { row: i + 1, status: known ? 'DUPLICATE' : 'VALID', reason: null }
+  })
+  const staged = { id: crypto.randomUUID(), revision: 1, accepted: false, rows, values }
+  financeData.imports.push(staged)
+  return summaryOf(staged)
+}
+
 export const financeHandlers: HttpHandler[] = [
+  http.get('/api/finance/evidence/:evidenceId/content', ({ request, params }) => {
+    const no = denied(request)
+    if (no) return no
+    const row = financeData.evidence.find((e) => e.id === params.evidenceId)
+    return row ? new HttpResponse(row.content, { headers: { 'Content-Type': 'application/octet-stream' } }) : fail(404, 'NOT_FOUND')
+  }),
+  command<{ sourceReference: string; rows?: SourceRow[] }>('/meter-imports', 201, ['requestId', 'sourceReference'], stage, ['rows', 'parentImportId']),
+  command<{ sourceReference: string }>(
+    '/meter-imports/:importId/resubmissions',
+    201,
+    ['requestId', 'sourceReference'],
+    (body, { importId }) => {
+      importOf(importId)
+      return stage(body)
+    },
+    ['rows', 'parentImportId'],
+  ),
+  read('/meter-imports/:importId', ({ importId }) => summaryOf(importOf(importId))),
+  read('/meter-imports/:importId/rows', ({ importId }, request) => paged(importOf(importId).rows, request)),
+  command<{ expectedRevision: string }>('/meter-imports/:importId/accept', 200, ['requestId', 'expectedRevision'], (body, { importId }) => {
+    const found = importOf(importId)
+    if (found.accepted || body.expectedRevision !== String(found.revision) || found.rows.some((r) => r.status === 'EXCEPTION')) conflict('REVISION_CONFLICT')
+    found.accepted = true
+    found.revision += 1
+    found.values.forEach((v, i) => {
+      if (found.rows[i].status !== 'VALID') return
+      const readingId = crypto.randomUUID()
+      financeData.readings.push({ id: crypto.randomUUID(), readingId, meterId: v.meterId, observedAt: v.observedAt, registerValue: v.registerValue, unit: v.unit, revision: '1', recordedAt: mockNow().toISOString(), supersedesRevision: null, sourceCorrectionId: null, reason: null })
+    })
+    return summaryOf(found)
+  }),
   uploadEvidence,
   read('/meters', (_, request) => {
     const utility = new URL(request.url).searchParams.get('utility')

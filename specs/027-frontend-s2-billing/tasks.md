@@ -27,10 +27,10 @@ Tests first, one Vitest test per AC named with its ID. No code before T001 to T0
 
 ## Phase 3: Readings (US-004, US-005)
 
-- [ ] T011 [US4] Tests AC-S2-F27-004-01 to 004-07 in `features/finance/imports.test.tsx`
-- [ ] T012 [US5] Tests AC-S2-F27-005-01 and 005-02 in `features/finance/manualReadings.test.tsx`
-- [ ] T013 [US4] `ReadingsPage.tsx`, `ImportFile.tsx`, `ImportPage.tsx` with mocks
-- [ ] T014 [US5] `ManualReadings.tsx`
+- [x] T011 [US4] Tests AC-S2-F27-004-01 to 004-07 in `features/finance/imports.test.tsx`
+- [x] T012 [US5] Tests AC-S2-F27-005-01 and 005-02 in `features/finance/manualReadings.test.tsx`
+- [x] T013 [US4] `ReadingsPage.tsx`, `ImportFile.tsx`, `ImportPage.tsx` with mocks
+- [x] T014 [US5] `ManualReadings.tsx`
 
 ## Phase 4: Prepare and issue (US-006, US-007)
 

@@ -1,4 +1,4 @@
-import type { Meter, MeterAssignment, Tariff } from '../api/types'
+import type { ImportRow, Meter, MeterAssignment, Reading, Tariff } from '../api/types'
 import { ROOM_B5_305 } from './housing'
 
 // Finance data behind the mock API (S2-F27). Rebuilt by resetFinance().
@@ -23,7 +23,18 @@ export interface MockEvidence {
   createdAt: string
 }
 
+export interface MockImport {
+  id: string
+  revision: number
+  accepted: boolean
+  rows: ImportRow[]
+  values: { meterId: string; observedAt: string; registerValue: string; unit: string }[]
+}
+
 export interface FinanceData {
+  imports: MockImport[]
+  // Every revision of every reading, oldest first.
+  readings: Reading[]
   meters: Meter[]
   assignments: MeterAssignment[]
   // Every revision of every tariff, oldest first.
@@ -57,6 +68,8 @@ export function resetFinance() {
     tariff(id('f3000004', 4), ASSIGNMENT_W, '2026-12-01', '15000', 'WATER'),
   ]
   financeData.evidence = []
+  financeData.imports = []
+  financeData.readings = []
 }
 
 resetFinance()
