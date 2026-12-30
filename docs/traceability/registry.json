@@ -53549,6 +53549,42 @@
       "br_ids": [
         "BR-RT-16"
       ]
+    },
+    {
+      "id": "TC-S2-F15-004-548",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/GeneratedObligationGuardIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.GeneratedObligationGuardIT",
+      "method": "aBasisWithUnreadableLinesStaysFailClosedWhateverTheResidency",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-16"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-004-549",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/obligation/ReadGeneratedObligationHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.obligation.ReadGeneratedObligationHandlerTest",
+      "method": "moreThanAThousandResidencyRoomsAreReadInBatchesOfAThousand",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-16"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-004-550",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/obligation/ReadGeneratedObligationHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.obligation.ReadGeneratedObligationHandlerTest",
+      "method": "anUnreadableBasisIsNeverAttributedThroughResidency",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-16"
+      ]
     }
   ],
   "db_links": [

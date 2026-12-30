@@ -384,6 +384,44 @@ class GeneratedObligationGuardIT {
   @Test
   @Tag("AC-S2-F15-004-05")
   @Tag("BR-RT-16")
+  void aBasisWithUnreadableLinesStaysFailClosedWhateverTheResidency() throws Exception {
+    var f = fixture();
+    UUID malformed = f.housing.student(), otherVersion = f.housing.student();
+    UUID bad =
+        result(
+            f,
+            malformed,
+            NOV,
+            "NO_CHARGE",
+            """
+            {"version":"F15-SOURCE-ADMISSION-v1","lines":[{"roomId":"not-a-room","roomTypeId":7}]}
+            """);
+    UUID foreign =
+        result(
+            f,
+            otherVersion,
+            DEC,
+            "NO_CHARGE",
+            """
+            {"version":"F15-SOURCE-ADMISSION-v0","lines":[{"room":"somewhere"}]}
+            """);
+    // Both students provably lived in no room, yet a line the guard cannot read still blocks.
+    f.residency.lived(malformed);
+    f.residency.lived(otherVersion);
+
+    for (var scope :
+        List.of(
+            change(Set.of(f.roomA), Set.of(), Set.of(), start(OCT), null),
+            change(Set.of(), Set.of(f.typeX.id()), Set.of(), start(OCT), null))) {
+      assertThat(check(f, scope).conflicts())
+          .extracting(ObligationConflict::monthResultId, ObligationConflict::roomId)
+          .containsExactly(tuple(bad, Optional.empty()), tuple(foreign, Optional.empty()));
+    }
+  }
+
+  @Test
+  @Tag("AC-S2-F15-004-05")
+  @Tag("BR-RT-16")
   void aMonthThatHasNotStartedHasNoResidencyAndBlocksNoRoom() throws Exception {
     var f = fixture();
     LocalDate july = LocalDate.of(2027, 7, 1); // after the fixture's clock

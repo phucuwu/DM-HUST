@@ -34,17 +34,21 @@ import vn.edu.hust.dmhust.modules.finance.contract.ResidencyFactsPort;
  * effective instants to Vietnam business months (G-6) and answers from one lock-free snapshot of
  * Finance's immutable attribution in the caller's transaction. Writes nothing.
  *
- * <p>A NO_CHARGE result whose retained basis names no room (an empty calculation, or another basis
- * shape) is attributed through the residency facts of its student in its month ({@link
+ * <p>A NO_CHARGE result whose retained basis names no line at all (an empty calculation, or a basis
+ * without lines) is attributed through the residency facts of its student in its month ({@link
  * ResidencyFactsPort}, C-09): it can only rest on the rooms the student held or lived in. For a
  * room-type scope those rooms' types in the month come from {@link EffectiveHousingFactsPort}
  * (FC-6). It stays a fail-closed conflict, without room or type, only when that attribution cannot
- * be decided: residency or housing coverage incomplete for the month. A month that starts at or
- * after now has no residency facts yet, so no result of it can rest on a room.
+ * be decided: residency or housing coverage incomplete for the month. A basis with a line it cannot
+ * read is not attributed and stays fail-closed. A month that starts at or after now has no
+ * residency facts yet, so no result of it can rest on a room.
  */
 public final class ReadGeneratedObligationHandler implements GeneratedObligationGuard {
   /** Record 29 G-6; the calendar of {@code BillingCalendarPolicy} and of the line checks. */
   public static final ZoneId BUSINESS_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
+
+  /** Largest id set per residency or housing read (EffectiveHousingHistory.MAX_ROOMS). */
+  static final int BATCH = 1000;
 
   private final GeneratedObligationReadRepository obligations;
   private final ResidencyFactsPort residency;
@@ -95,9 +99,9 @@ public final class ReadGeneratedObligationHandler implements GeneratedObligation
       ObligationChange change, List<GeneratedObligationRow> rows) {
     var byMonth = new TreeMap<LocalDate, List<GeneratedObligationRow>>();
     for (var row : rows)
+      // Only a basis that names no line at all; an unreadable line stays fail-closed.
       if ("NO_CHARGE".equals(row.source())
-          && row.roomId() == null
-          && row.roomTypeId() == null
+          && GeneratedObligationRow.NO_ROOMS.equals(row.gap())
           && !change.studentIds().contains(row.studentId()))
         byMonth.computeIfAbsent(row.billingMonth(), m -> new ArrayList<>()).add(row);
     var out = new HashMap<GeneratedObligationRow, List<GeneratedObligationRow>>();
@@ -111,15 +115,17 @@ public final class ReadGeneratedObligationHandler implements GeneratedObligation
       }
       var students = new TreeSet<UUID>();
       unknown.forEach(r -> students.add(r.studentId()));
-      var facts = residency.readFacts(students, from, to, Map.of());
       var roomsOf = new HashMap<UUID, Set<UUID>>();
-      facts
-          .facts()
-          .forEach(
-              s -> roomsOf.computeIfAbsent(s.studentId(), k -> new TreeSet<>()).add(s.roomId()));
       var decided = new HashSet<UUID>();
-      for (UUID student : students)
-        if (covers(facts.coverage().get(student), from)) decided.add(student);
+      for (var batch : batches(students)) {
+        var facts = residency.readFacts(batch, from, to, Map.of());
+        facts
+            .facts()
+            .forEach(
+                s -> roomsOf.computeIfAbsent(s.studentId(), k -> new TreeSet<>()).add(s.roomId()));
+        for (UUID student : batch)
+          if (covers(facts.coverage().get(student), from)) decided.add(student);
+      }
       Map<UUID, Set<UUID>> typesOf = Map.of();
       Set<UUID> typeKnown = Set.of();
       if (!change.roomTypeIds().isEmpty()) {
@@ -127,13 +133,13 @@ public final class ReadGeneratedObligationHandler implements GeneratedObligation
         decided.forEach(st -> rooms.addAll(roomsOf.getOrDefault(st, Set.of())));
         var types = new HashMap<UUID, Set<UUID>>();
         var known = new HashSet<UUID>();
-        if (!rooms.isEmpty()) {
-          var history = housing.readFacts(rooms, from, to, Map.of());
+        for (var batch : batches(rooms)) {
+          var history = housing.readFacts(batch, from, to, Map.of());
           history
               .segments()
               .forEach(seg ->
                   types.computeIfAbsent(seg.roomId(), k -> new TreeSet<>()).add(seg.roomTypeId()));
-          for (UUID room : rooms) {
+          for (UUID room : batch) {
             var c = history.coverage().get(room);
             if (c != null && c.complete()) known.add(room);
           }
@@ -158,6 +164,24 @@ public final class ReadGeneratedObligationHandler implements GeneratedObligation
     return out;
   }
 
+  /**
+   * Ascending batches of at most {@link #BATCH} ids: the FC-6 reader takes at most 1000 rooms, and
+   * the residency read binds one parameter per student.
+   */
+  static List<Set<UUID>> batches(Set<UUID> ids) {
+    var out = new ArrayList<Set<UUID>>();
+    var current = new TreeSet<UUID>();
+    for (UUID id : new TreeSet<>(ids)) {
+      current.add(id);
+      if (current.size() == BATCH) {
+        out.add(current);
+        current = new TreeSet<>();
+      }
+    }
+    if (!current.isEmpty()) out.add(current);
+    return out;
+  }
+
   /** Complete residency facts from the month's start (they end at now at the latest). */
   private static boolean covers(Coverage coverage, Instant from) {
     return coverage != null && coverage.complete() && !coverage.from().isAfter(from);
@@ -172,7 +196,8 @@ public final class ReadGeneratedObligationHandler implements GeneratedObligation
         row.billingMonth(),
         row.basisRevision(),
         room,
-        type);
+        type,
+        null);
   }
 
   /** The Vietnam month containing {@code at}: a change effective in its last second touches it. */
