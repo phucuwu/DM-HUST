@@ -41,10 +41,11 @@ spring:
   # S2-F12 slice S9: supporting files are at most 5 MB ([DEC12] L-3). The multipart limit sits a
   # little above, so a file just over 5 MB gets the handler's 400 TOO_LARGE; a larger request is
   # refused with 413 before it is read into memory.
+  # The request limit holds the 5 files of an appeal and its text (S2-F13 slice S8).
   servlet:
     multipart:
       max-file-size: 6MB
-      max-request-size: 7MB
+      max-request-size: 31MB
   # A JSON field the request type does not declare is refused, never silently ignored
   # (S1-F04 research R3 step 2, decision D-3; GlobalExceptionHandler answers UNKNOWN_FIELD).
   jackson:
@@ -70,6 +71,11 @@ dms:
     rate-limit: ${DMS_REGISTRATION_RATE_LIMIT:10}
     rate-window: ${DMS_REGISTRATION_RATE_WINDOW:PT1H}
     trusted-proxies: ${DMS_TRUSTED_PROXIES:}
+  accommodation:
+    clearance:
+      # Evaluates financial clearances after checkout (S2-F14 S5; record 33). Needs Finance's
+      # readiness query: the application does not start with this on and the query missing.
+      enabled: true
   # C's finance/ changesets are in the master changelog, so 2.08's Finance consumers are on
   # (record 22 C-3). Each stays off in code when this file does not set it.
   notification:

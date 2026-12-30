@@ -22,6 +22,8 @@
 | GET `/api/intakes/{intakeId}` | `ACCOMMODATION_INTAKE_MANAGE` | → Intake | 200 | 001-01 |
 | GET `/api/applications` | `ACCOMMODATION_APPLICATION_REVIEW` | `intakeId`, `status`, page; default sort `submittedAt,asc` then `reference` → ApplicationSummaryPage | 200 | 005-01 |
 | GET `/api/applications/{applicationId}` | `ACCOMMODATION_APPLICATION_REVIEW` | → StaffApplication (revisions, reviews, appeal) | 200 | 005-01 |
+| GET `/api/applications/{applicationId}/evidence` | `ACCOMMODATION_APPLICATION_REVIEW` | → list of the student's files at the cutoff (S7) | 200 | 005-03, 005-05 |
+| GET `/api/applications/{applicationId}/evidence/{fileId}` | `ACCOMMODATION_APPLICATION_REVIEW` | → the file's bytes, as an attachment (S7) | 200 | 005-03, 009-02 |
 | POST `/api/applications/{applicationId}/approve` | `ACCOMMODATION_APPLICATION_REVIEW` | `{revision, disabilityPoint, hardshipPoint, evidenceRefs}` → StaffApplication | 200 | 005-01 to 005-03, 005-07 |
 | POST `/api/applications/{applicationId}/reject` | `ACCOMMODATION_APPLICATION_REVIEW` | `{revision, reason}` → StaffApplication | 200 | 005-01, 005-02, 005-07 |
 | GET `/api/allocation-queue` | `ACCOMMODATION_APPLICATION_REVIEW` | page → QueueEntryPage (order of contract r2 §2) | 200 | 006-01 |
@@ -108,11 +110,35 @@ Frozen by the frontend lead on 2026-12-20 ([approval-record.md](../approval-reco
 
 | Body | Fields |
 | --- | --- |
-| ApproveRequest | `revision` (required), `disabilityPoint`, `hardshipPoint` (0 or 1, required; 1 only for a claimed category, else 400), `evidenceRefs` (list of `{fileId, version}`, optional, see analysis S4-H1) |
+| ApproveRequest | `revision` (required), `disabilityPoint`, `hardshipPoint` (0 or 1, required; 1 only for a claimed category, else 400), `evidenceRefs` (list of `{fileId, version}`, optional; see "Evidence routes (S7)") |
 | RejectRequest | `revision` (required), `reason` (required, nonblank, at most 1000) |
 | FileAppealRequest (student) | `reason` (required, nonblank, at most 2000) → `OwnApplication` |
 | UpholdRequest | `decisionNote` (optional, at most 1000), `disabilityPoint`, `hardshipPoint`, `evidenceRefs` as in ApproveRequest |
 | DismissRequest | `decisionNote` (required, nonblank, at most 1000) |
+
+### Evidence routes (S7)
+
+Agreed 2026-12-27 (S7-H1 to S7-H3, [approval-record.md](../approval-record.md)); built with slice S7.
+
+- The list holds the metadata of C-02 `EvidenceFile`: `fileId`, `slot`, `version`, `contentType`, `sizeBytes`, `sha256`, `uploadedAt`; ordered by `slot`.
+- A slot starting with `disability` supports the disability claim, one starting with `hardship` the hardship claim.
+- The cutoff is the one the decision uses (T112): for a review, now while the window is open and the closing instant after it; for an appeal, now.
+- A point of 1 needs at least one reference of that category in `evidenceRefs`; else 400 with the detail `EVIDENCE_REQUIRED` on `disabilityPoint` or `hardshipPoint`.
+- Every reference must be a version of this student current at the cutoff; else 400 with the detail `NOT_CURRENT` on `evidenceRefs`.
+- A file that is not this student's gives 404. The content is sent with its stored type and `nosniff`.
+
+### Appeal files (S8)
+
+Written 2026-12-28 with slice S8; the frontend lead asked for it. No existing DTO or route changes.
+
+| Method and path | Who | Content |
+| --- | --- | --- |
+| `POST /api/me/applications/{id}/appeals`, `multipart/form-data` | Student | Parts `reason` (as in FileAppealRequest) and `files` (0 to 5) → 201 `OwnApplication`. The JSON form stays, without files |
+| `GET /api/appeals/{appealId}/files` | `ACCOMMODATION_APPEAL_REVIEW` | List of `fileId`, `contentType`, `sizeBytes`, `sha256`, `uploadedAt` |
+| `GET /api/appeals/{appealId}/files/{fileId}` | `ACCOMMODATION_APPEAL_REVIEW` | The file as an attachment, stored type, `nosniff`, `no-store`; 404 for a file of another appeal |
+
+- PDF, JPEG or PNG by content, 1 byte to 5 MB each. Else 400 on `files`: `TOO_MANY`, `REQUIRED`, `TOO_LARGE`, `UNSUPPORTED_TYPE`. A refused file stores nothing, not even the appeal.
+- An appeal file is read by the reviewer; it is not a profile file. A priority point still needs a profile file (S7-H2).
 
 ### Queue DTOs (S5)
 
@@ -138,7 +164,7 @@ Frozen by the frontend lead on 2026-12-20 ([approval-record.md](../approval-reco
 | `STAY_OUTSIDE_INTAKE` | 409 | Dates outside the intake's stay range (002-04) |
 | `APPLICATION_ACTIVE_EXISTS` | 409 | Another active application in the same intake (002-05) |
 | `ASSIGNMENT_STAY_OVERLAP` | 409 | Overlap with an Allocated or CheckedIn assignment (002-06) |
-| `EVIDENCE_REQUIRED` | 409 | A claim without supporting profile files (002-08, blocked) |
+| `EVIDENCE_REQUIRED` | 409 | Submit or edit claims a category without a current profile file for it (002-08) |
 | `APPEAL_PENDING` | 409 | New application while an appeal for the intake is pending (002-09) |
 | `APPLICATION_REVISION_CHANGED` | 409 | Stale `revision` (005-07 and every command) |
 | `APPLICATION_STATE_CONFLICT` | 409 | Command not allowed in the current status |

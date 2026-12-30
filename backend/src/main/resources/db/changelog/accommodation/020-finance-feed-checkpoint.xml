@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TRACE: US-S2-F14-006 AC-S2-F14-006-04
+  G6 for the S5 group: pending the architect (specs/014-s2-allocation-residency/tasks.md, Q17-AR-1).
+  Append only: never edit this file once applied; add a new changeset.
+
+  finance_feed_checkpoint: the position up to which D has handled a Finance feed. The first handled
+  event creates the row.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="accommodation-020-finance-feed-checkpoint" author="dms-accommodation">
+    <sql>
+      CREATE TABLE finance_feed_checkpoint (
+        feed_name varchar(60) NOT NULL,
+        position bigint NOT NULL,
+        updated_at timestamptz NOT NULL,
+        CONSTRAINT pk_finance_feed_checkpoint PRIMARY KEY (feed_name),
+        CONSTRAINT ck_finance_feed_checkpoint_position CHECK (position &gt; 0)
+      );
+    </sql>
+    <rollback>DROP TABLE finance_feed_checkpoint;</rollback>
+  </changeSet>
+
+</databaseChangeLog>

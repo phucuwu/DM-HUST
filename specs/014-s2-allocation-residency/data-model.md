@@ -178,7 +178,11 @@ Why a higher-ranked candidate was passed over for a specific room (AC-S2-F14-001
 | `departure_event_id` | uuid FK `residency_event(id)` not null | The final checkout |
 | `status` | varchar(10) | `PENDING`, `FINAL`, `VOID` |
 | `opened_at` | timestamptz not null | |
-| `finance_reference_id`, `finance_revision` | uuid, varchar(128) | C's `FinancialReference` behind the latest evaluation |
+| `finance_reference_id`, `finance_revision` | uuid, varchar(128) | Unused: C's reference is a time and a ledger revision (S5-D1) |
+| `evaluated_at` | timestamptz | The latest evaluation; this and the next four are all null or all set (`accommodation-018`) |
+| `finance_reference_at`, `finance_ledger_revision` | timestamptz, bigint | C's `BalanceReference` behind that evaluation |
+| `finance_student_revision` | bigint | C's revision of the student in that answer |
+| `blocking_categories` | jsonb list | C's reason codes, no amounts; empty on a FINAL clearance |
 | `finalized_at` | timestamptz | Set exactly when FINAL |
 | `voided_at`, `void_reason` | timestamptz, varchar(1000) | Set exactly when VOID (reversed checkout, [DEC2] BA-3) |
 
@@ -194,8 +198,10 @@ Raised when Finance reports a change after a clearance is final ([DEC2] BA-4).
 | `clearance_id` | uuid FK not null | A FINAL clearance |
 | `raised_at` | timestamptz not null | |
 | `finance_event_id` | uuid not null | C's event id; `UNIQUE (clearance_id, finance_event_id)` deduplicates at-least-once delivery |
-| `blocking_reasons` | jsonb | C's reason codes, no amounts |
-| `resolved_at`, `resolved_by`, `resolution_note` | timestamptz, uuid, varchar(1000) | Set together |
+| `blocking_categories` | jsonb list not null | C's reason codes, no amounts; never empty |
+| `resolved_at`, `resolved_by`, `resolution_note` | timestamptz, uuid, varchar(1000) | The time and the staff member are set together; the note is optional and only on a resolved item |
+
+A clearance has at most one open item (D's default for Q17-BA-1, pending). The items of a clearance that became VOID are kept and leave the open list.
 
 ### `finance_feed_checkpoint`
 
@@ -203,12 +209,11 @@ D's position in C's cursor feed ([DEC4] C-6, DM-8). One row per feed that D read
 
 | Column | Type | Rule |
 | --- | --- | --- |
-| `feed_name` | varchar(60) PK | For example C's `FinancialOutcomeFeed` |
-| `cursor` | varchar(256) | C's next cursor, opaque to D; null before the first read |
-| `last_polled_at` | timestamptz | From the `Clock` |
-| `version` | bigint | Optimistic check so that two pollers cannot both advance the row |
+| `feed_name` | varchar(60) PK | `FINANCE_READINESS` |
+| `position` | bigint not null, above 0 | The last event handled. No row before the first event (S5-D2) |
+| `updated_at` | timestamptz not null | From the `Clock` |
 
-The poller handles each event in its own transaction under the clearance locks (section 4), then advances the checkpoint in a separate short transaction. A crash between the two replays the event: re-evaluating a PENDING clearance gives the same result, and `UNIQUE (clearance_id, finance_event_id)` absorbs a repeated review item. Sprint 2 deletes no feed events (NOT §2.5). Before cleanup is enabled, C keeps events until every consumer has read them, or answers "cursor expired", on which D re-evaluates every PENDING clearance once (R-10).
+The poller handles each event in its own transaction under the clearance locks (section 4) and advances the checkpoint last, in that same transaction (S5-D3), so the effect and the position commit together. `SingleRunJobs` lets one instance at a time run it. If the feed is read again from an earlier position, re-evaluating a FINAL clearance changes nothing and `UNIQUE (clearance_id, finance_event_id)` absorbs a repeated review item. A sweep also re-evaluates PENDING clearances, the longest unevaluated first, because a departure may have no later finance event (S5-D4). Sprint 2 deletes no feed events (NOT §2.5).
 
 ### `assignment_outcome` and `assignment_outcome_sequence`
 
@@ -242,8 +247,8 @@ Global order [DEC2] L-2: `application` → `building` → `room_type` → `room`
 | Request, withdraw or decide a cancellation | (decision: room →) student key → the request row → outcome sequence |
 | Staff cancellation, checkout | room → student key → outcome sequence; checkout also inserts the clearance |
 | Correction, reversal | every affected room, ascending → student key → stay → outcome sequence |
-| Clearance evaluation and finalization | student key → stay → clearance → C's finance student guard and shared publication fence (C-10) → outcome sequence |
-| Finance feed poll ([DEC4] C-6) | per event, as for clearance evaluation; the checkpoint row is updated afterwards in its own transaction and never held with another lock |
+| Clearance evaluation and finalization | `user_account` and `student` (A's locked eligibility read) → student key → the student's stays, ascending id → their clearances → C's finance student guard → capture the reference → `evaluate` (S5-D5, [DEC16] R-3). No outcome row |
+| Finance feed poll ([DEC4] C-6) | per event, as for clearance evaluation; the checkpoint row is written last, in the same transaction (S5-D3) |
 
 [DEC5] C-1 chose the billing guard (OPEN-15). Check-in, continuation, transfer, checkout, correction and reversal therefore also take C's billing guard through C's port, after the student key and D's rows. C's issuance takes the same guard and then reads D's facts without row locks, so the two orders never cross (DR-21). C-09 must state this term.
 
@@ -281,7 +286,7 @@ All changesets go in `db/changelog/accommodation/` (`<NNN>-<name>.xml`, id `acco
 | S1 (student requests) | create `cancellation_request` with PK, FKs and CHECKs; partial unique index on PENDING | Met: G4 for 004-01 to 004-03 ([DEC5] PO-1) and G6 for this table ([DEC5] AR-1 (1)) |
 | S3 (allocation and residency) | add, backfill and constrain `effective_start_at`; the same for `reserved_until`; create `residency_stay`; add `stay_id` and its FK; add `application_id`, its FK and `UNIQUE`; add `previous_assignment_id` and `UNIQUE`; add `end_reason`; add `cancellation_kind`; backfill legacy terminal rows; one changeset per CHECK in section 2; the exclusion constraint; create `residency_event` and its indexes; create `allocation_skip`; create `assignment_outcome_sequence`; create `assignment_outcome`. Written as `accommodation-004` to `014` (34 changesets) on the draft S3 branch, without a seed row (DM-16); see [schema-draft/README.md](schema-draft/README.md) | G6; `btree_gist` in `platform/` (lead, L-11, on `main`); `application/` before `accommodation/` in the master (lead, L-10, on `main`) |
 | S4 (continuation, clearance) | replace the origin CHECK (`accommodation-015`, drop and add); create `clearance` with its partial unique index and an index on the departure event (`accommodation-016`), moved here from S5 because a checkout opens it. On the draft S4 branch | S3; G6: D's defaults Q14-AR-1 and Q14-AR-2 ([24-approval-record](../../backend/docs/reviews/sprint2/24-approval-record-s2-f14.md)), pending the architect |
-| S5 (clearance) | create `clearance_review_item`; create `finance_feed_checkpoint` | OPEN-03 |
+| S5 (clearance) | evaluation columns, their checks and the pending index on `clearance` (`accommodation-018`); create `clearance_review_item` (`accommodation-019`); create `finance_feed_checkpoint` (`accommodation-020`). PR #260 | G6 GO (Q17-AR-1, record 33) |
 | S6 (reversals) | replace the CHECK on the status values to allow `REVERSED` (drop and add); replace the `UNIQUE` on `previous_assignment_id` with a unique index over the rows that are not `REVERSED` (drop and add). Written as `accommodation-017` on the draft S6 branch. The exclusion constraint and the `checked_in_at` CHECK already allow `REVERSED` (DM-11) | DM-10 decided ([DEC5]); G6: D's default Q15-AR-1 ([25-approval-record](../../backend/docs/reviews/sprint2/25-approval-record-s2-f14.md)), pending the architect |
 
 **Two paths, both tested.**

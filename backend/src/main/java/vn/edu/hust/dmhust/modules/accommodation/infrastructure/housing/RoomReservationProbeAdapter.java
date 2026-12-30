@@ -22,6 +22,7 @@ public class RoomReservationProbeAdapter implements RoomReservationProbe {
   // TRACE: US-S1-F04-008 AC-S1-F04-008-02 BR-RM-06 BR-RM-49
   // TRACE: US-S1-F04-008 AC-S1-F04-008-10 BR-RM-06 BR-RM-49
   // TRACE: US-S1-F04-008 AC-S1-F04-008-11 BR-RM-06 BR-RM-49
+  // TRACE: US-S2-F14-009 AC-S2-F14-009-05 BR-RM-06 BR-RM-49
   @Override
   public boolean hasBlockingReservation(UUID roomId, LocalDate today) {
     return reservations.hasBlockingReservation(roomId, today);

@@ -11,13 +11,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import vn.edu.hust.dmhust.modules.application.application.ApplicationActor;
+import vn.edu.hust.dmhust.modules.application.application.ApplicationAudit;
 import vn.edu.hust.dmhust.modules.application.domain.ApplicationError;
 import vn.edu.hust.dmhust.modules.application.domain.Intake;
 import vn.edu.hust.dmhust.modules.application.domain.IntakeDraft;
 import vn.edu.hust.dmhust.modules.application.domain.Versioned;
 import vn.edu.hust.dmhust.modules.application.domain.repository.write.IntakeWriteRepository;
 import vn.edu.hust.dmhust.modules.identity.contract.Operation;
-import vn.edu.hust.dmhust.platform.audit.AuditEntry;
 import vn.edu.hust.dmhust.platform.audit.AuditRecorder;
 import vn.edu.hust.dmhust.platform.error.DomainException;
 import vn.edu.hust.dmhust.platform.error.ValidationError;
@@ -32,8 +32,6 @@ import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
  */
 @Service
 public class ManageIntakeHandler {
-
-  static final String TARGET = "INTAKE";
 
   private final ApplicationActor actor;
   private final IntakeWriteRepository intakes;
@@ -66,8 +64,13 @@ public class ManageIntakeHandler {
       Intake intake = Intake.create(UUID.randomUUID(), draft);
       long version = intakes.create(intake, by, clock.instant());
       audit.record(
-          AuditEntry.byUser(
-              by, "INTAKE_CREATED", TARGET, intake.id().toString(), null, values(intake)));
+          ApplicationAudit.byStaff(
+              by,
+              "INTAKE_CREATED",
+              ApplicationAudit.TARGET_INTAKE,
+              intake.id(),
+              null,
+              values(intake)));
       return IntakeResult.of(intake, version);
     });
   }
@@ -95,7 +98,8 @@ public class ManageIntakeHandler {
         }
       });
       audit.record(
-          AuditEntry.byUser(by, "INTAKE_UPDATED", TARGET, id.toString(), oldValues, newValues));
+          ApplicationAudit.byStaff(
+              by, "INTAKE_UPDATED", ApplicationAudit.TARGET_INTAKE, id, oldValues, newValues));
       return new IntakeOutcome(IntakeResult.of(intake, updated), true);
     });
   }
@@ -121,7 +125,8 @@ public class ManageIntakeHandler {
       newValues.put("reviewDeadline", text(intake.draft().reviewDeadline()));
       newValues.put("publishedAt", text(intake.publishedAt()));
       audit.record(
-          AuditEntry.byUser(by, "INTAKE_PUBLISHED", TARGET, id.toString(), oldValues, newValues));
+          ApplicationAudit.byStaff(
+              by, "INTAKE_PUBLISHED", ApplicationAudit.TARGET_INTAKE, id, oldValues, newValues));
       return IntakeResult.of(intake, updated);
     });
   }
@@ -138,11 +143,11 @@ public class ManageIntakeHandler {
       }
       long updated = intakes.update(intake);
       audit.record(
-          AuditEntry.byUser(
+          ApplicationAudit.byStaff(
               by,
               "INTAKE_CANCELLED",
-              TARGET,
-              id.toString(),
+              ApplicationAudit.TARGET_INTAKE,
+              id,
               Map.of("status", IntakeStatus.PUBLISHED.name()),
               Map.of(
                   "status",

@@ -86,7 +86,9 @@ Each alias resolves to an exact original path here; every US/AC in spec.md and r
 - **Evidence**: month/type/rent boundaries, initial creation mid-month, future billed gaps and scheduling-versus-issuance race with preserved original amounts.
 - **Affected**: US-S2-F15-004; original US-S1-F04-009 / AC-S1-F04-009-01..07 as impact only; Room BRs cited in spec.
 
-### F15-P00-03 — P1 / OPEN: money precision, rounding and ties
+### F15-P00-03 — P1 / RESOLVED (record 31): money precision, rounding and ties
+
+**2026-12-30:** the lead approved the BSP §5.2 rule as coded (`S2-F15-VND-HALFUP-LR-UUID-BYTE-V1`): [record 31](../../backend/docs/reviews/sprint2/31-approval-record-s2-f15.md). The text below is the original finding.
 
 - **Actual locator**: BIL `### 5.2 Deferred case and technical refinement`; `backend/docs/design/erd-v1.md` — `## 1 Conventions`, money row.
 - **Competing evidence**: BIL section 2.2 requires reconciliation but explicitly retains half-up/largest remainder as a proposal. Existing whole-VND rent storage does not decide reading/tariff precision.

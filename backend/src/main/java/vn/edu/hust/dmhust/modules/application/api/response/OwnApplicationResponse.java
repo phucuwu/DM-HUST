@@ -9,7 +9,7 @@ import vn.edu.hust.dmhust.modules.application.application.port.read.OwnApplicati
 /**
  * One of the student's own applications (http-api.md, "Student DTOs (S3)", frozen 2026-12-19). It
  * carries no other applicant's data, no reviewer identity, no evidence and no points per category.
- * The queue position stays {@code null} until slice S5.
+ * The queue position is {@code null} while the application is not in the shared queue.
  */
 @Schema(name = "OwnApplication", description = "One of the student's own applications.")
 public record OwnApplicationResponse(
@@ -74,7 +74,7 @@ public record OwnApplicationResponse(
         r.withdrawalReason(),
         decision,
         appeal,
-        null,
+        r.queuePosition(),
         true);
   }
 }

@@ -112,6 +112,22 @@ public class RoomAssignmentReadRepositoryAdapter implements RoomAssignmentReadRe
         instant(r.getTimestamp("effective_start_at")), instant(r.getTimestamp("reserved_until")));
   }
 
+  // TRACE: US-S2-F14-008 AC-S2-F14-008-03 BR-RM-40
+  @Override
+  public Optional<UUID> currentRoomOf(UUID studentAccountId, LocalDate today) {
+    // An overstaying resident may already hold the next room: they are still in the first one.
+    return jdbc
+        .query(
+            "SELECT room_id FROM room_assignment WHERE student_account_id = :student"
+                + " AND (status = 'CHECKED_IN' OR (status = 'ALLOCATED' AND start_date <= :today"
+                + " AND (expected_end_date IS NULL OR expected_end_date >= :today)))"
+                + " ORDER BY (status = 'CHECKED_IN') DESC, start_date DESC, id LIMIT 1",
+            new MapSqlParameterSource("student", studentAccountId).addValue("today", today),
+            (r, n) -> r.getObject("room_id", UUID.class))
+        .stream()
+        .findFirst();
+  }
+
   @Override
   public Optional<OwnAssignmentRow> findOwn(UUID assignmentId, UUID studentAccountId) {
     return jdbc

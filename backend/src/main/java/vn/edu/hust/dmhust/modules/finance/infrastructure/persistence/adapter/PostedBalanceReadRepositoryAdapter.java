@@ -98,7 +98,8 @@ public class PostedBalanceReadRepositoryAdapter implements PostedBalanceReadRepo
             .replace("/*SCOPE*/", predicate)
             .replace("/*CURSOR*/", cursor)
             .replace("/*AFTER*/", afterClause);
-    return jdbc.query(
+    return JitOffRead.query(
+        jdbc,
         sql,
         p,
         (ResultSetExtractor<BalancePage>)
