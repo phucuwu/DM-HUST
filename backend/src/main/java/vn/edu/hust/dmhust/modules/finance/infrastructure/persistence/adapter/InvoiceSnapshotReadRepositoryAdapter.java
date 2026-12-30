@@ -110,6 +110,22 @@ public class InvoiceSnapshotReadRepositoryAdapter implements InvoiceSnapshotRead
                 SELECT 1 FROM finance_ledger_event ae WHERE ae.invoice_id=b.id AND ae.kind='ADJUSTMENT'
                   AND ae.source_id=a.id AND ae.signed_amount=a.amount AND ae.actor_id=a.actor
                   AND ae.ledger_revision=a.ledger_revision AND ae.posted_at=a.posted_at)) AS adjustment_unposted,
+            COUNT(e.id) FILTER(WHERE e.kind IN('RECEIPT','REVERSAL') AND NOT EXISTS(
+              SELECT 1 FROM finance_payment_posting_action pa WHERE pa.id=e.source_id
+                AND pa.ledger_revision=e.ledger_revision AND pa.posted_at=e.posted_at
+                AND pa.actor_id=e.actor_id AND (
+                  (e.kind='RECEIPT' AND pa.target_invoice_id=b.id AND pa.amount_vnd=-e.signed_amount)
+                  OR (e.kind='REVERSAL' AND pa.source_invoice_id=b.id AND pa.amount_vnd=e.signed_amount)))) AS receipt_bad,
+            (SELECT COUNT(*) FROM finance_payment_posting_action pa WHERE pa.target_invoice_id=b.id
+              AND pa.ledger_revision<=:revision AND pa.posted_at<=:asOf AND NOT EXISTS(
+                SELECT 1 FROM finance_ledger_event pe WHERE pe.invoice_id=b.id AND pe.kind='RECEIPT'
+                  AND pe.source_id=pa.id AND pe.signed_amount=-pa.amount_vnd AND pe.actor_id=pa.actor_id
+                  AND pe.ledger_revision=pa.ledger_revision AND pe.posted_at=pa.posted_at))
+            +(SELECT COUNT(*) FROM finance_payment_posting_action pa WHERE pa.source_invoice_id=b.id
+              AND pa.ledger_revision<=:revision AND pa.posted_at<=:asOf AND NOT EXISTS(
+                SELECT 1 FROM finance_ledger_event pe WHERE pe.invoice_id=b.id AND pe.kind='REVERSAL'
+                  AND pe.source_id=pa.id AND pe.signed_amount=pa.amount_vnd AND pe.actor_id=pa.actor_id
+                  AND pe.ledger_revision=pa.ledger_revision AND pe.posted_at=pa.posted_at)) AS receipt_unposted,
             COALESCE(MAX(l.line_count),0) AS line_count,COALESCE(MAX(l.line_amount),0) AS line_amount
           FROM chosen b LEFT JOIN finance_ledger_event e ON e.invoice_id=b.id
             AND e.ledger_revision<=:revision AND e.posted_at<=:asOf
@@ -119,6 +135,7 @@ public class InvoiceSnapshotReadRepositoryAdapter implements InvoiceSnapshotRead
         ), checks AS (
           SELECT *,original_count=0 OR line_count=0 AS row_missing,
             original_count>1 OR original_bad>0 OR adjustment_bad>0 OR adjustment_unposted>0
+            OR receipt_bad>0 OR receipt_unposted>0
             OR (original_count>0 AND original_postings<>original_total)
             OR (line_count>0 AND line_amount<>original_total)
             OR original_postings+net_adjustments<0 OR net_receipts<0 AS row_inconsistent,

@@ -102,6 +102,10 @@ class OpenApiContentIT extends PostgresIT {
           // S2-F17 US-006 and US-007 (T029, T034)
           "GET /api/finance/debt-report",
           "GET /api/finance/debt-report.csv",
+          // S2-F15 billing batches (record 31; contracts/billing-batch-read-prerequisites.md)
+          "POST /api/finance/billing-batches",
+          "GET /api/finance/billing-batches/{batchId}",
+          "POST /api/finance/billing-batches/{batchId}/issue",
           "GET /api/me/student-profile/history",
           "GET /api/me/student-profile/correction-requests",
           "POST /api/me/student-profile/correction-requests",

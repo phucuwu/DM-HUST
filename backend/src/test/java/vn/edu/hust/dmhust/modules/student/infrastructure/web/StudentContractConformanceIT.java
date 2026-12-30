@@ -59,6 +59,8 @@ class StudentContractConformanceIT extends StudentApiIT {
           "/api/me/notices",
           "/api/audit-history",
           "/api/finance/debt-report",
+          // S2-F15: specs/015-s2-metering-billing/contracts/http-api.md
+          "/api/finance/billing-batches",
           "/api/me/notification-preference",
           "/api/notice-failures");
 

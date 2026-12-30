@@ -5,16 +5,17 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Posted receipt actions as the Finance ledger and the {@code RECEIPT_POSTING_V1} replay rows
- * record them (receipt-posting-handoff-v1 §2). Read inside the posting caller's transaction after
- * its invoice locks; it takes no lock and writes nothing. Until C-F16's own action table exists
- * (P-6), the correction link of an action lives only in its completed replay row.
+ * Posted receipt actions as the Finance ledger and F16's immutable {@code
+ * finance_payment_posting_action} rows record them (receipt-posting-handoff-v1 §2, record 31). Read
+ * inside the posting caller's transaction after its invoice locks; it takes no lock and writes
+ * nothing. The correction link of an action is read from its action row; the completed {@code
+ * RECEIPT_POSTING_V1} replay row still carries it for replays.
  */
 public interface ReceiptActionReadRepository {
   /** The replay namespace whose completed rows name each posted action. */
   String OPERATION = "RECEIPT_POSTING_V1";
 
-  /** The response field holding the corrected action id of a REVERSE or MOVE. */
+  /** The replay response field holding the corrected action id of a REVERSE or MOVE. */
   String CORRECTS_FIELD = "correctsActionId";
 
   /** Whether a RECEIPT or REVERSAL ledger row already carries {@code actionId}. */

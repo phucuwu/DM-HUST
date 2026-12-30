@@ -27,6 +27,7 @@ import vn.edu.hust.dmhust.modules.finance.contract.EffectiveHousingFactsPort;
 import vn.edu.hust.dmhust.modules.finance.contract.FinanceBillingGuard;
 import vn.edu.hust.dmhust.modules.finance.contract.ResidencyFactsPort;
 import vn.edu.hust.dmhust.modules.finance.domain.BillingIssuePolicy;
+import vn.edu.hust.dmhust.modules.finance.domain.repository.write.BillingBatchWriteRepository;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.BillingIssueWriteRepository;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.MonthResultWriteRepository;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.RequestWriteRepository;
@@ -67,6 +68,7 @@ class MonthlyChargeAdmissionIT extends ResidencyIT {
   @Autowired private BillingIssueSelectionReadRepository selections;
   @Autowired private MonthResultReadRepository results;
   @Autowired private MonthResultWriteRepository resultWrites;
+  @Autowired private BillingBatchWriteRepository batchWrites;
   @Autowired private BillingIssueWriteRepository issues;
 
   private HousingFixtures.Type twinType;
@@ -108,6 +110,7 @@ class MonthlyChargeAdmissionIT extends ResidencyIT {
         admission,
         guards,
         resultWrites,
+        batchWrites,
         mapper);
   }
 
