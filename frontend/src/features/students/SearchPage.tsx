@@ -1,5 +1,5 @@
 import { Search, Users } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import type { ProfileStatus, Role } from '../../api/types'
 import { accountStatusLabel, enrollmentLabel, fieldLabel, genderLabel, pages, profileStatusLabel, text } from '../../shared/messages'
@@ -36,7 +36,9 @@ export function SearchPage() {
   const [field, setField] = useState<'name' | 'studentId' | 'email'>(() =>
     params.get('studentId') ? 'studentId' : params.get('email') ? 'email' : 'name',
   )
-  const [term, setTerm] = useState(params.get(field) ?? '')
+  // Keep the draft in the input so typing doesn't rerender the results.
+  const [initialTerm] = useState(() => params.get(field) ?? '')
+  const input = useRef<HTMLInputElement>(null)
 
   const search: SearchParams = {
     studentId: params.get('studentId') ?? undefined,
@@ -62,11 +64,11 @@ export function SearchPage() {
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    update({ studentId: null, name: null, email: null, [field]: term.trim() || null })
+    update({ studentId: null, name: null, email: null, [field]: input.current?.value.trim() || null })
   }
 
   const clear = () => {
-    setTerm('')
+    if (input.current) input.current.value = ''
     setParams(new URLSearchParams())
   }
 
@@ -96,8 +98,8 @@ export function SearchPage() {
             <span className="sr-only">{pages.students.query}</span>
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
             <input
-              value={term}
-              onChange={(e) => setTerm(e.target.value)}
+              ref={input}
+              defaultValue={initialTerm}
               maxLength={field === 'email' ? 254 : field === 'name' ? 200 : 20}
               placeholder={pages.students.placeholder}
               className="h-11 w-full rounded-xl border border-border-strong bg-surface pl-9 pr-3 text-sm outline-none focus:border-border-focus focus:ring-3 focus:ring-ring-focus"
