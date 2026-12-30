@@ -264,3 +264,9 @@ T003. The [applied order](data-model.md#applied-order) and the [lock schedule](d
 - Architect (G6): the columns 027 adds to the shared action table.
 - C-F16 and A: `finance_payment_receipt` keeps the first student after a move between students.
 - Lead: the lock schedule.
+
+## Decision on the four review questions
+
+On 2026-12-31 Toàn (GitHub `Ton1705`), who took over the remaining work and states that he has the authority to decide for the project, answered all four questions of [review-request.md](review-request.md) with "agree hết. Tôi đc cấp quyền để tiếp quản mọi thứ. Tôi đc toàn quyền". It covers PR #316 at `dbefa4e0`: the three columns on `finance_payment_posting_action`, the first student on a posting receipt, the lock order of the data model, and the 18 operations of OpenAPI 0.3.0. The architect, C-F16, A and the lead did not reply themselves; this is one decision taken for all four roles.
+
+The production QR image stays outside this decision: Finance still supplies and checks it before students see it.
