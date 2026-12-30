@@ -10,6 +10,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import vn.edu.hust.dmhust.modules.application.application.ApplicationActor;
+import vn.edu.hust.dmhust.modules.application.application.ApplicationAudit;
+import vn.edu.hust.dmhust.modules.application.application.ApplicationEvidence;
 import vn.edu.hust.dmhust.modules.application.application.port.read.ApplicationReadRepository;
 import vn.edu.hust.dmhust.modules.application.application.port.read.OwnApplicationRow;
 import vn.edu.hust.dmhust.modules.application.contract.AssignmentOverlapProbe;
@@ -22,7 +24,6 @@ import vn.edu.hust.dmhust.modules.application.domain.repository.write.Applicatio
 import vn.edu.hust.dmhust.modules.application.domain.repository.write.ApplicationWriteRepository.Owner;
 import vn.edu.hust.dmhust.modules.application.domain.repository.write.IntakeWriteRepository;
 import vn.edu.hust.dmhust.modules.student.contract.StudentEligibility;
-import vn.edu.hust.dmhust.platform.audit.AuditEntry;
 import vn.edu.hust.dmhust.platform.audit.AuditRecorder;
 import vn.edu.hust.dmhust.platform.error.DomainException;
 import vn.edu.hust.dmhust.platform.error.ErrorKind;
@@ -43,13 +44,12 @@ public class ManageApplicationHandler {
   /** The per-student key shared with 2.05 (C-14, B-3). */
   static final String STUDENT_KEY = "student-residency";
 
-  static final String TARGET = "APPLICATION";
-
   private final ApplicationActor actor;
   private final ApplicationWriteRepository applications;
   private final ApplicationReadRepository reads;
   private final IntakeWriteRepository intakes;
   private final StudentEligibility eligibility;
+  private final ApplicationEvidence evidence;
   private final AssignmentOverlapProbe probe;
   private final TransactionKeyLock keyLock;
   private final AuditRecorder audit;
@@ -63,6 +63,7 @@ public class ManageApplicationHandler {
       ApplicationReadRepository reads,
       IntakeWriteRepository intakes,
       StudentEligibility eligibility,
+      ApplicationEvidence evidence,
       AssignmentOverlapProbe probe,
       TransactionKeyLock keyLock,
       AuditRecorder audit,
@@ -74,6 +75,7 @@ public class ManageApplicationHandler {
     this.reads = reads;
     this.intakes = intakes;
     this.eligibility = eligibility;
+    this.evidence = evidence;
     this.probe = probe;
     this.keyLock = keyLock;
     this.audit = audit;
@@ -83,7 +85,8 @@ public class ManageApplicationHandler {
   }
 
   // TRACE: US-S2-F13-002 AC-S2-F13-002-01 AC-S2-F13-002-02 AC-S2-F13-002-03 AC-S2-F13-002-04
-  // TRACE: US-S2-F13-002 AC-S2-F13-002-05 AC-S2-F13-002-06 AC-S2-F13-002-07 AC-S2-F13-002-09
+  // TRACE: US-S2-F13-002 AC-S2-F13-002-05 AC-S2-F13-002-06 AC-S2-F13-002-07 AC-S2-F13-002-08
+  // TRACE: US-S2-F13-002 AC-S2-F13-002-09
   // TRACE: US-S2-F13-009 AC-S2-F13-009-02 AC-S2-F13-009-03
   public OwnApplicationRow submit(UUID intakeId, ApplicationInput input, boolean declaration) {
     UUID student = actor.requireStudent();
@@ -94,10 +97,12 @@ public class ManageApplicationHandler {
     }
     return transaction.execute(status -> {
       requireEligible(eligibility.readLocked(student));
+      var files = evidence.asOf(student, clock.instant());
       Intake intake = intakes.findForShare(intakeId).orElseThrow(ApplicationError::notFound);
       Instant now = clock.instant();
       requireOpen(intake, now);
       requireInside(intake, details.stay());
+      ApplicationEvidence.requireClaims(details, files);
       keyLock.lock(STUDENT_KEY, student);
       requireNoConflict(intakeId, student, null, details.stay());
       int year = now.atZone(calendar.zone()).getYear();
@@ -112,11 +117,11 @@ public class ManageApplicationHandler {
               now);
       applications.create(application, student);
       audit.record(
-          AuditEntry.byUser(
+          ApplicationAudit.byStudent(
               student,
               "APPLICATION_SUBMITTED",
-              TARGET,
-              application.id().toString(),
+              ApplicationAudit.TARGET_APPLICATION,
+              application.id(),
               null,
               values(application)));
       return reads.ownApplication(student, application.id()).orElseThrow();
@@ -124,7 +129,7 @@ public class ManageApplicationHandler {
   }
 
   // TRACE: US-S2-F13-004 AC-S2-F13-004-01 AC-S2-F13-004-02 AC-S2-F13-004-03
-  // TRACE: US-S2-F13-002 AC-S2-F13-002-04 AC-S2-F13-002-06
+  // TRACE: US-S2-F13-002 AC-S2-F13-002-04 AC-S2-F13-002-06 AC-S2-F13-002-08
   // TRACE: US-S2-F13-009 AC-S2-F13-009-02 AC-S2-F13-009-03
   public OwnApplicationRow edit(UUID id, Long revision, ApplicationInput input) {
     UUID student = actor.requireStudent();
@@ -132,6 +137,7 @@ public class ManageApplicationHandler {
     Owner owner = own(id, student);
     return transaction.execute(status -> {
       var facts = eligibility.readLocked(student);
+      var files = evidence.asOf(student, clock.instant());
       Intake intake = intakes.findForShare(owner.intakeId()).orElseThrow();
       Application application = locked(id, student, revision);
       Map<String, Object> before = values(application);
@@ -140,12 +146,18 @@ public class ManageApplicationHandler {
       requireOpen(intake, now);
       requireEligible(facts);
       requireInside(intake, details.stay());
+      ApplicationEvidence.requireClaims(details, files);
       keyLock.lock(STUDENT_KEY, student);
       requireNoConflict(owner.intakeId(), student, id, details.stay());
       applications.save(application, student, true);
       audit.record(
-          AuditEntry.byUser(
-              student, "APPLICATION_EDITED", TARGET, id.toString(), before, values(application)));
+          ApplicationAudit.byStudent(
+              student,
+              "APPLICATION_EDITED",
+              ApplicationAudit.TARGET_APPLICATION,
+              id,
+              before,
+              values(application)));
       return reads.ownApplication(student, id).orElseThrow();
     });
   }
@@ -164,11 +176,11 @@ public class ManageApplicationHandler {
       newValues.put("status", application.status().name());
       newValues.put("withdrawalReason", application.withdrawalReason());
       audit.record(
-          AuditEntry.byUser(
+          ApplicationAudit.byStudent(
               student,
               "APPLICATION_WITHDRAWN",
-              TARGET,
-              id.toString(),
+              ApplicationAudit.TARGET_APPLICATION,
+              id,
               Map.of("status", before),
               newValues));
       return reads.ownApplication(student, id).orElseThrow();
@@ -231,6 +243,7 @@ public class ManageApplicationHandler {
   }
 
   /** The checks under the per-student key, each a fresh query (002-05, 002-06, 002-09). */
+  // TRACE: US-S2-F13-002 AC-S2-F13-002-06
   private void requireNoConflict(UUID intakeId, UUID student, UUID exceptId, StayRange stay) {
     if (applications.activeExists(intakeId, student, exceptId)) {
       throw ApplicationError.APPLICATION_ACTIVE_EXISTS.exception();

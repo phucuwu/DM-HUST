@@ -28,6 +28,7 @@ import vn.edu.hust.dmhust.modules.finance.domain.SourceCorrection;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.*;
 import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.*;
 import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
+import vn.edu.hust.dmhust.platform.audit.AuditEntry;
 import vn.edu.hust.dmhust.support.SharedPostgres;
 
 class BillingIssueWriteRepositoryIT {
@@ -233,6 +234,7 @@ class BillingIssueWriteRepositoryIT {
   @Tag("BR-RT-03")
   @Tag("BR-RM-55")
   @Tag("BR-S2-NOT-01")
+  @Tag("AC-S2-F15-010-01")
   void serverCalculatedIssueRollsBackReplaysAndSerializesDuplicateRequests() throws Exception {
     var f = setup();
     var json = JsonMapper.builder().build();
@@ -310,18 +312,25 @@ class BillingIssueWriteRepositoryIT {
     var batch = prepared.batchRevision();
     // C command/persistence integration only; the source capability is a test fixture, not a
     // production D adapter.
-    var handler =
-        new ManageBillingIssueHandler(
-            f.manager,
-            Clock.fixed(AT, ZoneOffset.UTC),
-            ZoneId.of("Asia/Ho_Chi_Minh"),
-            new RequestWriteRepositoryAdapter(f.named, json),
-            new FinanceBillingGuardAdapter(f.named),
-            selections,
-            new MonthResultReadRepositoryAdapter(f.named),
-            admission,
-            new BillingIssueWriteRepositoryAdapter(f.named, f.publication),
-            json);
+    // The list is not transactional: it also keeps the entries of rolled-back attempts, so it is
+    // cleared before the committed issuance it checks.
+    var issueAudit = new java.util.concurrent.CopyOnWriteArrayList<AuditEntry>();
+    java.util.function.Function<java.util.function.Consumer<AuditEntry>, ManageBillingIssueHandler>
+        issuer =
+            audit ->
+                new ManageBillingIssueHandler(
+                    f.manager,
+                    Clock.fixed(AT, ZoneOffset.UTC),
+                    ZoneId.of("Asia/Ho_Chi_Minh"),
+                    new RequestWriteRepositoryAdapter(f.named, json),
+                    new FinanceBillingGuardAdapter(f.named),
+                    selections,
+                    new MonthResultReadRepositoryAdapter(f.named),
+                    admission,
+                    new BillingIssueWriteRepositoryAdapter(f.named, f.publication),
+                    json,
+                    audit);
+    var handler = issuer.apply(issueAudit::add);
     assertThatThrownBy(() -> handler.issue(f.actor, UUID.randomUUID(), MONTH, DUE, batch, selected))
         .isInstanceOf(org.springframework.transaction.IllegalTransactionStateException.class);
     var incomplete =
@@ -385,6 +394,27 @@ class BillingIssueWriteRepositoryIT {
     assertThat(f.jdbc.queryForObject("SELECT count(*) FROM finance_outcome", Long.class))
         .isEqualTo(retainedOutcomes);
     var request = UUID.randomUUID();
+    var auditDown =
+        issuer.apply(entry -> {
+          throw new IllegalStateException("Synthetic audit store failure");
+        });
+    assertThatIllegalStateException()
+        .isThrownBy(() -> admittedCall(f, auditDown, request, batch, selected))
+        .withMessage("Synthetic audit store failure");
+    assertThat(f.jdbc.queryForObject("SELECT count(*) FROM finance_invoice", Integer.class))
+        .isZero();
+    assertThat(
+            f.jdbc.queryForObject(
+                "SELECT count(*) FROM finance_request WHERE operation='BILLING_ISSUE_ADMITTED_V1'",
+                Integer.class))
+        .isZero();
+    assertThat(
+            f.jdbc.queryForObject(
+                "SELECT ledger_revision FROM finance_publication_fence WHERE id=1", Long.class))
+        .isEqualTo(fence);
+    assertThat(f.jdbc.queryForList("SELECT state FROM finance_month_result", String.class))
+        .containsOnly("PREVIEW");
+    issueAudit.clear();
     var start = new java.util.concurrent.CountDownLatch(1);
     ManageBillingIssueHandler.Outcome issued;
     try (var executor = java.util.concurrent.Executors.newFixedThreadPool(2)) {
@@ -403,6 +433,52 @@ class BillingIssueWriteRepositoryIT {
       assertThat(second.get(15, java.util.concurrent.TimeUnit.SECONDS)).isEqualTo(issued);
     }
     assertThat(admittedCall(f, handler, request, batch, selected)).isEqualTo(issued);
+    // One entry per committed invoice and no-charge result; the duplicate and replay add none.
+    var invoiceItem =
+        issued.items().stream()
+            .filter(i -> i.studentId().equals(f.charged.student()))
+            .findFirst()
+            .orElseThrow();
+    var zeroItem =
+        issued.items().stream()
+            .filter(i -> i.studentId().equals(f.zero.student()))
+            .findFirst()
+            .orElseThrow();
+    assertThat(issueAudit)
+        .extracting(AuditEntry::eventType)
+        .containsExactlyInAnyOrder("INVOICE_ISSUED", "MONTH_RESULT_NO_CHARGE");
+    var monthStart = MONTH.atStartOfDay(ZoneId.of("Asia/Ho_Chi_Minh")).toInstant();
+    assertThat(issueAudit)
+        .allSatisfy(entry -> {
+          assertThat(entry.actorAccountId()).isEqualTo(f.actor);
+          assertThat(entry.context().domain()).isEqualTo("FINANCE");
+          assertThat(entry.context().actorRole()).isEqualTo("FINANCE_STAFF");
+          assertThat(entry.context().effectiveAt()).isEqualTo(monthStart);
+          assertThat(entry.reason()).isNull();
+          assertThat(entry.newValues())
+              .containsEntry("billingMonth", MONTH.toString())
+              .containsEntry("ledgerRevision", issued.ledgerRevision());
+        });
+    var invoiceEntry =
+        issueAudit.stream().filter(e -> e.eventType().equals("INVOICE_ISSUED")).findFirst().get();
+    assertThat(invoiceEntry.targetType()).isEqualTo("INVOICE");
+    assertThat(invoiceEntry.targetId()).isEqualTo(invoiceItem.invoiceId().toString());
+    assertThat(invoiceEntry.newValues())
+        .containsEntry("resultId", invoiceItem.resultId().toString())
+        .containsEntry("studentAccountId", f.charged.student().toString())
+        .containsEntry("originalTotal", invoiceItem.amount().toString())
+        .containsEntry("dueDate", DUE.toString())
+        .containsEntry("basisRevision", selected.get(f.charged.student()).toString());
+    var zeroEntry =
+        issueAudit.stream()
+            .filter(e -> e.eventType().equals("MONTH_RESULT_NO_CHARGE"))
+            .findFirst()
+            .get();
+    assertThat(zeroEntry.targetType()).isEqualTo("MONTH_RESULT");
+    assertThat(zeroEntry.targetId()).isEqualTo(zeroItem.resultId().toString());
+    assertThat(zeroEntry.newValues())
+        .containsEntry("studentAccountId", f.zero.student().toString())
+        .containsEntry("basisRevision", selected.get(f.zero.student()).toString());
     assertThat(issued.items())
         .extracting(ManageBillingIssueHandler.Item::action)
         .containsExactlyInAnyOrder(
@@ -523,7 +599,8 @@ class BillingIssueWriteRepositoryIT {
             balances,
             f.publication,
             new AdjustmentWriteRepositoryAdapter(f.named),
-            json);
+            json,
+            entry -> {});
     var request = UUID.randomUUID();
     var outcome =
         f.tx.execute(s ->

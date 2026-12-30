@@ -18,6 +18,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import vn.edu.hust.dmhust.modules.accommodation.application.AccommodationAudit;
 import vn.edu.hust.dmhust.modules.accommodation.application.cancellationrequest.ManageCancellationRequestHandler;
 import vn.edu.hust.dmhust.modules.accommodation.support.AccommodationIT;
+import vn.edu.hust.dmhust.modules.identity.contract.RoleRemovalParticipant;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 import vn.edu.hust.dmhust.modules.notification.contract.AccommodationAuditScope;
 import vn.edu.hust.dmhust.platform.audit.AuditContext;
@@ -40,6 +41,7 @@ class ResidencyAuditScopeIT extends AccommodationIT {
   @Autowired private ManageCancellationRequestHandler requests;
   @Autowired private AuditRecorder recorder;
   @Autowired private PlatformTransactionManager transactions;
+  @Autowired private List<RoleRemovalParticipant> roleRemovals;
 
   private AccommodationAuditScope scope;
   private IdentityFixtures identity;
@@ -94,12 +96,16 @@ class ResidencyAuditScopeIT extends AccommodationIT {
   }
 
   @Test
+  @Tag("AC-S2-F14-009-06")
+  @Tag("BR-AUTH-04")
   @Tag("AC-S2-F17-008-04")
   void staffOfTheAssignmentsBuildingSeeEveryEntryOfTheAssignmentAndItsRequest() {
     assertThat(scope.inScope(inBuilding, entries)).containsExactlyInAnyOrderElementsOf(entries);
   }
 
   @Test
+  @Tag("AC-S2-F14-009-06")
+  @Tag("BR-AUTH-04")
   @Tag("AC-S2-F17-008-04")
   void staffWithoutThatBuildingSeeNone() {
     assertThat(scope.inScope(elsewhere, entries)).isEmpty();
@@ -107,6 +113,37 @@ class ResidencyAuditScopeIT extends AccommodationIT {
   }
 
   @Test
+  @Tag("AC-S2-F14-009-06")
+  @Tag("BR-AUTH-04")
+  void anAccountWithoutTheAccommodationStaffRoleSeesNone() {
+    UUID finance =
+        identity.staff(
+            IdentityFixtures.email("scope-finance"),
+            TestSessions.PASSWORD,
+            false,
+            RoleCode.FINANCE_STAFF);
+    assertThat(scope.inScope(finance, entries)).isEmpty();
+    assertThat(scope.recordInScope(finance, "ASSIGNMENT", assignment.toString())).isFalse();
+    assertThat(scope.inScope(inBuilding, entries)).as("before the role goes").isNotEmpty();
+
+    // Housing's real reaction to the removal of the role, as identity calls it.
+    new TransactionTemplate(transactions)
+        .executeWithoutResult(s ->
+            roleRemovals.forEach(p ->
+                p.roleRemoved(
+                    inBuilding,
+                    vn.edu.hust.dmhust.modules.identity.contract.RoleCode.ACCOMMODATION_STAFF,
+                    elsewhere,
+                    "Changed department",
+                    Instant.now().plusSeconds(60))));
+
+    assertThat(scope.inScope(inBuilding, entries)).isEmpty();
+    assertThat(scope.recordInScope(inBuilding, "ASSIGNMENT", assignment.toString())).isFalse();
+  }
+
+  @Test
+  @Tag("AC-S2-F14-009-06")
+  @Tag("BR-AUTH-04")
   @Tag("AC-S2-F17-005-03")
   void aRecordIsInScopeOnlyForStaffOfItsBuilding() {
     for (String[] record :
@@ -125,6 +162,8 @@ class ResidencyAuditScopeIT extends AccommodationIT {
   }
 
   @Test
+  @Tag("AC-S2-F14-009-06")
+  @Tag("BR-AUTH-04")
   @Tag("AC-S2-F17-008-04")
   void anUnknownEntryIsAnsweredLikeAnOutOfScopeOne() {
     UUID unknown = UUID.randomUUID();
@@ -141,6 +180,8 @@ class ResidencyAuditScopeIT extends AccommodationIT {
   }
 
   @Test
+  @Tag("AC-S2-F14-009-06")
+  @Tag("BR-AUTH-04")
   @Tag("AC-S2-F17-005-03")
   void anUnknownRecordIsAnsweredLikeAnOutOfScopeOne() {
     String unknown = UUID.randomUUID().toString();
@@ -157,6 +198,8 @@ class ResidencyAuditScopeIT extends AccommodationIT {
   }
 
   @Test
+  @Tag("AC-S2-F14-009-06")
+  @Tag("BR-AUTH-04")
   @Tag("AC-S2-F17-008-04")
   void entriesOfAnotherDomainAreNeverReturned() {
     List<UUID> foreign = new ArrayList<>();
@@ -172,6 +215,8 @@ class ResidencyAuditScopeIT extends AccommodationIT {
   }
 
   @Test
+  @Tag("AC-S2-F14-009-06")
+  @Tag("BR-AUTH-04")
   @Tag("AC-S2-F17-008-04")
   @Tag("AC-S2-F17-005-03")
   void aBuildingChangeAppliesOnTheNextCall() {

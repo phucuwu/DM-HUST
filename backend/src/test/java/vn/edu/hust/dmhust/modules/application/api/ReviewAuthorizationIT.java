@@ -13,7 +13,7 @@ import vn.edu.hust.dmhust.modules.application.support.ApplicationWebIT;
 import vn.edu.hust.dmhust.modules.housing.support.HousingPrincipals;
 import vn.edu.hust.dmhust.modules.housing.support.HousingPrincipals.Principal;
 
-/** S2-F13 T070: who may call the review and appeal routes. */
+/** S2-F13 T070 and T092: who may call the review, appeal and queue routes. */
 class ReviewAuthorizationIT extends ApplicationWebIT {
 
   private record Route(HttpMethod method, String path, String body) {}
@@ -31,6 +31,7 @@ class ReviewAuthorizationIT extends ApplicationWebIT {
             "/api/applications/" + application + "/reject",
             "{\"revision\":1,\"reason\":\"Thiếu\"}"),
         new Route(HttpMethod.GET, "/api/appeals", null),
+        new Route(HttpMethod.GET, "/api/allocation-queue", null),
         new Route(
             HttpMethod.POST,
             "/api/appeals/" + appeal + "/uphold",
@@ -42,7 +43,36 @@ class ReviewAuthorizationIT extends ApplicationWebIT {
   }
 
   @Test
+  @Tag("AC-S2-F13-009-01")
+  @Tag("BR-AUTH-49")
+  void aPersonWithSeveralRolesHasThePermissionsOfAllOfThem() {
+    Principal both =
+        new Principal(
+            "managerAndAccommodationStaff",
+            HousingPrincipals.ACCOMMODATION_STAFF.accountId(),
+            List.of("HOUSING_MANAGER", "ACCOMMODATION_STAFF"));
+    Principal without =
+        new Principal(
+            "adminAndHousingManager",
+            HousingPrincipals.ADMIN_AND_HOUSING_MANAGER.accountId(),
+            List.of("SYSTEM_ADMINISTRATOR", "HOUSING_MANAGER"));
+    Response fresh = submitted(eligibleStudent(), openIntake());
+    String approve = "/api/applications/" + fresh.id() + "/approve";
+    String points = "{\"revision\":1,\"disabilityPoint\":0,\"hardshipPoint\":0}";
+
+    for (String path :
+        List.of("/api/intakes", "/api/applications", "/api/appeals", "/api/allocation-queue")) {
+      assertThat(call(HttpMethod.GET, path, null, both.auth()).status()).as(path).isEqualTo(200);
+      assertThat(call(HttpMethod.GET, path, null, without.auth()).status()).as(path).isEqualTo(403);
+    }
+    assertThat(call(HttpMethod.POST, approve, points, without.auth()).status()).isEqualTo(403);
+    assertThat(call(HttpMethod.POST, approve, points, both.auth()).status()).isEqualTo(200);
+  }
+
+  @Test
+  @Tag("AC-S2-F13-009-01")
   @Tag("AC-S2-F13-009-02")
+  @Tag("BR-AUTH-04")
   void studentsAndOtherStaffRolesAreRefusedEveryStaffRoute() {
     Appealed a = appealed(openIntake());
     Response fresh = submitted(eligibleStudent(), openIntake());

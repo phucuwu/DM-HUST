@@ -81,7 +81,8 @@ public class InvoiceSnapshotReadRepositoryAdapter implements InvoiceSnapshotRead
             """
             + order
             + ",l.id ASC";
-    return jdbc.query(
+    return JitOffRead.query(
+        jdbc,
         sql,
         p,
         (ResultSetExtractor<Page>)
