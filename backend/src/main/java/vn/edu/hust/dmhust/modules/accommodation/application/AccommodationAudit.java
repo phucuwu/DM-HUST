@@ -8,6 +8,8 @@ import java.util.UUID;
 import vn.edu.hust.dmhust.modules.accommodation.domain.AllocationSkip;
 import vn.edu.hust.dmhust.modules.accommodation.domain.CancellationRequest;
 import vn.edu.hust.dmhust.modules.accommodation.domain.CancellationRequestStatus;
+import vn.edu.hust.dmhust.modules.accommodation.domain.Clearance;
+import vn.edu.hust.dmhust.modules.accommodation.domain.ClearanceReviewItem;
 import vn.edu.hust.dmhust.modules.accommodation.domain.ResidencyEvent;
 import vn.edu.hust.dmhust.modules.accommodation.domain.RoomAssignment;
 import vn.edu.hust.dmhust.platform.audit.ActorType;
@@ -30,7 +32,9 @@ import vn.edu.hust.dmhust.platform.audit.AuditedOperations;
  *       refused one the assignment;
  *   <li>a decision targets the request;
  *   <li>a correction or reversal targets the event it appends, and a refused one the event it was
- *       about.
+ *       about;
+ *   <li>a finalized clearance and its review items target the clearance ({@code CLEARANCE}). The
+ *       system finalizes and raises, so those rows have no account and no role.
  * </ul>
  *
  * <p>Every row carries the business context of 2.08's audit-history review (platform {@link
@@ -57,6 +61,10 @@ public final class AccommodationAudit {
   public static final String RESIDENCY_EVENT_CORRECTED = "RESIDENCY_EVENT_CORRECTED";
   public static final String RESIDENCY_EVENT_REVERSED = "RESIDENCY_EVENT_REVERSED";
 
+  public static final String CLEARANCE_FINALIZED = "CLEARANCE_FINALIZED";
+  public static final String CLEARANCE_REVIEW_ITEM_RAISED = "CLEARANCE_REVIEW_ITEM_RAISED";
+  public static final String CLEARANCE_REVIEW_ITEM_RESOLVED = "CLEARANCE_REVIEW_ITEM_RESOLVED";
+
   public static final String TARGET_REQUEST = "CANCELLATION_REQUEST";
   public static final String TARGET_ASSIGNMENT = "ROOM_ASSIGNMENT";
 
@@ -68,6 +76,9 @@ public final class AccommodationAudit {
    * staff of either building can review it (AC-S2-F14-009-06).
    */
   public static final String TARGET_EVENT = "RESIDENCY_EVENT";
+
+  /** The target of everything about a clearance, its review items included. */
+  public static final String TARGET_CLEARANCE = "CLEARANCE";
 
   /** The domain of every 2.05 audit row ({@link AuditContext#DOMAINS}). */
   public static final String DOMAIN = "RESIDENCY";
@@ -274,6 +285,61 @@ public final class AccommodationAudit {
         values,
         request.decisionReason(),
         request.decidedAt());
+  }
+
+  /** A clearance the system finalized. */
+  // TRACE: US-S2-F14-006 AC-S2-F14-006-03 US-S2-F14-009 AC-S2-F14-009-03
+  public static AuditEntry clearanceFinalized(Clearance clearance) {
+    Map<String, Object> values = new LinkedHashMap<>();
+    values.put("status", clearance.status().name());
+    values.put("stayId", clearance.stayId().toString());
+    values.put("financeReferenceAt", clearance.evaluation().referenceAt().toString());
+    return bySystem(
+        CLEARANCE_FINALIZED,
+        clearance.id(),
+        Map.of("status", Clearance.Status.PENDING.name()),
+        values,
+        clearance.finalizedAt());
+  }
+
+  /** A review item the system raised after a finance change. */
+  // TRACE: US-S2-F14-006 AC-S2-F14-006-07 US-S2-F14-009 AC-S2-F14-009-03
+  public static AuditEntry reviewItemRaised(ClearanceReviewItem item) {
+    return bySystem(
+        CLEARANCE_REVIEW_ITEM_RAISED,
+        item.clearanceId(),
+        null,
+        Map.of(
+            "reviewItemId",
+            item.id().toString(),
+            "blockingCategories",
+            item.blocks().stream().map(Enum::name).toList()),
+        item.raisedAt());
+  }
+
+  /** A review item staff marked as reviewed. */
+  // TRACE: US-S2-F14-006 AC-S2-F14-006-08 US-S2-F14-009 AC-S2-F14-009-03
+  public static AuditEntry reviewItemResolved(UUID staff, ClearanceReviewItem item) {
+    return byStaff(
+        staff,
+        CLEARANCE_REVIEW_ITEM_RESOLVED,
+        TARGET_CLEARANCE,
+        item.clearanceId(),
+        null,
+        Map.of("reviewItemId", item.id().toString()),
+        item.note(),
+        item.resolvedAt());
+  }
+
+  private static AuditEntry bySystem(
+      String event,
+      UUID clearanceId,
+      Map<String, Object> oldValues,
+      Map<String, Object> newValues,
+      Instant at) {
+    return AuditEntry.withoutAccount(
+            ActorType.SYSTEM, event, TARGET_CLEARANCE, clearanceId.toString(), oldValues, newValues)
+        .withContext(new AuditContext(DOMAIN, null, at, null));
   }
 
   /** The REJECTED entry of a refused staff command, with what it asked for. */

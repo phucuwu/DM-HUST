@@ -25,6 +25,10 @@ dms:
       enabled: false
     initial-ranking:
       enabled: false
+  # Tests evaluate clearances directly (S2-F14 T131).
+  accommodation:
+    clearance:
+      enabled: false
   # Tests poll the notification feeds directly (S2-F17 T018).
   notification:
     polling:

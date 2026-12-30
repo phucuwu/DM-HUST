@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TRACE: US-S2-F14-006 AC-S2-F14-006-03 AC-S2-F14-006-05
+  G6 for the S5 group: pending the architect (specs/014-s2-allocation-residency/tasks.md, Q17-AR-1).
+  Append only: never edit this file once applied; add a new changeset.
+
+  The latest evaluation of a clearance: the point in time and ledger revision Finance answered for,
+  the student's finance revision there, and what still blocks. No amount or invoice is stored.
+  finance_reference_id and finance_revision of accommodation-016 stay unused: Finance's reference is
+  a time and a revision, not a uuid.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="accommodation-018-clearance-evaluation" author="dms-accommodation">
+    <sql>
+      ALTER TABLE clearance
+        ADD COLUMN evaluated_at timestamptz,
+        ADD COLUMN finance_reference_at timestamptz,
+        ADD COLUMN finance_ledger_revision bigint,
+        ADD COLUMN finance_student_revision bigint,
+        ADD COLUMN blocking_categories jsonb;
+    </sql>
+    <rollback>
+      ALTER TABLE clearance
+        DROP COLUMN blocking_categories,
+        DROP COLUMN finance_student_revision,
+        DROP COLUMN finance_ledger_revision,
+        DROP COLUMN finance_reference_at,
+        DROP COLUMN evaluated_at;
+    </rollback>
+  </changeSet>
+
+  <changeSet id="accommodation-018-clearance-evaluation-check" author="dms-accommodation">
+    <sql>
+      ALTER TABLE clearance ADD CONSTRAINT ck_clearance_evaluation CHECK (
+        num_nonnulls(evaluated_at, finance_reference_at, finance_ledger_revision,
+          finance_student_revision, blocking_categories) IN (0, 5)
+        AND (blocking_categories IS NULL OR jsonb_typeof(blocking_categories) = 'array'));
+    </sql>
+    <rollback>ALTER TABLE clearance DROP CONSTRAINT ck_clearance_evaluation;</rollback>
+  </changeSet>
+
+  <changeSet id="accommodation-018-clearance-final-check" author="dms-accommodation">
+    <sql>
+      ALTER TABLE clearance ADD CONSTRAINT ck_clearance_final_unblocked CHECK (
+        status &lt;&gt; 'FINAL'
+        OR (blocking_categories IS NOT NULL AND blocking_categories = '[]'::jsonb));
+    </sql>
+    <rollback>ALTER TABLE clearance DROP CONSTRAINT ck_clearance_final_unblocked;</rollback>
+  </changeSet>
+
+  <changeSet id="accommodation-018-clearance-pending-index" author="dms-accommodation">
+    <sql>
+      CREATE INDEX ix_clearance_pending ON clearance (evaluated_at NULLS FIRST)
+        WHERE status = 'PENDING';
+    </sql>
+    <rollback>DROP INDEX ix_clearance_pending;</rollback>
+  </changeSet>
+
+</databaseChangeLog>

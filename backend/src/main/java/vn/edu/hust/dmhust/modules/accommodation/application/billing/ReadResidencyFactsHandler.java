@@ -95,8 +95,11 @@ public class ReadResidencyFactsHandler implements ResidencyFactsPort {
     return new ResidencyFactsBatch(segments, coverage, revisions);
   }
 
-  /** The bed held before the arrival, then the residence: an overstay lasts until its checkout. */
-  private static void addSegments(
+  /**
+   * The bed held before the arrival, then the residence: an overstay lasts until its checkout. The
+   * room roster ({@link ReadResidencyRosterHandler}) builds its segments the same way.
+   */
+  static void addSegments(
       List<ResidencySegment> segments, StayFact fact, Instant from, Instant until) {
     Residence r = fact.residence();
     add(segments, fact, HELD, r.effectiveStartAt(), r.checkedInAt(), from, until);
