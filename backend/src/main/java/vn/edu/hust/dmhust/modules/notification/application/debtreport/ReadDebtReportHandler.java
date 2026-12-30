@@ -31,6 +31,7 @@ import vn.edu.hust.dmhust.modules.identity.contract.Permissions;
 import vn.edu.hust.dmhust.modules.notification.domain.DebtReportFingerprint;
 import vn.edu.hust.dmhust.modules.notification.domain.DebtReportLine;
 import vn.edu.hust.dmhust.modules.notification.domain.DebtReportStatus;
+import vn.edu.hust.dmhust.modules.student.contract.StudentLabels;
 import vn.edu.hust.dmhust.platform.error.DomainException;
 import vn.edu.hust.dmhust.platform.error.ValidationError;
 import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
@@ -60,16 +61,19 @@ public class ReadDebtReportHandler {
   private final Permissions permissions;
   private final Clock clock;
   private final BusinessCalendar calendar;
+  private final StudentLabels labels;
 
   public ReadDebtReportHandler(
       PostedBalanceQuery balances,
       Permissions permissions,
       Clock clock,
-      BusinessCalendar calendar) {
+      BusinessCalendar calendar,
+      StudentLabels labels) {
     this.balances = balances;
     this.permissions = permissions;
     this.clock = clock;
     this.calendar = calendar;
+    this.labels = labels;
   }
 
   /**
@@ -146,7 +150,31 @@ public class ReadDebtReportHandler {
         studentTotals(lines, reportFlagged),
         totals,
         flags,
-        fingerprint);
+        fingerprint,
+        students(lines));
+  }
+
+  /** At most this many ids per call of {@link StudentLabels#of}. */
+  private static final int LABEL_BATCH = 1000;
+
+  /**
+   * The known labels of the rows' students (AC-S2-F17-006-01), read in batches the label contract
+   * accepts. A student without a known label has no entry.
+   */
+  // TRACE: US-S2-F17-006 AC-S2-F17-006-01
+  private Map<UUID, DebtReportStudent> students(List<DebtReportLine> lines) {
+    List<UUID> ids = lines.stream().map(DebtReportLine::studentAccountId).distinct().toList();
+    Map<UUID, DebtReportStudent> students = new LinkedHashMap<>();
+    for (int from = 0; from < ids.size(); from += LABEL_BATCH) {
+      labels
+          .of(ids.subList(from, Math.min(from + LABEL_BATCH, ids.size())))
+          .forEach((id, label) -> {
+            if (label instanceof StudentLabels.Label.Known known) {
+              students.put(id, new DebtReportStudent(known.studentId(), known.fullName()));
+            }
+          });
+    }
+    return students;
   }
 
   /** One 2.06 status filter per requested status; {@code ALL} covers the three others. */

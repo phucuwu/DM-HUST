@@ -49,7 +49,8 @@ class DebtReportExportIT extends NotificationIT {
   @Test
   @Tag("AC-S2-F17-007-01")
   void theCsvHoldsTheViewedRowsAndColumnsWithTheReferenceOnEachRow() throws Exception {
-    DebtReportScenario s = DebtReportScenario.seed(BALANCES, "INV-0701");
+    Session owner = fx.approved("csv-label");
+    DebtReportScenario s = DebtReportScenario.seed(BALANCES, "INV-0701", owner.accountId());
     String[] filters = {"reference=" + REF, "studentId=" + s.student(), "status=ALL"};
     JsonNode viewed = data(get(DebtReportIT.url(filters), finance));
 
@@ -63,7 +64,8 @@ class DebtReportExportIT extends NotificationIT {
     assertThat(lines.get(0))
         .isEqualTo(
             BOM
-                + "reference,invoiceRef,studentAccountId,billingMonth,dueDate,originalCharges,"
+                + "reference,invoiceRef,studentAccountId,studentId,studentName,billingMonth,"
+                + "dueDate,originalCharges,"
                 + "netAdjustments,adjustedCharges,netConfirmedReceipts,outstanding,credit");
     assertThat(lines).hasSize(1 + viewed.get("rows").size());
     for (int i = 0; i < viewed.get("rows").size(); i++) {
@@ -75,6 +77,8 @@ class DebtReportExportIT extends NotificationIT {
                   REF,
                   row.get("invoiceRef").asText(),
                   row.get("studentAccountId").asText(),
+                  row.get("studentId").asText(),
+                  row.get("studentName").asText(),
                   row.get("billingMonth").asText(),
                   row.get("dueDate").asText(),
                   row.get("originalCharges").asText(),
@@ -85,6 +89,18 @@ class DebtReportExportIT extends NotificationIT {
                   row.get("credit").asText()));
     }
     assertThat(lines.get(2)).startsWith(REF + ",INV-0701-A,").endsWith(",650000,0");
+    Map<String, Object> label =
+        jdbc.queryForMap(
+            "SELECT student_id, full_name FROM student WHERE account_id = ?", owner.accountId());
+    assertThat(lines.get(2))
+        .contains(
+            ","
+                + owner.accountId()
+                + ","
+                + label.get("student_id")
+                + ","
+                + label.get("full_name")
+                + ",");
   }
 
   @Test

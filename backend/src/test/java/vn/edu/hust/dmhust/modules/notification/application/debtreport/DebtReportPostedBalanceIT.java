@@ -77,7 +77,12 @@ class DebtReportPostedBalanceIT {
     PostedBalanceQuery balances =
         new PostedBalanceQueryAdapter(new PostedBalanceReadRepositoryAdapter(named, clock));
     reports =
-        new ReadDebtReportHandler(balances, new AllowFinance(), clock, new BusinessCalendar(clock));
+        new ReadDebtReportHandler(
+            balances,
+            new AllowFinance(),
+            clock,
+            new BusinessCalendar(clock),
+            ids -> java.util.Map.of());
     var housing = new HousingFixtures(jdbc);
     var type =
         housing.roomType("Synthetic debt report", 1, 100, "ACTIVE", LocalDate.of(2026, 1, 1));

@@ -338,9 +338,9 @@ class AuditHistoryIT extends NotificationIT {
   }
 
   /**
-   * A move's entry targets its residency event, not the new assignment the notice links to, and no
-   * producer writes a rejected payment claim (audit-event catalog §4), so P-08 has nothing to
-   * compare and marks no gap for them.
+   * No producer writes a rejected payment claim, and a kind outside the producers' (here a reminder
+   * kind on a RESIDENCY notice) has no declared event type (audit-event catalog §3, §4), so P-08
+   * has nothing to compare and marks no gap for them.
    */
   @Test
   @Tag("AC-S2-F17-008-06")
@@ -350,7 +350,7 @@ class AuditHistoryIT extends NotificationIT {
     Session student = fx.approved("gap-undeclared");
     String assignment = UUID.randomUUID().toString();
     String invoice = UUID.randomUUID().toString();
-    notice(student, "RESIDENCY", "ROOM_TRANSFERRED", "ASSIGNMENT", assignment);
+    notice(student, "RESIDENCY", "REMINDER_BEFORE_DUE", "ASSIGNMENT", assignment);
     notice(student, "FINANCE", "PAYMENT_CLAIM_REJECTED", "INVOICE", invoice);
     NotificationTestConfig.RESIDENCY_RECORDS_IN_SCOPE.add(
         staff.accountId() + ":ASSIGNMENT:" + assignment);

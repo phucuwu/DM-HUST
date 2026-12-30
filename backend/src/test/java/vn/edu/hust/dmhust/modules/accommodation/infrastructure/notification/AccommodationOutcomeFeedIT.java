@@ -65,7 +65,8 @@ class AccommodationOutcomeFeedIT extends ResidencyIT {
       UUID rejected,
       UUID rejectedRequest,
       UUID moved,
-      UUID created) {}
+      UUID created,
+      UUID move) {}
 
   private Story story() {
     UUID approved = allocated(room);
@@ -80,7 +81,9 @@ class AccommodationOutcomeFeedIT extends ResidencyIT {
     Instant move = hanoi(MAR_1, 14);
     clock.set(move.plus(Duration.ofHours(1)));
     UUID created = transfer(moved, target, move).created().assignment().id();
-    return new Story(approved, approvedRequest, rejected, rejectedRequest, moved, created);
+    UUID transferEvent = event(created, "TRANSFERRED_IN");
+    return new Story(
+        approved, approvedRequest, rejected, rejectedRequest, moved, created, transferEvent);
   }
 
   private static void isEvent(
@@ -126,8 +129,9 @@ class AccommodationOutcomeFeedIT extends ResidencyIT {
         "ROOM_ASSIGNMENT",
         s.rejected());
     isEvent(events.get(5), "ROOM_ALLOCATED", studentOf(s.moved()), "ROOM_ASSIGNMENT", s.moved());
-    isEvent(
-        events.get(6), "ROOM_TRANSFERRED", studentOf(s.moved()), "ROOM_ASSIGNMENT", s.created());
+    isEvent(events.get(6), "ROOM_TRANSFERRED", studentOf(s.moved()), "RESIDENCY_EVENT", s.move());
+    // a move links to its transfer event (record 34), the event of its outcome
+    assertThat(events.get(6).eventId()).isEqualTo(s.move().toString());
     // the approved request is one event: no ASSIGNMENT_CANCELLED for it (DR-30, record 11 X-2)
     assertThat(outcomes(s.approved())).containsExactly("ALLOCATED", "CANCELLATION_DECIDED");
     // CHECKED_IN of the moved student is read but not sent; the page ends after the last row
@@ -322,7 +326,7 @@ class AccommodationOutcomeFeedIT extends ResidencyIT {
       assertThat(noticesOf(studentOf(s.moved())))
           .containsExactly(
               "ROOM_ALLOCATED|ROOM_ASSIGNMENT|" + s.moved(),
-              "ROOM_TRANSFERRED|ROOM_ASSIGNMENT|" + s.created());
+              "ROOM_TRANSFERRED|RESIDENCY_EVENT|" + s.move());
       assertThat(recipientsOf(fed))
           .as("no other account receives them")
           .containsOnly(studentOf(s.approved()), studentOf(s.rejected()), studentOf(s.moved()));
@@ -370,7 +374,7 @@ class AccommodationOutcomeFeedIT extends ResidencyIT {
               "CANCELLATION_REQUEST&recordRef=" + s.approvedRequest(),
               "ROOM_ASSIGNMENT&recordRef=" + s.rejected(),
               "CANCELLATION_REQUEST&recordRef=" + s.rejectedRequest(),
-              "ROOM_ASSIGNMENT&recordRef=" + s.created())) {
+              "RESIDENCY_EVENT&recordRef=" + s.move())) {
         JsonNode page = history(member, record);
         assertThat(page.get("gaps")).as("%s is documented", record).isEmpty();
       }

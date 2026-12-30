@@ -1,6 +1,6 @@
 # S2-F17 — Application and invoice notifications with debt reports (backend)
 
-**Feature branch** `docs/s2-f17-spec` · **Created** 2026-12-06 · **Revised** 2026-12-30 (revision 8: real producer feeds; 001-02, 001-03, 001-04 and 001-06 closed by tasks T130 to T136) · **Feature directory** `specs/017-s2-notifications-reports/` · **Status** ACCEPTED by the PO; per the registry on 2026-12-30: 34 ACs `implemented`, 5 `in_progress` (001-01, 001-05, 002-04, 006-01, 008-06) and 2 `blocked` (005-03, 008-04). Wave 1's 16 ACs passed in CI on PRs #119, #125 to #127 and #132
+**Feature branch** `docs/s2-f17-spec` · **Created** 2026-12-06 · **Revised** 2026-12-30 (revision 9: real producer feeds and record 34; 001-02 to 001-04, 001-06, 005-03, 006-01 and 008-04 closed by tasks T130 to T141) · **Feature directory** `specs/017-s2-notifications-reports/` · **Status** ACCEPTED by the PO; per the registry on 2026-12-30: 37 ACs `implemented` and 4 `in_progress` (001-01, 001-05, 002-04, 008-06); record 34 resolved OPEN-11, allowed `notification → student.contract` and linked a move's notice to its transfer event. Wave 1's 16 ACs passed in CI on PRs #119, #125 to #127 and #132
 
 **Input**: WBS 2.08, "Implement application and invoice notifications with debt reports", as refined by the Notifications and Debt Reports BSP v0.2. This assignment covers the backend only.
 
@@ -318,7 +318,7 @@ Given failure entries, when staff list or retry them, then every Active Finance 
 - **Basis:** DECISION · **BR:** none · **Kind:** security
 - **Approval:** [DEC18] `### PO-1 accepted acceptance criteria`
 - **Basis note:** The accommodation scope uses the scope checks of [DEC3] L-9 (proposal P-06).
-- **Blocked by:** OPEN-11 (also depends on OPEN-01, OPEN-03)
+- **Blocked by:** OPEN-11, resolved by record 34 ("all") on 2026-12-30 (also depends on OPEN-01, OPEN-03)
 - **Sources:** [MATRIX] `| Handle failed business-notice delivery for the owning team's records |` · [MATRIX] `Historical record access and notice links recheck current permissions; owning-team queues preserve the source process's scope.`
 
 #### AC-S2-F17-005-04 · Retry the same delivery, never a new notice · `implemented`
@@ -489,7 +489,7 @@ Given an Accommodation Staff member, when they review accommodation audit histor
 
 - **Basis:** DECISION · **BR:** none · **Kind:** security
 - **Approval:** [DEC18] `### PO-1 accepted acceptance criteria`
-- **Blocked by:** OPEN-11 (also depends on OPEN-01, OPEN-03)
+- **Blocked by:** OPEN-11, resolved by record 34 ("all") on 2026-12-30 (also depends on OPEN-01, OPEN-03)
 - **Sources:** [MATRIX] `| Review accommodation audit history within source-process scope |` · [DEC3] `| L-9 |` · [ALLOC] `#### AC-S2-F14-009-06 · Answer 2.08's scope check for accommodation audit entries`
 
 #### AC-S2-F17-008-05 · Keep credentials, receipts and profile files out of the audit view · `implemented`
@@ -667,7 +667,7 @@ No Sprint 1 ID, status or wording changes. US-S1-F03-010 (notice of administrato
 | OPEN-07 | Register BR-S2-NOT-01 and 02; the checker accepts S2 IDs once PR #45 merges | BR owner, lead | DECIDED: A registers them as `draft` after PR #45, the BR owner confirms ([DEC17] L-6) | — |
 | OPEN-08 | Frontend handoff for the inbox, preference, report, CSV, audit review and failure queues | Frontend lead | DECIDED: one frontend developer, after the whole Sprint 2 backend ([DEC17] L-5) | — |
 | OPEN-09 | Acceptance of this specification and its ACs, and of proposals P-01 to P-08 | PO | RESOLVED: all accepted ([DEC18] PO-1, PO-2) | — |
-| OPEN-11 | 2.04's scope rule for accommodation audit entries and failure-queue entries: by the application's building, by intake, or all ([DEC17] X-4) | B | OPEN. Record 22 B-2 records B's acceptance of the building rule, but B's check on `main` (`ApplicationAuditScopeAdapter`) answers "all" on the basis of F13-BA-01 and B's `notification-producer.md` §1. The two recorded answers conflict; B, the BA and the PO must say which stands (2026-12-30) | 005-03, 008-04 |
+| OPEN-11 | 2.04's scope rule for accommodation audit entries and failure-queue entries: by the application's building, by intake, or all ([DEC17] X-4) | B | RESOLVED 2026-12-30 by record 34 (`backend/docs/reviews/sprint2/34-approval-record-s2-f17.md`): "all". Every Accommodation Staff member sees every 2.04 entry of an existing record, as B's `ApplicationAuditScopeAdapter` does (F13-BA-01); record 22 B-2's building rule is superseded | 005-03, 008-04 |
 | OPEN-10 | Archival and disposal of financial records and audit history after their retention | Lead, BA | Out of Sprint 2 ([NOT] §2.5 defers it to technical refinement) | — |
 
 ## Handoff and gap list (outside this assignment)

@@ -22121,7 +22121,7 @@
           "locator": "| A student opens another student's record through a notice link. |"
         }
       ],
-      "notes": "The account recheck is delivered, and each producer's own endpoint rechecks the student's access to the record (research R-04): B's /api/me/applications and D's /api/me/room-assignments and cancellation-request endpoints exist on main. Open: no student endpoint on main serves the Finance link targets (INVOICE, ADJUSTMENT, PAYMENT_ACTION), so for those notices nothing can recheck the student's current access; owner C / C-F16."
+      "notes": "The account recheck is delivered, and each producer's own endpoint rechecks the student's access to the record (research R-04): B's /api/me/applications and D's /api/me/room-assignments and cancellation-request endpoints exist on main. Open: no student endpoint on main serves the Finance link targets (INVOICE, ADJUSTMENT, PAYMENT_ACTION), so for those notices nothing can recheck the student's current access; owner C / C-F16. Since record 34 (backend/docs/reviews/sprint2/34-approval-record-s2-f17.md) a move's notice links to RESIDENCY_EVENT, which has no student endpoint either."
     },
     {
       "id": "AC-S2-F17-010-01",
@@ -22224,20 +22224,17 @@
       "story_id": "US-S2-F17-008",
       "kind": "security",
       "given_when_then": "Given an Accommodation Staff member, when they review accommodation audit history, then they see an entry of 2.04 or 2.05 only when that process's scope check says it is within their current scope. An out-of-scope entry is answered like a missing one, and no financial entry is shown.",
-      "status": "blocked",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
       "design_findings": [],
-      "notes": "The 2.08 side filters through every AccommodationAuditScope bean and is tested with a test double of D's RESIDENCY check (AuditHistoryScopeIT). D's real RESIDENCY check is now implemented (ResidencyAuditScopeAdapter, delegated to A by record 22 D-2) and tested on PostgreSQL in ResidencyAuditScopeIT. B's APPLICATION check is not delivered: NOT RUN. 2026-12-30: B's real APPLICATION check (ApplicationAuditScopeAdapter) is on main and answers every APPLICATION entry and every existing record in scope ('all', F13-BA-01, B's notification-producer §1), which differs from record 22 B-2 (building of the application). Which rule stands is open for B, the BA and the PO; it stays blocked.",
+      "notes": "OPEN-11 resolved by record 34 (backend/docs/reviews/sprint2/34-approval-record-s2-f17.md): 'all' for 2.04 entries. The accommodation history filters through every AccommodationAuditScope bean; on the real checks of B and D (RealScopeAccessIT, ResidencyAuditHistoryIT): every member sees the 2.04 entry, a 2.05 entry only for the room's building, an out-of-scope record answers exactly like an unknown one, and no FINANCE entry is shown. AuditHistoryScopeIT keeps the rules on the doubles; ResidencyAuditScopeIT tests D's check.",
       "source_refs": [
         {
           "path": "backend/docs/ba/access-control-matrix.md",
           "locator": "| Review accommodation audit history within source-process scope |"
         }
-      ],
-      "blocked_by": [
-        "OPEN-11"
       ]
     },
     {
@@ -22268,7 +22265,7 @@
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
       "design_findings": [],
-      "notes": "Proposal P-08 (T043), catalog contracts/audit-event-catalog.md, delegated by record 22 X-6. Declared: B's three kinds, C's four, and now D's ROOM_ALLOCATED, ASSIGNMENT_CANCELLED and CANCELLATION_REQUEST_DECIDED, whose real entries leave no gap and whose missing entry is marked (AccommodationOutcomeFeedIT). Open: ROOM_TRANSFERRED, whose entry targets the move's RESIDENCY_EVENT while its notice links to the new ROOM_ASSIGNMENT, so its gap cannot be marked (catalog G-5, a decision of D and A); PAYMENT_CLAIM_REJECTED has no producer.",
+      "notes": "Proposal P-08 (T043), catalog contracts/audit-event-catalog.md, delegated by record 22 X-6. Declared: B's three kinds, C's four, and D's four; a move's notice links to its RESIDENCY_EVENT, the target of D's ROOM_TRANSFERRED entry (record 34 (backend/docs/reviews/sprint2/34-approval-record-s2-f17.md), G-5). Real entries leave no gap and a missing one is marked (AccommodationOutcomeFeedIT, AuditHistoryIT). Open: PAYMENT_CLAIM_REJECTED has no producer on main (C-F16), so its gap cannot be shown.",
       "source_refs": [
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
@@ -22281,7 +22278,7 @@
       "story_id": "US-S2-F17-006",
       "kind": "positive",
       "given_when_then": "Given a Finance Staff member and a report reference, which defaults to now, when they request the report, then it has one row per invoice issued at or before the reference, with invoice reference, student ID and name, billing month, due date, original charges, net adjustments, adjusted charges, net confirmed receipts, outstanding and separate credit, and is labelled with the reference, its coverage and the filters applied.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
@@ -22296,7 +22293,7 @@
           "locator": "5. Label the report with the reference, coverage and applied filters."
         }
       ],
-      "notes": "Rows, amounts, reference, coverage and filters are delivered and tested. Rows carry the student's account id, not the Student ID and name: the label source (student.contract.StudentLabels, C-04) is outside the notification module's approved dependencies (T003 boundary rule, G2), which needs the architect's decision."
+      "notes": "Rows, amounts, reference (default now), coverage and filters are delivered and tested. record 34 (backend/docs/reviews/sprint2/34-approval-record-s2-f17.md) lets notification depend on student.contract: each row carries the Student ID and full name from StudentLabels (null without a known label), in JSON and CSV (DebtReportIT, DebtReportExportIT); NotificationModuleBoundaryTest allows student.contract."
     },
     {
       "id": "AC-S2-F17-006-02",
@@ -23035,7 +23032,7 @@
       "story_id": "US-S2-F17-005",
       "kind": "security",
       "given_when_then": "Given failure entries, when staff list or retry them, then every Active Finance Staff member sees the financial entries, an Accommodation Staff member sees an accommodation entry only when the source process's scope check says the record is in their scope, and nobody else sees any. An out-of-scope entry is answered like a missing one.",
-      "status": "blocked",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
@@ -23050,10 +23047,7 @@
           "locator": "Historical record access and notice links recheck current permissions; owning-team queues preserve the source process's scope."
         }
       ],
-      "notes": "Wave 2: not started. The accommodation half needs 2.04's scope rule (OPEN-11). D's real RESIDENCY check of a record (recordInScope) is now implemented (ResidencyAuditScopeAdapter, delegated to A by record 22 D-2) and tested on PostgreSQL in ResidencyAuditScopeIT; B's APPLICATION check is not delivered. 2026-12-30: B's real APPLICATION check (ApplicationAuditScopeAdapter) is on main and answers every APPLICATION entry and every existing record in scope ('all', F13-BA-01, B's notification-producer §1), which differs from record 22 B-2 (building of the application). Which rule stands is open for B, the BA and the PO; it stays blocked.",
-      "blocked_by": [
-        "OPEN-11"
-      ]
+      "notes": "OPEN-11 resolved by record 34 (backend/docs/reviews/sprint2/34-approval-record-s2-f17.md): 'all' for 2.04 entries (F13-BA-01), superseding record 22 B-2. Proved on the real scope checks of B (ApplicationAuditScopeAdapter) and D (ResidencyAuditScopeAdapter, record 22 D-2) through the failure-queue endpoints (RealScopeAccessIT): Finance Staff see and retry only FINANCE entries; every Accommodation Staff member sees and retries the 2.04 entry and a 2.05 entry only for the room's building; an out-of-scope entry answers like a missing one and is not retried; other roles get 403. NoticeFailureApiIT keeps the rules on the doubles."
     },
     {
       "id": "AC-S2-F17-005-04",
@@ -35812,7 +35806,7 @@
       "br_ids": []
     },
     {
-      "id": "CODE-S2-F17-114",
+      "id": "CODE-S2-F17-901",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/notification/AccommodationOutcomeFeedAdapter.java",
       "symbol": "AccommodationOutcomeFeedAdapter#readAfter",
       "ac_ids": [
@@ -35822,12 +35816,39 @@
       "br_ids": []
     },
     {
-      "id": "CODE-S2-F17-115",
+      "id": "CODE-S2-F17-902",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/adapter/AssignmentOutcomeReadRepositoryAdapter.java",
       "symbol": "AssignmentOutcomeReadRepositoryAdapter#readAfter",
       "ac_ids": [
         "AC-S2-F17-001-03",
         "AC-S2-F17-001-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-903",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/debtreport/ReadDebtReportHandler.java",
+      "symbol": "ReadDebtReportHandler#students",
+      "ac_ids": [
+        "AC-S2-F17-006-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-904",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/api/response/DebtReportRowResponse.java",
+      "symbol": "DebtReportRowResponse#from",
+      "ac_ids": [
+        "AC-S2-F17-006-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-905",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/notification/AccommodationOutcomeFeedAdapter.java",
+      "symbol": "AccommodationOutcomeFeedAdapter#linkType",
+      "ac_ids": [
+        "AC-S2-F17-008-06"
       ],
       "br_ids": []
     }
@@ -55079,6 +55100,36 @@
         "AC-S2-F17-001-02",
         "AC-S2-F17-001-04",
         "AC-S2-F17-001-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-005-901",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/RealScopeAccessIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.RealScopeAccessIT",
+      "method": "eachTeamSeesAndRetriesOnlyTheEntriesItsScopeChecksAccept",
+      "ac_ids": [
+        "AC-S2-F17-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-902",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/RealScopeAccessIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.RealScopeAccessIT",
+      "method": "accommodationHistoryShowsEntriesTheirProcessAcceptsAndNoFinancialOne",
+      "ac_ids": [
+        "AC-S2-F17-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-006-901",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.DebtReportIT",
+      "method": "rowsNameTheStudentsIdAndNameAndTheReferenceDefaultsToNow",
+      "ac_ids": [
+        "AC-S2-F17-006-01"
       ],
       "br_ids": []
     }
