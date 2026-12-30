@@ -21,7 +21,7 @@ Container-image Trivy and `trace.py evidence --strict` are read from the PR's CI
 
 ```sh
 # OpenApiContentIT writes backend/target/openapi.json. Run it on main and on the branch, copy each to openapi-main.json / openapi-branch.json, then:
-diff openapi-main.json openapi-branch.json                     # expect no output
+python3 -c "import json,sys;print(json.load(open(sys.argv[1]))==json.load(open(sys.argv[2])))" openapi-main.json openapi-branch.json   # expect True (compare as JSON: property order of Spring's CsrfToken varies, review log RF-15)
 git diff --name-only origin/main -- backend/src/main/resources/db/changelog   # expect empty
 git diff origin/main -- 'backend/src/test/**/*.java' | grep -E "^-\s*(assert|verify|expect)"   # expect empty
 ```
