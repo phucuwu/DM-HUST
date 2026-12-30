@@ -65,8 +65,10 @@ public final class BillingBatchProjection {
               c.issuedAt()));
       var projected = project(c, state);
       cases.add(projected);
-      if (state == BillingIssueSelectionReadRepository.State.PREVIEW && !projected.complete())
-        allReady = false;
+      // A reopened preview keeps its original invoice: it is corrected by adjustment, never
+      // issued again as an original, so the batch cannot be issued.
+      if (state == BillingIssueSelectionReadRepository.State.PREVIEW
+          && (!projected.complete() || c.invoiceId() != null)) allReady = false;
     }
     boolean stale = !ManageBillingIssueHandler.batchRevision(selections).equals(batch.revision());
     return new BillingBatchResult(
@@ -104,7 +106,10 @@ public final class BillingBatchProjection {
       throw new IllegalStateException("Contradictory source coverage");
     if (state != BillingIssueSelectionReadRepository.State.PREVIEW && !complete.booleanValue())
       throw new IllegalStateException("Completed result has incomplete source");
-    if ((state == BillingIssueSelectionReadRepository.State.ISSUED) != (c.invoiceId() != null))
+    // A reopened result is a PREVIEW that keeps its original invoice; ISSUED always has one and
+    // NO_CHARGE never does.
+    if ((state == BillingIssueSelectionReadRepository.State.ISSUED && c.invoiceId() == null)
+        || (state == BillingIssueSelectionReadRepository.State.NO_CHARGE && c.invoiceId() != null))
       throw new IllegalStateException("Inconsistent original invoice");
     JsonNode basis = read(c.basisJson());
     var lines = new ArrayList<BillingBatchResult.Line>();

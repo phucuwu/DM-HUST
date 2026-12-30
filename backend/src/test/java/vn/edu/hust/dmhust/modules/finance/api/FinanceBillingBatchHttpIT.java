@@ -35,6 +35,7 @@ import vn.edu.hust.dmhust.modules.finance.application.billing.ReadMonthlyRentHan
 import vn.edu.hust.dmhust.modules.finance.contract.EffectiveHousingFactsPort;
 import vn.edu.hust.dmhust.modules.finance.contract.FinanceBillingGuard;
 import vn.edu.hust.dmhust.modules.finance.contract.ResidencyFactsPort;
+import vn.edu.hust.dmhust.modules.finance.domain.repository.write.MonthResultWriteRepository;
 import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
 import vn.edu.hust.dmhust.modules.identity.application.session.ManageSessionHandler;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
@@ -114,6 +115,7 @@ class FinanceBillingBatchHttpIT extends ResidencyIT {
   }
 
   @Autowired private UnmeteredRooms unmetered;
+  @Autowired private MonthResultWriteRepository resultWrites;
   @Autowired private ManageSessionHandler signIn;
   @Autowired private DmsJwtCodec codec;
 
@@ -758,6 +760,72 @@ class FinanceBillingBatchHttpIT extends ResidencyIT {
         actor.accountId());
     assertThat(read(id, actor).status()).isEqualTo(403);
     assertThat(issue(actor, batch, UUID.randomUUID(), DUE).status()).isEqualTo(403);
+    assertThat(effects(students)).isEqualTo(before);
+  }
+
+  @Test
+  @Tag("AC-S2-F15-006-02")
+  @Tag("AC-S2-F15-006-04")
+  void aBatchWhoseIssuedResultWasReopenedShowsItsCurrentPreviewAndIsStale() throws Exception {
+    var students = residents(twin(false), 2);
+    var actor = finance();
+    var batch = prepared(actor, students).data();
+    var issued = issue(actor, batch, UUID.randomUUID(), DUE);
+    assertThat(issued.status()).isEqualTo(200);
+    var invoice = UUID.fromString(issued.data().get("invoiceIds").get(0).asText());
+
+    // Reopen the first invoice's result with a verified source correction (B-5: GET follows it).
+    var current =
+        jdbc.queryForMap(
+            "SELECT m.id,m.revision,m.student_account_id,CAST(v.basis_json AS text) AS basis,"
+                + " CAST(v.source_coverage_json AS text) AS coverage FROM finance_invoice i"
+                + " JOIN finance_month_result m ON m.id=i.month_result_id"
+                + " JOIN finance_month_result_revision v ON v.id=m.current_revision_id"
+                + " WHERE i.id=?",
+            invoice);
+    UUID evidence = UUID.randomUUID(), correction = UUID.randomUUID();
+    jdbc.update(
+        "INSERT INTO finance_evidence(id,kind,content,sha256,size_bytes,media_type,actor_id,"
+            + "created_at,retention_held) VALUES (?,'CORRECTION',decode('01','hex'),"
+            + "encode(sha256(decode('01','hex')),'hex'),1,'text/plain',?,?,false)",
+        evidence,
+        actor.accountId(),
+        java.sql.Timestamp.from(clock.instant()));
+    jdbc.update(
+        "INSERT INTO finance_source_correction(id,source_kind,source_id,previous_revision,"
+            + "corrected_revision,evidence_reference,reason,actor_id,recorded_at)"
+            + " VALUES (?,'READING',?,'1','2',?,'Synthetic correction',?,?)",
+        correction,
+        UUID.randomUUID(),
+        evidence,
+        actor.accountId(),
+        java.sql.Timestamp.from(clock.instant()));
+    var tx = new org.springframework.transaction.support.TransactionTemplate(transactions);
+    tx.executeWithoutResult(s ->
+        resultWrites.reopen(
+            (UUID) current.get("id"),
+            ((Number) current.get("revision")).longValue(),
+            correction,
+            (String) current.get("basis"),
+            (String) current.get("coverage"),
+            actor.accountId(),
+            clock.instant()));
+
+    var read = read(UUID.fromString(batch.get("id").asText()), actor);
+    assertThat(read.status()).as(read.body().toString()).isEqualTo(200);
+    assertThat(read.data().get("stale").asBoolean()).isTrue();
+    assertThat(read.data().get("ready").asBoolean()).isFalse();
+    for (var c : read.data().get("cases")) {
+      var reopened =
+          c.get("studentAccountId").asText().equals(current.get("student_account_id").toString());
+      assertThat(c.get("state").asText()).isEqualTo(reopened ? "PREVIEW" : "ISSUED");
+      assertThat(c.get("totalVnd").asText()).isEqualTo("3100000");
+    }
+    // The reopened result is corrected by adjustment, never prepared again as an original.
+    var before = effects(students);
+    var refused = prepare(actor, UUID.randomUUID(), students);
+    assertThat(refused.status()).isEqualTo(409);
+    assertThat(refused.code()).isEqualTo("BILLING_BATCH_NOT_READY");
     assertThat(effects(students)).isEqualTo(before);
   }
 }
