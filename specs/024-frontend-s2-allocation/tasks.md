@@ -53,10 +53,10 @@ Tests first, named with the AC ID. **Gate**: no code before T001 to T003 and G5;
 
 **Independent test**: a student sees their room first, asks to cancel, withdraws the request, and cannot open another student's assignment.
 
-- [ ] T022 [P] [US1] Tests AC-S2-F24-001-01 to 001-03 in `frontend/src/features/residency/myRoom.test.tsx`
-- [ ] T023 [P] [US2] Tests AC-S2-F24-002-01 to 002-04 in `frontend/src/features/residency/cancellation.test.tsx`
-- [ ] T024 [US1] `frontend/src/features/residency/MyRoomPage.tsx` and `MyAssignmentPage.tsx`; routes and the "Phòng của tôi" menu entry
-- [ ] T025 [US2] `frontend/src/features/residency/CancellationRequests.tsx`, used by both pages
+- [x] T022 [P] [US1] Tests AC-S2-F24-001-01 to 001-03 in `frontend/src/features/residency/myRoom.test.tsx`
+- [x] T023 [P] [US2] Tests AC-S2-F24-002-01 to 002-04 in `frontend/src/features/residency/cancellation.test.tsx`
+- [x] T024 [US1] `frontend/src/features/residency/MyRoomPage.tsx` and `MyAssignmentPage.tsx`; routes and the "Phòng của tôi" menu entry
+- [x] T025 [US2] `frontend/src/features/residency/CancellationRequests.tsx`, used by both pages
 
 ## Phase 7: US-008 Transfer (P2)
 

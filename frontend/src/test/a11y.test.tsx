@@ -3,7 +3,7 @@ import axe from 'axe-core'
 import { describe, expect, it } from 'vitest'
 import { APP_REJECTED, APP_SUBMITTED, INTAKE_OPEN } from '../mocks/applications'
 import { BUILDING_B5, ROOM_B5_305, TYPE_8 } from '../mocks/housing'
-import { addResidencyDemo, RESERVED_THAO } from '../mocks/residency'
+import { addResidencyDemo, RESERVED_AN, RESERVED_THAO } from '../mocks/residency'
 import { signInAs } from '../mocks/state'
 import { renderApp } from './renderApp'
 
@@ -46,6 +46,8 @@ const ROUTES: [string, string, string | null][] = [
   ['P20', `/xet-duyet/${APP_SUBMITTED}`, ACCOMMODATION],
   ['P21', '/khieu-nai', ACCOMMODATION],
   ['P22', '/khong-co-trang-nay', STUDENT],
+  ['S2-F24', '/phong-cua-toi', STUDENT],
+  ['S2-F24', `/phong-cua-toi/${RESERVED_AN}`, STUDENT],
   ['S2-F24', `/xep-phong?building=${BUILDING_B5}&room=${ROOM_B5_305}`, ACCOMMODATION],
   ['S2-F24', '/luu-tru', ACCOMMODATION],
   ['S2-F24', `/luu-tru/${RESERVED_THAO}`, ACCOMMODATION],

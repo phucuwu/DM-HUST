@@ -25,6 +25,8 @@ import { RoomTypePage } from '../features/housing/RoomTypePage'
 import { RoomTypesPage } from '../features/housing/RoomTypesPage'
 import { RegisterPage } from '../features/auth/RegisterPage'
 import { useCurrentUser } from '../features/auth/useAuth'
+import { MyAssignmentPage } from '../features/residency/MyAssignmentPage'
+import { MyRoomPage } from '../features/residency/MyRoomPage'
 import { AllocationPage } from '../features/residency/staff/AllocationPage'
 import { AssignmentPage } from '../features/residency/staff/AssignmentPage'
 import { AssignmentsPage } from '../features/residency/staff/AssignmentsPage'
@@ -73,6 +75,8 @@ export function AppRoutes() {
               <Route path={paths.intakes} element={<IntakesPage />} />
               <Route path={paths.myApplications} element={<MyApplicationsPage />} />
               <Route path={`${paths.myApplications}/:applicationId`} element={<MyApplicationPage />} />
+              <Route path={paths.myRoom} element={<MyRoomPage />} />
+              <Route path={`${paths.myRoom}/:assignmentId`} element={<MyAssignmentPage />} />
             </Route>
             <Route element={<RequireRole roles={[PROFILE_REVIEWER]} />}>
               <Route path={paths.review} element={<ReviewQueuePage />} />
