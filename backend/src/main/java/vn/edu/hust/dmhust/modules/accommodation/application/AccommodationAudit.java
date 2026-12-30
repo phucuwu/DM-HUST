@@ -19,7 +19,7 @@ import vn.edu.hust.dmhust.platform.audit.AuditedOperations;
 
 /**
  * Audit rows of the accommodation writes (AC-S2-F14-009-03). Event types and targets are D's
- * proposal, sent to A for confirmation (15-approval-record-s2-f14 Q-A-1, pending):
+ * proposal, agreed by A (records 26 and 33):
  *
  * <ul>
  *   <li>a success targets the request ({@code CANCELLATION_REQUEST});
