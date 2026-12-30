@@ -34,6 +34,7 @@ import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.Evi
 import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.PostedBalanceQueryAdapter;
 import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.PostedBalanceReadRepositoryAdapter;
 import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.PublicationWriteRepositoryAdapter;
+import vn.edu.hust.dmhust.modules.finance.support.VerifiedReceiptFixtures;
 import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
 import vn.edu.hust.dmhust.modules.identity.contract.Operation;
 import vn.edu.hust.dmhust.modules.identity.contract.Permissions;
@@ -296,17 +297,14 @@ class DebtReportPostedBalanceIT {
               UUID.class,
               invoice);
       lock(actor, invoice);
+      UUID leg = UUID.randomUUID();
       publisher.publish(
           List.of(
               new Posting(
-                  UUID.randomUUID(),
-                  invoice,
-                  kind,
-                  BigInteger.valueOf(signedAmount),
-                  UUID.randomUUID(),
-                  actor)),
+                  leg, invoice, kind, BigInteger.valueOf(signedAmount), UUID.randomUUID(), actor)),
           List.of(),
           when);
+      VerifiedReceiptFixtures.retain(jdbc, leg);
     });
   }
 

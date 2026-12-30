@@ -31,6 +31,7 @@ import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWri
 import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.PostedBalanceQueryAdapter;
 import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.PostedBalanceReadRepositoryAdapter;
 import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.PublicationWriteRepositoryAdapter;
+import vn.edu.hust.dmhust.modules.finance.support.VerifiedReceiptFixtures;
 import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
 import vn.edu.hust.dmhust.modules.notification.domain.ReminderOccurrence;
 import vn.edu.hust.dmhust.modules.notification.infrastructure.persistence.adapter.NoticeWriteRepositoryAdapter;
@@ -287,10 +288,11 @@ class ReminderPostedBalanceIT {
               UUID.class,
               invoice);
       lock(actor, invoice);
+      UUID leg = UUID.randomUUID();
       publisher.publish(
           List.of(
               new Posting(
-                  UUID.randomUUID(),
+                  leg,
                   invoice,
                   Kind.RECEIPT,
                   BigInteger.valueOf(signedAmount),
@@ -298,6 +300,7 @@ class ReminderPostedBalanceIT {
                   actor)),
           List.of(),
           when);
+      VerifiedReceiptFixtures.retain(jdbc, leg);
     });
   }
 
