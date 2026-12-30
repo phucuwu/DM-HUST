@@ -325,7 +325,13 @@ On 2026-12-31 the requester (member D, finishing F16 for its owner) relayed that
 | 3 | The nine-step lock schedule | Lead |
 | 4 | The 18 operations of OpenAPI 0.3.0 | A, lead |
 
-The message names no person and no commit. It is recorded against `8daf9ade`, the head of PR #324 when it arrived, which includes the corrections in [the check of the finished feature](#check-of-the-finished-feature). PR #316 holds no comment or review from the reviewers themselves, as with the earlier relayed confirmations in this file.
+The message names no person and no commit. It is recorded against `8daf9ade`, the head of PR #324 when it arrived, which includes the corrections in [the check of the finished feature](#check-of-the-finished-feature). PR #316 holds no comment or review.
+
+Toàn (GitHub `Ton1705`) recorded his own decision on the same day in commit `3d57e9e1`, for PR #316 at `dbefa4e0`:
+
+> On 2026-12-31 Toàn (GitHub `Ton1705`), who took over the remaining work and states that he has the authority to decide for the project, answered all four questions of review-request.md with "agree hết. Tôi đc cấp quyền để tiếp quản mọi thứ. Tôi đc toàn quyền". It covers PR #316 at `dbefa4e0`: the three columns on `finance_payment_posting_action`, the first student on a posting receipt, the lock order of the data model, and the 18 operations of OpenAPI 0.3.0. The architect, C-F16, A and the lead did not reply themselves; this is one decision taken for all four roles.
+
+The corrections made after `dbefa4e0` are listed in [the check of the finished feature](#check-of-the-finished-feature).
 
 ### Regression and final evidence
 
@@ -343,4 +349,4 @@ T035 and T036. `backend-verify` passed on `5b07ff67f7da80957b43490a6232c5c0b3c55
 
 The two allocation methods are not printed by name; their classes ran completely with nothing skipped. All 25 F16 criteria are `implemented`, and strict evidence fails if one of them lacks a passing test.
 
-`main` moved to `abf593cf` (PR #322) after that run. It was merged here, and only `registry.json` needed a merge by ID. PR #316 runs the full CI again on the combined code before it goes to `main`.
+`main` moved to `abf593cf` (PR #322) after that run. It was merged here, and only `registry.json` needed a merge by ID. PR #318 runs the full CI again on the combined code before it goes to `main`. PR #316 is not used for that, because its branch also carries the frontend work of PRs #325 to #327.
