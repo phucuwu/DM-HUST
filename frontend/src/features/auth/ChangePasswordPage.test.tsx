@@ -58,16 +58,36 @@ describe('US-S1-F06-003 change password', () => {
   })
 
   it('AC-S1-F06-003-03 goes to change password on 403 PASSWORD_CHANGE_REQUIRED', async () => {
-    signInAs('ha.pt@ktx.hust.edu.vn')
-    const ha = accounts.find((a) => a.me.email === 'ha.pt@ktx.hust.edu.vn')!
+    signInAs('huy.dq@ktx.hust.edu.vn')
+    const huy = accounts.find((a) => a.me.email === 'huy.dq@ktx.hust.edu.vn')!
     server.use(
       http.get('/api/student-profiles', () => {
-        ha.me.mustChangePassword = true
+        huy.me.mustChangePassword = true
         return HttpResponse.json({ success: false, data: null, error: { code: 'PASSWORD_CHANGE_REQUIRED', message: 'x' } }, { status: 403 })
       }),
     )
     const app = renderApp('/')
     await waitFor(() => expect(app.location()).toBe('/doi-mat-khau'))
-    ha.me.mustChangePassword = false
+    huy.me.mustChangePassword = false
+  })
+})
+
+describe('US-S2-F25-002 expired temporary password', () => {
+  it('AC-S2-F25-002-04 says it has expired and links to a new one', async () => {
+    signInAs('binh.nt@ktx.hust.edu.vn')
+    server.use(
+      http.post('/api/me/password', () =>
+        HttpResponse.json(
+          { success: false, data: null, error: { code: 'VALIDATION_FAILED', message: 'x', details: [{ field: 'currentPassword', code: 'EXPIRED', message: 'x' }] } },
+          { status: 400 },
+        ),
+      ),
+    )
+    const app = renderApp('/doi-mat-khau')
+    await change(MOCK_PASSWORD, 'mat-khau-moi-2026')
+    expect(await screen.findByText('Mật khẩu tạm đã hết hạn.')).toBeInTheDocument()
+    expect(screen.queryByText('Mật khẩu hiện tại không đúng.')).not.toBeInTheDocument()
+    await userEvent.setup().click(screen.getByRole('link', { name: 'Xin mật khẩu tạm mới' }))
+    expect(app.location()).toBe('/yeu-cau-mat-khau-tam')
   })
 })

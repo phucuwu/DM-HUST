@@ -29,7 +29,7 @@ The user has now explicitly confirmed the DOCX proposed directions and all five 
 
 **Date**: 2026-12-02
 
-**Status**: Agent-authored review proposal, awaiting authorized human review. No finding is closed by self-review.
+**Status**: Findings of 2026-12-02. Each heading shows its status on 2026-12-31 with the record that settles it. The verdict, gate table and blocker index below describe 2026-12-02.
 
 **Scope**: Backend WBS 2.06; `specs/015-s2-metering-billing`; PR-S2-BIL-01..04 and BIL-Q01..05.
 
@@ -66,7 +66,9 @@ Each alias resolves to an exact original path here; every US/AC in spec.md and r
 
 ## Findings and adversarial checks
 
-### F15-P00-01 — P1 / OPEN: real residency history contract
+### F15-P00-01 — P1 / RESOLVED (records 28, 29 and 31): real residency history contract
+
+**2026-12-31:** D publishes the residency facts (PRs #233 and #272) and the room roster (#284). How a residency correction after issuance reaches the invoice is still missing: see `contracts/current-delivery-gaps.md`. The text below is the original finding.
 
 - **Actual locator**: `backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/roomassignment/ReadRoomAssignmentHandler.java` — `hasBlockingReservation`; `backend/src/main/resources/db/changelog/accommodation/001-room-assignment.xml` — `accommodation-001-room-assignment`.
 - **Competing requirement**: BIL `### 2.2 Prepare and reconcile monthly charges`, `| BIL-Q02 |`; RES `### 2.3 Record check-in or a transfer`, `### 2.4 Cancel before check-in or record checkout`.
@@ -76,7 +78,9 @@ Each alias resolves to an exact original path here; every US/AC in spec.md and r
 - **Acceptance evidence needed**: real producer contract test for midnight transfer, late correction, continuing overstay and source failure; exactly one billed night, no fake zero.
 - **Affected**: US-S2-F15-004/005/006/009 and reading-correction consumers where tagged; PR-S2-BIL-02; BIL-Q02; exact blocked AC list below.
 
-### F15-P00-02 — P1 / OPEN: effective housing facts and scheduling delivery
+### F15-P00-02 — P1 / RESOLVED (records 29, 30 and 31): effective housing facts and scheduling delivery
+
+**2026-12-31:** Housing serves the effective room and rent history and calls the obligation guard (PRs #266 and #269). The text below is the original finding.
 
 - **Actual locator**: `specs/004-housing/spec.md` — `### US-S1-F04-009`; `backend/src/main/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/adapter/HousingQuerySupport.java` — `CURRENT_RENT`, `CURRENT_ASSOCIATIONS`; `backend/src/main/java/vn/edu/hust/dmhust/modules/housing/contract/RoomReservationProbe.java`.
 - **Competing requirement**: BIL section 2.2; ROOM `| BR-RT-04 |`, `| BR-RT-15 |`, `| BR-RT-16 |`, `| BR-RT-32 |`, `| BR-RM-55 |`.
@@ -98,7 +102,9 @@ Each alias resolves to an exact original path here; every US/AC in spec.md and r
 - **Evidence**: equal fractional remainders, multiple rent segments, large values, fractional meter/tariff inputs, sum(shares)=room charge and sum(lines)=invoice total.
 - **Affected**: US-S2-F15-003/004/005; PR-S2-BIL-02 / BIL-Q03. Exact monetary outcomes remain blocked.
 
-### F15-P00-04 — P1 / OPEN: selected-batch issuance and recovery
+### F15-P00-04 — P1 / RESOLVED (records 29 and 31): selected-batch issuance and recovery
+
+**2026-12-31:** Batches are immutable, issuance is one transaction and replay is safe; schema G6 in record 31. Code of PR #285, merged with #293. The text below is the original finding.
 
 - **Actual locator**: BIL `### 2.3 Issue monthly invoices and recover a run`; `### 2.4 Adjust issued charges and calculate debt`, no-charge reopening step; `backend/src/main/resources/db/changelog/db.changelog-master.xml` has no finance module.
 - **Counterexample**: concurrent overlapping selections both see no original, then create duplicates. Another attempt issues one student before discovering a second is unready. A changed reading after preview makes issuance stale.
@@ -107,7 +113,9 @@ Each alias resolves to an exact original path here; every US/AC in spec.md and r
 - **Evidence**: overlapping batches, failure during issue, rerun after lost response, no-charge rerun/reopen, input correction during issue, no false success publication on rollback.
 - **Affected**: US-S2-F15-006 and AC-S2-F15-007-05; BIL-Q04.
 
-### F15-P00-05 — P1 / OPEN: ledger/as-of/clearance consistency
+### F15-P00-05 — P1 / RESOLVED for F15 (records 28, 29 and 31): ledger/as-of/clearance consistency
+
+**2026-12-31:** Readiness query (PR #262), receipt posting (#270, #287) and D's clearance on it (#260, #288). F16's claims stay with F16. The text below is the original finding.
 
 - **Actual locator**: BIL `### 2.4 Adjust issued charges and calculate debt`; PAY `### 2.3 Verify receipt and confirm payment`, `### 2.4 Resolve a rejected claim or incorrect posting`; NOT `### 2.3 Generate, reconcile and export a debt report`; RES section 2.4.
 - **Counterexample**: invoice A owes 600000 and B has 700000 credit. Student-level netting falsely reports no debt. A December-posted correction for November must not rewrite a November posted-as-of balance. Concurrent receipt/reversal and clearance can accept stale zero.
@@ -116,7 +124,9 @@ Each alias resolves to an exact original path here; every US/AC in spec.md and r
 - **Evidence**: historical references before/at/after posting, partial/overpayment/reversal, no cross-invoice offset, adjustment below-zero rejection, payment/adjustment race against clearance and producer outage.
 - **Affected**: US-S2-F15-007/008/009 and related tagged ACs; BIL-Q05, RES-Q03, PAY-Q03/04, NOT-Q03; BR-S2-PAY-02 where cited.
 
-### F15-P00-06 — P1 / OPEN: acyclic cross-owner contracts
+### F15-P00-06 — P1 / RESOLVED (records 29, 31 and 34): acyclic cross-owner contracts
+
+**2026-12-31:** Modules meet only through contract packages, checked by ArchUnit; the audit and outcome contracts are agreed. The text below is the original finding.
 
 - **Actual locator**: `backend/docs/architecture.md` — `## Module layout`, `## Persistence and concurrency`; `backend/src/test/java/vn/edu/hust/dmhust/architecture/ArchitectureRulesTest.java` — `modulesMeetOnlyThroughTheirApi`; housing `RoomReservationProbe` is an existing inversion pattern.
 - **Counterexample**: finance imports accommodation for residence while accommodation imports finance for clearance; housing and finance can similarly depend on each other for rent and billed-month guard.
@@ -125,7 +135,9 @@ Each alias resolves to an exact original path here; every US/AC in spec.md and r
 - **Evidence**: ArchUnit dependency/cycle tests and cross-owner query/event contracts with failure and transaction behavior.
 - **Affected**: financial producer/consumer stories, especially US-S2-F15-008/009/010; all contracts in spec's handoff matrix.
 
-### F15-P00-07 — P1 / OPEN: executable Finance permission mapping
+### F15-P00-07 — P1 / RESOLVED (record 29, Q-2): executable Finance permission mapping
+
+**2026-12-31:** The Finance operations are granted to Finance Staff only; the route matrix proves it (PR #252). The text below is the original finding.
 
 - **Actual locator**: `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/contract/Operation.java`; `backend/src/main/java/vn/edu/hust/dmhust/modules/identity/application/authorization/OperationPermissions.java` — `GRANTS`.
 - **Competing requirement**: BIL `### 1.2 Actors and access`, BIL-Q01/03/04/05; `Sprint_2_Role_Responsibilities_Decision.md` — `## Decision`.
@@ -135,7 +147,9 @@ Each alias resolves to an exact original path here; every US/AC in spec.md and r
 - **Evidence**: Finance across buildings, admin-only/other-role denial, active-session revocation, CSRF, ownership and evidence privacy.
 - **Affected**: US-S2-F15-001 and AC-S2-F15-010-04; BR-AUTH-03/04/49; original US-S1-F02-005 impact only.
 
-### F15-P00-08 — P2 / OPEN: metering and tariff contract refinements
+### F15-P00-08 — P2 / RESOLVED (record 29, Q-3, Q-5 and Q-6): metering and tariff contract refinements
+
+**2026-12-31:** Limits accepted, room cardinality stays in the application, no non-blocking review note. The text below is the original finding.
 
 - **Actual locator**: BIL section 2.1 and section 5.2; section 2.2 tariff rules.
 - **Counterexample**: accepting 99 valid file rows before the 100th invalid row violates whole-file acceptance. A late observation cannot silently substitute for missing cutoff coverage; undocumented rollover cannot become ordinary negative consumption.
@@ -144,7 +158,9 @@ Each alias resolves to an exact original path here; every US/AC in spec.md and r
 - **Evidence**: invalid-last-row atomicity, duplicate/conflict across accepted inputs, chronology, replacement segments, rollover limit and tariff first-day boundaries.
 - **Affected**: US-S2-F15-002/003/005; PR-S2-BIL-01, BIL-Q01/03.
 
-### F15-P00-09 — P1 / OPEN: F15 review and trace baseline
+### F15-P00-09 — P1 / PARTLY RESOLVED (records 29 and 30): F15 review and trace baseline
+
+**2026-12-31:** The stories and ACs are registered. 16 ACs have an accepted wording and one is deferred; 33 still wait. The text below is the original finding.
 
 - **Actual locator**: `docs/traceability/registry.json` — `features`; `docs/traceability/source-lock.json` — `review_ref` and `files`; `.specify/memory/constitution.md` — `### IX. Executable Bidirectional Requirements Traceability` and gate table.
 - **Evidence**: canonical registry contains S1-F01..11 and no F15. Lock records `Owner review of a1d08ee on 2026-11-28` and omits Sprint 2 BSPs. P00 strict validation passes the registered set only.
@@ -154,7 +170,9 @@ Each alias resolves to an exact original path here; every US/AC in spec.md and r
 - **Evidence**: exact path/locator and parent integrity checks for this proposal, strict validation after authorized registration, and later real CI JUnit evidence at the implementation SHA.
 - **Affected**: every US/AC needs human spec approval; all remain draft/blocked. This cross-cutting gate is additional to individual blocked_by lists, not a declaration that draft ACs are ready.
 
-### F15-P00-10 — P2 / OPEN: retention and dependency preservation (P01 refinement)
+### F15-P00-10 — P2 / RESOLVED (record 29, RET-1 to RET-3): retention and dependency preservation (P01 refinement)
+
+**2026-12-31:** Direct evidence reads satisfy 010-04; the retention workflow is deferred. The text below is the original finding.
 
 - **Actual locator**: NOT `### 2.5 Retain notices, financial records and accommodation audit history`, `| NOT-Q04 |`; BIL section 2.3 source-basis preservation.
 - **Counterexample**: disposing a residency/correction/evidence record after a shorter retention period can make a retained financial invoice or historical balance irreproducible. An unresolved balance/dispute still requires its evidence after nominal age.
@@ -163,7 +181,9 @@ Each alias resolves to an exact original path here; every US/AC in spec.md and r
 - **Evidence**: year-end boundary, unresolved-case and longer financial dependency extension; audit view privacy and gap reporting.
 - **Affected**: AC-S2-F15-010-03/04; NOT-Q04. Added refinement does not invent a business retention duration.
 
-### F15-P00-11 — P1 / OPEN: checker cannot register assigned Sprint 2 IDs (found during P01 validation)
+### F15-P00-11 — P1 / RESOLVED: checker cannot register assigned Sprint 2 IDs (found during P01 validation)
+
+**2026-12-31:** The checker on main accepts the S2 IDs (task T003). The text below is the original finding.
 
 - **Actual locator**: `tools/traceability/traceability/trace.py` — `US_RE`, `AC_RE`, `BR_RE`, `TEST_RE` (lines 18–21 at audited HEAD).
 - **Competing requirement**: user assigns `S2-F15`; approved BSPs define original `BR-S2-PAY-02`, `BR-S2-NOT-01/02`. Existing immutable Sprint 1 IDs must remain intact.

@@ -175,6 +175,21 @@ describe('US-S1-F07-004 history', () => {
     expect(screen.queryByText(/Bùi Đức Long/)).not.toBeInTheDocument()
   })
 
+  it('AC-S1-F07-004-01 names Accommodation Staff as the reviewer', async () => {
+    server.use(
+      http.get('/api/me/student-profile/history', () =>
+        HttpResponse.json({
+          success: true,
+          data: { items: [{ occurredAt: '2026-12-29T10:00:00+07:00', event: 'PROFILE_APPROVED', actorRole: 'ACCOMMODATION_STAFF', changes: [], reason: null }], page: 0, size: 20, totalElements: 1, totalPages: 1 },
+          message: null,
+        }),
+      ),
+    )
+    signInAs('chau.lm214502@sis.hust.edu.vn')
+    renderApp('/ho-so/lich-su')
+    expect(await screen.findByText('Thực hiện: Nhân viên lưu trú')).toBeInTheDocument()
+  })
+
   it('AC-S1-F07-004-02 shows an empty message for a student with no history', async () => {
     signInAs('minhthu.dang@gmail.com')
     renderApp('/ho-so/lich-su')

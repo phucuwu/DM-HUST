@@ -15,6 +15,6 @@
 | 2026-12-30 | `feat/s3-f19-refactor` `1d2cfb76` (not yet merged) | added | `modules.finance.api.FinanceRequestValues` (package-private) parses identifiers for the 11 Finance controllers | `FinanceRequestValuesTest`, Finance HTTP ITs | RF-04, AC-S3-F19-003-03 |
 | 2026-12-30 | `feat/s3-f19-refactor` `1d2cfb76`, `2d94bfcc` (not yet merged) | removed | `identity.infrastructure.persistence.jpa.SystemBootstrapJpaRepository` (unused; the marker row is written with JDBC) | none: deletion | RF-07, AC-S3-F19-003-05 |
 | 2026-12-30 | `feat/s3-f19-refactor` `cf1c86b3` (not yet merged) | rule | Record and value types copy collection components in their constructors; 10 SpotBugs exclusions removed (50 → 40) | SpotBugs `EI_EXPOSE_REP`/`EI_EXPOSE_REP2`, `DefensiveCopyTest` | RF-06, AC-S3-F19-003-06 |
-| 2026-12-30 | `feat/s3-f19-refactor` `f816ec74` (not yet merged) | rule | Production classes may not exceed 400 lines; 12 larger classes are capped at their size (`FinanceBillingBatchController` reached main before the rule) | `ClassSizeRatchetTest` | RF-11, AC-S3-F19-005-01 |
+| 2026-12-30 | `feat/s3-f19-refactor` `f816ec74` (not yet merged) | rule | Production classes may not exceed 400 lines; 14 larger classes are capped at their size (three of them, from #293 and #318, reached main before the rule) | `ClassSizeRatchetTest` | RF-11, AC-S3-F19-005-01 |
 
 Rows marked "not yet merged" get their merge date and PR number when the repository owner merges them (task T012).

@@ -67,7 +67,7 @@ class ReadInvoiceHandlerTest {
     var ref = new FinancialReadReference(UUID.randomUUID(), at, 1, "0".repeat(64), at, null);
     when(captures.captureForRead()).thenReturn(ref);
     when(invoices.read(any(), any(), any(), any(), anyInt(), anyInt(), any()))
-        .thenReturn(new InvoiceSnapshotReadRepository.Page(List.of(), 0, 0, 20));
+        .thenReturn(new InvoiceSnapshotReadRepository.Page(List.of(), 0, 0, 20, true));
     var result =
         handler.read(() ->
             new ReadInvoiceHandler.Query(

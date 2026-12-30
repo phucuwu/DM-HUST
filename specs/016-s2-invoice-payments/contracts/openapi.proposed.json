@@ -1,0 +1,1268 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "HUST DMS backend invoice payments · review candidate",
+    "version": "0.3.0",
+    "description": "Proposed additive contract. Detailed outcomes, scope and freeze dependencies in http-handoff.md."
+  },
+  "security": [{"Session":[]}],
+  "paths": {
+    "/api/me/invoices": {
+      "get": {
+        "operationId": "listMyInvoices",
+        "description": "listMyInvoices",
+        "x-proposed-permission": "STUDENT_PAYMENT_OWN_READ",
+        "x-row-scope": "authenticated approved student owner",
+        "parameters": [
+          {"in":"query","name":"page","schema":{"type":"integer","minimum":0,"default":0}},
+          {"in":"query","name":"size","schema":{"type":"integer","minimum":1,"maximum":100,"default":20}},
+          {
+            "in": "query",
+            "name": "sort",
+            "schema": {"type":"string","enum":["issuedAt,asc","issuedAt,desc","id,asc","id,desc"],"default":"issuedAt,desc"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Complete result, including exact command replay",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/PageOfSummaryResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "500": {"$ref":"#/components/responses/E500"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/api/me/payment-actions/{actionId}/invoices": {
+      "get": {
+        "operationId": "readMyPaymentActionInvoices",
+        "description": "Return invoice effects of this payment action visible to the authenticated invoice owner, ordered by invoice ID.",
+        "x-proposed-permission": "STUDENT_PAYMENT_OWN_READ",
+        "x-row-scope": "authenticated approved student owner",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "actionId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Complete result, including exact command replay",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "success",
+                    "data",
+                    "message"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "invoiceId",
+                          "effect"
+                        ],
+                        "properties": {
+                          "invoiceId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "effect": {
+                            "enum": [
+                              "REVERSED",
+                              "CREDITED"
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    "message": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/api/me/invoices/{id}": {
+      "get": {
+        "operationId": "readMyInvoice",
+        "description": "readMyInvoice",
+        "x-proposed-permission": "STUDENT_PAYMENT_OWN_READ",
+        "x-row-scope": "authenticated approved student owner",
+        "parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","format":"uuid"}}],
+        "responses": {
+          "200": {
+            "description": "Complete result, including exact command replay",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/DetailResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "500": {"$ref":"#/components/responses/E500"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/api/me/invoices/{id}/transfer-instructions": {
+      "get": {
+        "operationId": "readMyInstructions",
+        "description": "readMyInstructions",
+        "x-proposed-permission": "STUDENT_PAYMENT_OWN_READ",
+        "x-row-scope": "authenticated approved student owner",
+        "parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","format":"uuid"}}],
+        "responses": {
+          "200": {
+            "description": "Complete result, including exact command replay",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/InstructionsResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "500": {"$ref":"#/components/responses/E500"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/api/me/invoices/{id}/payment-claims": {
+      "post": {
+        "operationId": "submitPaymentClaim",
+        "description": "submitPaymentClaim",
+        "x-proposed-permission": "STUDENT_PAYMENT_OWN_CLAIM",
+        "x-row-scope": "authenticated approved student owner",
+        "parameters": [
+          {"in":"path","name":"id","required":true,"schema":{"type":"string","format":"uuid"}},
+          {
+            "in": "header",
+            "name": "X-XSRF-TOKEN",
+            "required": true,
+            "schema": {"type":"string"},
+            "description": "Raw value of XSRF-TOKEN cookie"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Complete result, including exact command replay",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/ClaimResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "413": {"$ref":"#/components/responses/E413"},
+          "415": {"$ref":"#/components/responses/E415"},
+          "500": {"$ref":"#/components/responses/E500"}
+        },
+        "requestBody": {"required":true,"content":{"multipart/form-data":{"schema":{"$ref":"#/components/schemas/Submit"}}}}
+      }
+    },
+    "/api/me/payment-claims/{id}/withdraw": {
+      "post": {
+        "operationId": "withdrawMyClaim",
+        "description": "withdrawMyClaim",
+        "x-proposed-permission": "STUDENT_PAYMENT_OWN_CLAIM",
+        "x-row-scope": "authenticated approved student owner",
+        "parameters": [
+          {"in":"path","name":"id","required":true,"schema":{"type":"string","format":"uuid"}},
+          {
+            "in": "header",
+            "name": "X-XSRF-TOKEN",
+            "required": true,
+            "schema": {"type":"string"},
+            "description": "Raw value of XSRF-TOKEN cookie"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Complete result, including exact command replay",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/ClaimResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "500": {"$ref":"#/components/responses/E500"}
+        },
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Command"}}}}
+      }
+    },
+    "/api/me/payment-claims/{id}/evidence": {
+      "get": {
+        "operationId": "readMyClaimEvidence",
+        "description": "readMyClaimEvidence",
+        "x-proposed-permission": "STUDENT_PAYMENT_OWN_READ",
+        "x-row-scope": "authenticated approved student owner",
+        "parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","format":"uuid"}}],
+        "responses": {
+          "200": {
+            "description": "Private download",
+            "content": {
+              "image/jpeg": {"schema":{"type":"string","format":"binary"}},
+              "image/png": {"schema":{"type":"string","format":"binary"}},
+              "application/pdf": {"schema":{"type":"string","format":"binary"}}
+            }
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "500": {"$ref":"#/components/responses/E500"}
+        }
+      }
+    },
+    "/api/finance/receiving-instructions": {
+      "get": {
+        "operationId": "listInstructionHistory",
+        "description": "listInstructionHistory",
+        "x-proposed-permission": "FINANCE_PAYMENT_INSTRUCTIONS",
+        "x-row-scope": "active Finance, all buildings",
+        "parameters": [
+          {"in":"query","name":"page","schema":{"type":"integer","minimum":0,"default":0}},
+          {"in":"query","name":"size","schema":{"type":"integer","minimum":1,"maximum":100,"default":20}},
+          {
+            "in": "query",
+            "name": "sort",
+            "schema": {"type":"string","enum":["effectiveFrom,asc","effectiveFrom,desc","id,asc","id,desc"],"default":"effectiveFrom,desc"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Complete result, including exact command replay",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/PageOfAccountVersionResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "500": {"$ref":"#/components/responses/E500"}
+        }
+      },
+      "post": {
+        "operationId": "changeReceivingInstructions",
+        "description": "changeReceivingInstructions",
+        "x-proposed-permission": "FINANCE_PAYMENT_INSTRUCTIONS",
+        "x-row-scope": "active Finance, all buildings",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-XSRF-TOKEN",
+            "required": true,
+            "schema": {"type":"string"},
+            "description": "Raw value of XSRF-TOKEN cookie"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Complete result, including exact command replay",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/AccountVersionResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "500": {"$ref":"#/components/responses/E500"}
+        },
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/SetAccount"}}}}
+      }
+    },
+    "/api/finance/receiving-instructions/{versionId}/qr": {
+      "put": {
+        "operationId": "attachReceivingQr",
+        "description": "Associate one verified static MB Bank QR with a receiving instruction version.",
+        "x-proposed-permission": "FINANCE_PAYMENT_INSTRUCTIONS",
+        "x-row-scope": "active Finance, all buildings",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "versionId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-XSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "requestId",
+                  "qr"
+                ],
+                "properties": {
+                  "requestId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "qr": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Associated QR or retained request replay",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceivingQrAttachmentResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/api/finance/payment-claims": {
+      "get": {
+        "operationId": "listPendingClaims",
+        "description": "listPendingClaims",
+        "x-proposed-permission": "FINANCE_PAYMENT_REVIEW",
+        "x-row-scope": "active Finance, all buildings",
+        "parameters": [
+          {"in":"query","name":"page","schema":{"type":"integer","minimum":0,"default":0}},
+          {"in":"query","name":"size","schema":{"type":"integer","minimum":1,"maximum":100,"default":20}},
+          {
+            "in": "query",
+            "name": "sort",
+            "schema": {"type":"string","enum":["submittedAt,asc","submittedAt,desc","id,asc","id,desc"],"default":"submittedAt,desc"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Complete result, including exact command replay",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/PageOfQueueItemResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "500": {"$ref":"#/components/responses/E500"}
+        }
+      }
+    },
+    "/api/finance/payment-claims/{id}/evidence": {
+      "get": {
+        "operationId": "readSubmittedEvidence",
+        "description": "readSubmittedEvidence",
+        "x-proposed-permission": "FINANCE_PAYMENT_REVIEW",
+        "x-row-scope": "active Finance, all buildings",
+        "parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","format":"uuid"}}],
+        "responses": {
+          "200": {
+            "description": "Private download",
+            "content": {
+              "image/jpeg": {"schema":{"type":"string","format":"binary"}},
+              "image/png": {"schema":{"type":"string","format":"binary"}},
+              "application/pdf": {"schema":{"type":"string","format":"binary"}}
+            }
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "500": {"$ref":"#/components/responses/E500"}
+        }
+      }
+    },
+    "/api/finance/payment-claims/{id}/confirm": {
+      "post": {
+        "operationId": "confirmReceipt",
+        "description": "confirmReceipt",
+        "x-proposed-permission": "FINANCE_PAYMENT_REVIEW",
+        "x-row-scope": "active Finance, all buildings",
+        "parameters": [
+          {"in":"path","name":"id","required":true,"schema":{"type":"string","format":"uuid"}},
+          {
+            "in": "header",
+            "name": "X-XSRF-TOKEN",
+            "required": true,
+            "schema": {"type":"string"},
+            "description": "Raw value of XSRF-TOKEN cookie"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Complete result, including exact command replay",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/DecisionResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "413": {"$ref":"#/components/responses/E413"},
+          "415": {"$ref":"#/components/responses/E415"},
+          "500": {"$ref":"#/components/responses/E500"},
+          "503": {"$ref":"#/components/responses/E503"}
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {"schema":{"$ref":"#/components/schemas/ExistingProof"}},
+            "multipart/form-data": {"schema":{"$ref":"#/components/schemas/NewProof"}}
+          }
+        }
+      }
+    },
+    "/api/finance/payment-claims/{id}/reject": {
+      "post": {
+        "operationId": "rejectClaim",
+        "description": "rejectClaim",
+        "x-proposed-permission": "FINANCE_PAYMENT_REVIEW",
+        "x-row-scope": "active Finance, all buildings",
+        "parameters": [
+          {"in":"path","name":"id","required":true,"schema":{"type":"string","format":"uuid"}},
+          {
+            "in": "header",
+            "name": "X-XSRF-TOKEN",
+            "required": true,
+            "schema": {"type":"string"},
+            "description": "Raw value of XSRF-TOKEN cookie"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Complete result, including exact command replay",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/DecisionResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "500": {"$ref":"#/components/responses/E500"}
+        },
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Reject"}}}}
+      }
+    },
+    "/api/finance/receipts/{id}/bank-evidence": {
+      "get": {
+        "operationId": "readBankExtract",
+        "description": "readBankExtract",
+        "x-proposed-permission": "FINANCE_PAYMENT_REVIEW",
+        "x-row-scope": "active Finance, all buildings",
+        "parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","format":"uuid"}}],
+        "responses": {
+          "200": {"description":"Private download","content":{"application/pdf":{"schema":{"type":"string","format":"binary"}}}},
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "500": {"$ref":"#/components/responses/E500"}
+        }
+      }
+    },
+    "/api/finance/receipt-exceptions": {
+      "get": {
+        "operationId": "listOpenExceptions",
+        "description": "listOpenExceptions",
+        "x-proposed-permission": "FINANCE_PAYMENT_REVIEW",
+        "x-row-scope": "active Finance, all buildings",
+        "parameters": [
+          {"in":"query","name":"page","schema":{"type":"integer","minimum":0,"default":0}},
+          {"in":"query","name":"size","schema":{"type":"integer","minimum":1,"maximum":100,"default":20}},
+          {
+            "in": "query",
+            "name": "sort",
+            "schema": {"type":"string","enum":["openedAt,asc","openedAt,desc","id,asc","id,desc"],"default":"openedAt,desc"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Complete result, including exact command replay",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/PageOfExceptionResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "500": {"$ref":"#/components/responses/E500"}
+        }
+      },
+      "post": {
+        "operationId": "registerReceiptException",
+        "description": "registerReceiptException",
+        "x-proposed-permission": "FINANCE_PAYMENT_REVIEW",
+        "x-row-scope": "active Finance, all buildings",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-XSRF-TOKEN",
+            "required": true,
+            "schema": {"type":"string"},
+            "description": "Raw value of XSRF-TOKEN cookie"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Complete result, including exact command replay",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/ExceptionResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "413": {"$ref":"#/components/responses/E413"},
+          "415": {"$ref":"#/components/responses/E415"},
+          "500": {"$ref":"#/components/responses/E500"}
+        },
+        "requestBody": {"required":true,"content":{"multipart/form-data":{"schema":{"$ref":"#/components/schemas/NewException"}}}}
+      }
+    },
+    "/api/finance/postings/{id}/correct": {
+      "post": {
+        "operationId": "correctPosting",
+        "description": "correctPosting",
+        "x-proposed-permission": "FINANCE_PAYMENT_CORRECT",
+        "x-row-scope": "active Finance, all buildings",
+        "parameters": [
+          {"in":"path","name":"id","required":true,"schema":{"type":"string","format":"uuid"}},
+          {
+            "in": "header",
+            "name": "X-XSRF-TOKEN",
+            "required": true,
+            "schema": {"type":"string"},
+            "description": "Raw value of XSRF-TOKEN cookie"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Complete result, including exact command replay",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/CorrectionResponse"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "500": {"$ref":"#/components/responses/E500"},
+          "503": {"$ref":"#/components/responses/E503"}
+        },
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Correct"}}}}
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {"Session":{"type":"apiKey","in":"cookie","name":"access_token"}},
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["success","data","error"],
+        "properties": {
+          "success": {"const":false},
+          "data": {"type":"null"},
+          "error": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["code","message","details"],
+            "properties": {
+              "code": {"type":"string"},
+              "message": {"type":"string"},
+              "details": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["field","code","message"],
+                  "properties": {"field":{"type":"string"},"code":{"type":"string"},"message":{"type":"string"}}
+                }
+              }
+            }
+          }
+        }
+      },
+      "Summary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "invoiceReference",
+          "issuedAt",
+          "dueDate",
+          "settlement",
+          "originalVnd",
+          "adjustedVnd",
+          "netConfirmedVnd",
+          "outstandingVnd",
+          "creditVnd",
+          "overdue"
+        ],
+        "properties": {
+          "id": {"type":"string","format":"uuid"},
+          "invoiceReference": {"type":"string"},
+          "issuedAt": {"type":"string","format":"date-time"},
+          "dueDate": {"type":"string","format":"date"},
+          "settlement": {"type":"string","enum":["UNPAID","PARTIALLY_PAID","PAID","SETTLED_BY_ADJUSTMENT"]},
+          "originalVnd": {"type":"string","pattern":"^(0|[1-9][0-9]{0,27})$"},
+          "adjustedVnd": {"type":"string","pattern":"^(0|[1-9][0-9]{0,27})$"},
+          "netConfirmedVnd": {"type":"string","pattern":"^(0|[1-9][0-9]{0,27})$"},
+          "outstandingVnd": {"type":"string","pattern":"^(0|[1-9][0-9]{0,27})$"},
+          "creditVnd": {"type":"string","pattern":"^(0|[1-9][0-9]{0,27})$"},
+          "overdue": {"type":"boolean"}
+        }
+      },
+      "Claim": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "invoiceId",
+          "priorClaimId",
+          "status",
+          "submittedAt",
+          "reportedDate",
+          "reportedAmountVnd",
+          "reportedReference",
+          "decisionAt",
+          "permittedReason"
+        ],
+        "properties": {
+          "id": {"type":"string","format":"uuid"},
+          "invoiceId": {"type":"string","format":"uuid"},
+          "priorClaimId": {"anyOf":[{"type":"string","format":"uuid"},{"type":"null"}]},
+          "status": {"type":"string","enum":["PENDING","CONFIRMED","REJECTED","WITHDRAWN"]},
+          "submittedAt": {"type":"string","format":"date-time"},
+          "reportedDate": {"type":"string","format":"date"},
+          "reportedAmountVnd": {"type":"string","pattern":"^[1-9][0-9]{0,27}$"},
+          "reportedReference": {"type":"string"},
+          "decisionAt": {"anyOf":[{"type":"string","format":"date-time"},{"type":"null"}]},
+          "permittedReason": {"anyOf":[{"type":"string"},{"type":"null"}]}
+        }
+      },
+      "Posting": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id","postedAt","kind","deltaVnd","priorPostingId"],
+        "properties": {
+          "id": {"type":"string","format":"uuid"},
+          "postedAt": {"type":"string","format":"date-time"},
+          "kind": {"type":"string","enum":["CONFIRM","REVERSAL","CORRECTED_POSTING"]},
+          "deltaVnd": {"type":"string","pattern":"^(0|-?[1-9][0-9]{0,27})$"},
+          "priorPostingId": {"anyOf":[{"type":"string","format":"uuid"},{"type":"null"}]}
+        }
+      },
+      "Detail": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "invoiceReference",
+          "issuedAt",
+          "dueDate",
+          "settlement",
+          "originalVnd",
+          "adjustedVnd",
+          "netConfirmedVnd",
+          "outstandingVnd",
+          "creditVnd",
+          "overdue",
+          "lines",
+          "adjustments",
+          "postings",
+          "claims"
+        ],
+        "properties": {
+          "id": {"type":"string","format":"uuid"},
+          "invoiceReference": {"type":"string"},
+          "issuedAt": {"type":"string","format":"date-time"},
+          "dueDate": {"type":"string","format":"date"},
+          "settlement": {"type":"string","enum":["UNPAID","PARTIALLY_PAID","PAID","SETTLED_BY_ADJUSTMENT"]},
+          "originalVnd": {"type":"string","pattern":"^(0|[1-9][0-9]{0,27})$"},
+          "adjustedVnd": {"type":"string","pattern":"^(0|[1-9][0-9]{0,27})$"},
+          "netConfirmedVnd": {"type":"string","pattern":"^(0|[1-9][0-9]{0,27})$"},
+          "outstandingVnd": {"type":"string","pattern":"^(0|[1-9][0-9]{0,27})$"},
+          "creditVnd": {"type":"string","pattern":"^(0|[1-9][0-9]{0,27})$"},
+          "overdue": {"type":"boolean"},
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id","label","amountVnd"],
+              "properties": {
+                "id": {"type":"string","format":"uuid"},
+                "label": {"type":"string"},
+                "amountVnd": {"type":"string","pattern":"^(0|[1-9][0-9]{0,27})$"}
+              }
+            }
+          },
+          "adjustments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id","postedAt","deltaVnd","reason"],
+              "properties": {
+                "id": {"type":"string","format":"uuid"},
+                "postedAt": {"type":"string","format":"date-time"},
+                "deltaVnd": {"type":"string","pattern":"^(0|-?[1-9][0-9]{0,27})$"},
+                "reason": {"type":"string"}
+              }
+            }
+          },
+          "postings": {"type":"array","items":{"$ref":"#/components/schemas/Posting"}},
+          "claims": {"type":"array","items":{"$ref":"#/components/schemas/Claim"}}
+        }
+      },
+      "ReceivingQrAttachmentResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "success",
+          "data",
+          "message"
+        ],
+        "properties": {
+          "success": {
+            "const": true
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "versionId",
+              "associatedAt",
+              "mediaType"
+            ],
+            "properties": {
+              "versionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "associatedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "mediaType": {
+                "type": "string",
+                "enum": [
+                  "image/png"
+                ]
+              }
+            }
+          },
+          "message": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "Fields": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["bank","beneficiary","accountNumber","invoiceReference","suggestedVnd","currency"],
+        "properties": {
+          "bank": {"type":"string"},
+          "beneficiary": {"type":"string"},
+          "accountNumber": {"type":"string"},
+          "invoiceReference": {"type":"string"},
+          "suggestedVnd": {"type":"string","pattern":"^[1-9][0-9]{0,27}$"},
+          "currency": {"type":"string","enum":["VND"]}
+        }
+      },
+      "Instructions": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["state","fields","qrPngBase64"],
+            "properties": {
+              "state": {"type":"string","enum":["AVAILABLE"]},
+              "fields": {"$ref":"#/components/schemas/Fields"},
+              "qrPngBase64": {"type":"string","contentEncoding":"base64"}
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["state","fields"],
+            "properties": {"state":{"type":"string","enum":["TEXT_ONLY"]},"fields":{"$ref":"#/components/schemas/Fields"}}
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["state"],
+            "properties": {"state":{"type":"string","enum":["DESTINATION_UNAVAILABLE","SETTLED"]}}
+          }
+        ]
+      },
+      "Submit": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["requestId","reportedDate","reportedAmountVnd","reportedReference","evidence"],
+        "properties": {
+          "requestId": {"type":"string","format":"uuid"},
+          "reportedDate": {"type":"string","format":"date"},
+          "reportedAmountVnd": {"type":"string","pattern":"^[1-9][0-9]{0,27}$"},
+          "reportedReference": {"type":"string","minLength":1},
+          "priorClaimId": {"type":"string","format":"uuid"},
+          "evidence": {"type":"string","format":"binary"}
+        }
+      },
+      "Command": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["requestId"],
+        "properties": {"requestId":{"type":"string","format":"uuid"}}
+      },
+      "Reject": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["requestId","reason"],
+        "properties": {"requestId":{"type":"string","format":"uuid"},"reason":{"type":"string","minLength":1}}
+      },
+      "AccountVersion": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id","accountId","bank","beneficiary","accountNumber","effectiveFrom","effectiveUntil","reason"],
+        "properties": {
+          "id": {"type":"string","format":"uuid"},
+          "accountId": {"type":"string","format":"uuid"},
+          "bank": {"type":"string"},
+          "beneficiary": {"type":"string"},
+          "accountNumber": {"type":"string"},
+          "effectiveFrom": {"type":"string","format":"date-time"},
+          "effectiveUntil": {"anyOf":[{"type":"string","format":"date-time"},{"type":"null"}]},
+          "reason": {"type":"string","minLength":1}
+        }
+      },
+      "SetAccount": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["requestId","bank","beneficiary","accountNumber","effectiveFrom","reason","expectedCurrentVersionId"],
+        "properties": {
+          "requestId": {"type":"string","format":"uuid"},
+          "bank": {"type":"string","minLength":1,"maxLength":255},
+          "beneficiary": {"type":"string"},
+          "accountNumber": {"type":"string","minLength":1,"maxLength":255},
+          "effectiveFrom": {"type":"string","format":"date-time"},
+          "reason": {"type":"string","minLength":1},
+          "expectedCurrentVersionId": {"anyOf":[{"type":"string","format":"uuid"},{"type":"null"}]}
+        }
+      },
+      "QueueItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "invoiceId",
+          "priorClaimId",
+          "status",
+          "submittedAt",
+          "reportedDate",
+          "reportedAmountVnd",
+          "reportedReference",
+          "decisionAt",
+          "permittedReason",
+          "studentAccountId"
+        ],
+        "properties": {
+          "id": {"type":"string","format":"uuid"},
+          "invoiceId": {"type":"string","format":"uuid"},
+          "priorClaimId": {"anyOf":[{"type":"string","format":"uuid"},{"type":"null"}]},
+          "status": {"type":"string","enum":["PENDING","CONFIRMED","REJECTED","WITHDRAWN"]},
+          "submittedAt": {"type":"string","format":"date-time"},
+          "reportedDate": {"type":"string","format":"date"},
+          "reportedAmountVnd": {"type":"string","pattern":"^[1-9][0-9]{0,27}$"},
+          "reportedReference": {"type":"string"},
+          "decisionAt": {"anyOf":[{"type":"string","format":"date-time"},{"type":"null"}]},
+          "permittedReason": {"anyOf":[{"type":"string"},{"type":"null"}]},
+          "studentAccountId": {"type":"string","format":"uuid"}
+        }
+      },
+      "BankFields": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["receivingAccountId","canonicalBankId","receivedDate","creditedCurrency","creditedAmountVnd"],
+        "properties": {
+          "receivingAccountId": {"type":"string","format":"uuid"},
+          "canonicalBankId": {"type":"string","minLength":1},
+          "receivedDate": {"type":"string","format":"date"},
+          "receivedAt": {"type":"string","format":"date-time","description":"Bank-confirmed instant when available. Must match receivedDate in the Vietnam business timezone. Required for posting if the date alone cannot identify one effective instruction version."},
+          "creditedCurrency": {"type":"string","enum":["VND"]},
+          "creditedAmountVnd": {"type":"string","pattern":"^[1-9][0-9]{0,27}$"}
+        }
+      },
+      "NewProof": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "requestId",
+          "receivingAccountId",
+          "canonicalBankId",
+          "receivedDate",
+          "creditedCurrency",
+          "creditedAmountVnd",
+          "bankExtract"
+        ],
+        "properties": {
+            "exceptionId": {"type":"string","format":"uuid","description":"Open observation to verify and resolve in the posting transaction. Persist canonical identity and close only on successful posting."},
+          "requestId": {"type":"string","format":"uuid"},
+          "receivingAccountId": {"type":"string","format":"uuid"},
+          "canonicalBankId": {"type":"string","minLength":1},
+          "receivedDate": {"type":"string","format":"date"},
+          "receivedAt": {"type":"string","format":"date-time","description":"Bank-confirmed instant when available. Must match receivedDate in the Vietnam business timezone. Required for posting if the date alone cannot identify one effective instruction version."},
+          "creditedCurrency": {"type":"string","enum":["VND"]},
+          "creditedAmountVnd": {"type":"string","pattern":"^[1-9][0-9]{0,27}$"},
+          "bankExtract": {"type":"string","format":"binary"}
+        }
+      },
+      "ExistingProof": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["requestId","exceptionId"],
+        "properties": {"requestId":{"type":"string","format":"uuid"},"exceptionId":{"type":"string","format":"uuid"}}
+      },
+      "Decision": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["claim","activePostingId","receiptId"],
+        "properties": {
+          "claim": {"$ref":"#/components/schemas/Claim"},
+          "activePostingId": {"anyOf":[{"type":"string","format":"uuid"},{"type":"null"}]},
+          "receiptId": {"anyOf":[{"type":"string","format":"uuid"},{"type":"null"}]}
+        }
+      },
+      "Exception": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id","openedAt","kind","receiptId","reason","claimId"],
+        "properties": {
+          "id": {"type":"string","format":"uuid"},
+          "openedAt": {"type":"string","format":"date-time"},
+          "kind": {"type":"string","enum":["UNCLAIMED","AMBIGUOUS","SPLIT","UNVERIFIED_ID","UNVERIFIED_AMOUNT","REVERSED"]},
+          "receiptId": {"anyOf":[{"type":"string","format":"uuid"},{"type":"null"}]},
+          "reason": {"type":"string","minLength":1},
+          "claimId": {"anyOf":[{"type":"string","format":"uuid"},{"type":"null"}]}
+        }
+      },
+      "NewException": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["requestId","kind","reason","bankExtract"],
+        "properties": {
+          "requestId": {"type":"string","format":"uuid"},
+          "kind": {"type":"string","enum":["UNCLAIMED","AMBIGUOUS","SPLIT","UNVERIFIED_ID","UNVERIFIED_AMOUNT"]},
+          "reason": {"type":"string","minLength":1},
+          "claimId": {"type":"string","format":"uuid"},
+          "receivingAccountId": {"type":"string","format":"uuid"},
+          "receivedDate": {"type":"string","format":"date"},
+          "receivedAt": {"type":"string","format":"date-time","description":"Bank-confirmed instant when available. Must match receivedDate in the Vietnam business timezone. Required for posting if the date alone cannot identify one effective instruction version."},
+          "canonicalBankId": {"type":"string","minLength":1},
+          "creditedCurrency": {"type":"string"},
+          "creditedAmount": {"type":"string","pattern":"^[0-9]+(\\.[0-9]+)?$"},
+          "bankExtract": {"type":"string","format":"binary"}
+        }
+      },
+      "Correct": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["requestId","reason"],
+        "properties": {
+          "requestId": {"type":"string","format":"uuid"},
+          "reason": {"type":"string","minLength":1},
+          "targetClaimId": {"type":"string","format":"uuid"}
+        }
+      },
+      "Correction": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["originalPostingId","reversalPostingId","correctedPostingId","exceptionId","receiptId","recordedAt"],
+        "properties": {
+          "originalPostingId": {"type":"string","format":"uuid"},
+          "reversalPostingId": {"type":"string","format":"uuid"},
+          "correctedPostingId": {"anyOf":[{"type":"string","format":"uuid"},{"type":"null"}]},
+          "exceptionId": {"anyOf":[{"type":"string","format":"uuid"},{"type":"null"}]},
+          "receiptId": {"type":"string","format":"uuid"},
+          "recordedAt": {"type":"string","format":"date-time"}
+        }
+      },
+      "PageOfSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["items","page","size","totalElements","totalPages"],
+        "properties": {
+          "items": {"type":"array","items":{"$ref":"#/components/schemas/Summary"}},
+          "page": {"type":"integer","minimum":0},
+          "size": {"type":"integer","minimum":1,"maximum":100},
+          "totalElements": {"type":"integer","minimum":0},
+          "totalPages": {"type":"integer","minimum":0}
+        }
+      },
+      "PageOfSummaryResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["success","data","message"],
+        "properties": {
+          "success": {"const":true},
+          "data": {"$ref":"#/components/schemas/PageOfSummary"},
+          "message": {"anyOf":[{"type":"string"},{"type":"null"}]}
+        }
+      },
+      "DetailResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["success","data","message"],
+        "properties": {
+          "success": {"const":true},
+          "data": {"$ref":"#/components/schemas/Detail"},
+          "message": {"anyOf":[{"type":"string"},{"type":"null"}]}
+        }
+      },
+      "InstructionsResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["success","data","message"],
+        "properties": {
+          "success": {"const":true},
+          "data": {"$ref":"#/components/schemas/Instructions"},
+          "message": {"anyOf":[{"type":"string"},{"type":"null"}]}
+        }
+      },
+      "ClaimResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["success","data","message"],
+        "properties": {
+          "success": {"const":true},
+          "data": {"$ref":"#/components/schemas/Claim"},
+          "message": {"anyOf":[{"type":"string"},{"type":"null"}]}
+        }
+      },
+      "PageOfAccountVersion": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["items","page","size","totalElements","totalPages"],
+        "properties": {
+          "items": {"type":"array","items":{"$ref":"#/components/schemas/AccountVersion"}},
+          "page": {"type":"integer","minimum":0},
+          "size": {"type":"integer","minimum":1,"maximum":100},
+          "totalElements": {"type":"integer","minimum":0},
+          "totalPages": {"type":"integer","minimum":0}
+        }
+      },
+      "PageOfAccountVersionResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["success","data","message"],
+        "properties": {
+          "success": {"const":true},
+          "data": {"$ref":"#/components/schemas/PageOfAccountVersion"},
+          "message": {"anyOf":[{"type":"string"},{"type":"null"}]}
+        }
+      },
+      "AccountVersionResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["success","data","message"],
+        "properties": {
+          "success": {"const":true},
+          "data": {"$ref":"#/components/schemas/AccountVersion"},
+          "message": {"anyOf":[{"type":"string"},{"type":"null"}]}
+        }
+      },
+      "PageOfQueueItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["items","page","size","totalElements","totalPages"],
+        "properties": {
+          "items": {"type":"array","items":{"$ref":"#/components/schemas/QueueItem"}},
+          "page": {"type":"integer","minimum":0},
+          "size": {"type":"integer","minimum":1,"maximum":100},
+          "totalElements": {"type":"integer","minimum":0},
+          "totalPages": {"type":"integer","minimum":0}
+        }
+      },
+      "PageOfQueueItemResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["success","data","message"],
+        "properties": {
+          "success": {"const":true},
+          "data": {"$ref":"#/components/schemas/PageOfQueueItem"},
+          "message": {"anyOf":[{"type":"string"},{"type":"null"}]}
+        }
+      },
+      "DecisionResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["success","data","message"],
+        "properties": {
+          "success": {"const":true},
+          "data": {"$ref":"#/components/schemas/Decision"},
+          "message": {"anyOf":[{"type":"string"},{"type":"null"}]}
+        }
+      },
+      "PageOfException": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["items","page","size","totalElements","totalPages"],
+        "properties": {
+          "items": {"type":"array","items":{"$ref":"#/components/schemas/Exception"}},
+          "page": {"type":"integer","minimum":0},
+          "size": {"type":"integer","minimum":1,"maximum":100},
+          "totalElements": {"type":"integer","minimum":0},
+          "totalPages": {"type":"integer","minimum":0}
+        }
+      },
+      "PageOfExceptionResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["success","data","message"],
+        "properties": {
+          "success": {"const":true},
+          "data": {"$ref":"#/components/schemas/PageOfException"},
+          "message": {"anyOf":[{"type":"string"},{"type":"null"}]}
+        }
+      },
+      "ExceptionResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["success","data","message"],
+        "properties": {
+          "success": {"const":true},
+          "data": {"$ref":"#/components/schemas/Exception"},
+          "message": {"anyOf":[{"type":"string"},{"type":"null"}]}
+        }
+      },
+      "CorrectionResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["success","data","message"],
+        "properties": {
+          "success": {"const":true},
+          "data": {"$ref":"#/components/schemas/Correction"},
+          "message": {"anyOf":[{"type":"string"},{"type":"null"}]}
+        }
+      }
+    },
+    "responses": {
+      "E400": {
+        "description": "VALIDATION_FAILED for malformed fields or query",
+        "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}
+      },
+      "E401": {
+        "description": "Unauthenticated or expired session",
+        "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}
+      },
+      "E403": {
+        "description": "FORBIDDEN, PROFILE_NOT_APPROVED or CSRF_INVALID as applicable",
+        "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}
+      },
+      "E404": {
+        "description": "Resource not found in authorized scope",
+        "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}
+      },
+      "E409": {
+        "description": "Current state or request replay conflict",
+        "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}
+      },
+      "E413": {
+        "description": "Attachment exceeds supported size",
+        "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}
+      },
+      "E415": {
+        "description": "Unsupported content type",
+        "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}
+      },
+      "E500": {
+        "description": "Internal failure with safe message",
+        "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}
+      },
+      "E503": {
+        "description": "Authoritative source unavailable or incomplete",
+        "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}
+      }
+    }
+  }
+}
