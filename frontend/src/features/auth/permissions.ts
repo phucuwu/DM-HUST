@@ -79,6 +79,8 @@ export const paths = {
   reading: (id: string) => `/tai-chinh/chi-so/${id}`,
   invoices: '/tai-chinh/hoa-don',
   invoice: (id: string) => `/tai-chinh/hoa-don/${id}`,
+  results: '/tai-chinh/ket-qua',
+  result: (id: string) => `/tai-chinh/ket-qua/${id}`,
   home: '/',
   // S2-F25. The reset, confirmation and Google result paths are fixed by the backend.
   forgotPassword: '/quen-mat-khau',
