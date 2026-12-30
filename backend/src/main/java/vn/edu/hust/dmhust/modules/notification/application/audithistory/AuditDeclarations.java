@@ -14,9 +14,10 @@ import vn.edu.hust.dmhust.modules.notification.domain.NoticeKind;
  * specs/017-s2-notifications-reports/contracts/audit-event-catalog.md}.
  *
  * <p>Only kinds whose owner writes a documenting audit entry are declared. A kind without a
- * declaration (every 2.05 kind, the 2.07 payment kinds, and the two reminder kinds) has no expected
- * entry, so it never makes a gap; it joins this map when its owner records one. The two 2.06 kinds
- * joined with C's emission (S2-F15 finance audit catalog, record 29 AU-7).
+ * declaration (every 2.05 kind, {@code PAYMENT_CLAIM_REJECTED}, and the two reminder kinds) has no
+ * expected entry, so it never makes a gap; it joins this map when its owner records one. The two
+ * 2.06 kinds joined with C's emission (S2-F15 finance audit catalog, record 29 AU-7), the two 2.07
+ * posting kinds with C's receipt posting (record 29 P-5/AU-8).
  */
 final class AuditDeclarations {
 
@@ -32,6 +33,11 @@ final class AuditDeclarations {
     // (ADJUSTMENT / adjustment id); S2-F15 finance-audit-catalog-proposal §4, record 29 AU-7
     DECLARED.put(NoticeKind.INVOICE_ISSUED, sorted("INVOICE_ISSUED"));
     DECLARED.put(NoticeKind.CHARGE_ADJUSTED, sorted("CHARGE_ADJUSTED"));
+    // 2.07 posting side (C): ManageReceiptPostingHandler (PAYMENT_ACTION / F16 action id); S2-F15
+    // receipt-posting-handoff-v1 §7, record 29 P-5/AU-8. PAYMENT_CLAIM_REJECTED stays undeclared
+    // until C-F16 writes its own claim entry.
+    DECLARED.put(NoticeKind.PAYMENT_CLAIM_CONFIRMED, sorted("PAYMENT_POSTED"));
+    DECLARED.put(NoticeKind.PAYMENT_POSTING_CORRECTED, sorted("PAYMENT_POSTING_CORRECTED"));
   }
 
   private AuditDeclarations() {}

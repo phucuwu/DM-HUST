@@ -35115,6 +35115,50 @@
         "BR-RT-32",
         "BR-RM-55"
       ]
+    },
+    {
+      "id": "CODE-S2-F15-760",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/payment/ManageReceiptPostingHandler.java",
+      "symbol": "ManageReceiptPostingHandler#apply",
+      "ac_ids": [
+        "AC-S2-F15-008-01",
+        "AC-S2-F15-007-04"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-761",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/ReceiptActionReadRepositoryAdapter.java",
+      "symbol": "ReceiptActionReadRepositoryAdapter#posted",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-762",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/ReceiptActionReadRepositoryAdapter.java",
+      "symbol": "ReceiptActionReadRepositoryAdapter#stillEffective",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-763",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/payment/ManageReceiptPostingHandler.java",
+      "symbol": "ManageReceiptPostingHandler#apply",
+      "ac_ids": [
+        "AC-S2-F15-009-03",
+        "AC-S2-F15-010-01"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -53120,6 +53164,108 @@
       "br_ids": [
         "BR-RT-16"
       ]
+    },
+    {
+      "id": "TC-S2-F15-008-760",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/ReceiptPostingIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.ReceiptPostingIT",
+      "method": "confirmReverseAndMoveEachPostOneRevisionWithOutcomesForEveryAffectedStudent",
+      "ac_ids": [
+        "AC-S2-F15-008-01",
+        "AC-S2-F15-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-761",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/ReceiptPostingIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.ReceiptPostingIT",
+      "method": "partialReversalIsAllowedAndOverReversalOrAnyMismatchIsRefusedWithoutRows",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-762",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/ReceiptPostingIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.ReceiptPostingIT",
+      "method": "aMovedReceiptCanBeCorrectedOnItsNewInvoiceIncludingAReopenedResult",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-763",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/ReceiptPostingIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.ReceiptPostingIT",
+      "method": "excessReceiptIsCreditOnItsOwnInvoiceAndEarlierReferencesStayUnchanged",
+      "ac_ids": [
+        "AC-S2-F15-008-01",
+        "AC-S2-F15-007-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-764",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/ReceiptPostingIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.ReceiptPostingIT",
+      "method": "aReplayReturnsTheOriginalResultAndAChangedPayloadConflicts",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-765",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/ReceiptPostingIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.ReceiptPostingIT",
+      "method": "aRefusingReceiptLockOrALaterRollbackLeavesNoLedgerOutcomeCounterOrRequest",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-766",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/ReceiptPostingIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.ReceiptPostingIT",
+      "method": "applyRequiresTheCallersTransaction",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-767",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/ReceiptPostingIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.ReceiptPostingIT",
+      "method": "theReceiptLockRunsOnceAfterTheGuardAndInvoiceLocksAndBeforeTheFence",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-768",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/payment/ManageReceiptPostingHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.payment.ManageReceiptPostingHandlerTest",
+      "method": "theFingerprintIgnoresTheAuthorizationTimeButCoversEveryActionInput",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-769",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/payment/ManageReceiptPostingHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.payment.ManageReceiptPostingHandlerTest",
+      "method": "invalidActionShapesAndAmountsAreRefusedBeforeAnyEffect",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [

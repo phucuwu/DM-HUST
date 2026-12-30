@@ -76,7 +76,7 @@ class FinanceAuditTest {
                 Map.of(),
                 null,
                 null));
-    assertThat(FinanceAudit.EVENT_TYPES).hasSize(12).contains(FinanceAudit.MONTH_RESULT_REOPENED);
+    assertThat(FinanceAudit.EVENT_TYPES).hasSize(14).contains(FinanceAudit.MONTH_RESULT_REOPENED);
   }
 
   @Test
