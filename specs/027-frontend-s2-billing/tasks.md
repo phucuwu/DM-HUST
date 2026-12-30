@@ -61,7 +61,7 @@ Tests first, one Vitest test per AC named with its ID. No code before T001 to T0
 
 ## Phase 9: Checks
 
-- [ ] T027 `npm run lint`, `npm run build`, `npm run test:ci`
+- [x] T027 `npm run lint`, `npm run build`, `npm run test:ci`
 - [ ] T028 Run the demo path against the backend on `main`; record what was and was not checked
 
 ## Dependencies
