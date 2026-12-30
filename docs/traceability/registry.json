@@ -47000,6 +47000,48 @@
         "AC-S2-F15-001-04"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-114",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/delivery/ManageDeliveryHandler.java",
+      "symbol": "ManageDeliveryHandler#deliverBatch",
+      "ac_ids": [
+        "AC-S2-F17-003-01",
+        "AC-S2-F17-005-01",
+        "AC-S2-F17-005-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-115",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/infrastructure/persistence/adapter/DeliveryWriteRepositoryAdapter.java",
+      "symbol": "DeliveryWriteRepositoryAdapter#recordOutcomes",
+      "ac_ids": [
+        "AC-S2-F17-003-01",
+        "AC-S2-F17-005-01",
+        "AC-S2-F17-005-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-116",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/infrastructure/persistence/adapter/DeliveryWriteRepositoryAdapter.java",
+      "symbol": "DeliveryWriteRepositoryAdapter#acquireJobLease",
+      "ac_ids": [
+        "AC-S2-F17-003-01",
+        "AC-S2-F17-005-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-117",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/infrastructure/persistence/adapter/DeliveryWriteRepositoryAdapter.java",
+      "symbol": "DeliveryWriteRepositoryAdapter#releaseJobLease",
+      "ac_ids": [
+        "AC-S2-F17-003-01",
+        "AC-S2-F17-005-01"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -61236,6 +61278,46 @@
       "br_ids": []
     },
     {
+      "id": "TC-S2-F12-003-19",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/mail/SmtpMailPortTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.mail.SmtpMailPortTest",
+      "method": "batchSessionReusesOneStarttlsAuthenticatedConnectionAcrossMessages",
+      "ac_ids": [
+        "AC-S2-F12-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-003-20",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/mail/SmtpMailPortTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.mail.SmtpMailPortTest",
+      "method": "batchSessionReconnectsAfterDroppedConnectionWithoutDuplicatingAcceptedMessages",
+      "ac_ids": [
+        "AC-S2-F12-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-003-21",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/mail/SmtpMailPortTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.mail.SmtpMailPortTest",
+      "method": "batchSessionKeepsConnectionOpenAfterRecipientRejection",
+      "ac_ids": [
+        "AC-S2-F12-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-003-22",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/mail/SmtpMailPortTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.mail.SmtpMailPortTest",
+      "method": "batchSessionRefusesServerWithoutStarttlsAndIgnoresQuitFailure",
+      "ac_ids": [
+        "AC-S2-F12-003-02"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "TC-S2-F17-009-02",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeCleanupIT.java",
       "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.NoticeCleanupIT",
@@ -68260,6 +68342,109 @@
         "AC-S3-F22-003-03"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-005-18",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/delivery/DeliveryResilienceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.delivery.DeliveryResilienceIT",
+      "method": "dailyLimitStormStopsAfterOneBatchedPassAndHonorsQ7",
+      "ac_ids": [
+        "AC-S2-F17-005-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-005-19",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/delivery/DeliveryResilienceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.delivery.DeliveryResilienceIT",
+      "method": "outcomeUpdatesAreBatchedIntoOneTransactionPerBatch",
+      "ac_ids": [
+        "AC-S2-F17-003-01",
+        "AC-S2-F17-005-01",
+        "AC-S2-F17-005-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-003-12",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/delivery/DeliveryResilienceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.delivery.DeliveryResilienceIT",
+      "method": "noDatabaseTransactionOrConnectionIsHeldDuringMailSend",
+      "ac_ids": [
+        "AC-S2-F17-003-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-005-20",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/delivery/DeliveryResilienceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.delivery.DeliveryResilienceIT",
+      "method": "consecutiveConnectFailuresTripCircuitBreakerAndReleaseRemainingRows",
+      "ac_ids": [
+        "AC-S2-F17-005-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-005-21",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/delivery/DeliveryResilienceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.delivery.DeliveryResilienceIT",
+      "method": "notConfiguredAndAuthStopAfterFirstFailureAndReleaseRemainingRows",
+      "ac_ids": [
+        "AC-S2-F17-005-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-005-22",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/delivery/DeliveryResilienceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.delivery.DeliveryResilienceIT",
+      "method": "batchDeadlineStopsBeforeLeaseExpiresAndReleasesRemainingRows",
+      "ac_ids": [
+        "AC-S2-F17-005-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-005-23",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/delivery/DeliveryResilienceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.delivery.DeliveryResilienceIT",
+      "method": "recipientRejectionsDoNotTripOutageCircuitBreaker",
+      "ac_ids": [
+        "AC-S2-F17-005-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-003-13",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/delivery/DeliveryResilienceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.delivery.DeliveryResilienceIT",
+      "method": "reclaimedRowIsNotOverwrittenByStaleBatchWrite",
+      "ac_ids": [
+        "AC-S2-F17-003-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-005-24",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/delivery/DeliveryResilienceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.delivery.DeliveryResilienceIT",
+      "method": "concurrentWorkersDoNotExceedDailyLimit",
+      "ac_ids": [
+        "AC-S2-F17-003-01",
+        "AC-S2-F17-005-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-005-25",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/delivery/DeliveryResilienceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.delivery.DeliveryResilienceIT",
+      "method": "slowRecipientLookupPastLeaseBudgetSendsNothingAndReleasesRows",
+      "ac_ids": [
+        "AC-S2-F17-005-01"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
@@ -71808,6 +71993,17 @@
       "kind": "liquibase-changeset",
       "ac_ids": [
         "AC-S2-F14-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F17-016",
+      "path": "backend/src/main/resources/db/changelog/notification/016-notification-job-lease.xml",
+      "changeset": "notification-016-job-lease",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F17-003-01",
+        "AC-S2-F17-005-01"
       ],
       "br_ids": []
     }

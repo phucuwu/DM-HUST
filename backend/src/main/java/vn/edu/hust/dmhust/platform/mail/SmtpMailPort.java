@@ -1,6 +1,10 @@
 package vn.edu.hust.dmhust.platform.mail;
 
+import jakarta.mail.Address;
+import jakarta.mail.AuthenticationFailedException;
 import jakarta.mail.MessagingException;
+import jakarta.mail.Session;
+import jakarta.mail.Transport;
 import jakarta.mail.internet.AddressException;
 import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
@@ -8,6 +12,7 @@ import java.io.IOException;
 import java.net.SocketTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Map;
 import java.util.Properties;
 import java.util.regex.Pattern;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -140,18 +145,7 @@ public final class SmtpMailPort implements MailPort {
     if (sender == null || from.isEmpty()) {
       throw new MailDeliveryException(Failure.NOT_CONFIGURED);
     }
-    MimeMessage message;
-    try {
-      message = sender.createMimeMessage();
-      MimeMessageHelper helper =
-          new MimeMessageHelper(message, false, StandardCharsets.UTF_8.name());
-      helper.setFrom(from);
-      helper.setTo(mail.to());
-      helper.setSubject(mail.subject());
-      helper.setText(mail.body(), false);
-    } catch (MessagingException malformed) {
-      throw new MailDeliveryException(Failure.INVALID);
-    }
+    MimeMessage message = buildMessage(mail);
     try {
       sender.send(message);
     } catch (MailException failure) {
@@ -162,6 +156,129 @@ public final class SmtpMailPort implements MailPort {
       }
       // The cause is dropped on purpose: JavaMail's messages quote the recipient address.
       throw new MailDeliveryException(classify(failure));
+    }
+  }
+
+  /**
+   * Opens a batch session that reuses one Jakarta Mail {@link Transport} across messages when the
+   * underlying sender is a {@link JavaMailSenderImpl}. Connection, timeout, and authentication
+   * failures drop the transport so the next message in the batch opens a fresh connection; the
+   * failed message is never retried blindly because a drop during DATA may already have been
+   * accepted.
+   */
+  @Override
+  public Batch openBatch() {
+    if (sender == null || from.isEmpty()) {
+      return mail -> {
+        throw new MailDeliveryException(Failure.NOT_CONFIGURED);
+      };
+    }
+    if (sender instanceof JavaMailSenderImpl impl) {
+      return new SmtpBatch(impl);
+    }
+    return this::send;
+  }
+
+  private MimeMessage buildMessage(OutgoingMail mail) {
+    try {
+      MimeMessage message = sender.createMimeMessage();
+      MimeMessageHelper helper =
+          new MimeMessageHelper(message, false, StandardCharsets.UTF_8.name());
+      helper.setFrom(from);
+      helper.setTo(mail.to());
+      helper.setSubject(mail.subject());
+      helper.setText(mail.body(), false);
+      return message;
+    } catch (MessagingException malformed) {
+      throw new MailDeliveryException(Failure.INVALID);
+    }
+  }
+
+  private final class SmtpBatch implements Batch {
+
+    private final JavaMailSenderImpl impl;
+    private Transport transport;
+
+    private SmtpBatch(JavaMailSenderImpl impl) {
+      this.impl = impl;
+    }
+
+    @Override
+    public void send(OutgoingMail mail) {
+      MimeMessage message = buildMessage(mail);
+      Address[] recipients;
+      try {
+        message.saveChanges();
+        recipients = message.getAllRecipients();
+      } catch (MessagingException malformed) {
+        throw new MailDeliveryException(Failure.INVALID);
+      }
+      if (recipients == null || recipients.length == 0) {
+        throw new MailDeliveryException(Failure.INVALID);
+      }
+      ensureConnected();
+      try {
+        transport.sendMessage(message, recipients);
+      } catch (MessagingException ex) {
+        if (!transport.isConnected() || connectionBroke(ex) || timedOut(ex)) {
+          closeTransport();
+        }
+        // The cause is dropped on purpose: JavaMail's messages quote the recipient address.
+        throw new MailDeliveryException(classify(new MailSendException(Map.of(message, ex))));
+      } catch (RuntimeException ex) {
+        closeTransport();
+        throw new MailDeliveryException(
+            classify(new MailSendException(CONNECTION_FAILED, ex, Map.of())));
+      }
+    }
+
+    private void ensureConnected() {
+      if (transport != null && transport.isConnected()) {
+        return;
+      }
+      closeTransport();
+      String protocol = impl.getProtocol() != null ? impl.getProtocol() : "smtp";
+      String username = impl.getUsername();
+      String password = impl.getPassword();
+      if (username != null && password == null) {
+        password = "";
+      }
+      Transport next = null;
+      try {
+        Session session = impl.getSession();
+        next = session.getTransport(protocol);
+        next.connect(impl.getHost(), impl.getPort(), username, password);
+        this.transport = next;
+      } catch (AuthenticationFailedException ex) {
+        closeQuietly(next);
+        throw new MailDeliveryException(classify(new MailAuthenticationException(ex)));
+      } catch (MessagingException | RuntimeException ex) {
+        closeQuietly(next);
+        throw new MailDeliveryException(
+            classify(new MailSendException(CONNECTION_FAILED, ex, Map.of())));
+      }
+    }
+
+    private void closeTransport() {
+      Transport current = this.transport;
+      this.transport = null;
+      closeQuietly(current);
+    }
+
+    private void closeQuietly(Transport target) {
+      if (target == null) {
+        return;
+      }
+      try {
+        target.close();
+      } catch (MessagingException | RuntimeException ignored) {
+        // Closing/QUIT failures never undo already-accepted messages.
+      }
+    }
+
+    @Override
+    public void close() {
+      closeTransport();
     }
   }
 
