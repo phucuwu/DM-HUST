@@ -53759,6 +53759,27 @@
       "br_ids": []
     },
     {
+      "id": "TC-S2-F15-002-856",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/MeterAssignmentRepositoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.MeterAssignmentRepositoryIT",
+      "method": "readingChunksRetainFirstEvidenceAndOrderAndRollBackLateConflict",
+      "ac_ids": [
+        "AC-S2-F15-002-03",
+        "AC-S2-F15-002-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-857",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/MeterAssignmentRepositoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.MeterAssignmentRepositoryIT",
+      "method": "concurrentReadingChunksReuseExistingAndNewIdsInEachCallersOrder",
+      "ac_ids": [
+        "AC-S2-F15-002-03"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "TC-S2-F15-004-851",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadMonthlyRentHandlerTest.java",
       "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.ReadMonthlyRentHandlerTest",
