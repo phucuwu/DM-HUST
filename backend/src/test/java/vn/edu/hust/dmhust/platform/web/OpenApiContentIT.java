@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,6 +33,11 @@ import vn.edu.hust.fixtures.FixtureSecurity;
 @ActiveProfiles("local")
 @EnableAllOptInRoutes
 class OpenApiContentIT extends PostgresIT {
+
+  // The S2-F16 payment routes have no property: they are always served.
+  private static final Pattern ALWAYS_ON_FINANCE =
+      Pattern.compile(
+          "^/api/finance/(payment-claims|postings|receipts|receipt-exceptions|receiving-instructions)");
 
   private static final List<String> ENVELOPE_SCHEMAS =
       List.of("ApiResponse", "ApiErrorResponse", "ApiError", "FieldError", "PageResponse");
@@ -247,39 +253,7 @@ class OpenApiContentIT extends PostgresIT {
           "GET /api/clearances/{clearanceId}",
           "GET /api/clearance-review-items",
           "POST /api/clearance-review-items/{reviewItemId}/resolve",
-          "POST /api/room-assignments",
-          // S2-F15 Finance routes, each behind its own dms.finance.*.enabled property, all on here
-          // (S3-F21 AC-S3-F21-001-01; EnableAllOptInRoutes)
-          "POST /api/finance/balance-references",
-          "GET /api/finance/billing-results/{resultId}",
-          "GET /api/finance/billing-results/{resultId}/history",
-          "POST /api/finance/billing-results/{resultId}/reopen",
-          "GET /api/finance/evidence/{evidenceId}",
-          "GET /api/finance/evidence/{evidenceId}/content",
-          "POST /api/finance/evidence",
-          "POST /api/finance/invoices/{invoiceId}/adjustments",
-          "GET /api/finance/invoices/{invoiceId}",
-          "GET /api/finance/invoices",
-          "GET /api/finance/invoices/{invoiceId}/adjustments",
-          "POST /api/finance/meters/{meterId}/assignments",
-          "GET /api/finance/meters/{meterId}/assignments",
-          "POST /api/finance/meters",
-          "GET /api/finance/meters",
-          "GET /api/finance/meters/{meterId}",
-          "GET /api/finance/meter-imports/{importId}",
-          "GET /api/finance/meter-imports/{importId}/rows",
-          "POST /api/finance/meter-imports/{importId}/accept",
-          "POST /api/finance/meter-imports",
-          "POST /api/finance/meter-imports/{importId}/resubmissions",
-          "POST /api/finance/meter-replacements",
-          "GET /api/finance/readings",
-          "GET /api/finance/readings/{readingId}/history",
-          "POST /api/finance/readings/{readingId}/corrections",
-          "GET /api/finance/utility-tariffs",
-          "GET /api/finance/utility-tariffs/{tariffId}",
-          "GET /api/finance/utility-tariffs/{tariffId}/history",
-          "POST /api/finance/utility-tariffs",
-          "POST /api/finance/utility-tariffs/{tariffId}/amendments");
+          "POST /api/room-assignments");
 
   @Test
   @Tag("AC-S1-F01-003-06")
@@ -370,7 +344,12 @@ class OpenApiContentIT extends PostgresIT {
         JsonNode op = entry.getValue();
         boolean open = op.path("x-dms-public").asBoolean(false);
         if (path.getKey().startsWith("/api/finance/") && !path.getKey().contains("debt-report")) {
-          if (!op.path("x-dms-opt-in").asText().startsWith("dms.finance.")) {
+          boolean named = op.path("x-dms-opt-in").asText().startsWith("dms.finance.");
+          if (ALWAYS_ON_FINANCE.matcher(path.getKey()).find()) {
+            if (named) {
+              problems.add(id + ": x-dms-opt-in on a route without a property");
+            }
+          } else if (!named) {
             problems.add(id + ": no x-dms-opt-in");
           } else {
             optIn++;
@@ -385,7 +364,7 @@ class OpenApiContentIT extends PostgresIT {
       }
     }
     assertThat(problems).isEmpty();
-    assertThat(optIn).isEqualTo(30);
+    assertThat(optIn).isEqualTo(33);
   }
 
   /**

@@ -56,8 +56,7 @@ public class OpenApiDocumentationCustomizer {
       String[] names = condition.name().length > 0 ? condition.name() : condition.value();
       String property = String.join(", ", names);
       operation.addExtension(OPT_IN, property);
-      String note =
-          "Off by default: served only when `" + property + "=" + condition.havingValue() + "`.";
+      String note = "Served only when `" + property + "=" + condition.havingValue() + "`.";
       operation.setDescription(
           operation.getDescription() == null || operation.getDescription().isBlank()
               ? note

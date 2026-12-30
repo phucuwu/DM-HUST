@@ -20,7 +20,7 @@ ERD version 3 is the current data model of the HUST Dormitory Management System:
 
 <!-- BEGIN GENERATED: tools/docs/erd.py -->
 
-Tables: 69. Foreign keys: 131. Modules: platform 2, identity 9, student 3, housing 8, application 9, accommodation 10, finance 24, notification 4.
+Tables: 83. Foreign keys: 164. Modules: platform 2, identity 9, student 3, housing 8, application 9, accommodation 10, finance 38, notification 4.
 
 ### Module dependencies (a foreign key from a table of one module to another)
 
@@ -626,12 +626,16 @@ erDiagram
   user_account ||--o{ room_assignment : "updated_by"
 ```
 
-### Module `finance` (24 tables)
+### Module `finance` (38 tables)
 
 Tables of other modules referenced here (shown without columns): `room`, `room_type`, `student`, `user_account`.
 
 ```mermaid
 erDiagram
+  finance_active_receipt_posting {
+    uuid action_id FK, UK
+    uuid receipt_id PK, FK
+  }
   finance_adjustment {
     uuid actor FK
     numeric amount
@@ -642,6 +646,38 @@ erDiagram
     varchar reason
     date service_period
     uuid source_correction_identity FK, UK
+  }
+  finance_bank_receipt {
+    bytea bank_extract
+    text canonical_bank_id UK
+    numeric credited_amount_vnd
+    uuid id PK
+    timestamptz received_at
+    date received_date
+    uuid receiving_account_id FK, UK
+    timestamptz verified_at
+    uuid verified_by FK
+  }
+  finance_billing_batch {
+    varchar batch_revision
+    date billing_month
+    uuid id PK
+    timestamptz prepared_at
+    uuid prepared_by FK
+    uuid request_actor FK, UK
+    uuid request_id FK, UK
+    varchar request_operation FK, UK
+    varchar request_resource FK, UK
+    int4 selected_count
+  }
+  finance_billing_batch_case {
+    uuid batch_id PK, FK, UK
+    bool preserved_completed
+    uuid result_id FK, UK
+    int8 result_revision FK
+    uuid result_revision_id FK
+    varchar state_at_prepare FK
+    uuid student_account_id PK, FK
   }
   finance_evidence {
     uuid actor_id FK
@@ -792,6 +828,50 @@ erDiagram
     varchar stream UK
     varchar type UK
   }
+  finance_payment_claim {
+    uuid id PK, FK, UK
+    uuid invoice_id FK, UK
+    uuid prior_claim_id FK
+    numeric reported_amount_vnd
+    date reported_date
+    text reported_reference
+    timestamptz submitted_at
+  }
+  finance_payment_claim_decision {
+    uuid claim_id PK, FK
+    timestamptz decided_at
+    uuid decided_by FK
+    text permitted_reason
+    varchar status
+  }
+  finance_payment_claim_evidence {
+    bytea content
+    varchar content_type
+    uuid id PK
+  }
+  finance_payment_posting_action {
+    uuid actor_id FK
+    numeric amount_vnd
+    uuid claim_id FK
+    uuid corrects_action_id FK
+    varchar expected_receipt_revision
+    uuid id PK, UK
+    uuid invoice_id FK
+    varchar kind
+    int8 ledger_revision
+    timestamptz posted_at
+    text reason
+    uuid receipt_id FK, UK
+    uuid source_invoice_id FK
+    uuid target_invoice_id FK
+  }
+  finance_payment_receipt {
+    numeric amount_vnd
+    uuid id PK
+    timestamptz recorded_at
+    uuid recorded_by FK
+    uuid student_account_id FK
+  }
   finance_publication_fence {
     int2 id PK
     int8 last_notice_position
@@ -820,6 +900,48 @@ erDiagram
     numeric register_value
     int8 revision UK
     uuid source_correction_id FK
+  }
+  finance_receipt_exception {
+    bytea bank_extract
+    text canonical_bank_id
+    uuid claim_id FK
+    numeric credited_amount
+    text credited_currency
+    uuid id PK
+    varchar kind
+    timestamptz opened_at
+    uuid opened_by FK
+    text reason
+    uuid receipt_id FK
+    timestamptz received_at
+    date received_date
+    uuid receiving_account_id FK
+  }
+  finance_receipt_exception_resolution {
+    uuid exception_id PK, FK
+    uuid receipt_id FK
+    timestamptz resolved_at
+    uuid resolved_by FK
+  }
+  finance_receiving_account {
+    text account_number UK
+    text bank UK
+    uuid id PK
+  }
+  finance_receiving_instruction_version {
+    uuid account_id FK
+    text beneficiary
+    timestamptz effective_from UK
+    uuid id PK
+    text reason
+    timestamptz recorded_at
+    uuid recorded_by FK
+  }
+  finance_receiving_qr {
+    bytea png
+    timestamptz recorded_at
+    uuid recorded_by FK
+    uuid version_id PK, FK
   }
   finance_request {
     uuid actor_id PK, FK
@@ -874,6 +996,10 @@ erDiagram
     uuid tariff_id FK, UK
     numeric unit_price
   }
+  finance_bank_receipt ||--o{ finance_active_receipt_posting : "receipt_id"
+  finance_bank_receipt ||--o{ finance_receipt_exception : "receipt_id"
+  finance_bank_receipt ||--o{ finance_receipt_exception_resolution : "receipt_id"
+  finance_billing_batch ||--o{ finance_billing_batch_case : "batch_id"
   finance_evidence ||--o{ finance_import : "source_reference"
   finance_evidence ||--o{ finance_meter : "evidence_revision"
   finance_evidence ||--o{ finance_meter_assignment : "evidence_reference"
@@ -886,6 +1012,9 @@ erDiagram
   finance_invoice ||--o{ finance_adjustment : "invoice_id"
   finance_invoice ||--o{ finance_invoice_line : "invoice_id"
   finance_invoice ||--o{ finance_ledger_event : "invoice_id"
+  finance_invoice ||--o{ finance_payment_claim : "invoice_id"
+  finance_invoice ||--o{ finance_payment_posting_action : "source_invoice_id"
+  finance_invoice ||--o{ finance_payment_posting_action : "target_invoice_id"
   finance_meter ||--o{ finance_meter_assignment : "meter_id,utility"
   finance_meter ||--o{ finance_meter_assignment_revision : "meter_id,utility"
   finance_meter ||--o{ finance_reading : "meter_id,unit"
@@ -894,12 +1023,27 @@ erDiagram
   finance_meter_assignment_revision ||--o{ finance_meter_assignment : "current_revision,id"
   finance_month_result ||--o{ finance_invoice : "month_result_id"
   finance_month_result ||--o{ finance_month_result_revision : "result_id"
+  finance_month_result_revision ||--o{ finance_billing_batch_case : "result_revision_id,result_id,result_revision,state_at_prepare"
   finance_month_result_revision ||--o{ finance_invoice : "basis_revision,month_result_id"
   finance_month_result_revision ||--o{ finance_month_result : "current_revision_id,id,revision,state"
   finance_outcome ||--o{ finance_outcome : "corrects_event_id"
+  finance_payment_claim ||--o{ finance_payment_claim : "invoice_id,prior_claim_id"
+  finance_payment_claim ||--o{ finance_payment_claim_decision : "claim_id"
+  finance_payment_claim ||--o{ finance_payment_posting_action : "invoice_id,claim_id"
+  finance_payment_claim ||--o{ finance_receipt_exception : "claim_id"
+  finance_payment_claim_evidence ||--o{ finance_payment_claim : "id"
+  finance_payment_posting_action ||--o{ finance_active_receipt_posting : "receipt_id,action_id"
+  finance_payment_posting_action ||--o{ finance_payment_posting_action : "receipt_id,corrects_action_id"
+  finance_payment_receipt ||--o{ finance_payment_posting_action : "receipt_id"
   finance_reading ||--o{ finance_reading_revision : "reading_id"
   finance_reading_revision ||--o{ finance_import_accepted_row : "reading_revision_id,reading_id"
   finance_reading_revision ||--o{ finance_reading : "current_revision,id"
+  finance_receipt_exception ||--o{ finance_receipt_exception_resolution : "exception_id"
+  finance_receiving_account ||--o{ finance_bank_receipt : "receiving_account_id"
+  finance_receiving_account ||--o{ finance_receipt_exception : "receiving_account_id"
+  finance_receiving_account ||--o{ finance_receiving_instruction_version : "account_id"
+  finance_receiving_instruction_version ||--o{ finance_receiving_qr : "version_id"
+  finance_request ||--o{ finance_billing_batch : "request_actor,request_operation,request_resource,request_id"
   finance_source_correction ||--o{ finance_adjustment : "source_correction_identity"
   finance_source_correction ||--o{ finance_meter_assignment_revision : "source_correction_id"
   finance_source_correction ||--o{ finance_month_result_revision : "source_correction_id"
@@ -912,10 +1056,14 @@ erDiagram
   room ||--o{ finance_meter_assignment_revision : "room_id"
   room ||--o{ finance_room_utility_guard : "room_id"
   room_type ||--o{ finance_invoice_line : "room_type_id"
+  student ||--o{ finance_billing_batch_case : "student_account_id"
   student ||--o{ finance_month_result : "student_account_id"
+  student ||--o{ finance_payment_receipt : "student_account_id"
   student ||--o{ finance_student_guard : "student_account_id"
   student ||--o{ finance_student_month_guard : "student_account_id"
   user_account ||--o{ finance_adjustment : "actor"
+  user_account ||--o{ finance_bank_receipt : "verified_by"
+  user_account ||--o{ finance_billing_batch : "prepared_by"
   user_account ||--o{ finance_evidence : "actor_id"
   user_account ||--o{ finance_import : "accepted_by"
   user_account ||--o{ finance_import : "actor"
@@ -924,7 +1072,14 @@ erDiagram
   user_account ||--o{ finance_month_result_revision : "actor_id"
   user_account ||--o{ finance_outcome : "owner"
   user_account ||--o{ finance_outcome : "recipient"
+  user_account ||--o{ finance_payment_claim_decision : "decided_by"
+  user_account ||--o{ finance_payment_posting_action : "actor_id"
+  user_account ||--o{ finance_payment_receipt : "recorded_by"
   user_account ||--o{ finance_reading_revision : "actor_id"
+  user_account ||--o{ finance_receipt_exception : "opened_by"
+  user_account ||--o{ finance_receipt_exception_resolution : "resolved_by"
+  user_account ||--o{ finance_receiving_instruction_version : "recorded_by"
+  user_account ||--o{ finance_receiving_qr : "recorded_by"
   user_account ||--o{ finance_request : "actor_id"
   user_account ||--o{ finance_source_correction : "actor_id"
   user_account ||--o{ finance_tariff : "actor"

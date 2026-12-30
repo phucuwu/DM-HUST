@@ -310,6 +310,133 @@
         } ]
       }
     },
+    "/api/finance/receiving-instructions/{versionId}/qr" : {
+      "put" : {
+        "tags" : [ "static-transfer-instructions-controller" ],
+        "operationId" : "attachReceivingQr",
+        "parameters" : [ {
+          "name" : "X-XSRF-TOKEN",
+          "in" : "header",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "versionId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReceivingQrUpload"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Associated QR or original command result",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReceivingQrAttachmentEnvelope"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid QR request or QR destination mismatch",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Authentication required",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Access forbidden",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Instruction version not found",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Association or replay conflict",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "413" : {
+            "description" : "QR file too large",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "415" : {
+            "description" : "Unsupported media",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Unexpected server error",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "dmsSession" : [ ]
+        } ]
+      }
+    },
     "/api/student-profiles/{accountId}/reject" : {
       "post" : {
         "tags" : [ "profile-review-controller" ],
@@ -1949,6 +2076,113 @@
         } ]
       }
     },
+    "/api/me/payment-claims/{id}/withdraw" : {
+      "post" : {
+        "tags" : [ "payment-claim-controller" ],
+        "operationId" : "withdrawMyClaim",
+        "parameters" : [ {
+          "name" : "X-XSRF-TOKEN",
+          "in" : "header",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/WithdrawPaymentClaim"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Claim result",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaymentClaimEnvelope"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid request",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Authentication required",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Access forbidden",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Resource not found",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflict",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Unexpected server error",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "dmsSession" : [ ]
+        } ]
+      }
+    },
     "/api/me/password" : {
       "post" : {
         "tags" : [ "me-controller" ],
@@ -2024,6 +2258,133 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "dmsSession" : [ ]
+        } ]
+      }
+    },
+    "/api/me/invoices/{id}/payment-claims" : {
+      "post" : {
+        "tags" : [ "payment-claim-controller" ],
+        "operationId" : "submitPaymentClaim",
+        "parameters" : [ {
+          "name" : "X-XSRF-TOKEN",
+          "in" : "header",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SubmitPaymentClaim"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Claim result",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaymentClaimEnvelope"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid request",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Authentication required",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Access forbidden",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Resource not found",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflict",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "413" : {
+            "description" : "Evidence too large",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "415" : {
+            "description" : "Unsupported media type",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Unexpected server error",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -2456,7 +2817,7 @@
       "get" : {
         "tags" : [ "finance-tariff-controller" ],
         "summary" : "Read Finance utility tariff schedules",
-        "description" : "Off by default: served only when `dms.finance.tariff-read-api.enabled=true`.",
+        "description" : "Served only when `dms.finance.tariff-read-api.enabled=true`.",
         "operationId" : "listFinanceTariffs",
         "parameters" : [ {
           "name" : "page",
@@ -2574,7 +2935,7 @@
       "post" : {
         "tags" : [ "finance-tariff-controller" ],
         "summary" : "Schedule an assignment-scoped utility tariff",
-        "description" : "UTF-8 JSON at most5MiB, preflight before IO, fresh locked Finance authorization after IO.\n\nOff by default: served only when `dms.finance.tariff-read-api.enabled=true`.",
+        "description" : "UTF-8 JSON at most5MiB, preflight before IO, fresh locked Finance authorization after IO.\n\nServed only when `dms.finance.tariff-read-api.enabled=true`.",
         "operationId" : "postTariff5",
         "requestBody" : {
           "content" : {
@@ -2668,7 +3029,7 @@
       "post" : {
         "tags" : [ "finance-tariff-controller" ],
         "summary" : "Amend or cancel a future unused tariff",
-        "description" : "Bounded UTF-8 JSON with preflight before IO and fresh locked authorization before parsing. Historical correction remains unavailable and returns409 TARIFF_CONFLICT.\n\nOff by default: served only when `dms.finance.tariff-read-api.enabled=true`.",
+        "description" : "Bounded UTF-8 JSON with preflight before IO and fresh locked authorization before parsing. Historical correction remains unavailable and returns409 TARIFF_CONFLICT.\n\nServed only when `dms.finance.tariff-read-api.enabled=true`.",
         "operationId" : "amendFinanceTariff",
         "parameters" : [ {
           "name" : "tariffId",
@@ -2766,11 +3127,396 @@
         "x-dms-opt-in" : "dms.finance.tariff-read-api.enabled"
       }
     },
+    "/api/finance/receiving-instructions" : {
+      "get" : {
+        "tags" : [ "finance-receiving-instructions-controller" ],
+        "operationId" : "listInstructionHistory",
+        "parameters" : [ {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 20,
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        }, {
+          "name" : "sort",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "effectiveFrom,desc",
+            "enum" : [ "effectiveFrom,asc", "effectiveFrom,desc", "id,asc", "id,desc" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Receiving instruction history page",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FinanceReceivingAccountPageEnvelope"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid query",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Authentication required",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Access forbidden",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Unexpected server error",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "dmsSession" : [ ]
+        } ]
+      },
+      "post" : {
+        "tags" : [ "finance-receiving-instructions-controller" ],
+        "operationId" : "changeReceivingInstructions",
+        "parameters" : [ {
+          "name" : "X-XSRF-TOKEN",
+          "in" : "header",
+          "description" : "Raw value of XSRF-TOKEN cookie",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FinanceSetReceivingAccount"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Receiving instruction version or original command result",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FinanceReceivingAccountEnvelope"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid request",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Authentication required",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Access forbidden",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Version or replay conflict",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Unexpected server error",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "dmsSession" : [ ]
+        } ]
+      }
+    },
+    "/api/finance/receipt-exceptions" : {
+      "get" : {
+        "tags" : [ "finance-receipt-review-controller" ],
+        "operationId" : "listOpenExceptions",
+        "parameters" : [ {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 20,
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        }, {
+          "name" : "sort",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "openedAt,desc",
+            "enum" : [ "openedAt,asc", "openedAt,desc", "id,asc", "id,desc" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Open receipt exceptions",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FinanceReceiptExceptionPageEnvelope"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid request",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Authentication required",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Access forbidden",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Unexpected server error",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "dmsSession" : [ ]
+        } ]
+      },
+      "post" : {
+        "tags" : [ "finance-receipt-review-controller" ],
+        "operationId" : "registerReceiptException",
+        "parameters" : [ {
+          "name" : "X-XSRF-TOKEN",
+          "in" : "header",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ExceptionForm"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Retained receipt exception",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FinanceReceiptExceptionEnvelope"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid request",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Authentication required",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Access forbidden",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Resource not found",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflict",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "413" : {
+            "description" : "Bank extract too large",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "415" : {
+            "description" : "Unsupported media type",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Unexpected server error",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "dmsSession" : [ ]
+        } ]
+      }
+    },
     "/api/finance/readings/{readingId}/corrections" : {
       "post" : {
         "tags" : [ "finance-reading-correction-controller" ],
         "summary" : "Correct an accepted reading and apply its financial effects atomically",
-        "description" : "Off by default: served only when `dms.finance.reading-correction-api.enabled=true`.",
+        "description" : "Served only when `dms.finance.reading-correction-api.enabled=true`.",
         "operationId" : "correctFinanceReading",
         "parameters" : [ {
           "name" : "readingId",
@@ -2869,11 +3615,379 @@
         "x-dms-opt-in" : "dms.finance.reading-correction-api.enabled"
       }
     },
+    "/api/finance/postings/{id}/correct" : {
+      "post" : {
+        "tags" : [ "finance-posting-correction-controller" ],
+        "operationId" : "correctPosting",
+        "parameters" : [ {
+          "name" : "X-XSRF-TOKEN",
+          "in" : "header",
+          "description" : "Raw value of XSRF-TOKEN cookie",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Correct"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Complete result, including exact command replay",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CorrectionResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid request",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Authentication required",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Access forbidden",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Posting not found",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Posting state or replay conflict",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Unexpected server error",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Authoritative Finance data unavailable",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "dmsSession" : [ ]
+        } ]
+      }
+    },
+    "/api/finance/payment-claims/{id}/reject" : {
+      "post" : {
+        "tags" : [ "finance-claim-decision-controller" ],
+        "operationId" : "rejectClaim",
+        "parameters" : [ {
+          "name" : "X-XSRF-TOKEN",
+          "in" : "header",
+          "description" : "Raw value of XSRF-TOKEN cookie",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RejectPaymentClaim"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Rejected claim or original command result",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FinancePaymentClaimDecisionEnvelope"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid request",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Authentication required",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Access forbidden",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Claim not found",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Claim state or replay conflict",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Unexpected server error",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "dmsSession" : [ ]
+        } ]
+      }
+    },
+    "/api/finance/payment-claims/{id}/confirm" : {
+      "post" : {
+        "tags" : [ "finance-receipt-review-controller" ],
+        "operationId" : "confirmReceipt",
+        "parameters" : [ {
+          "name" : "X-XSRF-TOKEN",
+          "in" : "header",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StoredProof"
+              }
+            },
+            "multipart/form-data" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ConfirmForm"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Claim decision and posting reference",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FinanceReceiptDecisionEnvelope"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid request",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Authentication required",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Access forbidden",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Resource not found",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflict",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "413" : {
+            "description" : "Bank extract too large",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "415" : {
+            "description" : "Unsupported media type",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Unexpected server error",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Authoritative Finance data unavailable",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "dmsSession" : [ ]
+        } ]
+      }
+    },
     "/api/finance/meters" : {
       "get" : {
         "tags" : [ "finance-meter-controller" ],
         "summary" : "Read the Finance meter directory",
-        "description" : "Off by default: served only when `dms.finance.meter-read-api.enabled=true`.",
+        "description" : "Served only when `dms.finance.meter-read-api.enabled=true`.",
         "operationId" : "listFinanceMeters",
         "parameters" : [ {
           "name" : "page",
@@ -2962,7 +4076,7 @@
       "post" : {
         "tags" : [ "finance-meter-controller" ],
         "summary" : "Create a Finance meter with an original request identity",
-        "description" : "Off by default: served only when `dms.finance.meter-read-api.enabled=true`.",
+        "description" : "Served only when `dms.finance.meter-read-api.enabled=true`.",
         "operationId" : "createFinanceMeter",
         "requestBody" : {
           "content" : {
@@ -3036,7 +4150,7 @@
       "get" : {
         "tags" : [ "finance-meter-controller" ],
         "summary" : "Read a meter's effective assignments",
-        "description" : "Off by default: served only when `dms.finance.meter-read-api.enabled=true`.",
+        "description" : "Served only when `dms.finance.meter-read-api.enabled=true`.",
         "operationId" : "listFinanceMeterAssignments",
         "parameters" : [ {
           "name" : "meterId",
@@ -3134,7 +4248,7 @@
       "post" : {
         "tags" : [ "finance-meter-assignment-controller" ],
         "summary" : "Assign a meter to a room for an effective interval",
-        "description" : "Off by default: served only when `dms.finance.assignment-api.enabled=true`.",
+        "description" : "Served only when `dms.finance.assignment-api.enabled=true`.",
         "operationId" : "assignFinanceMeter",
         "parameters" : [ {
           "name" : "meterId",
@@ -3236,7 +4350,7 @@
       "post" : {
         "tags" : [ "finance-meter-replacement-controller" ],
         "summary" : "Replace an assigned room meter using retained boundary evidence",
-        "description" : "Off by default: served only when `dms.finance.meter-replacement-api.enabled=true`.",
+        "description" : "Served only when `dms.finance.meter-replacement-api.enabled=true`.",
         "operationId" : "replaceFinanceMeter",
         "requestBody" : {
           "content" : {
@@ -3330,7 +4444,7 @@
       "post" : {
         "tags" : [ "finance-meter-import-controller" ],
         "summary" : "Validate and retain the complete staged source",
-        "description" : "Off by default: served only when `dms.finance.import-read-api.enabled=true`.",
+        "description" : "Served only when `dms.finance.import-read-api.enabled=true`.",
         "operationId" : "createFinanceImport",
         "requestBody" : {
           "content" : {
@@ -3414,7 +4528,7 @@
       "post" : {
         "tags" : [ "finance-meter-import-controller" ],
         "summary" : "Retain a corrected complete source linked to its original import",
-        "description" : "Off by default: served only when `dms.finance.import-read-api.enabled=true`.",
+        "description" : "Served only when `dms.finance.import-read-api.enabled=true`.",
         "operationId" : "resubmitFinanceImport",
         "parameters" : [ {
           "name" : "importId",
@@ -3506,7 +4620,7 @@
       "post" : {
         "tags" : [ "finance-meter-import-controller" ],
         "summary" : "Accept the entire validated source atomically",
-        "description" : "Off by default: served only when `dms.finance.import-read-api.enabled=true`.",
+        "description" : "Served only when `dms.finance.import-read-api.enabled=true`.",
         "operationId" : "postImport4",
         "parameters" : [ {
           "name" : "importId",
@@ -3598,7 +4712,7 @@
       "get" : {
         "tags" : [ "finance-invoice-controller" ],
         "summary" : "Read posted adjustments at one retained financial cut",
-        "description" : "Off by default: served only when `dms.finance.reference-api.enabled, dms.finance.adjustment-read-api.enabled=true`.",
+        "description" : "Served only when `dms.finance.reference-api.enabled, dms.finance.adjustment-read-api.enabled=true`.",
         "operationId" : "listFinanceInvoiceAdjustments",
         "parameters" : [ {
           "name" : "invoiceId",
@@ -3716,7 +4830,7 @@
       "post" : {
         "tags" : [ "finance-invoice-adjustment-controller" ],
         "summary" : "Post the server-recalculated, reasoned adjustment linked to a source correction",
-        "description" : "Off by default: served only when `dms.finance.adjustment-write-api.enabled=true`.",
+        "description" : "Served only when `dms.finance.adjustment-write-api.enabled=true`.",
         "operationId" : "postFinanceInvoiceAdjustment",
         "parameters" : [ {
           "name" : "invoiceId",
@@ -3819,7 +4933,7 @@
       "post" : {
         "tags" : [ "finance-evidence-controller" ],
         "summary" : "Store a bounded private UTF-8 artifact",
-        "description" : "Off by default: served only when `dms.finance.evidence-api.enabled=true`.",
+        "description" : "Served only when `dms.finance.evidence-api.enabled=true`.",
         "operationId" : "uploadFinanceEvidence",
         "parameters" : [ {
           "name" : "X-XSRF-TOKEN",
@@ -3951,7 +5065,7 @@
       "post" : {
         "tags" : [ "finance-billing-result-reopen-controller" ],
         "summary" : "Reopen a completed month result, keeping its original basis",
-        "description" : "Off by default: served only when `dms.finance.result-reopen-api.enabled=true`.",
+        "description" : "Served only when `dms.finance.result-reopen-api.enabled=true`.",
         "operationId" : "reopenFinanceMonthResult",
         "parameters" : [ {
           "name" : "resultId",
@@ -4050,11 +5164,208 @@
         "x-dms-opt-in" : "dms.finance.result-reopen-api.enabled"
       }
     },
+    "/api/finance/billing-batches" : {
+      "post" : {
+        "tags" : [ "finance-billing-batch-controller" ],
+        "summary" : "Prepare a selected billing month from server facts",
+        "description" : "Served only when `dms.finance.billing-batch-api.enabled=true`.",
+        "operationId" : "prepareFinanceBillingBatch",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FinanceBillingBatchCreate"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Prepared batch, or the original batch of a request replay",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FinanceBillingBatchEnvelope"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "IDEMPOTENCY_CONFLICT or CONCURRENT_RETRY",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "VALIDATION_FAILED",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "AUTH_REQUIRED",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "FORBIDDEN or CSRF_INVALID",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "NOT_FOUND",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "INTERNAL_ERROR",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "dmsSession" : [ ]
+        } ],
+        "x-dms-opt-in" : "dms.finance.billing-batch-api.enabled"
+      }
+    },
+    "/api/finance/billing-batches/{batchId}/issue" : {
+      "post" : {
+        "tags" : [ "finance-billing-batch-controller" ],
+        "summary" : "Issue every selected case of a prepared batch, or none",
+        "description" : "Served only when `dms.finance.billing-batch-api.enabled=true`.",
+        "operationId" : "issueFinanceBillingBatch",
+        "parameters" : [ {
+          "name" : "batchId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FinanceBillingBatchIssue"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Issued batch, or the original outcome of a request replay",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FinanceBillingBatchIssueEnvelope"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "BILLING_BATCH_NOT_READY, REVISION_CONFLICT, IDEMPOTENCY_CONFLICT or CONCURRENT_RETRY",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "VALIDATION_FAILED",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "AUTH_REQUIRED",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "FORBIDDEN or CSRF_INVALID",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "NOT_FOUND",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "INTERNAL_ERROR",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "dmsSession" : [ ]
+        } ],
+        "x-dms-opt-in" : "dms.finance.billing-batch-api.enabled"
+      }
+    },
     "/api/finance/balance-references" : {
       "post" : {
         "tags" : [ "finance-balance-reference-controller" ],
         "summary" : "Retain the actual committed cut for subsequent Finance reads",
-        "description" : "Off by default: served only when `dms.finance.reference-api.enabled=true`.",
+        "description" : "Served only when `dms.finance.reference-api.enabled=true`.",
         "operationId" : "captureFinanceReference",
         "requestBody" : {
           "content" : {
@@ -6817,6 +8128,239 @@
         } ]
       }
     },
+    "/api/me/payment-claims/{id}/evidence" : {
+      "get" : {
+        "tags" : [ "payment-claim-controller" ],
+        "operationId" : "readMyClaimEvidence",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Private download",
+            "content" : {
+              "image/jpeg" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              },
+              "image/png" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              },
+              "application/pdf" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid request",
+            "content" : {
+              "image/jpeg" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              },
+              "image/png" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              },
+              "application/pdf" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Authentication required",
+            "content" : {
+              "image/jpeg" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              },
+              "image/png" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              },
+              "application/pdf" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Access forbidden",
+            "content" : {
+              "image/jpeg" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              },
+              "image/png" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              },
+              "application/pdf" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Resource not found",
+            "content" : {
+              "image/jpeg" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              },
+              "image/png" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              },
+              "application/pdf" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Unexpected server error",
+            "content" : {
+              "image/jpeg" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              },
+              "image/png" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              },
+              "application/pdf" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "dmsSession" : [ ]
+        } ]
+      }
+    },
+    "/api/me/payment-actions/{actionId}/invoices" : {
+      "get" : {
+        "tags" : [ "student-payment-history-controller" ],
+        "operationId" : "readMyPaymentActionInvoices",
+        "parameters" : [ {
+          "name" : "actionId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Owned invoice effects",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StudentInvoiceEffectsEnvelope"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid invoice reference",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Authentication required",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Active approved student required",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Invoice not found",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Unexpected server error",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Authoritative invoice history unavailable",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "dmsSession" : [ ]
+        } ]
+      }
+    },
     "/api/me/notices" : {
       "get" : {
         "tags" : [ "notice-controller" ],
@@ -6837,6 +8381,295 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "dmsSession" : [ ]
+        } ]
+      }
+    },
+    "/api/me/invoices" : {
+      "get" : {
+        "tags" : [ "student-payment-history-controller" ],
+        "operationId" : "listMyInvoices",
+        "parameters" : [ {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 20,
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        }, {
+          "name" : "sort",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "issuedAt,desc",
+            "enum" : [ "issuedAt,asc", "issuedAt,desc", "id,asc", "id,desc" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Owned invoice page",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StudentInvoicePageEnvelope"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid query",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Authentication required",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Active approved student required",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Unexpected server error",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Authoritative balance unavailable",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "dmsSession" : [ ]
+        } ]
+      }
+    },
+    "/api/me/invoices/{id}" : {
+      "get" : {
+        "tags" : [ "student-payment-history-controller" ],
+        "operationId" : "readMyInvoice",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Owned invoice with payment history",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DetailResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid invoice reference",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Authentication required",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Active approved student required",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Invoice not found",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Unexpected server error",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Authoritative invoice history unavailable",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "dmsSession" : [ ]
+        } ]
+      }
+    },
+    "/api/me/invoices/{id}/transfer-instructions" : {
+      "get" : {
+        "tags" : [ "static-transfer-instructions-controller" ],
+        "operationId" : "readMyInstructions",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Current owned transfer instructions",
+            "headers" : {
+              "Cache-Control" : {
+                "style" : "simple",
+                "schema" : {
+                  "type" : "string",
+                  "enum" : [ "no-store" ]
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StudentTransferInstructionsEnvelope"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid invoice reference",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Authentication required",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Access forbidden",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Owned invoice not found",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Unexpected server error",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Authoritative balance unavailable",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -6953,7 +8786,7 @@
       "get" : {
         "tags" : [ "finance-tariff-controller" ],
         "summary" : "Read a current tariff with explicit cancellation state",
-        "description" : "Off by default: served only when `dms.finance.tariff-read-api.enabled=true`.",
+        "description" : "Served only when `dms.finance.tariff-read-api.enabled=true`.",
         "operationId" : "readFinanceTariff",
         "parameters" : [ {
           "name" : "tariffId",
@@ -7035,7 +8868,7 @@
       "get" : {
         "tags" : [ "finance-tariff-controller" ],
         "summary" : "Read immutable tariff revisions",
-        "description" : "Off by default: served only when `dms.finance.tariff-read-api.enabled=true`.",
+        "description" : "Served only when `dms.finance.tariff-read-api.enabled=true`.",
         "operationId" : "readFinanceTariffHistory",
         "parameters" : [ {
           "name" : "tariffId",
@@ -7132,11 +8965,112 @@
         "x-dms-opt-in" : "dms.finance.tariff-read-api.enabled"
       }
     },
+    "/api/finance/receipts/{id}/bank-evidence" : {
+      "get" : {
+        "tags" : [ "finance-receipt-review-controller" ],
+        "operationId" : "readBankExtract",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Private bank extract",
+            "headers" : {
+              "Cache-Control" : {
+                "style" : "simple",
+                "schema" : {
+                  "type" : "string"
+                }
+              },
+              "X-Content-Type-Options" : {
+                "style" : "simple",
+                "schema" : {
+                  "type" : "string"
+                }
+              },
+              "Content-Disposition" : {
+                "style" : "simple",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/pdf" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid request",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Authentication required",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Access forbidden",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Resource not found",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Unexpected server error",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "dmsSession" : [ ]
+        } ]
+      }
+    },
     "/api/finance/readings" : {
       "get" : {
         "tags" : [ "finance-reading-controller" ],
         "summary" : "Read current accepted reading revisions",
-        "description" : "Off by default: served only when `dms.finance.reading-read-api.enabled=true`.",
+        "description" : "Served only when `dms.finance.reading-read-api.enabled=true`.",
         "operationId" : "listFinanceReadings",
         "parameters" : [ {
           "name" : "page",
@@ -7265,7 +9199,7 @@
       "get" : {
         "tags" : [ "finance-reading-controller" ],
         "summary" : "Read immutable reading revisions and retained reasons",
-        "description" : "Off by default: served only when `dms.finance.reading-read-api.enabled=true`.",
+        "description" : "Served only when `dms.finance.reading-read-api.enabled=true`.",
         "operationId" : "readFinanceReadingHistory",
         "parameters" : [ {
           "name" : "readingId",
@@ -7362,11 +9296,216 @@
         "x-dms-opt-in" : "dms.finance.reading-read-api.enabled"
       }
     },
+    "/api/finance/payment-claims" : {
+      "get" : {
+        "tags" : [ "finance-payment-claim-review-controller" ],
+        "operationId" : "listPendingClaims",
+        "parameters" : [ {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 20,
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        }, {
+          "name" : "sort",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "submittedAt,desc",
+            "enum" : [ "submittedAt,asc", "submittedAt,desc", "id,asc", "id,desc" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Pending claim page",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FinancePaymentClaimQueueEnvelope"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid query",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Authentication required",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Access forbidden",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Unexpected server error",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "dmsSession" : [ ]
+        } ]
+      }
+    },
+    "/api/finance/payment-claims/{id}/evidence" : {
+      "get" : {
+        "tags" : [ "finance-payment-claim-review-controller" ],
+        "operationId" : "readSubmittedEvidence",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Private download",
+            "headers" : {
+              "Cache-Control" : {
+                "style" : "simple",
+                "schema" : {
+                  "type" : "object",
+                  "enum" : [ "no-store" ]
+                }
+              },
+              "X-Content-Type-Options" : {
+                "style" : "simple",
+                "schema" : {
+                  "type" : "object",
+                  "enum" : [ "nosniff" ]
+                }
+              },
+              "Content-Disposition" : {
+                "style" : "simple",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "image/jpeg" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              },
+              "image/png" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              },
+              "application/pdf" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid request",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Authentication required",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Access forbidden",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Resource not found",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Unexpected server error",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "dmsSession" : [ ]
+        } ]
+      }
+    },
     "/api/finance/meters/{meterId}" : {
       "get" : {
         "tags" : [ "finance-meter-controller" ],
         "summary" : "Read one Finance meter",
-        "description" : "Off by default: served only when `dms.finance.meter-read-api.enabled=true`.",
+        "description" : "Served only when `dms.finance.meter-read-api.enabled=true`.",
         "operationId" : "getFinanceMeter",
         "parameters" : [ {
           "name" : "meterId",
@@ -7439,7 +9578,7 @@
       "get" : {
         "tags" : [ "finance-meter-import-controller" ],
         "summary" : "Read the whole-file diagnostic summary",
-        "description" : "Off by default: served only when `dms.finance.import-read-api.enabled=true`.",
+        "description" : "Served only when `dms.finance.import-read-api.enabled=true`.",
         "operationId" : "getFinanceMeterImport",
         "parameters" : [ {
           "name" : "importId",
@@ -7511,7 +9650,7 @@
       "get" : {
         "tags" : [ "finance-meter-import-controller" ],
         "summary" : "Read stored row diagnostics in source order",
-        "description" : "Off by default: served only when `dms.finance.import-read-api.enabled=true`.",
+        "description" : "Served only when `dms.finance.import-read-api.enabled=true`.",
         "operationId" : "listFinanceMeterImportRows",
         "parameters" : [ {
           "name" : "importId",
@@ -7603,7 +9742,7 @@
       "get" : {
         "tags" : [ "finance-invoice-controller" ],
         "summary" : "Read a stable invoice page with retained financial reference",
-        "description" : "Off by default: served only when `dms.finance.reference-api.enabled, dms.finance.adjustment-read-api.enabled=true`.",
+        "description" : "Served only when `dms.finance.reference-api.enabled, dms.finance.adjustment-read-api.enabled=true`.",
         "operationId" : "listFinanceInvoices",
         "parameters" : [ {
           "name" : "page",
@@ -7730,7 +9869,7 @@
       "get" : {
         "tags" : [ "finance-invoice-controller" ],
         "summary" : "Read original invoice provenance and posted amounts at one financial cut",
-        "description" : "Off by default: served only when `dms.finance.reference-api.enabled, dms.finance.adjustment-read-api.enabled=true`.",
+        "description" : "Served only when `dms.finance.reference-api.enabled, dms.finance.adjustment-read-api.enabled=true`.",
         "operationId" : "readFinanceInvoice",
         "parameters" : [ {
           "name" : "invoiceId",
@@ -7826,7 +9965,7 @@
       "get" : {
         "tags" : [ "finance-evidence-controller" ],
         "summary" : "Read private verified Finance evidence metadata",
-        "description" : "Off by default: served only when `dms.finance.evidence-api.enabled=true`.",
+        "description" : "Served only when `dms.finance.evidence-api.enabled=true`.",
         "operationId" : "getFinanceEvidence",
         "parameters" : [ {
           "name" : "evidenceId",
@@ -7908,7 +10047,7 @@
       "get" : {
         "tags" : [ "finance-evidence-controller" ],
         "summary" : "Download verified private evidence bytes",
-        "description" : "Off by default: served only when `dms.finance.evidence-api.enabled=true`.",
+        "description" : "Served only when `dms.finance.evidence-api.enabled=true`.",
         "operationId" : "downloadFinanceEvidence",
         "parameters" : [ {
           "name" : "evidenceId",
@@ -8006,7 +10145,7 @@
       "get" : {
         "tags" : [ "debt-report-controller" ],
         "summary" : "Debt report at a reference",
-        "description" : "Off by default: served only when `dms.notification.debt-report.enabled=true`.",
+        "description" : "Served only when `dms.notification.debt-report.enabled=true`.",
         "operationId" : "getDebtReport",
         "parameters" : [ {
           "name" : "reference",
@@ -8071,7 +10210,7 @@
       "get" : {
         "tags" : [ "debt-report-controller" ],
         "summary" : "Export a viewed debt report as CSV",
-        "description" : "Off by default: served only when `dms.notification.debt-report.enabled=true`.",
+        "description" : "Served only when `dms.notification.debt-report.enabled=true`.",
         "operationId" : "exportDebtReportCsv",
         "parameters" : [ {
           "name" : "reference",
@@ -8137,7 +10276,7 @@
       "get" : {
         "tags" : [ "finance-billing-result-controller" ],
         "summary" : "Read an actually recorded Finance month result",
-        "description" : "Off by default: served only when `dms.finance.result-read-api.enabled=true`.",
+        "description" : "Served only when `dms.finance.result-read-api.enabled=true`.",
         "operationId" : "readFinanceMonthResult",
         "parameters" : [ {
           "name" : "resultId",
@@ -8210,7 +10349,7 @@
       "get" : {
         "tags" : [ "finance-billing-result-controller" ],
         "summary" : "Read retained month-result revisions",
-        "description" : "Off by default: served only when `dms.finance.result-read-api.enabled=true`.",
+        "description" : "Served only when `dms.finance.result-read-api.enabled=true`.",
         "operationId" : "readFinanceMonthResultHistory",
         "parameters" : [ {
           "name" : "resultId",
@@ -8297,6 +10436,89 @@
           "dmsSession" : [ ]
         } ],
         "x-dms-opt-in" : "dms.finance.result-read-api.enabled"
+      }
+    },
+    "/api/finance/billing-batches/{batchId}" : {
+      "get" : {
+        "tags" : [ "finance-billing-batch-controller" ],
+        "summary" : "Read a prepared billing batch with its current results",
+        "description" : "Served only when `dms.finance.billing-batch-api.enabled=true`.",
+        "operationId" : "readFinanceBillingBatch",
+        "parameters" : [ {
+          "name" : "batchId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "400" : {
+            "description" : "VALIDATION_FAILED",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "AUTH_REQUIRED",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "FORBIDDEN or CSRF_INVALID",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "NOT_FOUND",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "INTERNAL_ERROR",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Retained batch",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FinanceBillingBatchEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "dmsSession" : [ ]
+        } ],
+        "x-dms-opt-in" : "dms.finance.billing-batch-api.enabled"
       }
     },
     "/api/enrollment-review" : {
@@ -9417,6 +11639,109 @@
         },
         "required" : [ "businessEmails" ]
       },
+      "ReceivingQrUpload" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "requestId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "qr" : {
+            "type" : "string",
+            "format" : "binary"
+          }
+        },
+        "required" : [ "qr", "requestId" ]
+      },
+      "ReceivingQrAttachment" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "versionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "associatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "mediaType" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "associatedAt", "mediaType", "versionId" ]
+      },
+      "ReceivingQrAttachmentEnvelope" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "success" : {
+            "type" : "boolean",
+            "enum" : [ "true" ]
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/ReceivingQrAttachment"
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "data", "message", "success" ]
+      },
+      "ApiError" : {
+        "description" : "What went wrong.",
+        "properties" : {
+          "code" : {
+            "type" : "string",
+            "description" : "Stable machine-readable code, for example VALIDATION_FAILED."
+          },
+          "message" : {
+            "type" : "string",
+            "description" : "Human-readable text; never SQL, a stack trace or a credential."
+          },
+          "details" : {
+            "type" : "array",
+            "description" : "One entry per invalid input field; empty when none applies.",
+            "items" : {
+              "$ref" : "#/components/schemas/FieldError"
+            }
+          }
+        }
+      },
+      "ApiErrorResponse" : {
+        "description" : "Error envelope of every ordinary JSON error.",
+        "properties" : {
+          "success" : {
+            "type" : "boolean",
+            "description" : "Always false on error."
+          },
+          "data" : {
+            "type" : "object",
+            "description" : "Always null on error."
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          }
+        }
+      },
+      "FieldError" : {
+        "description" : "One invalid input field.",
+        "properties" : {
+          "field" : {
+            "type" : "string",
+            "description" : "Name of the field or parameter."
+          },
+          "code" : {
+            "type" : "string",
+            "description" : "Machine-readable reason, for example NOT_BLANK."
+          },
+          "message" : {
+            "type" : "string",
+            "description" : "Human-readable reason."
+          }
+        }
+      },
       "RejectRequest" : {
         "type" : "object",
         "additionalProperties" : false,
@@ -9654,6 +11979,79 @@
           }
         }
       },
+      "PaymentClaimEnvelope" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "success" : {
+            "type" : "boolean",
+            "enum" : [ "true" ]
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/PaymentClaimResult"
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "data", "message", "success" ]
+      },
+      "PaymentClaimResult" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "invoiceId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "priorClaimId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "WITHDRAWN", "REJECTED", "CONFIRMED" ]
+          },
+          "submittedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "reportedDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "reportedAmountVnd" : {
+            "type" : "string",
+            "pattern" : "^[1-9][0-9]{0,27}$"
+          },
+          "reportedReference" : {
+            "type" : "string"
+          },
+          "decisionAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "permittedReason" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "decisionAt", "id", "invoiceId", "permittedReason", "priorClaimId", "reportedAmountVnd", "reportedDate", "reportedReference", "status", "submittedAt" ]
+      },
+      "WithdrawPaymentClaim" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "requestId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "requestId" ]
+      },
       "ChangePasswordRequest" : {
         "type" : "object",
         "additionalProperties" : false,
@@ -9671,6 +12069,37 @@
           }
         },
         "required" : [ "currentPassword", "newPassword" ]
+      },
+      "SubmitPaymentClaim" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "requestId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "reportedDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "reportedAmountVnd" : {
+            "type" : "string",
+            "pattern" : "^[1-9][0-9]{0,27}$"
+          },
+          "reportedReference" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "priorClaimId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "evidence" : {
+            "type" : "string",
+            "format" : "binary"
+          }
+        },
+        "required" : [ "evidence", "reportedAmountVnd", "reportedDate", "reportedReference", "requestId" ]
       },
       "SubmitApplicationRequest" : {
         "type" : "object",
@@ -9891,59 +12320,6 @@
         },
         "required" : [ "data", "message", "success" ]
       },
-      "ApiError" : {
-        "description" : "What went wrong.",
-        "properties" : {
-          "code" : {
-            "type" : "string",
-            "description" : "Stable machine-readable code, for example VALIDATION_FAILED."
-          },
-          "message" : {
-            "type" : "string",
-            "description" : "Human-readable text; never SQL, a stack trace or a credential."
-          },
-          "details" : {
-            "type" : "array",
-            "description" : "One entry per invalid input field; empty when none applies.",
-            "items" : {
-              "$ref" : "#/components/schemas/FieldError"
-            }
-          }
-        }
-      },
-      "ApiErrorResponse" : {
-        "description" : "Error envelope of every ordinary JSON error.",
-        "properties" : {
-          "success" : {
-            "type" : "boolean",
-            "description" : "Always false on error."
-          },
-          "data" : {
-            "type" : "object",
-            "description" : "Always null on error."
-          },
-          "error" : {
-            "$ref" : "#/components/schemas/ApiError"
-          }
-        }
-      },
-      "FieldError" : {
-        "description" : "One invalid input field.",
-        "properties" : {
-          "field" : {
-            "type" : "string",
-            "description" : "Name of the field or parameter."
-          },
-          "code" : {
-            "type" : "string",
-            "description" : "Machine-readable reason, for example NOT_BLANK."
-          },
-          "message" : {
-            "type" : "string",
-            "description" : "Human-readable reason."
-          }
-        }
-      },
       "FinanceTariffAmendmentInput" : {
         "type" : "object",
         "additionalProperties" : false,
@@ -9981,6 +12357,194 @@
           }
         },
         "required" : [ "action", "evidenceReference", "expectedRevision", "reason", "requestId", "sourceCorrectionId", "unitPrice" ]
+      },
+      "FinanceSetReceivingAccount" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "requestId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "bank" : {
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 1
+          },
+          "beneficiary" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "accountNumber" : {
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 1
+          },
+          "effectiveFrom" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "reason" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "expectedCurrentVersionId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "accountNumber", "bank", "beneficiary", "effectiveFrom", "expectedCurrentVersionId", "reason", "requestId" ]
+      },
+      "FinanceReceivingAccountEnvelope" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "success" : {
+            "type" : "boolean",
+            "enum" : [ "true" ]
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/FinanceReceivingAccountVersion"
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "data", "message", "success" ]
+      },
+      "FinanceReceivingAccountVersion" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "accountId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "bank" : {
+            "type" : "string"
+          },
+          "beneficiary" : {
+            "type" : "string"
+          },
+          "accountNumber" : {
+            "type" : "string"
+          },
+          "effectiveFrom" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "effectiveUntil" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "reason" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        },
+        "required" : [ "accountId", "accountNumber", "bank", "beneficiary", "effectiveFrom", "effectiveUntil", "id", "reason" ]
+      },
+      "ExceptionForm" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "requestId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "UNCLAIMED", "AMBIGUOUS", "SPLIT", "UNVERIFIED_ID", "UNVERIFIED_AMOUNT" ]
+          },
+          "reason" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "claimId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "receivingAccountId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "receivedDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "receivedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "canonicalBankId" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "creditedCurrency" : {
+            "type" : "string"
+          },
+          "creditedAmount" : {
+            "type" : "string",
+            "pattern" : "^[0-9]+(\\.[0-9]+)?$"
+          },
+          "bankExtract" : {
+            "type" : "string",
+            "format" : "binary"
+          }
+        },
+        "required" : [ "bankExtract", "kind", "reason", "requestId" ]
+      },
+      "FinanceReceiptException" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "openedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "UNCLAIMED", "AMBIGUOUS", "SPLIT", "UNVERIFIED_ID", "UNVERIFIED_AMOUNT", "REVERSED" ]
+          },
+          "receiptId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "reason" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "claimId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "claimId", "id", "kind", "openedAt", "reason", "receiptId" ]
+      },
+      "FinanceReceiptExceptionEnvelope" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "success" : {
+            "type" : "boolean",
+            "enum" : [ "true" ]
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/FinanceReceiptException"
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "data", "message", "success" ]
       },
       "FinanceReadingCorrectionCreate" : {
         "type" : "object",
@@ -10090,6 +12654,216 @@
           }
         },
         "required" : [ "id", "meterId", "observedAt", "readingId", "reason", "recordedAt", "registerValue", "revision", "sourceCorrectionId", "supersedesRevision", "unit" ]
+      },
+      "Correct" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "requestId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "reason" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "targetClaimId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "reason", "requestId" ]
+      },
+      "Correction" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "originalPostingId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "reversalPostingId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "correctedPostingId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "exceptionId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "receiptId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "recordedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "correctedPostingId", "exceptionId", "originalPostingId", "receiptId", "recordedAt", "reversalPostingId" ]
+      },
+      "CorrectionResponse" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "success" : {
+            "type" : "boolean",
+            "enum" : [ "true" ]
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/Correction"
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "data", "message", "success" ]
+      },
+      "RejectPaymentClaim" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "requestId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "reason" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        },
+        "required" : [ "reason", "requestId" ]
+      },
+      "FinancePaymentClaimDecision" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "claim" : {
+            "$ref" : "#/components/schemas/PaymentClaimResult"
+          },
+          "activePostingId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "receiptId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "activePostingId", "claim", "receiptId" ]
+      },
+      "FinancePaymentClaimDecisionEnvelope" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "success" : {
+            "type" : "boolean",
+            "enum" : [ "true" ]
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/FinancePaymentClaimDecision"
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "data", "message", "success" ]
+      },
+      "StoredProof" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "requestId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "exceptionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "exceptionId", "requestId" ]
+      },
+      "ConfirmForm" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "requestId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "exceptionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "receivingAccountId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "canonicalBankId" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "receivedDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "receivedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "creditedCurrency" : {
+            "type" : "string",
+            "enum" : [ "VND" ]
+          },
+          "creditedAmountVnd" : {
+            "type" : "string",
+            "pattern" : "^[1-9][0-9]{0,27}$"
+          },
+          "bankExtract" : {
+            "type" : "string",
+            "format" : "binary"
+          }
+        },
+        "required" : [ "bankExtract", "canonicalBankId", "creditedAmountVnd", "creditedCurrency", "receivedDate", "receivingAccountId", "requestId" ]
+      },
+      "FinanceReceiptDecision" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "claim" : {
+            "$ref" : "#/components/schemas/PaymentClaimResult"
+          },
+          "activePostingId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "receiptId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "activePostingId", "claim", "receiptId" ]
+      },
+      "FinanceReceiptDecisionEnvelope" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "success" : {
+            "type" : "boolean",
+            "enum" : [ "true" ]
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/FinanceReceiptDecision"
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "data", "message", "success" ]
       },
       "FinanceMeterCreate" : {
         "type" : "object",
@@ -10708,6 +13482,301 @@
         },
         "required" : [ "data", "message", "success" ]
       },
+      "FinanceBillingBatchCreate" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "billingMonth" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "studentAccountIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 250,
+            "minItems" : 1,
+            "uniqueItems" : true
+          },
+          "requestId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "billingMonth", "requestId", "studentAccountIds" ]
+      },
+      "FinanceBillingBatch" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "billingMonth" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "revision" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 1
+          },
+          "preparedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "stale" : {
+            "type" : "boolean"
+          },
+          "ready" : {
+            "type" : "boolean"
+          },
+          "cases" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FinanceBillingBatchCase"
+            }
+          }
+        },
+        "required" : [ "billingMonth", "cases", "id", "preparedAt", "ready", "revision", "stale" ]
+      },
+      "FinanceBillingBatchCase" : {
+        "type" : "object",
+        "properties" : {
+          "studentAccountId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "state" : {
+            "type" : "string",
+            "enum" : [ "PREVIEW", "NO_CHARGE", "ISSUED" ]
+          },
+          "complete" : {
+            "type" : "boolean"
+          },
+          "lines" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FinanceBillingLine"
+            }
+          },
+          "totalVnd" : {
+            "type" : [ "string", "null" ],
+            "pattern" : "^(?:0|[1-9][0-9]{0,27})$"
+          },
+          "reasons" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "complete", "lines", "reasons", "state", "studentAccountId", "totalVnd" ]
+      },
+      "FinanceBillingBatchEnvelope" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/FinanceBillingBatch"
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "data", "message", "success" ]
+      },
+      "FinanceBillingExactRational" : {
+        "type" : "object",
+        "properties" : {
+          "numerator" : {
+            "type" : "string"
+          },
+          "denominator" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "denominator", "numerator" ]
+      },
+      "FinanceBillingLine" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "roomId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "roomTypeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "serviceMonth" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "RENT", "ELECTRICITY", "WATER" ]
+          },
+          "amountVnd" : {
+            "type" : "string",
+            "pattern" : "^(?:0|[1-9][0-9]{0,27})$"
+          },
+          "sourceRevision" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 1
+          },
+          "calculation" : {
+            "$ref" : "#/components/schemas/FinanceBillingLineCalculation"
+          },
+          "sourceReferences" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FinanceBillingSourceReference"
+            }
+          }
+        },
+        "required" : [ "amountVnd", "calculation", "id", "kind", "roomId", "roomTypeId", "serviceMonth", "sourceReferences", "sourceRevision" ]
+      },
+      "FinanceBillingLineCalculation" : {
+        "type" : "object",
+        "properties" : {
+          "periodStart" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "periodEnd" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "unit" : {
+            "type" : "string",
+            "enum" : [ "resident-night", "kWh", "m3" ]
+          },
+          "quantity" : {
+            "type" : "string"
+          },
+          "unitRateVnd" : {
+            "type" : "string"
+          },
+          "residentBillableNights" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "actualMonthDays" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "roomBillableNights" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "roomConsumption" : {
+            "type" : [ "string", "null" ]
+          },
+          "roundedRoomChargeVnd" : {
+            "type" : [ "string", "null" ]
+          },
+          "exactAmountVnd" : {
+            "$ref" : "#/components/schemas/FinanceBillingExactRational"
+          },
+          "roundingAdjustmentVnd" : {
+            "type" : "string"
+          },
+          "roundingRuleVersion" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "actualMonthDays", "exactAmountVnd", "periodEnd", "periodStart", "quantity", "residentBillableNights", "roomBillableNights", "roomConsumption", "roundedRoomChargeVnd", "roundingAdjustmentVnd", "roundingRuleVersion", "unit", "unitRateVnd" ]
+      },
+      "FinanceBillingSourceReference" : {
+        "type" : "object",
+        "properties" : {
+          "kind" : {
+            "type" : "string"
+          },
+          "resourceId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "revision" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "kind", "resourceId", "revision" ]
+      },
+      "FinanceBillingBatchIssue" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "expectedRevision" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 1
+          },
+          "dueDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "requestId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "dueDate", "expectedRevision", "requestId" ]
+      },
+      "FinanceBillingBatchIssueEnvelope" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/FinanceBillingBatchIssueResult"
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "data", "message", "success" ]
+      },
+      "FinanceBillingBatchIssueResult" : {
+        "type" : "object",
+        "properties" : {
+          "batchId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "revision" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 1
+          },
+          "invoiceIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "noChargeResultIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          }
+        },
+        "required" : [ "batchId", "invoiceIds", "noChargeResultIds", "revision" ]
+      },
       "FinanceFinancialReferenceCreate" : {
         "type" : "object",
         "additionalProperties" : false,
@@ -11183,6 +14252,394 @@
           }
         }
       },
+      "StudentInvoiceEffect" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "invoiceId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "effect" : {
+            "type" : "string",
+            "enum" : [ "CREDITED", "REVERSED" ]
+          }
+        },
+        "required" : [ "effect", "invoiceId" ]
+      },
+      "StudentInvoiceEffectsEnvelope" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "success" : {
+            "type" : "boolean",
+            "enum" : [ "true" ]
+          },
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/StudentInvoiceEffect"
+            }
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "data", "message", "success" ]
+      },
+      "StudentInvoicePage" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/StudentInvoiceSummary"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64",
+            "minimum" : 0
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          }
+        },
+        "required" : [ "items", "page", "size", "totalElements", "totalPages" ]
+      },
+      "StudentInvoicePageEnvelope" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "success" : {
+            "type" : "boolean",
+            "enum" : [ "true" ]
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/StudentInvoicePage"
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "data", "message", "success" ]
+      },
+      "StudentInvoiceSummary" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "invoiceReference" : {
+            "type" : "string"
+          },
+          "issuedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "dueDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "settlement" : {
+            "type" : "string",
+            "enum" : [ "UNPAID", "PARTIALLY_PAID", "PAID", "SETTLED_BY_ADJUSTMENT" ]
+          },
+          "originalVnd" : {
+            "type" : "string",
+            "pattern" : "^(0|[1-9][0-9]{0,27})$"
+          },
+          "adjustedVnd" : {
+            "type" : "string",
+            "pattern" : "^(0|[1-9][0-9]{0,27})$"
+          },
+          "netConfirmedVnd" : {
+            "type" : "string",
+            "pattern" : "^(0|[1-9][0-9]{0,27})$"
+          },
+          "outstandingVnd" : {
+            "type" : "string",
+            "pattern" : "^(0|[1-9][0-9]{0,27})$"
+          },
+          "creditVnd" : {
+            "type" : "string",
+            "pattern" : "^(0|[1-9][0-9]{0,27})$"
+          },
+          "overdue" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "adjustedVnd", "creditVnd", "dueDate", "id", "invoiceReference", "issuedAt", "netConfirmedVnd", "originalVnd", "outstandingVnd", "overdue", "settlement" ]
+      },
+      "Adjustment" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "postedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "deltaVnd" : {
+            "type" : "string",
+            "pattern" : "^(0|-?[1-9][0-9]{0,27})$"
+          },
+          "reason" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "deltaVnd", "id", "postedAt", "reason" ]
+      },
+      "Detail" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "invoiceReference" : {
+            "type" : "string"
+          },
+          "issuedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "dueDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "settlement" : {
+            "type" : "string",
+            "enum" : [ "UNPAID", "PARTIALLY_PAID", "PAID", "SETTLED_BY_ADJUSTMENT" ]
+          },
+          "originalVnd" : {
+            "type" : "string",
+            "pattern" : "^(0|[1-9][0-9]{0,27})$"
+          },
+          "adjustedVnd" : {
+            "type" : "string",
+            "pattern" : "^(0|[1-9][0-9]{0,27})$"
+          },
+          "netConfirmedVnd" : {
+            "type" : "string",
+            "pattern" : "^(0|[1-9][0-9]{0,27})$"
+          },
+          "outstandingVnd" : {
+            "type" : "string",
+            "pattern" : "^(0|[1-9][0-9]{0,27})$"
+          },
+          "creditVnd" : {
+            "type" : "string",
+            "pattern" : "^(0|[1-9][0-9]{0,27})$"
+          },
+          "overdue" : {
+            "type" : "boolean"
+          },
+          "lines" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Line"
+            }
+          },
+          "adjustments" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Adjustment"
+            }
+          },
+          "postings" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Posting"
+            }
+          },
+          "claims" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PaymentClaimResult"
+            }
+          }
+        },
+        "required" : [ "adjustedVnd", "adjustments", "claims", "creditVnd", "dueDate", "id", "invoiceReference", "issuedAt", "lines", "netConfirmedVnd", "originalVnd", "outstandingVnd", "overdue", "postings", "settlement" ]
+      },
+      "DetailResponse" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "success" : {
+            "type" : "boolean",
+            "enum" : [ "true" ]
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/Detail"
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "data", "message", "success" ]
+      },
+      "Line" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "amountVnd" : {
+            "type" : "string",
+            "pattern" : "^(0|[1-9][0-9]{0,27})$"
+          }
+        },
+        "required" : [ "amountVnd", "id", "label" ]
+      },
+      "Posting" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "postedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "CONFIRM", "REVERSAL", "CORRECTED_POSTING" ]
+          },
+          "deltaVnd" : {
+            "type" : "string",
+            "pattern" : "^(0|-?[1-9][0-9]{0,27})$"
+          },
+          "priorPostingId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "deltaVnd", "id", "kind", "postedAt", "priorPostingId" ]
+      },
+      "StudentTransferInstructionFields" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "bank" : {
+            "type" : "string"
+          },
+          "beneficiary" : {
+            "type" : "string"
+          },
+          "accountNumber" : {
+            "type" : "string"
+          },
+          "invoiceReference" : {
+            "type" : "string"
+          },
+          "suggestedVnd" : {
+            "type" : "string",
+            "pattern" : "^[1-9][0-9]{0,27}$"
+          },
+          "currency" : {
+            "type" : "string",
+            "enum" : [ "VND" ]
+          }
+        },
+        "required" : [ "accountNumber", "bank", "beneficiary", "currency", "invoiceReference", "suggestedVnd" ]
+      },
+      "StudentTransferInstructions" : {
+        "oneOf" : [ {
+          "$ref" : "#/components/schemas/StudentTransferInstructionsAvailable"
+        }, {
+          "$ref" : "#/components/schemas/StudentTransferInstructionsTextOnly"
+        }, {
+          "$ref" : "#/components/schemas/StudentTransferInstructionsUnavailable"
+        } ]
+      },
+      "StudentTransferInstructionsAvailable" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "state" : {
+            "type" : "string",
+            "enum" : [ "AVAILABLE" ]
+          },
+          "fields" : {
+            "$ref" : "#/components/schemas/StudentTransferInstructionFields"
+          },
+          "qrPngBase64" : {
+            "type" : "string",
+            "contentEncoding" : "base64"
+          }
+        },
+        "required" : [ "fields", "qrPngBase64", "state" ]
+      },
+      "StudentTransferInstructionsEnvelope" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "success" : {
+            "type" : "boolean",
+            "enum" : [ "true" ]
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/StudentTransferInstructions"
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "data", "message", "success" ]
+      },
+      "StudentTransferInstructionsTextOnly" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "state" : {
+            "type" : "string",
+            "enum" : [ "TEXT_ONLY" ]
+          },
+          "fields" : {
+            "$ref" : "#/components/schemas/StudentTransferInstructionFields"
+          }
+        },
+        "required" : [ "fields", "state" ]
+      },
+      "StudentTransferInstructionsUnavailable" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "state" : {
+            "type" : "string",
+            "enum" : [ "DESTINATION_UNAVAILABLE", "SETTLED" ]
+          }
+        },
+        "required" : [ "state" ]
+      },
       "FinanceTariffPage" : {
         "type" : "object",
         "properties" : {
@@ -11266,6 +14723,108 @@
           },
           "data" : {
             "$ref" : "#/components/schemas/FinanceTariffHistory"
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "data", "message", "success" ]
+      },
+      "FinanceReceivingAccountPage" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FinanceReceivingAccountVersion"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64",
+            "minimum" : 0
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          }
+        },
+        "required" : [ "items", "page", "size", "totalElements", "totalPages" ]
+      },
+      "FinanceReceivingAccountPageEnvelope" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "success" : {
+            "type" : "boolean",
+            "enum" : [ "true" ]
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/FinanceReceivingAccountPage"
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "data", "message", "success" ]
+      },
+      "FinanceReceiptExceptionPage" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FinanceReceiptException"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64",
+            "minimum" : 0
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          }
+        },
+        "required" : [ "items", "page", "size", "totalElements", "totalPages" ]
+      },
+      "FinanceReceiptExceptionPageEnvelope" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "success" : {
+            "type" : "boolean",
+            "enum" : [ "true" ]
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/FinanceReceiptExceptionPage"
           },
           "message" : {
             "type" : [ "string", "null" ]
@@ -11362,6 +14921,106 @@
           }
         },
         "required" : [ "data", "message", "success" ]
+      },
+      "FinancePaymentClaimQueueEnvelope" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "success" : {
+            "type" : "boolean",
+            "enum" : [ "true" ]
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/FinancePaymentClaimQueuePage"
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "data", "message", "success" ]
+      },
+      "FinancePaymentClaimQueueItem" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "invoiceId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "priorClaimId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "WITHDRAWN", "REJECTED", "CONFIRMED" ]
+          },
+          "submittedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "reportedDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "reportedAmountVnd" : {
+            "type" : "string",
+            "pattern" : "^[1-9][0-9]{0,27}$"
+          },
+          "reportedReference" : {
+            "type" : "string"
+          },
+          "decisionAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "permittedReason" : {
+            "type" : [ "string", "null" ]
+          },
+          "studentAccountId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "decisionAt", "id", "invoiceId", "permittedReason", "priorClaimId", "reportedAmountVnd", "reportedDate", "reportedReference", "status", "studentAccountId", "submittedAt" ]
+      },
+      "FinancePaymentClaimQueuePage" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FinancePaymentClaimQueueItem"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64",
+            "minimum" : 0
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          }
+        },
+        "required" : [ "items", "page", "size", "totalElements", "totalPages" ]
       },
       "FinanceMeterPage" : {
         "type" : "object",
@@ -11821,13 +15480,13 @@
       "CsrfToken" : {
         "type" : "object",
         "properties" : {
-          "headerName" : {
+          "token" : {
             "type" : "string"
           },
           "parameterName" : {
             "type" : "string"
           },
-          "token" : {
+          "headerName" : {
             "type" : "string"
           }
         }
