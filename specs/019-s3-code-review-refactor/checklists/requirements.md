@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [x] No [NEEDS CLARIFICATION] markers remain (open questions are draft assumptions C-1 to C-12, pending A)
+- [x] No [NEEDS CLARIFICATION] markers remain (C-1 to C-12 confirmed by A, record S3-02)
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic — see note 1
@@ -32,4 +32,4 @@
 ## Notes
 
 1. 3.01 is an engineering item whose subject is the code itself. Naming the existing checks (`./mvnw verify`, SpotBugs, ESLint, Trivy, `npm audit`, ArchUnit) and the classes under review is the measurable content of "zero code defects", not a design choice. Accepted deviation from the generic template rule.
-2. No AC is `ready`. Approval of the spec is pending A's answers (constitution §IX).
+2. All 20 ACs are `ready` with record S3-02 as `approval_ref` (constitution §IX).

@@ -2,7 +2,7 @@
 
 **Input**: [spec.md](spec.md) revision 1, [plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md), [contracts/review-log-format.md](contracts/review-log-format.md), [quickstart.md](quickstart.md)
 
-**Status**: no task may start code work until G4: A answers `ask-s3-f19.md` and the answers are recorded in a Sprint 3 approval record. Phase 1 and Phase 3 (documentation only) may start earlier under [S3-01] "purely technical parts that change no business behaviour". Tests are required by the spec (golden values, ArchUnit, ratchet), so test tasks come first in each story.
+**Status**: G4 PASS (record S3-02); all tasks may start. Tests are required by the spec (golden values, ArchUnit, ratchet), so test tasks come first in each story.
 
 Format: `- [ ] Tnnn [P?] [USn?] description (AC…)`. Paths are repo-relative. Java root: `backend/src/main/java/vn/edu/hust/dmhust/` (written `…/` below); test root `backend/src/test/java/vn/edu/hust/dmhust/` (written `test/…`).
 

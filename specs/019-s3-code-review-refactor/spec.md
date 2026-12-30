@@ -1,10 +1,10 @@
 # S3-F19 — Code review and behaviour-preserving refactoring (full stack)
 
-**Feature branch** `docs/s3-f19-code-review-refactor` · **Created** 2026-12-30 · **Revision** 1 (draft) · **Feature directory** `specs/019-s3-code-review-refactor/` · **Status** DRAFT. No AC is `ready`; every AC is `draft` until A answers [the ask sheet](#clarifications) and the answers are recorded in a Sprint 3 approval record.
+**Feature branch** `docs/s3-f19-code-review-refactor` · **Created** 2026-12-30 · **Revised** 2026-12-30 (revision 2: A's answers, record S3-02) · **Feature directory** `specs/019-s3-code-review-refactor/` · **Status** ACCEPTED by A (G4 PASS, [S3-02] `## Effect`). All 20 ACs are `ready` with `approval_ref` [S3-02] `#effect`. Clarifications C-1 to C-12 are confirmed as written.
 
 **Input**: WBS 3.01, "Code Review & Refactoring" ([WBS] `2,3.01,`): deliverable "Pull Request refactor; Architecture update log", acceptance "Zero code defects; Codebase is easily operable, maintainable, and scalable". Sprint 3 goal: "Maintenance Operations + Release Candidate … Deployable release candidate" ([WBS] `1,3,Sprint 3:`).
 
-**Owner** A, who owns 3.01 to 3.05 by the assignment relayed in [S3-01] `## Sprint 3 features`. [S3-01] is on PR #291, not yet merged; this spec cites it by path only.
+**Owner** A, who owns 3.01 to 3.05 by the assignment relayed in [S3-01] `## Sprint 3 features`. [S3-01] is on `main` (PR #291).
 
 3.01 reviews the whole codebase once, writes down every finding with a severity and a decision, fixes the ones that belong to 3.01 with refactors that change no behaviour, and keeps a log of every structural change. It turns "zero code defects" into checks a machine can run and a reviewer can count. In detail:
 
@@ -20,11 +20,11 @@
 
 | Approval | Status | Evidence |
 | --- | --- | --- |
-| Assignment of 3.01 to A as S3-F19 | RELAYED DECISION (A, 2026-12-30), on PR #291 | [S3-01] `## Sprint 3 features` |
+| Assignment of 3.01 to A as S3-F19 | RELAYED DECISION (A, 2026-12-30) | [S3-01] `## Sprint 3 features` |
 | How the speckit loop runs: stop at the ask sheet; purely technical parts that change no business behaviour may proceed | RELAYED DECISION | [S3-01] `**Decisions.**` |
-| Approval of this specification (US/AC wording, scope, targets) | **NOT GIVEN**. All ACs `draft`. Clarifications C-1 to C-12 are draft assumptions pending A's confirmation | [Clarifications](#clarifications) |
+| Approval of this specification (US/AC wording, scope, targets) and answers C-1 to C-12 | **ACCEPTED by A** ("tôi đồng ý tất cả phương án đề xuất"): every recommended option; all ACs `ready` (G4 PASS); G2 not applicable | [S3-02] `## Effect` |
 
-Under constitution §IX an AC becomes `ready` only with an `approval_ref` to a recorded human decision on this specification. No such record exists. This spec invents none.
+Under constitution §IX an AC becomes `ready` only with an `approval_ref` to a recorded human decision on this specification; here that decision is [S3-02].
 
 ## Scope
 
@@ -75,7 +75,7 @@ These are measured facts the targets below start from. The commands are in [rese
 
 ## User Scenarios & Testing
 
-Each AC lists its basis, kind and sources. A source is cited as `[KEY] literal locator`; keys resolve in [Source keys](#source-keys). Kinds follow the registry. Every AC is `draft`.
+Each AC lists its basis, kind and sources. A source is cited as `[KEY] literal locator`; keys resolve in [Source keys](#source-keys). Kinds follow the registry. Every AC is `ready` ([S3-02] `## Effect`).
 
 ### US-S3-F19-001 — Know, by running checks, that the release candidate has zero code defects (P1)
 
@@ -85,7 +85,7 @@ A maintainer can run a fixed list of checks and get a yes or no on "zero code de
 - **Independent test:** Check out the release-candidate commit and run the [defect gate](#defect-gate). Every row passes and the review log has no open High or Critical finding.
 - **Sources:** [WBS] `2,3.01,` · [S3-01] `## Sprint 3 features`
 
-#### AC-S3-F19-001-01 · Backend checks pass with zero findings · `draft`
+#### AC-S3-F19-001-01 · Backend checks pass with zero findings · `ready`
 
 Given the release-candidate commit, when `./mvnw verify` runs from a clean checkout, then formatting, unit tests, PostgreSQL integration tests, ArchUnit rules and SpotBugs (effort Max, threshold Medium) all pass, SpotBugs reports 0 findings, and no test is skipped or disabled.
 
@@ -93,14 +93,14 @@ Given the release-candidate commit, when `./mvnw verify` runs from a clean check
 - **Basis note:** C-1 defines "zero code defects" as this gate plus AC-001-02 to 001-06.
 - **Sources:** [WBS] `Zero code defects` · [CONST] `CI MUST be reproducible from a clean checkout with` · [BAGENTS] `| Full check (Docker) |`
 
-#### AC-S3-F19-001-02 · Frontend checks pass with zero lint findings · `draft`
+#### AC-S3-F19-001-02 · Frontend checks pass with zero lint findings · `ready`
 
 Given the release-candidate commit, when `npm ci`, `npm run lint`, `npm run build` and `npm run test:ci` run in `frontend/`, then each succeeds, ESLint reports 0 errors and 0 warnings, and `src/` contains no `eslint-disable`, `@ts-ignore` or `@ts-expect-error`.
 
 - **Basis:** WBS · **BR:** none · **Kind:** positive
 - **Sources:** [WBS] `Zero code defects` · [FAGENTS] `| CI-equivalent check |`
 
-#### AC-S3-F19-001-03 · No known high or critical vulnerability with a fix · `draft`
+#### AC-S3-F19-001-03 · No known high or critical vulnerability with a fix · `ready`
 
 Given the release-candidate commit, when the backend dependency scan, the container image scan and `npm audit` run, then there is no HIGH or CRITICAL vulnerability that has a fix, in production or in development dependencies, and no CVE exception was added.
 
@@ -108,21 +108,21 @@ Given the release-candidate commit, when the backend dependency scan, the contai
 - **Basis note:** B-5: the frontend has 3 critical and 2 high development-dependency findings today, all with a fix. C-7 decides whether 3.01 upgrades them; if C-7 is answered "no", this AC is narrowed to production dependencies and the development findings become routed findings.
 - **Sources:** [CONST] `CVE scanning remains enabled without non-applicability exceptions.` · [AGENTS] `never add a CVE exception or SpotBugs exclusion without a documented review`
 
-#### AC-S3-F19-001-04 · Traceability gates pass · `draft`
+#### AC-S3-F19-001-04 · Traceability gates pass · `ready`
 
 Given the release-candidate commit and its CI run, when `trace.py validate --strict` and `trace.py evidence --strict` run with `--source-prefix backend/docs/`, then both pass and no AC changed status because of a 3.01 change.
 
 - **Basis:** TECHNICAL · **BR:** none · **Kind:** positive
 - **Sources:** [CONST] `The gate is \`trace.py validate --strict\` and \`trace.py evidence --strict\``
 
-#### AC-S3-F19-001-05 · No gate is weakened · `draft`
+#### AC-S3-F19-001-05 · No gate is weakened · `ready`
 
 Given every 3.01 pull request, when its diff is compared with `main`, then it adds no SpotBugs exclusion, CVE exception, `@Disabled` or skipped test, `eslint-disable`, `@ts-ignore` or relaxed ArchUnit rule, and the count of `<Match>` entries in `backend/spotbugs-exclude.xml` is not higher than before the PR.
 
 - **Basis:** TECHNICAL · **BR:** none · **Kind:** negative
 - **Sources:** [AGENTS] `Never weaken a CI gate` · [CONST] `It is forbidden to fake green tests, skip or disable failing tests to pass a gate`
 
-#### AC-S3-F19-001-06 · No open high or critical review finding · `draft`
+#### AC-S3-F19-001-06 · No open high or critical review finding · `ready`
 
 Given the review log at the release candidate, when its findings are counted by severity and state, then no Critical or High finding is open, and each open Medium or Low finding has a recorded reason and an owner.
 
@@ -138,21 +138,21 @@ A maintainer finds every known code problem in one place, with a severity and a 
 - **Independent test:** Open the review log. Each module of the backend and each feature folder of the frontend appears with the checks run on it; each finding has an ID, severity, location, disposition and owner; each `t3/` PR listed in B-12 has a disposition.
 - **Sources:** [WBS] `Pull Request refactor` · [WBS] `Codebase is easily operable, maintainable, and scalable`
 
-#### AC-S3-F19-002-01 · Cover every module and feature folder · `draft`
+#### AC-S3-F19-002-01 · Cover every module and feature folder · `ready`
 
 Given the codebase at the review commit, when the review is done, then the review log lists each backend module (`accommodation`, `application`, `finance`, `housing`, `identity`, `notification`, `occupancy`, `student`), `platform`, and each frontend feature folder, with the result of each review check in [research.md](research.md#r-03-review-checklist) for it.
 
 - **Basis:** WBS · **BR:** none · **Kind:** positive
 - **Sources:** [WBS] `2,3.01,`
 
-#### AC-S3-F19-002-02 · Give every finding a severity, disposition and owner · `draft`
+#### AC-S3-F19-002-02 · Give every finding a severity, disposition and owner · `ready`
 
 Given a finding, when it is recorded, then it has an ID `RF-NN`, a severity (Critical, High, Medium, Low), a file and line or symbol, and exactly one disposition: fixed in 3.01 (with the PR), routed to another item or owner (with the item), or accepted (with the reason and who accepted it).
 
 - **Basis:** WBS · **BR:** none · **Kind:** positive
 - **Sources:** [WBS] `Zero code defects` · [CONST] `Every reported check is one of: **PASS**`
 
-#### AC-S3-F19-002-03 · Decide every open refactor-flavoured PR · `draft`
+#### AC-S3-F19-002-03 · Decide every open refactor-flavoured PR · `ready`
 
 Given each open pull request in B-12, when the triage is done, then the review log records one decision for it: review and merge under 3.01 (behaviour-preserving, no schema), route to 3.02, 3.04 or 3.05 (with the reason), or recommend closing (with the reason). A PR that adds a Liquibase changeset or changes visible behaviour is never merged under 3.01.
 
@@ -168,14 +168,14 @@ A maintainer changes a rule in one place, not twelve, and nothing a user, client
 - **Independent test:** For each refactor PR, the exported OpenAPI document, the Liquibase changelog and the AC statuses are identical to `main`, and the full test suite passes with no test assertion changed.
 - **Sources:** [WBS] `Codebase is easily operable, maintainable, and scalable`
 
-#### AC-S3-F19-003-01 · Prove each refactor keeps behaviour · `draft`
+#### AC-S3-F19-003-01 · Prove each refactor keeps behaviour · `ready`
 
 Given any 3.01 refactor PR, when it is compared with `main`, then the exported OpenAPI document is byte-identical, no Liquibase changeset is added or changed, no AC changes status, no existing test assertion is changed or removed (tests change only to follow a moved or renamed symbol), and `./mvnw verify` and the frontend checks pass.
 
 - **Basis:** TECHNICAL · **BR:** none · **Kind:** negative
 - **Sources:** [CONST] `Business behavior and schema are preserved.` · [AGENTS] `Never edit or delete an applied Liquibase changeset.`
 
-#### AC-S3-F19-003-02 · One digest helper for Finance fingerprints · `draft`
+#### AC-S3-F19-003-02 · One digest helper for Finance fingerprints · `ready`
 
 Given the SHA-256 code in the 16 Finance classes listed in B-7 (research R-05), when their shared part (SHA-256 of the UTF-8 payload, lowercase hex, and the length-prefixed line encoding where a caller uses it) moves into one Finance helper, then each caller keeps its own payload prefix and field order and produces byte-identical digests for the same input, proven by a test with fixed inputs and expected hex values captured from the current code before the change, and hashing a whole string or byte array to lowercase SHA-256 hex is implemented once in `finance` (an incremental digest such as `ReadingImportRequestIdentity` may keep its own `MessageDigest`).
 
@@ -183,21 +183,21 @@ Given the SHA-256 code in the 16 Finance classes listed in B-7 (research R-05), 
 - **Basis note:** These digests are stored as idempotency and request fingerprints. A changed byte would make a replayed request look like a different one, so the payload formats are not unified (research R-05).
 - **Sources:** [WBS] `maintainable`
 
-#### AC-S3-F19-003-03 · One path-identifier parser for Finance controllers · `draft`
+#### AC-S3-F19-003-03 · One path-identifier parser for Finance controllers · `ready`
 
 Given the private `uuid(` helpers in the Finance controllers listed in B-7, when they are replaced by one shared parser, then a malformed or missing identifier gets the same HTTP status, error code and body as before on every affected route, proven by the existing HTTP tests plus one test per distinct error shape found.
 
 - **Basis:** TECHNICAL · **BR:** none · **Kind:** negative
 - **Sources:** [WBS] `maintainable` · [BAGENTS] `Do not change an agreed field, enum or error code without updating the owning spec.`
 
-#### AC-S3-F19-003-04 · One source for the business time zone · `draft`
+#### AC-S3-F19-003-04 · One source for the business time zone · `ready`
 
 Given the 18 classes in B-8, when they are changed to take the zone from `BusinessCalendar` (or its `DEFAULT_ZONE`), then no class outside `platform.time` calls `ZoneId.of` with a literal zone, an ArchUnit rule fails the build if one does, and the date and time results of the affected handlers are unchanged under the existing tests.
 
 - **Basis:** TECHNICAL · **BR:** none · **Kind:** positive
 - **Sources:** [CONST] `ArchUnit tests MUST enforce these boundaries.` · [WBS] `maintainable`
 
-#### AC-S3-F19-003-05 · Remove or justify dead code · `draft`
+#### AC-S3-F19-003-05 · Remove or justify dead code · `ready`
 
 Given each dead-code candidate in B-9, when the review decides it, then it is either removed (with tests that only exercised it) or kept with a recorded reason in the review log. A class that carries a `TRACE` marker or a registry link is not removed without the owning feature's decision.
 
@@ -205,7 +205,7 @@ Given each dead-code candidate in B-9, when the review decides it, then it is ei
 - **Basis note:** C-6: `ReadBillingHandler` and `ReadTariffHandler` belong to S2-F15 and are kept by default.
 - **Sources:** [CONST] `Every evidence link MUST point to an existing repo-relative file` · [WBS] `maintainable`
 
-#### AC-S3-F19-003-06 · Shrink the SpotBugs baseline · `draft`
+#### AC-S3-F19-003-06 · Shrink the SpotBugs baseline · `ready`
 
 Given the `EI_EXPOSE_REP` and `EI_EXPOSE_REP2` exclusions on records and value types in `backend/spotbugs-exclude.xml` (`MeResponse`, `AccountViewResult`, `CorrectionRequestRules$Checked`, `AuditEntry`, `AuditQuery$AuditView`), when those types copy their collections defensively, then at least 8 `<Match>` entries are removed, SpotBugs still reports 0 findings, and the JSON responses of the affected endpoints are unchanged.
 
@@ -213,7 +213,7 @@ Given the `EI_EXPOSE_REP` and `EI_EXPOSE_REP2` exclusions on records and value t
 - **Basis note:** The exclusion file's own comment: "DTO defensive copying can be addressed separately."
 - **Sources:** [AGENTS] `New SpotBugs findings need a fix or a documented review, not a new exclusion.`
 
-#### AC-S3-F19-003-07 · Clear leftover work markers · `draft`
+#### AC-S3-F19-003-07 · Clear leftover work markers · `ready`
 
 Given the release candidate, when production code is searched for `TODO`, `FIXME`, `XXX` and `HACK`, then each hit is resolved, turned into a review-log finding with the marker pointing at it, or removed with a reason; the `RoomStatus` marker (B-10) is decided against the Sprint 2 maintenance rules without changing behaviour.
 
@@ -228,7 +228,7 @@ A maintainer can see, in one file, how the code's structure has moved away from 
 - **Independent test:** For each merged 3.01 PR, the log has an entry naming the PR, the structural change, the rule or test that now enforces it and the reason.
 - **Sources:** [WBS] `Architecture update log`
 
-#### AC-S3-F19-004-01 · Log every structural change · `draft`
+#### AC-S3-F19-004-01 · Log every structural change · `ready`
 
 Given a merged 3.01 pull request that moves, adds, merges or removes a class, package, shared helper or rule, when it is merged, then the architecture update log has an entry with the date, the PR, the change, the enforcing ArchUnit rule or test (or "none" with a reason) and the reason.
 
@@ -236,7 +236,7 @@ Given a merged 3.01 pull request that moves, adds, merges or removes a class, pa
 - **Basis note:** Location per C-3.
 - **Sources:** [WBS] `Architecture update log`
 
-#### AC-S3-F19-004-02 · Record drift from the locked architecture document · `draft`
+#### AC-S3-F19-004-02 · Record drift from the locked architecture document · `ready`
 
 Given `backend/docs/architecture.md` and the code at the review commit, when the review compares them, then each difference (a rule the document states that the code does not follow, or a structure the code has that the document does not describe) is a log entry, and the locked document is not edited.
 
@@ -251,7 +251,7 @@ A maintainer who adds code gets told by the build if they bring back a problem 3
 - **Independent test:** In a scratch branch, add a class with a literal zone, a class over the size limit and a new duplicated `digest` helper: the build fails on each.
 - **Sources:** [WBS] `Codebase is easily operable, maintainable, and scalable`
 
-#### AC-S3-F19-005-01 · Ratchet class size · `draft`
+#### AC-S3-F19-005-01 · Ratchet class size · `ready`
 
 Given the production classes over 400 lines at the review commit (B-6), when the build runs, then a test fails if any of them grows or if any other production class exceeds 400 lines; the list of allowed large classes can only shrink.
 
@@ -259,7 +259,7 @@ Given the production classes over 400 lines at the review commit (B-6), when the
 - **Basis note:** C-8. The test lives in `backend/src/test`; it needs no tool change.
 - **Sources:** [WBS] `scalable`
 
-#### AC-S3-F19-005-02 · Propose the missing CI checks to the lead · `draft`
+#### AC-S3-F19-005-02 · Propose the missing CI checks to the lead · `ready`
 
 Given B-4 and B-5, when 3.01 ends, then a proposal for (a) running `backend-ci` on pushes to `main` and (b) failing frontend CI on a HIGH or CRITICAL production-dependency audit finding is recorded for the lead, with the change ready as a separate PR if the lead agrees. 3.01 does not change `.github/workflows/` without that agreement.
 
@@ -333,33 +333,34 @@ The trace contract counts an AC as `implemented` only with a passing JUnit test 
 - The review commit is `main` at `dd1c2590`; findings on later commits are added as they land.
 - 3.01 has 2 story points over weeks 14–15 ([WBS] `2,3.01,`); the refactor list is kept small to fit (C-4).
 - `t3/` PRs are reviewed, not rewritten; the author keeps ownership of their branch.
-- A Sprint 3 approval record for this spec will be written after A answers; until then nothing here is `ready`.
+- A's answers are recorded in [S3-02]; G4 PASS.
 
 ## Clarifications
 
-### Session 2026-12-30 (agent, draft assumptions pending A's confirmation)
+### Session 2026-12-30 (confirmed by A, record S3-02)
 
-The agent could not ask A interactively. Each answer below is the recommended option, used as a **draft assumption pending A's confirmation**. The questions are in `ask-s3-f19.md` at the main repository root (not committed).
+The agent could not ask A interactively, so each answer was first written as the recommended option, pending A's confirmation. A confirmed every recommended option on 2026-12-30 ("tôi đồng ý tất cả phương án đề xuất"); the answered sheet is copied in [S3-02] `### Sheet S3-F19 (3.01 Code review and refactoring)`.
 
-- **C-1** Q: What does "zero code defects" mean? → A (draft, pending A's confirmation): the defect gate G-1 to G-6; Medium and Low review findings may stay open with a reason and an owner.
-- **C-2** Q: What happens to the 35 `t3/` PRs? → A (draft, pending A's confirmation): 3.01 reviews them all and merges only the behaviour-preserving ones without schema change; visible behaviour changes go to 3.02, index and schema PRs to 3.04 with G6, the Caddy cache PR to 3.05 (research R-04).
-- **C-3** Q: Where is the architecture update log? → A (draft, pending A's confirmation): `specs/019-s3-code-review-refactor/architecture-update-log.md`, because `backend/docs/` is source-locked.
-- **C-4** Q: How large is the refactor scope? → A (draft, pending A's confirmation): AC-003-02 to 003-07 only; no splitting of large classes in 3.01 (the ratchet of AC-005-01 stops growth).
-- **C-5** Q: Does 3.01 change CI? → A (draft, pending A's confirmation): no; it proposes the two checks to the lead as a separate PR.
-- **C-6** Q: Remove `ReadBillingHandler` and `ReadTariffHandler`? → A (draft, pending A's confirmation): keep, record as accepted with S2-F15 as owner; remove only `SystemBootstrapJpaRepository` and test-only JPA repositories that no production code needs.
-- **C-7** Q: Upgrade the vulnerable frontend development dependencies (major versions of `vitest` and `jsdom`) in 3.01? → A (draft, pending A's confirmation): yes, in one PR, with the frontend tests unchanged and green.
-- **C-8** Q: Add the class-size ratchet test? → A (draft, pending A's confirmation): yes, limit 400 lines, current 11 classes allowed.
-- **C-9** Q: What does "easily operable" add to 3.01? → A (draft, pending A's confirmation): nothing beyond the gate and logs; runbooks belong to 3.03 and health and deployment checks to 3.05. The "release candidate commit" is the `main` commit that 3.05 deploys to staging.
-- **C-10** Q: Who reviews the 3.01 PRs, which an agent may draft? → A (draft, pending A's confirmation): A reviews each one as the authorized human (gate G9), the repository owner merges; an agent never approves its own PR.
-- **C-11** Q: How are ACs closed that no JUnit test can prove (see [How each AC is verified](#how-each-ac-is-verified))? → A (draft, pending A's confirmation): register all 20; the 15 non-JUnit ACs are closed by A's recorded acceptance of the CI run or review record, linked through 3.04's `TC-S3` test cases if the checker supports that; until then they stay `in_progress` with the evidence in `review-log.md`, never `implemented` without evidence the checker accepts.
-- **C-12** Q: Does gate G2 (design gate) apply to 3.01? → A (draft, pending A's confirmation): no, because 3.01 changes no behaviour and derives nothing from diagrams; the Sprint 3 approval record states this so the constitution's §VII entry condition is met explicitly.
+- **C-1** Q: What does "zero code defects" mean? → A (confirmed, [S3-02]): the defect gate G-1 to G-6; Medium and Low review findings may stay open with a reason and an owner.
+- **C-2** Q: What happens to the 35 `t3/` PRs? → A (confirmed, [S3-02]): 3.01 reviews them all and merges only the behaviour-preserving ones without schema change; visible behaviour changes go to 3.02, index and schema PRs to 3.04 with G6, the Caddy cache PR to 3.05 (research R-04).
+- **C-3** Q: Where is the architecture update log? → A (confirmed, [S3-02]): `specs/019-s3-code-review-refactor/architecture-update-log.md`, because `backend/docs/` is source-locked.
+- **C-4** Q: How large is the refactor scope? → A (confirmed, [S3-02]): AC-003-02 to 003-07 only; no splitting of large classes in 3.01 (the ratchet of AC-005-01 stops growth).
+- **C-5** Q: Does 3.01 change CI? → A (confirmed, [S3-02]): no; it proposes the two checks to the lead as a separate PR.
+- **C-6** Q: Remove `ReadBillingHandler` and `ReadTariffHandler`? → A (confirmed, [S3-02]): keep, record as accepted with S2-F15 as owner; remove only `SystemBootstrapJpaRepository` and test-only JPA repositories that no production code needs.
+- **C-7** Q: Upgrade the vulnerable frontend development dependencies (major versions of `vitest` and `jsdom`) in 3.01? → A (confirmed, [S3-02]): yes, in one PR, with the frontend tests unchanged and green.
+- **C-8** Q: Add the class-size ratchet test? → A (confirmed, [S3-02]): yes, limit 400 lines, current 11 classes allowed.
+- **C-9** Q: What does "easily operable" add to 3.01? → A (confirmed, [S3-02]): nothing beyond the gate and logs; runbooks belong to 3.03 and health and deployment checks to 3.05. The "release candidate commit" is the `main` commit that 3.05 deploys to staging.
+- **C-10** Q: Who reviews the 3.01 PRs, which an agent may draft? → A (confirmed, [S3-02]): A reviews each one as the authorized human (gate G9), the repository owner merges; an agent never approves its own PR.
+- **C-11** Q: How are ACs closed that no JUnit test can prove (see [How each AC is verified](#how-each-ac-is-verified))? → A (confirmed, [S3-02]): register all 20; the 15 non-JUnit ACs are closed by A's recorded acceptance of the CI run or review record, linked through 3.04's `TC-S3` test cases if the checker supports that; until then they stay `in_progress` with the evidence in `review-log.md`, never `implemented` without evidence the checker accepts.
+- **C-12** Q: Does gate G2 (design gate) apply to 3.01? → A (confirmed, [S3-02]): no, because 3.01 changes no behaviour and derives nothing from diagrams; the Sprint 3 approval record states this so the constitution's §VII entry condition is met explicitly.
 
 ## Source keys
 
 | Key | Path | Category |
 | --- | --- | --- |
 | [WBS] | `backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv` | CONFIRMED |
-| [S3-01] | `backend/docs/reviews/sprint3/01-approval-record-s3.md` (PR #291, not yet on `main`) | RELAYED DECISION |
+| [S3-01] | `backend/docs/reviews/sprint3/01-approval-record-s3.md` | RELAYED DECISION |
+| [S3-02] | `backend/docs/reviews/sprint3/02-approval-record-s3.md` | RELAYED DECISION (A, answers to the S3-F19 sheet) |
 | [CONST] | `.specify/memory/constitution.md` | ENG |
 | [AGENTS] | `AGENTS.md` | ENG |
 | [BAGENTS] | `backend/AGENTS.md` | ENG |
