@@ -1,0 +1,666 @@
+{
+  "proposal_type": "feature-specific-registry-append-proposal",
+  "schema_version": 1,
+  "target_registry": "docs/traceability/registry.json",
+  "status": "draft",
+  "feature_id": "S3-F21",
+  "review_note": "Draft proposal by an AI agent for A. All ACs draft, no approval_ref (constitution IX). Cannot be applied before branch chore/s3-kickoff (record S3-01; trace.py accepting US/AC-S3 IDs) merges into main. Record S3-01 is cited in spec.md only, because its file is not on main yet.",
+  "proposed_additions": {
+    "features": [
+      {
+        "id": "S3-F21",
+        "title": "API reference, ERD and SRS version 3, and user guides",
+        "wbs": [
+          "3.03"
+        ],
+        "spec_path": "specs/021-s3-documentation/spec.md"
+      }
+    ],
+    "stories": [
+      {
+        "id": "US-S3-F21-001",
+        "feature": "S3-F21",
+        "title": "Read one complete, current API reference",
+        "persona": "Developer, reviewer",
+        "wbs": [
+          "3.03"
+        ],
+        "spec_path": "specs/021-s3-documentation/spec.md",
+        "status": "draft",
+        "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.03,"
+          }
+        ]
+      },
+      {
+        "id": "US-S3-F21-002",
+        "feature": "S3-F21",
+        "title": "Show that every operation is tested over HTTP",
+        "persona": "Reviewer, developer",
+        "wbs": [
+          "3.03"
+        ],
+        "spec_path": "specs/021-s3-documentation/spec.md",
+        "status": "draft",
+        "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.03,"
+          }
+        ]
+      },
+      {
+        "id": "US-S3-F21-003",
+        "feature": "S3-F21",
+        "title": "Read a data model that matches the database",
+        "persona": "Developer, reviewer",
+        "wbs": [
+          "3.03"
+        ],
+        "spec_path": "specs/021-s3-documentation/spec.md",
+        "status": "draft",
+        "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.03,"
+          }
+        ]
+      },
+      {
+        "id": "US-S3-F21-004",
+        "feature": "S3-F21",
+        "title": "Read one requirements specification for the whole system",
+        "persona": "Reviewer, developer, lecturer",
+        "wbs": [
+          "3.03"
+        ],
+        "spec_path": "specs/021-s3-documentation/spec.md",
+        "status": "draft",
+        "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.03,"
+          }
+        ]
+      },
+      {
+        "id": "US-S3-F21-005",
+        "feature": "S3-F21",
+        "title": "Use the system as a student with the student guide",
+        "persona": "Student",
+        "wbs": [
+          "3.03"
+        ],
+        "spec_path": "specs/021-s3-documentation/spec.md",
+        "status": "draft",
+        "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.03,"
+          }
+        ]
+      },
+      {
+        "id": "US-S3-F21-006",
+        "feature": "S3-F21",
+        "title": "Run the dormitory as staff with the staff guide",
+        "persona": "System Administrator, Housing Manager, Accommodation Staff, Finance Staff, Maintenance Staff",
+        "wbs": [
+          "3.03"
+        ],
+        "spec_path": "specs/021-s3-documentation/spec.md",
+        "status": "draft",
+        "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.03,"
+          }
+        ]
+      },
+      {
+        "id": "US-S3-F21-007",
+        "feature": "S3-F21",
+        "title": "Find and run the system from the technical documentation",
+        "persona": "Developer, operator",
+        "wbs": [
+          "3.03"
+        ],
+        "spec_path": "specs/021-s3-documentation/spec.md",
+        "status": "draft",
+        "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.03,"
+          }
+        ]
+      }
+    ],
+    "acceptance_criteria": [
+      {
+        "id": "AC-S3-F21-001-01",
+        "story_id": "US-S3-F21-001",
+        "title": "Document every implemented operation",
+        "kind": "positive",
+        "given_when_then": "Given the application started with every opt-in route property set to `true`, when the API reference is generated, then it contains exactly the operations the application registers (153 at the baseline), each once, and no operation that is not implemented. Operations behind an opt-in property say so, naming the property and its default.",
+        "status": "draft",
+        "basis": "WBS",
+        "br_ids": [],
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "Swagger API docs"
+          },
+          {
+            "path": ".specify/memory/constitution.md",
+            "locator": "OpenAPI (springdoc, code-first) documents only implemented, agreed behavior."
+          }
+        ]
+      },
+      {
+        "id": "AC-S3-F21-001-02",
+        "story_id": "US-S3-F21-001",
+        "title": "Describe access, inputs and errors for each operation",
+        "kind": "positive",
+        "given_when_then": "Given any operation in the reference, then it has a summary, the operation permission or \"public\", the success status, the request schema where there is a body or parameters, the response schema or \"no content\", and its error responses with their error codes under this rule: 401 when protected, 403 when some signed-in role is refused, 400 when it takes input, 404 when it has a path variable, 409 and 429 when its handler or a filter on its path can return them. An operation whose error set cannot be derived this way is listed for its owning feature to confirm.",
+        "status": "draft",
+        "basis": "WBS",
+        "br_ids": [],
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "Swagger API docs"
+          },
+          {
+            "path": ".specify/memory/constitution.md",
+            "locator": "401, 403, 404, 409 and 400 MUST be used as APISPEC §5 maps them"
+          }
+        ]
+      },
+      {
+        "id": "AC-S3-F21-001-03",
+        "story_id": "US-S3-F21-001",
+        "title": "Fail the build when the reference and the routes differ",
+        "kind": "negative",
+        "given_when_then": "Given a route added, removed or renamed in code without the matching change to the reference inventory, when the backend build runs, then it fails and names the differing operation.",
+        "status": "draft",
+        "basis": "TECHNICAL",
+        "br_ids": [],
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.03,"
+          },
+          {
+            "path": ".specify/memory/constitution.md",
+            "locator": "OpenAPI (springdoc, code-first) documents only implemented, agreed behavior."
+          }
+        ],
+        "basis_reason": "Keeps 001-01 true after this feature ends. `OpenApiContentIT` already does this for the 123 default operations; the opt-in operations are not covered."
+      },
+      {
+        "id": "AC-S3-F21-001-04",
+        "story_id": "US-S3-F21-001",
+        "title": "Publish no secrets and keep the interactive view off by default",
+        "kind": "security",
+        "given_when_then": "Given the reference and its examples, then they contain no real credential, token, signing key, email address of a real person or personal data. Given a deployment without `dms.docs.public=true`, then the interactive view and the raw document are not served.",
+        "status": "draft",
+        "basis": "TECHNICAL",
+        "br_ids": [],
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.03,"
+          },
+          {
+            "path": ".specify/memory/constitution.md",
+            "locator": "Error bodies MUST NOT leak SQL, stack traces, tokens,"
+          }
+        ],
+        "basis_reason": "Existing behavior of `application.yml`; this AC keeps it under test while the documentation grows."
+      },
+      {
+        "id": "AC-S3-F21-002-01",
+        "story_id": "US-S3-F21-002",
+        "title": "Exercise every operation in a passing HTTP test",
+        "kind": "positive",
+        "given_when_then": "Given the coverage report of a CI run, then each of the operations of AC-S3-F21-001-01 is listed with at least one passing test that sends that method to that path through the HTTP layer and receives a 2xx or 3xx response.",
+        "status": "draft",
+        "basis": "WBS",
+        "br_ids": [],
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "100% APIs tested"
+          }
+        ]
+      },
+      {
+        "id": "AC-S3-F21-002-02",
+        "story_id": "US-S3-F21-002",
+        "title": "Test the refusal of every protected operation",
+        "kind": "security",
+        "given_when_then": "Given an operation that needs an authenticated caller, then at least one passing test shows an anonymous call (carrying a valid CSRF token, so that the refusal is about authentication) answered 401, and, when the operation needs a permission some role lacks, at least one passing test shows a signed-in caller without it answered 403. Nothing changes in either case.",
+        "status": "draft",
+        "basis": "WBS",
+        "br_ids": [],
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "100% APIs tested"
+          },
+          {
+            "path": ".specify/memory/constitution.md",
+            "locator": "Every write and every sensitive read MUST enforce both the operation permission and the"
+          }
+        ]
+      },
+      {
+        "id": "AC-S3-F21-002-03",
+        "story_id": "US-S3-F21-002",
+        "title": "Test invalid input for every operation that takes input",
+        "kind": "negative",
+        "given_when_then": "Given an operation with a path variable, query parameter or body, then at least one passing test sends an invalid value and asserts 400 with the error envelope.",
+        "status": "draft",
+        "basis": "WBS",
+        "br_ids": [],
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.03,"
+          },
+          {
+            "path": ".specify/memory/constitution.md",
+            "locator": "Validation happens at the API, application/domain and database layers; invalid input is 400."
+          }
+        ]
+      },
+      {
+        "id": "AC-S3-F21-002-04",
+        "story_id": "US-S3-F21-002",
+        "title": "Count only executed, passing tests",
+        "kind": "negative",
+        "given_when_then": "Given a CI run, then the report is built from the requests the passing tests actually sent and from the JUnit results of that run. A failed, skipped or not-run test counts for nothing, a test that only lists a path (as the conformance tests do) counts for nothing, and the report states the commit and run it comes from.",
+        "status": "draft",
+        "basis": "TECHNICAL",
+        "br_ids": [],
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.03,"
+          },
+          {
+            "path": ".specify/memory/constitution.md",
+            "locator": "A skip is never a pass."
+          }
+        ],
+        "basis_reason": "Constitution §VIII: a skip is never a pass. The baseline numbers above come from a static scan and are not evidence."
+      },
+      {
+        "id": "AC-S3-F21-002-05",
+        "story_id": "US-S3-F21-002",
+        "title": "Show every gap",
+        "kind": "boundary",
+        "given_when_then": "Given an operation without a passing test in a required category, then the report lists it as a gap with the missing category, and the overall result reads \"not 100%\". The build fails on a gap once the gaps found at the baseline are closed.",
+        "status": "draft",
+        "basis": "WBS",
+        "br_ids": [],
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "100% APIs tested"
+          }
+        ]
+      },
+      {
+        "id": "AC-S3-F21-003-01",
+        "story_id": "US-S3-F21-003",
+        "title": "Show every table, column and relationship of the migrated schema",
+        "kind": "positive",
+        "given_when_then": "Given a database migrated to the latest changeset, then every table (69 at the baseline), column, primary key, foreign key and unique constraint appears in ERD version 3 under its owning module, and ERD version 3 shows nothing the database lacks. A check run in the backend build compares the two and fails on a difference.",
+        "status": "draft",
+        "basis": "WBS",
+        "br_ids": [],
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "ERD/SRS v3"
+          },
+          {
+            "path": ".specify/memory/constitution.md",
+            "locator": "Liquibase is the only schema writer"
+          }
+        ]
+      },
+      {
+        "id": "AC-S3-F21-003-02",
+        "story_id": "US-S3-F21-003",
+        "title": "Record the rules the schema cannot show",
+        "kind": "positive",
+        "given_when_then": "Given ERD version 3, then it lists the invariants enforced only by the application and the lock order, each with the locator of its source (ERD v1 §12, the Sprint 2 `data-model.md` files, constitution §V), without restating business-rule wording.",
+        "status": "draft",
+        "basis": "WBS",
+        "br_ids": [],
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.03,"
+          },
+          {
+            "path": "backend/docs/design/erd-v1.md",
+            "locator": "## 12 Invariants enforced only by the application"
+          },
+          {
+            "path": ".specify/memory/constitution.md",
+            "locator": "Every write MUST take the agreed database row locks in one global order"
+          }
+        ]
+      },
+      {
+        "id": "AC-S3-F21-003-03",
+        "story_id": "US-S3-F21-003",
+        "title": "Leave the source diagrams untouched",
+        "kind": "negative",
+        "given_when_then": "Given ERD version 3 is published, then ERD v1, the three PNG ERDs and every file that existed under `backend/docs/` before this feature are byte-identical to their state before it (new decision records are added as new files only), and ERD version 3 states that the PNG ERDs are historical.",
+        "status": "draft",
+        "basis": "DECISION",
+        "br_ids": [],
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.03,"
+          },
+          {
+            "path": ".specify/memory/constitution.md",
+            "locator": "Source diagrams and BA documents MUST NOT be overwritten or \"corrected\" without explicit owner"
+          }
+        ],
+        "basis_reason": "Constitution §II: source diagrams are never overwritten; corrections go into new design artifacts."
+      },
+      {
+        "id": "AC-S3-F21-004-01",
+        "story_id": "US-S3-F21-004",
+        "title": "Include every story and AC with its status",
+        "kind": "positive",
+        "given_when_then": "Given the registry at the documented baseline, then SRS version 3 contains every Sprint 1 and Sprint 2 story (127 at the baseline) and AC (662) once, grouped by feature and business area, each with its status, its spec link and its source links.",
+        "status": "draft",
+        "basis": "WBS",
+        "br_ids": [],
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "ERD/SRS v3"
+          }
+        ]
+      },
+      {
+        "id": "AC-S3-F21-004-02",
+        "story_id": "US-S3-F21-004",
+        "title": "Link business rules instead of restating them",
+        "kind": "negative",
+        "given_when_then": "Given SRS version 3, then every business rule appears as its ID with a link to its BA source and locator; no business-rule text is copied or reworded.",
+        "status": "draft",
+        "basis": "DECISION",
+        "br_ids": [],
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.03,"
+          },
+          {
+            "path": ".specify/memory/constitution.md",
+            "locator": "own the BR wording, which is never duplicated or"
+          }
+        ],
+        "basis_reason": "Constitution §IX: BA files own BR wording, which is never duplicated or rewritten."
+      },
+      {
+        "id": "AC-S3-F21-004-03",
+        "story_id": "US-S3-F21-004",
+        "title": "Claim no delivery beyond the evidence",
+        "kind": "negative",
+        "given_when_then": "Given an AC that is `draft`, `ready`, `in_progress`, `blocked` or `deferred`, then SRS version 3 shows it as not delivered, with the blocker where one is named; only `implemented` ACs are shown as delivered.",
+        "status": "draft",
+        "basis": "DECISION",
+        "br_ids": [],
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.03,"
+          },
+          {
+            "path": ".specify/memory/constitution.md",
+            "locator": "claim production readiness"
+          }
+        ],
+        "basis_reason": "See spec."
+      },
+      {
+        "id": "AC-S3-F21-005-01",
+        "story_id": "US-S3-F21-005",
+        "title": "Cover every screen a student can open",
+        "kind": "positive",
+        "given_when_then": "Given the student screens of the frontend at the baseline (registration, sign-in, password change, home, profile and its documents, correction requests and history, intakes, own applications, edit, withdraw and appeal), then the student guide has one task section per screen with its purpose, the steps, the expected result and the common error messages with what to do.",
+        "status": "draft",
+        "basis": "WBS",
+        "br_ids": [],
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "Complete User Guides provided for Admin & Students"
+          }
+        ]
+      },
+      {
+        "id": "AC-S3-F21-005-02",
+        "story_id": "US-S3-F21-005",
+        "title": "Prove each task on the running application",
+        "kind": "positive",
+        "given_when_then": "Given the student guide, then a walkthrough record shows each task followed on the running application by a person who did not write it, with the date, the commit and the result; a step that does not match the screen is fixed before the guide is published.",
+        "status": "draft",
+        "basis": "WBS",
+        "br_ids": [],
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "Complete User Guides provided for Admin & Students"
+          }
+        ]
+      },
+      {
+        "id": "AC-S3-F21-005-03",
+        "story_id": "US-S3-F21-005",
+        "title": "Show no real personal data or credentials",
+        "kind": "security",
+        "given_when_then": "Given any screenshot or example in the guide, then it shows only fictitious demo data, and no password, token, cookie value or real person's name, student ID, email or document.",
+        "status": "draft",
+        "basis": "TECHNICAL",
+        "br_ids": [],
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.03,"
+          },
+          {
+            "path": ".specify/memory/constitution.md",
+            "locator": "Passwords MUST be stored only as a salted, adaptive one-way hash, and MUST never appear in logs,"
+          }
+        ],
+        "basis_reason": "Student profiles hold personal data; a guide is shared beyond the team."
+      },
+      {
+        "id": "AC-S3-F21-005-04",
+        "story_id": "US-S3-F21-005",
+        "title": "Say what is not yet in the interface",
+        "kind": "negative",
+        "given_when_then": "Given a student operation the backend serves without a screen (room assignments and cancellation requests, notices and the email preference, invoices), then the guide lists it under \"not yet available in the interface\" and gives no steps for it.",
+        "status": "draft",
+        "basis": "DECISION",
+        "br_ids": [],
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.03,"
+          },
+          {
+            "path": ".specify/memory/constitution.md",
+            "locator": "A screen that needs data no agreed operation returns"
+          }
+        ],
+        "basis_reason": "Constitution §X: the interface offers only what exists; a guide must not describe screens that do not."
+      },
+      {
+        "id": "AC-S3-F21-006-01",
+        "story_id": "US-S3-F21-006",
+        "title": "Cover every staff screen, per role",
+        "kind": "positive",
+        "given_when_then": "Given the staff screens of the frontend at the baseline (staff home, building, room-type and room management, occupancy and room history, student search and record, profile review and correction queue, intake administration, application review and appeals), then the staff guide has one task section per screen, under each role that may open it, with steps, expected result and common errors.",
+        "status": "draft",
+        "basis": "WBS",
+        "br_ids": [],
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "Complete User Guides provided for Admin & Students"
+          }
+        ]
+      },
+      {
+        "id": "AC-S3-F21-006-02",
+        "story_id": "US-S3-F21-006",
+        "title": "Give a role-to-task table that matches the access rules",
+        "kind": "positive",
+        "given_when_then": "Given the staff guide, then it opens with a table of tasks against roles that agrees with the access-control matrix and with the screens each role sees; a role that may not do a task is shown as not allowed.",
+        "status": "draft",
+        "basis": "DECISION",
+        "br_ids": [],
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.03,"
+          },
+          {
+            "path": "backend/docs/ba/access-control-matrix.md",
+            "locator": "## Reconciled operation grants"
+          },
+          {
+            "path": ".specify/memory/constitution.md",
+            "locator": "and the access-control matrix. "
+          }
+        ],
+        "basis_reason": "See spec."
+      },
+      {
+        "id": "AC-S3-F21-006-03",
+        "story_id": "US-S3-F21-006",
+        "title": "Explain first sign-in and the System Administrator's start-up",
+        "kind": "security",
+        "given_when_then": "Given a new staff account or the bootstrap System Administrator, then the guide explains the temporary-password sign-in, the forced password change, account recovery, and, for the operator, how the first System Administrator is created from the environment, without showing any secret value.",
+        "status": "draft",
+        "basis": "DECISION",
+        "br_ids": [],
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "2,3.03,"
+          },
+          {
+            "path": ".specify/memory/constitution.md",
+            "locator": "The initial System Administrator is created once, from environment variables, audited, and never"
+          },
+          {
+            "path": ".specify/memory/constitution.md",
+            "locator": "A password set by an administrator reset is temporary"
+          }
+        ],
+        "basis_reason": "See spec."
+      },
+      {
+        "id": "AC-S3-F21-006-04",
+        "story_id": "US-S3-F21-006",
+        "title": "Prove each staff task and list what has no screen",
+        "kind": "positive",
+        "given_when_then": "Given the staff guide, then a walkthrough record shows each task followed per role by a person who did not write it, and every staff operation without a screen (staff account administration, allocation and residency, metering and billing, notice failures, audit history, debt report) is listed under \"not yet available in the interface\".",
+        "status": "draft",
+        "basis": "WBS",
+        "br_ids": [],
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "Complete User Guides provided for Admin & Students"
+          }
+        ]
+      },
+      {
+        "id": "AC-S3-F21-007-01",
+        "story_id": "US-S3-F21-007",
+        "title": "Describe every setting the application reads",
+        "kind": "positive",
+        "given_when_then": "Given the configuration files and the environment variables they reference, then the configuration reference lists each variable once with its purpose, whether it is required, its default and whether it is a secret, and never a secret value. A check in the build fails when a referenced variable is missing from the reference.",
+        "status": "draft",
+        "basis": "WBS",
+        "br_ids": [],
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "Write technical, business docs, user guides"
+          },
+          {
+            "path": ".specify/memory/constitution.md",
+            "locator": "commit secrets"
+          }
+        ]
+      },
+      {
+        "id": "AC-S3-F21-007-02",
+        "story_id": "US-S3-F21-007",
+        "title": "Keep every documentation link working",
+        "kind": "negative",
+        "given_when_then": "Given the documentation index and the documents it links (this feature's deliverables and the existing READMEs), then every relative link and anchor resolves to an existing file and heading, checked in the build.",
+        "status": "draft",
+        "basis": "TECHNICAL",
+        "br_ids": [],
+        "design_findings": [],
+        "source_refs": [
+          {
+            "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+            "locator": "Write technical, business docs, user guides"
+          }
+        ],
+        "basis_reason": "A broken link in a guide is a defect the reader cannot work around."
+      }
+    ]
+  }
+}
