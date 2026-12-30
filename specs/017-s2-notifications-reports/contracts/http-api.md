@@ -37,7 +37,7 @@ Only a signed-in Student, for their own data (role plus ownership, [DEC17] L-1).
 | `GET /api/finance/debt-report.csv?reference&…&fingerprint` | The same rows as CSV | `200 text/csv` with the reference on every row; `409 REPORT_CHANGED` when the recomputed fingerprint differs; `409 REPORT_INCOMPLETE` when a result is flagged; `403` without the export operation | 007-01 to 007-04 |
 
 - **Operations:** `FINANCE_DEBT_REPORT_READ` and `FINANCE_DEBT_REPORT_EXPORT` ([DEC17] L-1).
-- **Row fields:** `invoiceRef`, `studentId`, `studentName`, `billingMonth`, `dueDate`, `originalCharges`, `netAdjustments`, `adjustedCharges`, `netConfirmedReceipts`, `outstanding`, `credit`.
+- **Row fields:** `invoiceRef`, `studentAccountId`, `studentId`, `studentName` (the Student ID and full name from `student.contract.StudentLabels`, record 34; both `null` for a student without a known label), `billingMonth`, `dueDate`, `originalCharges`, `netAdjustments`, `adjustedCharges`, `netConfirmedReceipts`, `outstanding`, `credit`.
 - **Amounts:** whole VND as integers.
 
 ## 3 Audit history (wave 1)
@@ -70,7 +70,7 @@ Proposed details (the entries are `FAILED` delivery rows, data model §1.5):
 - `{id}` is the delivery id. An id that does not exist, belongs to another team, or is out of the caller's scope answers `404 NOT_FOUND` (existence hiding);
 - `POST …/retry` answers `200 {"id", "status"}`. Only a `FAILED` delivery is re-queued (`PENDING`, sent by the next delivery run); a delivery of the caller's team that is no longer `FAILED` is left unchanged and its current status is returned (tasks-wave2 T126). Two concurrent retries of one entry send at most one email (005-04);
 - the operations already exist in the catalog (`FINANCE_NOTICE_FAILURE_MANAGE`, `ACCOMMODATION_NOTICE_FAILURE_MANAGE`, OPEN-01 delivered);
-- AC 005-03 stays `blocked` on OPEN-11; until then the accommodation scope is proven against a test double only.
+- AC 005-03: OPEN-11 was resolved by record 34 ("all" for 2.04 entries); `RealScopeAccessIT` proves both scope checks for real.
 
 ## 5 Error codes added
 

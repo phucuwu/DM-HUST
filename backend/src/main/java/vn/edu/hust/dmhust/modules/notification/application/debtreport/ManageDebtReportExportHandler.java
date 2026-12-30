@@ -39,6 +39,8 @@ public class ManageDebtReportExportHandler {
           "reference",
           "invoiceRef",
           "studentAccountId",
+          "studentId",
+          "studentName",
           "billingMonth",
           "dueDate",
           "originalCharges",
@@ -126,11 +128,14 @@ public class ManageDebtReportExportHandler {
     String reference = report.reference().toString();
     List<List<String>> rows = new ArrayList<>(report.rows().size());
     for (DebtReportLine line : report.rows()) {
+      var student = report.student(line.studentAccountId());
       rows.add(
           List.of(
               reference,
               line.invoiceRef(),
               line.studentAccountId().toString(),
+              student.map(DebtReportStudent::studentId).orElse(""),
+              student.map(DebtReportStudent::fullName).orElse(""),
               line.billingMonth().toString(),
               line.dueDate().toString(),
               line.originalCharges().toString(),
