@@ -9,6 +9,7 @@ import vn.edu.hust.dmhust.modules.finance.application.authorization.FinanceActor
 import vn.edu.hust.dmhust.modules.finance.application.meter.*;
 import vn.edu.hust.dmhust.modules.finance.application.port.read.*;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.*;
+import vn.edu.hust.dmhust.platform.audit.AuditRecorder;
 
 /** Candidate only; F15-REP-01 consumer/lead review gates production activation. */
 @Configuration(proxyBeanMethods = false)
@@ -28,7 +29,8 @@ public class FinanceMeterReplacementApiConfiguration {
       EvidenceReadRepository evidence,
       ReadingSnapshotReadRepository snapshots,
       ReadingWriteRepository readings,
-      ObjectMapper json) {
+      ObjectMapper json,
+      AuditRecorder audit) {
     return new ManageMeterReplacementResourceHandler(
         manager,
         actors,
@@ -45,6 +47,7 @@ public class FinanceMeterReplacementApiConfiguration {
             evidence,
             snapshots,
             readings,
-            json));
+            json,
+            audit::record));
   }
 }
