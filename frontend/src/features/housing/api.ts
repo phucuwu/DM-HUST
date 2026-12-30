@@ -41,8 +41,9 @@ export function useRoomType(id: string) {
 export function useRooms(q: ListQuery & { buildingId?: string; floor?: string }) {
   return useQuery({
     queryKey: [...housingKeys.rooms, q],
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       request<Page<Room>>('/api/rooms', {
+        signal,
         query: { page: q.page, size: 20, status: q.status, buildingId: q.buildingId, floor: q.floor },
       }),
   })
@@ -89,7 +90,7 @@ export function useRoomHistory(kind: 'rent' | 'capacity', building?: string) {
   return useQuery({
     queryKey: ['room-history', kind, building ?? ''],
     gcTime: 0,
-    queryFn: () =>
-      request<RoomHistory<RentHistoryEntry | CapacityHistoryEntry>>(`/api/occupancy/${kind}-history`, { query: { building } }),
+    queryFn: ({ signal }) =>
+      request<RoomHistory<RentHistoryEntry | CapacityHistoryEntry>>(`/api/occupancy/${kind}-history`, { signal, query: { building } }),
   })
 }
