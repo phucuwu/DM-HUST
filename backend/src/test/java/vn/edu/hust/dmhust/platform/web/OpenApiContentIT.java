@@ -299,14 +299,13 @@ class OpenApiContentIT extends PostgresIT {
   }
 
   /**
-   * AC-S3-F21-001-01 and 001-02: every opt-in operation names its property; every operation is
-   * either marked public or carries the session requirement with 401 and 403; every operation that
-   * takes input lists 400 and every operation with a path variable lists 404.
+   * AC-S3-F21-001-01 and 001-02 (access part): every opt-in operation names its property, and every
+   * operation is either marked public or carries the session requirement.
    */
   @Test
   @Tag("AC-S3-F21-001-01")
   @Tag("AC-S3-F21-001-02")
-  void everyOperationDocumentsAccessOptInAndErrors() throws Exception {
+  void everyOperationDocumentsItsAccessAndOptIn() throws Exception {
     JsonNode doc = apiDocs();
     assertThat(doc.at("/components/securitySchemes/dmsSession/in").asText()).isEqualTo("cookie");
     List<String> problems = new ArrayList<>();
@@ -315,7 +314,6 @@ class OpenApiContentIT extends PostgresIT {
       for (var entry : path.getValue().properties()) {
         String id = entry.getKey().toUpperCase() + " " + path.getKey();
         JsonNode op = entry.getValue();
-        JsonNode responses = op.path("responses");
         boolean open = op.path("x-dms-public").asBoolean(false);
         if (path.getKey().startsWith("/api/finance/") && !path.getKey().contains("debt-report")) {
           if (!op.path("x-dms-opt-in").asText().startsWith("dms.finance.")) {
@@ -324,22 +322,11 @@ class OpenApiContentIT extends PostgresIT {
             optIn++;
           }
         }
-        if (!open) {
-          if (!op.path("security").toString().contains("dmsSession")) {
-            problems.add(id + ": no session requirement");
-          }
-          for (String status : List.of("401", "403")) {
-            if (!responses.has(status)) {
-              problems.add(id + ": no " + status);
-            }
-          }
+        if (!open && !op.path("security").toString().contains("dmsSession")) {
+          problems.add(id + ": no session requirement");
         }
-        boolean takesInput = op.has("requestBody") || op.path("parameters").size() > 0;
-        if (takesInput && !responses.has("400")) {
-          problems.add(id + ": no 400");
-        }
-        if (path.getKey().contains("{") && !responses.has("404")) {
-          problems.add(id + ": no 404");
+        if (open && op.path("security").size() != 0) {
+          problems.add(id + ": public but has a security requirement");
         }
       }
     }

@@ -103,6 +103,25 @@ def load_outcomes(report_dirs: list[Path]) -> dict[tuple[str, str], bool]:
     return outcome
 
 
+def path_regex(path: str) -> re.Pattern:
+    return re.compile("^" + re.sub(r"\\\{[^}]*\\\}", "[^/]+", re.escape(path)) + "/?$")
+
+
+def match_uri(method: str, uri: str, ops: list[dict]) -> dict | None:
+    """The operation a URI addresses when no handler matched (a filter answered 401 or 403).
+
+    The most specific template wins: the one with the most literal segments.
+    """
+    uri = (uri or "").split("?")[0]
+    best = None
+    for o in ops:
+        if o["method"] == method and o["_re"].match(uri):
+            literal = sum(1 for seg in o["path"].split("/") if seg and not seg.startswith("{"))
+            if best is None or literal > best[0]:
+                best = (literal, o)
+    return best[1] if best else None
+
+
 def category(status: int) -> str | None:
     if 200 <= status < 400:
         return "positive"
@@ -111,6 +130,8 @@ def category(status: int) -> str | None:
 
 def build(openapi: Path, calls_dir: Path, report_dirs: list[Path], mode: str, commit: str, run_id: str):
     ops = load_operations(openapi)
+    for o in ops:
+        o["_re"] = path_regex(o["path"])
     index = {(o["method"], o["path"]): o for o in ops}
     outcomes = load_outcomes(report_dirs)
     tests: dict[tuple[str, str], dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))
@@ -124,6 +145,8 @@ def build(openapi: Path, calls_dir: Path, report_dirs: list[Path], mode: str, co
             if key is None or not outcomes.get(key, False):
                 continue  # setup call, or a test that failed, was skipped or did not run
             op = index.get((call["method"], call["pattern"]))
+            if op is None and call["pattern"] == "UNMATCHED" and call.get("uri"):
+                op = match_uri(call["method"], call["uri"], ops)
             if op is None:
                 if call["pattern"] == "UNMATCHED" or call["pattern"].startswith("/api/"):
                     unmatched += 1
@@ -134,7 +157,7 @@ def build(openapi: Path, calls_dir: Path, report_dirs: list[Path], mode: str, co
     out_ops = []
     for o in ops:
         t = tests.get((o["method"], o["path"]), {})
-        entry = dict(o)
+        entry = {k: v for k, v in o.items() if k != "_re"}
         entry["tests"] = {c: sorted(t.get(c, ())) for c in CATEGORIES if t.get(c)}
         entry["gaps"] = [c for c in o["required"] if not t.get(c)]
         if entry["optInProperty"] is None:

@@ -55611,7 +55611,7 @@
       "id": "TC-S3-F21-001-02",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/web/OpenApiContentIT.java",
       "class_name": "vn.edu.hust.dmhust.platform.web.OpenApiContentIT",
-      "method": "everyOperationDocumentsAccessOptInAndErrors",
+      "method": "everyOperationDocumentsItsAccessAndOptIn",
       "ac_ids": [
         "AC-S3-F21-001-01",
         "AC-S3-F21-001-02"

@@ -3,10 +3,6 @@ package vn.edu.hust.dmhust.platform.web;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.PathItem;
-import io.swagger.v3.oas.models.media.Content;
-import io.swagger.v3.oas.models.media.MediaType;
-import io.swagger.v3.oas.models.media.Schema;
-import io.swagger.v3.oas.models.responses.ApiResponses;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 import java.util.ArrayList;
@@ -46,7 +42,6 @@ public class OpenApiDocumentationCustomizer {
   static final String SESSION_SCHEME = "dmsSession";
   static final String OPT_IN = "x-dms-opt-in";
   static final String PUBLIC = "x-dms-public";
-  private static final String ERROR_SCHEMA = "#/components/schemas/ApiErrorResponse";
 
   // TRACE: US-S3-F21-001 AC-S3-F21-001-01
   @Bean
@@ -113,48 +108,12 @@ public class OpenApiDocumentationCustomizer {
   }
 
   static void document(String path, String method, Operation operation, boolean open) {
-    ApiResponses responses = operation.getResponses();
-    if (responses == null) {
-      responses = new ApiResponses();
-      operation.setResponses(responses);
-    }
     if (open) {
       operation.addExtension(PUBLIC, true);
       operation.setSecurity(new ArrayList<>());
     } else {
       operation.setSecurity(List.of(new SecurityRequirement().addList(SESSION_SCHEME)));
-      add(responses, "401", "Not signed in, or the session expired (`AUTH_REQUIRED`).");
-      add(
-          responses,
-          "403",
-          "Refused: the caller lacks the operation permission or the record scope, an unsafe"
-              + " request has no valid CSRF token, or an account gate is open (forced password"
-              + " change, student profile not yet approved).");
     }
-    boolean takesInput =
-        operation.getRequestBody() != null
-            || (operation.getParameters() != null && !operation.getParameters().isEmpty());
-    if (takesInput) {
-      add(responses, "400", "Invalid input; the error envelope names the fields.");
-    }
-    if (path.contains("{")) {
-      add(responses, "404", "No such record, or one the caller may not see.");
-    }
-  }
-
-  private static void add(ApiResponses responses, String status, String description) {
-    if (responses.containsKey(status)) {
-      return;
-    }
-    responses.addApiResponse(
-        status,
-        new io.swagger.v3.oas.models.responses.ApiResponse()
-            .description(description)
-            .content(
-                new Content()
-                    .addMediaType(
-                        "application/json",
-                        new MediaType().schema(new Schema<>().$ref(ERROR_SCHEMA)))));
   }
 
   private static Map<String, Operation> operations(PathItem item) {

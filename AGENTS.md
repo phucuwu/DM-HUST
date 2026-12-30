@@ -16,6 +16,7 @@ This file is a map. Read the linked documents for the rules themselves; `backend
 | Original BA sources (business rules, decisions) | `backend/docs/` |
 | Frontend setup, mocks, checks | `frontend/README.md` |
 | Frontend design | `frontend/DESIGN.md` |
+| Project documentation: API reference, ERD v3, SRS v3, user guides, configuration | `docs/technical/README.md` |
 | Traceability rules and registry | `docs/traceability/TRACEABILITY_CONTRACT.md`, `docs/traceability/registry.json` |
 | CI | `.github/workflows/` |
 

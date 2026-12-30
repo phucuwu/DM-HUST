@@ -94,6 +94,12 @@ class ApiCoverageTest(unittest.TestCase):
         ])
         self.assertEqual(code, 0)
 
+    def test_a_filter_refusal_is_matched_by_uri(self):
+        calls = [{"testId": UID.format("t"), "method": "GET", "pattern": "UNMATCHED", "status": 401,
+                  "uri": "/api/rooms/42"}]
+        r = self.run_report(calls, [("t", None)])
+        self.assertNotIn("unauthenticated", self.op(r, "GET /api/rooms/{roomId}")["gaps"])
+
     def test_unique_id_parsing_handles_nested_and_templates(self):
         self.assertEqual(
             api_coverage.test_key_from_unique_id(

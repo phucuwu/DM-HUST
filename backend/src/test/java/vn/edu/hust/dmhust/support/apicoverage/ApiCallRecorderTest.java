@@ -35,6 +35,7 @@ class ApiCallRecorderTest {
         .contains("\"pattern\":\"/api/rooms/{roomId}/status\"")
         .contains("\"status\":403")
         .contains("\"contentType\":\"application/json\"")
+        .contains("\"uri\":\"/api/rooms/42/status\"")
         .contains("\"testId\":\"[engine:junit-jupiter]");
   }
 
