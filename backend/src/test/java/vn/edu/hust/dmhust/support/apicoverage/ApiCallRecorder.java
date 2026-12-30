@@ -36,6 +36,7 @@ public final class ApiCallRecorder implements ResultHandler {
             .resolve("calls-" + ProcessHandle.current().pid() + ".jsonl"));
   }
 
+  // TRACE: US-S3-F21-002 AC-S3-F21-002-01 AC-S3-F21-002-04
   @Override
   public void handle(MvcResult result) {
     var request = result.getRequest();

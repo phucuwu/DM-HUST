@@ -48,6 +48,7 @@ public class OpenApiDocumentationCustomizer {
   static final String PUBLIC = "x-dms-public";
   private static final String ERROR_SCHEMA = "#/components/schemas/ApiErrorResponse";
 
+  // TRACE: US-S3-F21-001 AC-S3-F21-001-01
   @Bean
   OperationCustomizer optInOperations() {
     return (operation, handler) -> {
@@ -70,6 +71,7 @@ public class OpenApiDocumentationCustomizer {
     };
   }
 
+  // TRACE: US-S3-F21-001 AC-S3-F21-001-01 AC-S3-F21-001-02
   @Bean
   OpenApiCustomizer securityAndErrorResponses(
       ObjectProvider<PlatformSecurityContribution> contributions) {
