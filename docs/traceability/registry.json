@@ -57108,6 +57108,42 @@
         "AC-S2-F14-006-03"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F16-006-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/payment/PaymentReconciliationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.payment.PaymentReconciliationIT",
+      "method": "reconcilesPinnedCutsAndLiveClearance",
+      "ac_ids": [
+        "AC-S2-F16-006-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "TC-S2-F16-006-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/payment/PaymentReconciliationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.payment.PaymentReconciliationIT",
+      "method": "clearanceWaitsForCommittedReceiptAndFinalizesOnThatReference",
+      "ac_ids": [
+        "AC-S2-F16-006-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "TC-S2-F16-006-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/payment/PaymentReconciliationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.payment.PaymentReconciliationIT",
+      "method": "clearanceRemainsPendingWhenConcurrentReceiptRollsBack",
+      "ac_ids": [
+        "AC-S2-F16-006-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
     }
   ],
   "db_links": [
