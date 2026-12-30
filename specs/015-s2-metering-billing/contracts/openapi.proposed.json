@@ -5923,6 +5923,14 @@
             "minLength": 1,
             "maxLength": 1000,
             "description": "Nonblank after trimming, Unicode code-point bound enforced server-side."
+          },
+          "rolloverEvidenceReference": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Optional (ROLL-1, record 29): retained ROLLOVER proof for the cycle the corrected observation closes; absent or null when none is named."
           }
         },
         "required": [

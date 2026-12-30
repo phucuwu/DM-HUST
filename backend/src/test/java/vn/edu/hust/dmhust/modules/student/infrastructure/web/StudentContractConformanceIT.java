@@ -53,6 +53,7 @@ class StudentContractConformanceIT extends StudentApiIT {
           // S2-F13 slice S4
           "/api/applications",
           "/api/appeals",
+          "/api/allocation-queue",
           "/api/staff-building-access",
           // S2-F17: specs/017-s2-notifications-reports/contracts/http-api.md
           "/api/me/notices",
@@ -69,6 +70,7 @@ class StudentContractConformanceIT extends StudentApiIT {
           "/api/allocation-candidates",
           "/api/room-assignments",
           "/api/cancellation-requests",
+          "/api/clearance",
           "/api/no-show-review",
           "/api/overstay-conflicts",
           "/api/enrollment-review",

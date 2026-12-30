@@ -139,6 +139,22 @@ public final class Application {
     revision++;
   }
 
+  /**
+   * The student changed the profile file in {@code slot}. An Approved, unallocated application that
+   * claims its category goes back to review, with the change as its application time; any other
+   * application stays as it is (005-04).
+   *
+   * @return whether the application changed
+   */
+  // TRACE: US-S2-F13-005 AC-S2-F13-005-04
+  public boolean returnToReview(String slot, Instant now) {
+    if (!state.inQueue() || !details.claimSupportedBy(slot)) {
+      return false;
+    }
+    edit(details, now);
+    return true;
+  }
+
   /** A withdrawal before allocation, with an optional reason (004-04). */
   // TRACE: US-S2-F13-004 AC-S2-F13-004-04 AC-S2-F13-004-05
   public void withdraw(String reason, Instant now) {
@@ -167,6 +183,18 @@ public final class Application {
   // TRACE: US-S2-F13-008 AC-S2-F13-008-04
   public void applyUpheldAppeal() {
     state = state.upholdAppeal();
+    revision++;
+  }
+
+  /**
+   * Marks the application allocated by 2.05 (contract r2 §3). There is no way back: a cancelled
+   * allocation does not return the application to the queue (006-07).
+   */
+  // TRACE: US-S2-F13-007 AC-S2-F13-007-01 AC-S2-F13-007-02
+  // TRACE: US-S2-F13-006 AC-S2-F13-006-07
+  public void claim(Instant now) {
+    state = state.claim();
+    allocatedAt = Objects.requireNonNull(now, "now");
     revision++;
   }
 

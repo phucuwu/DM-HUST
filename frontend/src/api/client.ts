@@ -32,6 +32,21 @@ const REFRESH_KEY = 'dms.lastRefreshAt'
 let refreshing: Promise<boolean> | null = null
 
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const response = await sendWithRefresh(path, options)
+  if (response.status === 204) return undefined as T
+  const envelope = await readEnvelope<T>(response)
+  if (response.ok && envelope?.success) return envelope.data
+  throw await refused(response, options, envelope)
+}
+
+// A file route answers with the bytes, not with the envelope; its errors are the usual ones.
+export async function requestFile(path: string): Promise<Blob> {
+  const response = await sendWithRefresh(path, {})
+  if (response.ok) return response.blob()
+  throw await refused(response, {})
+}
+
+async function sendWithRefresh(path: string, options: RequestOptions): Promise<Response> {
   const sentAt = Date.now()
   let response = await send(path, options)
 
@@ -44,18 +59,17 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     }
     response = await send(path, options)
   }
+  return response
+}
 
-  if (response.status === 204) return undefined as T
-  const envelope = await readEnvelope<T>(response)
-  if (response.ok && envelope?.success) return envelope.data
-
+async function refused<T>(response: Response, options: RequestOptions, envelope?: Envelope<T> | null): Promise<ApiError> {
   const error = await toError(response, envelope)
   if (error.code === ErrorCode.CSRF_INVALID) await fetchCsrfToken().catch(() => undefined)
   if (!options.noGateEvent && (error.code === ErrorCode.PASSWORD_CHANGE_REQUIRED || error.code === ErrorCode.PROFILE_NOT_APPROVED)) {
     listener?.({ type: 'gate', code: error.code })
   }
   if (error.status === 401 && !options.skipRefresh) listener?.({ type: 'session-expired' })
-  throw error
+  return error
 }
 
 // One refresh at a time, in this tab and across tabs. A second refresh with an already rotated
@@ -100,7 +114,9 @@ function saveRefreshAt(time: number) {
 async function send(path: string, options: RequestOptions): Promise<Response> {
   const method = options.method ?? 'GET'
   const headers: Record<string, string> = { Accept: 'application/json' }
-  if (options.body !== undefined) headers['Content-Type'] = 'application/json'
+  // The browser sets the type of a form itself, with its boundary.
+  const form = options.body instanceof FormData ? options.body : null
+  if (options.body !== undefined && !form) headers['Content-Type'] = 'application/json'
   if (options.background) headers['X-Background-Request'] = 'true'
 
   try {
@@ -112,7 +128,7 @@ async function send(path: string, options: RequestOptions): Promise<Response> {
       method,
       headers,
       credentials: 'include',
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      body: form ?? (options.body === undefined ? undefined : JSON.stringify(options.body)),
     })
   } catch {
     throw new ApiError(0, ErrorCode.NETWORK_ERROR, 'Network error')

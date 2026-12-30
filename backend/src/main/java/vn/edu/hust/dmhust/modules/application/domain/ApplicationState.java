@@ -61,6 +61,18 @@ public record ApplicationState(ApplicationStatus status, boolean allocated) {
     return of(ApplicationStatus.APPROVED);
   }
 
+  /** The claim of 2.05 (contract r2 §3): only an Approved, unallocated application. */
+  // TRACE: US-S2-F13-007 AC-S2-F13-007-01 AC-S2-F13-007-02
+  public ApplicationState claim() {
+    if (status != ApplicationStatus.APPROVED) {
+      throw ApplicationError.APPLICATION_NOT_APPROVED.exception();
+    }
+    if (allocated) {
+      throw ApplicationError.APPLICATION_ALREADY_ALLOCATED.exception();
+    }
+    return new ApplicationState(status, true);
+  }
+
   private void requireActive() {
     if (allocated) {
       throw ApplicationError.APPLICATION_ALLOCATED.exception();

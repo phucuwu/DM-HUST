@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  application_outcome: the review and appeal outcomes 2.08 reads by position, and the one-row
+  counter that gives the positions (S6-H1, specs/013-s2-applications/approval-record.md,
+  2026-12-22). The counter row is the last lock of every decision, so positions commit in order
+  and without a gap. No migration seeds it: the first outcome creates it.
+  Append only: never edit this file once applied; add a new changeset.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="application-011-outcome-sequence" author="dms-application">
+    <sql>
+      CREATE TABLE application_outcome_sequence (
+        id smallint NOT NULL,
+        last_position bigint NOT NULL,
+        CONSTRAINT pk_application_outcome_sequence PRIMARY KEY (id),
+        CONSTRAINT ck_application_outcome_sequence_single CHECK (id = 1),
+        CONSTRAINT ck_application_outcome_sequence_last CHECK (last_position &gt;= 1)
+      );
+    </sql>
+    <rollback>DROP TABLE application_outcome_sequence;</rollback>
+  </changeSet>
+
+  <changeSet id="application-011-outcome" author="dms-application">
+    <sql>
+      CREATE TABLE application_outcome (
+        position bigint NOT NULL,
+        event_id uuid NOT NULL,
+        kind varchar(30) NOT NULL,
+        student_account_id uuid NOT NULL,
+        record_type varchar(20) NOT NULL,
+        record_ref varchar(100) NOT NULL,
+        recorded_at timestamptz NOT NULL,
+        CONSTRAINT pk_application_outcome PRIMARY KEY (position),
+        CONSTRAINT uq_application_outcome_event UNIQUE (event_id),
+        CONSTRAINT ck_application_outcome_position CHECK (position &gt;= 1),
+        CONSTRAINT ck_application_outcome_kind CHECK (
+          (kind IN ('APPLICATION_APPROVED', 'APPLICATION_REJECTED')
+            AND record_type = 'APPLICATION')
+          OR (kind = 'APPEAL_DECIDED' AND record_type = 'APPEAL'))
+      );
+    </sql>
+    <rollback>DROP TABLE application_outcome;</rollback>
+  </changeSet>
+
+</databaseChangeLog>

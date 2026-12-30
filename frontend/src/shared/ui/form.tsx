@@ -1,5 +1,5 @@
 import { CircleAlert, CircleCheck, Clock, Eye, EyeOff, Info } from 'lucide-react'
-import { Children, useId, useState, type InputHTMLAttributes, type ReactNode } from 'react'
+import { Children, useId, useState, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from 'react'
 import { localize, text } from '../messages'
 import { Brand } from './Brand'
 import { LanguageSwitch } from './LanguageSwitch'
@@ -37,6 +37,39 @@ export function TextInput({ label, error, hint, className = '', ...props }: Text
             {hint}
           </p>
         )
+      )}
+    </div>
+  )
+}
+
+interface TextAreaProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'id'> {
+  label: string
+  error?: string | null
+  hint?: string
+}
+
+export function TextArea({ label, error, hint, className = '', ...props }: TextAreaProps) {
+  const id = useId()
+  const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined
+  return (
+    <div className={className}>
+      <label htmlFor={id} className="text-sm font-medium">
+        {label}
+      </label>
+      <textarea
+        id={id}
+        rows={3}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy}
+        className={`mt-1.5 w-full rounded-xl border bg-surface px-3 py-2 text-sm outline-none focus:border-border-focus focus:ring-3 focus:ring-ring-focus ${
+          error ? 'border-danger' : 'border-border-strong'
+        }`}
+        {...props}
+      />
+      {(error || hint) && (
+        <p id={describedBy} className={`mt-1.5 text-xs ${error ? 'text-danger' : 'text-muted'}`}>
+          {error ? localize(error) : hint}
+        </p>
       )}
     </div>
   )

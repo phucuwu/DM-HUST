@@ -15,6 +15,8 @@ if (!root) throw new Error('Missing #root element in index.html')
 void enableMocking().then(() => {
   createRoot(root).render(
     <StrictMode>
+      {/* Load Inter after startup so a slow stylesheet can't delay the session check. */}
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" />
       <App />
     </StrictMode>,
   )

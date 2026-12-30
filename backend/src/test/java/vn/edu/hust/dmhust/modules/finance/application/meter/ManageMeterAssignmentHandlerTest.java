@@ -131,7 +131,12 @@ class ManageMeterAssignmentHandlerTest {
   private ManageMeterAssignmentHandler handler() {
     when(manager.getTransaction(any())).thenReturn(new SimpleTransactionStatus());
     return new ManageMeterAssignmentHandler(
-        manager, Clock.fixed(at, ZoneOffset.UTC), requests, writes, JsonMapper.builder().build());
+        manager,
+        Clock.fixed(at, ZoneOffset.UTC),
+        requests,
+        writes,
+        JsonMapper.builder().build(),
+        entry -> {});
   }
 
   @Test

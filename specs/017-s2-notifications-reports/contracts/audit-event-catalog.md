@@ -46,11 +46,23 @@ Every row is written with domain `RESIDENCY` (`modules/accommodation/application
 
 ### 2.3 FINANCE (owner C, 2.06 and 2.07, module `finance`; and 2.08)
 
-The `finance` module writes no `audit_event` row on `main`. The only `FINANCE` row is 2.08's own.
+C's catalog was agreed in record 29 (`specs/015-s2-metering-billing/contracts/finance-audit-catalog-proposal.md`, AU-1 to AU-7). Every C row is written with domain `FINANCE` and role `FINANCE_STAFF` (`modules/finance/application/audit/FinanceAudit.java`), inside the command's transaction; replays, no-ops and refusals write none.
 
 | Event type | Business outcome it records | Record type (`target_type`) | Outcome kind it documents | Owner | Source |
 | --- | --- | --- | --- | --- | --- |
 | `DEBT_REPORT_EXPORTED` | Finance Staff export the debt report (AC-S2-F17-007-04) | `DEBT_REPORT` | — | A (2.08, `notification`) | `modules/notification/application/debtreport/ManageDebtReportExportHandler.java:34`, context `:56`, written at `:117-119` |
+| `METER_CREATED` | Finance Staff create a meter | `METER` | — | C (2.06) | `modules/finance/application/meter/ManageMeterHandler.java`, `create` |
+| `METER_ASSIGNED` | Finance Staff assign a meter to a room | `METER` | — | C (2.06) | `modules/finance/application/meter/ManageMeterAssignmentHandler.java`, `assign` |
+| `METER_REPLACED` | Finance Staff replace a meter (reason required) | `METER` (old meter) | — | C (2.06) | `modules/finance/application/meter/ManageMeterReplacementHandler.java`, `replace` |
+| `READING_IMPORT_ACCEPTED` | Finance Staff accept a staged reading source | `READING_IMPORT` | — | C (2.06) | `modules/finance/application/metering/ReadingImportProcessor.java`, `accept` |
+| `READING_CORRECTED` | Finance Staff correct a reading (reason required) | `READING` | — | C (2.06) | `modules/finance/application/metering/ManageReadingCorrectionHandler.java`, `correct` (internal command) |
+| `TARIFF_SCHEDULED` | Finance Staff schedule a future tariff | `TARIFF` | — | C (2.06) | `modules/finance/application/tariff/ManageTariffHandler.java`, `schedule` |
+| `TARIFF_AMENDED` | Finance Staff change a future tariff's price (reason required) | `TARIFF` | — | C (2.06) | `ManageTariffHandler.java`, `amendFuture` |
+| `TARIFF_CANCELLED` | Finance Staff cancel a future tariff (reason required) | `TARIFF` | — | C (2.06) | `ManageTariffHandler.java`, `amendFuture` |
+| `INVOICE_ISSUED` | An original invoice is issued | `INVOICE` | `INVOICE_ISSUED` | C (2.06) | `modules/finance/application/billing/ManageBillingIssueHandler.java`, `issue` (internal command) |
+| `MONTH_RESULT_NO_CHARGE` | A month result is completed with no charge | `MONTH_RESULT` | — | C (2.06) | `ManageBillingIssueHandler.java`, `issue` (internal command) |
+| `MONTH_RESULT_REOPENED` | A completed month result is reopened by a correction | `MONTH_RESULT` | — | C (2.06) | declared, not yet written: no command reopens a result |
+| `CHARGE_ADJUSTED` | A linked adjustment is posted (reason required) | `ADJUSTMENT` | `CHARGE_ADJUSTED` | C (2.06) | `modules/finance/application/billing/ManageAdjustmentHandler.java`, `apply` (internal command) |
 
 ### 2.4 Counts
 
@@ -58,7 +70,7 @@ The `finance` module writes no `audit_event` row on `main`. The only `FINANCE` r
 | --- | --- | --- | --- |
 | `APPLICATION` | 0 | 12 (B's contract §2 lists 3 more that are not built: `APPLICATION_RETURNED_TO_REVIEW`, `APPLICATION_CLAIMED`, `INTAKE_RANKED`) | 4 (`APPLICATION_APPROVED`, `APPLICATION_REJECTED`, `APPEAL_UPHELD`, `APPEAL_DISMISSED`) |
 | `RESIDENCY` | 2 | 2 | 0 |
-| `FINANCE` | 1 (2.08's) | 0 from C | 0 |
+| `FINANCE` | 12 (2.08's and 11 of C's) | 12 from C (record 29) | 2 (`INVOICE_ISSUED`, `CHARGE_ADJUSTED`) |
 
 Rows of identity, student and housing (for example `IdentityAuditEvents`, `ProfileAudit`, `ManageBuildingHandler`) carry no domain and are outside the audit-history review.
 
@@ -71,6 +83,10 @@ A gap (P-08) is shown when the searched record has an outcome of a declared kind
 | `APPLICATION_APPROVED` | `APPLICATION` | `APPLICATION_APPROVED` | §2.1; B's contract §2 gap rule |
 | `APPLICATION_REJECTED` | `APPLICATION` | `APPLICATION_REJECTED` | §2.1; B's contract §2 gap rule |
 | `APPEAL_DECIDED` | `APPLICATION` | `APPEAL_UPHELD`, `APPEAL_DISMISSED` | §2.1; B's contract §2 gap rule |
+| `INVOICE_ISSUED` | `FINANCE` | `INVOICE_ISSUED` | §2.3; record 29 AU-7 (target `INVOICE` / invoice id = the outcome's record) |
+| `CHARGE_ADJUSTED` | `FINANCE` | `CHARGE_ADJUSTED` | §2.3; record 29 AU-7 (target `ADJUSTMENT` / adjustment id = the outcome's record) |
+| `PAYMENT_CLAIM_CONFIRMED` | `FINANCE` | `PAYMENT_POSTED` | record 29 P-5/AU-8; C's `ManageReceiptPostingHandler` (target `PAYMENT_ACTION` / F16 action id = the outcome's record); S2-F15 receipt-posting-handoff-v1 §7 |
+| `PAYMENT_POSTING_CORRECTED` | `FINANCE` | `PAYMENT_POSTING_CORRECTED` | as above |
 
 No other kind is declared, so no other kind makes a gap (§4).
 
@@ -84,11 +100,7 @@ These outcome kinds exist in a producer contract, but no code on `main` writes a
 | `ROOM_TRANSFERRED` | D (2.05) | AC-S2-F14-009-03 | not built | none |
 | `ASSIGNMENT_CANCELLED` | D (2.05) | AC-S2-F14-009-03 | not built | none |
 | `CANCELLATION_REQUEST_DECIDED` | D (2.05) | AC-S2-F14-009-03 | not built | none (only submit and withdraw are audited, §2.2) |
-| `INVOICE_ISSUED` | C (2.06) | producer-contracts §5; S2-F15 external-handoff ("Publish an event/audit mapping to A") | `modules/finance/infrastructure/persistence/adapter/BillingIssueWriteRepositoryAdapter.java:110` (record type `INVOICE`, `:113`) | none |
-| `CHARGE_ADJUSTED` | C (2.06) | as above | `modules/finance/application/billing/ManageAdjustmentHandler.java:213` (record type `ADJUSTMENT`, `:216`) | none |
-| `PAYMENT_CLAIM_CONFIRMED` | C (2.07) | as above | not built | none |
 | `PAYMENT_CLAIM_REJECTED` | C (2.07) | as above | not built | none |
-| `PAYMENT_POSTING_CORRECTED` | C (2.07) | as above | not built | none |
 
 The two reminder kinds (`REMINDER_BEFORE_DUE`, `REMINDER_FIRST_OVERDUE`) are 2.08's own notices, not producer outcomes, and need no audit entry.
 
