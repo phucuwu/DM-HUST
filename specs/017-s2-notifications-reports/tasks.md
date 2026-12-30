@@ -323,6 +323,29 @@ The labels keep the spec's numbers so that tasks map one-to-one to AC IDs.
 
 ---
 
+## Phase 10: Real producer acceptance (2026-12-30)
+
+B's, C's and D's feeds are on `main`; D's was written by A under record 22 D-2 (S2-F14 T085 to T088), with the mapping of S2-F14 record 26 Q13-A-2 and Q13-A-3. These tasks replace the doubles where an AC needs the real producer. Branch `feat/s2-f17-real-producer-acceptance`.
+
+- [x] T130 `accommodation/infrastructure/notification/AccommodationOutcomeFeedAdapter` over `assignment_outcome` through `AssignmentOutcomeReadRepository`: ALLOCATED, TRANSFERRED, CANCELLED and CANCELLATION_DECIDED become the four RESIDENCY kinds, the other types are read and skipped; links `ROOM_ASSIGNMENT` / assignment id (a move: the new assignment) and `CANCELLATION_REQUEST` / request id. Javadoc "gapless" becomes "ascending in commit order" (Q13-A-2). Evidence: `AccommodationOutcomeFeedIT` (7 tests).
+- [x] T131 `ManageNoticeHandler#poll` moves the position past a page whose last outcomes the producer does not send, and reports the outcomes read, so `NoticeFeedJobs` keeps draining. Without it a page ending with D's CHECKED_IN stalled the RESIDENCY feed. Evidence: `AccommodationOutcomeFeedIT#thePollerNotifiesEachOwnerOnceInFeedOrderAfterAStopAndAReread` (polls one outcome at a time across a skipped CHECKED_IN).
+- [x] T132 B's real feed: `ApplicationNoticeIT` (B's review and appeal commands over HTTP): owner-only notices in B's order after a stop (001-01, 001-06), the appeal decision as a new notice with the rejection's notice kept (001-04), re-reads and two concurrent pollers keep one notice and its read state (001-02), and the rejection, its appeal period and the appeal itself are unchanged by the notice and three failed deliveries; B's command commits while 2.08 holds its position (001-03).
+- [x] T133 C's real issuance and receipt postings: `ReceiptPostingIT#issuedConfirmedAndCorrectedPostingsReachTheirOwnersOnceInC2sOrder` (INVOICE_ISSUED, PAYMENT_CLAIM_CONFIRMED, PAYMENT_POSTING_CORRECTED for a reversal and a move to another student; order, re-read, corrections as new notices).
+- [x] T134 D's real commands: `AccommodationOutcomeFeedIT` (owner-only notices in D's order, one notice for an approved cancellation request, re-read with the read state kept, D's records unchanged, no wait in either direction, readers never see a hole while commands commit concurrently).
+- [x] T135 Gap marking for D's outcomes (008-06, X-6 delegation): `AuditDeclarations` declares ROOM_ALLOCATED, ASSIGNMENT_CANCELLED and CANCELLATION_REQUEST_DECIDED; the catalog records §2.2.1, closes G-1 to G-3 and adds G-5 (ROOM_TRANSFERRED's entry targets the move's event). Evidence: `AccommodationOutcomeFeedIT#d2sRealEntriesDocumentItsOutcomesAndAnUnavailableEntryIsMarkedAsAGap`, `AuditHistoryIT`.
+- [x] T136 `DeliveryRetryIT` sets its run clock after the test's deliveries exist (`dueNow`), so a sign-up slower than one second no longer leaves the first attempt not yet due; every assertion is kept.
+- [x] T137 Registry: test links TC-S2-F17-001-901 to 908 and TC-S2-F17-008-901, code links CODE-S2-F17-114 and 115; 001-02, 001-03, 001-04 and 001-06 move to `implemented`.
+
+Still open after this phase:
+
+- 001-01: no producer of `PAYMENT_CLAIM_REJECTED` on `main` (C-F16), and C's receipt posting has no production caller yet.
+- 001-05: the in-app text is rendered by the frontend; no test of it here.
+- 002-04: no student endpoint on `main` serves the Finance link targets, so their access cannot be rechecked.
+- 006-01: Student ID and name need `notification → student.contract` (`StudentLabels`), which the architect has not allowed (T029).
+- 008-06: ROOM_TRANSFERRED cannot be marked (catalog G-5); `PAYMENT_CLAIM_REJECTED` has no producer.
+- 005-03, 008-04: OPEN-11. B's real check answers "all"; record 22 B-2 says the application's building.
+- AC-S2-F14-009-04 (D's spec) is not in the registry, so the D feed tests carry its tag without a registry link.
+
 ## Dependencies & Execution Order
 
 ### Phase dependencies

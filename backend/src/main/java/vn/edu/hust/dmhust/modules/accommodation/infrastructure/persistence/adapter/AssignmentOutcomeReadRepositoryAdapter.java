@@ -18,6 +18,7 @@ public class AssignmentOutcomeReadRepositoryAdapter implements AssignmentOutcome
   }
 
   // TRACE: US-S2-F14-009 AC-S2-F14-009-04
+  // TRACE: US-S2-F17-001 AC-S2-F17-001-03 AC-S2-F17-001-06
   @Override
   public List<AssignmentOutcomeRow> readAfter(long sequence, int limit) {
     return jdbc.query(

@@ -13,11 +13,14 @@ import vn.edu.hust.dmhust.modules.notification.domain.NoticeKind;
  * {@code main} (record 22 X-6); the derivation is {@code
  * specs/017-s2-notifications-reports/contracts/audit-event-catalog.md}.
  *
- * <p>Only kinds whose owner writes a documenting audit entry are declared. A kind without a
- * declaration (every 2.05 kind, {@code PAYMENT_CLAIM_REJECTED}, and the two reminder kinds) has no
- * expected entry, so it never makes a gap; it joins this map when its owner records one. The two
- * 2.06 kinds joined with C's emission (S2-F15 finance audit catalog, record 29 AU-7), the two 2.07
- * posting kinds with C's receipt posting (record 29 P-5/AU-8).
+ * <p>Only kinds whose owner writes a documenting audit entry on the notice's own record are
+ * declared. A kind without a declaration ({@code ROOM_TRANSFERRED}, whose entry targets the move's
+ * residency event rather than the new assignment the notice links to; {@code
+ * PAYMENT_CLAIM_REJECTED}, which no producer writes; and the two reminder kinds) has no expected
+ * entry, so it never makes a gap; it joins this map when its owner records one. The three other
+ * 2.05 kinds joined with D's allocation and cancellation commands (S2-F14 S3 and S4) and the feed
+ * of record 22 D-2. The two 2.06 kinds joined with C's emission (S2-F15 finance audit catalog,
+ * record 29 AU-7), the two 2.07 posting kinds with C's receipt posting (record 29 P-5/AU-8).
  */
 final class AuditDeclarations {
 
@@ -29,6 +32,13 @@ final class AuditDeclarations {
     DECLARED.put(NoticeKind.APPLICATION_APPROVED, sorted("APPLICATION_APPROVED"));
     DECLARED.put(NoticeKind.APPLICATION_REJECTED, sorted("APPLICATION_REJECTED"));
     DECLARED.put(NoticeKind.APPEAL_DECIDED, sorted("APPEAL_UPHELD", "APPEAL_DISMISSED"));
+    // 2.05 (D): AccommodationAudit#allocated, #assignmentChanged and #decided, on the record the
+    // notice links to (ROOM_ASSIGNMENT / assignment id; CANCELLATION_REQUEST / request id)
+    DECLARED.put(NoticeKind.ROOM_ALLOCATED, sorted("ROOM_ALLOCATED"));
+    DECLARED.put(NoticeKind.ASSIGNMENT_CANCELLED, sorted("ASSIGNMENT_CANCELLED"));
+    DECLARED.put(
+        NoticeKind.CANCELLATION_REQUEST_DECIDED,
+        sorted("CANCELLATION_REQUEST_APPROVED", "CANCELLATION_REQUEST_REJECTED"));
     // 2.06 (C): ManageBillingIssueHandler (INVOICE / invoice id) and ManageAdjustmentHandler
     // (ADJUSTMENT / adjustment id); S2-F15 finance-audit-catalog-proposal §4, record 29 AU-7
     DECLARED.put(NoticeKind.INVOICE_ISSUED, sorted("INVOICE_ISSUED"));

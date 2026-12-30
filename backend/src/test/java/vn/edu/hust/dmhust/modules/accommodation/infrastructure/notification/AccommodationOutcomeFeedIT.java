@@ -22,17 +22,21 @@ import java.util.stream.LongStream;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpMethod;
 import org.springframework.transaction.support.TransactionTemplate;
+import tools.jackson.databind.JsonNode;
 import vn.edu.hust.dmhust.modules.accommodation.domain.AssignmentOutcome;
 import vn.edu.hust.dmhust.modules.accommodation.domain.OutcomeType;
 import vn.edu.hust.dmhust.modules.accommodation.domain.repository.write.AssignmentOutcomeWriteRepository;
 import vn.edu.hust.dmhust.modules.accommodation.support.ResidencyIT;
+import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 import vn.edu.hust.dmhust.modules.notification.application.notice.ManageNoticeHandler;
 import vn.edu.hust.dmhust.modules.notification.contract.AccommodationOutcomeFeed;
 import vn.edu.hust.dmhust.modules.notification.contract.OutcomeEvent;
 import vn.edu.hust.dmhust.modules.notification.contract.OutcomePage;
 import vn.edu.hust.dmhust.modules.notification.domain.NoticeSource;
 import vn.edu.hust.dmhust.modules.notification.support.FeedPositionPin;
+import vn.edu.hust.dmhust.support.TestSessions.Session;
 
 /**
  * D's 2.05 outcome feed for 2.08 (S2-F14 T085 to T088, AC-S2-F14-009-04), implemented by A under
@@ -345,6 +349,69 @@ class AccommodationOutcomeFeedIT extends ResidencyIT {
           .isEqualTo(readAt);
       assertThat(state()).as("D's records are unchanged by 2.08").isEqualTo(before);
     }
+  }
+
+  @Test
+  @Tag("AC-S2-F17-008-06")
+  void d2sRealEntriesDocumentItsOutcomesAndAnUnavailableEntryIsMarkedAsAGap() throws Exception {
+    long head = head();
+    try (FeedPositionPin pin = FeedPositionPin.at(jdbc, NoticeSource.RESIDENCY, head)) {
+      Story s = story();
+      while (notices.poll(NoticeSource.RESIDENCY, ManageNoticeHandler.BATCH)
+          == ManageNoticeHandler.BATCH) {
+        // drain
+      }
+      Session member = students.staff(RoleCode.ACCOMMODATION_STAFF);
+      inScope(member.accountId(), building);
+
+      for (String record :
+          List.of(
+              "ROOM_ASSIGNMENT&recordRef=" + s.approved(),
+              "CANCELLATION_REQUEST&recordRef=" + s.approvedRequest(),
+              "ROOM_ASSIGNMENT&recordRef=" + s.rejected(),
+              "CANCELLATION_REQUEST&recordRef=" + s.rejectedRequest(),
+              "ROOM_ASSIGNMENT&recordRef=" + s.created())) {
+        JsonNode page = history(member, record);
+        assertThat(page.get("gaps")).as("%s is documented", record).isEmpty();
+      }
+      assertThat(history(member, "ROOM_ASSIGNMENT&recordRef=" + s.approved()).get("items"))
+          .extracting(i -> i.get("eventType").asText())
+          .contains("ROOM_ALLOCATED");
+
+      // an allocation whose entry is unavailable: the assignment exists, its notice too
+      UUID unaudited = fixtures.assignment(room, studying(), "ALLOCATED", FEB_1, JUN_30);
+      jdbc.update(
+          "INSERT INTO notice (id, recipient_account_id, source, source_event_id, kind,"
+              + " record_type, record_ref, owning_team, outcome_recorded_at, created_at)"
+              + " VALUES (?, ?, 'RESIDENCY', ?, 'ROOM_ALLOCATED', 'ROOM_ASSIGNMENT', ?,"
+              + " 'ACCOMMODATION', ?, ?)",
+          UUID.randomUUID(),
+          studentOf(unaudited),
+          "gap-" + unaudited,
+          unaudited.toString(),
+          java.sql.Timestamp.from(NOW),
+          java.sql.Timestamp.from(NOW));
+
+      JsonNode gap = history(member, "ROOM_ASSIGNMENT&recordRef=" + unaudited);
+      assertThat(gap.get("items")).isEmpty();
+      assertThat(gap.get("gaps")).hasSize(1);
+      assertThat(gap.get("gaps").get(0).get("outcomeKind").asText()).isEqualTo("ROOM_ALLOCATED");
+      assertThat(gap.get("gaps").get(0).get("expectedEventTypes"))
+          .extracting(JsonNode::asText)
+          .containsExactly("ROOM_ALLOCATED");
+      assertThat(pin.position()).isEqualTo(head());
+    }
+  }
+
+  private JsonNode history(Session member, String record) throws Exception {
+    Response response =
+        call(
+            HttpMethod.GET,
+            "/api/audit-history?domain=ACCOMMODATION&recordType=" + record,
+            member,
+            null);
+    assertThat(response.status()).as("%s", response.body()).isEqualTo(200);
+    return response.data();
   }
 
   private List<String> newNotices(long head, List<String> known) {
