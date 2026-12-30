@@ -33,6 +33,11 @@ public class SyntheticOccupancyReadRepositoryAdapter implements OccupancyReadRep
     this.jdbc = jdbc;
   }
 
+  @Override
+  public String source() {
+    return "SYNTHETIC_DEV_ONLY";
+  }
+
   private static final String QUERY =
       """
       SELECT r.id, r.building, r.floor, r.number, r.status, r.reservations_known, r.physical_known,
@@ -186,6 +191,7 @@ public class SyntheticOccupancyReadRepositoryAdapter implements OccupancyReadRep
       } while (more && rows.getInt("id") == room);
       result.add(
           new RoomFactsRow(
+              null,
               building,
               floor,
               number,

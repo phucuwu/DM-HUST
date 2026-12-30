@@ -16,6 +16,7 @@ import vn.edu.hust.dmhust.modules.finance.application.meter.ManageMeterReplaceme
 import vn.edu.hust.dmhust.modules.finance.domain.*;
 import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.*;
 import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
+import vn.edu.hust.dmhust.platform.audit.AuditEntry;
 import vn.edu.hust.dmhust.support.*;
 
 /**
@@ -35,7 +36,9 @@ class MeterReplacementCommandIT {
       UUID room,
       UUID assignment,
       UUID proof,
-      String revision) {}
+      String revision,
+      List<AuditEntry> audit,
+      java.util.concurrent.atomic.AtomicBoolean failAudit) {}
 
   private Fixture fixture() throws Exception {
     var ds =
@@ -87,6 +90,8 @@ class MeterReplacementCommandIT {
           AT);
     });
     var reads = new MeterAssignmentReadRepositoryAdapter(named);
+    var audit = new CopyOnWriteArrayList<AuditEntry>();
+    var failAudit = new java.util.concurrent.atomic.AtomicBoolean();
     var handler =
         new ManageMeterReplacementHandler(
             manager,
@@ -101,7 +106,11 @@ class MeterReplacementCommandIT {
             new EvidenceReadRepositoryAdapter(named),
             new ReadingSnapshotReadRepositoryAdapter(named, json),
             new ReadingWriteRepositoryAdapter(named),
-            json);
+            json,
+            entry -> {
+              if (failAudit.get()) throw new IllegalStateException("Synthetic audit store failure");
+              audit.add(entry);
+            });
     return new Fixture(
         jdbc,
         tx,
@@ -113,7 +122,9 @@ class MeterReplacementCommandIT {
         room,
         assignment,
         proof,
-        reads.find(assignment).orElseThrow().revision().id().toString());
+        reads.find(assignment).orElseThrow().revision().id().toString(),
+        audit,
+        failAudit);
   }
 
   private ManageMeterReplacementHandler.ReplacementOutcome replace(Fixture f, UUID request) {
@@ -153,6 +164,57 @@ class MeterReplacementCommandIT {
         .isEqualTo(2);
     assertThatThrownBy(() -> replace(f, UUID.randomUUID()))
         .isInstanceOf(IllegalArgumentException.class);
+  }
+
+  @Test
+  @Tag("AC-S2-F15-010-01")
+  void replacementWritesOneReasonedAuditEntryAndAuditFailureRollsBackTheReplacement()
+      throws Exception {
+    var f = fixture();
+    var request = UUID.randomUUID();
+    var original = f.reads.find(f.assignment);
+    f.failAudit().set(true);
+    assertThatIllegalStateException()
+        .isThrownBy(() -> replace(f, request))
+        .withMessage("Synthetic audit store failure");
+    assertThat(f.reads.find(f.assignment)).isEqualTo(original);
+    for (String table : List.of("finance_request", "finance_reading"))
+      assertThat(f.jdbc.queryForObject("SELECT count(*) FROM " + table, Integer.class)).isZero();
+    assertThat(
+            f.jdbc.queryForObject(
+                "SELECT count(*) FROM finance_meter_assignment_revision", Integer.class))
+        .isOne();
+
+    f.failAudit().set(false);
+    var outcome = replace(f, request);
+    assertThat(replace(f, request)).isEqualTo(outcome);
+    assertThatThrownBy(() -> replace(f, UUID.randomUUID()))
+        .isInstanceOf(IllegalArgumentException.class);
+
+    assertThat(f.audit()).hasSize(1);
+    var entry = f.audit().getFirst();
+    assertThat(entry.eventType()).isEqualTo("METER_REPLACED");
+    assertThat(entry.targetType()).isEqualTo("METER");
+    assertThat(entry.targetId()).isEqualTo(f.old().toString());
+    assertThat(entry.actorAccountId()).isEqualTo(f.actor());
+    assertThat(entry.reason()).isEqualTo("Replacement");
+    assertThat(entry.context().domain()).isEqualTo("FINANCE");
+    assertThat(entry.context().actorRole()).isEqualTo("FINANCE_STAFF");
+    assertThat(entry.context().effectiveAt()).isEqualTo(AT);
+    assertThat(entry.oldValues())
+        .containsEntry("assignmentId", f.assignment().toString())
+        .containsEntry("assignmentRevision", f.revision())
+        .containsEntry("to", AT.plusSeconds(100).toString());
+    assertThat(entry.newValues())
+        .containsEntry("closedAssignmentId", f.assignment().toString())
+        .containsEntry("openedAssignmentId", outcome.openedAssignmentId().toString())
+        .containsEntry("newMeterId", f.next().toString())
+        .containsEntry("boundary", AT.toString())
+        .containsEntry("oldFinalReading", "20")
+        .containsEntry("newOpeningReading", "3")
+        .containsEntry("oldFinalReadingId", outcome.oldFinalReadingId().toString())
+        .containsEntry("newOpeningReadingId", outcome.newOpeningReadingId().toString())
+        .containsEntry("evidenceId", f.proof().toString());
   }
 
   @Test

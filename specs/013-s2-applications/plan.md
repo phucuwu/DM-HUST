@@ -33,7 +33,7 @@ A new backend module `application` holds intakes, applications, reviews, appeals
 | G2 Design gate | OPEN for S0 to S2, design direction for S3 to S6 (14 AR-1) |
 | G3 Registry validates | PASS for S0 to S4 (`trace.py validate --strict`) |
 | G4 Spec accepted | PASS for all 55 ACs (PO-F13-01, PO-F13-06, PO-F13-08); see the gate table in [spec.md](spec.md) |
-| G5 Plan, checklist, tasks, analyze | PASS for S3 and S4; S5 and S6 waiting |
+| G5 Plan, checklist, tasks, analyze | PASS for S3 to S7 ([approval-record.md](approval-record.md)); S8 waits for the reviewer on its PR |
 | G6 Schema re-check | OPEN for the six tables (14 AR-2); the EXCLUDE constraint waits for the `btree_gist` changeset (14 AR-4) |
 | G7 to G9 | S1 to S4 on `main` with `./mvnw verify` green in CI and a human review per PR; S5 and S6 not started |
 
@@ -50,7 +50,7 @@ backend/src/main/java/vn/edu/hust/dmhust/modules/application/
 │   ├── intake/          ManageIntakeHandler, ReadIntakeHandler, IntakeResult
 │   ├── application/     ManageApplicationHandler, ReadApplicationHandler, ...Result
 │   ├── appeal/          ManageAppealHandler, ReadAppealHandler, AppealResult
-│   ├── allocationqueue/ ReadAllocationQueueHandler, ClaimAllocationHandler (implements the contract)
+│   ├── allocationqueue/ ReadAllocationQueueHandler, ManageAllocationClaimHandler (implements the contract)
 │   └── port/read/       IntakeReadRepository, ApplicationReadRepository, ... + *Row records
 ├── domain/              Intake, Application, ReviewDecision, Appeal, QueueOrder, AppealDeadline
 │   └── repository/write/ IntakeWriteRepository, ApplicationWriteRepository, AppealWriteRepository
@@ -86,8 +86,10 @@ The per-student key is a platform advisory transaction lock on a namespace and t
 | S2 | Domain rules without other modules: queue order, appeal deadline, stay range, state machine (unit tests) | S0 | Yes |
 | S3 | Submission, edit, withdraw, own reads (US-002 to US-004). **Merged 2026-12-19 (#139)** | S1, **C-01 implemented by A**, C-03 by D for 002-06 | **No.** Submission cannot run without an eligibility bean, and no production fake is allowed. 002-06 can follow later only if D's contract arrives after S3 |
 | S4 | Review and appeal decisions (US-005, US-008). **Coded 2026-12-20 (`feat/s2-applications-s4`)** | S3; C-02 for evidence ACs | Partly: decisions with points entered by staff; evidence references wait for A |
-| S5 | Queue read, claim and probe interfaces (US-006, US-007) | S3, S4; D and the lead agree contract r2 | Interfaces can merge with S0; the implementation follows S4 |
-| S6 | Outcomes for 2.08 (009-04) | Pull cursor feed (L-8); shapes agreed with A (2.08) | No |
+| S5 | Queue read, claim and probe interfaces (US-006, US-007) | S3, S4; D and the lead agree contract r2 | Interfaces merged with S0. **Coded 2026-12-27** in three PRs: queue read (#194), claim, ranking history |
+| S6 | Outcomes for 2.08 (009-04). **Coded 2026-12-27** in two PRs: audit context and scope, outcome feed | Pull cursor feed (L-8); shapes agreed with A (2.08) | No |
+| S7 | Profile evidence: files behind claims and points, staff file routes (002-08, 005-01, 005-03, 005-05, 008-05). **Coded 2026-12-28 (`feat/s2-applications-s7-*`)** | S4; C-02 | Yes |
+| S8 | Review again after a profile file changes (005-04); files with an appeal (008-02). **Coded 2026-12-28 (`feat/s2-applications-s8-*`)** | S7; C-02 change notice; G6 of `application_appeal_file` | Yes |
 
 **Critical path:** the PO's acceptance (Q1) and the architect's G2 and G6. A's eligibility contract (C-01) is agreed and on `main` (#47), so S3 also needs D's `TransactionKeyLock` (C-14) and `AssignmentOverlapProbe` implementation.
 

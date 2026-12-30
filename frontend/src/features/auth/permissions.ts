@@ -1,5 +1,5 @@
 import type { Me, Role } from '../../api/types'
-import { housing, text } from '../../shared/messages'
+import { applications, housing, text } from '../../shared/messages'
 
 // What each role may open and see in the menu, from backend/docs/ba/access-control-matrix.md and
 // the field matrix in specs/003-student-accounts/spec.md. Only pages that exist are listed
@@ -24,6 +24,8 @@ export const ROOM_TYPE_READERS: Role[] = ['HOUSING_MANAGER', 'ACCOMMODATION_STAF
 export const DASHBOARD_ROLES: Role[] = ['HOUSING_MANAGER', 'ACCOMMODATION_STAFF']
 // ROOM_RENT_HISTORY_READ and ROOM_CAPACITY_HISTORY_READ; not Finance (T014 decision).
 export const HISTORY_ROLES: Role[] = ['HOUSING_MANAGER', 'ACCOMMODATION_STAFF']
+// S2-F13 staff operations (specs/018-frontend-s2-applications/plan.md, decision 1).
+export const ACCOMMODATION_STAFF_ROLES: Role[] = ['ACCOMMODATION_STAFF']
 export const HOUSING_WRITER: Role = 'HOUSING_MANAGER'
 
 export const paths = {
@@ -33,6 +35,7 @@ export const paths = {
   profile: '/ho-so',
   correctionRequest: '/ho-so/yeu-cau-sua',
   history: '/ho-so/lich-su',
+  documents: '/ho-so/giay-to',
   review: '/duyet-ho-so',
   corrections: '/yeu-cau-sua-ho-so',
   students: '/sinh-vien',
@@ -45,6 +48,14 @@ export const paths = {
   room: (id: string) => `/phong/${id}`,
   occupancy: '/tinh-hinh-cho-o',
   roomHistory: '/lich-su-phong',
+  intakes: '/dot-dang-ky',
+  myApplications: '/ho-so-dang-ky',
+  myApplication: (id: string) => `/ho-so-dang-ky/${id}`,
+  intakeAdmin: '/quan-ly-dot',
+  intakeAdminOne: (id: string) => `/quan-ly-dot/${id}`,
+  reviewList: '/xet-duyet',
+  reviewApplication: (id: string) => `/xet-duyet/${id}`,
+  appeals: '/khieu-nai',
   home: '/',
 } as const
 
@@ -62,6 +73,12 @@ const ROUTES: { path: string; roles: Rule; prefix?: boolean }[] = [
   { path: paths.profile, roles: ['STUDENT'] },
   { path: paths.correctionRequest, roles: ['STUDENT'] },
   { path: paths.history, roles: ['STUDENT'] },
+  { path: paths.documents, roles: ['STUDENT'] },
+  { path: paths.intakes, roles: ['STUDENT'] },
+  { path: paths.myApplications, roles: ['STUDENT'], prefix: true },
+  { path: paths.intakeAdmin, roles: ACCOMMODATION_STAFF_ROLES, prefix: true },
+  { path: paths.reviewList, roles: ACCOMMODATION_STAFF_ROLES, prefix: true },
+  { path: paths.appeals, roles: ACCOMMODATION_STAFF_ROLES },
   { path: paths.review, roles: [PROFILE_REVIEWER] },
   { path: paths.corrections, roles: ['SYSTEM_ADMINISTRATOR'] },
   { path: paths.students, roles: STAFF_ROLES, prefix: true },
@@ -75,9 +92,14 @@ const ROUTES: { path: string; roles: Rule; prefix?: boolean }[] = [
 const NAV: (NavItem & { roles: Rule })[] = [
   { to: paths.home, get label() { return text.nav.home }, roles: 'any' },
   { to: paths.profile, get label() { return text.nav.profile }, roles: ['STUDENT'] },
+  { to: paths.intakes, get label() { return applications.nav.intakes }, roles: ['STUDENT'] },
+  { to: paths.myApplications, get label() { return applications.nav.mine }, roles: ['STUDENT'] },
   { to: paths.students, get label() { return text.nav.students }, roles: STAFF_ROLES },
   { to: paths.review, get label() { return text.nav.review }, roles: [PROFILE_REVIEWER] },
   { to: paths.corrections, get label() { return text.nav.corrections }, roles: ['SYSTEM_ADMINISTRATOR'] },
+  { to: paths.intakeAdmin, get label() { return applications.nav.intakeAdmin }, roles: ACCOMMODATION_STAFF_ROLES },
+  { to: paths.reviewList, get label() { return applications.nav.review }, roles: ACCOMMODATION_STAFF_ROLES },
+  { to: paths.appeals, get label() { return applications.nav.appeals }, roles: ACCOMMODATION_STAFF_ROLES },
   { to: paths.occupancy, get label() { return housing.nav.occupancy }, roles: DASHBOARD_ROLES },
   { to: paths.buildings, get label() { return housing.nav.buildings }, roles: DIRECTORY_ROLES },
   { to: paths.roomTypes, get label() { return housing.nav.roomTypes }, roles: ROOM_TYPE_READERS },

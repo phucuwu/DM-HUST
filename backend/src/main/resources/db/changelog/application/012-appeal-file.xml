@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  application_appeal_file: the files sent with an appeal, stored in the transaction that files it
+  and never changed (AC-S2-F13-008-02; G6 in specs/013-s2-applications/approval-record.md,
+  2026-12-28). At most 5 files per appeal, checked by the command.
+  Append only: never edit this file once applied; add a new changeset.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="application-012-appeal-file" author="dms-application">
+    <sql>
+      CREATE TABLE application_appeal_file (
+        id uuid NOT NULL,
+        appeal_id uuid NOT NULL,
+        content bytea NOT NULL,
+        content_type varchar(30) NOT NULL,
+        size_bytes integer NOT NULL,
+        sha256 char(64) NOT NULL,
+        uploaded_at timestamptz NOT NULL,
+        CONSTRAINT pk_application_appeal_file PRIMARY KEY (id),
+        CONSTRAINT fk_application_appeal_file_appeal FOREIGN KEY (appeal_id)
+          REFERENCES application_appeal (id),
+        CONSTRAINT ck_application_appeal_file_type
+          CHECK (content_type IN ('application/pdf', 'image/jpeg', 'image/png')),
+        CONSTRAINT ck_application_appeal_file_size
+          CHECK (size_bytes BETWEEN 1 AND 5242880 AND size_bytes = octet_length(content))
+      );
+    </sql>
+    <rollback>DROP TABLE application_appeal_file;</rollback>
+  </changeSet>
+
+  <changeSet id="application-012-appeal-file-index" author="dms-application">
+    <createIndex tableName="application_appeal_file" indexName="ix_application_appeal_file_appeal">
+      <column name="appeal_id"/>
+    </createIndex>
+  </changeSet>
+
+</databaseChangeLog>

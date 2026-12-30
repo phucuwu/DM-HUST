@@ -19,13 +19,26 @@ class ReadMonthlyRentHandlerTest {
       end = Instant.parse("2024-02-29T17:00:00Z");
   private final Coverage complete = new Coverage(true, Set.of(), from, end);
 
+  /**
+   * C-09 as D delivers it (FC-5): coverage keyed by student, revisions keyed by stay, and a held
+   * place only on an {@code Allocated} segment.
+   */
   private ResidencyFactsBatch resident(UUID who, String state) {
     return new ResidencyFactsBatch(
         List.of(
             new ResidencySegment(
-                who, stay, room, from, end, state, true, from, "stay-1", "source-stay")),
+                who,
+                stay,
+                room,
+                from,
+                end,
+                state,
+                "Allocated".equals(state),
+                from,
+                "stay-1",
+                "source-stay")),
         Map.of(student, complete),
-        Map.of(student, "res-1"));
+        Map.of(stay, "stay-1"));
   }
 
   @Test
@@ -47,7 +60,7 @@ class ReadMonthlyRentHandlerTest {
     var handler =
         new ReadMonthlyRentHandler(
             (ids, a, b, revs) -> resident(student, "CheckedIn"), (ids, a, b, revs) -> housing);
-    var rent = handler.read(student, month, Map.of(student, "res-1"), Map.of(room, "rooms-1"));
+    var rent = handler.read(student, month, Map.of(stay, "stay-1"), Map.of(room, "rooms-1"));
     assertThat(rent.total()).isEqualTo(BigInteger.valueOf(4400));
     assertThat(rent.lines()).containsExactly(BigInteger.valueOf(1400), BigInteger.valueOf(3000));
   }
@@ -75,7 +88,7 @@ class ReadMonthlyRentHandlerTest {
               throw new AssertionError("Unexpected housing request");
             });
     assertThatIllegalStateException()
-        .isThrownBy(() -> stale.read(student, month, Map.of(student, "newer"), Map.of()));
+        .isThrownBy(() -> stale.read(student, month, Map.of(stay, "newer"), Map.of()));
   }
 
   @Test
@@ -88,6 +101,55 @@ class ReadMonthlyRentHandlerTest {
               (ids, a, b, revs) -> resident(student, "CheckedIn"),
               (ids, a, b, revs) ->
                   new HousingFactsBatch(rates, Map.of(room, complete), Map.of(room, "h1")));
+      assertThatIllegalStateException()
+          .isThrownBy(() -> handler.read(student, month, Map.of(), Map.of()));
+    }
+  }
+
+  @Test
+  @Tag("AC-S2-F15-005-03")
+  void revisionsAreKeyedByStayAndAStudentKeyOrAnUnpinnedStayIsRefused() {
+    var noHousing =
+        (EffectiveHousingFactsPort)
+            (ids, a, b, revs) -> {
+              throw new AssertionError("Unexpected housing request");
+            };
+    var held =
+        new ReadMonthlyRentHandler((ids, a, b, revs) -> resident(student, "Allocated"), noHousing);
+    assertThat(held.read(student, month, Map.of(stay, "stay-1"), Map.of()).total())
+        .as("a held-only month has no billable night")
+        .isZero();
+    // The old student-keyed pin names no stay of the answer.
+    assertThatIllegalStateException()
+        .isThrownBy(() -> held.read(student, month, Map.of(student, "stay-1"), Map.of()));
+
+    UUID second = UUID.randomUUID();
+    var twoStays =
+        new ResidencyFactsBatch(
+            resident(student, "Allocated").facts(),
+            Map.of(student, complete),
+            Map.of(stay, "stay-1", second, "stay-2"));
+    var grown = new ReadMonthlyRentHandler((ids, a, b, revs) -> twoStays, noHousing);
+    assertThatIllegalStateException()
+        .as("a stay the caller did not pin changes the scope")
+        .isThrownBy(() -> grown.read(student, month, Map.of(stay, "stay-1"), Map.of()));
+
+    for (var wrong :
+        List.of(
+            new ResidencySegment(
+                student, stay, room, from, end, "CheckedIn", true, from, "stay-1", "s"),
+            new ResidencySegment(
+                student, stay, room, from, end, "Allocated", false, from, "stay-1", "s"),
+            new ResidencySegment(
+                student, stay, room, from, end, "CheckedOut", false, from, "stay-1", "s"),
+            new ResidencySegment(
+                student, second, room, from, end, "CheckedIn", false, from, "stay-1", "s"),
+            new ResidencySegment(
+                student, stay, room, from, end, "CheckedIn", false, from, "stay-0", "s"))) {
+      var batch =
+          new ResidencyFactsBatch(
+              List.of(wrong), Map.of(student, complete), Map.of(stay, "stay-1"));
+      var handler = new ReadMonthlyRentHandler((ids, a, b, revs) -> batch, noHousing);
       assertThatIllegalStateException()
           .isThrownBy(() -> handler.read(student, month, Map.of(), Map.of()));
     }

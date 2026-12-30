@@ -21,7 +21,15 @@ public class ReadingDirectoryReadRepositoryAdapter implements ReadingDirectoryRe
       t.id AS reading_id,t.meter_id,t.unit,r.id AS revision_id,r.revision,r.observed_at,
       r.register_value,r.recorded_at,r.actor_id,r.evidence_reference,r.source_correction_id,
       c.id AS origin_id,c.source_kind,c.source_id,c.previous_revision,c.corrected_revision,c.reason,
-      c.recorded_at AS origin_recorded,c.actor_id AS origin_actor,c.evidence_reference AS origin_evidence
+      c.recorded_at AS origin_recorded,c.actor_id AS origin_actor,c.evidence_reference AS origin_evidence,
+      (re.kind='ROLLOVER' AND oe.kind='CORRECTION') AS retained_rollover
+      """;
+
+  /** Evidence kinds of the revision and its origin; see {@link #PROJECTION}. */
+  private static final String EVIDENCE_KINDS =
+      """
+      LEFT JOIN finance_evidence re ON re.id=r.evidence_reference
+      LEFT JOIN finance_evidence oe ON oe.id=c.evidence_reference
       """;
 
   // TRACE: US-S2-F15-002 AC-S2-F15-002-08
@@ -52,8 +60,9 @@ public class ReadingDirectoryReadRepositoryAdapter implements ReadingDirectoryRe
             + """
             ,t.observed_at AS canonical_observed,t.register_value AS canonical_value,t.source_revision
             FROM finance_reading t LEFT JOIN finance_reading_revision r ON (r.id,r.reading_id)=(t.current_revision,t.id)
-            LEFT JOIN finance_source_correction c ON c.id=r.source_correction_id\
+            LEFT JOIN finance_source_correction c ON c.id=r.source_correction_id
             """
+            + EVIDENCE_KINDS
             + where
             + """
             ),
@@ -84,7 +93,11 @@ public class ReadingDirectoryReadRepositoryAdapter implements ReadingDirectoryRe
             + PROJECTION
             + """
             FROM owner t JOIN finance_reading_revision r ON r.reading_id=t.id
-            LEFT JOIN finance_source_correction c ON c.id=r.source_correction_id),
+            LEFT JOIN finance_source_correction c ON c.id=r.source_correction_id
+            """
+            + EVIDENCE_KINDS
+            + """
+            ),
             total AS(SELECT count(*) AS total FROM filtered),
             chosen AS(SELECT * FROM filtered ORDER BY revision,revision_id LIMIT :limit OFFSET :offset)
             SELECT o.id AS owner_id,n.total,s.* FROM owner o CROSS JOIN total n LEFT JOIN chosen s ON TRUE
@@ -142,9 +155,12 @@ public class ReadingDirectoryReadRepositoryAdapter implements ReadingDirectoryRe
           || !Long.toString(version).equals(rs.getString("corrected_revision"))
           || !Objects.equals(
               rs.getObject("actor_id", UUID.class), rs.getObject("origin_actor", UUID.class))
-          || !Objects.equals(
-              rs.getObject("evidence_reference", UUID.class),
-              rs.getObject("origin_evidence", UUID.class))
+          // A corrected revision that closes a retained cycle keeps its ROLLOVER proof while the
+          // origin keeps the CORRECTION evidence (decision ROLL-1); otherwise both are the same.
+          || !(Objects.equals(
+                  rs.getObject("evidence_reference", UUID.class),
+                  rs.getObject("origin_evidence", UUID.class))
+              || rs.getBoolean("retained_rollover"))
           || !Objects.equals(rs.getTimestamp("recorded_at"), rs.getTimestamp("origin_recorded"))
           || reason == null
           || reason.isBlank())

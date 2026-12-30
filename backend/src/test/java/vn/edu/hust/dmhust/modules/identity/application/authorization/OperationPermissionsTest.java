@@ -161,6 +161,7 @@ class OperationPermissionsTest {
             Operation.RESIDENCY_CORRECT,
             Operation.NO_SHOW_LIST_READ,
             Operation.CLEARANCE_READ,
+            Operation.CLEARANCE_REVIEW_RESOLVE,
             Operation.ASSIGNMENT_READ,
             Operation.STAFF_BUILDING_ASSIGN)) {
       assertThat(holders(operation))

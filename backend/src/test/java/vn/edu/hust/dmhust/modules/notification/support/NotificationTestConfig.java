@@ -10,6 +10,7 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 import vn.edu.hust.dmhust.modules.accommodation.infrastructure.notification.ResidencyAuditScopeAdapter;
+import vn.edu.hust.dmhust.modules.application.infrastructure.notification.ApplicationAuditScopeAdapter;
 import vn.edu.hust.dmhust.modules.finance.contract.PostedBalanceQuery;
 import vn.edu.hust.dmhust.modules.notification.contract.AccommodationAuditScope;
 import vn.edu.hust.dmhust.modules.notification.contract.AccommodationOutcomeFeed;
@@ -32,7 +33,9 @@ public class NotificationTestConfig {
   /** D's 2.05 outcomes. */
   public static final FakeOutcomeFeed RESIDENCY = new FakeOutcomeFeed();
 
+  /** Primary over B's real feed, which {@code ApplicationOutcomeFeedIT} tests. */
   @Bean
+  @Primary
   ApplicationOutcomeFeed fakeApplicationOutcomeFeed() {
     return APPLICATIONS::readAfter;
   }
@@ -52,18 +55,20 @@ public class NotificationTestConfig {
   public static final Set<String> RESIDENCY_RECORDS_IN_SCOPE = ConcurrentHashMap.newKeySet();
 
   /**
-   * Takes D's real RESIDENCY check out of this context, so {@link #fakeResidencyAuditScope} is the
-   * only bean of that domain: 2.08 keys its scope checks by domain, and a second RESIDENCY bean
-   * would fail the context. {@code @Primary} would not help, because 2.08 injects every bean of the
-   * type. The real check is tested on its own in {@code ResidencyAuditScopeIT}.
+   * Takes D's real RESIDENCY check and B's real APPLICATION check out of this context, so {@link
+   * #fakeResidencyAuditScope} and {@link #fakeApplicationAuditScope} are the only beans of their
+   * domains: 2.08 keys its scope checks by domain, and a second bean of one domain would fail the
+   * context. {@code @Primary} would not help, because 2.08 injects every bean of the type. The real
+   * checks are tested on their own in {@code ResidencyAuditScopeIT} and {@code
+   * ApplicationAuditScopeIT}.
    */
   @Bean
-  static BeanDefinitionRegistryPostProcessor withoutRealResidencyAuditScope() {
+  static BeanDefinitionRegistryPostProcessor withoutRealAuditScopes() {
     return registry -> {
       for (String name : registry.getBeanDefinitionNames()) {
-        if (ResidencyAuditScopeAdapter.class
-            .getName()
-            .equals(registry.getBeanDefinition(name).getBeanClassName())) {
+        String type = registry.getBeanDefinition(name).getBeanClassName();
+        if (ResidencyAuditScopeAdapter.class.getName().equals(type)
+            || ApplicationAuditScopeAdapter.class.getName().equals(type)) {
           registry.removeBeanDefinition(name);
         }
       }

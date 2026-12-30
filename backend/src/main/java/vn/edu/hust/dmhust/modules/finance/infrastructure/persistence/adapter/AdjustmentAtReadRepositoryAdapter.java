@@ -56,7 +56,8 @@ public class AdjustmentAtReadRepositoryAdapter implements AdjustmentAtReadReposi
             + order
             + " LIMIT :limit OFFSET :offset) a ON TRUE ORDER BY "
             + order;
-    return jdbc.query(
+    return JitOffRead.query(
+        jdbc,
         sql,
         params,
         (ResultSetExtractor<Optional<Page>>)

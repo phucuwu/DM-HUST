@@ -1,9 +1,10 @@
 # Finance audit emission handoff
 
 Status: C preparation for T241, refreshed 2026-12-27 against main `3d1d109a`.
-This document specifies integration constraints and records the outstanding
-event-catalog handoff. It does not declare an event catalog approved or an audit
-producer implemented.
+**Superseded for the catalog and emission (2026-12-30):** the event catalog was
+agreed in record 29 and the producers are wired; see
+[finance-audit-catalog-proposal.md](finance-audit-catalog-proposal.md) §8 and §9.
+The constraints below still hold.
 
 ## Authority and available capability
 
