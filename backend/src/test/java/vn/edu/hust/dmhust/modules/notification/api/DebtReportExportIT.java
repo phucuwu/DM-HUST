@@ -103,6 +103,29 @@ class DebtReportExportIT extends NotificationIT {
                 + ",");
   }
 
+  /**
+   * The CSV shows the student's current name, so a correction after the view is a changed result.
+   */
+  @Test
+  @Tag("AC-S2-F17-007-02")
+  void aStudentNameCorrectedAfterTheViewIsAChangedResult() throws Exception {
+    Session owner = fx.approved("csv-renamed");
+    DebtReportScenario s = DebtReportScenario.seed(BALANCES, "INV-0707", owner.accountId());
+    String[] filters = {"reference=" + REF, "studentId=" + s.student()};
+    JsonNode viewed = data(get(DebtReportIT.url(filters), finance));
+
+    jdbc.update(
+        "UPDATE student SET full_name = 'Corrected Name' WHERE account_id = ?", owner.accountId());
+
+    MockHttpServletResponse changed = export(viewed, filters);
+    assertThat(changed.getStatus()).isEqualTo(409);
+    assertThat(code(changed)).isEqualTo("REPORT_CHANGED");
+    JsonNode refreshed = data(get(DebtReportIT.url(filters), finance));
+    MockHttpServletResponse csv = export(refreshed, filters);
+    assertThat(csv.getStatus()).isEqualTo(200);
+    assertThat(csv.getContentAsString(StandardCharsets.UTF_8)).contains(",Corrected Name,");
+  }
+
   @Test
   @Tag("AC-S2-F17-007-02")
   void aChangedResultOrALostGrantIsRefusedAtExport() throws Exception {

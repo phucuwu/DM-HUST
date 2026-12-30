@@ -134,12 +134,20 @@ public class ReadDebtReportHandler {
     DebtReportTotals totals =
         flags.isEmpty() ? totals(lines, businessDate) : DebtReportTotals.withheld();
 
+    // A corrected Student ID or name changes what the CSV shows, so it changes the result too.
+    Map<UUID, DebtReportStudent> students = students(lines);
     String fingerprint =
         DebtReportFingerprint.of(
             reference.asOf(),
             filters.canonical(),
             reference.contractVersion(),
             lines,
+            lines.stream()
+                .map(DebtReportLine::studentAccountId)
+                .distinct()
+                .filter(students::containsKey)
+                .map(id -> students.get(id).canonical(id))
+                .toList(),
             flags.stream().map(DebtReportFlag::canonical).toList());
     return new DebtReport(
         reference.asOf(),
@@ -151,7 +159,7 @@ public class ReadDebtReportHandler {
         totals,
         flags,
         fingerprint,
-        students(lines));
+        students);
   }
 
   /** At most this many ids per call of {@link StudentLabels#of}. */
