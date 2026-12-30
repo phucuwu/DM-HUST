@@ -189,7 +189,11 @@ class PostedBalanceQueryPerformanceIT {
       Map<String, Integer> portCalls = new LinkedHashMap<>();
       var reports =
           new ReadDebtReportHandler(
-              counting(query, portCalls), new AllowFinance(), clock, new BusinessCalendar(clock));
+              counting(query, portCalls),
+              new AllowFinance(),
+              clock,
+              new BusinessCalendar(clock),
+              ids -> java.util.Map.of());
       calls.clear();
       DebtReport debt = reports.report(new DebtReportQuery(CURRENT, null, null, List.of("ALL")));
       assertThat(portCalls)

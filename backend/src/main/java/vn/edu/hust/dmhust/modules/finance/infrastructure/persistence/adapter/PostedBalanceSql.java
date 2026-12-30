@@ -7,6 +7,10 @@ final class PostedBalanceSql {
   private PostedBalanceSql() {}
 
   // TRACE: US-S2-F15-008 AC-S2-F15-008-03
+  // P-6 (record 29, record 31): RECEIPT/REVERSAL rows and F16's posting actions reconcile both
+  // ways,
+  // like adjustments: a ledger row without its action, or an action inside the cut without its
+  // ledger row, makes the invoice row INCONSISTENT.
   static String basis() {
     return """
     WITH head AS (
@@ -48,6 +52,22 @@ final class PostedBalanceSql {
           OR a.ledger_revision<>e.ledger_revision OR a.posted_at<>e.posted_at
           OR a.actor<>e.actor_id)) AS adjustment_bad,
         COALESCE(MAX(u.adjustment_unposted),0) AS adjustment_unposted,
+        COUNT(e.id) FILTER(WHERE e.kind IN('RECEIPT','REVERSAL') AND NOT EXISTS(
+          SELECT 1 FROM finance_payment_posting_action pa WHERE pa.id=e.source_id
+            AND pa.ledger_revision=e.ledger_revision AND pa.posted_at=e.posted_at
+            AND pa.actor_id=e.actor_id AND (
+              (e.kind='RECEIPT' AND pa.target_invoice_id=b.id AND pa.amount_vnd=-e.signed_amount)
+              OR (e.kind='REVERSAL' AND pa.source_invoice_id=b.id AND pa.amount_vnd=e.signed_amount)))) AS receipt_bad,
+        (SELECT COUNT(*) FROM finance_payment_posting_action pa WHERE pa.target_invoice_id=b.id
+          AND pa.ledger_revision<=:revision AND pa.posted_at<=:asOf AND NOT EXISTS(
+            SELECT 1 FROM finance_ledger_event pe WHERE pe.invoice_id=b.id AND pe.kind='RECEIPT'
+              AND pe.source_id=pa.id AND pe.signed_amount=-pa.amount_vnd AND pe.actor_id=pa.actor_id
+              AND pe.ledger_revision=pa.ledger_revision AND pe.posted_at=pa.posted_at))
+        +(SELECT COUNT(*) FROM finance_payment_posting_action pa WHERE pa.source_invoice_id=b.id
+          AND pa.ledger_revision<=:revision AND pa.posted_at<=:asOf AND NOT EXISTS(
+            SELECT 1 FROM finance_ledger_event pe WHERE pe.invoice_id=b.id AND pe.kind='REVERSAL'
+              AND pe.source_id=pa.id AND pe.signed_amount=pa.amount_vnd AND pe.actor_id=pa.actor_id
+              AND pe.ledger_revision=pa.ledger_revision AND pe.posted_at=pa.posted_at)) AS receipt_unposted,
         COALESCE(MAX(l.line_count),0) AS line_count,COALESCE(MAX(l.line_amount),0) AS line_amount
       FROM base b LEFT JOIN finance_ledger_event e ON e.invoice_id=b.id
         AND e.ledger_revision<=:revision AND e.posted_at<=:asOf
@@ -58,6 +78,7 @@ final class PostedBalanceSql {
     ), checks AS (
       SELECT *,original_count=0 OR line_count=0 AS row_missing,
         original_count>1 OR original_bad>0 OR adjustment_bad>0 OR adjustment_unposted>0
+        OR receipt_bad>0 OR receipt_unposted>0
         OR (original_count>0 AND original_postings<>original_total)
         OR (line_count>0 AND line_amount<>original_total)
         OR original_postings+net_adjustments<0 OR net_receipts<0 AS row_inconsistent,
