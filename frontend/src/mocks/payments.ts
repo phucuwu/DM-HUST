@@ -15,12 +15,14 @@ interface PaymentData {
   qr: Set<string>
   // Bank transaction codes already recorded.
   bankIds: Set<string>
+  // The credited amount of a kept receipt.
+  receipts: Map<string, string>
   balanceDown: boolean
   // requestId to the body it was first used with and its answer.
   replays: Map<string, { body: string; data: unknown }>
 }
 
-const empty = (): PaymentData => ({ invoices: [], claims: [], exceptions: [], accounts: [], qr: new Set(), bankIds: new Set(), balanceDown: false, replays: new Map() })
+const empty = (): PaymentData => ({ invoices: [], claims: [], exceptions: [], accounts: [], qr: new Set(), bankIds: new Set(), receipts: new Map(), balanceDown: false, replays: new Map() })
 
 export const paymentData: PaymentData = empty()
 

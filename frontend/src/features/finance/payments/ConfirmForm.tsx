@@ -13,7 +13,7 @@ import { todayVietnam } from '../helpers'
 import type { useRequestId } from '../useRequestId'
 import { useSubmit } from '../useSubmit'
 import { confirmClaim, paymentKeys, useAccountChoices, useExceptionChoices, useReload } from './api'
-import { AMOUNT, fileKey, pdfProblem, receivedProblems, vietnamInstant } from './helpers'
+import { AMOUNT, fileKey, pdfProblem, receivedProblems, typed, vietnamInstant } from './helpers'
 
 interface Props {
   claim: QueueClaim
@@ -79,7 +79,7 @@ export function ConfirmForm({ claim, run }: Props) {
           body = new FormData()
           body.append('requestId', requestId)
           for (const [name, value] of Object.entries(fields)) body.append(name, value)
-          body.append('bankExtract', extract, extract.name)
+          body.append('bankExtract', typed(extract), extract.name)
         }
         return onConflict(confirmClaim(claim.id, body), paymentKeys.claims, paymentKeys.exceptions, paymentKeys.invoice)
       })

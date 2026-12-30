@@ -137,7 +137,7 @@ export const paymentsFinanceHandlers: HttpHandler[] = [
       const invoice = paymentData.invoices.find((i) => i.id === claim.invoiceId)
       if (claim.status !== 'PENDING' || !invoice) return cannotPost()
       paymentData.exceptions = paymentData.exceptions.filter((e) => e !== exception)
-      const posting = post(invoice, 'CONFIRM', amount ?? claim.reportedAmountVnd, null)
+      const posting = post(invoice, 'CONFIRM', amount ?? paymentData.receipts.get(exception!.receiptId!) ?? claim.reportedAmountVnd, null)
       return { claim: decide(claim, 'CONFIRMED'), activePostingId: posting.id, receiptId: exception?.receiptId ?? crypto.randomUUID() }
     }
 
@@ -181,7 +181,10 @@ export const paymentsFinanceHandlers: HttpHandler[] = [
       const complete = fields.receivingAccountId && fields.canonicalBankId && fields.receivedDate && fields.creditedCurrency === 'VND' && fields.creditedAmount
       if (complete && paymentData.bankIds.has(fields.canonicalBankId!)) return cannotPost()
       const receiptId = complete && !kind.startsWith('UNVERIFIED') ? crypto.randomUUID() : null
-      if (receiptId) paymentData.bankIds.add(fields.canonicalBankId!)
+      if (receiptId) {
+        paymentData.bankIds.add(fields.canonicalBankId!)
+        paymentData.receipts.set(receiptId, fields.creditedAmount!)
+      }
       const item: ReceiptException = { id: crypto.randomUUID(), openedAt: now(), kind, reason: fields.reason!, receiptId, claimId: fields.claimId ?? null }
       paymentData.exceptions.push(item)
       return item
@@ -208,6 +211,7 @@ export const paymentsFinanceHandlers: HttpHandler[] = [
       if (original.kind === 'REVERSAL' || source.postings.some((p) => p.priorPostingId === original.id)) return cannotPost()
       const reversal = post(source, 'REVERSAL', `-${original.deltaVnd}`, original.id)
       const receiptId = crypto.randomUUID()
+      paymentData.receipts.set(receiptId, original.deltaVnd)
       // A target that is missing, of the same invoice or no longer pending is left out without an error.
       const claim = claimOf(body.targetClaimId)
       const target = claim?.status === 'PENDING' && claim.invoiceId !== source.id ? paymentData.invoices.find((i) => i.id === claim.invoiceId) : undefined

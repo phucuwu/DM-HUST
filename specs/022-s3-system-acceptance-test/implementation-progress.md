@@ -63,3 +63,26 @@ After merging `origin/main` (`684d020f`), the run `RegistrationToPaymentJourneyI
 | TC-001-11 to 13 (J2) | BLOCKED | start from an issued invoice (TC-001-06); 12 and 13 also need S2-F16 |
 
 When the utility source routes are switched on by default (S2-F15 owner's decision), the same J1.6 method issues the batch and asserts one original invoice. No test-only property or bean substitution is used.
+
+## Billing, payment and departure steps (2026-12-31, after #318)
+
+T009, T010, T011 and T014 are written: every step goes through the S2-F15 and S2-F16 routes in the default configuration. No step is simulated by SQL or a handler call. This section replaces the BLOCKED rows above.
+
+Command, from `backend/`: `./mvnw test-compile failsafe:integration-test failsafe:verify -Dit.test='RegistrationToPaymentJourneyIT,DepartureClearanceJourneyIT,JourneyBlockedStepIT,LastBedRaceIT,LoadSeedSchemaIT,IntegritySqlIT'`. Result: 22 tests, 0 failures, 0 errors, 0 skipped.
+
+| Case | Outcome | What is checked |
+| --- | --- | --- |
+| TC-001-01 to 05, 24, 25 | PASS | as before; S now arrives on 4 February and a roommate on 15 February, so rent and utilities are really shared |
+| TC-001-06 | PASS | meters, assignments and tariffs in January; readings, prepare and issue on 1 March; one original invoice |
+| TC-001-07 | PASS | S reads the own invoice and sends a claim with a PDF; the claim alone posts nothing |
+| TC-001-08 | PASS | Finance confirms with a bank extract; outstanding is 0 for Finance and for S |
+| TC-001-23 | PASS | hand table in the test source: rent 535,714 + electricity 163,942 + water 38,462 = 738,118 VND |
+| TC-001-11 | PASS | a transfer into the one-bed room is refused before the checkout and accepted after it |
+| TC-001-12 | PASS | clearance PENDING with `POSITIVE_POSTED_BALANCE` only, evaluated again after the claim |
+| TC-001-13 | PASS | clearance FINAL after the receipt |
+| TC-001-21 | PASS | also one INVOICE_ISSUED and one PAYMENT_CLAIM_CONFIRMED for S, in J1 and J2; none for T |
+| TC-001-22 | PASS | T is also refused on S's invoice, claim, claim evidence, withdrawal and a claim on S's invoice |
+
+In J2 the departure is recorded on 1 March, effective at the end of February, so the stay touches February only. A checkout later in March would also wait for March's own month result.
+
+Still open: T016 (full `./mvnw verify`, CI), T020, T021, T028, T029, T031 to T033, T036, T037.

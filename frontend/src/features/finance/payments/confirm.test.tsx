@@ -83,6 +83,27 @@ describe('confirm a claim', () => {
     expect(body.exceptionId).toBe(EXCEPTION)
   })
 
+  it('AC-S2-F28-008-02 posts the amount of the kept receipt, not the reported one', async () => {
+    const receipt = 'fe100000-0000-4000-8000-000000000001'
+    const { user, send } = await openPanel('UNCLAIMED', receipt)
+    paymentData.receipts.set(receipt, '400000')
+    await chooseException(user)
+    await send()
+
+    expect(await screen.findByText('Đã ghi nhận')).toBeInTheDocument()
+    expect(paymentData.invoices.flatMap((i) => i.postings).some((p) => p.deltaVnd === '400000')).toBe(true)
+  })
+
+  it('AC-S2-F28-008-01 sends a PDF without a media type as a PDF', async () => {
+    const { user, sent, send } = await openPanel()
+    await fill(user)
+    await user.upload(screen.getByLabelText('Sao kê (PDF)'), new File(['%PDF-1.7 test'], 'saoke.pdf'))
+    await send()
+
+    expect(await screen.findByText('Đã ghi nhận')).toBeInTheDocument()
+    expect(((await posted(sent, CONFIRM)[0]!.formData()).get('bankExtract') as File).type).toBe('application/pdf')
+  })
+
   it('AC-S2-F28-008-03 carries the exception with the typed form', async () => {
     const { user, sent, send } = await openPanel('AMBIGUOUS')
     await chooseException(user)

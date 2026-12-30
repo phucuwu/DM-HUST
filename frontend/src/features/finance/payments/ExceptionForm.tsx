@@ -9,7 +9,7 @@ import { FinanceDialog } from '../FinanceDialog'
 import { todayVietnam } from '../helpers'
 import type { useRequestId } from '../useRequestId'
 import { paymentKeys, registerException, useAccountChoices, useReload } from './api'
-import { fileKey, pdfProblem, receivedProblems, UUID, vietnamInstant } from './helpers'
+import { fileKey, pdfProblem, receivedProblems, typed, UUID, vietnamInstant } from './helpers'
 
 // REVERSED is opened by a correction only.
 const KINDS: ExceptionKind[] = ['UNCLAIMED', 'AMBIGUOUS', 'SPLIT', 'UNVERIFIED_ID', 'UNVERIFIED_AMOUNT']
@@ -62,7 +62,7 @@ export function ExceptionForm({ run, onSaved, onClose }: Props) {
       const body = new FormData()
       body.append('requestId', requestId)
       for (const [name, value] of fields) body.append(name, value)
-      body.append('bankExtract', file!, file!.name)
+      body.append('bankExtract', typed(file!), file!.name)
       return onConflict(registerException(body), paymentKeys.exceptions)
     })
   }
