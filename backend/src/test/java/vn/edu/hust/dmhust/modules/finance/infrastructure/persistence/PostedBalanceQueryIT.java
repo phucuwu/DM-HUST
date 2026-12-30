@@ -449,6 +449,21 @@ class PostedBalanceQueryIT {
   }
 
   @Test
+  @Tag("AC-S2-F16-006-01")
+  @Tag("BR-S2-PAY-02")
+  void orphanReceiptCannotReduceAuthoritativeDebt() throws Exception {
+    var f = fixture();
+    UUID invoice = original(f, f.student, 11, ISSUE, true);
+    post(f, invoice, Kind.RECEIPT, -1, UUID.randomUUID(), LATE);
+    var cut = f.query.captureReadReference(NOW);
+    var page = read(f, cut, BalanceFilter.all(), Optional.empty(), 100);
+    assertThat(page.complete()).isFalse();
+    assertThat(page.rows().getFirst().completenessReasons())
+        .contains(Coverage.SourceProblem.INCONSISTENT);
+    assertThat(page.rows().getFirst().positiveOutstanding()).isNull();
+  }
+
+  @Test
   @Tag("AC-S2-F15-008-03")
   @Tag("AC-S2-F15-008-04")
   void orphanAdjustmentAndOverReversalCannotBeReportedAsReconciledDebt() throws Exception {
