@@ -8,7 +8,7 @@ import { SelectField, StatusBadge } from '../../shared/ui/fields'
 import { LoadingState } from '../../shared/ui/LoadingState'
 import { useRoomHistory } from './api'
 import { cell, rent, rowClass } from './helpers'
-import { Table } from './shared'
+import { ReportTable } from './shared'
 import { EmptyState } from '../../shared/ui/EmptyState'
 import { PageTitle } from '../../shared/ui/PageTitle'
 
@@ -26,6 +26,7 @@ export function RoomHistoryPage() {
     const next = new URLSearchParams(params)
     if (value) next.set(key, value)
     else next.delete(key)
+    next.delete('page')
     setParams(next)
   }
 
@@ -67,7 +68,9 @@ export function RoomHistoryPage() {
         ) : history.data.entries.length === 0 ? (
           <EmptyState>{housing.empty}</EmptyState>
         ) : (
-          <Table
+          <ReportTable
+            key={`${tab}:${building}`}
+            rows={history.data.entries}
             head={[
               housing.field.building,
               housing.field.floor,
@@ -77,7 +80,7 @@ export function RoomHistoryPage() {
               tab === 'rent' ? housing.field.monthlyRent : housing.history.beds,
             ]}
           >
-            {history.data.entries.map((e, i) => (
+            {(e, i) => (
               <tr key={`${e.building}-${e.roomNumber}-${e.effectiveFrom}-${i}`} className={rowClass}>
                 <td className={cell}>{e.building}</td>
                 <td className={`${cell} tabular-nums`}>{e.floor}</td>
@@ -95,8 +98,8 @@ export function RoomHistoryPage() {
                   {tab === 'rent' ? rent((e as RentHistoryEntry).monthlyRentVnd) : (e as CapacityHistoryEntry).beds}
                 </td>
               </tr>
-            ))}
-          </Table>
+            )}
+          </ReportTable>
         )}
       </div>
     </section>
