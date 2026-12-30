@@ -1,6 +1,5 @@
 import { Landmark } from 'lucide-react'
 import { useCallback, useState } from 'react'
-import type { ReceivingVersion } from '../../../api/types'
 import { formatDateTime } from '../../../shared/format'
 import { pages, payments } from '../../../shared/messages'
 import { Notice, TextArea, TextInput } from '../../../shared/ui/form'
