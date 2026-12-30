@@ -16,6 +16,7 @@ public interface ResidencyEventJpaRepository extends Repository<ResidencyEventEn
   Optional<ResidencyEventEntity> findById(UUID id);
 
   /** The assignment's own events, and those about a move it is one side of. */
+  // TRACE: US-S2-F14-007 AC-S2-F14-007-01
   @Query(
       value =
           "SELECT e.* FROM residency_event e WHERE e.assignment_id = :assignment"
