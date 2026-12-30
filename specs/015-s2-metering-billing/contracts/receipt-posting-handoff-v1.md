@@ -19,15 +19,20 @@
 
 Not guaranteed today (receipts are synthetic in tests): the ledger cannot tell a real F16 receipt from an orphan `RECEIPT` row, because no F16 table exists for a two-way check (contrast adjustments, which `PostedBalanceSql` reconciles both ways). Decision P-6.
 
-## 2 Proposed Finance-side contract
+## 2 Finance-side contract
 
 ```java
 package vn.edu.hust.dmhust.modules.finance.contract;
 
 /** MANDATORY caller transaction; called only from C-F16 application code, never from HTTP. */
 public interface ReceiptPosting {
-  PostingResult apply(ReceiptPostingCommand command);
+  /** C locks guard and invoices, then calls {@code lockReceipt} once (P-2 = A), then validates and publishes. */
+  PostingResult apply(ReceiptPostingCommand command, ReceiptLock lockReceipt);
 }
+
+/** Supplied by C-F16. Takes only F16's receipt/claim tier and re-checks expectedReceiptRevision; throws to roll back. */
+@FunctionalInterface
+interface ReceiptLock { void lockAndRecheck(UUID receiptId, String expectedReceiptRevision); }
 
 record ReceiptPostingCommand(
     UUID actionId,                 // F16's immutable posting-action id: the idempotency key
@@ -55,8 +60,8 @@ record PostingResult(UUID actionId, UUID receiptId, long ledgerRevision, Instant
 
 ### Amount and correction rules
 
-- REVERSE/MOVE amount equals the still-effective amount of the corrected action on that invoice; partial reversal only if C-F16 needs it (P-3). Over-reversal, wrong receipt, wrong source invoice or an already-superseded action → refused before any effect (409 mapping in F16's HTTP layer).
-- Target invoice must be issued (exists in `finance_invoice`), belong to the student the receipt is for, and its result must not be in a state F16 forbids (P-4: may a receipt post to a reopened `PREVIEW` invoice?).
+- **Partial reversal is allowed (P-3).** A REVERSE or MOVE amount is > 0 and at most the still-effective amount of the corrected action on its source invoice (the action's amount minus earlier reversals and moves that correct it). Over-reversal, wrong receipt, wrong source invoice or a fully superseded action → refused before any effect (409 mapping in F16's HTTP layer).
+- Target invoice must be issued (exists in `finance_invoice`). **It may belong to a student other than the receipt's student, and its result may be reopened (`PREVIEW`) (P-4, both allowed).** `affectedStudentIds` then contains every invoice owner touched by the action, and each of them gets the outcomes of §4.
 - Pending, rejected or withdrawn claims never reach this port.
 
 ### Replay and request identity
@@ -68,14 +73,12 @@ record PostingResult(UUID actionId, UUID receiptId, long ledgerRevision, Instant
 
 ## 3 Transaction participation and lock order
 
-One `finance` module, one outer transaction owned by C-F16; no `REQUIRES_NEW`, no HTTP, no callback.
+One `finance` module, one outer transaction owned by C-F16; no `REQUIRES_NEW`, no HTTP. **C locks first and calls back once (P-2 = A).**
 
 1. F16 resolves actor (`user_account`), then `student` FK parents (FC-2 pattern), then claims its Finance request (`finance_request`).
-2. F16 reads the receipt **unlocked** to learn student(s) and invoices, then calls C, which takes `FinanceBillingGuard.lock(students)` → invoice rows `FOR UPDATE` (sorted) — tiers `billing/student guard → invoice`.
-3. F16 locks its receipt/claim row(s) (tier `receipt/claim`, after invoice) and re-checks `expectedReceiptRevision`; mismatch → rollback.
+2. F16 reads the receipt **unlocked** to learn student(s) and invoices, then calls `apply`. C takes `FinanceBillingGuard.lock(students)` for every invoice owner involved → invoice rows `FOR UPDATE` (sorted) — tiers `billing/student guard → invoice`.
+3. Still inside `apply`, C calls `lockReceipt.lockAndRecheck(...)`: F16 locks its receipt/claim row(s) (tier `receipt/claim`, after invoice) and re-checks `expectedReceiptRevision`; a mismatch throws and rolls back.
 4. C validates shapes/amounts against the locked ledger, then calls `publish` once (fence last) with the postings and outcomes below, and returns `PostingResult`.
-
-Steps 2–4 can be inside one `apply` if F16 passes a "lock receipt" callback that only takes the receipt tier — P-2 decides the split.
 
 ## 4 Publication-cut invariants
 
@@ -90,12 +93,14 @@ Confirm/reverse/move with real F16 records; replay and changed-payload conflict;
 
 ## 6 Decisions needed
 
-| # | Question | Owner |
-| --- | --- | --- |
-| P-1 | Accept `ReceiptPosting.apply` shape, `source_id = actionId`, and `PostingResult` additions (`postedAt`, `affectedStudentIds`) | C-F16 + lead |
-| P-2 | Lock split: does C take guard+invoice locks then call back for the receipt lock, or does F16 sequence the tiers around two C calls? | C-F16 + architect |
-| P-3 | Partial reversal allowed, or only full reversal of an action? | C-F16 (BA/PO if rule unclear) |
-| P-4 | May a receipt post to an invoice whose result is reopened (`PREVIEW`), or to an invoice of another student? | C-F16 + C |
-| P-5 | NOTICE types and record type/ref for receipts, and their audit declarations | A + C-F16 |
-| P-6 | Add a two-way check ledger `RECEIPT/REVERSAL` ↔ F16 action rows to `PostedBalanceSql` (C reads an F16-owned Finance table in the same module) | C + C-F16 + architect |
-| P-7 | Request namespace and retention of the replay row for receipt actions | C-F16 + C |
+Answered on 2026-12-30 by C-F16, relayed by the user: [record 29](../../../backend/docs/reviews/sprint2/29-approval-record-s2-f15.md). The rules above already follow these answers.
+
+| # | Question | Owner | Answer |
+| --- | --- | --- | --- |
+| P-1 | Accept `ReceiptPosting.apply` shape, `source_id = actionId`, and `PostingResult` additions (`postedAt`, `affectedStudentIds`) | C-F16 + lead | Accepted. |
+| P-2 | Lock split: does C take guard+invoice locks then call back for the receipt lock, or does F16 sequence the tiers around two C calls? | C-F16 + architect | A: C locks guard and invoices, then calls back for the receipt lock. |
+| P-3 | Partial reversal allowed, or only full reversal of an action? | C-F16 (BA/PO if rule unclear) | Partial reversal allowed. |
+| P-4 | May a receipt post to an invoice whose result is reopened (`PREVIEW`), or to an invoice of another student? | C-F16 + C | Both allowed. |
+| P-5 | NOTICE types and record type/ref for receipts, and their audit declarations | A + C-F16 | Agreed to this proposal. |
+| P-6 | Add a two-way check ledger `RECEIPT/REVERSAL` ↔ F16 action rows to `PostedBalanceSql` (C reads an F16-owned Finance table in the same module) | C + C-F16 + architect | Yes. |
+| P-7 | Request namespace and retention of the replay row for receipt actions | C-F16 + C | Agreed (one readiness outcome per affected student). |

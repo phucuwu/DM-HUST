@@ -19,7 +19,7 @@ AC-S2-F15-004-05: a later price or room-type change must not rewrite obligations
 
 "Paid or unpaid" needs no balance read: every issued line is an obligation, whatever its receipts. A guard that only looked at outstanding debt or at the latest month would miss settled or gapped months — rejected.
 
-## 3 Proposed signature
+## 3 Signature (G-2)
 
 ```java
 package vn.edu.hust.dmhust.modules.finance.contract;
@@ -35,11 +35,13 @@ record ObligationChange(
     String changeKind)                                                // e.g. RENT_RATE, ROOM_TYPE, CAPACITY, ROOM_TRANSFER (R-4)
 record ObligationCheck(boolean allowed, List<ObligationConflict> conflicts,  // sorted month, student, invoice
                        long financeRevision)                                  // committed head seen
-record ObligationConflict(UUID invoiceId, UUID studentId, LocalDate billingMonth,
-                          String basisRevision, UUID roomId, UUID roomTypeId)  // housing diagnostic only, never D clearance data
+record ObligationConflict(ConflictKind kind,            // ISSUED_INVOICE | NO_CHARGE_RESULT (G-5)
+                          Optional<UUID> invoiceId,      // present for ISSUED_INVOICE (G-7: housing needs the list)
+                          UUID monthResultId, UUID studentId, LocalDate billingMonth,
+                          String basisRevision, Optional<UUID> roomId, Optional<UUID> roomTypeId)  // housing diagnostic only, never D clearance data
 ```
 
-Change from integration-v1: adds `roomTypeIds` (a type or type-price change hits every room of the type) and room/type in the conflict, so housing can explain which attribution blocks it. `allowed=false` iff `conflicts` non-empty; no partial allowance.
+Change from integration-v1: adds `roomTypeIds` (a type or type-price change hits every room of the type) and room/type in the conflict, so housing can explain which attribution blocks it. `allowed=false` iff `conflicts` non-empty; no partial allowance. A conflict is either an issued invoice line (paid or unpaid) or, by G-5, a `NO_CHARGE` result that the change could turn positive.
 
 ## 4 Finance-side query design (one statement, C tables only)
 
@@ -57,7 +59,8 @@ GROUP BY 1,2,3,4,5,6 ORDER BY l.service_month, r.student_account_id, i.id
 - Every month ≥ `fromMonth` is scanned, not only the latest contiguous run, so a billed month after a gap still conflicts.
 - Open-ended change (`effectiveToExclusive` empty) protects every later billed month.
 - Months are Vietnam business months (`Asia/Ho_Chi_Minh`), the same calendar as `BillingCalendarPolicy`.
-- Results in `PREVIEW` or `NO_CHARGE` have no lines: they are not generated obligations. They are returned separately as "affected unissued results" (no conflict) so the higher command can invalidate previews — R-5 decides whether a `NO_CHARGE` month whose recomputation could become positive must also block.
+- **`NO_CHARGE` blocks (G-5).** A `NO_CHARGE` result has no lines, so a second query over `finance_month_result` (state `NO_CHARGE`) and its current revision's retained basis/coverage finds the results in the affected months whose student is in `studentIds` or whose retained basis refers to an affected room or room type. Each becomes a `NO_CHARGE_RESULT` conflict (no invoice id). If the retained basis of a `NO_CHARGE` result in an affected month cannot show which rooms it covered, the guard fails closed and reports it as a conflict.
+- Results in `PREVIEW` are not obligations and do not block; the higher command invalidates previews.
 - Index: open PR #187 adds `ix_finance_line_room_kind_month(room_id, kind, service_month)` for the room path; the room-type and student paths have no index (R-8, needs a reviewed changeset).
 
 ## 5 Locks and transaction — caller's early locks
@@ -83,17 +86,19 @@ A rejected change is not an error to the user of the generated obligations: hous
 
 ## 7 Tests required before wiring (T067/T073/T138)
 
-Paid and unpaid obligations both block; a billed month after an unbilled gap blocks; an open-ended change protects all later months; a change entirely after the latest billed month is allowed; preview/no-charge are reported, not blocked (subject to R-5); concurrent housing change versus issuance under the agreed protocol (real shared-lock test, no sleeps); no `student` lock taken inside the finance tier; housing rollback leaves Finance unchanged.
+Paid and unpaid obligations both block; a billed month after an unbilled gap blocks; an open-ended change protects all later months; a change entirely after the latest billed month is allowed; a `NO_CHARGE` result in an affected month blocks with a `NO_CHARGE_RESULT` conflict (G-5), and a `PREVIEW` result does not block; concurrent housing change versus issuance under the agreed protocol (real shared-lock test, no sleeps); no `student` lock taken inside the finance tier; housing rollback leaves Finance unchanged.
 
 ## 8 Decisions needed
 
-| # | Question | Owner |
-| --- | --- | --- |
-| G-1 | Who owns the caller: housing owner, or D under FC-6 / Q9-LD-3? Which housing mutations call the guard? | Lead + housing owner |
-| G-2 | Accept the signature (adds `roomTypeIds`, room/type in conflicts, `financeRevision`) | Housing owner + lead |
-| G-3 | Race protocol: (a)+(c) recommended, or (b) a Finance room guard row (changeset, G6) | Lead + architect + C |
-| G-4 | Which change kinds call this guard; are room transfers/allocation corrections excluded (they use `FinanceBillingGuard` and the correction flow)? | Lead + D + housing owner |
-| G-5 | Does a `NO_CHARGE` month that a change could turn positive block, or only get reported for recomputation? | C + BA/lead |
-| G-6 | Effective-time semantics: instant vs business date; inclusive month mapping in Vietnam time | Housing owner + C |
-| G-7 | Does housing need the conflict list (invoice ids) at all, or only `allowed` + months? (data minimisation) | Housing owner + lead |
-| G-8 | Indexes for room-type and student paths | C + lead (reviewed changeset) |
+Answered on 2026-12-30, relayed by the user: [record 29](../../../backend/docs/reviews/sprint2/29-approval-record-s2-f15.md). §§3–7 follow these answers; §5's race protocol is (a)+(c) (G-3), and §6's intervals are instants mapped to Vietnam months (G-6).
+
+| # | Question | Owner | Answer |
+| --- | --- | --- | --- |
+| G-1 | Who owns the caller: housing owner, or D under FC-6 / Q9-LD-3? Which housing mutations call the guard? | Lead + housing owner | Housing calls it; the list of housing changes is not stated (working assumption: §6). |
+| G-2 | Accept the signature (adds `roomTypeIds`, room/type in conflicts, `financeRevision`) | Housing owner + lead | Accepted. |
+| G-3 | Race protocol: (a)+(c) recommended, or (b) a Finance room guard row (changeset, G6) | Lead + architect + C | (a)+(c) as proposed. |
+| G-4 | Which change kinds call this guard; are room transfers/allocation corrections excluded (they use `FinanceBillingGuard` and the correction flow)? | Lead + D + housing owner | Agreed by D (record 28): transfers and corrections use `FinanceBillingGuard`. |
+| G-5 | Does a `NO_CHARGE` month that a change could turn positive block, or only get reported for recomputation? | C + BA/lead | Block. |
+| G-6 | Effective-time semantics: instant vs business date; inclusive month mapping in Vietnam time | Housing owner + C | Instant, mapped to Vietnam months. |
+| G-7 | Does housing need the conflict list (invoice ids) at all, or only `allowed` + months? (data minimisation) | Housing owner + lead | Housing needs the invoice list. |
+| G-8 | Indexes for room-type and student paths | C + lead (reviewed changeset) | Yes, by a reviewed changeset (G6). |
