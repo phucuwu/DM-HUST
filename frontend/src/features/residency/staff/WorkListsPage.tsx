@@ -30,7 +30,7 @@ function Overstays(paging: ListProps) {
       {(items) => (
         <ul className="grid gap-4">
           {items.map((c) => (
-            <li key={c.room.roomId} className={card}>
+            <li key={c.room.roomId} className={`min-w-0 ${card}`}>
               <h2 className="font-medium">{roomText(c.room)}</h2>
               <h3 className="mb-2 mt-4 text-sm text-muted">{t.overstaying}</h3>
               <AssignmentTable items={c.overstaying} />
