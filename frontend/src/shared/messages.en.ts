@@ -86,6 +86,7 @@ export const en: Dictionary = {
     },
     openMenu: 'Open menu',
     closeMenu: 'Close menu',
+    menu: 'Menu',
     mainNav: 'Main navigation',
     retry: 'Try again',
     backHome: 'Back to home',

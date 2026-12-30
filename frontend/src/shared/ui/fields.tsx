@@ -49,7 +49,7 @@ function pageWindow(page: number, total: number): (number | null)[] {
 
 export function Pager({ page, totalPages, onPage }: { page: number; totalPages: number; onPage: (page: number) => void }) {
   if (totalPages <= 1) return null
-  const arrow = 'grid size-9 place-items-center rounded-lg hover:bg-item-hover disabled:opacity-40 disabled:hover:bg-transparent'
+  const arrow = 'grid size-9 max-md:size-11 place-items-center rounded-lg hover:bg-item-hover disabled:opacity-40 disabled:hover:bg-transparent'
   return (
     <nav aria-label={pages.common.pagination} className="mt-4 flex items-center justify-center gap-1 text-sm">
       <button type="button" aria-label={pages.common.prev} className={arrow} disabled={page === 0} onClick={() => onPage(page - 1)}>
@@ -57,7 +57,7 @@ export function Pager({ page, totalPages, onPage }: { page: number; totalPages: 
       </button>
       {pageWindow(page, totalPages).map((p, i) =>
         p === null ? (
-          <span key={`gap-${i}`} className="grid size-9 place-items-center text-muted" aria-hidden>
+          <span key={`gap-${i}`} className="grid size-9 max-md:size-11 place-items-center text-muted" aria-hidden>
             …
           </span>
         ) : (
@@ -67,7 +67,7 @@ export function Pager({ page, totalPages, onPage }: { page: number; totalPages: 
             aria-current={p === page ? 'page' : undefined}
             aria-label={pages.common.page(p + 1, totalPages)}
             onClick={() => onPage(p)}
-            className={`h-9 min-w-9 rounded-lg px-2 tabular-nums ${p === page ? 'bg-primary-light font-medium text-primary' : 'hover:bg-item-hover'}`}
+            className={`h-9 min-w-9 max-md:h-11 max-md:min-w-11 rounded-lg px-2 tabular-nums ${p === page ? 'bg-primary-light font-medium text-primary' : 'hover:bg-item-hover'}`}
           >
             {p + 1}
           </button>

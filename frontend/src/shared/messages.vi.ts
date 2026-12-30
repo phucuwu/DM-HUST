@@ -94,6 +94,7 @@ export const text = {
   },
   openMenu: 'Mở menu',
   closeMenu: 'Đóng menu',
+  menu: 'Danh mục',
   mainNav: 'Điều hướng chính',
   retry: 'Thử lại',
   backHome: 'Về trang chủ',

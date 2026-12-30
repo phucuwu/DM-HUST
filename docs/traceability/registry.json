@@ -50791,7 +50791,8 @@
       "class_name": "vn.edu.hust.dmhust.modules.notification.application.delivery.DeliveryRetryIT",
       "method": "aFailedAttemptIsRetriedOnlyAfterFiveMinutesAndASuccessEndsIt",
       "ac_ids": [
-        "AC-S2-F17-005-01"
+        "AC-S2-F17-005-01",
+        "AC-S3-F20-002-01"
       ],
       "br_ids": []
     },
@@ -50802,7 +50803,8 @@
       "method": "threeFailedAttemptsAtZeroFiveAndThirtyFiveMinutesPutTheDeliveryInItsTeamsQueue",
       "ac_ids": [
         "AC-S2-F17-005-01",
-        "AC-S2-F17-005-02"
+        "AC-S2-F17-005-02",
+        "AC-S3-F20-002-01"
       ],
       "br_ids": []
     },
@@ -50812,7 +50814,8 @@
       "class_name": "vn.edu.hust.dmhust.modules.notification.application.delivery.DeliveryRetryIT",
       "method": "twoConcurrentRetriesSendOneEmailOfTheSameNoticeAndClearTheEntry",
       "ac_ids": [
-        "AC-S2-F17-005-04"
+        "AC-S2-F17-005-04",
+        "AC-S3-F20-002-01"
       ],
       "br_ids": []
     },
@@ -50822,7 +50825,8 @@
       "class_name": "vn.edu.hust.dmhust.modules.notification.application.delivery.DeliveryRetryIT",
       "method": "aFailedStaffRetryMakesOneAttemptAndReturnsToTheQueue",
       "ac_ids": [
-        "AC-S2-F17-005-04"
+        "AC-S2-F17-005-04",
+        "AC-S3-F20-002-01"
       ],
       "br_ids": []
     },
@@ -51034,7 +51038,8 @@
       "class_name": "vn.edu.hust.dmhust.modules.identity.application.AccountStatusQueryIT",
       "method": "aHeldShareLockMakesAConcurrentDeactivationWaitUntilTheHolderCommits",
       "ac_ids": [
-        "AC-S2-F12-009-03"
+        "AC-S2-F12-009-03",
+        "AC-S3-F20-002-02"
       ],
       "br_ids": []
     },
@@ -55578,6 +55583,16 @@
       "ac_ids": [
         "AC-S2-F14-006-02",
         "AC-S2-F14-006-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F20-002-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/delivery/DeliveryRetryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.delivery.DeliveryRetryIT",
+      "method": "aDeliveryStampedAfterASlowSetupIsStillDueOnTheTestClock",
+      "ac_ids": [
+        "AC-S3-F20-002-01"
       ],
       "br_ids": []
     }
