@@ -1,6 +1,7 @@
 package vn.edu.hust.dmhust.modules.finance.payment;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -32,6 +33,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -173,16 +175,29 @@ class StaticTransferInstructionsIT {
   }
 
   private JsonNode createDestination(TestSessions.Session actor) throws Exception {
+    return changeDestination(actor, "0001", clock.instant(), null);
+  }
+
+  private JsonNode changeDestination(
+      TestSessions.Session actor, String number, Instant effective, String expectedVersion)
+      throws Exception {
     var body =
         json.valueToTree(
             Map.of(
-                "requestId", UUID.randomUUID(),
-                "bank", "MB",
-                "beneficiary", "SYNTHETIC DORMITORY",
-                "accountNumber", "0001",
-                "effectiveFrom", clock.instant(),
-                "reason", "Synthetic QR test destination"));
-    ((tools.jackson.databind.node.ObjectNode) body).putNull("expectedCurrentVersionId");
+                "requestId",
+                UUID.randomUUID(),
+                "bank",
+                "MB",
+                "beneficiary",
+                "SYNTHETIC DORMITORY",
+                "accountNumber",
+                number,
+                "effectiveFrom",
+                effective,
+                "reason",
+                "Synthetic QR test destination"));
+    ((tools.jackson.databind.node.ObjectNode) body)
+        .put("expectedCurrentVersionId", expectedVersion);
     return data(
         mvc.perform(
                 post(RECEIVING)
@@ -240,6 +255,40 @@ class StaticTransferInstructionsIT {
     assertThat(settled.path("state").asText()).isEqualTo("SETTLED");
     assertThat(settled.has("fields")).isFalse();
     assertThat(settled.has("qrPngBase64")).isFalse();
+
+    var oldVersion = UUID.fromString(account.path("id").asText());
+    assertThatThrownBy(
+            () -> jdbc.update("DELETE FROM finance_receiving_qr WHERE version_id=?", oldVersion))
+        .isInstanceOf(DataIntegrityViolationException.class)
+        .hasMessageContaining("Finance history is append-only");
+    assertThatThrownBy(() ->
+            jdbc.update(
+                """
+                INSERT INTO finance_receiving_qr(version_id,png,recorded_by,recorded_at) VALUES (?,?,?,?)
+                """,
+                UUID.randomUUID(),
+                qr,
+                finance,
+                Timestamp.from(clock.instant())))
+        .isInstanceOf(DataIntegrityViolationException.class)
+        .hasMessageContaining("finance_receiving_qr_version_id_fkey");
+
+    var activates = clock.instant().plusSeconds(1);
+    changeDestination(operator, "0002", activates, oldVersion.toString());
+    var anotherPath = INVOICES + "/" + another + "/transfer-instructions";
+    assertThat(data(read(anotherPath, owner), 200).path("qrPngBase64"))
+        .isEqualTo(second.path("qrPngBase64"));
+    clock.set(activates);
+    var rotated = data(read(anotherPath, owner), 200);
+    assertThat(rotated.path("state").asText()).isEqualTo("TEXT_ONLY");
+    assertThat(rotated.at("/fields/accountNumber").asText()).isEqualTo("0002");
+    assertThat(rotated.has("qrPngBase64")).isFalse();
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT count(*) FROM finance_receiving_qr WHERE version_id=?",
+                Long.class,
+                oldVersion))
+        .isEqualTo(1L);
   }
 
   private void receive(TestSessions.Session owner, UUID invoice, int amount, Instant at) {
