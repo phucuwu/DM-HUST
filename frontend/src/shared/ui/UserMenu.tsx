@@ -1,10 +1,10 @@
-import { ChevronDown, KeyRound, LogOut } from 'lucide-react'
+import { ChevronDown, KeyRound, Link2, LogOut } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import type { Me } from '../../api/types'
-import { paths } from '../../features/auth/permissions'
+import { gateFor, paths } from '../../features/auth/permissions'
 import { displayName } from '../displayName'
-import { languageLabel, roleLabel, text } from '../messages'
+import { accountArea, languageLabel, roleLabel, text } from '../messages'
 import { LanguageSwitch } from './LanguageSwitch'
 
 function initials(name: string) {
@@ -90,6 +90,17 @@ export function UserMenu({ user, onSignOut, signingOut = false }: UserMenuProps)
           <KeyRound className="size-4 text-muted" aria-hidden />
           {text.changePassword}
         </Link>
+        {!gateFor(user) && (
+          <Link
+            to={paths.googleAccount}
+            role="menuitem"
+            onClick={() => setOpen(false)}
+            className="flex h-9 w-full items-center gap-2 rounded-lg px-3 text-sm hover:bg-item-hover"
+          >
+            <Link2 className="size-4 text-muted" aria-hidden />
+            {accountArea.nav.googleLink}
+          </Link>
+        )}
         <button
           type="button"
           role="menuitem"

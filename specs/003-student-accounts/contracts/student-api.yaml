@@ -490,7 +490,7 @@ components:
         room:
           type: object
           properties:
-            state: {type: string, enum: [UNASSIGNED], description: only value in Sprint 1}
+            state: {type: string, enum: [UNASSIGNED, ASSIGNED], description: 'ASSIGNED: the student holds a room today, also past the expected end until checkout (S2-F14 OPEN-11)'}
         adminChangeNotice:
           type: [object, 'null']
           x-status: AGREED

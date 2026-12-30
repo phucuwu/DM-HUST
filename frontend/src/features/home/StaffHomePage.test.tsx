@@ -20,13 +20,23 @@ describe('US-S1-F06-004 staff home', () => {
     expect(profiles.value + corrections.value).toBe(0)
   })
 
-  it('AC-S1-F06-004-06 shows the pending profile count to a Housing Manager only', async () => {
+  it('AC-S1-F06-004-06 shows the pending profile count to Accommodation Staff, beside the building totals', async () => {
     const corrections = countCalls('/api/correction-requests')
+    signInAs('huy.dq@ktx.hust.edu.vn')
+    renderApp('/')
+    const block = (await screen.findByText('Hồ sơ sinh viên chờ duyệt')).closest('a')!
+    expect(await within(block).findByText('1')).toBeInTheDocument()
+    expect(screen.getByText('Tình hình chỗ ở các tòa được giao')).toBeInTheDocument()
+    expect(corrections.value).toBe(0)
+  })
+
+  it('AC-S1-F06-004-06 is not shown to a Housing Manager', async () => {
+    const profiles = countCalls('/api/student-profiles')
     signInAs('ha.pt@ktx.hust.edu.vn')
     renderApp('/')
-    expect(await screen.findByText('Hồ sơ sinh viên chờ duyệt')).toBeInTheDocument()
-    expect(await screen.findByText('1')).toBeInTheDocument()
-    expect(corrections.value).toBe(0)
+    expect(await screen.findByText('Xin chào, Phạm Thu Hà')).toBeInTheDocument()
+    expect(screen.queryByText('Hồ sơ sinh viên chờ duyệt')).not.toBeInTheDocument()
+    expect(profiles.value).toBe(0)
   })
 
   it('AC-S1-F06-004-07 shows the open correction request count to a System Administrator only', async () => {
@@ -39,7 +49,6 @@ describe('US-S1-F06-004 staff home', () => {
   })
 
   it('AC-S1-F06-004-08 shows building totals to Accommodation Staff, labelled as sample data, null as a dash', async () => {
-    const profiles = countCalls('/api/student-profiles')
     signInAs('huy.dq@ktx.hust.edu.vn')
     renderApp('/')
     const block = (await screen.findByText('Tình hình chỗ ở các tòa được giao')).closest('section')!
@@ -47,7 +56,6 @@ describe('US-S1-F06-004 staff home', () => {
     const b9 = (await within(block).findByText('B9')).closest('tr')!
     expect(within(b9).getByText('400')).toBeInTheDocument()
     expect(within(b9).getByText('—')).toBeInTheDocument()
-    expect(profiles.value).toBe(0)
   })
 
   it('AC-S1-F06-004-08 says when the occupancy source is unavailable', async () => {

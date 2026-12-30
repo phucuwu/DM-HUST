@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TRACE: US-S2-F16-002 AC-S2-F16-002-02 AC-S2-F16-002-03 BR-S2-PAY-02 -->
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+ xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+ xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+  <changeSet id="finance-create-receiving-qr" author="dms-finance">
+    <sql>
+      CREATE TABLE finance_receiving_qr (
+        version_id uuid PRIMARY KEY REFERENCES finance_receiving_instruction_version(id),
+        png bytea NOT NULL CHECK (octet_length(png) BETWEEN 1 AND 5242880),
+        recorded_by uuid NOT NULL REFERENCES user_account(id),
+        recorded_at timestamptz(6) NOT NULL
+      )
+    </sql>
+  </changeSet>
+  <changeSet id="finance-immutable-receiving-qr" author="dms-finance">
+    <sql>CREATE TRIGGER immutable_finance_receiving_qr BEFORE UPDATE OR DELETE ON finance_receiving_qr FOR EACH ROW EXECUTE FUNCTION finance_reject_history_change()</sql>
+  </changeSet>
+</databaseChangeLog>

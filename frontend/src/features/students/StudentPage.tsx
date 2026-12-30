@@ -1,12 +1,12 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, Copy, UserRound, UserX } from 'lucide-react'
+import { ArrowLeft, UserRound, UserX } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router'
 import { ErrorCode, isApiError } from '../../api/errors'
-import type { EnrollmentStatus, Gender, ProfileCorrection, StudentProfileView } from '../../api/types'
+import type { EnrollmentStatus, Gender, ProfileCorrection, StudentProfileView, TemporaryPassword } from '../../api/types'
 import { formatDate } from '../../shared/format'
-import { accountStatusLabel, actorRoleLabel, enrollmentLabel, fieldLabel, genderLabel, messageFor, pages, profileStatusLabel, text } from '../../shared/messages'
-import { ConfirmDialog, Dialog } from '../../shared/ui/Dialog'
+import { accountArea, accountDetail, accountStatusLabel, actorRoleLabel, enrollmentLabel, fieldLabel, fieldMessage, genderLabel, messageFor, pages, profileStatusLabel, text } from '../../shared/messages'
+import { ConfirmDialog } from '../../shared/ui/Dialog'
 import { ErrorState } from '../../shared/ui/ErrorState'
 import { Field } from '../../shared/ui/Field'
 import { SelectField, StatusBadge } from '../../shared/ui/fields'
@@ -15,6 +15,7 @@ import { LoadingState } from '../../shared/ui/LoadingState'
 import { StatusPage } from '../../shared/ui/StatusPage'
 import { paths } from '../auth/permissions'
 import { useCurrentUser } from '../auth/useAuth'
+import { OneTimePasswordDialog } from '../staffAccounts/OneTimePasswordDialog'
 import { emailError } from '../auth/validation'
 import { correctStudent, resetPassword, setAccountActive, studentKey, useStudent } from './api'
 import { PageTitle } from '../../shared/ui/PageTitle'
@@ -82,7 +83,7 @@ function CorrectionForm({ profile, onDone }: { profile: StudentProfileView; onDo
         onDone(pages.students.versionConflict)
       } else if (code === ErrorCode.PROFILE_STATE_CONFLICT) setNotice(pages.students.stateConflict)
       else if (code === ErrorCode.VALIDATION_FAILED && isApiError(cause)) {
-        setErrors(Object.fromEntries(cause.details.map((d) => [d.field, text.form.fieldInvalid])))
+        setErrors(Object.fromEntries(cause.details.map((d) => [d.field, fieldMessage(d.code)])))
       } else setNotice(messageFor(code))
     } finally {
       setBusy(false)
@@ -127,8 +128,8 @@ export function StudentPage() {
   const [action, setAction] = useState<Action>(null)
   const [busy, setBusy] = useState(false)
   // The temporary password lives only here and is dropped when the dialog closes (AC-S1-F08-005-01).
-  const [tempPassword, setTempPassword] = useState<string | null>(null)
-  const [copied, setCopied] = useState(false)
+  const [tempPassword, setTempPassword] = useState<TemporaryPassword | null>(null)
+  const [reasonError, setReasonError] = useState<string | null>(null)
 
   if (student.isPending) return <LoadingState />
   if (student.isError) {
@@ -140,15 +141,21 @@ export function StudentPage() {
   const profile = student.data
   const ownAccount = profile.accountId === user.accountId
 
-  const run = async () => {
+  const closeAction = () => {
+    setAction(null)
+    setReasonError(null)
+  }
+
+  const run = async (reason: string) => {
     if (!action || busy) return
     setBusy(true)
+    setReasonError(null)
     try {
       if (action === 'reset') {
-        const { temporaryPassword } = await resetPassword(profile.accountId)
-        setTempPassword(temporaryPassword)
+        setTempPassword(await resetPassword(profile.accountId, reason))
+        setNotice(null)
       } else {
-        const result = await setAccountActive(profile.accountId, action === 'reactivate')
+        const result = await setAccountActive(profile.accountId, action === 'reactivate', reason)
         queryClient.setQueryData<StudentProfileView>(studentKey(profile.accountId), (old) => (old ? { ...old, accountStatus: result.accountStatus } : old))
         await queryClient.invalidateQueries({ queryKey: ['students'], exact: false, refetchType: 'none' })
         setNotice({
@@ -161,16 +168,18 @@ export function StudentPage() {
       }
     } catch (cause) {
       const code = isApiError(cause) ? cause.code : ErrorCode.UNKNOWN
+      const detail = isApiError(cause) ? cause.details.find((d) => d.field === 'reason') : undefined
+      // A refused reason stays in the open dialog; any other refusal closes it and reads the account again.
+      if (detail) {
+        setReasonError(accountDetail(detail.code))
+        setBusy(false)
+        return
+      }
       setNotice({ tone: 'danger', text: action === 'reset' && code === ErrorCode.FORBIDDEN ? pages.students.resetOwn : messageFor(code) })
-    } finally {
-      setBusy(false)
-      setAction(null)
+      void queryClient.invalidateQueries({ queryKey: studentKey(profile.accountId) })
     }
-  }
-
-  const closePassword = () => {
-    setTempPassword(null)
-    setCopied(false)
+    setBusy(false)
+    closeAction()
   }
 
   const button = 'h-10 rounded-xl border border-border-strong bg-surface px-4 text-sm font-medium hover:bg-item-hover'
@@ -243,39 +252,15 @@ export function StudentPage() {
           detail={action === 'archive' ? pages.students.archiveDetail : action === 'reactivate' ? pages.students.reactivateDetail : pages.students.resetDetail}
           confirmLabel={action === 'archive' ? pages.students.archive : action === 'reactivate' ? pages.students.reactivate : pages.students.resetPassword}
           danger={action === 'archive'}
+          reasonLabel={accountArea.reason}
+          reasonError={reasonError}
           busy={busy}
-          onConfirm={() => void run()}
-          onClose={() => setAction(null)}
+          onConfirm={(reason) => void run(reason)}
+          onClose={closeAction}
         />
       )}
 
-      {tempPassword && (
-        <Dialog
-          title={pages.students.tempPasswordTitle}
-          onClose={closePassword}
-          footer={
-            <button type="button" onClick={closePassword} className="h-10 rounded-xl bg-primary bg-brand px-4 text-sm font-medium text-primary-foreground transition-[filter] hover:brightness-110">
-              {pages.common.close}
-            </button>
-          }
-        >
-          <p>{pages.students.tempPasswordNote}</p>
-          <div className="mt-3 flex items-center gap-2 rounded-xl bg-background p-3">
-            <code className="flex-1 break-all font-mono text-base text-foreground">{tempPassword}</code>
-            <button
-              type="button"
-              onClick={() => {
-                void navigator.clipboard?.writeText(tempPassword)
-                setCopied(true)
-              }}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border-strong bg-surface px-3 text-sm font-medium text-foreground hover:bg-item-hover"
-            >
-              <Copy className="size-4" aria-hidden />
-              {copied ? pages.students.copied : pages.students.copy}
-            </button>
-          </div>
-        </Dialog>
-      )}
+      {tempPassword && <OneTimePasswordDialog issued={tempPassword} onClose={() => setTempPassword(null)} />}
     </section>
   )
 }

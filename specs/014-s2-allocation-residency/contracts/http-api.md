@@ -366,7 +366,7 @@ These shapes are implemented as proposed; the review is Q17-FE-1 in tasks.md, Ph
 - **v1.1, planned with S6:** adds `REVERSED` to `OwnRoomAssignment.status` (DR-40). A client may treat the status as a closed set, so a new value is not counted as backward compatible here; it needs the frontend lead's review before S6 ships.
 - **Shipping:** an endpoint ships only with its slice ([plan.md](../plan.md) section 8). A BLOCKED endpoint is not exposed at all; there are no `501` placeholders.
 - **OpenAPI:** springdoc describes only implemented endpoints (constitution §VI). `OpenApiContentIT.IMPLEMENTED_OPERATIONS` gains each route as it ships.
-- **Existing endpoints:** no existing endpoint, status code, cookie or CSRF rule changes. `GET /api/me/home` stays `UNASSIGNED` until A's reviewed `StudentHome` change (OPEN-11, C-08).
+- **Existing endpoints:** no existing endpoint, status code, cookie or CSRF rule changes. `GET /api/me/home` answers `ASSIGNED` for a student who holds a room today (OPEN-11, C-08; T141).
 
 ## 6 Freeze record
 

@@ -1,5 +1,6 @@
 # TRACE: US-S1-F01-001 AC-S1-F01-001-02 AC-S1-F01-001-04 AC-S1-F01-001-05 AC-S1-F01-001-07 (research R14)
 # TRACE: US-S1-F01-010 AC-S1-F01-010-01 (job image-smoke, research R15)
+# TRACE: US-S3-F23-001 AC-S3-F23-001-02 (image-smoke builds with the commit and checks /version.json)
 name: backend-ci
 
 on:
@@ -32,6 +33,28 @@ jobs:
           cache: maven
       - name: Build, format check, unit, integration tests, and SpotBugs
         run: ./mvnw -B verify -Dit.test='*IT,!ContainerImageIT'
+      - name: Record F16 invoice and claim JUnit verdicts
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from xml.etree import ElementTree
+
+          suites = ("payment.PaymentOwnerIT", "payment.PaymentClaimIT", "payment.ReceivingInstructionsIT",
+                    "payment.StaticTransferInstructionsIT",
+                    "payment.ReceiptVerificationIT", "payment.PaymentReconciliationIT", "payment.PaymentRetentionIT",
+                    "infrastructure.persistence.FinanceMasterActivationIT")
+          for qualified in suites:
+              suite = qualified.split(".")[-1]
+              report = Path(f"target/failsafe-reports/TEST-vn.edu.hust.dmhust.modules.finance.{qualified}.xml")
+              if not report.exists():
+                  print(f"{suite} JUnit report unavailable")
+                  continue
+              for case in ElementTree.parse(report).getroot().findall("testcase"):
+                  verdict = next((node.tag for node in case if node.tag in {"error", "failure", "skipped"}), "pass")
+                  print(f"{suite} {case.attrib['name']} {verdict}")
+          PY
       - name: Set up Node.js for OpenAPI lint
         uses: actions/setup-node@v4
         with:
@@ -130,7 +153,7 @@ jobs:
       - name: Check out
         uses: actions/checkout@v4
       - name: Build the image
-        run: docker build -t dms-image:${{ github.sha }} .
+        run: docker build --build-arg DMS_BUILD_SHA=${{ github.sha }} -t dms-image:${{ github.sha }} .
       - name: Scan container image for CVEs
         uses: aquasecurity/trivy-action@v0.36.0
         with:
@@ -151,6 +174,7 @@ jobs:
         working-directory: backend
         run: >-
           ./mvnw -B -Dit.test=ContainerImageIT -Ddms.smoke.image=dms-image:${{ github.sha }}
+          -Ddms.smoke.commit=${{ github.sha }}
           test-compile failsafe:integration-test failsafe:verify
       - name: Pass the image smoke test report to verification
         id: junit
