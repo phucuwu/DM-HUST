@@ -58,6 +58,7 @@ public final class ReadInvoiceHandler {
     this.decoder = Objects.requireNonNull(decoder);
   }
 
+  // TRACE: US-S2-F15-001 AC-S2-F15-001-04
   // TRACE: US-S2-F15-001 AC-S2-F15-001-01 AC-S2-F15-001-03 BR-AUTH-03 BR-AUTH-04 BR-AUTH-49
   // TRACE: US-S2-F15-008 AC-S2-F15-008-03 AC-S2-F15-008-04
   public Result read(Supplier<Query> input) {

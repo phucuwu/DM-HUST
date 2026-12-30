@@ -27,6 +27,8 @@ import vn.edu.hust.dmhust.support.*;
 @SpringBootTest(
     properties = {
       "dms.finance.result-read-api.enabled=true",
+      // Off here: this class checks that the reads do not publish the write.
+      "dms.finance.result-reopen-api.enabled=false",
       "dms.docs.public=true",
       "spring.liquibase.change-log=classpath:db/changelog/db.changelog-master.xml"
     })
