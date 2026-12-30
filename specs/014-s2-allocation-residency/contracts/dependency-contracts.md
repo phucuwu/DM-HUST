@@ -142,7 +142,7 @@ This is D's read-only review of what C merged in PR #62 (`main` @ `bbd8141`), ag
 | Failure | Unavailable → `ALLOCATION_HELD`; nothing written (P-04) | Unavailable → the request is refused; never treated as campus-wide | Not registered until OPEN-11, so `ReadHomeHandler` keeps `UNASSIGNED` | Exception to 2.08; D state is unaffected |
 | Permission scope | Minimum eligibility facts, no profile data | Accommodation Staff only | The student's own room only | Scope check: in scope when at least one room the entry affects is in the staff member's scope (P-11); reveals nothing else |
 | Cross-owner tests | Deactivation racing allocation (DR-39); enrollment change after allocation shows in the review list | Scope change applies on the next request without sign-out; out-of-scope record → 404 | Overstaying resident still has a room (A-5); home stays `UNASSIGNED` until OPEN-11 | Feed order equals commit order under two concurrent writers; duplicates deduplicated; scope true and false cases |
-| Status | Delivered (OPEN-13) | Delivered (OPEN-02) | Decided ([DEC5] A-3); waiting for A's change (OPEN-11) | C-15 implemented on `main` (PR #168); C-11 not implemented, waits for D's S3 schema (OPEN-23) |
+| Status | Delivered (OPEN-13) | Delivered (OPEN-02) | Implemented by D and off by default (T140); waiting for A's change (OPEN-11) | C-15 implemented on `main` (PR #168); C-11 not implemented, waits for D's S3 schema (OPEN-23) |
 
 ### Housing (written by D under [DEC4] L-13, reviewed by the lead)
 

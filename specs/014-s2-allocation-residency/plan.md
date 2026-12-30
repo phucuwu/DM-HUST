@@ -221,7 +221,7 @@ Every residency write (check-in, continuation, transfer, checkout, correction an
 | Existing path | Participation | Proof |
 | --- | --- | --- |
 | `housing.application.room.ManageRoomHandler.changeStatus` → `RoomReservationProbe` → `ReadRoomAssignmentHandler` (`RoomAssignmentJpaRepository.blocksInactive`) | Unchanged contract. Rows now come from D's commands. The `REVERSED` state ([DEC5] DM-10) must not block | 009-05 re-runs AC-S1-F04-008-02, 008-10 and 008-11 with command-written rows; a race between allocation and the status change |
-| `student.application.home.ReadHomeHandler` (`ObjectProvider<CurrentRoomProvider>`) | No provider bean until OPEN-11 | The existing home tests stay green; 008-03 is added later |
+| `student.application.home.ReadHomeHandler` (`ObjectProvider<CurrentRoomProvider>`) | No provider bean until OPEN-11: D's adapter is off by default (T140) | The existing home tests stay green; `CurrentRoomProviderAdapterIT` proves the adapter |
 | `occupancy` read port (`OccupancyReadRepository`) | Gains a live adapter over C-18; the synthetic one stays profile-gated and opt-in. A report runs in one `REPEATABLE READ` snapshot | S7 (C-18): `LiveOccupancyIT`; the S1-F05 tests stay green |
 | `platform.audit.AuditRecorder`, `AuditedOperations` | Reused for every write and refusal | 009-03 test per command |
 | `platform.web` envelopes, `PageQuery`, `GlobalExceptionHandler` | Reused | HTTP tests |

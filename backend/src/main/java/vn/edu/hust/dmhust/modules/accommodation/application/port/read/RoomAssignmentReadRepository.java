@@ -37,6 +37,12 @@ public interface RoomAssignmentReadRepository {
    */
   Map<UUID, List<ReservationInterval>> reservedBy(Collection<UUID> studentAccountIds);
 
+  /**
+   * The room the student holds on {@code today} (RES §1.4): the room they live in, also past the
+   * expected end, else the room of an ALLOCATED assignment whose dates include {@code today}.
+   */
+  Optional<UUID> currentRoomOf(UUID studentAccountId, LocalDate today);
+
   /** The assignment when it belongs to {@code studentAccountId}; empty otherwise. */
   Optional<OwnAssignmentRow> findOwn(UUID assignmentId, UUID studentAccountId);
 
