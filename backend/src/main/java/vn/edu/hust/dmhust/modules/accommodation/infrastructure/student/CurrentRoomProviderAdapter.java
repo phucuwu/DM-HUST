@@ -11,9 +11,8 @@ import vn.edu.hust.dmhust.modules.student.contract.CurrentRoomProvider;
 /**
  * Accommodation tells the student home which room the student holds (contract C-07).
  *
- * <p>Off by default. While it is on, {@code GET /api/me/home} answers {@code ASSIGNED}, which the
- * agreed response does not have yet (S2-F14 OPEN-11). A turns it on with {@code
- * dms.accommodation.current-room.enabled=true} in the change that adds the new room states.
+ * <p>{@code application.yml} turns it on with {@code dms.accommodation.current-room.enabled}
+ * (S2-F14 OPEN-11): {@code GET /api/me/home} then answers {@code ASSIGNED} for these students.
  */
 @Component
 @ConditionalOnProperty(name = "dms.accommodation.current-room.enabled", havingValue = "true")
