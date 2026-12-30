@@ -7,7 +7,6 @@ import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
 import java.util.HexFormat;
@@ -28,6 +27,7 @@ import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.ObjectWriter;
+import vn.edu.hust.dmhust.modules.finance.application.audit.FinanceAudit;
 import vn.edu.hust.dmhust.modules.finance.application.authorization.FinanceActorGuard;
 import vn.edu.hust.dmhust.modules.finance.application.port.read.ReceiptVerificationReadRepository;
 import vn.edu.hust.dmhust.modules.finance.contract.ReceiptPosting;
@@ -142,7 +142,6 @@ public final class ManageReceiptHandler {
   private final ObjectWriter writer;
   private final tools.jackson.databind.ObjectReader decisionReader;
   private final tools.jackson.databind.ObjectReader exceptionReader;
-  private final ZoneId zone;
 
   public ManageReceiptHandler(
       PlatformTransactionManager manager,
@@ -155,8 +154,7 @@ public final class ManageReceiptHandler {
       RequestWriteRepository requests,
       AuditRecorder audit,
       Clock clock,
-      ObjectMapper json,
-      ZoneId zone) {
+      ObjectMapper json) {
     transaction = new TransactionTemplate(manager);
     transaction.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);
     this.actors = actors;
@@ -183,7 +181,6 @@ public final class ManageReceiptHandler {
     decisionReader = json.readerFor(Decision.class);
     exceptionReader = json.readerFor(ExceptionItem.class);
     writer = json.writer();
-    this.zone = zone;
   }
 
   // TRACE: US-S2-F16-004 AC-S2-F16-004-01 BR-S2-PAY-01 BR-AUTH-03 BR-AUTH-04 BR-AUTH-49
@@ -439,10 +436,12 @@ public final class ManageReceiptHandler {
             || code.getBytes(StandardCharsets.UTF_8).length > 2048)) throw invalid();
     if (at != null
         && (date == null
-            || !LocalDate.ofInstant(at, zone).equals(date)
+            || !LocalDate.ofInstant(at, FinanceAudit.BUSINESS_ZONE).equals(date)
             || at.getNano() % 1000 != 0
             || at.isAfter(clock.instant()))) throw invalid();
-    if (date != null && date.isAfter(LocalDate.ofInstant(clock.instant(), zone))) throw invalid();
+    if (date != null
+        && date.isAfter(LocalDate.ofInstant(clock.instant(), FinanceAudit.BUSINESS_ZONE)))
+      throw invalid();
     if (currency != null && (currency.isBlank() || currency.indexOf(0) >= 0)) throw invalid();
     if (amount != null && (amount.length() > 128 || !amount.matches("[0-9]+(\\.[0-9]+)?")))
       throw invalid();
