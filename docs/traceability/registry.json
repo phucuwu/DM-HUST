@@ -7090,7 +7090,7 @@
       "id": "AC-S2-F16-001-02",
       "story_id": "US-S2-F16-001",
       "title": "Protected references",
-      "status": "blocked",
+      "status": "implemented",
       "kind": "functional",
       "basis": "BR",
       "br_ids": [
@@ -7126,9 +7126,7 @@
           "locator": "BR-S2-NOT-02"
         }
       ],
-      "blocked_by": [
-        "G1"
-      ]
+      "approval_ref": "specs/016-s2-invoice-payments/plan-gate.md#payment-action-invoice-link-confirmation"
     },
     {
       "id": "AC-S2-F16-002-01",
@@ -57421,6 +57419,123 @@
       ],
       "br_ids": [
         "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "TC-S2-F16-001-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/PaymentOpenApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.PaymentOpenApiIT",
+      "method": "publishesTheReviewedRequestsAndResponsesOfEveryOperation",
+      "ac_ids": [
+        "AC-S2-F16-001-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "TC-S2-F16-001-11",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/PaymentOpenApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.PaymentOpenApiIT",
+      "method": "refusesEveryOperationWithoutASessionOrForTheWrongRole",
+      "ac_ids": [
+        "AC-S2-F16-001-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "TC-S2-F16-001-12",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/PaymentOpenApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.PaymentOpenApiIT",
+      "method": "refusesAnUnapprovedStudentAndADeactivatedAccountOnEveryOperation",
+      "ac_ids": [
+        "AC-S2-F16-001-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-195"
+      ]
+    },
+    {
+      "id": "TC-S2-F16-001-13",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/PaymentOpenApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.PaymentOpenApiIT",
+      "method": "refusesEveryWriteWithoutItsCsrfToken",
+      "ac_ids": [
+        "AC-S2-F16-001-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "TC-S2-F16-001-14",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/PaymentOpenApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.PaymentOpenApiIT",
+      "method": "answersCrossOriginCallsOnlyForTheAllowedOrigin",
+      "ac_ids": [
+        "AC-S2-F16-001-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-03"
+      ]
+    },
+    {
+      "id": "TC-S2-F16-001-15",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/PaymentOpenApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.PaymentOpenApiIT",
+      "method": "followsTheSessionCookiesThroughExpiryRefreshAndSignOut",
+      "ac_ids": [
+        "AC-S2-F16-001-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-195"
+      ]
+    },
+    {
+      "id": "TC-S2-F16-004-17",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/PaymentOpenApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.PaymentOpenApiIT",
+      "method": "boundsEveryListAndKeepsTiedRowsInOneOrder",
+      "ac_ids": [
+        "AC-S2-F16-004-02"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01",
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "TC-S2-F16-004-18",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/PaymentOpenApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.PaymentOpenApiIT",
+      "method": "replaysARegisteredExceptionAndRefusesItsRequestIdForAnother",
+      "ac_ids": [
+        "AC-S2-F16-004-02"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01",
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "TC-S2-F16-001-16",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/PaymentOpenApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.PaymentOpenApiIT",
+      "method": "leavesTheStaffFinanceEndpointsAsTheyWere",
+      "ac_ids": [
+        "AC-S2-F16-001-02"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04"
       ]
     }
   ],

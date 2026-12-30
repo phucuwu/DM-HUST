@@ -39,12 +39,33 @@ public class StudentPaymentHistoryController {
     this.history = history;
   }
 
+  /** The published shape of one {@link InvoiceEffect}. */
+  @Schema(
+      name = "StudentInvoiceEffect",
+      requiredProperties = {"invoiceId", "effect"},
+      additionalProperties = Schema.AdditionalPropertiesValue.FALSE)
+  public record InvoiceEffectRow(
+      UUID invoiceId, @Schema(allowableValues = {"CREDITED", "REVERSED"}) String effect) {}
+
+  @Schema(
+      name = "StudentInvoiceEffectsEnvelope",
+      requiredProperties = {"success", "data", "message"},
+      additionalProperties = Schema.AdditionalPropertiesValue.FALSE)
+  public record InvoiceEffectsEnvelope(
+      @Schema(allowableValues = "true") boolean success,
+      List<InvoiceEffectRow> data,
+      @Schema(types = {"string", "null"}) String message) {
+    public InvoiceEffectsEnvelope {
+      data = List.copyOf(data);
+    }
+  }
+
   @Operation(operationId = "readMyPaymentActionInvoices")
   @ApiResponses({
     @io.swagger.v3.oas.annotations.responses.ApiResponse(
         responseCode = "200",
         description = "Owned invoice effects",
-        useReturnTypeSchema = true),
+        content = @Content(schema = @Schema(implementation = InvoiceEffectsEnvelope.class))),
     @io.swagger.v3.oas.annotations.responses.ApiResponse(
         responseCode = "400",
         description = "Invalid invoice reference",
@@ -76,11 +97,66 @@ public class StudentPaymentHistoryController {
     return ApiResponse.ok(history.readActionInvoices(actionId));
   }
 
+  /** The published shape of one row of {@code listMyInvoices}: a {@link Summary}. */
+  @Schema(
+      name = "StudentInvoiceSummary",
+      requiredProperties = {
+        "id",
+        "invoiceReference",
+        "issuedAt",
+        "dueDate",
+        "settlement",
+        "originalVnd",
+        "adjustedVnd",
+        "netConfirmedVnd",
+        "outstandingVnd",
+        "creditVnd",
+        "overdue"
+      },
+      additionalProperties = Schema.AdditionalPropertiesValue.FALSE)
+  public record InvoiceSummary(
+      UUID id,
+      String invoiceReference,
+      Instant issuedAt,
+      LocalDate dueDate,
+      Settlement settlement,
+      @Schema(pattern = MONEY) String originalVnd,
+      @Schema(pattern = MONEY) String adjustedVnd,
+      @Schema(pattern = MONEY) String netConfirmedVnd,
+      @Schema(pattern = MONEY) String outstandingVnd,
+      @Schema(pattern = MONEY) String creditVnd,
+      boolean overdue) {}
+
+  @Schema(
+      name = "StudentInvoicePage",
+      requiredProperties = {"items", "page", "size", "totalElements", "totalPages"},
+      additionalProperties = Schema.AdditionalPropertiesValue.FALSE)
+  public record InvoicePage(
+      List<InvoiceSummary> items,
+      @Schema(minimum = "0") int page,
+      @Schema(minimum = "1", maximum = "100") int size,
+      @Schema(minimum = "0") long totalElements,
+      @Schema(minimum = "0") int totalPages) {
+    public InvoicePage {
+      items = List.copyOf(items);
+    }
+  }
+
+  @Schema(
+      name = "StudentInvoicePageEnvelope",
+      requiredProperties = {"success", "data", "message"},
+      additionalProperties = Schema.AdditionalPropertiesValue.FALSE)
+  public record InvoicePageEnvelope(
+      @Schema(allowableValues = "true") boolean success,
+      InvoicePage data,
+      @Schema(types = {"string", "null"}) String message) {}
+
   @Operation(operationId = "listMyInvoices")
   @ApiResponses({
     @io.swagger.v3.oas.annotations.responses.ApiResponse(
         responseCode = "200",
-        description = "Owned invoice page"),
+        description = "Owned invoice page",
+        content = @Content(schema = @Schema(implementation = InvoicePageEnvelope.class))),
     @io.swagger.v3.oas.annotations.responses.ApiResponse(
         responseCode = "400",
         description = "Invalid query",

@@ -223,3 +223,24 @@ T004. `InvoicePaymentMigrationIT` upgrades two databases that already hold data 
 | The real service start | applies nothing more; Hibernate validates | the same; the invoice still owes 70 after a 30 adjustment on 100 |
 
 The slices were merged before this class existed, so it has no tests-first run.
+
+### HTTP contract evidence
+
+T005. `PaymentOpenApiIT` reads the operations from `contracts/openapi.proposed.json` and applies the shared rules to all 18 of them. The contract had 16 operations when T005 was written; the static QR upload and the payment action invoice lookup were confirmed later and are recorded above.
+
+| Rule | Checked on |
+| --- | --- |
+| Operation IDs, response codes, parameters, JSON request fields, response fields and list row fields | all 18 |
+| 401 without a session, 403 for the wrong role, both in the error envelope | all 18 |
+| Unapproved student refused | the 7 student operations |
+| Deactivated account refused | all 18 |
+| `CSRF_INVALID` without the token | the 8 writes |
+| Cross-origin calls answered for the allowed origin only | all 18 |
+| Page, size and sort bounds; tied rows in one order | the 4 lists; ties on receipt exceptions |
+| Access cookie expiry, refresh and sign-out | the invoice list |
+| Request replay and conflict | exception registration; the other writes have their own replay tests |
+| F15 staff endpoints | no shared path; meters and tariffs still answer staff only |
+
+Its first run failed on `listMyInvoices` and `readMyPaymentActionInvoices`: their published 200 responses did not describe the fields the contract lists. The controller now documents them. The JSON the service returns did not change.
+
+**G1.** The grants of the shared reference criterion AC-S2-F16-001-02 are confirmed per slice above: [invoice reads](#student-invoice-read-contract-confirmation), [claims and evidence](#pending-claim-contract-confirmation) and [notice links](#payment-action-invoice-link-confirmation).
