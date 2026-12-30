@@ -33856,7 +33856,8 @@
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-195 |"
         }
-      ]
+      ],
+      "approval_ref": "specs/028-frontend-s2-payments/spec.md Status (\"Duyệt cả hai\", frontend lead, 2026-12-31)"
     },
     {
       "id": "AC-S2-F28-001-02",
@@ -33892,7 +33893,8 @@
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-195 |"
         }
-      ]
+      ],
+      "approval_ref": "specs/028-frontend-s2-payments/spec.md Status (\"Duyệt cả hai\", frontend lead, 2026-12-31)"
     },
     {
       "id": "AC-S2-F28-001-03",
@@ -33928,7 +33930,8 @@
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-195 |"
         }
-      ]
+      ],
+      "approval_ref": "specs/028-frontend-s2-payments/spec.md Status (\"Duyệt cả hai\", frontend lead, 2026-12-31)"
     },
     {
       "id": "AC-S2-F28-002-01",
@@ -33960,7 +33963,8 @@
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-04 |"
         }
-      ]
+      ],
+      "approval_ref": "specs/028-frontend-s2-payments/spec.md Status (\"Duyệt cả hai\", frontend lead, 2026-12-31)"
     },
     {
       "id": "AC-S2-F28-002-02",
@@ -33992,7 +33996,8 @@
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-04 |"
         }
-      ]
+      ],
+      "approval_ref": "specs/028-frontend-s2-payments/spec.md Status (\"Duyệt cả hai\", frontend lead, 2026-12-31)"
     },
     {
       "id": "AC-S2-F28-003-01",
@@ -34020,7 +34025,8 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
           "locator": "### 1.4 Payment and settlement states"
         }
-      ]
+      ],
+      "approval_ref": "specs/028-frontend-s2-payments/spec.md Status (\"Duyệt cả hai\", frontend lead, 2026-12-31)"
     },
     {
       "id": "AC-S2-F28-003-02",
@@ -34048,7 +34054,8 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
           "locator": "### 1.4 Payment and settlement states"
         }
-      ]
+      ],
+      "approval_ref": "specs/028-frontend-s2-payments/spec.md Status (\"Duyệt cả hai\", frontend lead, 2026-12-31)"
     },
     {
       "id": "AC-S2-F28-003-03",
@@ -34076,7 +34083,8 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
           "locator": "### 1.4 Payment and settlement states"
         }
-      ]
+      ],
+      "approval_ref": "specs/028-frontend-s2-payments/spec.md Status (\"Duyệt cả hai\", frontend lead, 2026-12-31)"
     },
     {
       "id": "AC-S2-F28-004-01",
@@ -34108,7 +34116,8 @@
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-195 |"
         }
-      ]
+      ],
+      "approval_ref": "specs/028-frontend-s2-payments/spec.md Status (\"Duyệt cả hai\", frontend lead, 2026-12-31)"
     },
     {
       "id": "AC-S2-F28-004-02",
@@ -34140,7 +34149,8 @@
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-195 |"
         }
-      ]
+      ],
+      "approval_ref": "specs/028-frontend-s2-payments/spec.md Status (\"Duyệt cả hai\", frontend lead, 2026-12-31)"
     },
     {
       "id": "AC-S2-F28-004-03",
@@ -34172,7 +34182,8 @@
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-195 |"
         }
-      ]
+      ],
+      "approval_ref": "specs/028-frontend-s2-payments/spec.md Status (\"Duyệt cả hai\", frontend lead, 2026-12-31)"
     },
     {
       "id": "AC-S2-F28-004-04",
@@ -34204,7 +34215,8 @@
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-195 |"
         }
-      ]
+      ],
+      "approval_ref": "specs/028-frontend-s2-payments/spec.md Status (\"Duyệt cả hai\", frontend lead, 2026-12-31)"
     },
     {
       "id": "AC-S2-F28-005-01",
@@ -34232,7 +34244,8 @@
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-04 |"
         }
-      ]
+      ],
+      "approval_ref": "specs/028-frontend-s2-payments/spec.md Status (\"Duyệt cả hai\", frontend lead, 2026-12-31)"
     },
     {
       "id": "AC-S2-F28-005-02",
@@ -34260,7 +34273,8 @@
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-04 |"
         }
-      ]
+      ],
+      "approval_ref": "specs/028-frontend-s2-payments/spec.md Status (\"Duyệt cả hai\", frontend lead, 2026-12-31)"
     },
     {
       "id": "AC-S2-F28-005-03",
@@ -34288,7 +34302,8 @@
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-04 |"
         }
-      ]
+      ],
+      "approval_ref": "specs/028-frontend-s2-payments/spec.md Status (\"Duyệt cả hai\", frontend lead, 2026-12-31)"
     },
     {
       "id": "AC-S2-F28-006-01",
@@ -34324,7 +34339,8 @@
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-49 |"
         }
-      ]
+      ],
+      "approval_ref": "specs/028-frontend-s2-payments/spec.md Status (\"Duyệt cả hai\", frontend lead, 2026-12-31)"
     },
     {
       "id": "AC-S2-F28-006-02",
@@ -34360,7 +34376,8 @@
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-49 |"
         }
-      ]
+      ],
+      "approval_ref": "specs/028-frontend-s2-payments/spec.md Status (\"Duyệt cả hai\", frontend lead, 2026-12-31)"
     },
     {
       "id": "AC-S2-F28-006-03",
@@ -34396,7 +34413,8 @@
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-49 |"
         }
-      ]
+      ],
+      "approval_ref": "specs/028-frontend-s2-payments/spec.md Status (\"Duyệt cả hai\", frontend lead, 2026-12-31)"
     },
     {
       "id": "AC-S2-F28-007-01",
@@ -34424,7 +34442,8 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
           "locator": "| PAY-Q04 |"
         }
-      ]
+      ],
+      "approval_ref": "specs/028-frontend-s2-payments/spec.md Status (\"Duyệt cả hai\", frontend lead, 2026-12-31)"
     },
     {
       "id": "AC-S2-F28-007-02",
@@ -34452,7 +34471,8 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
           "locator": "| PAY-Q04 |"
         }
-      ]
+      ],
+      "approval_ref": "specs/028-frontend-s2-payments/spec.md Status (\"Duyệt cả hai\", frontend lead, 2026-12-31)"
     },
     {
       "id": "AC-S2-F28-008-01",
@@ -34484,7 +34504,8 @@
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-49 |"
         }
-      ]
+      ],
+      "approval_ref": "specs/028-frontend-s2-payments/spec.md Status (\"Duyệt cả hai\", frontend lead, 2026-12-31)"
     },
     {
       "id": "AC-S2-F28-008-02",
@@ -34516,7 +34537,8 @@
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-49 |"
         }
-      ]
+      ],
+      "approval_ref": "specs/028-frontend-s2-payments/spec.md Status (\"Duyệt cả hai\", frontend lead, 2026-12-31)"
     },
     {
       "id": "AC-S2-F28-008-03",
@@ -34548,7 +34570,8 @@
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-49 |"
         }
-      ]
+      ],
+      "approval_ref": "specs/028-frontend-s2-payments/spec.md Status (\"Duyệt cả hai\", frontend lead, 2026-12-31)"
     },
     {
       "id": "AC-S2-F28-008-04",
@@ -34580,7 +34603,8 @@
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-49 |"
         }
-      ]
+      ],
+      "approval_ref": "specs/028-frontend-s2-payments/spec.md Status (\"Duyệt cả hai\", frontend lead, 2026-12-31)"
     },
     {
       "id": "AC-S2-F28-008-05",
@@ -34612,7 +34636,8 @@
           "path": "backend/docs/ba/Business Process Specification/Auth_Account_Management_Business_Process_Spec_Auth_v0.4.md",
           "locator": "| BR-AUTH-49 |"
         }
-      ]
+      ],
+      "approval_ref": "specs/028-frontend-s2-payments/spec.md Status (\"Duyệt cả hai\", frontend lead, 2026-12-31)"
     },
     {
       "id": "AC-S2-F28-009-01",
@@ -34640,7 +34665,8 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
           "locator": "| PAY-Q04 |"
         }
-      ]
+      ],
+      "approval_ref": "specs/028-frontend-s2-payments/spec.md Status (\"Duyệt cả hai\", frontend lead, 2026-12-31)"
     },
     {
       "id": "AC-S2-F28-009-02",
@@ -34668,7 +34694,8 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
           "locator": "| PAY-Q04 |"
         }
-      ]
+      ],
+      "approval_ref": "specs/028-frontend-s2-payments/spec.md Status (\"Duyệt cả hai\", frontend lead, 2026-12-31)"
     },
     {
       "id": "AC-S2-F28-009-03",
@@ -34696,7 +34723,8 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
           "locator": "| PAY-Q04 |"
         }
-      ]
+      ],
+      "approval_ref": "specs/028-frontend-s2-payments/spec.md Status (\"Duyệt cả hai\", frontend lead, 2026-12-31)"
     },
     {
       "id": "AC-S2-F28-009-04",
@@ -34724,7 +34752,8 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
           "locator": "| PAY-Q04 |"
         }
-      ]
+      ],
+      "approval_ref": "specs/028-frontend-s2-payments/spec.md Status (\"Duyệt cả hai\", frontend lead, 2026-12-31)"
     },
     {
       "id": "AC-S2-F28-010-01",
@@ -34752,7 +34781,8 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
           "locator": "| PAY-Q04 |"
         }
-      ]
+      ],
+      "approval_ref": "specs/028-frontend-s2-payments/spec.md Status (\"Duyệt cả hai\", frontend lead, 2026-12-31)"
     },
     {
       "id": "AC-S2-F28-010-02",
@@ -34780,7 +34810,8 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
           "locator": "| PAY-Q04 |"
         }
-      ]
+      ],
+      "approval_ref": "specs/028-frontend-s2-payments/spec.md Status (\"Duyệt cả hai\", frontend lead, 2026-12-31)"
     },
     {
       "id": "AC-S2-F28-010-03",
@@ -34808,7 +34839,8 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
           "locator": "| PAY-Q04 |"
         }
-      ]
+      ],
+      "approval_ref": "specs/028-frontend-s2-payments/spec.md Status (\"Duyệt cả hai\", frontend lead, 2026-12-31)"
     },
     {
       "id": "AC-S2-F28-010-04",
@@ -34836,7 +34868,8 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
           "locator": "| PAY-Q04 |"
         }
-      ]
+      ],
+      "approval_ref": "specs/028-frontend-s2-payments/spec.md Status (\"Duyệt cả hai\", frontend lead, 2026-12-31)"
     },
     {
       "id": "AC-S2-F28-011-01",
@@ -34864,7 +34897,8 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
           "locator": "| PAY-Q02 |"
         }
-      ]
+      ],
+      "approval_ref": "specs/028-frontend-s2-payments/spec.md Status (\"Duyệt cả hai\", frontend lead, 2026-12-31)"
     },
     {
       "id": "AC-S2-F28-011-02",
@@ -34892,7 +34926,8 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
           "locator": "| PAY-Q02 |"
         }
-      ]
+      ],
+      "approval_ref": "specs/028-frontend-s2-payments/spec.md Status (\"Duyệt cả hai\", frontend lead, 2026-12-31)"
     },
     {
       "id": "AC-S2-F28-011-03",
@@ -34920,7 +34955,8 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
           "locator": "| PAY-Q02 |"
         }
-      ]
+      ],
+      "approval_ref": "specs/028-frontend-s2-payments/spec.md Status (\"Duyệt cả hai\", frontend lead, 2026-12-31)"
     },
     {
       "id": "AC-S2-F28-012-01",
@@ -34948,7 +34984,8 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
           "locator": "| BA decision: BR-S2-PAY-02 |"
         }
-      ]
+      ],
+      "approval_ref": "specs/028-frontend-s2-payments/spec.md Status (\"Duyệt cả hai\", frontend lead, 2026-12-31)"
     },
     {
       "id": "AC-S2-F28-012-02",
@@ -34976,7 +35013,8 @@
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Invoice_Payments_Business_Process_Specification_v0.1.md",
           "locator": "| BA decision: BR-S2-PAY-02 |"
         }
-      ]
+      ],
+      "approval_ref": "specs/028-frontend-s2-payments/spec.md Status (\"Duyệt cả hai\", frontend lead, 2026-12-31)"
     }
   ],
   "code_links": [
