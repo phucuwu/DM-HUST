@@ -43,7 +43,7 @@ One statement: batch row → cases → **current** result and its current revisi
 | `id` | `finance_billing_batch.id` |
 | `revision` | stored `batch_revision` (as prepared) |
 | `stale` | current `batchRevision(read(month, students))` ≠ stored `batch_revision` |
-| `ready` | not `stale`, and every case is `PREVIEW` with `complete=true` in its current revision |
+| `ready` | not `stale`, and every case is either a `PREVIEW` with `complete=true` in its current revision or an already completed `ISSUED`/`NO_CHARGE` result (preserved by `prepare` and accepted by issue as `BillingIssuePolicy.Completed`, [admitted-issue-v1.md](admitted-issue-v1.md)) |
 | `cases[].studentAccountId` | case row |
 | `cases[].state` | current `finance_month_result.state` (`PREVIEW/ISSUED/NO_CHARGE`) |
 | `cases[].complete` | `source_coverage_json.complete` of the result's **current** revision |

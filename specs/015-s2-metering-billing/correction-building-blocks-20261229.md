@@ -155,6 +155,61 @@ rollover evidence.
 Tests: `aCorrectedReadingCanBeCorrectedAgainAtItsNewRevision` and
 `thePredecessorOfACorrectedReadingCanStillBeCorrected` (TC-S2-F15-002-133/134).
 
+## ROLL-1: correcting the closing observation of a retained rollover (2026-12-30)
+
+Decision ROLL-1 = A (Lead/PO, record 29) replaces the round-2 refusal. No schema change:
+the two evidence links use columns that already exist.
+
+- **Lineage form.** When a validated interval with a ROLLOVER proof closes at the corrected
+  observation, the new `finance_reading_revision` row references the ROLLOVER proof in
+  `evidence_reference`. The CORRECTION evidence stays on the retained origin
+  (`finance_source_correction.evidence_reference`), which the revision names through
+  `source_correction_id`. Every other correction keeps CORRECTION evidence on both rows, as
+  before.
+- **Which proof.** Either the current revision's own proof, inherited only when the time and
+  value stay the same, or a replacement proof the command names in the new optional
+  `Command.rolloverEvidence`. The replacement must be retained ROLLOVER evidence created no later
+  than the command clock. The snapshot reader verifies and decodes it and lets it supersede the
+  target's own proof. A missing or undecodable replacement fails with
+  `ROLLOVER_PROOF_UNAVAILABLE`. `ReadingCorrectionPolicy` then revalidates the proof against the
+  corrected interval: meter, both instants, opening and closing values and the meter's current
+  register limit. The fingerprint gains a `rollover=` line only when a proof is named, so earlier
+  requests keep their fingerprint.
+- **Still refused.** Without a replacement proof, a changed closing value or time, or a value
+  that would drop the wrap, leaves the retained proof unmatched: `SOURCE_REFUSED` with
+  `ROLLOVER_BASIS_MISMATCH`. `ROLLOVER_LINEAGE_UNSUPPORTED` now means a named proof validates an
+  interval whose closing revision this command does not write, such as the successor's interval.
+  A named proof equal to the CORRECTION evidence is an invalid command. Correcting the opening of
+  a retained cycle still has to keep the opening value, because the successor's proof is not
+  rewritten.
+- **Writer.** `ReadingWriteRepository.correct` gained the revision evidence. In SQL, the evidence
+  must be either the origin's CORRECTION evidence or ROLLOVER evidence created no later than the
+  origin, and the current revision's own proof is kept only for an unchanged time and value.
+- **Readers.** The billing source (`RoomUtilitySourceReadRepositoryAdapter`) is unchanged: it
+  already prices a full cycle from a ROLLOVER proof on the current revision and checks it against
+  the neighbouring observations. The correction snapshot accepts a ROLLOVER proof on a corrected
+  revision only when its origin names this reading and revision, the same actor and recording
+  time, and CORRECTION evidence. The reading directory accepts a revision whose evidence differs
+  from its origin's only for that pair: ROLLOVER on the revision, CORRECTION on the origin.
+
+Tests (`CorrectionBuildingBlocksIT`, PostgreSQL):
+
+- `correctingTheClosingObservationOfARetainedRolloverKeepsTheProofAndBillsTheFullCycle`
+  (TC-S2-F15-002-132, which replaces the round-2 refusal test). Re-recording T2 keeps the proof.
+  The interval and the billing source give 110 units, not 10. The directory reads the history.
+  Replay writes nothing. A correction of that correction inherits the proof again. A closing
+  value of 25 or 5, or a moved time, is refused without writes. The writer refuses a forged
+  revision evidence.
+- `aClosingValueCorrectionOfARetainedRolloverNamesAValidatedReplacementProof`
+  (TC-S2-F15-002-135). A mismatched, wrong-purpose or undecodable replacement is refused. A valid
+  replacement proof for 10 → 25 bills 115 units, and a further correction keeps it.
+- `aReplacementProofForAnIntervalTheCorrectionDoesNotCloseIsRefused` (TC-S2-F15-002-136):
+  `ROLLOVER_LINEAGE_UNSUPPORTED`.
+
+`ManageReadingCorrectionHandlerTest#aReplacementRolloverProofIsBoundIntoTheFingerprintAndCannotBeTheCorrectionEvidence`
+(TC-S2-F15-002-137) is the unit test.
+Code link: CODE-S2-F15-1204 (`ManageReadingCorrectionHandler#revisionEvidence`).
+
 ## Schema
 
 No schema need was found. All persistence uses existing Finance tables
@@ -176,11 +231,10 @@ ledger and publication fence).
   boundary. Audit emission. The public `POST /readings/{id}/corrections`,
   adjustment and reopen routes, with HTTP authorization, CSRF and OpenAPI.
   Races with F16 receipts.
-- Correcting the closing observation of a retained rollover is refused
-  (`ROLLOVER_LINEAGE_UNSUPPORTED`). Supporting it needs a lineage form that both the
-  writer and the billing source reader consume: the corrected revision would have to
-  keep a link to the ROLLOVER proof next to its CORRECTION evidence. That may need a
-  reviewed schema change (G6).
+- Correcting the closing observation of a retained rollover is supported since ROLL-1 (see
+  above), without a schema change. Still open: removing a retained cycle by correction (a
+  closing value that no longer wraps), and rewriting the successor's proof when the opening of a
+  cycle changes. Both are refused today.
 - An issued invoice for a resident of the room that has no utility line for
   that room is outside the room-scoped issued reader. Admission must supply
   such keys explicitly.

@@ -42,4 +42,13 @@ public interface ReadingSnapshotReadRepository {
 
   ReadingBatchPolicy.Snapshot readForCorrection(
       List<ReadingBatchPolicy.SourceRow> source, UUID replacedReadingId);
+
+  /**
+   * A correction snapshot that also verifies {@code replacementRollover}, a ROLLOVER proof named
+   * for the interval the corrected observation closes. It supersedes the target's own retained
+   * proof; an unreadable or undecodable replacement refuses with {@code
+   * ROLLOVER_PROOF_UNAVAILABLE}.
+   */
+  ReadingBatchPolicy.Snapshot readForCorrection(
+      List<ReadingBatchPolicy.SourceRow> source, UUID replacedReadingId, UUID replacementRollover);
 }

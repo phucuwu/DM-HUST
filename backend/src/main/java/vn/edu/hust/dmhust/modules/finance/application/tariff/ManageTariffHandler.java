@@ -12,9 +12,11 @@ import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.*;
 import tools.jackson.core.StreamReadFeature;
 import tools.jackson.databind.*;
+import vn.edu.hust.dmhust.modules.finance.application.audit.FinanceAudit;
 import vn.edu.hust.dmhust.modules.finance.application.port.read.*;
 import vn.edu.hust.dmhust.modules.finance.domain.*;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.*;
+import vn.edu.hust.dmhust.platform.audit.AuditEntry;
 
 /** Finance-internal future tariff command, entered only after fresh caller authorization. */
 public final class ManageTariffHandler {
@@ -49,6 +51,7 @@ public final class ManageTariffHandler {
   private final InsertTariff insertTariff;
   private final AmendTariff amendTariff;
   private final Consumer<SourceCorrection> insertOrigin;
+  private final Consumer<AuditEntry> audit;
   private final ObjectReader reader;
   private final ObjectWriter writer;
 
@@ -63,7 +66,8 @@ public final class ManageTariffHandler {
       TariffProtectedBasisRepository protectedBasis,
       TariffWriteRepository writes,
       SourceCorrectionWriteRepository origins,
-      ObjectMapper json) {
+      ObjectMapper json,
+      Consumer<AuditEntry> audit) {
     transaction = new TransactionTemplate(Objects.requireNonNull(manager));
     transaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_MANDATORY);
     this.clock = Objects.requireNonNull(clock);
@@ -78,6 +82,7 @@ public final class ManageTariffHandler {
     insertTariff = Objects.requireNonNull(writes)::insert;
     amendTariff = writes::amend;
     insertOrigin = Objects.requireNonNull(origins)::insert;
+    this.audit = Objects.requireNonNull(audit);
     reader =
         Objects.requireNonNull(json)
             .readerFor(Outcome.class)
@@ -88,6 +93,7 @@ public final class ManageTariffHandler {
   }
 
   // TRACE: US-S2-F15-003 AC-S2-F15-003-01 AC-S2-F15-003-02
+  // TRACE: US-S2-F15-010 AC-S2-F15-010-01
   public Outcome schedule(
       UUID actor,
       UUID requestId,
@@ -148,12 +154,28 @@ public final class ManageTariffHandler {
           effectiveMonth, createdOn, true, protectedBasis.hasRecordedResultFrom(effectiveMonth));
       var outcome = new Outcome(UUID.randomUUID(), draft);
       insertTariff.apply(outcome.tariffId(), draft, actor, at);
+      audit.accept(
+          FinanceAudit.byFinanceStaff(
+              actor,
+              FinanceAudit.TARIFF_SCHEDULED,
+              FinanceAudit.TARGET_TARIFF,
+              outcome.tariffId(),
+              Map.of(),
+              FinanceAudit.values(
+                  "assignmentId", assignmentId,
+                  "utility", utility.name(),
+                  "effectiveMonth", effectiveMonth,
+                  "unitPrice", draft.price(),
+                  "revision", draft.revision()),
+              null,
+              FinanceAudit.monthStart(effectiveMonth)));
       complete.accept(key, writer.writeValueAsString(outcome));
       return outcome;
     });
   }
 
   // TRACE: US-S2-F15-003 AC-S2-F15-003-01 AC-S2-F15-003-02
+  // TRACE: US-S2-F15-010 AC-S2-F15-010-01
   public Outcome amendFuture(
       UUID actor,
       UUID requestId,
@@ -243,6 +265,30 @@ public final class ManageTariffHandler {
               admittedAt);
       insertOrigin.accept(origin);
       amendTariff.apply(tariffId, current, next, origin);
+      audit.accept(
+          FinanceAudit.byFinanceStaff(
+              actor,
+              cancel ? FinanceAudit.TARIFF_CANCELLED : FinanceAudit.TARIFF_AMENDED,
+              FinanceAudit.TARGET_TARIFF,
+              tariffId,
+              FinanceAudit.values("unitPrice", current.price(), "revision", current.revision()),
+              cancel
+                  ? FinanceAudit.values(
+                      "cancelled",
+                      true,
+                      "revision",
+                      next.revision(),
+                      "correctionOriginId",
+                      origin.id(),
+                      "evidenceId",
+                      evidenceReference)
+                  : FinanceAudit.values(
+                      "unitPrice", next.price(),
+                      "revision", next.revision(),
+                      "correctionOriginId", origin.id(),
+                      "evidenceId", evidenceReference),
+              reason,
+              FinanceAudit.monthStart(current.effectiveMonth())));
       var outcome = new Outcome(tariffId, next);
       complete.accept(key, writer.writeValueAsString(outcome));
       return outcome;

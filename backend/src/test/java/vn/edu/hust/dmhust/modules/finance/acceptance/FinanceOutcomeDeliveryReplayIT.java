@@ -213,7 +213,8 @@ class FinanceOutcomeDeliveryReplayIT {
             balanceReads,
             publication,
             new AdjustmentWriteRepositoryAdapter(named),
-            json);
+            json,
+            entry -> {});
     UUID request = UUID.randomUUID();
     var adjusted =
         tx.execute(s ->

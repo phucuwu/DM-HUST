@@ -84,7 +84,8 @@ class ManageTariffHandlerTest {
             protection,
             writes,
             origins,
-            JsonMapper.builder().build());
+            JsonMapper.builder().build(),
+            entry -> {});
     assertThatIllegalArgumentException()
         .isThrownBy(() ->
             handler.amendFuture(

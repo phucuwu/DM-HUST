@@ -3,7 +3,6 @@ package vn.edu.hust.dmhust.modules.finance.application.metering;
 import java.time.*;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
-import java.util.function.BiFunction;
 import java.util.function.Function;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import vn.edu.hust.dmhust.modules.finance.application.port.read.*;
@@ -48,8 +47,7 @@ public final class ReadReadingCorrectionSourceHandler {
 
   private final Function<UUID, Optional<ReadingReadRepository.Current>> readings;
   private final Function<UUID, Optional<EvidenceRow>> evidence;
-  private final BiFunction<List<ReadingBatchPolicy.SourceRow>, UUID, ReadingBatchPolicy.Snapshot>
-      snapshot;
+  private final ReadingSnapshotReadRepository snapshots;
   private final Clock clock;
 
   public ReadReadingCorrectionSourceHandler(
@@ -59,13 +57,28 @@ public final class ReadReadingCorrectionSourceHandler {
       Clock clock) {
     this.readings = Objects.requireNonNull(readings)::find;
     this.evidence = Objects.requireNonNull(evidence)::find;
-    this.snapshot = Objects.requireNonNull(snapshots)::readForCorrection;
+    this.snapshots = Objects.requireNonNull(snapshots);
     this.clock = Objects.requireNonNull(clock);
   }
 
   // TRACE: US-S2-F15-002 AC-S2-F15-002-08 AC-S2-F15-002-06
   public Source read(
       UUID readingId, long expectedRevision, ReadingBatchPolicy.SourceRow replacement) {
+    return read(readingId, expectedRevision, replacement, null);
+  }
+
+  /**
+   * As {@link #read(UUID, long, ReadingBatchPolicy.SourceRow)}, with an optional replacement
+   * ROLLOVER proof for the interval the corrected observation closes. The proof must be retained
+   * ROLLOVER evidence created no later than now; the snapshot then supersedes the target's own
+   * proof with it, and the policy validates it against the corrected interval and register limit.
+   */
+  // TRACE: US-S2-F15-002 AC-S2-F15-002-08 AC-S2-F15-002-06
+  public Source read(
+      UUID readingId,
+      long expectedRevision,
+      ReadingBatchPolicy.SourceRow replacement,
+      UUID rolloverEvidence) {
     if (!TransactionSynchronizationManager.isActualTransactionActive()
         || TransactionSynchronizationManager.isCurrentTransactionReadOnly())
       throw new IllegalStateException("Correction source read requires caller write transaction");
@@ -96,7 +109,20 @@ public final class ReadReadingCorrectionSourceHandler {
         || proof.kind() != FinanceEvidence.Kind.CORRECTION
         || proof.createdAt().isAfter(at))
       throw new IllegalArgumentException("Correction evidence purpose or time mismatch");
-    var sources = snapshot.apply(List.of(replacement), readingId);
+    if (rolloverEvidence != null) {
+      var rollover =
+          evidence
+              .apply(rolloverEvidence)
+              .orElseThrow(() -> new IllegalArgumentException("Rollover evidence required"));
+      if (!rolloverEvidence.equals(rollover.id())
+          || rollover.kind() != FinanceEvidence.Kind.ROLLOVER
+          || rollover.createdAt().isAfter(at))
+        throw new IllegalArgumentException("Rollover evidence purpose or time mismatch");
+    }
+    var sources =
+        rolloverEvidence == null
+            ? snapshots.readForCorrection(List.of(replacement), readingId)
+            : snapshots.readForCorrection(List.of(replacement), readingId, rolloverEvidence);
     // The actual snapshot producer verifies retained content/digest and rollover context.
     var original =
         new MeterReadingPolicy.Reading(
