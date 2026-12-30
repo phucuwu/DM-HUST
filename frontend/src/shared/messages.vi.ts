@@ -1193,6 +1193,11 @@ export const finance = {
   resultState: { PREVIEW: 'Tính thử', NO_CHARGE: 'Không phải thu', ISSUED: 'Đã phát hành' },
   kind: { RENT: 'Tiền phòng', ELECTRICITY: 'Tiền điện', WATER: 'Tiền nước' },
   completeness: {
+    // The billing batch sends these four; the invoice read sends the ones below.
+    MISSING: 'Thiếu dữ liệu của tháng: kiểm tra chỉ số công tơ, đơn giá, đồng hồ gắn vào phòng và dữ liệu lưu trú.',
+    UNAVAILABLE: 'Chưa lấy được dữ liệu nguồn.',
+    REVISION_MISMATCH: 'Dữ liệu nguồn đã thay đổi, hãy tính lại.',
+    INCONSISTENT: 'Dữ liệu nguồn mâu thuẫn hoặc có nhiều đơn giá trong tháng.',
     SOURCE_UNAVAILABLE: 'Chưa lấy được dữ liệu nguồn.',
     SOURCE_CONFLICT: 'Dữ liệu nguồn mâu thuẫn.',
     MISSING_READING: 'Thiếu chỉ số công tơ.',

@@ -780,6 +780,11 @@ export const en: Dictionary = {
     resultState: { PREVIEW: 'Preview', NO_CHARGE: 'No charge', ISSUED: 'Issued' },
     kind: { RENT: 'Rent', ELECTRICITY: 'Electricity', WATER: 'Water' },
     completeness: {
+      // The billing batch sends these four; the invoice read sends the ones below.
+      MISSING: "Some of the month's data is missing: check the meter readings, the tariffs, the meters of the room and the residency.",
+      UNAVAILABLE: 'The source data could not be read.',
+      REVISION_MISMATCH: 'The source data has changed; prepare the month again.',
+      INCONSISTENT: 'The source data conflicts, or the month has several tariffs.',
       SOURCE_UNAVAILABLE: 'Source data is not available.',
       SOURCE_CONFLICT: 'Source data conflicts.',
       MISSING_READING: 'A meter reading is missing.',

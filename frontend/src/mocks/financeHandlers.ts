@@ -188,7 +188,7 @@ function prepare(body: { billingMonth: string; studentAccountIds: string[] }) {
         complete,
         lines: complete && !free ? mockLines(body.billingMonth) : [],
         totalVnd: !complete ? null : free ? '0' : '438700',
-        reasons: complete ? [] : ['MISSING_READING'],
+        reasons: complete ? [] : ['MISSING'],
       }
     }),
   }
