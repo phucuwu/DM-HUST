@@ -56,9 +56,9 @@ Tests first, one Vitest test per AC named with its ID. No code before T001 to T0
 
 ## Phase 9: Receiving account and QR (US-011, US-012)
 
-- [ ] T018 [US11] Tests AC-S2-F28-011-01 to 011-03 in `features/finance/payments/accounts.test.tsx`
-- [ ] T019 [US12] Tests AC-S2-F28-012-01 and 012-02 in `features/finance/payments/qr.test.tsx`
-- [ ] T020 [US11] [US12] `AccountsPage.tsx` with mocks
+- [x] T018 [US11] Tests AC-S2-F28-011-01 to 011-03 in `features/finance/payments/accounts.test.tsx`
+- [x] T019 [US12] Tests AC-S2-F28-012-01 and 012-02 in `features/finance/payments/qr.test.tsx`
+- [x] T020 [US11] [US12] `AccountsPage.tsx` with mocks
 
 ## Phase 10: Checks
 
