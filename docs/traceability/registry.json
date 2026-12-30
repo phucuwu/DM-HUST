@@ -61196,6 +61196,46 @@
       "br_ids": []
     },
     {
+      "id": "TC-S2-F12-003-19",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/mail/SmtpMailPortTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.mail.SmtpMailPortTest",
+      "method": "batchSessionReusesOneStarttlsAuthenticatedConnectionAcrossMessages",
+      "ac_ids": [
+        "AC-S2-F12-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-003-20",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/mail/SmtpMailPortTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.mail.SmtpMailPortTest",
+      "method": "batchSessionReconnectsAfterDroppedConnectionWithoutDuplicatingAcceptedMessages",
+      "ac_ids": [
+        "AC-S2-F12-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-003-21",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/mail/SmtpMailPortTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.mail.SmtpMailPortTest",
+      "method": "batchSessionKeepsConnectionOpenAfterRecipientRejection",
+      "ac_ids": [
+        "AC-S2-F12-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-003-22",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/mail/SmtpMailPortTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.mail.SmtpMailPortTest",
+      "method": "batchSessionRefusesServerWithoutStarttlsAndIgnoresQuitFailure",
+      "ac_ids": [
+        "AC-S2-F12-003-02"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "TC-S2-F17-009-02",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeCleanupIT.java",
       "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.NoticeCleanupIT",
