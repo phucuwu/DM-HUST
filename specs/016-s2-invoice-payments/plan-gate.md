@@ -108,3 +108,7 @@ The job also emitted PASS for all three `FinanceMasterActivationIT` methods cove
 ### Student claim delivery evidence
 
 [Backend verify for PR #255](https://github.com/phucuwu/DM-HUST/actions/runs/52716033079/job/163151451217) passed on `1f52ed2c3036952829424d75dd41ec73ec100f10`. It ran 1135 PostgreSQL integration tests with zero failures, errors or skips. The JUnit XML verdicts are PASS for all nine PaymentClaimIT methods and all three FinanceMasterActivationIT methods. This includes the typed CSRF parameters, attached evidence, replay, Vietnam due date, withdrawal races, linked resubmission with an unchanged posted balance, three schema activation paths and the scopes recorded above. TC-S2-F16-003-17 also covers the approved decoded-pixel bound. T019 is verified for the student routes. The broader submit criterion retains its own Finance queue coverage.
+
+### Finance claim rejection delivery evidence
+
+[Backend verify](https://github.com/phucuwu/DM-HUST/actions/runs/52728922934/job/163195109940) passed on PR #278 head 20781b700597c603ef762473d65524c6e29e42c3, with 1143 PostgreSQL integration tests and zero failures, errors or skips. All five tagged methods in PaymentClaimIT passed (TC-S2-F16-004-08 through TC-S2-F16-004-12). The real A consumer created one owner-scoped notice. A rejected publication rolled back claim decision, audit and replay. The tests-first PostgreSQL baseline https://github.com/phucuwu/DM-HUST/actions/runs/52728709195/job/163195235911 recorded five expected failures and no errors or skips.

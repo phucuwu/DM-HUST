@@ -92,9 +92,9 @@ The [scoped review](plan-gate.md#finance-claim-reads-contract-confirmation) appr
 
 ### Finance claim rejection
 
-- [ ] T043 [S2-F16:T043] [US4] [US-S2-F16-004][AC-S2-F16-004-06][BR-AUTH-03][BR-AUTH-04][BR-S2-PAY-02][BR-S2-NOT-02] Verify reasoned rejection, Finance-only scope, denial, unchanged posted balances, terminal-decision concurrency and one owner-safe notification against real PostgreSQL. Depends on T019 and T042 plus the approved reject route. Evidence: tagged PaymentClaimIT trials and A consumer tests with RED and GREEN on exact commits.
+- [x] T043 [S2-F16:T043] [US4] [US-S2-F16-004][AC-S2-F16-004-06][BR-AUTH-03][BR-AUTH-04][BR-S2-PAY-02][BR-S2-NOT-02] Verify reasoned rejection, Finance-only scope, denial, unchanged posted balances, terminal-decision concurrency and one owner-safe notification against real PostgreSQL. Depends on T019 and T042 plus the approved reject route. Evidence: tagged PaymentClaimIT trials and A consumer tests with RED and GREEN on exact commits. [Verified CI](plan-gate.md#finance-claim-rejection-delivery-evidence).
 
-- [ ] T044 [S2-F16:T044] [US4] [US-S2-F16-004][AC-S2-F16-004-06][BR-AUTH-03][BR-AUTH-04][BR-S2-PAY-02][BR-S2-NOT-02] Implement the approved rejection operation using the existing claim lock, immutable decision, audit, Finance request replay and committed FinancialOutcomeFeed. Depends on T043 and the reviewed C-to-A contract. No new bank receipt or posting dependency. Evidence: passing full backend CI and owner-scoped notice result.
+- [x] T044 [S2-F16:T044] [US4] [US-S2-F16-004][AC-S2-F16-004-06][BR-AUTH-03][BR-AUTH-04][BR-S2-PAY-02][BR-S2-NOT-02] Implement the approved rejection operation using the existing claim lock, immutable decision, audit, Finance request replay and committed FinancialOutcomeFeed. Depends on T043 and the reviewed C-to-A contract. No new bank receipt or posting dependency. Evidence: passing full backend CI and owner-scoped notice result. [Verified CI](plan-gate.md#finance-claim-rejection-delivery-evidence).
 
 ## Story 5 · Correct an erroneous posting
 
