@@ -85,8 +85,9 @@ class ApplicationEditIT extends ApplicationWebIT {
     assertThat(read(student, id).data().get("stayStart").asText()).isEqualTo(FEB_1.toString());
   }
 
-  /** The closure part of 004-03; the allocation part waits for the claim (S5). */
+  /** The allocation part of 004-03 with a real claim is in AllocationClaimIT. */
   @Test
+  @Tag("AC-S2-F13-004-03")
   void anEditAfterClosureOrAllocationIsRefused() {
     Student student = eligibleStudent();
     UUID intake = openIntake();
@@ -104,5 +105,24 @@ class ApplicationEditIT extends ApplicationWebIT {
     assertThat(edit(student, id, editJson(1, FEB_1, STAY_END)).errorCode())
         .isEqualTo("APPLICATION_ALLOCATED");
     assertThat(read(student, id).data().get("revision").asLong()).isEqualTo(1);
+  }
+
+  @Test
+  @Tag("AC-S2-F13-002-08")
+  void anEditNeedsAFileForEachCategoryItClaims() {
+    Student student = studentWithoutFiles();
+    addFile(student.id(), "hardship", NOW.minusSeconds(60));
+    UUID id = submitted(student, openIntake()).id();
+
+    Response r = edit(student, id, editJson(1, FEB_1, STAY_END));
+
+    assertThat(r.status()).isEqualTo(409);
+    assertThat(r.errorCode()).isEqualTo("EVIDENCE_REQUIRED");
+    assertThat(read(student, id).data().get("revision").asLong()).isEqualTo(1);
+    assertThat(count("SELECT count(*) FROM application_revision WHERE application_id = ?", id))
+        .isEqualTo(1);
+
+    addFile(student.id(), "disability", NOW.minusSeconds(10));
+    assertThat(edit(student, id, editJson(1, FEB_1, STAY_END)).status()).isEqualTo(200);
   }
 }

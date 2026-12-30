@@ -33,4 +33,23 @@ public class InvoiceReadRepositoryAdapter implements InvoiceReadRepository {
         .stream()
         .findFirst();
   }
+
+  // TRACE: AC-S2-F15-007-01 AC-S2-F15-007-02
+  @Override
+  public Optional<LedgerPosition> ledgerPosition(UUID invoiceId) {
+    return jdbc
+        .query(
+            """
+            SELECT (SELECT max(e.ledger_revision) FROM finance_ledger_event e
+                    WHERE e.invoice_id=i.id) AS invoice_revision,
+                   (SELECT f.ledger_revision FROM finance_publication_fence f WHERE f.id=1)
+                     AS head_revision
+            FROM finance_invoice i WHERE i.id=:id
+            """,
+            new MapSqlParameterSource("id", Objects.requireNonNull(invoiceId)),
+            (rs, n) ->
+                new LedgerPosition(rs.getLong("invoice_revision"), rs.getLong("head_revision")))
+        .stream()
+        .findFirst();
+  }
 }

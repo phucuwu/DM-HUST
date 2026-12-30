@@ -354,18 +354,26 @@ class RoomServiceTest {
         registry = json.loads(json.dumps(self.registry).replace("S1-F04", "S2-F12"))
         self.assertEqual(trace.validate(self.root, registry, strict=True), [])
 
-    def test_feature_id_patterns_accept_sprints_1_and_2_only(self):
-        for good in ("US-S1-F04-001", "US-S2-F12-009"):
+    def test_sprint3_story_ac_and_test_ids_validate(self):
+        for rel in ("specs/004-room/spec.md", "src/main/java/RoomService.java",
+                    "src/test/java/RoomServiceTest.java"):
+            path = self.root / rel
+            path.write_text(path.read_text(encoding="utf-8").replace("S1-F04", "S3-F19"), encoding="utf-8")
+        registry = json.loads(json.dumps(self.registry).replace("S1-F04", "S3-F19"))
+        self.assertEqual(trace.validate(self.root, registry, strict=True), [])
+
+    def test_feature_id_patterns_accept_sprints_1_to_3_only(self):
+        for good in ("US-S1-F04-001", "US-S2-F12-009", "US-S3-F19-001"):
             self.assertIsNotNone(trace.US_RE.fullmatch(good), good)
-        for good in ("AC-S1-F04-001-01", "AC-S2-F12-009-02"):
+        for good in ("AC-S1-F04-001-01", "AC-S2-F12-009-02", "AC-S3-F23-001-01"):
             self.assertIsNotNone(trace.AC_RE.fullmatch(good), good)
-        for good in ("TC-S1-F04-001-01", "TC-S2-F12-009-01", "TC-S2-F12-009-001"):
+        for good in ("TC-S1-F04-001-01", "TC-S2-F12-009-01", "TC-S2-F12-009-001", "TC-S3-F22-001-01"):
             self.assertIsNotNone(trace.TEST_RE.fullmatch(good), good)
-        for bad in ("US-S3-F01-001", "US-S2-F1-001", "US-S02-F12-001"):
+        for bad in ("US-S4-F01-001", "US-S0-F01-001", "US-S2-F1-001", "US-S02-F12-001"):
             self.assertIsNone(trace.US_RE.fullmatch(bad), bad)
-        for bad in ("AC-S3-F01-001-01", "AC-S2-F12-009-2", "AC-S2-F12-9-01"):
+        for bad in ("AC-S4-F01-001-01", "AC-S2-F12-009-2", "AC-S2-F12-9-01"):
             self.assertIsNone(trace.AC_RE.fullmatch(bad), bad)
-        self.assertIsNone(trace.TEST_RE.fullmatch("TC-S3-F01-001-01"))
+        self.assertIsNone(trace.TEST_RE.fullmatch("TC-S4-F01-001-01"))
 
     def test_business_rule_ids_accept_sprint2_source_ids_only(self):
         for good in ("BR-RM-03", "BR-AUTH-195", "BR-S2-ACC-01", "BR-S2-APP-01", "BR-S2-PAY-02",

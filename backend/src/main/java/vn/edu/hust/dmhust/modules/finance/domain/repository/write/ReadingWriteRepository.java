@@ -35,9 +35,24 @@ public interface ReadingWriteRepository {
   List<UUID> insertAll(List<AcceptedReading> readings);
 
   /** Caller validates actual evidence/temporal neighbors and owns meter/billing/source guards. */
+  default void correct(
+      UUID readingId,
+      long expectedRevision,
+      MeterReadingPolicy.Reading replacement,
+      SourceCorrection origin) {
+    correct(readingId, expectedRevision, replacement, origin, origin.evidenceReference());
+  }
+
+  /**
+   * As above, but the new revision references {@code revisionEvidence}: the origin's CORRECTION
+   * evidence, or a ROLLOVER proof for the retained cycle the corrected observation closes (the
+   * current revision's own proof only when time and value stay the same). The origin keeps the
+   * CORRECTION evidence either way.
+   */
   void correct(
       UUID readingId,
       long expectedRevision,
       MeterReadingPolicy.Reading replacement,
-      SourceCorrection origin);
+      SourceCorrection origin,
+      UUID revisionEvidence);
 }

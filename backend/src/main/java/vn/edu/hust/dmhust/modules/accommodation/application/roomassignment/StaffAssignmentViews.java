@@ -1,5 +1,6 @@
 package vn.edu.hust.dmhust.modules.accommodation.application.roomassignment;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -15,6 +16,9 @@ import vn.edu.hust.dmhust.modules.student.contract.StudentLabels;
 /** Adds the labels and skips staff see to assignments, one query each per list. */
 @Component
 public class StaffAssignmentViews {
+
+  /** The most distinct ids one {@link StudentLabels#of} call accepts. */
+  private static final int LABEL_BATCH = 1000;
 
   private final StaffAssignmentReadRepository assignments;
   private final RoomDirectoryQuery directory;
@@ -41,8 +45,13 @@ public class StaffAssignmentViews {
     Map<UUID, RoomLabel> rooms =
         directory.labels(
             rows.stream().map(r -> r.assignment().roomId()).collect(Collectors.toSet()));
-    Map<UUID, StudentLabels.Label> labels =
-        students.of(rows.stream().map(r -> r.assignment().studentAccountId()).distinct().toList());
+    List<UUID> studentIds =
+        rows.stream().map(r -> r.assignment().studentAccountId()).distinct().toList();
+    Map<UUID, StudentLabels.Label> labels = new HashMap<>(studentIds.size());
+    for (int from = 0; from < studentIds.size(); from += LABEL_BATCH) {
+      labels.putAll(
+          students.of(studentIds.subList(from, Math.min(studentIds.size(), from + LABEL_BATCH))));
+    }
     Map<UUID, List<AllocationSkip>> skips =
         assignments.skipsOf(rows.stream().map(r -> r.assignment().id()).toList());
     return rows.stream()

@@ -32,12 +32,16 @@ public enum HousingError {
   MAINTENANCE_COMPLETION_REQUIRED(
       Kind.CONFLICT,
       "A room becomes Available only by completing maintenance, which is not available yet."),
+  GENERATED_OBLIGATIONS_EXIST(
+      Kind.CONFLICT,
+      "Payment obligations already generated for an affected billing month must be preserved."),
   VERSION_CONFLICT(Kind.CONFLICT, "The record changed; reload it and try again."),
   NOT_ACCOMMODATION_STAFF(Kind.CONFLICT, "The account does not hold the Accommodation Staff role."),
 
   FIELD_NOT_EDITABLE(Kind.DETAIL, "Cannot be set through this operation."),
   FLOOR_OUT_OF_RANGE(Kind.DETAIL, "Is above the building's floor count."),
   REFERENCE_NOT_FOUND(Kind.DETAIL, "Refers to a record that does not exist."),
+  BILLED_MONTH(Kind.DETAIL, "Has payment obligations that must be preserved."),
   INVALID(Kind.DETAIL, "Is invalid.");
 
   /** How the error is answered: 404, 409 with this code, or 400 with this code as a detail. */

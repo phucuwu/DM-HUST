@@ -19,9 +19,15 @@ DMS_RATE_LIMIT_KEY: 9b2sKa7ZA9GztR22b0xcmRijZORNRSsEHyP/TPyG6Tc=
 dms:
   registration:
     rate-limit: 100000
-  # Tests run the review-deadline rejection directly (S2-F13 T062).
+  # Tests run the review-deadline rejection and the first ranking directly (S2-F13 T062, T080).
   application:
     review-deadline:
+      enabled: false
+    initial-ranking:
+      enabled: false
+  # Tests evaluate clearances directly (S2-F14 T131).
+  accommodation:
+    clearance:
       enabled: false
   # Tests poll the notification feeds directly (S2-F17 T018).
   notification:

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Tag;
@@ -99,6 +100,7 @@ class CheckInIT extends ResidencyIT {
   @Test
   @Tag("AC-S2-F14-002-04")
   @Tag("BR-RM-09")
+  @Tag("BR-RM-52")
   void aRoomOutOfServiceRefusesArrivalsButKeepsTheStay() {
     UUID id = allocated(room);
     clock.set(ARRIVAL);
@@ -147,6 +149,17 @@ class CheckInIT extends ResidencyIT {
         allocatedInPast(),
         "EFFECTIVE_TIME_IN_FUTURE",
         () -> checkIn(inPast, cutoff.plusSeconds(61)));
+  }
+
+  @Test
+  @Tag("AC-S2-F14-002-05")
+  void anOpenEndedReservationHasNoArrivalCutoff() {
+    UUID id = fixtures.assignment(room, studying(), "ALLOCATED", FEB_1, null);
+    clock.set(hanoi(DEC_31.plusYears(1), 9));
+
+    checkIn(id, null);
+
+    assertThat(status(id)).isEqualTo("CHECKED_IN");
   }
 
   private UUID inPast;
@@ -296,6 +309,29 @@ class CheckInIT extends ResidencyIT {
     assertThat(asStaff(staff, () -> staffReads.overstayConflicts(PageRequest.of(0, 20)))).isEmpty();
     checkIn(next, null);
     assertThat(status(next)).isEqualTo("CHECKED_IN");
+  }
+
+  @Test
+  @Tag("AC-S2-F14-007-03")
+  void anOverstayRefusesNewAllocationsAndEndsWhenTheLaterStayIsCancelled() {
+    UUID single = room(1);
+    LocalDate today = LocalDate.of(2027, 1, 10);
+    UUID overstaying =
+        fixtures.assignment(
+            single, studying(), "CHECKED_IN", today.minusDays(40), today.minusDays(5));
+    UUID later = fixtures.assignment(single, studying(), "ALLOCATED", today, JUN_30);
+    assertThat(conflicts()).isEqualTo(1);
+
+    cancel(later);
+
+    assertThat(conflicts()).isZero();
+    assertRefused(single, apply(), "ROOM_CAPACITY_EXCEEDED");
+    assertThat(status(overstaying)).as("still present").isEqualTo("CHECKED_IN");
+  }
+
+  private long conflicts() {
+    return asStaff(staff, () -> staffReads.overstayConflicts(PageRequest.of(0, 20)))
+        .getTotalElements();
   }
 
   @Test

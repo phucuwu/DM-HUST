@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -57,6 +58,7 @@ class OverstayConflictsBatchTest {
   private static final Instant NOW = Instant.parse("2027-07-10T00:00:00Z");
 
   @Test
+  @Tag("AC-S2-F14-007-03")
   void overstayConflictsUsesConstantBatchedQueriesAcross400Rooms() {
     int roomCount = 400;
     UUID staff = UUID.randomUUID();
@@ -178,6 +180,7 @@ class OverstayConflictsBatchTest {
   }
 
   @Test
+  @Tag("AC-S2-F14-007-03")
   void blockedIdsMatchesSingleAssignmentFitsAcrossMixedCapacityChanges() {
     UUID roomA = UUID.randomUUID();
     UUID roomB = UUID.randomUUID();
@@ -243,6 +246,134 @@ class OverstayConflictsBatchTest {
     assertThat(fitsA).isFalse();
     assertThat(fitsB).isTrue();
     assertThat(blocked).containsExactly(idA);
+  }
+
+  @Test
+  @Tag("AC-S2-F14-007-03")
+  void overstayConflictsChunksStudentLabelsAbove1000DistinctStudents() {
+    int roomCount = 100;
+    UUID staff = UUID.randomUUID();
+    Set<UUID> scopeRooms = new HashSet<>();
+    List<StaffAssignmentRow> overstayingRows = new ArrayList<>();
+    List<StaffAssignmentRow> allocatedRows = new ArrayList<>();
+    Map<UUID, List<RoomReservation>> occupants = new HashMap<>();
+    Map<UUID, RoomFacts> roomFacts = new HashMap<>();
+    Map<UUID, RoomLabel> labels = new HashMap<>();
+
+    for (int i = 0; i < roomCount; i++) {
+      UUID roomId = UUID.randomUUID();
+      scopeRooms.add(roomId);
+      labels.put(
+          roomId,
+          new RoomLabel(
+              roomId, UUID.randomUUID(), "B2", "4", String.format("%03d", i), "AVAILABLE"));
+      List<RoomReservation> roomOccupants = new ArrayList<>();
+      for (int k = 0; k < 6; k++) {
+        UUID overstayer = UUID.randomUUID();
+        RoomAssignment stay =
+            assignment(
+                roomId,
+                overstayer,
+                AssignmentStatus.CHECKED_IN,
+                LocalDate.of(2027, 1, 1),
+                LocalDate.of(2027, 6, 30),
+                Instant.parse("2027-01-01T00:00:00Z"),
+                Instant.parse("2027-06-30T17:00:00Z"));
+        overstayingRows.add(new StaffAssignmentRow(stay, 1L, NOW.minusSeconds(100)));
+        roomOccupants.add(
+            new RoomReservation(overstayer, AssignmentStatus.CHECKED_IN, stay.reservation()));
+      }
+      for (int j = 0; j < 6; j++) {
+        UUID incoming = UUID.randomUUID();
+        RoomAssignment alloc =
+            assignment(
+                roomId,
+                incoming,
+                AssignmentStatus.ALLOCATED,
+                LocalDate.of(2027, 7, 1),
+                LocalDate.of(2027, 12, 31),
+                Instant.parse("2027-07-01T00:00:00Z"),
+                Instant.parse("2027-12-31T17:00:00Z"));
+        allocatedRows.add(new StaffAssignmentRow(alloc, 1L, NOW.minusSeconds(50)));
+        roomOccupants.add(
+            new RoomReservation(incoming, AssignmentStatus.ALLOCATED, alloc.reservation()));
+      }
+      occupants.put(roomId, roomOccupants);
+      // 6 beds: 6 overstayers + 6 incoming students all conflict -> 1,200 distinct students.
+      roomFacts.put(
+          roomId,
+          new RoomFacts(
+              roomId,
+              UUID.randomUUID(),
+              "AVAILABLE",
+              List.of(),
+              List.of(
+                  new CapacitySegment(
+                      6,
+                      Instant.parse("2026-01-01T00:00:00Z"),
+                      Instant.parse("2028-01-01T00:00:00Z")))));
+    }
+
+    AccommodationActor actor = mock(AccommodationActor.class);
+    StaffScope scope = mock(StaffScope.class);
+    StaffAssignmentReadRepository assignments = mock(StaffAssignmentReadRepository.class);
+    PresenceReadRepository presenceRepo = mock(PresenceReadRepository.class);
+    RoomCapacityLock capacityLock = mock(RoomCapacityLock.class);
+    RoomDirectoryQuery directory = mock(RoomDirectoryQuery.class);
+    StudentLabels students = mock(StudentLabels.class);
+    List<Integer> batchSizes = new ArrayList<>();
+
+    when(actor.require(Operation.ASSIGNMENT_READ)).thenReturn(staff);
+    when(scope.rooms(staff, null)).thenReturn(scopeRooms);
+    when(assignments.overstaying(scopeRooms, NOW)).thenReturn(overstayingRows);
+    when(assignments.allocated(anySet())).thenReturn(allocatedRows);
+    when(presenceRepo.occupantsOf(anySet(), any())).thenReturn(occupants);
+    when(capacityLock.read(anySet(), any(), any())).thenReturn(new RoomCapacityFacts(roomFacts));
+    when(directory.labels(anySet())).thenReturn(labels);
+    when(students.of(anyList()))
+        .thenAnswer(inv -> {
+          List<UUID> ids = inv.getArgument(0);
+          if (ids.size() > 1000) {
+            throw new IllegalArgumentException(
+                "At most 1000 account ids per call, got " + ids.size());
+          }
+          batchSizes.add(ids.size());
+          Map<UUID, StudentLabels.Label> out = new HashMap<>();
+          for (UUID id : ids) {
+            out.put(id, new StudentLabels.Label.Unknown(id));
+          }
+          return out;
+        });
+    when(assignments.skipsOf(anyList())).thenReturn(Map.of());
+
+    PresenceRules presence = new PresenceRules(presenceRepo, capacityLock);
+    StaffAssignmentViews views = new StaffAssignmentViews(assignments, directory, students);
+    ReadStaffAssignmentHandler handler =
+        new ReadStaffAssignmentHandler(
+            actor,
+            scope,
+            assignments,
+            mock(ResidencyEventReadRepository.class),
+            mock(StaffRequestReadRepository.class),
+            views,
+            mock(StaffRequestViews.class),
+            presence,
+            directory,
+            mock(StudentEligibility.class),
+            Clock.fixed(NOW, ZoneOffset.UTC));
+
+    Page<OverstayConflictResult> page = handler.overstayConflicts(PageRequest.of(0, 100));
+
+    assertThat(page.getTotalElements()).isEqualTo(100);
+    assertThat(page.getContent()).hasSize(100);
+    assertThat(batchSizes).containsExactly(1000, 200);
+    verify(students, times(2)).of(anyList());
+    verify(assignments, times(1)).skipsOf(anyList());
+    assertThat(page.getContent())
+        .allSatisfy(item -> {
+          assertThat(item.overstaying()).hasSize(6);
+          assertThat(item.conflicting()).hasSize(6);
+        });
   }
 
   private static RoomAssignment assignment(
