@@ -59,7 +59,7 @@ export function AppShell() {
             aria-label={text.openMenu}
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen(true)}
-            className="grid size-9 place-items-center rounded-lg hover:bg-item-hover md:hidden"
+            className="grid size-11 place-items-center rounded-lg hover:bg-item-hover md:hidden"
           >
             <Menu className="size-5" aria-hidden />
           </button>

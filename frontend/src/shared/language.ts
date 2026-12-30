@@ -41,11 +41,11 @@ export function reloadLanguage() {
   listeners.forEach((listener) => listener())
 }
 
-function subscribe(listener: () => void) {
+export function subscribeLanguage(listener: () => void) {
   listeners.add(listener)
   return () => listeners.delete(listener)
 }
 
 export function useLanguage(): Language {
-  return useSyncExternalStore(subscribe, getLanguage, getLanguage)
+  return useSyncExternalStore(subscribeLanguage, getLanguage, getLanguage)
 }

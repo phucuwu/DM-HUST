@@ -213,10 +213,10 @@ skeleton, an error with "Thử lại", or an empty message; the user stays signe
 
 ##### AC-S1-F06-004-06 (positive · DECISION)
 
-**Given** a Housing Manager, **When** the home loads, **Then** a block shows the number of PENDING
+**Given** an Accommodation Staff account, **When** the home loads, **Then** a block shows the number of PENDING
 profiles from `listProfilesForReview` (`status=PENDING`, `size=1`, `totalElements`). It links to the
 review queue once that page exists. No other role makes this call. (AC-S1-F02-013-11;
-14-approval-record FE-03)
+14-approval-record FE-03; reviewer role from AC-S2-F12-009-01)
 
 ##### AC-S1-F06-004-07 (positive · DECISION)
 
@@ -319,7 +319,7 @@ with the old cookie would revoke the whole session. (ERD1 §11.1 "Refresh"; AC-S
 | OPEN-F06-4 | Closed 2026-11-24 by FE-03: staff home blocks use existing operations. | — |
 | OPEN-F06-5 | Closed 2026-11-25: `occupancy-api.yaml` is `AGREED` (PR #19). Was: no `x-status: AGREED`, which Principle X requires before the client calls it. Needs the backend and frontend leads to mark it agreed. | AC-S1-F06-004-08 `blocked` |
 | OPEN-F06-6 | Closed 2026-11-26: FE-13 chose Vietnamese and English (S1-F11). | — |
-| OPEN-F06-7 | BA role split (`Sprint_2_Role_Responsibilities_Decision.md`, 2026-11-24) moves profile approval to Accommodation Staff; the identity contract and backend still allow only the Housing Manager. The client follows the contract (user decision 2026-11-24) and keeps the reviewer role in one constant (`PROFILE_REVIEWER`); AC-S1-F07-005-01 and AC-S1-F06-004-06 change with the backend reconciliation. | AC-S1-F07-005-01, AC-S1-F06-004-06 |
+| OPEN-F06-7 | Closed 2026-12-31: the backend grants `STUDENT_PROFILE_REVIEW` to Accommodation Staff (S2-F12 S8, AC-S2-F12-009-01) and `PROFILE_REVIEWER` follows it. | — |
 
 ## Assumptions
 
