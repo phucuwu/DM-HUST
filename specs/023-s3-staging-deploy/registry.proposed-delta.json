@@ -2,9 +2,9 @@
   "proposal_type": "feature-specific-registry-append-proposal",
   "schema_version": 1,
   "target_registry": "docs/traceability/registry.json",
-  "status": "draft",
+  "status": "applied",
   "feature_id": "S3-F23",
-  "review_note": "Proposal only; registry.json not edited. All ACs draft, approval_ref null: no human decision on this specification exists (ask-s3-f23.md pending). Requires the S3 ID formats enabled by chore/s3-kickoff ([S3-01]) to be on main before it can be applied. The given_when_then text is a pointer; spec.md owns the wording. Superseding AC-S1-F01-010-02 needs PO/BA confirmation (TRACEABILITY_CONTRACT: IDs are stable).",
+  "review_note": "Applied to docs/traceability/registry.json on 2026-12-30 after record S3-02 (backend/docs/reviews/sprint3/02-approval-record-s3.md#effect): feature, 6 stories and 19 ACs as ready; AC-S1-F01-010-02 superseded by AC-S3-F23-001-02 (Q-13). delivery_links_planned and test_links_planned are added in the implementation PR once the files and tests exist.",
   "proposed_additions": {
     "features": [
       {

@@ -28,7 +28,7 @@ Recorded with UTC time, staging origin, commit and run link in the job summary a
 
 External monitor: time, HTTP status, keyword match `UP`, response time. Evidence: the 7-day availability report (AC-004-01). Deploy windows are the intervals between `hook-accepted` and `smoke-passed` of each release.
 
-## Demo data set (DRAFT, Q-03 and Q-10)
+## Demo data set (Q-03 and Q-10, confirmed)
 
 All people are fictional. Rules:
 

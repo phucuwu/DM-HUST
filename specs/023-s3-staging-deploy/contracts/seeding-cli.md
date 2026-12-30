@@ -1,6 +1,6 @@
 # Contract: staging seeding script
 
-Status: DRAFT (Q-03). Implements AC-S3-F23-003-01 to 003-05.
+Status: CONFIRMED by A on 2026-12-30 (`backend/docs/reviews/sprint3/02-approval-record-s3.md`) (Q-03). Implements AC-S3-F23-003-01 to 003-05.
 
 ```text
 seed_staging.py --base-url URL --expect-url URL [--dry-run] [--dataset PATH]

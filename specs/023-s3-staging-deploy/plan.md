@@ -4,7 +4,7 @@
 
 **Input**: Feature specification from `specs/023-s3-staging-deploy/spec.md` (revision 2, all ACs `draft`)
 
-**Status**: DRAFT plan. Implementation does not start until A answers `ask-s3-f23.md` and the answers are recorded in a Sprint 3 approval record. Purely technical parts that change no business behaviour may proceed earlier under [S3-01] (marked "may start early" in `tasks.md`).
+**Status**: Accepted. A agreed to every recommended option and accepted all 19 ACs (record S3-02, `backend/docs/reviews/sprint3/02-approval-record-s3.md` `## Effect`).
 
 ## Summary
 
@@ -22,13 +22,13 @@ No business behaviour, HTTP contract, schema or Spring profile changes. Hosting 
 
 **Testing**: `ContainerImageIT` gains an assertion that the image serves `/version.json` with the build commit (JUnit, CI `image-smoke`); existing `MigrationIT` covers migrations (AC-002-01 to 002-03); `python3 -m unittest` for the seeding script's guard and idempotency logic against a local fake server; the deploy smoke check itself is CD evidence, not JUnit (TRACEABILITY_CONTRACT rule 10).
 
-**Target Platform**: Render web service, Linux amd64 container, 0.5 CPU / 512 MB (DRAFT Q-01); Neon Launch, 0.25 CU compute, region `aws-ap-southeast-1` (Singapore) to sit next to Render's Singapore region (Q-11).
+**Target Platform**: Render web service, Linux amd64 container, 0.5 CPU / 512 MB (confirmed Q-01); Neon Launch, 0.25 CU compute, region `aws-ap-southeast-1` (Singapore) to sit next to Render's Singapore region (Q-11).
 
 **Project Type**: Deployment configuration and operations for an existing web service (single image: backend + built frontend + Caddy).
 
-**Performance Goals**: Merge-to-live with passing smoke within 20 minutes (SC-001); sign-in page usable within 10 seconds after an idle hour (AC-004-02, DRAFT Q-04).
+**Performance Goals**: Merge-to-live with passing smoke within 20 minutes (SC-001); sign-in page usable within 10 seconds after an idle hour (AC-004-02, confirmed Q-04).
 
-**Constraints**: 512 MB memory for the JVM plus Caddy (research R4); no secret in Git, image or log; no edit to locked sources under `backend/docs/`; no CI gate weakened; the Heroku workflow untouched (DRAFT Q-02); same feature settings as `main` (DRAFT Q-05).
+**Constraints**: 512 MB memory for the JVM plus Caddy (research R4); no secret in Git, image or log; no edit to locked sources under `backend/docs/`; no CI gate weakened; the Heroku workflow untouched (confirmed Q-02); same feature settings as `main` (confirmed Q-05).
 
 **Scale/Scope**: One staging instance, tens of concurrent demo/UAT users; demo data set of about 35 accounts and 40 rooms (`data-model.md`). Load testing at 1,000 to 3,000 users belongs to 3.04 and needs a larger tier if run here.
 
@@ -38,8 +38,8 @@ No business behaviour, HTTP contract, schema or Spring profile changes. Hosting 
 
 | Principle / Gate | Check | Result |
 | --- | --- | --- |
-| I. Source provenance | Every requirement traces to [CSV] row 3.05, [S3-01], BQ-14, [DEPLOY-T] or `AC-S1-F01-010-02`. Hosting tier, Heroku, seeding, targets and feature settings are DRAFT assumptions pending A, not decisions. No API, role grant, field, table, enum or state is invented. | PASS |
-| II. Design-diagram skepticism | No schema or diagram change. | N/A |
+| I. Source provenance | Every requirement traces to [CSV] row 3.05, [S3-01], BQ-14, [DEPLOY-T] or `AC-S1-F01-010-02`. Hosting tier, Heroku, seeding, targets and feature settings were confirmed by A in record S3-02. No API, role grant, field, table, enum or state is invented. | PASS |
+| II. Design-diagram skepticism | No schema or diagram change; G2 not applicable (S3-02). | N/A |
 | III. Security and least privilege | No new bootstrap path, default credential or backdoor: the seeding uses the existing bootstrap administrator, the existing env-driven staff seed (`shared-dev`, AR-3) and public self-registration. Secrets live only in Render, Neon and GitHub environment secrets. HTTPS only, `Secure` cookies, explicit CORS origin (CORS-1). Docs public only because `shared-dev` already makes them public. | PASS |
 | IV. Modular monolith | No backend module code changes. | N/A |
 | V. Data integrity | Liquibase remains the only schema tool; no changeset edited; no sample changeset added; single instance avoids concurrent first start ([MIG]). Zero-downtime overlap of two releases is a documented constraint (research R6). | PASS |
@@ -51,7 +51,7 @@ No business behaviour, HTTP contract, schema or Spring profile changes. Hosting 
 | G1 Source inventory | [S3-01] lives on `chore/s3-kickoff`, not yet on `main`; cited by path. | PASS (dependency noted) |
 | G2 Design gate | No schema/diagram area touched. | N/A |
 | G3 Registry validates | Registry unchanged by this branch. | PASS |
-| G4 Spec accepted, ACs `ready` | Not accepted; no AC `ready`. | BLOCKED (by design: ask sheet) |
+| G4 Spec accepted, ACs `ready` | All 19 ACs `ready` (S3-02 `## Effect`). | PASS |
 | G5 Plan, checklist, tasks, analyze | Produced in this branch. | PASS after analyze |
 | G6 Schema re-check | No changeset. | N/A |
 | G7 Build green | Only after implementation (`ContainerImageIT`, workflow lint). | NOT TESTED |
@@ -86,7 +86,7 @@ specs/023-s3-staging-deploy/
 .github/workflows/
 ├── staging-deploy.yml        # NEW: tip-of-main → build, scan, push GHCR, Render deploy hook, wait, smoke
 ├── staging-seed.yml          # NEW: workflow_dispatch → seeding script against staging only
-└── heroku-deploy.yml         # UNCHANGED (DRAFT Q-02)
+└── heroku-deploy.yml         # UNCHANGED (confirmed Q-02)
 render.yaml                   # NEW: Render Blueprint, service + env var names (sync: false for secrets)
 Dockerfile                    # CHANGED: ARG DMS_BUILD_SHA → /app/site/version.json + OCI revision label
 deploy/

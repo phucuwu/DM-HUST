@@ -6,7 +6,7 @@ description: "Task list for S3-F23 — Deploy to the staging environment (Render
 
 **Input**: `specs/023-s3-staging-deploy/` (`spec.md` rev. 2, `plan.md`, `research.md`, `data-model.md`, `contracts/`, `quickstart.md`)
 
-**Status**: DRAFT. **Do not start implementation** until A's answers to `ask-s3-f23.md` are recorded in a Sprint 3 approval record. Tasks marked **(may start early)** are purely technical, change no business behaviour, and do not depend on a pending answer ([S3-01] "Purely technical parts that change no business behaviour may proceed"). Tasks marked **(manual, A)** are done by A in a dashboard; agents never create accounts or handle secret values.
+**Status**: Ready. A's answers are recorded in S3-02 (`backend/docs/reviews/sprint3/02-approval-record-s3.md`); all 19 ACs are `ready`. Tasks marked **(may start early)** are purely technical, change no business behaviour, and do not depend on a pending answer ([S3-01] "Purely technical parts that change no business behaviour may proceed"). Tasks marked **(manual, A)** are done by A in a dashboard; agents never create accounts or handle secret values.
 
 **Tests**: The spec's ACs are verified by a JUnit assertion where the behaviour lives in the image (`ContainerImageIT`, `MigrationIT`), by Python unit tests for the seeding script, and by CD evidence (smoke summary, monitor report) for deployed behaviour (TRACEABILITY_CONTRACT rule 10; Q-12).
 
@@ -21,8 +21,8 @@ description: "Task list for S3-F23 — Deploy to the staging environment (Render
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm `chore/s3-kickoff` (record [S3-01], S3 ID formats) is merged to `main`, then rebase `docs/s3-f23-staging-deploy` and re-run `python3 tools/traceability/traceability/trace.py validate --source-prefix backend/docs/ --strict` from the repository root
-- [ ] T002 Record A's answers to `ask-s3-f23.md` verbatim in the next free record under `backend/docs/reviews/sprint3/` (an authorized human commits it; the agent drafts only), then update `specs/023-s3-staging-deploy/spec.md` Clarifications from DRAFT to the recorded answers and adjust any AC the answers change
+- [x] T001 Confirm `chore/s3-kickoff` (record [S3-01], S3 ID formats) is merged to `main`, then rebase `docs/s3-f23-staging-deploy` and re-run `python3 tools/traceability/traceability/trace.py validate --source-prefix backend/docs/ --strict` from the repository root
+- [x] T002 Record A's answers to `ask-s3-f23.md` verbatim in the next free record under `backend/docs/reviews/sprint3/` (an authorized human commits it; the agent drafts only), then update `specs/023-s3-staging-deploy/spec.md` Clarifications from DRAFT to the recorded answers and adjust any AC the answers change
 - [ ] T003 [P] Create directories `deploy/render/` and `deploy/staging/seed/tests/` with a short `deploy/staging/seed/README.md` stating "synthetic demo data for staging only; never run against production" **(may start early)**
 
 ---

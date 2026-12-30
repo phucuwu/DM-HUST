@@ -1,6 +1,6 @@
 # Contract: staging deployment pipeline
 
-Status: DRAFT. Implements AC-S3-F23-001-01 to 001-05.
+Status: CONFIRMED by A on 2026-12-30 (`backend/docs/reviews/sprint3/02-approval-record-s3.md`). Implements AC-S3-F23-001-01 to 001-05.
 
 ## `staging-deploy.yml`
 

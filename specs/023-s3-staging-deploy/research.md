@@ -2,7 +2,7 @@
 
 Date 2026-12-30. Provider facts were read from the providers' documentation on this date (`render.com/docs/free`, `render.com/pricing`, `render.com/docs/deploy-hooks`, `neon.com/docs/introduction/plans`) and must be re-checked when A provisions. Repository facts cite files on `origin/main` at `dd1c2590`.
 
-Each entry: **Decision**, **Rationale**, **Alternatives considered**. "DRAFT" means pending A's confirmation; the matching question is in `ask-s3-f23.md`.
+Each entry: **Decision**, **Rationale**, **Alternatives considered**. Entries once marked "DRAFT" and the questions Q-01 to Q-14 are CONFIRMED by A on 2026-12-30 (`backend/docs/reviews/sprint3/02-approval-record-s3.md`): every recommended option applies.
 
 ## Facts that shape the design
 
@@ -71,7 +71,7 @@ Each entry: **Decision**, **Rationale**, **Alternatives considered**. "DRAFT" me
 
 **Finding (for 3.01, not this feature)**: F7 means the README's "no profile enables that context by default" is protective only while no `sample` changeset exists. If one is ever added, set `spring.liquibase.contexts` explicitly first. S3-F23 adds no `sample` changeset (R7).
 
-## R7 Demo data loading — DRAFT Q-03
+## R7 Demo data loading — confirmed Q-03
 
 **Decision**: `deploy/staging/seed/seed_staging.py` (Python standard library), started by `staging-seed.yml` (`workflow_dispatch`, environment `staging`). It signs in as the bootstrap administrator (changing the temporary password on first use), as the env-seeded Housing Manager and Accommodation Staff, and as each demo student after self-registration, and creates the data set of `data-model.md` through the public API, handling CSRF as the browser does. Each step looks up before it creates, so a re-run creates nothing new. Guards in `contracts/seeding-cli.md`.
 
@@ -83,15 +83,15 @@ Each entry: **Decision**, **Rationale**, **Alternatives considered**. "DRAFT" me
 
 ## R8 Client address behind two proxies — Q-07
 
-**Decision (DRAFT)**: Set `DMS_TRUSTED_PROXIES=127.0.0.1` on staging and raise `DMS_REGISTRATION_RATE_LIMIT` to 100 per hour on staging only, until Caddy is configured to trust the platform proxy's forwarded address. Verifying Render's proxy addresses and adding `trusted_proxies` to the Caddyfile is a separate, gated task because the Heroku image shares that file.
+**Decision (confirmed, S3-02)**: Set `DMS_TRUSTED_PROXIES=127.0.0.1` on staging and raise `DMS_REGISTRATION_RATE_LIMIT` to 100 per hour on staging only, until Caddy is configured to trust the platform proxy's forwarded address. Verifying Render's proxy addresses and adding `trusted_proxies` to the Caddyfile is a separate, gated task because the Heroku image shares that file.
 
 **Rationale**: F9: every browser appears to come from the platform proxy, so per-address limits (registration, BQ-35, AR-7) are shared by all users — 10 registrations per hour for the whole of staging, which blocks seeding about 30 students and any UAT session.
 
 **Alternatives considered**: leave the default (blocks seeding and UAT); trust every forwarded address (lets a client choose its own address and defeats the limit).
 
-## R9 "Online 24/7" — DRAFT Q-01, Q-04
+## R9 "Online 24/7" — confirmed Q-01, Q-04
 
-**Decision (DRAFT)**: Always-on paid Render instance + Neon Launch, about USD 27/month (7 + about 19.4 compute for 730 h × 0.25 CU + under 0.4 storage). Availability evidence from an external monitor (Q-09).
+**Decision (confirmed, S3-02)**: Always-on paid Render instance + Neon Launch, about USD 27/month (7 + about 19.4 compute for 730 h × 0.25 CU + under 0.4 storage). Availability evidence from an external monitor (Q-09).
 
 **Rationale**: F1 + F2 + F3: an awake application keeps the database awake (F1), so an always-on free database runs out around day 16 (F2); Render Free sleeps, wakes slowly on 0.1 CPU and blocks Gmail SMTP (F3).
 
@@ -99,7 +99,7 @@ Each entry: **Decision**, **Rationale**, **Alternatives considered**. "DRAFT" me
 
 ## R10 Availability monitor — Q-09
 
-**Decision (DRAFT)**: A free external uptime monitor (for example UptimeRobot or Better Stack; A picks) on `/actuator/health/readiness`, keyword `UP`, every 5 minutes, with email alerts to A; its 7-day report is the evidence for AC-004-01.
+**Decision (confirmed, S3-02)**: A free external uptime monitor (for example UptimeRobot or Better Stack; A picks) on `/actuator/health/readiness`, keyword `UP`, every 5 minutes, with email alerts to A; its 7-day report is the evidence for AC-004-01.
 
 **Rationale**: GitHub scheduled workflows run on a best-effort schedule (delays and dropped runs are documented) and store nothing across runs without artifacts, which CI does not publish.
 
@@ -121,13 +121,13 @@ Each entry: **Decision**, **Rationale**, **Alternatives considered**. "DRAFT" me
 
 ## R13 Image registry visibility — Q-08
 
-**Decision (DRAFT)**: Public GHCR package. The repository is public (F10) and the image holds no secret, so Render pulls without registry credentials.
+**Decision (confirmed, S3-02)**: Public GHCR package. The repository is public (F10) and the image holds no secret, so Render pulls without registry credentials.
 
 **Alternatives considered**: private package plus a Render registry credential (a GitHub token with `read:packages` that A must create, store and rotate).
 
 ## R14 Staging URL — Q-06
 
-**Decision (DRAFT)**: The default `https://<service-name>.onrender.com` address, with service name `dm-hust-staging`. A custom domain (BQ-03's shared parent domain) stays deferred with production.
+**Decision (confirmed, S3-02)**: The default `https://<service-name>.onrender.com` address, with service name `dm-hust-staging`. A custom domain (BQ-03's shared parent domain) stays deferred with production.
 
 **Rationale**: Free managed TLS; no DNS dependency; the single-origin image makes the subdomain split of BQ-03 unnecessary for staging.
 
