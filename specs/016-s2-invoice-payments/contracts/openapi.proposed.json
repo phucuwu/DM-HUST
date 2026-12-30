@@ -587,6 +587,7 @@
           "400": {"$ref":"#/components/responses/E400"},
           "401": {"$ref":"#/components/responses/E401"},
           "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
           "409": {"$ref":"#/components/responses/E409"},
           "413": {"$ref":"#/components/responses/E413"},
           "415": {"$ref":"#/components/responses/E415"},
@@ -921,9 +922,9 @@
         "required": ["requestId","bank","beneficiary","accountNumber","effectiveFrom","reason","expectedCurrentVersionId"],
         "properties": {
           "requestId": {"type":"string","format":"uuid"},
-          "bank": {"type":"string"},
+          "bank": {"type":"string","minLength":1,"maxLength":255},
           "beneficiary": {"type":"string"},
-          "accountNumber": {"type":"string"},
+          "accountNumber": {"type":"string","minLength":1,"maxLength":255},
           "effectiveFrom": {"type":"string","format":"date-time"},
           "reason": {"type":"string","minLength":1},
           "expectedCurrentVersionId": {"anyOf":[{"type":"string","format":"uuid"},{"type":"null"}]}

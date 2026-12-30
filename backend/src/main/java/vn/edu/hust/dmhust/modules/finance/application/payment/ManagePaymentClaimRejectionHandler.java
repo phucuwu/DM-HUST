@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import org.springframework.dao.InvalidDataAccessApiUsageException;
 import org.springframework.stereotype.Service;
@@ -30,6 +31,7 @@ import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWri
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWriteRepository.Stream;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.RequestWriteRepository;
 import vn.edu.hust.dmhust.modules.identity.contract.Operation;
+import vn.edu.hust.dmhust.modules.student.contract.StudentEligibility;
 import vn.edu.hust.dmhust.platform.audit.AuditEntry;
 import vn.edu.hust.dmhust.platform.audit.AuditRecorder;
 import vn.edu.hust.dmhust.platform.error.DomainException;
@@ -38,6 +40,7 @@ import vn.edu.hust.dmhust.platform.error.DomainException;
 public final class ManagePaymentClaimRejectionHandler {
   private final TransactionTemplate transaction;
   private final FinanceActorGuard actors;
+  private final Consumer<UUID> lockOwner;
   private final Function<UUID, Optional<ReviewClaim>> lockClaim;
   private final RejectClaim decide;
   private final PublicationWriteRepository publication;
@@ -54,6 +57,7 @@ public final class ManagePaymentClaimRejectionHandler {
   public ManagePaymentClaimRejectionHandler(
       PlatformTransactionManager manager,
       FinanceActorGuard actors,
+      StudentEligibility students,
       PaymentClaimWriteRepository claims,
       PublicationWriteRepository publication,
       RequestWriteRepository requests,
@@ -63,6 +67,11 @@ public final class ManagePaymentClaimRejectionHandler {
     transaction = new TransactionTemplate(manager);
     transaction.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);
     this.actors = actors;
+    lockOwner =
+        claimId ->
+            claims
+                .locateClaim(claimId)
+                .ifPresent(location -> students.readLocked(location.studentId()));
     lockClaim = claims::lockClaimForReview;
     decide = claims::reject;
     this.publication = publication;
@@ -75,6 +84,7 @@ public final class ManagePaymentClaimRejectionHandler {
 
   // TRACE: US-S2-F16-004 AC-S2-F16-004-06 BR-S2-PAY-02 BR-AUTH-03 BR-AUTH-04
   // TRACE: US-S2-F16-004 AC-S2-F16-004-06 BR-S2-NOT-02
+  // TRACE: US-S2-F16-006 AC-S2-F16-006-02 BR-S2-NOT-02
   public Claim reject(UUID requestId, UUID claimId, String reason) {
     try {
       return Objects.requireNonNull(
@@ -82,6 +92,10 @@ public final class ManagePaymentClaimRejectionHandler {
             UUID actor = actors.requireMutation(Operation.FINANCE_PAYMENT_REVIEW);
             if (requestId == null || reason == null || reason.isBlank() || reason.indexOf(0) >= 0)
               throw DomainException.validation(List.of());
+            // The rejection notice references the student's account, so that account is locked
+            // here,
+            // in its place in the lock order, and not by the insert under the publication fence.
+            lockOwner.accept(claimId);
             var at = clock.instant().truncatedTo(ChronoUnit.MICROS);
             var request =
                 new FinanceRequest(

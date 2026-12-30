@@ -156,7 +156,7 @@ The approved operations are confirmReceipt, readBankExtract, listOpenExceptions 
 
 ### Posting correction route confirmation
 
-On 2026-12-30 the requester relayed A, lead and API consumer review for the F16 posting correction route and owner-specific notices with ??? duy?t route v? th?ng b?o theo h?p ??ng F16, tri?n khai ti?p?. This covers OpenAPI 0.2.0 at 9dae45c9, POST /api/finance/postings/{id}/correct, explicit FINANCE_PAYMENT_CORRECT for active Finance Staff across buildings and the per-owner PAYMENT_POSTING_CORRECTED event. The scoped A catalog handoff adds that operation to the Finance Staff grant and its exact-role regression. Confirmation/rejection grants remain independently checked.
+On 2026-12-30 the requester relayed A, lead and API consumer review for the F16 posting correction route and owner-specific notices with ??? duy?t route v? th?ng b?o theo h?p ??ng F16, tri?n khai ti?p?. This covers OpenAPI 0.3.0 at 9dae45c9, POST /api/finance/postings/{id}/correct, explicit FINANCE_PAYMENT_CORRECT for active Finance Staff across buildings and the per-owner PAYMENT_POSTING_CORRECTED event. The scoped A catalog handoff adds that operation to the Finance Staff grant and its exact-role regression. Confirmation/rejection grants remain independently checked.
 
 The producer is the real F15 ReceiptPosting v1 from #270, record 29. The caller reserves a Finance command after authorization and owner locks. F15 locks the sorted students and invoices before the F16 callback rechecks the active source under its receipt lock. One F15 MOVE publishes a REVERSAL and RECEIPT with different ledger IDs under one action and revision. The two result IDs name those legs. The source route accepts an active action ID or the positive receipt leg of a prior move. A REVERSE without an eligible destination retains its receipt in a REVERSED exception. Finance later uses the existing-proof confirmation path with a pending claim. Verification uses the retained bank destination and amount. The approval applies to the Finance producer. Consumer history, final clearance and cross-team fixtures still need their own evidence.
 
@@ -259,14 +259,94 @@ T003. The [applied order](data-model.md#applied-order) and the [lock schedule](d
 | A posting never locks a second account at its end | `ReceiptVerificationIT#postsAColleaguesRetainedReceiptWithoutWaitingForTheirAccount`, which failed on the first version of this branch |
 | Confirmation, correction, move and rollback on the shared tables | `ReceiptVerificationIT`, `PaymentReconciliationIT`, `PaymentOwnerIT` |
 
-**Review still needed, so T003 stays open.** No reviewer has seen this version yet. The proposals and alternatives are in [the review request](review-request.md).
+**Reviewed.** The requester relayed agreement to the columns in 027, the first student on `finance_payment_receipt` and the lock schedule: [confirmation](#confirmation-of-the-four-proposals).
 
-- Architect (G6): the columns 027 adds to the shared action table.
-- C-F16 and A: `finance_payment_receipt` keeps the first student after a move between students.
-- Lead: the lock schedule.
+### Contract review coverage
 
-## Decision on the four review questions
+T002. All 18 operations of OpenAPI 0.3.0 have a confirmation in this file; the one for the four bank receipt operations has no date. The requester relayed or gave each one; the repository holds no message from the reviewers themselves.
 
-On 2026-12-31 Toàn (GitHub `Ton1705`), who took over the remaining work and states that he has the authority to decide for the project, answered all four questions of [review-request.md](review-request.md) with "agree hết. Tôi đc cấp quyền để tiếp quản mọi thứ. Tôi đc toàn quyền". It covers PR #316 at `dbefa4e0`: the three columns on `finance_payment_posting_action`, the first student on a posting receipt, the lock order of the data model, and the 18 operations of OpenAPI 0.3.0. The architect, C-F16, A and the lead did not reply themselves; this is one decision taken for all four roles.
+| Operations | Confirmation | Reviewers named | Revision named |
+| --- | --- | --- | --- |
+| `listMyInvoices`, `readMyInvoice` | 2026-12-29, [invoice reads](#student-invoice-read-contract-confirmation) | not named | 0.2.0 at `108805f1` |
+| `submitPaymentClaim`, `withdrawMyClaim`, `readMyClaimEvidence` | 2026-12-29, [claims](#pending-claim-contract-confirmation) | "relevant owners" | 0.2.0 |
+| `listPendingClaims`, `readSubmittedEvidence` | 2026-12-29, [Finance reads](#finance-claim-reads-contract-confirmation) | A, lead, consumer | 0.2.0 |
+| `listInstructionHistory`, `changeReceivingInstructions` | 2026-12-30, [receiving account](#receiving-account-contract-confirmation) | Finance, BA | 0.2.0 |
+| `attachReceivingQr`, `readMyInstructions` | 2026-12-30, [static QR](#static-mb-bank-qr-confirmation) | A, lead, consumer | 0.3.0 |
+| `confirmReceipt`, `readBankExtract`, `listOpenExceptions`, `registerReceiptException` | undated, [bank receipt](#bank-receipt-field-proof-and-api-confirmation) | not named | "OpenAPI F16" |
+| `rejectClaim` | 2026-12-30, [rejection](#finance-claim-rejection-confirmation) | A, lead, consumer | not named |
+| `correctPosting` | 2026-12-30, [correction](#posting-correction-route-confirmation) | A, lead, consumer | 0.3.0 at `9dae45c9` |
+| `readMyPaymentActionInvoices` | 2026-12-30, [notice links](#payment-action-invoice-link-confirmation) | not named | not named |
 
-The production QR image stays outside this decision: Finance still supplies and checks it before students see it.
+Operation grants and denials are checked on all 18 by [the HTTP contract tests](#http-contract-evidence). The producers are on `main`: F15's PostedBalanceQuery for the invoice reads and transfer instructions, and its ReceiptPosting for confirmation and correction. The other operations use F16's own records.
+
+**Reviewed.** The [confirmation](#confirmation-of-the-four-proposals) covers the 18 operations together, with a date and a commit.
+
+### Registry reconciliation
+
+T037. The registry holds 25 F16 criteria. All 25 are `implemented`, name a recorded decision in `approval_ref`, and have code and test links.
+
+AC-S2-F16-003-04 was the last draft. The lead's approval of the original 19 criteria covers it, and its text has not changed since the reviewed `bcdbcdbc`. What was missing was a test that Finance can post a transfer reported after settlement. `ReceiptVerificationIT#verifiesACorrectedClaimAndATransferReportedAfterSettlement` (TC-S2-F16-003-20) now covers both halves of the criterion: a rejected claim corrected on the same invoice, and a later transfer that becomes credit on that invoice. The behaviour already existed, so the test has no failing first run.
+
+T002 and T003 are done, so nothing blocks T037.
+
+### Working decision on the review request
+
+On 2026-12-31 the requester (member D, finishing F16 for its owner) answered the four proposals in [the review request](review-request.md) with “làm theo propose luôn đi nhé”. F16 therefore goes ahead with all four:
+
+1. changelog 027 extends the shared action table;
+2. a posting receipt keeps its first student, and ownership is read from the invoices;
+3. the nine-step lock schedule;
+4. the 18 operations of OpenAPI 0.3.0.
+
+That was a decision about how to proceed. The reviewers' agreement came later the same day: [confirmation](#confirmation-of-the-four-proposals).
+
+### Check of the finished feature
+
+On 2026-12-31 the contract, the locks and the 25 criteria were read again against the code. This was a check by the implementer's tools, not a review by an owner.
+
+| Finding | Change |
+| --- | --- |
+| A claim rejection locked the student's account last, while it held the publication fence. An administrator's change to that account could hold up all Finance publication. | The account is locked at step 2 of the [lock schedule](data-model.md#lock-schedule). `ReceiptVerificationIT#rejectionWaitsForTheStudentBeforeItHoldsTheClaimOrTheFence` fails without the change. |
+| `confirmReceipt` declared a 503 that it never returned. `correctPosting` answered lock contention with 503. | Both answer 503 when posting data is unavailable and 409 `CONCURRENT_RETRY` on contention: `PostingAvailabilityRouteTest`. |
+| `registerReceiptException` returned an undeclared 404 for an unknown claim. | Declared in OpenAPI and tested. |
+| An overlong bank or account number did not fit the unique index. | Both are limited to 255 characters. |
+| The linked tests of 15 criteria left out a clause, or another test proved it without a link. | Assertions, tags and links were added. No other defect came up. |
+
+The text of five earlier confirmations was damaged by an encoding error and shows `?` in place of Vietnamese letters. Only the person who relayed them can supply the original wording.
+
+### Confirmation of the four proposals
+
+On 2026-12-31 the requester (member D, finishing F16 for its owner) relayed that everyone asked had agreed to the proposals in [the review request](review-request.md): “T002, T003, T037 đã được mọi người đồng ý theo propose và đồng ý làm theo rồi nhé”.
+
+| # | Agreed | Asked |
+| --- | --- | --- |
+| 1 | Changelog 027 extends the shared action table | Architect (G6), C-F16 |
+| 2 | A posting receipt keeps its first student; ownership is read from the invoices | C-F16, A |
+| 3 | The nine-step lock schedule | Lead |
+| 4 | The 18 operations of OpenAPI 0.3.0 | A, lead |
+
+The message names no person and no commit. It is recorded against `8daf9ade`, the head of PR #324 when it arrived, which includes the corrections in [the check of the finished feature](#check-of-the-finished-feature). PR #316 holds no comment or review.
+
+Toàn (GitHub `Ton1705`) recorded his own decision on the same day in commit `3d57e9e1`, for PR #316 at `dbefa4e0`:
+
+> On 2026-12-31 Toàn (GitHub `Ton1705`), who took over the remaining work and states that he has the authority to decide for the project, answered all four questions of review-request.md with "agree hết. Tôi đc cấp quyền để tiếp quản mọi thứ. Tôi đc toàn quyền". It covers PR #316 at `dbefa4e0`: the three columns on `finance_payment_posting_action`, the first student on a posting receipt, the lock order of the data model, and the 18 operations of OpenAPI 0.3.0. The architect, C-F16, A and the lead did not reply themselves; this is one decision taken for all four roles.
+
+The corrections made after `dbefa4e0` are listed in [the check of the finished feature](#check-of-the-finished-feature).
+
+### Regression and final evidence
+
+T035 and T036. `backend-verify` passed on `5b07ff67f7da80957b43490a6232c5c0b3c55ff3` in [run 52819182471](https://github.com/phucuwu/DM-HUST/actions/runs/52819182471/job/163502669688) on 2026-12-31 (Vietnam time). CI tests the merge of that commit into its base, `0efd79e7`. The commit contains `main` at `77791ec1`.
+
+| Check | Result |
+| --- | --- |
+| Unit tests | 808 run, 0 failures, 0 errors, 0 skipped |
+| Integration tests, production master changelog | 1395 run, 0 failures, 0 errors, 0 skipped |
+| `AllocationRaceIT`, with `oneOfTwoAllocationsTakesTheLastBed` | 8 of 8 |
+| `RealQueueAllocationIT`, with `aFailureAfterTheRealClaimPutsTheApplicationBackInItsPlace` | 16 of 16 |
+| Step "Record F16 invoice and claim JUnit verdicts" | 57 test methods, all `pass` |
+| Format, SpotBugs, strict trace validation and strict evidence | passed |
+| `docker-unavailable`, `frontend-verify`, `image-smoke` | passed |
+
+The two allocation methods are not printed by name; their classes ran completely with nothing skipped. All 25 F16 criteria are `implemented`, and strict evidence fails if one of them lacks a passing test.
+
+`main` moved to `abf593cf` (PR #322) after that run. It was merged here, and only `registry.json` needed a merge by ID. PR #318 runs the full CI again on the combined code before it goes to `main`. PR #316 is not used for that, because its branch also carries the frontend work of PRs #325 to #327.

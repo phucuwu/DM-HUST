@@ -1,8 +1,8 @@
 # F16 review request
 
-Four decisions are needed before F16 goes into `main` in [PR #316](https://github.com/phucuwu/DM-HUST/pull/316).
+Four decisions were needed before F16 goes into `main` in [PR #316](https://github.com/phucuwu/DM-HUST/pull/316).
 
-**Status: decided 2026-12-31, all four proposals accepted; see the last section of [plan-gate.md](plan-gate.md#decision-on-the-four-review-questions).** Text of the request: The code already follows every proposal below. Nothing here is an approval. Reply on the PR with the number and "agree", or say what to change. A reply is recorded in [plan-gate.md](plan-gate.md) with its author, date and commit.
+**Status: agreed, 2026-12-31.** The requester relayed agreement from everyone asked ([record](plan-gate.md#confirmation-of-the-four-proposals)). The code follows all four proposals.
 
 | # | Question | Who decides | Proposal |
 | --- | --- | --- | --- |
@@ -45,7 +45,9 @@ Writing this request turned up one break in that order, now fixed. Posting a rec
 
 Each operation has a confirmation in [plan-gate.md](plan-gate.md), relayed by the requester. Most do not name a commit, and the one for the four bank receipt operations has no date.
 
-**Proposal.** Confirm [OpenAPI 0.3.0](contracts/openapi.proposed.json) once, as it stands at the head of PR #316. The tests compare all 18 operations with the running service, including the roles that are refused.
+**Proposal.** Confirm [OpenAPI 0.3.0](contracts/openapi.proposed.json) once, as it stands at the head of PR #316. The tests compare the routes, permissions, parameters, response codes and response fields of all 18 operations with the running service. They do not compare multipart fields, patterns or limits.
+
+A later check corrected three points. `registerReceiptException` now declares the 404 it returns for an unknown claim. `confirmReceipt` now returns the 503 it declares, and lock contention on both posting operations is 409 `CONCURRENT_RETRY`, as everywhere else. `bank` and `accountNumber` are limited to 255 characters, because they form a unique key.
 
 ## After the replies
 

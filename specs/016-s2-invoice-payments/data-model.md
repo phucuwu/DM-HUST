@@ -62,6 +62,7 @@ F15 reached `main` first with `023-finance-payment-receipt-action.xml`, which cr
 | `finance_payment_posting_action` | CONFIRM fills the target invoice, REVERSE the source, MOVE both. `invoice_id` is generated from them (target, else source), so the composite foreign key still proves that the claim belongs to the invoice. |
 | `claim_id`, `reason` | Null on an action that has no claim, so the rows F15 may already hold stay valid. With a claim, REVERSE and MOVE need a reason and CONFIRM has none. |
 | `expected_receipt_revision` | `UNPOSTED_V1` for a confirmation, the ID of the active action for a correction. F15's own caller counts actions instead. No receipt is posted through both. |
+| Rows without a bank receipt | Student payment history needs a bank receipt for every action. No route on `main` writes an F15 action without one, so none is expected. Before the merge, check that `finance_payment_posting_action` is empty in production. If it is not, the history of those students answers 503 until the rows are handled. |
 | `uq_finance_posting_correction_successor` | Covers actions with a claim only. The F15 posting contract allows several partial reversals of one action; F16 always corrects the whole amount. |
 
 ### Lock schedule
@@ -71,16 +72,18 @@ Every payment command takes its locks in this order and skips the steps it does 
 | Step | Lock | Taken by |
 | --- | --- | --- |
 | 1 | Actor account, with the permission checked again | all writes |
-| 2 | Student rows, in key order | claim, withdrawal, confirmation, correction, exception with a claim |
+| 2 | The student's account, then the student row, both shared; several students in key order | claim, withdrawal, confirmation, rejection, correction, exception with a claim |
 | 3 | `finance_request` replay row of the F16 command | all writes |
 | 4 | F15 replay row, billing guard, then invoices, in key order | confirmation, correction |
-| 5 | Receiving instruction rotation | confirmation, exception, instruction change |
+| 5 | Receiving instruction rotation | confirmation, exception with a complete proof, instruction change |
 | 6 | Open exception | confirmation from an exception |
-| 7 | Bank receipt, posting receipt, active pointer | confirmation of a kept receipt, correction |
+| 7 | Bank receipt and posting receipt; a correction also locks the active pointer | confirmation of a kept receipt, correction |
 | 8 | Claim, with Pending checked again | claim that follows an earlier one, withdrawal, rejection, confirmation, move |
 | 9 | Publication fence | confirmation, rejection, correction |
 
-A claim submission locks its invoice at step 4 without the F15 steps. A new bank receipt is serialized by its unique account and bank code. The action row is inserted last, under the locks on the receipt and its invoices.
+Step 2 comes before step 9 because every notice references the student's account. A command that first reached that account under the publication fence would hold up all Finance publication while the account is being changed.
+
+A claim submission locks its invoice at step 4 without the F15 steps. An exception that names a claim takes a foreign key lock on that claim. A reversal does the same on the original claim, after step 9; that claim is already Confirmed, so no other command waits for a later lock while it holds it. A new bank receipt is serialized by its unique account and bank code. The action row is inserted last, under the locks on the receipt and its invoices.
 
 ## Constraint mapping for migration review
 

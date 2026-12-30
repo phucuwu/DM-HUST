@@ -31,6 +31,8 @@ import vn.edu.hust.dmhust.platform.error.ValidationError;
 
 @Service
 public final class ManageReceivingInstructionsHandler {
+  private static final int MAX_KEY_LENGTH = 255;
+
   private record Destination(
       String bank,
       String beneficiary,
@@ -103,9 +105,9 @@ public final class ManageReceivingInstructionsHandler {
             throw invalid("effectiveFrom");
           var input =
               new Destination(
-                  required(bank, "bank"),
+                  indexed(bank, "bank"),
                   required(beneficiary, "beneficiary"),
-                  required(accountNumber, "accountNumber"),
+                  indexed(accountNumber, "accountNumber"),
                   effectiveFrom,
                   required(reason, "reason"),
                   expectedCurrentVersionId);
@@ -158,6 +160,12 @@ public final class ManageReceivingInstructionsHandler {
 
   private static String required(String value, String field) {
     if (value == null || value.isBlank() || value.indexOf(0) >= 0) throw invalid(field);
+    return value;
+  }
+
+  /** Bank and account number form one unique key; an unbounded value would not fit its index. */
+  private static String indexed(String value, String field) {
+    if (required(value, field).length() > MAX_KEY_LENGTH) throw invalid(field);
     return value;
   }
 
