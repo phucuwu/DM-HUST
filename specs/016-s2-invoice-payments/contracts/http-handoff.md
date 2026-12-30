@@ -1,6 +1,6 @@
 # Invoice payments backend HTTP handoff
 
-Candidate revision 0.2.0 for C, the identity/catalog owner A and student/Finance API consumers. The lead approval recorded in `../design-review.md` covers the F16 behavior. Exact wire schemas, new operation grants and the binary Finance extract profile below are offered for consumer and lead freeze. Compare the reviewed schema with generated Springdoc before enabling any route.
+Candidate revision 0.3.0 for C, the identity/catalog owner A and student/Finance API consumers. The lead approval recorded in `../design-review.md` covers the F16 behavior. Exact wire schemas, new operation grants and the binary Finance extract profile below are offered for consumer and lead freeze. Compare the reviewed schema with generated Springdoc before enabling any route.
 
 The [student read confirmation](../plan-gate.md#student-invoice-read-contract-confirmation) covers the two student invoice reads. The first delivery slice exposes the collection only. Its completeness check covers the entire scoped collection before pagination, so an incomplete owned invoice also yields 503 on a deep or empty page. The detail operation requires the real F16 claim and linked posting history before exposure.
 

@@ -1,6 +1,6 @@
 # Invoice payments · proposed ERD delta
 
-C owns the candidate records below in Finance. Table names describe a design for consumer review. No migration number or production data is reserved by this plan. Lead approval of the behavior is recorded in [the design review](design-review.md#lead-review-record).
+C owns the candidate records below in Finance. Table names describe a design for consumer review. The delivered tables and changelog numbers are in [Applied order](#applied-order). Lead approval of the behavior is recorded in [the design review](design-review.md#lead-review-record).
 
 ## Existing schema
 
