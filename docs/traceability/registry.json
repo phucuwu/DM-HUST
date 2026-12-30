@@ -7276,7 +7276,7 @@
       "id": "AC-S2-F16-003-03",
       "story_id": "US-S2-F16-003",
       "title": "Withdraw or race a decision",
-      "status": "in_progress",
+      "status": "implemented",
       "kind": "functional",
       "basis": "BR",
       "br_ids": [
@@ -7352,7 +7352,7 @@
       "id": "AC-S2-F16-004-01",
       "story_id": "US-S2-F16-004",
       "title": "Finance authority and verification",
-      "status": "in_progress",
+      "status": "implemented",
       "kind": "functional",
       "basis": "BR",
       "br_ids": [
@@ -7394,7 +7394,7 @@
       "id": "AC-S2-F16-004-02",
       "story_id": "US-S2-F16-004",
       "title": "Unverified and exception cases",
-      "status": "in_progress",
+      "status": "implemented",
       "kind": "functional",
       "basis": "BR",
       "br_ids": [
@@ -7426,7 +7426,7 @@
       "id": "AC-S2-F16-004-03",
       "story_id": "US-S2-F16-004",
       "title": "Concurrent duplicates",
-      "status": "in_progress",
+      "status": "implemented",
       "kind": "functional",
       "basis": "BR",
       "br_ids": [
@@ -7457,7 +7457,7 @@
       "id": "AC-S2-F16-004-04",
       "story_id": "US-S2-F16-004",
       "title": "Distinct receipts and actual amounts",
-      "status": "in_progress",
+      "status": "implemented",
       "kind": "functional",
       "basis": "BR",
       "br_ids": [
@@ -61221,6 +61221,73 @@
         "BR-S2-PAY-02"
       ],
       "notes": "PR #276 head e5c00068f8d12fcd13c18ca1cd7a8bdc7f06421c. Backend CI 52729947483 and Failsafe JUnit method verdicts passed."
+    },
+    {
+      "id": "DELIVERY-S2-F16-003-03",
+      "path": "specs/016-s2-invoice-payments/plan-gate.md",
+      "locator": "### Receipt confirmation and exception delivery evidence",
+      "ac_ids": [
+        "AC-S2-F16-003-03"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02",
+        "BR-AUTH-03",
+        "BR-AUTH-04"
+      ],
+      "notes": "PR #281 head 30f9c958c64fbfcc0dd852566b75e87fff7fef28. Backend CI 52761280076 and Failsafe JUnit method verdicts passed."
+    },
+    {
+      "id": "DELIVERY-S2-F16-004-01",
+      "path": "specs/016-s2-invoice-payments/plan-gate.md",
+      "locator": "### Receipt confirmation and exception delivery evidence",
+      "ac_ids": [
+        "AC-S2-F16-004-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01",
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ],
+      "notes": "PR #281 head 30f9c958c64fbfcc0dd852566b75e87fff7fef28. Backend CI 52761280076 and Failsafe JUnit method verdicts passed."
+    },
+    {
+      "id": "DELIVERY-S2-F16-004-02",
+      "path": "specs/016-s2-invoice-payments/plan-gate.md",
+      "locator": "### Receipt confirmation and exception delivery evidence",
+      "ac_ids": [
+        "AC-S2-F16-004-02"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01",
+        "BR-S2-PAY-02"
+      ],
+      "notes": "PR #281 head 30f9c958c64fbfcc0dd852566b75e87fff7fef28. Backend CI 52761280076 and Failsafe JUnit method verdicts passed."
+    },
+    {
+      "id": "DELIVERY-S2-F16-004-03",
+      "path": "specs/016-s2-invoice-payments/plan-gate.md",
+      "locator": "### Receipt confirmation and exception delivery evidence",
+      "ac_ids": [
+        "AC-S2-F16-004-03"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01"
+      ],
+      "notes": "PR #281 head 30f9c958c64fbfcc0dd852566b75e87fff7fef28. Backend CI 52761280076 and Failsafe JUnit method verdicts passed."
+    },
+    {
+      "id": "DELIVERY-S2-F16-004-04",
+      "path": "specs/016-s2-invoice-payments/plan-gate.md",
+      "locator": "### Receipt confirmation and exception delivery evidence",
+      "ac_ids": [
+        "AC-S2-F16-004-04"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-01",
+        "BR-S2-PAY-02"
+      ],
+      "notes": "PR #281 head 30f9c958c64fbfcc0dd852566b75e87fff7fef28. Backend CI 52761280076 and Failsafe JUnit method verdicts passed."
     }
   ],
   "source_documents": [
