@@ -302,3 +302,35 @@ The benchmark touches none of these PRs' files.
 - Lead and A: agree the reference environment and protocol (Q08), then run section 2's command there and record the three reports with the CI or runner identity. Only then can AC-S2-F15-008-05's budget be judged.
 - C/lead: decide on B-1 (JIT) before the reference run. If a change is made, it is a production change with its own review, and this benchmark is the before/after harness.
 - No `@Tag("AC-…")` is placed on the benchmark and it is not registered as a test link. It never runs in CI, so it cannot feed the `evidence` gate. When the reference run is accepted, the lead can register the planned `TC-S2-F15-008-202` against the accepted runner's XML.
+
+## 9. After JIT-1 (2026-12-30)
+
+Decision JIT-1 = A (lead and A, recorded in record 29) was applied on branch `perf/s2-f15-posted-balance-jit-off`. Every `PostedBalanceSql` statement (`PostedBalanceReadRepositoryAdapter#read`, `InvoiceSnapshotReadRepositoryAdapter#read`, `AdjustmentAtReadRepositoryAdapter#history`) now runs through `JitOffRead`, which issues `SET LOCAL jit = off` on the same connection first. Inside a caller's transaction (`ReadDebtReportHandler`, `ManageReminderHandler`, `ManageAdjustmentHandler`) it joins that transaction and the setting ends with it. Without one, `JitOffRead` opens a read-only transaction around the SET and the statement. The SQL text is unchanged, so the read is still one statement, one snapshot and one cut, with no lock. `PostedBalanceJitOffIT` proves that on PostgreSQL: the setting is `off` during the read and the `EXPLAIN ANALYZE` of that exact statement has no JIT section, while the session itself still JIT-compiles; the setting does not reach the next statement or transaction on the same physical connection, after commit or rollback. The benchmark's JDBC proxy now records only calls that carry SQL. The `SET LOCAL` runs through `getJdbcOperations()`, so "one SQL statement per report page" means one posted-balance statement, plus that `SET`.
+
+One rerun of `PostedBalanceQueryPerformanceIT` (section 2's command; all section 4 assertions passed):
+
+| Item | Value |
+| --- | --- |
+| Code | `origin/main` `50192d3e` plus the uncommitted JIT-1 change (the report's "Commit" line shows `50192d3e`) |
+| Run at (UTC) | 2026-12-30T02:24:36Z; fixture load 42,828 ms |
+| PostgreSQL | 17.12, same settings as section 5 (`jit` on at the server; the adapter turns it off per read) |
+| Database VM | Docker Desktop 29.9.3: 2 CPUs, MemTotal 4011772 kB |
+| Host | same laptop as section 5 (JVM 25.0.3, 12 processors); host disk 96% used (14 GB free) |
+| Load | shared machine. The coordinator reported that up to two other agents might run targeted integration tests at the same time. This is **not** the reference environment |
+
+| Case | Rows | Cold (first call) | min | p50 | p95 | max |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Report read, ALL, current reference | 15000 | 489.6 | 282.3 | 323.9 | 443.6 | 781.3 |
+| Report read, ALL, jit=off (session pool, now the same path) | 15000 | - | 249.6 | 327.0 | 462.6 | 511.5 |
+| Report read, OUTSTANDING | 6760 | - | 179.4 | 216.3 | 283.4 | 463.2 |
+| Report read, one billing month | 3000 | - | 60.9 | 86.4 | 126.4 | 138.1 |
+| Report read, ALL, historical reference | 12000 | - | 188.5 | 213.4 | 266.2 | 350.5 |
+| Ordinary page, limit 100, whole-filter totals | 100 | - | 128.9 | 169.9 | 192.9 | 217.8 |
+| Reminder dueOn page, limit 100 | 100 | - | 41.2 | 46.1 | 61.5 | 75.0 |
+| A debt report, ALL (capture + read + Java mapping) | 15000 | - | 269.4 | 312.4 | 379.4 | 501.7 |
+
+The read while a publisher held the fence took 483.0 ms (not blocked, receipt invisible), against 1,345.6 ms in run 1. The report read with the adapter's default path is now in line with the `jit=off` session row: p95 444 ms against 1,291 ms in run 1 (and 463 ms for the `jit=off` row here). The cold first call fell from 1.4 s to 0.49 s.
+
+The four `EXPLAIN` sections in the generated report still run the captured SQL outside the adapter on a default session, so the "current", "historical" and "ordinary page" plans still show JIT (125–130 functions, 0.99–1.07 s of JIT, execution time about 1.21 s), against 212 ms with `jit=off`. That is the "before" side; the adapter path no longer pays it.
+
+**The three-second budget is still not claimed.** These numbers come from one run on a shared 2 vCPU / 3.8 GiB Docker VM, not the agreed 4 vCPU / 8 GiB reference environment. The reference run on A's machine (section 8) is a separate step, and T141/T142 and AC-S2-F15-008-05 keep their status.
