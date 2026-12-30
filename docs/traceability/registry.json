@@ -7136,7 +7136,7 @@
       "id": "AC-S2-F16-002-01",
       "story_id": "US-S2-F16-002",
       "title": "Historical account changes",
-      "status": "in_progress",
+      "status": "implemented",
       "kind": "functional",
       "basis": "BR",
       "br_ids": [
@@ -58897,6 +58897,19 @@
         "BR-S2-PAY-02"
       ],
       "notes": "PR #255 head 1f52ed2c3036952829424d75dd41ec73ec100f10. Backend CI 52716033079 and listed JUnit verdicts passed."
+    },
+    {
+      "id": "DELIVERY-S2-F16-002-01",
+      "path": "specs/016-s2-invoice-payments/plan-gate.md",
+      "locator": "## Receiving account delivery evidence",
+      "ac_ids": [
+        "AC-S2-F16-002-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04"
+      ],
+      "notes": "PR #274 head ae866fbe88b02fe26726d915d853991bd5e19c46. Backend CI 52723997403 and Failsafe JUnit method verdicts passed."
     }
   ],
   "source_documents": [

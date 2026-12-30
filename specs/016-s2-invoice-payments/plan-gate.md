@@ -70,6 +70,10 @@ The queue returns only Pending claims. It uses the retained student account, rep
 
 [Backend verify for PR #271](https://github.com/phucuwu/DM-HUST/actions/runs/52716199642/job/163152942038) passed on `07b16adac75f06650c67e9c8f2b1a6f2aaad05a1`. It ran 1138 PostgreSQL integration tests with zero failures, errors or skips. The JUnit XML verdicts are PASS for TC-S2-F16-004-05 through TC-S2-F16-004-07. They cover a stable Pending page and two buildings, current Finance role and private evidence, unchanged balances, and live OpenAPI. Together with the passing student claim cases in this run, the queue test verifies the Finance queue step of AC-S2-F16-003-01. The recorded tests-first run before this implementation had exactly the three expected failures.
 
+## Receiving account delivery evidence
+
+The [tests-first PostgreSQL job](https://github.com/phucuwu/DM-HUST/actions/runs/52723920066/job/163178872181) on `d658801428c2fc53f304a1ca0197a3ade245a947` reported two expected absent-route failures among 1,140 cases with zero errors or skips. The [delivery job](https://github.com/phucuwu/DM-HUST/actions/runs/52723997403/job/163178524795) on `ae866fbe88b02fe26726d915d853991bd5e19c46` ran 1,141 integration tests with zero failures, errors or skips. JUnit recorded PASS for both ReceivingInstructionsIT methods, the targeted 020 upgrade and all FinanceMasterActivationIT regressions. T009 and the 020 account work are verified. T012 and T013 also cover student QR and fallback behavior.
+
 ## Student invoice read contract confirmation
 
 On 2026-12-29 the requester reported “đã chốt 2 endpoint, hãy làm tiếp cho tôi” in response to the request to confirm the two student read operations in OpenAPI 0.2.0 at `108805f1`. The recorded scope is `GET /api/me/invoices` and `GET /api/me/invoices/{id}`, including `STUDENT_PAYMENT_OWN_READ`, active approved owner access after checkout, the scoped 404 and the incomplete-source 503. The confirmation was relayed by the requester.
