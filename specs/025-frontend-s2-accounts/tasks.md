@@ -58,7 +58,7 @@ Tests first, named with the AC ID. **Gate**: no code before T001 to T003. One sm
 
 ## Phase 7: Check
 
-- [ ] T024 `npm ci`, `npm run lint`, `npm run build`, `npm run test:ci`
+- [x] T024 `npm ci`, `npm run lint`, `npm run build`, `npm run test:ci`
 - [ ] T025 Walk each page against the backend on `main`; record what email and Google settings did not allow
 - [ ] T026 Both languages and a phone width on every new page
 
