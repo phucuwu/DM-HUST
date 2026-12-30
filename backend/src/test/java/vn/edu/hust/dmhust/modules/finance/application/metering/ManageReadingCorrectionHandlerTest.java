@@ -169,4 +169,49 @@ class ManageReadingCorrectionHandlerTest {
                     .isEqualTo(ReadCorrectionResultScopeHandler.Refusal.TOO_LARGE));
     verifyNoInteractions(guard, meters, readings, origins, writes);
   }
+
+  private ManageReadingCorrectionHandler.Command withRollover(UUID rollover) {
+    var c = command(Set.of(), "21");
+    return new ManageReadingCorrectionHandler.Command(
+        c.actor(),
+        c.requestId(),
+        c.readingId(),
+        c.expectedRevision(),
+        c.observedAt(),
+        c.value(),
+        c.evidenceReference(),
+        c.reason(),
+        c.scope(),
+        c.expectedScopeToken(),
+        rollover);
+  }
+
+  @Test
+  @Tag("AC-S2-F15-002-08")
+  @Tag("AC-S2-F15-002-06")
+  void aReplacementRolloverProofIsBoundIntoTheFingerprintAndCannotBeTheCorrectionEvidence() {
+    TransactionSynchronizationManager.setActualTransactionActive(true);
+    var keys = new ArrayList<FinanceRequest>();
+    when(requests.claim(any()))
+        .thenAnswer(i -> {
+          keys.add(i.getArgument(0));
+          throw new IllegalArgumentException("IDEMPOTENCY_CONFLICT");
+        });
+    var proof = UUID.fromString("00000000-0000-0000-0000-000000000006");
+    for (var c :
+        List.of(
+            command(Set.of(), "21"),
+            withRollover(null),
+            withRollover(proof),
+            withRollover(UUID.fromString("00000000-0000-0000-0000-000000000007"))))
+      assertThatIllegalArgumentException().isThrownBy(() -> handler.correct(c, null));
+    // No proof keeps the fingerprint of a command written before ROLL-1; a named proof changes it.
+    assertThat(keys.get(1).payloadSha256()).isEqualTo(keys.get(0).payloadSha256());
+    assertThat(keys.get(2).payloadSha256()).isNotEqualTo(keys.get(0).payloadSha256());
+    assertThat(keys.get(3).payloadSha256()).isNotEqualTo(keys.get(2).payloadSha256());
+    // The CORRECTION evidence cannot double as the cycle proof.
+    assertThatIllegalArgumentException()
+        .isThrownBy(() -> withRollover(UUID.fromString("00000000-0000-0000-0000-000000000004")));
+    verifyNoInteractions(guard, meters, readings, origins, writes);
+  }
 }
