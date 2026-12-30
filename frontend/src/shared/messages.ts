@@ -140,6 +140,7 @@ export const fieldErrorText = root.fieldErrorText
 export const text = root.text
 export const enrollmentLabel = root.enrollmentLabel
 export const genderLabel = root.genderLabel
+export const accountArea = root.accountArea
 export const accountStatusLabel = root.accountStatusLabel
 export const requestStatusLabel = root.requestStatusLabel
 export const fieldLabel = root.fieldLabel
@@ -167,6 +168,11 @@ export function messageFor(code: string): string {
 export function fieldMessage(code: string): string {
   const d = dictionaries[currentLang]
   return d.fieldErrorText[code] ?? d.housingErrorText[code] ?? d.text.form.fieldInvalid
+}
+
+// The text of a VALIDATION_FAILED detail on the account forms.
+export function accountDetail(code: string): string {
+  return (dictionaries[currentLang].accountArea.details as Record<string, string>)[code] ?? fieldMessage(code)
 }
 
 export const languageName = (lang: Language) => dictionaries[lang].languageName

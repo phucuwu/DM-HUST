@@ -1,4 +1,5 @@
 import { http, HttpResponse, type HttpHandler } from 'msw'
+import { accountHandlers, recoveryHandlers } from './accountHandlers'
 import { applicationHandlers } from './applicationHandlers'
 import { residencyHandlers } from './residencyHandlers'
 import { capacityHistory, MOCK_PASSWORD, occupancy, rentHistory } from './fixtures'
@@ -55,6 +56,7 @@ const accountGates = http.all('/api/*', ({ request }) => {
 })
 
 export const handlers: HttpHandler[] = [
+  ...recoveryHandlers,
   accountGates,
   http.get('/api/auth/csrf', () => {
     document.cookie = `XSRF-TOKEN=${MOCK_CSRF}; path=/`
@@ -154,6 +156,7 @@ export const handlers: HttpHandler[] = [
       return ok({ ...data, entries: data.entries.filter((e) => !building || e.building === building) })
     }),
   ),
+  ...accountHandlers,
   ...profileHandlers,
   ...housingHandlers,
   ...applicationHandlers,

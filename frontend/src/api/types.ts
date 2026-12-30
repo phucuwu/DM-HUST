@@ -52,6 +52,51 @@ export interface AccountSummary {
   classification: Classification
 }
 
+// S2-F25: staff accounts, temporary passwords, building access and Google (S2-F12 contracts).
+export type StaffRole = Exclude<Role, 'STUDENT'>
+
+export interface StaffAccount {
+  accountId: string
+  fullName: string
+  email: string
+  roles: StaffRole[]
+  status: 'ACTIVE' | 'INACTIVE'
+}
+
+export interface TemporaryPassword {
+  temporaryPassword: string
+  expiresAt: string
+}
+
+export type CreatedStaffAccount = StaffAccount & TemporaryPassword
+
+export interface StaffRolesChange {
+  accountId: string
+  roles: StaffRole[]
+  status: 'ACTIVE' | 'INACTIVE'
+  changed: boolean
+}
+
+export interface StaffBuildingAccess {
+  accountId: string
+  fullName: string
+  email: string
+  status: 'ACTIVE' | 'INACTIVE'
+  buildings: { id: string; code: string }[]
+}
+
+export interface StaffBuildingChange {
+  accountId: string
+  buildings: { id: string; code: string }[]
+  changed: boolean
+}
+
+export interface GoogleIdentity {
+  linked: boolean
+  linkedAt: string | null
+  available: boolean
+}
+
 export interface StudentHome {
   profile: { studentId: string | null; fullName: string | null; profileStatus: ProfileStatus | null }
   room: { state: 'UNASSIGNED' }

@@ -1,3 +1,4 @@
+import { accountAreaVi } from './messages.account.vi'
 import type { ProfileStatus, Role } from '../api/types'
 
 // Vietnamese texts (default language). English is in messages.en.ts with the same shape;
@@ -81,7 +82,12 @@ export const errorText: Record<string, string> = {
   NOT_FOUND: 'Bản ghi này không còn tồn tại. Trang đã được tải lại.',
   PROFILE_VERSION_CONFLICT: 'Hồ sơ vừa được thay đổi ở nơi khác. Trang đã được tải lại, hãy làm lại.',
   PROFILE_STATE_CONFLICT: 'Trạng thái hiện tại của hồ sơ không cho phép thao tác này.',
-  LAST_ADMINISTRATOR: 'Không thể vô hiệu hóa quản trị viên cuối cùng.',
+  LAST_ADMINISTRATOR: 'Phải còn ít nhất một quản trị viên đang hoạt động.',
+  LINK_UNUSABLE: 'Liên kết này không dùng được nữa.',
+  GOOGLE_NOT_CONFIGURED: 'Đăng nhập bằng Google hiện chưa dùng được.',
+  GOOGLE_ALREADY_LINKED: 'Tài khoản của bạn đã liên kết với một tài khoản Google.',
+  SELF_ASSIGNMENT: 'Bạn không tự đổi tòa nhà của mình được. Hãy nhờ một cán bộ quản lý lưu trú khác.',
+  NOT_ACCOMMODATION_STAFF: 'Tài khoản này không còn là cán bộ quản lý lưu trú. Danh sách đã được tải lại.',
   STUDENT_ID_TAKEN: 'Mã sinh viên này đã được dùng.',
   CORRECTION_REQUEST_ALREADY_OPEN: 'Bạn đang có một yêu cầu sửa chờ xử lý.',
   CORRECTION_REQUEST_STATE_CONFLICT: 'Yêu cầu sửa này đã được xử lý.',
@@ -391,10 +397,6 @@ export const pages = {
     resetPassword: 'Đặt lại mật khẩu',
     resetTitle: 'Đặt lại mật khẩu?',
     resetDetail: 'Hệ thống tạo một mật khẩu tạm và đăng xuất sinh viên khỏi mọi thiết bị.',
-    tempPasswordTitle: 'Mật khẩu tạm',
-    tempPasswordNote: 'Mật khẩu này chỉ hiện một lần. Hãy đưa cho sinh viên; sinh viên phải đổi mật khẩu ở lần đăng nhập tới.',
-    copy: 'Sao chép',
-    copied: 'Đã sao chép',
     resetOwn: 'Quản trị viên không tự đặt lại mật khẩu của mình. Hãy dùng chức năng đổi mật khẩu.',
   },
 }
@@ -989,6 +991,7 @@ export const vi = {
   errorText,
   fieldErrorText,
   genericError,
+  accountArea: accountAreaVi,
   text,
   enrollmentLabel,
   genderLabel,

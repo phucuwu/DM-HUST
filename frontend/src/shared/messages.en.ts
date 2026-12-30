@@ -1,4 +1,5 @@
 import type { Dictionary } from './messages'
+import { accountAreaEn } from './messages.account.en'
 
 // English texts (S1-F11). Same keys as messages.vi.ts; `tsc` fails when one is missing.
 export const en: Dictionary = {
@@ -77,7 +78,12 @@ export const en: Dictionary = {
     NOT_FOUND: 'This record no longer exists. The page was reloaded.',
     PROFILE_VERSION_CONFLICT: 'The profile was just changed elsewhere. The page was reloaded; please try again.',
     PROFILE_STATE_CONFLICT: 'The current status of the profile does not allow this.',
-    LAST_ADMINISTRATOR: 'The last administrator cannot be deactivated.',
+    LAST_ADMINISTRATOR: 'At least one active administrator must remain.',
+    LINK_UNUSABLE: 'This link can no longer be used.',
+    GOOGLE_NOT_CONFIGURED: 'Google sign-in is not available right now.',
+    GOOGLE_ALREADY_LINKED: 'Your account is already linked to a Google account.',
+    SELF_ASSIGNMENT: 'You cannot change your own buildings. Ask another Accommodation Staff member.',
+    NOT_ACCOMMODATION_STAFF: 'This account is no longer Accommodation Staff. The list was reloaded.',
     STUDENT_ID_TAKEN: 'This Student ID is already used.',
     CORRECTION_REQUEST_ALREADY_OPEN: 'You already have a correction request waiting.',
     CORRECTION_REQUEST_STATE_CONFLICT: 'This correction request was already handled.',
@@ -91,6 +97,7 @@ export const en: Dictionary = {
     UNSUPPORTED_TYPE: 'Only PDF, JPG or PNG files are accepted.',
   },
   genericError: 'Something went wrong. Please try again.',
+  accountArea: accountAreaEn,
   text: {
     brand: 'HUST Dormitory',
     appTitle: 'HUST Dormitory',
@@ -373,10 +380,6 @@ export const en: Dictionary = {
       resetPassword: 'Reset password',
       resetTitle: 'Reset password?',
       resetDetail: 'The system creates a temporary password and signs the student out of every device.',
-      tempPasswordTitle: 'Temporary password',
-      tempPasswordNote: 'This password is shown only once. Give it to the student, who must change it at the next sign-in.',
-      copy: 'Copy',
-      copied: 'Copied',
       resetOwn: 'Administrators cannot reset their own password here. Use change password instead.',
     },
   },

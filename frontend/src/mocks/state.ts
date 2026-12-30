@@ -1,4 +1,5 @@
 import { accounts, type MockAccount } from './fixtures'
+import { resetAccountData } from './accounts'
 import { resetApplications } from './applications'
 import { resetHousing } from './housing'
 import { resetProfiles } from './profiles'
@@ -34,6 +35,7 @@ export function resetMockState() {
     Object.assign(account.me, copy.me)
     if (account.home && copy.home) Object.assign(account.home, copy.home)
   })
+  resetAccountData()
   resetProfiles()
   resetHousing()
   resetApplications()

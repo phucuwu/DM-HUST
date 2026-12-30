@@ -10,10 +10,10 @@ Tests first, named with the AC ID. **Gate**: no code before T001 to T003. One sm
 
 ## Phase 1: Foundation and the reason on student actions (US-008)
 
-- [ ] T004 Types [S], error codes [S] and their vi and en texts [S]
-- [ ] T005 [P] `mocks/accounts.ts`, `mocks/accountHandlers.ts` [S], registered in `mocks/handlers.ts` [S]; `mocks/profileHandlers.ts` requires the reason
-- [ ] T006 Test AC-S2-F25-008-02 in `features/students/students.test.tsx`; update the existing S1-F08 tests that send no reason
-- [ ] T007 Reason field and `expiresAt` in `features/students/api.ts` and `StudentPage.tsx`
+- [x] T004 Types [S], error codes [S] and their vi and en texts [S]
+- [x] T005 [P] `mocks/accounts.ts`, `mocks/accountHandlers.ts` [S], registered in `mocks/handlers.ts` [S]; `mocks/profileHandlers.ts` requires the reason
+- [x] T006 Test AC-S2-F25-008-02 in `features/students/students.test.tsx`; update the existing S1-F08 tests that send no reason
+- [x] T007 Reason field and `expiresAt` in `features/students/api.ts` and `StudentPage.tsx`
 
 ## Phase 2: US-001 and US-002 Recovery
 
