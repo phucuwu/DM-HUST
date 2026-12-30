@@ -45,6 +45,7 @@ import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWri
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWriteRepository.Outcome;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWriteRepository.Posting;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWriteRepository.Stream;
+import vn.edu.hust.dmhust.modules.finance.support.PaymentActionTestRows;
 import vn.edu.hust.dmhust.platform.scheduling.SingleRunJobs;
 
 /**
@@ -234,6 +235,7 @@ class RealReadinessClearanceIT extends ResidencyIT {
             () -> {
               lockAccount();
               receipts.apply(confirm(march, 100), (receipt, revision) -> {});
+              PaymentActionTestRows.mirrorLedger(jdbc, march);
             },
             () -> {
               clearances.evaluate(student);
@@ -432,6 +434,7 @@ class RealReadinessClearanceIT extends ResidencyIT {
     inTransaction(() -> {
       lockAccount();
       receipts.apply(confirm(invoice, amount), (receipt, revision) -> {});
+      PaymentActionTestRows.mirrorLedger(jdbc, invoice);
     });
   }
 
@@ -533,6 +536,8 @@ class RealReadinessClearanceIT extends ResidencyIT {
                 "INVOICE",
                 invoice.toString())),
         POSTED);
+    // P-6: a RECEIPT row needs its payment action, or the invoice reads as INCONSISTENT.
+    if (kind == Kind.RECEIPT) PaymentActionTestRows.mirrorLedger(jdbc, invoice);
   }
 
   private void inTransaction(Runnable work) {

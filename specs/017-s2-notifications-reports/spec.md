@@ -1,6 +1,6 @@
 # S2-F17 — Application and invoice notifications with debt reports (backend)
 
-**Feature branch** `docs/s2-f17-spec` · **Created** 2026-12-06 · **Revised** 2026-12-25 (revision 7: reminder ACs 004-01 to 004-04 closed after PR #169) · **Feature directory** `specs/017-s2-notifications-reports/` · **Status** ACCEPTED by the PO; per the registry on 2026-12-25: 30 ACs `implemented`, 9 `in_progress` (008-06 since T043, 2026-12-25) and 2 `blocked`. Wave 1's 16 ACs passed in CI on PRs #119, #125 to #127 and #132
+**Feature branch** `docs/s2-f17-spec` · **Created** 2026-12-06 · **Revised** 2026-12-30 (revision 9: real producer feeds and record 34; 001-02 to 001-04, 001-06, 005-03, 006-01 and 008-04 closed by tasks T130 to T141) · **Feature directory** `specs/017-s2-notifications-reports/` · **Status** ACCEPTED by the PO; per the registry on 2026-12-30: 37 ACs `implemented` and 4 `in_progress` (001-01, 001-05, 002-04, 008-06); record 34 resolved OPEN-11, allowed `notification → student.contract` and linked a move's notice to its transfer event. Wave 1's 16 ACs passed in CI on PRs #119, #125 to #127 and #132
 
 **Input**: WBS 2.08, "Implement application and invoice notifications with debt reports", as refined by the Notifications and Debt Reports BSP v0.2. This assignment covers the backend only.
 
@@ -318,7 +318,7 @@ Given failure entries, when staff list or retry them, then every Active Finance 
 - **Basis:** DECISION · **BR:** none · **Kind:** security
 - **Approval:** [DEC18] `### PO-1 accepted acceptance criteria`
 - **Basis note:** The accommodation scope uses the scope checks of [DEC3] L-9 (proposal P-06).
-- **Blocked by:** OPEN-11 (also depends on OPEN-01, OPEN-03)
+- **Blocked by:** OPEN-11, resolved by record 34 ("all") on 2026-12-30 (also depends on OPEN-01, OPEN-03)
 - **Sources:** [MATRIX] `| Handle failed business-notice delivery for the owning team's records |` · [MATRIX] `Historical record access and notice links recheck current permissions; owning-team queues preserve the source process's scope.`
 
 #### AC-S2-F17-005-04 · Retry the same delivery, never a new notice · `implemented`
@@ -489,7 +489,7 @@ Given an Accommodation Staff member, when they review accommodation audit histor
 
 - **Basis:** DECISION · **BR:** none · **Kind:** security
 - **Approval:** [DEC18] `### PO-1 accepted acceptance criteria`
-- **Blocked by:** OPEN-11 (also depends on OPEN-01, OPEN-03)
+- **Blocked by:** OPEN-11, resolved by record 34 ("all") on 2026-12-30 (also depends on OPEN-01, OPEN-03)
 - **Sources:** [MATRIX] `| Review accommodation audit history within source-process scope |` · [DEC3] `| L-9 |` · [ALLOC] `#### AC-S2-F14-009-06 · Answer 2.08's scope check for accommodation audit entries`
 
 #### AC-S2-F17-008-05 · Keep credentials, receipts and profile files out of the audit view · `implemented`
@@ -660,14 +660,14 @@ No Sprint 1 ID, status or wording changes. US-S1-F03-010 (notice of administrato
 | --- | --- | --- | --- | --- |
 | OPEN-01 | Permission catalog: operations for own notices and preference, debt report view and export, accommodation audit review, and both failure queues. Of these, the lead's catalog change holds only `FINANCE_AUDIT_READ` | Lead + A + PO | DECIDED: five operations agreed by the lead, grant confirmed by the PO; student access by role plus ownership ([DEC17] L-1). DELIVERED: the five operations and their grants are in the catalog with wave 1 (the notices re-apply after PR #60), next to the lead's `FINANCE_AUDIT_READ` | 002-01, 003-03, 005-02, 005-03, 006-01, 007-01, 007-02, 008-01, 008-03, 008-04, 010-01 |
 | OPEN-02 | Email transport: provider, sender, secret holder (shared with S2-F12 OPEN-02) | Lead, operations | PARTLY DECIDED: the 2.03 channel and sender ([DEC17] L-2); provider, sender address, secret holder and daily limit open | 003-01, 005-01, 005-02, 005-04 |
-| OPEN-03 | Producer contracts N-01 to N-05 and N-08: shapes, owners, delivery dates. 2.08 can be completed only after B, C and D publish them | A + B + C + D + lead | AGREED in shape ([DEC17] X-1 to X-5); not delivered. C and the X-5 lists are announced for 2026-12-07; B's date, D's draft date and 2.04's scope rule open | US-001, 002-04, 004-01 to 004-03, 005-03, 006-01 to 006-03, 006-05, 006-06, 008-04 |
+| OPEN-03 | Producer contracts N-01 to N-05 and N-08: shapes, owners, delivery dates. 2.08 can be completed only after B, C and D publish them | A + B + C + D + lead | AGREED in shape ([DEC17] X-1 to X-5). **Update 2026-12-30:** delivered on `main` for B (`ApplicationOutcomeFeedAdapter`), C (`FinancialOutcomeFeedAdapter`, issuance, adjustments, receipt postings) and D (`AccommodationOutcomeFeedAdapter`, written by A under record 22 D-2). Still open: a producer of `PAYMENT_CLAIM_REJECTED` (C-F16), and student endpoints for the Finance link targets (002-04) | US-001, 002-04, 004-01 to 004-03, 005-03, 006-01 to 006-03, 006-05, 006-06, 008-04 |
 | OPEN-04 | Scheduler for reminders, retries and cleanup: placement, single-run guarantee across instances | Lead, architect | DECIDED: platform scheduler under an advisory lock, built by A ([DEC17] L-3); not delivered | 004-01, 004-02, 004-04, 005-01, 009-01 |
 | OPEN-05 | Estimate and timing: 2 points in week 13 for this scope, after B, C and D publish their outcomes | Lead | PARTLY DECIDED: two waves ([DEC17] L-4); the new estimate is open | — |
 | OPEN-06 | Design gate G2 and G6 for notices, deliveries, preferences, failure entries and feed positions | Architect | RESOLVED for wave 1: G2 PASS, G6 PASS for N1 and P1 ([DEC19] AR-2 to AR-4). Wave 2: direction PASS (AR-7); G6 for N2 before its first changeset | all schema |
 | OPEN-07 | Register BR-S2-NOT-01 and 02; the checker accepts S2 IDs once PR #45 merges | BR owner, lead | DECIDED: A registers them as `draft` after PR #45, the BR owner confirms ([DEC17] L-6) | — |
 | OPEN-08 | Frontend handoff for the inbox, preference, report, CSV, audit review and failure queues | Frontend lead | DECIDED: one frontend developer, after the whole Sprint 2 backend ([DEC17] L-5) | — |
 | OPEN-09 | Acceptance of this specification and its ACs, and of proposals P-01 to P-08 | PO | RESOLVED: all accepted ([DEC18] PO-1, PO-2) | — |
-| OPEN-11 | 2.04's scope rule for accommodation audit entries and failure-queue entries: by the application's building, by intake, or all ([DEC17] X-4) | B | OPEN | 005-03, 008-04 |
+| OPEN-11 | 2.04's scope rule for accommodation audit entries and failure-queue entries: by the application's building, by intake, or all ([DEC17] X-4) | B | RESOLVED 2026-12-30 by record 34 (`backend/docs/reviews/sprint2/34-approval-record-s2-f17.md`): "all". Every Accommodation Staff member sees every 2.04 entry of an existing record, as B's `ApplicationAuditScopeAdapter` does (F13-BA-01); record 22 B-2's building rule is superseded | 005-03, 008-04 |
 | OPEN-10 | Archival and disposal of financial records and audit history after their retention | Lead, BA | Out of Sprint 2 ([NOT] §2.5 defers it to technical refinement) | — |
 
 ## Handoff and gap list (outside this assignment)

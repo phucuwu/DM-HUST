@@ -18,6 +18,7 @@ import vn.edu.hust.dmhust.modules.finance.contract.*;
 import vn.edu.hust.dmhust.modules.finance.domain.FinanceEvidence;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWriteRepository.*;
 import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.*;
+import vn.edu.hust.dmhust.modules.finance.support.PaymentActionTestRows;
 import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
 import vn.edu.hust.dmhust.support.SharedPostgres;
 
@@ -505,6 +506,7 @@ class PostedBalanceQueryIT {
                       List.of(posting(f, invoice, Kind.RECEIPT, -100, UUID.randomUUID())),
                       List.of(),
                       LATE);
+                  PaymentActionTestRows.mirrorLedger(f.jdbc, invoice);
                   held.countDown();
                   try {
                     if (!release.await(15, TimeUnit.SECONDS))
@@ -706,8 +708,10 @@ class PostedBalanceQueryIT {
       Fixture f, UUID invoice, Kind kind, long amount, UUID source, Instant when) {
     return f.tx.execute(s -> {
       lock(f, invoice);
-      return f.publisher.publish(
-          List.of(posting(f, invoice, kind, amount, source)), List.of(), when);
+      var published =
+          f.publisher.publish(List.of(posting(f, invoice, kind, amount, source)), List.of(), when);
+      PaymentActionTestRows.mirrorLedger(f.jdbc, invoice);
+      return published;
     });
   }
 

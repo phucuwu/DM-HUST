@@ -28,7 +28,11 @@ import vn.edu.hust.dmhust.modules.finance.contract.ReceiptPostingCommand.Trusted
 import vn.edu.hust.dmhust.modules.finance.domain.*;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.*;
 import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.MonthResultWriteRepositoryAdapter;
+import vn.edu.hust.dmhust.modules.finance.support.PaymentActionTestRows;
 import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
+import vn.edu.hust.dmhust.modules.notification.application.notice.ManageNoticeHandler;
+import vn.edu.hust.dmhust.modules.notification.domain.NoticeSource;
+import vn.edu.hust.dmhust.modules.notification.support.FeedPositionPin;
 import vn.edu.hust.dmhust.platform.error.DomainException;
 import vn.edu.hust.dmhust.support.*;
 
@@ -64,6 +68,8 @@ class ReceiptPostingIT {
   @Autowired EvidenceWriteRepository evidence;
   @Autowired SourceCorrectionWriteRepository origins;
   @Autowired PostedBalanceReadRepository balances;
+  @Autowired FinancialOutcomeFeed financialFeed;
+  @Autowired ManageNoticeHandler notices;
 
   private UUID actor;
   private Instant base;
@@ -154,6 +160,83 @@ class ReceiptPostingIT {
     assertThat(values.get("action").asText()).isEqualTo("MOVE");
     assertThat(values.get("amountVnd").asText()).isEqualTo("300");
     assertThat(values.get("correctsActionId").asText()).isEqualTo(confirm.actionId().toString());
+  }
+
+  @Test
+  @Tag("AC-S2-F17-001-01")
+  @Tag("AC-S2-F17-001-02")
+  @Tag("AC-S2-F17-001-04")
+  @Tag("AC-S2-F17-001-06")
+  void issuedConfirmedAndCorrectedPostingsReachTheirOwnersOnceInC2sOrder() {
+    long head =
+        jdbc.queryForObject(
+            "SELECT last_notice_position FROM finance_publication_fence WHERE id=1", Long.class);
+    try (var pin = FeedPositionPin.at(jdbc, NoticeSource.FINANCE, head)) {
+      // 2.08 is stopped while C's real issuance and receipt postings commit
+      var a = issued(student(), DECEMBER, 600);
+      var b = issued(student(), DECEMBER, 700);
+      var receipt = UUID.randomUUID();
+      var lock = new RecordingLock();
+      var confirm = confirm(receipt, a.invoice(), 600);
+      post(confirm, lock);
+      var reverse = reverse(receipt, confirm.actionId(), a.invoice(), 200);
+      post(reverse, lock);
+      var move = move(receipt, confirm.actionId(), a.invoice(), b.invoice(), 300);
+      post(move, lock);
+      List<String> fed =
+          financialFeed.readAfter(head, 200).events().stream()
+              .map(vn.edu.hust.dmhust.modules.finance.contract.OutcomeEvent::eventId)
+              .toList();
+
+      // it resumes, one outcome per poll
+      List<String> appeared = new ArrayList<>();
+      while (notices.poll(NoticeSource.FINANCE, 1) > 0) {
+        for (String id : financeNoticeEvents(head)) {
+          if (!appeared.contains(id)) appeared.add(id);
+        }
+      }
+
+      assertThat(fed).hasSize(6);
+      assertThat(appeared).as("in C's order, each once").containsExactlyElementsOf(fed);
+      assertThat(pin.position()).isEqualTo(head + 6);
+      // a correction is a new notice on the correcting action; the earlier notices stay
+      assertThat(financeNotices(a.student()))
+          .containsExactly(
+              "INVOICE_ISSUED|INVOICE|" + a.invoice(),
+              "PAYMENT_CLAIM_CONFIRMED|PAYMENT_ACTION|" + confirm.actionId(),
+              "PAYMENT_POSTING_CORRECTED|PAYMENT_ACTION|" + reverse.actionId(),
+              "PAYMENT_POSTING_CORRECTED|PAYMENT_ACTION|" + move.actionId());
+      assertThat(financeNotices(b.student()))
+          .containsExactly(
+              "INVOICE_ISSUED|INVOICE|" + b.invoice(),
+              "PAYMENT_POSTING_CORRECTED|PAYMENT_ACTION|" + move.actionId());
+
+      // read again, as after a crash before the position was saved: still one notice each
+      pin.rewindTo(head);
+      while (notices.poll(NoticeSource.FINANCE, 4) > 0) {
+        // read everything again
+      }
+      assertThat(financeNoticeEvents(head)).hasSize(6);
+    }
+  }
+
+  private List<String> financeNoticeEvents(long head) {
+    return jdbc.queryForList(
+        "SELECT n.source_event_id FROM notice n JOIN finance_outcome o"
+            + " ON o.event_id::text = n.source_event_id AND o.stream = 'NOTICE'"
+            + " WHERE n.source = 'FINANCE' AND o.position > ? ORDER BY o.position",
+        String.class,
+        head);
+  }
+
+  private List<String> financeNotices(UUID student) {
+    return jdbc.queryForList(
+        "SELECT n.kind || '|' || n.record_type || '|' || n.record_ref FROM notice n"
+            + " JOIN finance_outcome o ON o.event_id::text = n.source_event_id"
+            + " AND o.stream = 'NOTICE'"
+            + " WHERE n.source = 'FINANCE' AND n.recipient_account_id = ? ORDER BY o.position",
+        String.class,
+        student);
   }
 
   @Test
@@ -425,8 +508,23 @@ class ReceiptPostingIT {
         result.ledgerRevision());
   }
 
+  /**
+   * Posts in one transaction and, when the simulated F16 lock ran (not a replay), records the F16
+   * action row that the posted balance reconciles with (P-6, record 31).
+   */
   private PostingResult post(ReceiptPostingCommand command, ReceiptLock lock) {
-    return tx.execute(s -> posting.apply(command, lock));
+    return tx.execute(s -> {
+      var locked = new boolean[1];
+      var result =
+          posting.apply(
+              command,
+              (receipt, revision) -> {
+                lock.lockAndRecheck(receipt, revision);
+                locked[0] = true;
+              });
+      if (locked[0]) PaymentActionTestRows.record(jdbc, command, result);
+      return result;
+    });
   }
 
   private void refused(ReceiptPostingCommand command, String code) {
