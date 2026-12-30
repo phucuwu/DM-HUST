@@ -6,6 +6,7 @@ import { APP_REJECTED, APP_SUBMITTED, INTAKE_OPEN } from '../mocks/applications'
 import { BUILDING_B5, ROOM_B5_305, TYPE_8 } from '../mocks/housing'
 import { addResidencyDemo, RESERVED_AN, RESERVED_THAO } from '../mocks/residency'
 import { addNoticesDemo } from '../mocks/notices'
+import { addPaymentsDemo, INVOICE_OPEN } from '../mocks/payments'
 import { signInAs } from '../mocks/state'
 import { renderApp } from './renderApp'
 
@@ -87,6 +88,11 @@ const ROUTES: [string, string, string | null][] = [
   ['S2-F27', `/tai-chinh/chi-so/${READING}`, FINANCE],
   ['S2-F27', '/tai-chinh/hoa-don', FINANCE],
   ['S2-F27', `/tai-chinh/hoa-don/${INVOICE}`, FINANCE],
+  ['S2-F28', '/hoa-don', STUDENT],
+  ['S2-F28', `/hoa-don/${INVOICE_OPEN}`, STUDENT],
+  ['S2-F28', '/tai-chinh/thanh-toan', FINANCE],
+  ['S2-F28', '/tai-chinh/giao-dich', FINANCE],
+  ['S2-F28', '/tai-chinh/tai-khoan-nhan', FINANCE],
 ]
 
 async function violations(root: Element) {
@@ -104,6 +110,7 @@ describe('US-S3-F20-005 accessible pages', () => {
     if (id === 'S2-F24') addResidencyDemo()
     if (id === 'S2-F26') addNoticesDemo()
     if (id === 'S2-F27') addFinanceData()
+    if (id === 'S2-F28') addPaymentsDemo()
     if (account) signInAs(account)
     const { container } = renderApp(path)
     await screen.findByRole('heading', { level: 1 }, { timeout: 5000 })

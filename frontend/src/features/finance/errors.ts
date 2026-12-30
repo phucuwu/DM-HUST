@@ -8,5 +8,7 @@ export function isRetryable(cause: unknown): boolean {
 
 export function refusalText(cause: unknown): string {
   if (!isApiError(cause)) return messageFor(ErrorCode.UNKNOWN)
+  // This one says itself that nothing was recorded.
+  if (cause.code === ErrorCode.PAYMENT_POSTING_UNAVAILABLE) return messageFor(cause.code)
   return cause.status === 0 || cause.status >= 500 ? finance.lost : messageFor(cause.code)
 }
