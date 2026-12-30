@@ -18,6 +18,14 @@ function caller() {
 const has = (roles: Role[], role: Role) => roles.includes(role)
 const csrfOk = (r: Request) => r.headers.get('X-XSRF-TOKEN') === CSRF
 
+// The backend refuses these account actions without a reason of 1 to 500 characters.
+export async function reasonProblem(request: Request) {
+  const body = (await request.json().catch(() => null)) as { reason?: string } | null
+  const reason = body?.reason?.trim()
+  if (!reason) return fail(400, 'VALIDATION_FAILED', [{ field: 'reason', code: 'REQUIRED', message: 'x' }])
+  return reason.length > 500 ? fail(400, 'VALIDATION_FAILED', [{ field: 'reason', code: 'TOO_LONG', message: 'x' }]) : null
+}
+
 function paginate<T>(items: T[], url: URL) {
   const page = Number(url.searchParams.get('page') ?? 0)
   const size = Number(url.searchParams.get('size') ?? 20)
@@ -118,7 +126,7 @@ export const profileHandlers: HttpHandler[] = [
   http.get('/api/student-profiles', ({ request }) => {
     const me = caller()
     if (!me) return fail(401, 'AUTH_REQUIRED')
-    if (!has(me.me.roles, 'HOUSING_MANAGER')) return fail(403, 'FORBIDDEN')
+    if (!has(me.me.roles, 'ACCOMMODATION_STAFF')) return fail(403, 'FORBIDDEN')
     const pending = [...students.values()]
       .filter((s) => s.profile?.status === 'PENDING' && s.accountStatus === 'ACTIVE')
       .map((s) => s.profile!)
@@ -131,7 +139,7 @@ export const profileHandlers: HttpHandler[] = [
       if (!csrfOk(request)) return fail(403, 'CSRF_INVALID')
       const me = caller()
       if (!me) return fail(401, 'AUTH_REQUIRED')
-      if (!has(me.me.roles, 'HOUSING_MANAGER')) return fail(403, 'FORBIDDEN')
+      if (!has(me.me.roles, 'ACCOMMODATION_STAFF')) return fail(403, 'FORBIDDEN')
       const body = (await request.json()) as { version: number; reason?: string }
       const profile = students.get(String(params.accountId))?.profile
       if (!profile) return fail(404, 'NOT_FOUND')
@@ -144,7 +152,7 @@ export const profileHandlers: HttpHandler[] = [
       syncMe(profile)
       addHistory(profile.accountId, {
         event: action === 'approve' ? 'PROFILE_APPROVED' : 'PROFILE_REJECTED',
-        actorRole: 'HOUSING_MANAGER',
+        actorRole: 'ACCOMMODATION_STAFF',
         changes: [],
         reason: profile.rejectionReason,
       })
@@ -303,13 +311,15 @@ export const profileHandlers: HttpHandler[] = [
   }),
 
   ...(['deactivate', 'reactivate'] as const).map((action) =>
-    http.post(`/api/accounts/:accountId/${action}`, ({ request, params }) => {
+    http.post(`/api/accounts/:accountId/${action}`, async ({ request, params }) => {
       if (!csrfOk(request)) return fail(403, 'CSRF_INVALID')
       const me = caller()
       if (!me) return fail(401, 'AUTH_REQUIRED')
       if (!has(me.me.roles, 'SYSTEM_ADMINISTRATOR')) return fail(403, 'FORBIDDEN')
       const s = students.get(String(params.accountId))
       if (!s) return fail(404, 'NOT_FOUND')
+      const invalid = await reasonProblem(request)
+      if (invalid) return invalid
       const next = action === 'deactivate' ? 'INACTIVE' : 'ACTIVE'
       const changed = s.accountStatus !== next
       s.accountStatus = next
@@ -317,16 +327,18 @@ export const profileHandlers: HttpHandler[] = [
     }),
   ),
 
-  http.post('/api/accounts/:accountId/password-reset', ({ request, params }) => {
+  http.post('/api/accounts/:accountId/password-reset', async ({ request, params }) => {
     if (!csrfOk(request)) return fail(403, 'CSRF_INVALID')
     const me = caller()
     if (!me) return fail(401, 'AUTH_REQUIRED')
     if (!has(me.me.roles, 'SYSTEM_ADMINISTRATOR') || me.me.accountId === params.accountId) return fail(403, 'FORBIDDEN')
     const target = findById(String(params.accountId))
     if (!target) return fail(404, 'NOT_FOUND')
+    const invalid = await reasonProblem(request)
+    if (invalid) return invalid
     target.me.mustChangePassword = true
     return HttpResponse.json(
-      { success: true, data: { temporaryPassword: 'Tm7#kQ2v9Lx4Pz8w' }, message: null },
+      { success: true, data: { temporaryPassword: 'Tm7#kQ2v9Lx4Pz8w', expiresAt: '2027-01-01T10:00:00+07:00' }, message: null },
       { headers: { 'Cache-Control': 'no-store' } },
     )
   }),

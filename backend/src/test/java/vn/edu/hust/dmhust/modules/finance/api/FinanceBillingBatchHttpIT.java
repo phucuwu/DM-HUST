@@ -441,6 +441,7 @@ class FinanceBillingBatchHttpIT extends ResidencyIT {
 
   @Test
   @Tag("AC-S2-F15-006-02")
+  @Tag("AC-S2-F15-005-03")
   void oneIncompleteCaseBlocksTheWholeSelectedBatchWithItsExceptionDetails() throws Exception {
     var lived = live(twin(false), twin(true));
     UUID complete = studentOf(lived.get(0));
@@ -547,6 +548,7 @@ class FinanceBillingBatchHttpIT extends ResidencyIT {
 
   @Test
   @Tag("AC-S2-F15-006-04")
+  @Tag("AC-S2-F15-007-05")
   void aCompleteZeroMonthIsRetainedAsNoChargeWithoutAnInvoiceAndFoundAgainByARerun()
       throws Exception {
     // Allocated in a metered room but never arrived: no billed night, so no utility either.

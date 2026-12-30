@@ -10,8 +10,13 @@ import org.springframework.jdbc.core.JdbcTemplate;
  */
 public final class LockWaits {
 
-  /** How long a test waits for the waiter to appear. */
-  public static final Duration MAX_WAIT = Duration.ofSeconds(2);
+  /**
+   * How long a test waits for the waiter to appear. The bound covers the time the waiting session
+   * needs to reach its lock, which grows under a loaded full check (S3-F20 DEF-02); it does not
+   * lengthen any lock wait: the test releases the lock as soon as the waiter is seen, well inside
+   * {@code lock_timeout}.
+   */
+  public static final Duration MAX_WAIT = Duration.ofSeconds(30);
 
   private LockWaits() {}
 

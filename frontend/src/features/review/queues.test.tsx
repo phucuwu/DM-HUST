@@ -17,7 +17,7 @@ function captureBody(path: RegExp) {
 }
 
 async function openPending() {
-  signInAs('ha.pt@ktx.hust.edu.vn')
+  signInAs('huy.dq@ktx.hust.edu.vn')
   renderApp('/duyet-ho-so')
   const user = userEvent.setup()
   await user.click(await screen.findByRole('button', { name: /Trần Thị Mai/ }))
@@ -27,7 +27,7 @@ async function openPending() {
 // The mobile menu is also a dialog; the confirm dialog is the one with aria-modal and a title.
 const dialog = () => screen.getAllByRole('dialog').find((d) => d.hasAttribute('aria-labelledby'))!
 
-describe('US-S1-F07-005 Housing Manager review', () => {
+describe('US-S1-F07-005 Accommodation Staff review', () => {
   it('AC-S1-F07-005-01 lists pending profiles and opens one with every field', async () => {
     await openPending()
     expect(screen.getByText('Quản trị Kinh doanh')).toBeInTheDocument()
@@ -35,8 +35,8 @@ describe('US-S1-F07-005 Housing Manager review', () => {
     expect(screen.getAllByRole('link', { name: 'Duyệt hồ sơ' }).length).toBeGreaterThan(0)
   })
 
-  it('AC-S1-F07-005-01 is closed to other roles', async () => {
-    signInAs('long.bd@ktx.hust.edu.vn')
+  it.each(['long.bd@ktx.hust.edu.vn', 'ha.pt@ktx.hust.edu.vn'])('AC-S1-F07-005-01 is closed to other roles: %s', async (email) => {
+    signInAs(email)
     renderApp('/duyet-ho-so')
     expect(await screen.findByText('Bạn không có quyền xem trang này')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Duyệt hồ sơ' })).not.toBeInTheDocument()

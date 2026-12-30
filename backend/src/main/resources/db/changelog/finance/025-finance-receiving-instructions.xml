@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TRACE: US-S2-F16-002 AC-S2-F16-002-01 BR-AUTH-03 BR-AUTH-04 -->
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+ xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+ xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+  <changeSet id="finance-create-receiving-account" author="dms-finance">
+    <sql>
+      CREATE TABLE finance_receiving_account (
+        id uuid PRIMARY KEY,
+        bank text COLLATE "C" NOT NULL CHECK (length(btrim(bank)) &gt; 0),
+        account_number text COLLATE "C" NOT NULL CHECK (length(btrim(account_number)) &gt; 0),
+        CONSTRAINT uq_finance_receiving_account_bank_number UNIQUE (bank, account_number)
+      )
+    </sql>
+  </changeSet>
+  <changeSet id="finance-create-receiving-instruction-version" author="dms-finance">
+    <sql>
+      CREATE TABLE finance_receiving_instruction_version (
+        id uuid PRIMARY KEY,
+        account_id uuid NOT NULL REFERENCES finance_receiving_account(id),
+        beneficiary text NOT NULL CHECK (length(btrim(beneficiary)) &gt; 0),
+        effective_from timestamptz(6) NOT NULL UNIQUE,
+        reason text NOT NULL CHECK (length(btrim(reason)) &gt; 0),
+        recorded_by uuid NOT NULL REFERENCES user_account(id),
+        recorded_at timestamptz(6) NOT NULL
+      )
+    </sql>
+  </changeSet>
+  <changeSet id="finance-immutable-receiving-account" author="dms-finance">
+    <sql>CREATE TRIGGER immutable_finance_receiving_account BEFORE UPDATE OR DELETE ON finance_receiving_account FOR EACH ROW EXECUTE FUNCTION finance_reject_history_change()</sql>
+  </changeSet>
+  <changeSet id="finance-immutable-receiving-instruction-version" author="dms-finance">
+    <sql>CREATE TRIGGER immutable_finance_receiving_instruction_version BEFORE UPDATE OR DELETE ON finance_receiving_instruction_version FOR EACH ROW EXECUTE FUNCTION finance_reject_history_change()</sql>
+  </changeSet>
+</databaseChangeLog>

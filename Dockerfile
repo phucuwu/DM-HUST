@@ -46,6 +46,13 @@ COPY --from=frontend /build/dist/ /app/site/
 COPY --from=proxy /usr/bin/caddy /usr/local/bin/caddy
 COPY --chmod=755 deploy/railway/entrypoint.sh /app/entrypoint.sh
 COPY deploy/railway/Caddyfile /app/Caddyfile
+# TRACE: US-S3-F23-001 AC-S3-F23-001-02 (specs/023-s3-staging-deploy/contracts/deployment-pipeline.md)
+# The commit this image was built from, served at /version.json so a deploy can prove what runs.
+# Only a 40-hex SHA or "unknown" (local builds) is accepted, so the file is always valid JSON.
+ARG DMS_BUILD_SHA=unknown
+LABEL org.opencontainers.image.revision=$DMS_BUILD_SHA
+RUN printf '%s' "$DMS_BUILD_SHA" | grep -Eqx '[0-9a-f]{40}|unknown' \
+    && printf '{"commit":"%s"}\n' "$DMS_BUILD_SHA" > /app/site/version.json
 ENV XDG_CONFIG_HOME=/tmp XDG_DATA_HOME=/tmp
 USER 10001:10001
 EXPOSE 8080

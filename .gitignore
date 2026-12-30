@@ -8,3 +8,6 @@ __pycache__/
 
 # Output of tools/traceability (trace.py evidence)
 /target/
+
+# S3-F22 load and report outputs (qa/README.md); may hold k6 summaries and seed SQL, never committed
+/build/

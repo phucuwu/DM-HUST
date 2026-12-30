@@ -72,7 +72,7 @@ public class InvoiceSnapshotReadRepositoryAdapter implements InvoiceSnapshotRead
             + order
             + " LIMIT :limit OFFSET :offset) "
             + """
-            SELECT h.committed_revision,t.invoice_count,x.broken,p.*,
+            SELECT h.committed_revision,t.invoice_count,t.producer_complete,x.broken,p.*,
               l.id AS line_id,l.room_id,l.room_type_id,l.service_month,l.kind,l.nights,l.month_days,
               l.quantity,l.exact_basis::text,l.rounded_amount,l.rounding_rule_version,l.assignment_revision,
               l.basis_refs_json::text,l.rent_revision,l.reading_revision,l.tariff_revision
@@ -94,6 +94,7 @@ public class InvoiceSnapshotReadRepositoryAdapter implements InvoiceSnapshotRead
               if (rs.getBoolean("broken"))
                 throw new IllegalStateException("Invoice exceeds publication producer");
               long total = rs.getLong("invoice_count");
+              boolean scopeComplete = rs.getBoolean("producer_complete");
               var invoices = new LinkedHashMap<UUID, Invoice>();
               var lines = new HashMap<UUID, List<BillingIssueRecord.Line>>();
               do {
@@ -166,7 +167,8 @@ public class InvoiceSnapshotReadRepositoryAdapter implements InvoiceSnapshotRead
                       .toList(),
                   total,
                   page,
-                  size);
+                  size,
+                  scopeComplete);
             });
   }
 

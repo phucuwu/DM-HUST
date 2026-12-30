@@ -26,6 +26,7 @@
 		route {
 			try_files {path} /index.html
 			header /index.html Cache-Control "no-cache"
+			header /version.json Cache-Control "no-store"
 			file_server
 		}
 	}
