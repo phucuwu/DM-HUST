@@ -43,7 +43,7 @@ Writing this request turned up one break in that order, now fixed. Posting a rec
 
 ## 4. The 18 operations
 
-Each operation was confirmed separately on 29 and 30 December, but most confirmations do not name a commit.
+Each operation has a confirmation in [plan-gate.md](plan-gate.md), relayed by the requester. Most do not name a commit, and the one for the four bank receipt operations has no date.
 
 **Proposal.** Confirm [OpenAPI 0.3.0](contracts/openapi.proposed.json) once, as it stands at the head of PR #316. The tests compare all 18 operations with the running service, including the roles that are refused.
 
