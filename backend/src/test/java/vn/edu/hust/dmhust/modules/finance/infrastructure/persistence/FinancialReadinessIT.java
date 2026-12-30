@@ -28,9 +28,9 @@ import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
 import vn.edu.hust.dmhust.support.SharedPostgres;
 
 /**
- * C's own readiness inputs (C-10, PROPOSED) on real Finance tables. Receipts here are synthetic
- * already-posted ledger facts, not an F16 adapter; the required months stand in for the stay scope
- * that D and C have not agreed yet.
+ * C's own readiness inputs (C-10) on real Finance tables. Receipts here are synthetic
+ * already-posted ledger facts, not an F16 adapter; the required months are given directly here.
+ * {@code FinancialReadinessQueryIT} derives them from D's residency facts for a real stay.
  */
 class FinancialReadinessIT {
   private static final Instant ISSUE = Instant.parse("2026-12-01T00:00:00Z");
