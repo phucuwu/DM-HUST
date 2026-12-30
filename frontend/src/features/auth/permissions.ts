@@ -1,5 +1,5 @@
 import type { Me, Role } from '../../api/types'
-import { applications, housing, text } from '../../shared/messages'
+import { applications, housing, residency, text } from '../../shared/messages'
 
 // What each role may open and see in the menu, from backend/docs/ba/access-control-matrix.md and
 // the field matrix in specs/003-student-accounts/spec.md. Only pages that exist are listed
@@ -54,6 +54,12 @@ export const paths = {
   reviewList: '/xet-duyet',
   reviewApplication: (id: string) => `/xet-duyet/${id}`,
   appeals: '/khieu-nai',
+  allocation: '/xep-phong',
+  assignments: '/luu-tru',
+  assignment: (id: string) => `/luu-tru/${id}`,
+  cancellationRequests: '/yeu-cau-huy-cho',
+  workLists: '/can-xu-ly',
+  clearances: '/hoan-tat-tra-phong',
   home: '/',
 } as const
 
@@ -77,6 +83,11 @@ const ROUTES: { path: string; roles: Rule; prefix?: boolean }[] = [
   { path: paths.intakeAdmin, roles: ACCOMMODATION_STAFF_ROLES, prefix: true },
   { path: paths.reviewList, roles: ACCOMMODATION_STAFF_ROLES, prefix: true },
   { path: paths.appeals, roles: ACCOMMODATION_STAFF_ROLES },
+  { path: paths.allocation, roles: ACCOMMODATION_STAFF_ROLES },
+  { path: paths.assignments, roles: ACCOMMODATION_STAFF_ROLES, prefix: true },
+  { path: paths.cancellationRequests, roles: ACCOMMODATION_STAFF_ROLES },
+  { path: paths.workLists, roles: ACCOMMODATION_STAFF_ROLES },
+  { path: paths.clearances, roles: ACCOMMODATION_STAFF_ROLES },
   { path: paths.review, roles: [PROFILE_REVIEWER] },
   { path: paths.corrections, roles: ['SYSTEM_ADMINISTRATOR'] },
   { path: paths.students, roles: STAFF_ROLES, prefix: true },
@@ -98,6 +109,11 @@ const NAV: (NavItem & { roles: Rule })[] = [
   { to: paths.intakeAdmin, get label() { return applications.nav.intakeAdmin }, roles: ACCOMMODATION_STAFF_ROLES },
   { to: paths.reviewList, get label() { return applications.nav.review }, roles: ACCOMMODATION_STAFF_ROLES },
   { to: paths.appeals, get label() { return applications.nav.appeals }, roles: ACCOMMODATION_STAFF_ROLES },
+  { to: paths.allocation, get label() { return residency.nav.allocation }, roles: ACCOMMODATION_STAFF_ROLES },
+  { to: paths.assignments, get label() { return residency.nav.assignments }, roles: ACCOMMODATION_STAFF_ROLES },
+  { to: paths.cancellationRequests, get label() { return residency.nav.requests }, roles: ACCOMMODATION_STAFF_ROLES },
+  { to: paths.workLists, get label() { return residency.nav.workLists }, roles: ACCOMMODATION_STAFF_ROLES },
+  { to: paths.clearances, get label() { return residency.nav.clearances }, roles: ACCOMMODATION_STAFF_ROLES },
   { to: paths.occupancy, get label() { return housing.nav.occupancy }, roles: DASHBOARD_ROLES },
   { to: paths.buildings, get label() { return housing.nav.buildings }, roles: DIRECTORY_ROLES },
   { to: paths.roomTypes, get label() { return housing.nav.roomTypes }, roles: ROOM_TYPE_READERS },

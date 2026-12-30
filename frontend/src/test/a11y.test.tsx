@@ -3,6 +3,7 @@ import axe from 'axe-core'
 import { describe, expect, it } from 'vitest'
 import { APP_REJECTED, APP_SUBMITTED, INTAKE_OPEN } from '../mocks/applications'
 import { BUILDING_B5, ROOM_B5_305, TYPE_8 } from '../mocks/housing'
+import { addResidencyDemo, RESERVED_THAO } from '../mocks/residency'
 import { signInAs } from '../mocks/state'
 import { renderApp } from './renderApp'
 
@@ -45,6 +46,13 @@ const ROUTES: [string, string, string | null][] = [
   ['P20', `/xet-duyet/${APP_SUBMITTED}`, ACCOMMODATION],
   ['P21', '/khieu-nai', ACCOMMODATION],
   ['P22', '/khong-co-trang-nay', STUDENT],
+  ['S2-F24', `/xep-phong?building=${BUILDING_B5}&room=${ROOM_B5_305}`, ACCOMMODATION],
+  ['S2-F24', '/luu-tru', ACCOMMODATION],
+  ['S2-F24', `/luu-tru/${RESERVED_THAO}`, ACCOMMODATION],
+  ['S2-F24', '/yeu-cau-huy-cho', ACCOMMODATION],
+  ['S2-F24', '/can-xu-ly', ACCOMMODATION],
+  ['S2-F24', '/can-xu-ly?list=overstay', ACCOMMODATION],
+  ['S2-F24', '/hoan-tat-tra-phong', ACCOMMODATION],
 ]
 
 async function violations(root: Element) {
@@ -58,7 +66,8 @@ async function violations(root: Element) {
 }
 
 describe('US-S3-F20-005 accessible pages', () => {
-  it.each(ROUTES)('AC-S3-F20-005-02 %s %s has no serious or critical axe violation', async (_id, path, account) => {
+  it.each(ROUTES)('AC-S3-F20-005-02 %s %s has no serious or critical axe violation', async (id, path, account) => {
+    if (id === 'S2-F24') addResidencyDemo()
     if (account) signInAs(account)
     const { container } = renderApp(path)
     await screen.findByRole('heading', { level: 1 }, { timeout: 5000 })
