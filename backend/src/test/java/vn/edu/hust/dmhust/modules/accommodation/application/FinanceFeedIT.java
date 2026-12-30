@@ -129,4 +129,31 @@ class FinanceFeedIT extends ClearanceIT {
     assertThat(position()).isEqualTo(1);
     assertThat(clearanceOf(id)).containsEntry("status", "FINAL");
   }
+
+  @Test
+  @Tag("AC-S2-F14-006-04")
+  void aRefusedQuestionKeepsTheClearancePendingAndMovesTheFeedOn() {
+    UUID refused = departed(room);
+    clock.set(NOW);
+    UUID other = departed(room(1));
+    finance.answer(studentOf(other));
+    finance.change(studentOf(refused));
+    finance.refusing(true);
+
+    jobs.pollFinance();
+
+    assertThat(position()).as("the refused event is not read again").isEqualTo(1);
+    assertThat(clearanceOf(refused))
+        .containsEntry("status", "PENDING")
+        .containsEntry("blocks", "[\"FINANCE_INCOMPLETE\"]")
+        .containsEntry("finance_student_revision", 0L);
+    assertThat(clearanceOf(refused).get("evaluated_at")).as("the sweep waits").isNotNull();
+    assertThat(clearances.due()).doesNotContain(studentOf(refused));
+
+    finance.refusing(false);
+    finance.change(studentOf(other));
+    jobs.pollFinance();
+    assertThat(position()).as("the refusal holds up no one").isEqualTo(2);
+    assertThat(clearanceOf(other)).containsEntry("status", "FINAL");
+  }
 }

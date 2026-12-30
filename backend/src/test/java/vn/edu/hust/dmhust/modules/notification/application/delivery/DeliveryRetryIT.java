@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -39,11 +38,9 @@ import vn.edu.hust.dmhust.support.TestSessions.Session;
  * S2-F17 T121, quickstart wave 2 scenarios 20 and 21: attempts at 0, 5 and 30 minutes, then the
  * owning team's queue, and a staff retry of the same delivery. The delivery runs here use a {@link
  * MutableClock}; every other pending delivery is set aside first, so only this test's rows are due.
- *
- * <p>The Spring beans that create deliveries (the feed poll, the staff retry route) stamp {@code
- * next_attempt_at} with the real clock. Before the test clock reads them, {@link #catchUp()} moves
- * it to the latest stamp, so a slow setup can no longer leave a fresh delivery "not yet due"
- * (S3-F20 DEF-01).
+ * The deliveries are created with the real clock, so each test moves the run's clock past the real
+ * time ({@link #dueNow()}) just before its first run: a slow sign-up can no longer leave the first
+ * attempt not yet due.
  */
 class DeliveryRetryIT extends NotificationIT {
 
@@ -87,6 +84,7 @@ class DeliveryRetryIT extends NotificationIT {
     String address = emailOf(student.accountId());
     String eventId = allocation(student, "ASG-RTY-SLOW");
 
+    dueNow();
     run.deliverDue(50);
 
     assertThat(delivery(eventId)).containsEntry("status", "SENT");
@@ -103,6 +101,7 @@ class DeliveryRetryIT extends NotificationIT {
     String eventId = allocation(student, "ASG-RTY-OK");
 
     NotificationTestConfig.MAIL.failNext(1);
+    dueNow();
     run.deliverDue(50);
     assertThat(delivery(eventId))
         .containsEntry("status", "PENDING")
@@ -132,6 +131,7 @@ class DeliveryRetryIT extends NotificationIT {
     String invoice = invoiceReminder(student, "INV-RTY-FAIL");
     NotificationTestConfig.MAIL.failNext(6);
 
+    dueNow();
     run.deliverDue(50);
     clock.advance(Duration.ofMinutes(5).minusSeconds(1));
     run.deliverDue(50);
@@ -192,7 +192,7 @@ class DeliveryRetryIT extends NotificationIT {
         };
 
     Race.run(retry, retry);
-    catchUp();
+    dueNow();
     run.deliverDue(50);
     run.deliverDue(50);
 
@@ -218,8 +218,8 @@ class DeliveryRetryIT extends NotificationIT {
 
     assertThat(post("/api/notice-failures/" + id + "/retry", finance, null).getStatus())
         .isEqualTo(200);
-    catchUp();
     NotificationTestConfig.MAIL.failNext(1);
+    dueNow();
     run.deliverDue(50);
     clock.advance(Duration.ofDays(1));
     run.deliverDue(50);
@@ -229,27 +229,21 @@ class DeliveryRetryIT extends NotificationIT {
     assertThat(queueIds("FINANCE", finance)).containsOnlyOnce(id);
   }
 
+  /**
+   * Sets the run's clock one second past the real time, after this test's deliveries were created
+   * with the real clock, so they are all due on the next run and the following steps measure their
+   * minutes from this instant.
+   */
+  private void dueNow() {
+    clock.set(Instant.now().plusSeconds(1));
+  }
+
   private String allocation(Session student, String ref) {
     String eventId =
         NotificationTestConfig.RESIDENCY.publish(
             "ROOM_ALLOCATED", student.accountId(), "ASSIGNMENT", ref);
     pollAll();
-    catchUp();
     return eventId;
-  }
-
-  /**
-   * Moves the test clock up to the latest {@code next_attempt_at} that a Spring bean stamped with
-   * the real clock, never back. Only this test's deliveries are pending (see the set-up).
-   */
-  private void catchUp() {
-    OffsetDateTime latest =
-        jdbc.queryForObject(
-            "SELECT max(next_attempt_at) FROM notice_delivery WHERE status = 'PENDING'",
-            OffsetDateTime.class);
-    if (latest != null && latest.toInstant().isAfter(clock.instant())) {
-      clock.set(latest.toInstant());
-    }
   }
 
   private String invoiceReminder(Session student, String invoice) {

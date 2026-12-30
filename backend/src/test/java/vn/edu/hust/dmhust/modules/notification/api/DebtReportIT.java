@@ -8,6 +8,7 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
@@ -76,6 +77,41 @@ class DebtReportIT extends NotificationIT {
     assertThat(data.get("resultFingerprint").asText()).hasSize(64);
     assertThat(get(url("studentId=" + s.student()), fx.staff(RoleCode.HOUSING_MANAGER)).getStatus())
         .isEqualTo(403);
+  }
+
+  /**
+   * Each row names its student's Student ID and full name from S2-F12's label contract (record 34
+   * lets 2.08 read {@code student.contract.StudentLabels}); a student without a known label shows
+   * neither. Without a reference the report is taken now.
+   */
+  @Test
+  @Tag("AC-S2-F17-006-01")
+  void rowsNameTheStudentsIdAndNameAndTheReferenceDefaultsToNow() throws Exception {
+    Session owner = fx.approved("dr-label");
+    DebtReportScenario known = DebtReportScenario.seed(BALANCES, "INV-LBL", owner.accountId());
+    DebtReportScenario unknown = DebtReportScenario.seed(BALANCES, "INV-NOLBL");
+    Instant before = Instant.now();
+
+    JsonNode labelled = data(get(url("studentId=" + known.student(), "status=ALL"), finance));
+    JsonNode unlabelled = data(get(url("studentId=" + unknown.student(), "status=ALL"), finance));
+
+    Map<String, Object> label =
+        jdbc.queryForMap(
+            "SELECT student_id, full_name FROM student WHERE account_id = ?", owner.accountId());
+    assertThat(labelled.get("rows")).hasSize(2);
+    for (JsonNode row : labelled.get("rows")) {
+      assertThat(row.get("studentAccountId").asText()).isEqualTo(owner.accountId().toString());
+      assertThat(row.get("studentId").asText()).isEqualTo(label.get("student_id"));
+      assertThat(row.get("studentName").asText()).isEqualTo(label.get("full_name"));
+    }
+    assertThat(unlabelled.get("rows")).hasSize(2);
+    for (JsonNode row : unlabelled.get("rows")) {
+      assertThat(row.get("studentId").isNull()).isTrue();
+      assertThat(row.get("studentName").isNull()).isTrue();
+    }
+    assertThat(Instant.parse(labelled.get("reference").asText()))
+        .as("the reference defaults to now")
+        .isBetween(before.minusSeconds(1), Instant.now());
   }
 
   @Test

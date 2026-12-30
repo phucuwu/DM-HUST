@@ -26,7 +26,6 @@ public class ClearanceJobs {
   private final SingleRunJobs jobs;
 
   public ClearanceJobs(ManageClearanceHandler clearances, SingleRunJobs jobs) {
-    clearances.requireReadiness();
     this.clearances = clearances;
     this.jobs = jobs;
   }

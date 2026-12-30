@@ -23,9 +23,11 @@ class DebtReportFingerprintTest {
   @Tag("AC-S2-F17-007-02")
   void theSameInputsGiveTheSameSha256() {
     String first =
-        DebtReportFingerprint.of(REFERENCE, FILTERS, "v1", List.of(line(650_000)), List.of());
+        DebtReportFingerprint.of(
+            REFERENCE, FILTERS, "v1", List.of(line(650_000)), List.of(), List.of());
     String second =
-        DebtReportFingerprint.of(REFERENCE, FILTERS, "v1", List.of(line(650_000)), List.of());
+        DebtReportFingerprint.of(
+            REFERENCE, FILTERS, "v1", List.of(line(650_000)), List.of(), List.of());
 
     assertThat(first).isEqualTo(second).hasSize(64).matches("[0-9a-f]{64}");
   }
@@ -34,24 +36,50 @@ class DebtReportFingerprintTest {
   @Tag("AC-S2-F17-007-02")
   void aChangeOfReferenceFilterSourceRowOrFlagChangesIt() {
     String base =
-        DebtReportFingerprint.of(REFERENCE, FILTERS, "v1", List.of(line(650_000)), List.of());
+        DebtReportFingerprint.of(
+            REFERENCE, FILTERS, "v1", List.of(line(650_000)), List.of(), List.of());
 
     assertThat(
             List.of(
                 DebtReportFingerprint.of(
-                    REFERENCE.plusSeconds(1), FILTERS, "v1", List.of(line(650_000)), List.of()),
+                    REFERENCE.plusSeconds(1),
+                    FILTERS,
+                    "v1",
+                    List.of(line(650_000)),
+                    List.of(),
+                    List.of()),
                 DebtReportFingerprint.of(
-                    REFERENCE, FILTERS + ",CREDIT", "v1", List.of(line(650_000)), List.of()),
+                    REFERENCE,
+                    FILTERS + ",CREDIT",
+                    "v1",
+                    List.of(line(650_000)),
+                    List.of(),
+                    List.of()),
                 DebtReportFingerprint.of(
-                    REFERENCE, FILTERS, "v2", List.of(line(650_000)), List.of()),
+                    REFERENCE, FILTERS, "v2", List.of(line(650_000)), List.of(), List.of()),
                 DebtReportFingerprint.of(
-                    REFERENCE, FILTERS, "v1", List.of(line(640_000)), List.of()),
-                DebtReportFingerprint.of(REFERENCE, FILTERS, "v1", List.of(), List.of()),
+                    REFERENCE, FILTERS, "v1", List.of(line(640_000)), List.of(), List.of()),
+                DebtReportFingerprint.of(REFERENCE, FILTERS, "v1", List.of(), List.of(), List.of()),
                 DebtReportFingerprint.of(
                     REFERENCE,
                     FILTERS,
                     "v1",
                     List.of(line(650_000)),
+                    List.of("b|8:20260001|Nguyen An"),
+                    List.of()),
+                DebtReportFingerprint.of(
+                    REFERENCE,
+                    FILTERS,
+                    "v1",
+                    List.of(line(650_000)),
+                    List.of("b|8:20260001|Nguyen Anh"),
+                    List.of()),
+                DebtReportFingerprint.of(
+                    REFERENCE,
+                    FILTERS,
+                    "v1",
+                    List.of(line(650_000)),
+                    List.of(),
                     List.of("REPORT||INCOMPLETE|[]"))))
         .doesNotContain(base)
         .doesNotHaveDuplicates();

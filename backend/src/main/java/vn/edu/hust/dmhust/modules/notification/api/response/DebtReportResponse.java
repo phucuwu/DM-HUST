@@ -46,7 +46,7 @@ public record DebtReportResponse(
         report.reference(),
         DebtReportCoverageResponse.from(report.coverage()),
         DebtReportFiltersResponse.from(report.filters()),
-        slice.stream().map(DebtReportRowResponse::from).toList(),
+        slice.stream().map(line -> DebtReportRowResponse.from(line, report)).toList(),
         page,
         size,
         total,
