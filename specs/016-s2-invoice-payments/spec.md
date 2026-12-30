@@ -48,7 +48,7 @@ Each scenario belongs to the story heading above it. Source keys resolve to repo
 
 **Student and Active Finance Staff.** Use the authorized destination and one stable reference for each invoice. Sources: P1 Q2, W. Rules: BR-S2-PAY-02, BR-AUTH-03, BR-AUTH-04.
 
-- **AC-S2-F16-002-01 · Historical account changes** (in_progress). Given one effective dormitory receiving account, when Finance changes destination with an effective time and reason, including concurrent changes, then expose only one active account at a time and retain the earlier instructions and reason for verification at the transfer time. Sources: P1 Q2. Rules: BR-AUTH-03, BR-AUTH-04.
+- **AC-S2-F16-002-01 · Historical account changes** (implemented). Given one effective dormitory receiving account, when Finance changes destination with an effective time and reason, including concurrent changes, then expose only one active account at a time and retain the earlier instructions and reason for verification at the transfer time. Sources: P1 Q2. Rules: BR-AUTH-03, BR-AUTH-04.
 
 - **AC-S2-F16-002-02 · One coherent instruction set** (in_progress). Given an owned invoice with a positive posted balance and an effective receiving account with a verified static MB Bank QR, when the owner requests instructions before and after a posted installment, then return the same destination QR, the exact readable destination, the current outstanding VND and the stable invoice reference. The student enters the suggested amount and invoice reference separately. Two invoices share the QR and retain distinct references. Sources: P1 Q2 and [static MB Bank QR confirmation](plan-gate.md#static-mb-bank-qr-confirmation). Rules: BR-S2-PAY-02.
 

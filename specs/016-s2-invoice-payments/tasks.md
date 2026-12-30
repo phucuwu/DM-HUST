@@ -36,7 +36,7 @@ Slice gate **BLOCKED until G1 · A identity/catalog, HTTP consumer and F15 Poste
 
 The [administrative receiving-account contract](plan-gate.md#receiving-account-contract-confirmation) releases T009 and the account timeline. The [static MB Bank QR contract](contracts/mb-static-qr-handoff.md) governs the QR portion of T010 through T013.
 
-- [ ] T009 [S2-F16:T009] [US2] [US-S2-F16-002][AC-S2-F16-002-01][BR-AUTH-03][BR-AUTH-04] Write failing `TC-S2-F16-002-01` in `IT/payment/ReceivingInstructionsIT.java#serializesDestinationRotation`. Depends on T002 for this slice. Use two concurrent replacements and reads immediately before/at activation; assert one effective account, intact old reason and previous destination. Evidence: method-tagged red report and committed-state assertions, then green report on the same method.
+- [x] T009 [S2-F16:T009] [US2] [US-S2-F16-002][AC-S2-F16-002-01][BR-AUTH-03][BR-AUTH-04] Write failing `TC-S2-F16-002-01` in `IT/payment/ReceivingInstructionsIT.java#serializesDestinationRotation`. Depends on T002 for this slice. Use two concurrent replacements and reads immediately before/at activation; assert one effective account, intact old reason and previous destination. Evidence: method-tagged red report and committed-state assertions, then green report on the same method. [Verified JUnit evidence](plan-gate.md#receiving-account-delivery-evidence).
 
 - [ ] T010 [S2-F16:T010] [US2] [US-S2-F16-002][AC-S2-F16-002-02][BR-S2-PAY-02] Verify TC-S2-F16-002-02 in StaticTransferInstructionsIT. Prove two invoices share one destination QR, a posted installment changes only the suggested amount and rejected uploads leave the prior artifact unchanged. Use a synthetic NAPAS fixture and verify the authorized artifact separately at rollout.
 
