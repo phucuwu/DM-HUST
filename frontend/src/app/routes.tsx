@@ -33,6 +33,7 @@ import { ClearancesPage } from '../features/residency/staff/ClearancesPage'
 import { WorkListsPage } from '../features/residency/staff/WorkListsPage'
 import { FinanceGate } from '../features/finance/FinanceGate'
 import { InvoicesPage } from '../features/finance/InvoicesPage'
+import { MeterPage } from '../features/finance/MeterPage'
 import { MetersPage } from '../features/finance/MetersPage'
 import { MonthClosePage } from '../features/finance/MonthClosePage'
 import { ReadingsPage } from '../features/finance/ReadingsPage'
@@ -116,6 +117,7 @@ export function AppRoutes() {
               <Route element={<FinanceGate />}>
                 <Route path={paths.monthClose} element={<MonthClosePage />} />
                 <Route path={paths.meters} element={<MetersPage />} />
+                <Route path={`${paths.meters}/:meterId`} element={<MeterPage />} />
                 <Route path={paths.readings} element={<ReadingsPage />} />
                 <Route path={paths.invoices} element={<InvoicesPage />} />
               </Route>

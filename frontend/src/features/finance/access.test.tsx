@@ -5,12 +5,11 @@ import { request } from '../../api/client'
 import { server } from '../../mocks/server'
 import { signInAs } from '../../mocks/state'
 import { formatVndText } from '../../shared/format'
-import { useNativeForms } from '../../test/nativeForms'
-import { ADMIN, FINANCE, open, record } from './testUtils'
+import { ADMIN, FINANCE, open, record, stubNativeFiles } from './testUtils'
 
 const ENTRIES = ['Chốt tiền tháng', 'Công tơ và đơn giá', 'Chỉ số công tơ', 'Hóa đơn']
 
-beforeAll(useNativeForms)
+beforeAll(stubNativeFiles)
 afterAll(() => vi.unstubAllGlobals())
 afterEach(() => server.events.removeAllListeners())
 

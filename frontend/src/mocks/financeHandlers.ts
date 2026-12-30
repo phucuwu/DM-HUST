@@ -1,5 +1,5 @@
 import { http, HttpResponse, type HttpHandler } from 'msw'
-import { financeData } from './finance'
+import { financeData, mockNow } from './finance'
 import { currentAccount, mockState } from './state'
 
 // Follows the controllers of modules/finance (statuses, closed bodies, replay, revisions). Mock only.
@@ -80,4 +80,105 @@ export const command = <B extends object = Record<string, string>>(path: string,
     })
   })
 
-export const financeHandlers: HttpHandler[] = []
+const latest = (tariffId: string) => financeData.tariffs.filter((x) => x.id === tariffId).slice(-1)[0]
+const currentTariffs = () => [...new Set(financeData.tariffs.map((x) => x.id))].map((x) => latest(x)!)
+const meterOf = (meterId: string) => financeData.meters.find((m) => m.id === meterId) ?? missing()
+const PRICE = /^(?:0|[1-9]\d{0,11})(?:\.\d{1,6})?$/
+
+const uploadEvidence = http.post('/api/finance/evidence', async ({ request }) => {
+  const no = denied(request)
+  if (no) return no
+  const query = new URL(request.url).searchParams
+  const kind = query.get('kind') ?? ''
+  const requestId = query.get('requestId') ?? ''
+  const mediaType = (request.headers.get('Content-Type') ?? '').split(';')[0]
+  const content = await request.text()
+  return answer(() => {
+    if (!['READING_SOURCE', 'REPLACEMENT', 'ROLLOVER', 'CORRECTION'].includes(kind)) invalid('kind')
+    if (!UUID.test(requestId)) invalid('requestId')
+    if (!['text/csv', 'text/plain', 'application/json'].includes(mediaType) || content.length === 0) invalid('evidence')
+    const key = `evidence:${requestId}`
+    const text = `${kind}:${mediaType}:${content}`
+    const seen = financeData.replays.get(key)
+    if (seen) return seen.body === text ? ok(seen.data, 201) : conflict('IDEMPOTENCY_CONFLICT')
+    const row = { id: crypto.randomUUID(), kind, mediaType, content, createdAt: mockNow().toISOString() }
+    financeData.evidence.push(row)
+    const data = { id: row.id, kind, sha256: '0'.repeat(64), sizeBytes: content.length, mediaType, createdAt: row.createdAt, actorId: currentAccount()!.me.accountId, retentionHeld: false }
+    financeData.replays.set(key, { body: text, data })
+    return ok(data, 201)
+  })
+})
+
+export const evidenceOf = (evidenceId: string, kind: string, field: string) => {
+  const row = financeData.evidence.find((e) => e.id === evidenceId) ?? missing()
+  return row.kind === kind ? row : invalid(field)
+}
+
+export const financeHandlers: HttpHandler[] = [
+  uploadEvidence,
+  read('/meters', (_, request) => {
+    const utility = new URL(request.url).searchParams.get('utility')
+    return paged(financeData.meters.filter((m) => !utility || m.utility === utility), request)
+  }),
+  read('/meters/:meterId', ({ meterId }) => meterOf(meterId)),
+  command<{ utility: string; unit: string; identifier: string; registerLimit?: string | null }>(
+    '/meters',
+    201,
+    ['requestId', 'utility', 'unit', 'identifier'],
+    (body) => {
+      if (!['ELECTRICITY', 'WATER'].includes(body.utility)) invalid('utility')
+      if (body.unit !== (body.utility === 'WATER' ? 'm3' : 'kWh')) invalid('unit')
+      if (!body.identifier.trim()) invalid('identifier')
+      if (body.registerLimit != null && !PRICE.test(body.registerLimit)) invalid('registerLimit')
+      if (financeData.meters.some((m) => m.identifier === body.identifier)) conflict('METER_IDENTITY_CONFLICT')
+      const meter = { id: crypto.randomUUID(), utility: body.utility as 'WATER', unit: body.unit, identifier: body.identifier, revision: '0', registerLimit: body.registerLimit ?? null }
+      financeData.meters.push(meter)
+      return meter
+    },
+    ['registerLimit'],
+  ),
+  read('/meters/:meterId/assignments', ({ meterId }, request) => paged(financeData.assignments.filter((a) => a.meterId === meterOf(meterId).id), request)),
+  command<{ roomId: string; effectiveFrom: string; effectiveTo: string | null; evidenceReference: string; expectedRevision: string }>(
+    '/meters/:meterId/assignments',
+    200,
+    ['requestId', 'roomId', 'effectiveFrom', 'effectiveTo', 'evidenceReference', 'expectedRevision'],
+    (body, { meterId }) => {
+      const meter = meterOf(meterId)
+      evidenceOf(body.evidenceReference, 'REPLACEMENT', 'assignment')
+      if (body.effectiveTo !== null && body.effectiveTo <= body.effectiveFrom) invalid('effectiveTo')
+      const until = (end: string | null) => end ?? '9999'
+      const overlaps = financeData.assignments.some(
+        (a) =>
+          (a.meterId === meter.id || (a.roomId === body.roomId && meterOf(a.meterId).utility === meter.utility)) &&
+          a.effectiveFrom < until(body.effectiveTo) &&
+          body.effectiveFrom < until(a.effectiveTo),
+      )
+      if (body.expectedRevision !== meter.revision || overlaps) conflict('METER_ASSIGNMENT_CONFLICT')
+      const assignment = { id: crypto.randomUUID(), meterId, roomId: body.roomId, effectiveFrom: body.effectiveFrom, effectiveTo: body.effectiveTo, revision: crypto.randomUUID() }
+      financeData.assignments.push(assignment)
+      meter.revision = String(Number(meter.revision) + 1)
+      return assignment
+    },
+  ),
+  read('/utility-tariffs', (_, request) => {
+    const assignment = new URL(request.url).searchParams.get('meterAssignmentId')
+    const items = currentTariffs().filter((x) => !assignment || x.meterAssignmentId === assignment)
+    return paged(items.sort((a, b) => b.effectiveMonth.localeCompare(a.effectiveMonth)), request)
+  }),
+  command<{ meterAssignmentId: string; expectedRevision: string; utility: 'WATER'; effectiveMonth: string; unitPrice: string }>(
+    '/utility-tariffs',
+    201,
+    ['requestId', 'meterAssignmentId', 'expectedRevision', 'utility', 'effectiveMonth', 'unitPrice'],
+    (body) => {
+      if (!/^\d{4}-\d{2}-01$/.test(body.effectiveMonth)) invalid('effectiveMonth')
+      if (!PRICE.test(body.unitPrice)) invalid('unitPrice')
+      const assignment = financeData.assignments.find((a) => a.id === body.meterAssignmentId) ?? missing()
+      if (assignment.revision !== body.expectedRevision || meterOf(assignment.meterId).utility !== body.utility) conflict('REVISION_CONFLICT')
+      const past = body.effectiveMonth < `${mockNow().toISOString().slice(0, 7)}-01`
+      if (past || currentTariffs().some((x) => x.meterAssignmentId === assignment.id && x.effectiveMonth === body.effectiveMonth)) conflict('TARIFF_CONFLICT')
+      const tariff = { id: crypto.randomUUID(), utility: body.utility, meterAssignmentId: assignment.id, effectiveMonth: body.effectiveMonth, unitPrice: body.unitPrice, revision: '1', cancelled: false }
+      financeData.tariffs.push(tariff)
+      return tariff
+    },
+  ),
+]

@@ -1,13 +1,21 @@
+import { Blob as NodeBlob } from 'node:buffer'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { expect } from 'vitest'
+import { expect, vi } from 'vitest'
 import { server } from '../../mocks/server'
 import { signInAs } from '../../mocks/state'
+import { useNativeForms as nativeForms } from '../../test/nativeForms'
 import { renderApp } from '../../test/renderApp'
 import { dialog } from '../housing/testUtils'
 
 export const FINANCE = 'lan.vt@ktx.hust.edu.vn'
 export const ADMIN = 'long.bd@ktx.hust.edu.vn'
+
+// Evidence is sent as a Blob, so the tests need the Blob and File that the fetch of Node can read.
+export async function stubNativeFiles() {
+  await nativeForms()
+  vi.stubGlobal('Blob', NodeBlob)
+}
 
 export function open(path: string, email = FINANCE) {
   signInAs(email)

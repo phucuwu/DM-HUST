@@ -20,10 +20,10 @@ Tests first, one Vitest test per AC named with its ID. No code before T001 to T0
 
 ## Phase 2: Meters and tariffs (US-002, US-003)
 
-- [ ] T007 [US2] Tests AC-S2-F27-002-01 to 002-05 in `features/finance/meters.test.tsx`
-- [ ] T008 [US3] Tests AC-S2-F27-003-01 to 003-03 in `features/finance/tariffs.test.tsx`
-- [ ] T009 [US2] `MetersPage.tsx`, `MeterPage.tsx`, `AssignDialog.tsx` with mocks
-- [ ] T010 [US3] `TariffSection.tsx` with mocks
+- [x] T007 [US2] Tests AC-S2-F27-002-01 to 002-05 in `features/finance/meters.test.tsx`
+- [x] T008 [US3] Tests AC-S2-F27-003-01 to 003-03 in `features/finance/tariffs.test.tsx`
+- [x] T009 [US2] `MetersPage.tsx`, `MeterPage.tsx`, `AssignDialog.tsx` with mocks
+- [x] T010 [US3] `TariffSection.tsx` with mocks
 
 ## Phase 3: Readings (US-004, US-005)
 
