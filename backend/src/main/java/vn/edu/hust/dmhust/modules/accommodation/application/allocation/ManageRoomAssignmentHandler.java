@@ -124,6 +124,7 @@ public class ManageRoomAssignmentHandler {
   // TRACE: US-S2-F14-001 AC-S2-F14-001-06 AC-S2-F14-001-07 AC-S2-F14-001-08 AC-S2-F14-001-09
   // TRACE: US-S2-F14-001 AC-S2-F14-001-10 AC-S2-F14-001-11 AC-S2-F14-001-12 BR-RM-01 BR-RM-40
   // TRACE: US-S2-F14-009 AC-S2-F14-009-01 AC-S2-F14-009-02 BR-AUTH-04 BR-AUTH-49
+  // TRACE: US-S2-F14-009 AC-S2-F14-009-04
   public StaffAssignmentResult allocate(UUID roomId, UUID applicationId, long applicationRevision) {
     UUID staff = actor.require(Operation.ROOM_ALLOCATE);
     RoomLabel room = directory.labels(Set.of(roomId)).get(roomId);

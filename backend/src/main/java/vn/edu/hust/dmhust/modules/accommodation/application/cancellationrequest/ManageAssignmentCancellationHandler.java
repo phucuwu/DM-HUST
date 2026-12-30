@@ -95,6 +95,7 @@ public class ManageAssignmentCancellationHandler {
   /** Cancels an ALLOCATED assignment from {@code effectiveAt}, or now when null. */
   // TRACE: US-S2-F14-005 AC-S2-F14-005-02 AC-S2-F14-005-03
   // TRACE: US-S2-F14-009 AC-S2-F14-009-01 AC-S2-F14-009-02 BR-AUTH-04 BR-AUTH-49
+  // TRACE: US-S2-F14-009 AC-S2-F14-009-04
   public StaffAssignmentResult cancel(UUID assignmentId, String reason, Instant effectiveAt) {
     UUID staff = actor.require(Operation.ASSIGNMENT_CANCEL);
     String valid = CancellationRequest.validReason(reason);
@@ -148,6 +149,7 @@ public class ManageAssignmentCancellationHandler {
   /** Approves a PENDING request; its assignment is CANCELLED from now. */
   // TRACE: US-S2-F14-004 AC-S2-F14-004-04 AC-S2-F14-004-05 BR-RM-40
   // TRACE: US-S2-F14-009 AC-S2-F14-009-01 AC-S2-F14-009-02 BR-AUTH-04 BR-AUTH-49
+  // TRACE: US-S2-F14-009 AC-S2-F14-009-04
   public StaffRequestResult approve(UUID requestId, String reason) {
     return decide(requestId, reason, true);
   }
@@ -155,6 +157,7 @@ public class ManageAssignmentCancellationHandler {
   /** Rejects a PENDING request; its assignment stays ALLOCATED and can be checked in. */
   // TRACE: US-S2-F14-004 AC-S2-F14-004-04 BR-RM-40
   // TRACE: US-S2-F14-009 AC-S2-F14-009-01 AC-S2-F14-009-02 BR-AUTH-04 BR-AUTH-49
+  // TRACE: US-S2-F14-009 AC-S2-F14-009-04
   public StaffRequestResult reject(UUID requestId, String reason) {
     return decide(requestId, reason, false);
   }

@@ -23727,7 +23727,7 @@
       "story_id": "US-S2-F14-009",
       "kind": "integration",
       "given_when_then": "Given a committed allocation, cancellation decision, staff cancellation, transfer, continuation, check-in, checkout, correction or reversal, when it commits, then exactly one outcome record with an event id, outcome, references, revision and effective time is stored in the same transaction, readable through a cursor-based feed by 2.06, 2.08 and occupancy. A refused or rolled-back command stores none. 2.05 delivers no notification, and a failed notice or a consumer that has not read the feed never blocks or rolls back a 2.05 command.",
-      "status": "ready",
+      "status": "in_progress",
       "basis": "DECISION",
       "br_ids": [
         "BR-S2-NOT-01"
@@ -23760,7 +23760,7 @@
           "locator": "| BA decision: BR-S2-NOT-01 |"
         }
       ],
-      "notes": "Accepted by the PO (26-approval-record-s2-f14.md Q13-PO-2). The cursor feed is relayed decision L-8 of 02-approval-record-s2-f14.md, which is not in docs/traceability/source-lock.json yet. The 2.05 commands write the outcomes on main. The feed adapter and its tests are A's (record 22 D-2, PR #293); their links are added once that PR is merged."
+      "notes": "Accepted by the PO (26-approval-record-s2-f14.md Q13-PO-2). Proved: each of the nine outcomes is stored once in its command's transaction, refused and rolled-back commands store none, 2.08 reads by cursor, and a failed or idle consumer blocks nothing (AccommodationOutcomeFeedIT). In progress: the criterion also names 2.06 and occupancy as readers of the feed. No contract offers it to them; they read ResidencyFactsPort (C-09) and ResidencyOccupancyQuery (C-18)."
     },
     {
       "id": "AC-S2-F17-001-02",
@@ -25742,7 +25742,7 @@
           "locator": "| BQ-11 |"
         }
       ],
-      "notes": "Accepted by the PO (26-approval-record-s2-f14.md). S4 code and tests are on main since PR #173. Not ready: BR-RM-56 is still draft in this registry."
+      "notes": "Accepted by the PO (26-approval-record-s2-f14.md). S4 code and tests are on main since PR #173; TransferAndCheckoutIT covers every refusal the criterion names. Not ready: BR-RM-56 is still draft in this registry. Its confirmation is relayed (Q9-BA-1), and the owner of housing and room has not set its status."
     },
     {
       "id": "AC-S2-F14-003-03",
@@ -44050,6 +44050,114 @@
       "symbol": "ClearanceReadRepositoryAdapter#startOf",
       "ac_ids": [
         "AC-S2-F14-006-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-112",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/allocation/ManageRoomAssignmentHandler.java",
+      "symbol": "ManageRoomAssignmentHandler#allocate",
+      "ac_ids": [
+        "AC-S2-F14-009-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-113",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/cancellationrequest/ManageAssignmentCancellationHandler.java",
+      "symbol": "ManageAssignmentCancellationHandler#cancel",
+      "ac_ids": [
+        "AC-S2-F14-009-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-114",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/cancellationrequest/ManageAssignmentCancellationHandler.java",
+      "symbol": "ManageAssignmentCancellationHandler#approve",
+      "ac_ids": [
+        "AC-S2-F14-009-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-115",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/residency/ManageResidencyHandler.java",
+      "symbol": "ManageResidencyHandler#checkIn",
+      "ac_ids": [
+        "AC-S2-F14-009-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-116",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/residency/ManageResidencyHandler.java",
+      "symbol": "ManageResidencyHandler#transfer",
+      "ac_ids": [
+        "AC-S2-F14-009-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-117",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/residency/ManageResidencyHandler.java",
+      "symbol": "ManageResidencyHandler#checkOut",
+      "ac_ids": [
+        "AC-S2-F14-009-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-118",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/residency/ManageResidencyEventHandler.java",
+      "symbol": "ManageResidencyEventHandler#correct",
+      "ac_ids": [
+        "AC-S2-F14-009-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-119",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/adapter/AssignmentOutcomeWriteRepositoryAdapter.java",
+      "symbol": "AssignmentOutcomeWriteRepositoryAdapter#create",
+      "ac_ids": [
+        "AC-S2-F14-009-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-120",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/adapter/AssignmentOutcomeReadRepositoryAdapter.java",
+      "symbol": "AssignmentOutcomeReadRepositoryAdapter#readAfter",
+      "ac_ids": [
+        "AC-S2-F14-009-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-121",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/notification/AccommodationOutcomeFeedAdapter.java",
+      "symbol": "AccommodationOutcomeFeedAdapter#readAfter",
+      "ac_ids": [
+        "AC-S2-F14-009-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-122",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/cancellationrequest/ManageAssignmentCancellationHandler.java",
+      "symbol": "ManageAssignmentCancellationHandler#reject",
+      "ac_ids": [
+        "AC-S2-F14-009-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-123",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/residency/ManageResidencyEventHandler.java",
+      "symbol": "ManageResidencyEventHandler#reverse",
+      "ac_ids": [
+        "AC-S2-F14-009-04"
       ],
       "br_ids": []
     },
@@ -64590,6 +64698,7 @@
       "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.notification.AccommodationOutcomeFeedIT",
       "method": "theFourNotifiedOutcomesAreSentWithTheirLinksAndTheOthersAreSkipped",
       "ac_ids": [
+        "AC-S2-F14-009-04",
         "AC-S2-F17-001-01"
       ],
       "br_ids": []
@@ -64600,6 +64709,7 @@
       "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.notification.AccommodationOutcomeFeedIT",
       "method": "aReadNeverWaitsForA205CommandAndA205CommandNeverWaitsFor208",
       "ac_ids": [
+        "AC-S2-F14-009-04",
         "AC-S2-F17-001-03"
       ],
       "br_ids": []
@@ -64610,6 +64720,7 @@
       "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.notification.AccommodationOutcomeFeedIT",
       "method": "readersSeeOnlyGaplessPrefixesWhileCommandsCommitConcurrently",
       "ac_ids": [
+        "AC-S2-F14-009-04",
         "AC-S2-F17-001-06"
       ],
       "br_ids": []
@@ -64620,6 +64731,7 @@
       "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.notification.AccommodationOutcomeFeedIT",
       "method": "thePollerNotifiesEachOwnerOnceInFeedOrderAfterAStopAndAReread",
       "ac_ids": [
+        "AC-S2-F14-009-04",
         "AC-S2-F17-001-01",
         "AC-S2-F17-001-02",
         "AC-S2-F17-001-03",
@@ -66386,6 +66498,72 @@
       "method": "aReferenceBeyondTheHeadIsRefusedInsideARepository",
       "ac_ids": [
         "AC-S2-F14-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-009-29",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/notification/AccommodationOutcomeFeedIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.notification.AccommodationOutcomeFeedIT",
+      "method": "everyCommandStoresOneOutcomeInItsTransactionAndNoneWhenRefusedOrRolledBack",
+      "ac_ids": [
+        "AC-S2-F14-009-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-009-30",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/notification/AccommodationOutcomeFeedIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.notification.AccommodationOutcomeFeedIT",
+      "method": "aFailingNoticeNeverBlocksOrUndoesACommandAndIsDeliveredLater",
+      "ac_ids": [
+        "AC-S2-F14-009-04"
+      ],
+      "br_ids": [
+        "BR-S2-NOT-01"
+      ]
+    },
+    {
+      "id": "TC-S2-F14-009-31",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/notification/AccommodationOutcomeFeedIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.notification.AccommodationOutcomeFeedIT",
+      "method": "aPageIsLimitedAscendingAndEndsAtTheLastRowReadSentOrNot",
+      "ac_ids": [
+        "AC-S2-F14-009-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-009-32",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/notification/AccommodationOutcomeFeedIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.notification.AccommodationOutcomeFeedIT",
+      "method": "aRolledBackOutcomeLeavesNoEventAndNoGap",
+      "ac_ids": [
+        "AC-S2-F14-009-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-003-15",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/TransferAndCheckoutIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.TransferAndCheckoutIT",
+      "method": "aTargetThatLosesABedLaterInTheStayIsRefused",
+      "ac_ids": [
+        "AC-S2-F14-003-02"
+      ],
+      "br_ids": [
+        "BR-RM-01",
+        "BR-RM-56",
+        "BR-RT-11"
+      ]
+    },
+    {
+      "id": "TC-S2-F14-003-16",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/TransferAndCheckoutIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.TransferAndCheckoutIT",
+      "method": "aStudentStillLivingInAThirdRoomIsNotMoved",
+      "ac_ids": [
+        "AC-S2-F14-003-02"
       ],
       "br_ids": []
     },
@@ -69705,7 +69883,8 @@
       "changeset": "accommodation-014-outcome-sequence",
       "kind": "liquibase-changeset",
       "ac_ids": [
-        "AC-S2-F14-001-01"
+        "AC-S2-F14-001-01",
+        "AC-S2-F14-009-04"
       ],
       "br_ids": []
     },
@@ -69715,7 +69894,8 @@
       "changeset": "accommodation-014-assignment-outcome",
       "kind": "liquibase-changeset",
       "ac_ids": [
-        "AC-S2-F14-001-01"
+        "AC-S2-F14-001-01",
+        "AC-S2-F14-009-04"
       ],
       "br_ids": []
     },
