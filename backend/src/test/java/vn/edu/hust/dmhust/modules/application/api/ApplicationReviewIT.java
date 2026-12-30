@@ -11,6 +11,7 @@ import vn.edu.hust.dmhust.modules.application.support.ApplicationWebIT;
 class ApplicationReviewIT extends ApplicationWebIT {
 
   @Test
+  @Tag("AC-S2-F13-005-01")
   void approvalRecordsTheScoreAndTheStudentSeesIt() {
     Student student = eligibleStudent();
     Response s = submitted(student, openIntake());
@@ -31,6 +32,7 @@ class ApplicationReviewIT extends ApplicationWebIT {
   }
 
   @Test
+  @Tag("AC-S2-F13-005-03")
   void aPointForAnUnclaimedCategoryIsRefused() {
     Response s = submitted(eligibleStudent(), openIntake());
 
@@ -42,6 +44,7 @@ class ApplicationReviewIT extends ApplicationWebIT {
   }
 
   @Test
+  @Tag("AC-S2-F13-005-01")
   void rejectionNeedsAReasonAndOpensTheAppealPeriod() {
     Student student = eligibleStudent();
     Response s = submitted(student, openIntake());
@@ -116,6 +119,7 @@ class ApplicationReviewIT extends ApplicationWebIT {
   }
 
   @Test
+  @Tag("AC-S2-F13-005-01")
   void aDecisionOnADecidedOrWithdrawnApplicationIsAStateConflict() {
     Response approved = submitted(eligibleStudent(), openIntake());
     approve(approved.id(), 1, 0, 0);

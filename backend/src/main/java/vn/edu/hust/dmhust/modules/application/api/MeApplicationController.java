@@ -2,9 +2,12 @@ package vn.edu.hust.dmhust.modules.application.api;
 
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -13,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import vn.edu.hust.dmhust.modules.application.api.request.EditApplicationRequest;
+import vn.edu.hust.dmhust.modules.application.api.request.FileAppealForm;
 import vn.edu.hust.dmhust.modules.application.api.request.FileAppealRequest;
 import vn.edu.hust.dmhust.modules.application.api.request.SubmitApplicationRequest;
 import vn.edu.hust.dmhust.modules.application.api.request.WithdrawApplicationRequest;
@@ -86,10 +90,21 @@ public class MeApplicationController {
   }
 
   @Operation(operationId = "fileAppeal", summary = "Appeal the rejection of my application")
-  @PostMapping("/{applicationId}/appeals")
+  @PostMapping(value = "/{applicationId}/appeals", consumes = MediaType.APPLICATION_JSON_VALUE)
   @ResponseStatus(HttpStatus.CREATED)
   public ApiResponse<OwnApplicationResponse> appeal(
       @PathVariable UUID applicationId, @Valid @RequestBody FileAppealRequest body) {
-    return ApiResponse.ok(OwnApplicationResponse.from(appeals.file(applicationId, body.reason())));
+    return ApiResponse.ok(
+        OwnApplicationResponse.from(appeals.file(applicationId, body.reason(), List.of())));
+  }
+
+  /** The same command with files (008-02). */
+  @Operation(operationId = "fileAppealWithFiles", summary = "Appeal a rejection, with files")
+  @PostMapping(value = "/{applicationId}/appeals", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+  @ResponseStatus(HttpStatus.CREATED)
+  public ApiResponse<OwnApplicationResponse> appealWithFiles(
+      @PathVariable UUID applicationId, @Valid @ModelAttribute FileAppealForm form) {
+    return ApiResponse.ok(
+        OwnApplicationResponse.from(appeals.file(applicationId, form.reason(), form.contents())));
   }
 }

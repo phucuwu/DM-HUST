@@ -9,6 +9,7 @@ import vn.edu.hust.dmhust.modules.finance.application.authorization.FinanceActor
 import vn.edu.hust.dmhust.modules.finance.application.meter.*;
 import vn.edu.hust.dmhust.modules.finance.application.port.read.*;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.*;
+import vn.edu.hust.dmhust.platform.audit.AuditRecorder;
 
 @Configuration(proxyBeanMethods = false)
 @ConditionalOnProperty(name = "dms.finance.assignment-api.enabled", havingValue = "true")
@@ -30,11 +31,13 @@ public class FinanceMeterAssignmentApiConfiguration {
       MeterReadRepository reads,
       EvidenceReadRepository evidence,
       vn.edu.hust.dmhust.modules.housing.contract.RoomDirectoryQuery rooms,
-      ObjectMapper json) {
+      ObjectMapper json,
+      AuditRecorder audit) {
     return new ManageMeterAssignmentResourceHandler(
         manager,
         actors,
-        new ManageMeterAssignmentHandler(manager, clock, requests, assignments, json),
+        new ManageMeterAssignmentHandler(
+            manager, clock, requests, assignments, json, audit::record),
         meters,
         reads,
         evidence,

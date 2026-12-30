@@ -137,11 +137,39 @@ class ApplicationTest {
         "APPLICATION_STATE_CONFLICT");
   }
 
-  /** The domain part of 004-03 and 004-05; both ACs wait for the claim (S5). */
   @Test
+  @Tag("AC-S2-F13-004-03")
+  @Tag("AC-S2-F13-004-05")
   void anAllocatedApplicationCannotBeEditedOrWithdrawn() {
     refused(() -> stored(ApplicationStatus.APPROVED, T0).edit(NEXT, T1), "APPLICATION_ALLOCATED");
     refused(
         () -> stored(ApplicationStatus.APPROVED, T0).withdraw(null, T1), "APPLICATION_ALLOCATED");
+  }
+
+  @Test
+  @Tag("AC-S2-F13-007-01")
+  void aClaimMarksAnApprovedApplicationAllocatedOnce() {
+    Application a = stored(ApplicationStatus.APPROVED, null);
+
+    a.claim(T1);
+
+    assertThat(a.allocatedAt()).isEqualTo(T1);
+    assertThat(a.status()).isEqualTo(ApplicationStatus.APPROVED);
+    assertThat(a.revision()).isEqualTo(4);
+    refused(() -> a.claim(T1), "APPLICATION_ALREADY_ALLOCATED");
+    assertThat(a.revision()).isEqualTo(4);
+  }
+
+  @Test
+  @Tag("AC-S2-F13-007-02")
+  void onlyAnApprovedApplicationCanBeClaimed() {
+    for (ApplicationStatus status : ApplicationStatus.values()) {
+      if (status != ApplicationStatus.APPROVED) {
+        Application a = stored(status, null);
+        refused(() -> a.claim(T1), "APPLICATION_NOT_APPROVED");
+        assertThat(a.allocatedAt()).isNull();
+        assertThat(a.revision()).isEqualTo(3);
+      }
+    }
   }
 }
