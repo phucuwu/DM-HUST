@@ -40,11 +40,11 @@ import vn.edu.hust.dmhust.support.*;
  * handlers.
  *
  * <p><b>Fixture, not production:</b> the {@link MonthlyChargeAdmission} is replaced by {@link
- * StubbedUtilityAdmission}. Production utility is incomplete until a full-room producer exists, so
- * every correction with generated results would be refused. The stub prices one WATER line from the
- * room meter's current readings in the month (last minus first, 1,000 VND per unit, split equally
- * over the students the test registered in the room). It reads the corrected reading revision in
- * the same transaction, so the deltas below follow from the correction itself.
+ * StubbedUtilityAdmission}, which can also be made incomplete. {@code
+ * FinanceCorrectionRealAdmissionHttpIT} covers the production admission. The stub prices one WATER
+ * line from the room meter's current readings in the month (last minus first, 1,000 VND per unit,
+ * split equally over the students the test registered in the room). It reads the corrected reading
+ * revision in the same transaction, so the deltas below follow from the correction itself.
  */
 @SpringBootTest(
     properties = {
@@ -559,6 +559,7 @@ class FinanceCorrectionWritesHttpIT {
   @Tag("AC-S2-F15-002-08")
   @Tag("AC-S2-F15-009-02")
   @Tag("AC-S2-F15-010-01")
+  @Tag("AC-S2-F15-007-05")
   void aNoChargeMonthThatBecomesPositiveIsReopenedForTheControlledFirstIssuance() throws Exception {
     var month = LocalDate.of(2026, 3, 1);
     var flat = room(month, "10", "10", "10");

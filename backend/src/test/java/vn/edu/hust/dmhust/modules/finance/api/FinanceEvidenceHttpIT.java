@@ -124,6 +124,8 @@ class FinanceEvidenceHttpIT {
   @Tag("BR-AUTH-03")
   @Tag("BR-AUTH-04")
   @Tag("BR-AUTH-49")
+  @Tag("AC-S2-F15-010-04")
+  @Tag("BR-S2-NOT-02")
   void realRoleAndCookieDenyBeforeMalformedEvidenceScopeOrUpload() throws Exception {
     assertThat(read(PATH + "/" + saved.id(), null).getStatus()).isEqualTo(401);
     for (RoleCode role : List.of(RoleCode.SYSTEM_ADMINISTRATOR, RoleCode.ACCOMMODATION_STAFF)) {
@@ -146,6 +148,8 @@ class FinanceEvidenceHttpIT {
   @Test
   @Tag("AC-S2-F15-002-02")
   @Tag("AC-S2-F15-002-07")
+  @Tag("AC-S2-F15-010-04")
+  @Tag("BR-S2-NOT-02")
   void missingAndCorruptEvidenceNeverBecomeSuccessfulMetadataOrBytes() throws Exception {
     assertThat(read(PATH + "/bad", finance).getStatus()).isEqualTo(400);
     assertThat(read(PATH + "/" + UUID.randomUUID() + "/content", finance).getStatus())
