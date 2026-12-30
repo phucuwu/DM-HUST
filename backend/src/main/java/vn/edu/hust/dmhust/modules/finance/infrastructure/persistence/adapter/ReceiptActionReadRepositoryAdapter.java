@@ -36,11 +36,11 @@ public class ReceiptActionReadRepositoryAdapter implements ReceiptActionReadRepo
   @Override
   public Optional<BigInteger> stillEffective(
       UUID receiptId, UUID correctedActionId, UUID invoiceId) {
+    // The correction links come from F16's immutable action rows (record 31): a REVERSE or MOVE
+    // that corrects the action names it, on the same receipt and from the same source invoice.
     var p =
-        new MapSqlParameterSource("operation", OPERATION)
-            .addValue("receipt", Objects.requireNonNull(receiptId).toString())
+        new MapSqlParameterSource("receipt", Objects.requireNonNull(receiptId))
             .addValue("corrected", Objects.requireNonNull(correctedActionId))
-            .addValue("correctedText", correctedActionId.toString())
             .addValue("invoice", Objects.requireNonNull(invoiceId));
     var rows =
         jdbc.query(
@@ -48,15 +48,13 @@ public class ReceiptActionReadRepositoryAdapter implements ReceiptActionReadRepo
             SELECT -l.signed_amount - COALESCE((
               SELECT SUM(c.signed_amount) FROM finance_ledger_event c
               WHERE c.kind='REVERSAL' AND c.invoice_id=:invoice AND c.source_id IN (
-                SELECT r.request_id FROM finance_request r
-                WHERE r.operation=:operation AND r.resource_key=:receipt
-                  AND jsonb_typeof(r.response_json)='object'
-                  AND r.response_json->>'correctsActionId'=:correctedText)),0) AS effective
+                SELECT a.id FROM finance_payment_posting_action a
+                WHERE a.receipt_id=:receipt AND a.corrects_action_id=:corrected
+                  AND a.source_invoice_id=:invoice)),0) AS effective
             FROM finance_ledger_event l
             WHERE l.kind='RECEIPT' AND l.source_id=:corrected AND l.invoice_id=:invoice
-              AND EXISTS(SELECT 1 FROM finance_request r
-                WHERE r.operation=:operation AND r.resource_key=:receipt
-                  AND r.request_id=:corrected AND jsonb_typeof(r.response_json)='object')
+              AND EXISTS(SELECT 1 FROM finance_payment_posting_action r
+                WHERE r.id=:corrected AND r.receipt_id=:receipt AND r.target_invoice_id=:invoice)
             """,
             p,
             (rs, n) -> rs.getBigDecimal("effective"));

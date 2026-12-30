@@ -179,6 +179,14 @@
         "2.04"
       ],
       "spec_path": "specs/018-frontend-s2-applications/spec.md"
+    },
+    {
+      "id": "S3-F23",
+      "title": "Deploy to staging environment (Render + Neon)",
+      "wbs": [
+        "3.05"
+      ],
+      "spec_path": "specs/023-s3-staging-deploy/spec.md"
     }
   ],
   "business_rules": [
@@ -6612,6 +6620,108 @@
           "locator": "### 2.2 Submit, view, edit or withdraw an application"
         }
       ]
+    },
+    {
+      "id": "US-S3-F23-001",
+      "feature": "S3-F23",
+      "title": "Every merge to main reaches staging automatically, with evidence",
+      "persona": "Operator",
+      "wbs": [
+        "3.05"
+      ],
+      "spec_path": "specs/023-s3-staging-deploy/spec.md",
+      "status": "ready",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        }
+      ]
+    },
+    {
+      "id": "US-S3-F23-002",
+      "feature": "S3-F23",
+      "title": "Schema changes are applied safely on deploy",
+      "persona": "Operator",
+      "wbs": [
+        "3.05"
+      ],
+      "spec_path": "specs/023-s3-staging-deploy/spec.md",
+      "status": "ready",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        }
+      ]
+    },
+    {
+      "id": "US-S3-F23-003",
+      "feature": "S3-F23",
+      "title": "Staging is pre-loaded with realistic, synthetic demo data",
+      "persona": "Team member / UAT tester",
+      "wbs": [
+        "3.05"
+      ],
+      "spec_path": "specs/023-s3-staging-deploy/spec.md",
+      "status": "ready",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        }
+      ]
+    },
+    {
+      "id": "US-S3-F23-004",
+      "feature": "S3-F23",
+      "title": "Staging is reachable around the clock and recoverable",
+      "persona": "Tester / Operator",
+      "wbs": [
+        "3.05"
+      ],
+      "spec_path": "specs/023-s3-staging-deploy/spec.md",
+      "status": "ready",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        }
+      ]
+    },
+    {
+      "id": "US-S3-F23-005",
+      "feature": "S3-F23",
+      "title": "Email and Google sign-in work on staging",
+      "persona": "Tester",
+      "wbs": [
+        "3.05"
+      ],
+      "spec_path": "specs/023-s3-staging-deploy/spec.md",
+      "status": "ready",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        }
+      ]
+    },
+    {
+      "id": "US-S3-F23-006",
+      "feature": "S3-F23",
+      "title": "The Operator can run staging from a runbook",
+      "persona": "Operator",
+      "wbs": [
+        "3.05"
+      ],
+      "spec_path": "specs/023-s3-staging-deploy/spec.md",
+      "status": "ready",
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        }
+      ]
     }
   ],
   "acceptance_criteria": [
@@ -7628,10 +7738,10 @@
       "story_id": "US-S1-F01-010",
       "kind": "positive",
       "given_when_then": "Given owner-provisioned Render Free and Neon Free accounts with secrets set in the hosting dashboard, When the commit is deployed under the `shared-dev` profile, Then a smoke check records all of the following: readiness 200 `UP`; the documentation reachable; `/api/rooms` returning 401; the deployed commit SHA. This evidence is stored separately from JUnit results.",
-      "status": "deferred",
+      "status": "superseded",
       "basis": "TECHNICAL",
       "br_ids": [],
-      "approval_ref": null,
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
       "design_findings": [],
       "source_refs": [
         {
@@ -7643,7 +7753,10 @@
           "locator": "| BQ-14 |"
         }
       ],
-      "reason": "BQ-14: Sprint 1 runs on localhost only; hosting deferred. Owner must provision Render/Neon accounts and secrets."
+      "reason": "BQ-14: Sprint 1 runs on localhost only; hosting deferred. Owner must provision Render/Neon accounts and secrets. Superseded 2026-12-30 by AC-S3-F23-001-02 (S3-F23 ask sheet Q-13; decision in backend/docs/reviews/sprint3/02-approval-record-s3.md).",
+      "superseded_by": [
+        "AC-S3-F23-001-02"
+      ]
     },
     {
       "id": "AC-S1-F02-001-01",
@@ -21919,12 +22032,12 @@
       "story_id": "US-S2-F17-001",
       "kind": "concurrency",
       "given_when_then": "Given an outcome that 2.08 reads more than once, because of a retry, a restart or two concurrent readers, when the notices are created, then exactly one notice exists for that event and recipient, and its read state is kept.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
       "design_findings": [],
-      "notes": "One notice per event and recipient (ON CONFLICT DO NOTHING under the locked feed position) and the single-run scheduling are delivered. Real producer feeds are open (OPEN-03).",
+      "notes": "One notice per event and recipient under the locked feed position. Proved on the doubles (NoticeConcurrencyIT) and on the real feeds of B (re-read three times, the last by two concurrent pollers, with the student's read state kept: ApplicationNoticeIT), C (ReceiptPostingIT re-read) and D (AccommodationOutcomeFeedIT re-read after a Read).",
       "source_refs": [
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
@@ -21960,14 +22073,14 @@
           "locator": "| NOT-Q01 |"
         }
       ],
-      "notes": "Notice creation from the producer feeds is delivered (wave 1). C's FinancialOutcomeFeed v1 is consumed (T024): FinanceNoticeCreationIT writes outcomes with C's publication writer and reads them through C's feed adapter on a database built from the master plus C's finance changesets, so that cross-owner check runs. Open: C's finance changesets are not in the production master yet (S2-F15 T027), so the FINANCE poll job is off by default (dms.notification.polling.finance-enabled); on main C's commands publish only CHARGE_ADJUSTED to the notice stream. The feeds of B (2.04) and D (2.05) are test doubles until they deliver them (OPEN-03), so their cross-owner checks are not run."
+      "notes": "Real producers on main are now consumed end to end: B's 2.04 review and appeal outcomes (ApplicationNoticeIT), D's four 2.05 outcomes through A's AccommodationOutcomeFeedAdapter (record 22 D-2; S2-F14 record 26 Q13-A-2, Q13-A-3; AccommodationOutcomeFeedIT), and C's issuance, confirmed and corrected receipt postings (ReceiptPostingIT; FinanceOutcomeDeliveryReplayIT for adjustments). An approved cancellation request is one notice. Open: PAYMENT_CLAIM_REJECTED has no producer on main (C-F16's claim rejection is not delivered), and C's receipt posting is called by a test standing in for C-F16, whose caller is not on main."
     },
     {
       "id": "AC-S2-F17-001-03",
       "story_id": "US-S2-F17-001",
       "kind": "negative",
       "given_when_then": "Given any notice creation, delivery attempt, failure or read, when it happens, then the source outcome, its recorded time and its effects are unchanged. A late notice or a failed delivery does not move the appeal period of 2.04, which starts when the rejection is visible in DMS. A producer command never waits for, or fails because of, 2.08.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
@@ -21986,14 +22099,14 @@
           "locator": "Publication, delivery attempt and read state leave the source outcome unchanged."
         }
       ],
-      "notes": "2.08 reads the producer feeds and takes no lock of another module. Against C's real feed the notice keeps C's posting time (T024); the feeds of B and D are still doubles (OPEN-03)."
+      "notes": "2.08 reads the feeds without a lock of another module. On the real producers: B's rejection, its review row and its appeal period are unchanged by the notice and three failed deliveries, and the appeal is still in time; B's and D's commands commit while 2.08 holds its feed position, and D's feed is read while a D command holds its outcome sequence (ApplicationNoticeIT, AccommodationOutcomeFeedIT); C's postings, outcomes and balances are unchanged by failed, repeated and read deliveries (FinanceOutcomeDeliveryReplayIT)."
     },
     {
       "id": "AC-S2-F17-001-04",
       "story_id": "US-S2-F17-001",
       "kind": "positive",
       "given_when_then": "Given an earlier outcome with a notice, when its producer records a correction, then a new notice links to the current record, and the earlier notice stays in the student's history until its retention ends.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
@@ -22008,7 +22121,7 @@
           "locator": "| A verified posting is later reversed. |"
         }
       ],
-      "notes": "A correction is a new event and so a new notice; shown against C's real feed with its corrects link (T024). The feeds of B and D are still doubles (OPEN-03)."
+      "notes": "A correction is a new event and so a new notice on the current record, and the earlier notice stays: C's real receipt reversal and move (PAYMENT_POSTING_CORRECTED on the correcting action, ReceiptPostingIT), C's corrects link (FinanceNoticeCreationIT), and B's appeal decision after a rejection (ApplicationNoticeIT). D's corrections and reversals are not sent to 2.08 (S2-F14 record 26 Q13-A-2)."
     },
     {
       "id": "AC-S2-F17-001-05",
@@ -22033,7 +22146,7 @@
       "story_id": "US-S2-F17-001",
       "kind": "concurrency",
       "given_when_then": "Given producers that keep committing outcomes while 2.08 is stopped, slow or restarted, when 2.08 resumes, then it creates a notice for every outcome committed in the meantime, in each producer's order, and none twice.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
@@ -22044,7 +22157,7 @@
           "locator": "### 2.1 Select events, recipients and content"
         }
       ],
-      "notes": "The feed position advances in the transaction that inserts the notices; real producer feeds are open (OPEN-03). Its decision sources ([DEC2] L-8 and AC-S2-F14-009-04) are not in the source lock; the registry cites the process step it refines."
+      "notes": "The feed position advances in the transaction that inserts the notices, and also past outcomes a producer does not send (ManageNoticeHandler#poll, fixed here: a page ending with D's CHECKED_IN no longer stalls the feed). On the real producers, outcomes committed while 2.08 was stopped are notified once each, in each producer's order, one poll at a time (ApplicationNoticeIT, ReceiptPostingIT, AccommodationOutcomeFeedIT); concurrent D commands never show a reader a hole (AccommodationOutcomeFeedIT)."
     },
     {
       "id": "AC-S2-F17-002-01",
@@ -22121,7 +22234,7 @@
           "locator": "| A student opens another student's record through a notice link. |"
         }
       ],
-      "notes": "The account and ownership recheck is delivered; the recheck of the student current access to the source record waits for the producers (OPEN-03)."
+      "notes": "The account recheck is delivered, and each producer's own endpoint rechecks the student's access to the record (research R-04): B's /api/me/applications and D's /api/me/room-assignments and cancellation-request endpoints exist on main. Open: no student endpoint on main serves the Finance link targets (INVOICE, ADJUSTMENT, PAYMENT_ACTION), so for those notices nothing can recheck the student's current access; owner C / C-F16. Since record 34 (backend/docs/reviews/sprint2/34-approval-record-s2-f17.md) a move's notice links to RESIDENCY_EVENT, which has no student endpoint either."
     },
     {
       "id": "AC-S2-F17-010-01",
@@ -22224,20 +22337,17 @@
       "story_id": "US-S2-F17-008",
       "kind": "security",
       "given_when_then": "Given an Accommodation Staff member, when they review accommodation audit history, then they see an entry of 2.04 or 2.05 only when that process's scope check says it is within their current scope. An out-of-scope entry is answered like a missing one, and no financial entry is shown.",
-      "status": "blocked",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
       "design_findings": [],
-      "notes": "The 2.08 side filters through every AccommodationAuditScope bean and is tested with a test double of D's RESIDENCY check (AuditHistoryScopeIT). D's real RESIDENCY check is now implemented (ResidencyAuditScopeAdapter, delegated to A by record 22 D-2) and tested on PostgreSQL in ResidencyAuditScopeIT. B's APPLICATION check is not delivered: NOT RUN.",
+      "notes": "OPEN-11 resolved by record 34 (backend/docs/reviews/sprint2/34-approval-record-s2-f17.md): 'all' for 2.04 entries. The accommodation history filters through every AccommodationAuditScope bean; on the real checks of B and D (RealScopeAccessIT, ResidencyAuditHistoryIT): every member sees the 2.04 entry, a 2.05 entry only for the room's building, an out-of-scope record answers exactly like an unknown one, and no FINANCE entry is shown. AuditHistoryScopeIT keeps the rules on the doubles; ResidencyAuditScopeIT tests D's check.",
       "source_refs": [
         {
           "path": "backend/docs/ba/access-control-matrix.md",
           "locator": "| Review accommodation audit history within source-process scope |"
         }
-      ],
-      "blocked_by": [
-        "OPEN-11"
       ]
     },
     {
@@ -22268,7 +22378,7 @@
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
       "design_findings": [],
-      "notes": "Proposal P-08 (T043). The event types are A's derivation from main at c81aafdf under the X-6 delegation (record 22, on branch docs/s2-f12-f17-answers-1225 until PR #166 merges): specs/017-s2-notifications-reports/contracts/audit-event-catalog.md. Only the three 2.04 outcome kinds are declared; 2.05 and 2.06 outcomes have no audit entry on main and make no gap. Kept in_progress until B's feed and domain-tagged entries exist (catalog section 5).",
+      "notes": "Proposal P-08 (T043), catalog contracts/audit-event-catalog.md, delegated by record 22 X-6. Declared: B's three kinds, C's four, and D's four; a move's notice links to its RESIDENCY_EVENT, the target of D's ROOM_TRANSFERRED entry (record 34 (backend/docs/reviews/sprint2/34-approval-record-s2-f17.md), G-5). Real entries leave no gap and a missing one is marked (AccommodationOutcomeFeedIT, AuditHistoryIT). Open: PAYMENT_CLAIM_REJECTED has no producer on main (C-F16), so its gap cannot be shown.",
       "source_refs": [
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
@@ -22281,7 +22391,7 @@
       "story_id": "US-S2-F17-006",
       "kind": "positive",
       "given_when_then": "Given a Finance Staff member and a report reference, which defaults to now, when they request the report, then it has one row per invoice issued at or before the reference, with invoice reference, student ID and name, billing month, due date, original charges, net adjustments, adjusted charges, net confirmed receipts, outstanding and separate credit, and is labelled with the reference, its coverage and the filters applied.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
@@ -22296,7 +22406,7 @@
           "locator": "5. Label the report with the reference, coverage and applied filters."
         }
       ],
-      "notes": "Rows, amounts, reference, coverage and filters are delivered and tested. Rows carry the student's account id, not the Student ID and name: the label source (student.contract.StudentLabels, C-04) is outside the notification module's approved dependencies (T003 boundary rule, G2), which needs the architect's decision."
+      "notes": "Rows, amounts, reference (default now), coverage and filters are delivered and tested. record 34 (backend/docs/reviews/sprint2/34-approval-record-s2-f17.md) lets notification depend on student.contract: each row carries the Student ID and full name from StudentLabels (null without a known label), in JSON and CSV (DebtReportIT, DebtReportExportIT); NotificationModuleBoundaryTest allows student.contract."
     },
     {
       "id": "AC-S2-F17-006-02",
@@ -23035,7 +23145,7 @@
       "story_id": "US-S2-F17-005",
       "kind": "security",
       "given_when_then": "Given failure entries, when staff list or retry them, then every Active Finance Staff member sees the financial entries, an Accommodation Staff member sees an accommodation entry only when the source process's scope check says the record is in their scope, and nobody else sees any. An out-of-scope entry is answered like a missing one.",
-      "status": "blocked",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
@@ -23050,10 +23160,7 @@
           "locator": "Historical record access and notice links recheck current permissions; owning-team queues preserve the source process's scope."
         }
       ],
-      "notes": "Wave 2: not started. The accommodation half needs 2.04's scope rule (OPEN-11). D's real RESIDENCY check of a record (recordInScope) is now implemented (ResidencyAuditScopeAdapter, delegated to A by record 22 D-2) and tested on PostgreSQL in ResidencyAuditScopeIT; B's APPLICATION check is not delivered.",
-      "blocked_by": [
-        "OPEN-11"
-      ]
+      "notes": "OPEN-11 resolved by record 34 (backend/docs/reviews/sprint2/34-approval-record-s2-f17.md): 'all' for 2.04 entries (F13-BA-01), superseding record 22 B-2. Proved on the real scope checks of B (ApplicationAuditScopeAdapter) and D (ResidencyAuditScopeAdapter, record 22 D-2) through the failure-queue endpoints (RealScopeAccessIT): Finance Staff see and retry only FINANCE entries; every Accommodation Staff member sees and retries the 2.04 entry and a 2.05 entry only for the room's building; an out-of-scope entry answers like a missing one and is not retried; other roles get 403. NoticeFailureApiIT keeps the rules on the doubles."
     },
     {
       "id": "AC-S2-F17-005-04",
@@ -25184,6 +25291,389 @@
         }
       ],
       "notes": "Accepted by the PO (33-approval-record-s2-f14.md). Tested on Finance's real readiness query (T139); PR #260."
+    },
+    {
+      "id": "AC-S2-F14-009-04",
+      "story_id": "US-S2-F14-009",
+      "kind": "integration",
+      "given_when_then": "Given a committed allocation, cancellation decision, staff cancellation, transfer, continuation, check-in, checkout, correction or reversal, when it commits, then exactly one outcome record with an event id, outcome, references, revision and effective time is stored in the same transaction, readable through a cursor-based feed by 2.06, 2.08 and occupancy. A refused or rolled-back command stores none. 2.05 delivers no notification, and a failed notice or a consumer that has not read the feed never blocks or rolls back a 2.05 command.",
+      "status": "ready",
+      "basis": "DECISION",
+      "br_ids": [
+        "BR-S2-NOT-01"
+      ],
+      "approval_ref": "backend/docs/reviews/sprint2/26-approval-record-s2-f14.md#po-acceptance-of-the-s4-s6-and-208-acceptance-criteria",
+      "design_findings": [
+        "DR-14",
+        "DR-21",
+        "DR-30"
+      ],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Allocation_Residency_Business_Process_Specification_v0.1.md",
+          "locator": "## 4 Cross-process handoffs"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| Room allocated, transferred or cancelled, or cancellation request decided |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Metering_Billing_Debt_Business_Process_Specification_v0.1.md",
+          "locator": "## 4 Cross-process handoffs"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/Sprint_2_Business_Process_Specifications.md",
+          "locator": "## Shared handoffs"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
+          "locator": "| BA decision: BR-S2-NOT-01 |"
+        }
+      ],
+      "notes": "Accepted by the PO (26-approval-record-s2-f14.md Q13-PO-2). The cursor feed is relayed decision L-8 of 02-approval-record-s2-f14.md, which is not in docs/traceability/source-lock.json yet. The 2.05 commands write the outcomes on main. The feed adapter and its tests are A's (record 22 D-2, PR #293); their links are added once that PR is merged."
+    },
+    {
+      "id": "AC-S3-F23-001-01",
+      "story_id": "US-S3-F23-001",
+      "kind": "positive",
+      "given_when_then": "Given A has provisioned the staging service and its secrets, when a commit becomes the tip of `main`, then the pipeline builds the root image for that exact commit and releases it to staging with no manual step; a commit that is no longer the tip of `main` when its release step starts is not released.",
+      "status": "ready",
+      "basis": "WBS",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-14 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S3-F23-001-02",
+      "story_id": "US-S3-F23-001",
+      "kind": "positive",
+      "given_when_then": "Given a staging release has started, when the pipeline's smoke check runs against the staging URL, then the deployment log records all of the following, separately from JUnit results: readiness returns HTTP 200 with `UP`; the API documentation is reachable; an unauthenticated `GET /api/rooms` returns 401; the commit SHA reported by the running release equals the released commit. Any one failing fails the run. (Proposed successor of `AC-S1-F01-010-02`.)",
+      "status": "ready",
+      "basis": "WBS",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-14 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S3-F23-001-03",
+      "story_id": "US-S3-F23-001",
+      "kind": "negative",
+      "given_when_then": "Given a running staging release, when a new release fails to start, fails readiness or fails the smoke check, then the pipeline run fails and names the failing check without printing any secret, and the previously running release keeps serving requests.",
+      "status": "ready",
+      "basis": "WBS",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-14 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S3-F23-001-04",
+      "story_id": "US-S3-F23-001",
+      "kind": "positive",
+      "given_when_then": "Given the staging URL, when a browser uses the application, then every page and API call is served over HTTPS with a valid certificate; session cookies carry `Secure`; and the configured allowed browser origin is exactly the staging origin (never `*`).",
+      "status": "ready",
+      "basis": "WBS",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-14 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S3-F23-001-05",
+      "story_id": "US-S3-F23-001",
+      "kind": "positive",
+      "given_when_then": "Given the staging configuration, when the repository, the built image and the deployment log are inspected, then no secret value (database password, signing keys, SMTP password, OAuth client secret, deploy hook, admin or demo passwords) appears in any of them; settings are read from the hosting environment only, and a missing required setting stops startup with a message naming the setting, never its value.",
+      "status": "ready",
+      "basis": "WBS",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        },
+        {
+          "path": "backend/docs/reviews/sprint1/01-ba-decisions.md",
+          "locator": "| BQ-14 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S3-F23-002-01",
+      "story_id": "US-S3-F23-002",
+      "kind": "positive",
+      "given_when_then": "Given an empty staging database and the bootstrap administrator settings, when the first release starts, then the migrations create the whole schema, the initial System Administrator is created once and audited, and a later restart or release neither re-creates it nor repeats any migration.",
+      "status": "ready",
+      "basis": "TECHNICAL",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        }
+      ]
+    },
+    {
+      "id": "AC-S3-F23-002-02",
+      "story_id": "US-S3-F23-002",
+      "kind": "positive",
+      "given_when_then": "Given a staging database at release N, when release N+1 starts, then only its new changesets are applied, each completely or not at all; if one fails, release N+1 does not become live, the migration history records no partial changeset, and release N keeps serving.",
+      "status": "ready",
+      "basis": "TECHNICAL",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        }
+      ]
+    },
+    {
+      "id": "AC-S3-F23-002-03",
+      "story_id": "US-S3-F23-002",
+      "kind": "negative",
+      "given_when_then": "Given any environment, including staging, when the migrations run with the configuration the application ships with, then no demonstration or sample row is created by a migration; demo data enters only through the explicit seeding path of US-S3-F23-003.",
+      "status": "ready",
+      "basis": "TECHNICAL",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        }
+      ]
+    },
+    {
+      "id": "AC-S3-F23-003-01",
+      "story_id": "US-S3-F23-003",
+      "kind": "positive",
+      "given_when_then": "Given a migrated staging database, when the Operator runs the seeding, then the demo data set of `data-model.md` exists: at least one active account per staff role, students in each profile state, buildings, room types and rooms, and the records that let each Sprint 2 flow be shown whose routes are enabled on staging (a flow whose routes are off is reported as skipped, never faked); every demo account can sign in with its demo credentials.",
+      "status": "ready",
+      "basis": "WBS",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        }
+      ]
+    },
+    {
+      "id": "AC-S3-F23-003-02",
+      "story_id": "US-S3-F23-003",
+      "kind": "positive",
+      "given_when_then": "Given the demo data set, when it is inspected, then every person is fictional: names are invented, email addresses use a reserved non-deliverable domain, and student numbers, phone numbers and identity numbers are visibly synthetic; no real person's data appears.",
+      "status": "ready",
+      "basis": "WBS",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        }
+      ]
+    },
+    {
+      "id": "AC-S3-F23-003-03",
+      "story_id": "US-S3-F23-003",
+      "kind": "positive",
+      "given_when_then": "Given staging already holds the demo data, when the seeding runs again, then it completes without error and creates no duplicate.",
+      "status": "ready",
+      "basis": "WBS",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        }
+      ]
+    },
+    {
+      "id": "AC-S3-F23-003-04",
+      "story_id": "US-S3-F23-003",
+      "kind": "negative",
+      "given_when_then": "Given a target that is not the configured staging environment (a production profile, a local database, or any other URL), when the seeding is started against it, then it refuses before writing anything and says why.",
+      "status": "ready",
+      "basis": "WBS",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        }
+      ]
+    },
+    {
+      "id": "AC-S3-F23-003-05",
+      "story_id": "US-S3-F23-003",
+      "kind": "positive",
+      "given_when_then": "Given the demo accounts, when the repository and the pipeline logs are inspected, then no demo password appears; demo passwords come from the hosting or pipeline secrets and A gives them to the team out of band.",
+      "status": "ready",
+      "basis": "WBS",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        }
+      ]
+    },
+    {
+      "id": "AC-S3-F23-004-01",
+      "story_id": "US-S3-F23-004",
+      "kind": "positive",
+      "given_when_then": "Given the staging tier agreed in Q-01, when an external probe checks readiness at least every 10 minutes for 7 consecutive days, then the probe record shows at least 99% of probes `UP`, excluding announced deploy windows (Q-04, confirmed), and the probe log is kept as evidence.",
+      "status": "ready",
+      "basis": "WBS",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        }
+      ]
+    },
+    {
+      "id": "AC-S3-F23-004-02",
+      "story_id": "US-S3-F23-004",
+      "kind": "positive",
+      "given_when_then": "Given staging has received no traffic for at least one hour, when a tester opens the staging URL, then the sign-in page is usable within 10 seconds (Q-04, confirmed).",
+      "status": "ready",
+      "basis": "WBS",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        }
+      ]
+    },
+    {
+      "id": "AC-S3-F23-004-03",
+      "story_id": "US-S3-F23-004",
+      "kind": "positive",
+      "given_when_then": "Given staging data is damaged, when the Operator follows the runbook, then staging is back with the demo data set within 30 minutes, either by restoring to a point inside the provider's history window or by rebuilding (migrations plus seeding) on an empty database.",
+      "status": "ready",
+      "basis": "WBS",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        }
+      ]
+    },
+    {
+      "id": "AC-S3-F23-005-01",
+      "story_id": "US-S3-F23-005",
+      "kind": "positive",
+      "given_when_then": "Given A has set the SMTP settings (Gmail app password, port 587) on staging, when a staff password reset or a forgot-password request is made for an account whose address is a team-controlled mailbox, then the email arrives and its link points to the staging origin.",
+      "status": "ready",
+      "basis": "TECHNICAL",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        }
+      ]
+    },
+    {
+      "id": "AC-S3-F23-005-02",
+      "story_id": "US-S3-F23-005",
+      "kind": "positive",
+      "given_when_then": "Given A has registered the staging callback in the Google client and set the Google settings, when a signed-in user links Google and later signs in with it, then the callback completes on the staging origin and redirects to the staging frontend's result page; without the Google settings, the start endpoints answer 409 `GOOGLE_NOT_CONFIGURED`.",
+      "status": "ready",
+      "basis": "TECHNICAL",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        }
+      ]
+    },
+    {
+      "id": "AC-S3-F23-006-01",
+      "story_id": "US-S3-F23-006",
+      "kind": "positive",
+      "given_when_then": "Given fresh Render, Neon and GitHub settings, when A follows the runbook, then every required setting is named (never valued), every dashboard step is listed in order, and the runbook states the plan tier, its known limits (sleep, compute and storage quotas, blocked ports, memory) and the expected monthly cost.",
+      "status": "ready",
+      "basis": "TECHNICAL",
+      "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv",
+          "locator": "2,3.05,"
+        }
+      ]
     }
   ],
   "code_links": [
@@ -35808,6 +36298,385 @@
       "symbol": "ClearanceReadRepositoryAdapter#startOf",
       "ac_ids": [
         "AC-S2-F14-006-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-901",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/notification/AccommodationOutcomeFeedAdapter.java",
+      "symbol": "AccommodationOutcomeFeedAdapter#readAfter",
+      "ac_ids": [
+        "AC-S2-F17-001-01",
+        "AC-S2-F17-001-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-902",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/adapter/AssignmentOutcomeReadRepositoryAdapter.java",
+      "symbol": "AssignmentOutcomeReadRepositoryAdapter#readAfter",
+      "ac_ids": [
+        "AC-S2-F17-001-03",
+        "AC-S2-F17-001-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-903",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/debtreport/ReadDebtReportHandler.java",
+      "symbol": "ReadDebtReportHandler#students",
+      "ac_ids": [
+        "AC-S2-F17-006-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-904",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/api/response/DebtReportRowResponse.java",
+      "symbol": "DebtReportRowResponse#from",
+      "ac_ids": [
+        "AC-S2-F17-006-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-905",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/notification/AccommodationOutcomeFeedAdapter.java",
+      "symbol": "AccommodationOutcomeFeedAdapter#linkType",
+      "ac_ids": [
+        "AC-S2-F17-008-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1691",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/payment/ManagePaymentActionHandler.java",
+      "symbol": "ManagePaymentActionHandler#post",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1692",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PaymentActionReadRepositoryAdapter.java",
+      "symbol": "PaymentActionReadRepositoryAdapter#receiptStudent",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1693",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PaymentActionReadRepositoryAdapter.java",
+      "symbol": "PaymentActionReadRepositoryAdapter#receiptOfAction",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1694",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PaymentActionWriteRepositoryAdapter.java",
+      "symbol": "PaymentActionWriteRepositoryAdapter#lockParents",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1695",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PaymentActionWriteRepositoryAdapter.java",
+      "symbol": "PaymentActionWriteRepositoryAdapter#lockReceipt",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1696",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PaymentActionWriteRepositoryAdapter.java",
+      "symbol": "PaymentActionWriteRepositoryAdapter#record",
+      "ac_ids": [
+        "AC-S2-F15-008-01",
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1631",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchController.java",
+      "symbol": "FinanceBillingBatchController#prepare",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1632",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchController.java",
+      "symbol": "FinanceBillingBatchController#prepare",
+      "ac_ids": [
+        "AC-S2-F15-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1633",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchController.java",
+      "symbol": "FinanceBillingBatchController#prepare",
+      "ac_ids": [
+        "AC-S2-F15-006-01",
+        "AC-S2-F15-006-02",
+        "AC-S2-F15-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1634",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchController.java",
+      "symbol": "FinanceBillingBatchController#read",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1635",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchController.java",
+      "symbol": "FinanceBillingBatchController#read",
+      "ac_ids": [
+        "AC-S2-F15-006-02",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1636",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchController.java",
+      "symbol": "FinanceBillingBatchController#issue",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1637",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchController.java",
+      "symbol": "FinanceBillingBatchController#issue",
+      "ac_ids": [
+        "AC-S2-F15-001-02",
+        "AC-S2-F15-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1638",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchController.java",
+      "symbol": "FinanceBillingBatchController#issue",
+      "ac_ids": [
+        "AC-S2-F15-006-01",
+        "AC-S2-F15-006-02",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1639",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchController.java",
+      "symbol": "FinanceBillingBatchController#issue",
+      "ac_ids": [
+        "AC-S2-F15-006-03"
+      ],
+      "br_ids": [
+        "BR-RT-03",
+        "BR-RM-55"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1640",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchController.java",
+      "symbol": "FinanceBillingBatchController#issue",
+      "ac_ids": [
+        "AC-S2-F15-006-05",
+        "AC-S2-F15-006-06"
+      ],
+      "br_ids": [
+        "BR-S2-NOT-01"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1641",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageBillingBatchHandler.java",
+      "symbol": "ManageBillingBatchHandler#prepare",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1642",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageBillingBatchHandler.java",
+      "symbol": "ManageBillingBatchHandler#prepare",
+      "ac_ids": [
+        "AC-S2-F15-001-02",
+        "AC-S2-F15-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1643",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageBillingBatchHandler.java",
+      "symbol": "ManageBillingBatchHandler#prepare",
+      "ac_ids": [
+        "AC-S2-F15-006-01",
+        "AC-S2-F15-006-02",
+        "AC-S2-F15-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1644",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageBillingBatchHandler.java",
+      "symbol": "ManageBillingBatchHandler#issue",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1645",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageBillingBatchHandler.java",
+      "symbol": "ManageBillingBatchHandler#issue",
+      "ac_ids": [
+        "AC-S2-F15-001-02",
+        "AC-S2-F15-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1646",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageBillingBatchHandler.java",
+      "symbol": "ManageBillingBatchHandler#issue",
+      "ac_ids": [
+        "AC-S2-F15-006-01",
+        "AC-S2-F15-006-02",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1647",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageBillingBatchHandler.java",
+      "symbol": "ManageBillingBatchHandler#issue",
+      "ac_ids": [
+        "AC-S2-F15-006-03"
+      ],
+      "br_ids": [
+        "BR-RT-03",
+        "BR-RM-55"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1648",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageBillingBatchHandler.java",
+      "symbol": "ManageBillingBatchHandler#issue",
+      "ac_ids": [
+        "AC-S2-F15-006-05",
+        "AC-S2-F15-006-06"
+      ],
+      "br_ids": [
+        "BR-S2-NOT-01"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1649",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadBillingBatchHandler.java",
+      "symbol": "ReadBillingBatchHandler#read",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1650",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadBillingBatchHandler.java",
+      "symbol": "ReadBillingBatchHandler#read",
+      "ac_ids": [
+        "AC-S2-F15-006-02",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1651",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/BillingBatchProjection.java",
+      "symbol": "BillingBatchProjection#project",
+      "ac_ids": [
+        "AC-S2-F15-006-02",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1652",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/BillingBatchReadRepositoryAdapter.java",
+      "symbol": "BillingBatchReadRepositoryAdapter#find",
+      "ac_ids": [
+        "AC-S2-F15-006-02",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1653",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/BillingBatchWriteRepositoryAdapter.java",
+      "symbol": "BillingBatchWriteRepositoryAdapter#save",
+      "ac_ids": [
+        "AC-S2-F15-006-02",
+        "AC-S2-F15-006-05"
       ],
       "br_ids": []
     }
@@ -51762,7 +52631,8 @@
         "AC-S2-F14-002-01",
         "AC-S2-F14-002-02",
         "AC-S2-F14-003-01",
-        "AC-S2-F14-006-01"
+        "AC-S2-F14-006-01",
+        "AC-S2-F14-007-01"
       ],
       "br_ids": []
     },
@@ -55045,6 +55915,614 @@
       "method": "alsoVerifiesMainAfterEachMergeOnly",
       "ac_ids": [
         "AC-S1-F01-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F23-001-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/ContainerImageIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.ContainerImageIT",
+      "method": "theImageServesTheCommitItWasBuiltFromWithoutCaching",
+      "ac_ids": [
+        "AC-S3-F23-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F23-001-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/hygiene/CiWorkflowTest.java",
+      "class_name": "vn.edu.hust.dmhust.hygiene.CiWorkflowTest",
+      "method": "imageSmokeJobBuildsAndChecksTheImage",
+      "ac_ids": [
+        "AC-S3-F23-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F23-001-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/hygiene/StagingDeploymentConfigTest.java",
+      "class_name": "vn.edu.hust.dmhust.hygiene.StagingDeploymentConfigTest",
+      "method": "deployWorkflowReleasesOnlyTheScannedTipOfMainAndChecksIt",
+      "ac_ids": [
+        "AC-S3-F23-001-01",
+        "AC-S3-F23-001-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F23-001-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/hygiene/StagingDeploymentConfigTest.java",
+      "class_name": "vn.edu.hust.dmhust.hygiene.StagingDeploymentConfigTest",
+      "method": "workflowsAndBlueprintHoldNoSecretValue",
+      "ac_ids": [
+        "AC-S3-F23-001-05",
+        "AC-S3-F23-003-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F23-001-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/hygiene/StagingDeploymentConfigTest.java",
+      "class_name": "vn.edu.hust.dmhust.hygiene.StagingDeploymentConfigTest",
+      "method": "blueprintRunsTheSharedDevProfileBehindTheReadinessHealthCheck",
+      "ac_ids": [
+        "AC-S3-F23-001-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F23-003-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/hygiene/StagingDeploymentConfigTest.java",
+      "class_name": "vn.edu.hust.dmhust.hygiene.StagingDeploymentConfigTest",
+      "method": "seedWorkflowIsManualAndTargetsOnlyTheStagingUrl",
+      "ac_ids": [
+        "AC-S3-F23-003-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F23-002-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/persistence/MigrationIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.persistence.MigrationIT",
+      "method": "emptyDatabaseGetsEveryChangesetOnceInOrderAndReportsReady",
+      "ac_ids": [
+        "AC-S3-F23-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F23-002-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/persistence/MigrationIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.persistence.MigrationIT",
+      "method": "restartAppliesNothing",
+      "ac_ids": [
+        "AC-S3-F23-002-01",
+        "AC-S3-F23-002-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F23-002-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/persistence/MigrationIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.persistence.MigrationIT",
+      "method": "aChangesetThatFailsHalfwayIsNeitherRecordedNorPartlyApplied",
+      "ac_ids": [
+        "AC-S3-F23-002-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F23-002-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/persistence/MigrationIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.persistence.MigrationIT",
+      "method": "defaultMigrationsCreateNoSampleRows",
+      "ac_ids": [
+        "AC-S3-F23-002-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F23-002-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/BootstrapIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.BootstrapIT",
+      "method": "anEmptyDatabaseGetsExactlyOneAdministratorWhoMustChangeThePassword",
+      "ac_ids": [
+        "AC-S3-F23-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F23-002-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/BootstrapIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.BootstrapIT",
+      "method": "aRestartWithTheSameOrAnotherEmailChangesNothingAndIsAuditedAsRejected",
+      "ac_ids": [
+        "AC-S3-F23-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-001-901",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/notification/AccommodationOutcomeFeedIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.notification.AccommodationOutcomeFeedIT",
+      "method": "theFourNotifiedOutcomesAreSentWithTheirLinksAndTheOthersAreSkipped",
+      "ac_ids": [
+        "AC-S2-F17-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-001-902",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/notification/AccommodationOutcomeFeedIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.notification.AccommodationOutcomeFeedIT",
+      "method": "aReadNeverWaitsForA205CommandAndA205CommandNeverWaitsFor208",
+      "ac_ids": [
+        "AC-S2-F17-001-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-001-903",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/notification/AccommodationOutcomeFeedIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.notification.AccommodationOutcomeFeedIT",
+      "method": "readersSeeOnlyGaplessPrefixesWhileCommandsCommitConcurrently",
+      "ac_ids": [
+        "AC-S2-F17-001-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-001-904",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/notification/AccommodationOutcomeFeedIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.notification.AccommodationOutcomeFeedIT",
+      "method": "thePollerNotifiesEachOwnerOnceInFeedOrderAfterAStopAndAReread",
+      "ac_ids": [
+        "AC-S2-F17-001-01",
+        "AC-S2-F17-001-02",
+        "AC-S2-F17-001-03",
+        "AC-S2-F17-001-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-901",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/notification/AccommodationOutcomeFeedIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.notification.AccommodationOutcomeFeedIT",
+      "method": "d2sRealEntriesDocumentItsOutcomesAndAnUnavailableEntryIsMarkedAsAGap",
+      "ac_ids": [
+        "AC-S2-F17-008-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-001-905",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/ApplicationNoticeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.ApplicationNoticeIT",
+      "method": "eachDecisionNotifiesOnlyItsOwnerOnceInB2sOrderAfterAStop",
+      "ac_ids": [
+        "AC-S2-F17-001-01",
+        "AC-S2-F17-001-04",
+        "AC-S2-F17-001-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-001-906",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/ApplicationNoticeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.ApplicationNoticeIT",
+      "method": "anOutcomeReadAgainOrByTwoPollersKeepsOneNoticeAndItsReadState",
+      "ac_ids": [
+        "AC-S2-F17-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-001-907",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/ApplicationNoticeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.ApplicationNoticeIT",
+      "method": "noticesAndFailedDeliveriesLeaveTheRejectionAndItsAppealPeriodUnchanged",
+      "ac_ids": [
+        "AC-S2-F17-001-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-001-908",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/ReceiptPostingIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.ReceiptPostingIT",
+      "method": "issuedConfirmedAndCorrectedPostingsReachTheirOwnersOnceInC2sOrder",
+      "ac_ids": [
+        "AC-S2-F17-001-01",
+        "AC-S2-F17-001-02",
+        "AC-S2-F17-001-04",
+        "AC-S2-F17-001-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-005-901",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/RealScopeAccessIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.RealScopeAccessIT",
+      "method": "eachTeamSeesAndRetriesOnlyTheEntriesItsScopeChecksAccept",
+      "ac_ids": [
+        "AC-S2-F17-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-902",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/RealScopeAccessIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.RealScopeAccessIT",
+      "method": "accommodationHistoryShowsEntriesTheirProcessAcceptsAndNoFinancialOne",
+      "ac_ids": [
+        "AC-S2-F17-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-006-901",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.DebtReportIT",
+      "method": "rowsNameTheStudentsIdAndNameAndTheReferenceDefaultsToNow",
+      "ac_ids": [
+        "AC-S2-F17-006-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-880",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/PaymentActionPostingIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.PaymentActionPostingIT",
+      "method": "confirmReverseAndMoveRecordOneActionEachAndOldReferencesReproduceOldBalances",
+      "ac_ids": [
+        "AC-S2-F15-008-01",
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-881",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/PaymentActionPostingIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.PaymentActionPostingIT",
+      "method": "aReplayReturnsTheOriginalResultWithoutASecondActionAndAChangedPayloadConflicts",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-882",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/PaymentActionPostingIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.PaymentActionPostingIT",
+      "method": "aStaleRevisionAnUnknownReceiptOrAConfirmationBeyondTheReceiptIsRefusedWithNoRows",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-883",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/PaymentActionPostingIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.PaymentActionPostingIT",
+      "method": "overReversalAndAWrongInvoiceMoveAreRefusedWithNoRows",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-884",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/PaymentActionPostingIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.PaymentActionPostingIT",
+      "method": "aRollbackAfterPublishLeavesLedgerOutcomesCountersRequestsAndActionsUnchanged",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-885",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/PaymentActionPostingIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.PaymentActionPostingIT",
+      "method": "theStudentParentIsLockedBeforeAnyFinanceTier",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-886",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/PaymentActionPostingIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.PaymentActionPostingIT",
+      "method": "aReceiptRacingAnAdjustmentSerializesOnTheInvoiceAndEveryCutStaysReconciled",
+      "ac_ids": [
+        "AC-S2-F15-008-01",
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-887",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/PaymentActionPostingIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.PaymentActionPostingIT",
+      "method": "aReceiptLedgerRowWithoutItsActionMakesTheInvoiceInconsistentFromItsCutOn",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-888",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/PaymentActionPostingIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.PaymentActionPostingIT",
+      "method": "anActionWithoutItsLedgerRowOrWithAnotherAmountMakesTheInvoiceInconsistent",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-889",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/acceptance/PaymentActionPostingIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.acceptance.PaymentActionPostingIT",
+      "method": "actionAndReceiptRowsAreImmutable",
+      "ac_ids": [
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-811",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceBillingBatchHttpIT",
+      "method": "aReadyBatchIsPreparedReadByAnyFinanceActorAndIssuedAsOneOriginalInvoicePerStudentMonth",
+      "ac_ids": [
+        "AC-S2-F15-006-03",
+        "AC-S2-F15-001-02"
+      ],
+      "br_ids": [
+        "BR-RT-03",
+        "BR-RM-55"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-006-812",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceBillingBatchHttpIT",
+      "method": "aMonthIsPreparedOnlyAfterItEndsAndTheDueDateCannotPrecedeIssuance",
+      "ac_ids": [
+        "AC-S2-F15-006-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-813",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceBillingBatchHttpIT",
+      "method": "oneIncompleteCaseBlocksTheWholeSelectedBatchWithItsExceptionDetails",
+      "ac_ids": [
+        "AC-S2-F15-006-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-814",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceBillingBatchHttpIT",
+      "method": "aBatchMadeStaleByANewerPreparationOrByChangedSourcesIsRejectedUntilPreparedAgain",
+      "ac_ids": [
+        "AC-S2-F15-006-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-815",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceBillingBatchHttpIT",
+      "method": "aCompleteZeroMonthIsRetainedAsNoChargeWithoutAnInvoiceAndFoundAgainByARerun",
+      "ac_ids": [
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-816",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceBillingBatchHttpIT",
+      "method": "replaysKeepTheBatchAnInterruptedIssueLeavesNothingAndConcurrentIssuesIssueOnce",
+      "ac_ids": [
+        "AC-S2-F15-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-817",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceBillingBatchHttpIT",
+      "method": "aRecordedIssuanceIsPublishedOnceAndARefusedOneNotAtAll",
+      "ac_ids": [
+        "AC-S2-F15-006-06"
+      ],
+      "br_ids": [
+        "BR-S2-NOT-01"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-006-818",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceBillingBatchHttpIT",
+      "method": "onlyAnActiveFinanceActorReadsOrWritesAndUnsafeCallsNeedTheCsrfToken",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03",
+        "AC-S2-F15-001-05"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-AUTH-49"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-006-819",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/BillingBatchSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.BillingBatchSchemaIT",
+      "method": "freshSchemaKeepsOneImmutableBatchPerRequestAndCasesBoundToTheirResultRevision",
+      "ac_ids": [
+        "AC-S2-F15-006-02",
+        "AC-S2-F15-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-825",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/BillingBatchSchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.BillingBatchSchemaIT",
+      "method": "upgradingAnExistingFinanceDatabaseKeepsItsRowsAndAppliesEachChangesetOnce",
+      "ac_ids": [
+        "AC-S2-F15-006-05",
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-826",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageBillingPrepareHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.ManageBillingPrepareHandlerTest",
+      "method": "retainsOneBatchWithItsCasesBeforeCompletingAndAReplayKeepsTheBatchId",
+      "ac_ids": [
+        "AC-S2-F15-006-02",
+        "AC-S2-F15-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-827",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceBillingBatchHttpIT",
+      "method": "aBatchWhoseIssuedResultWasReopenedShowsItsCurrentPreviewAndIsStale",
+      "ac_ids": [
+        "AC-S2-F15-006-02",
+        "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-800",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/RealReadinessClearanceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.RealReadinessClearanceIT",
+      "method": "debtNotYetDueBlocksAndACreditOnAnotherInvoiceDoesNotClearIt",
+      "ac_ids": [
+        "AC-S2-F14-006-03",
+        "AC-S2-F15-009-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-801",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/RealReadinessClearanceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.RealReadinessClearanceIT",
+      "method": "anInconsistentFinanceSourceKeepsTheClearancePending",
+      "ac_ids": [
+        "AC-S2-F14-006-03",
+        "AC-S2-F15-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-802",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/RealReadinessClearanceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.RealReadinessClearanceIT",
+      "method": "aReferenceTakenBeforeAReceiptNeverReadsAsClear",
+      "ac_ids": [
+        "AC-S2-F14-006-03",
+        "AC-S2-F15-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-803",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/RealReadinessClearanceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.RealReadinessClearanceIT",
+      "method": "aReceiptPostedWhileTheEvaluationWaitsIsSeenByIt",
+      "ac_ids": [
+        "AC-S2-F14-006-03",
+        "AC-S2-F14-006-04",
+        "AC-S2-F15-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-804",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/RealReadinessClearanceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.RealReadinessClearanceIT",
+      "method": "aChargeIssuedWhileTheEvaluationWaitsKeepsItPending",
+      "ac_ids": [
+        "AC-S2-F14-006-03",
+        "AC-S2-F15-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-805",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/RealReadinessClearanceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.RealReadinessClearanceIT",
+      "method": "theEvaluationTakesTheStudentRowBeforeItsKeyAndTheGuard",
+      "ac_ids": [
+        "AC-S2-F14-006-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-806",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/RealReadinessClearanceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.RealReadinessClearanceIT",
+      "method": "aReplayedFeedRaisesNoSecondItem",
+      "ac_ids": [
+        "AC-S2-F14-006-04",
+        "AC-S2-F14-006-07",
+        "AC-S2-F15-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-807",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/RealReadinessClearanceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.RealReadinessClearanceIT",
+      "method": "staffSeeOnlyTheCategoriesAndTheReferenceTime",
+      "ac_ids": [
+        "AC-S2-F14-006-05",
+        "AC-S2-F15-009-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-808",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/FinanceFeedIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.FinanceFeedIT",
+      "method": "aRefusedQuestionKeepsTheClearancePendingAndMovesTheFeedOn",
+      "ac_ids": [
+        "AC-S2-F14-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-809",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/ClearanceJobsWiringIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.ClearanceJobsWiringIT",
+      "method": "theJobsStartOnFinancesRealReadinessQuery",
+      "ac_ids": [
+        "AC-S2-F14-006-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-007-901",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportExportIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.DebtReportExportIT",
+      "method": "aStudentNameCorrectedAfterTheViewIsAChangedResult",
+      "ac_ids": [
+        "AC-S2-F17-007-02"
       ],
       "br_ids": []
     }
@@ -59989,6 +61467,126 @@
       ],
       "br_ids": [],
       "notes": "Existing unchanged PR workflow, draft PR62; real PostgreSQL RED artifact recorded, GREEN pending."
+    },
+    {
+      "id": "DELIVERY-S3-F23-001",
+      "path": ".github/workflows/staging-deploy.yml",
+      "kind": "cd-workflow",
+      "ac_ids": [
+        "AC-S3-F23-001-01",
+        "AC-S3-F23-001-02",
+        "AC-S3-F23-001-03",
+        "AC-S3-F23-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DELIVERY-S3-F23-002",
+      "path": "deploy/render/smoke.sh",
+      "kind": "smoke-script",
+      "ac_ids": [
+        "AC-S3-F23-001-02",
+        "AC-S3-F23-001-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DELIVERY-S3-F23-003",
+      "path": "render.yaml",
+      "kind": "render-blueprint",
+      "ac_ids": [
+        "AC-S3-F23-001-04",
+        "AC-S3-F23-001-05",
+        "AC-S3-F23-006-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DELIVERY-S3-F23-004",
+      "path": "Dockerfile",
+      "kind": "container-image",
+      "ac_ids": [
+        "AC-S3-F23-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DELIVERY-S3-F23-005",
+      "path": ".github/workflows/staging-seed.yml",
+      "kind": "seed-workflow",
+      "ac_ids": [
+        "AC-S3-F23-003-01",
+        "AC-S3-F23-003-04",
+        "AC-S3-F23-003-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DELIVERY-S3-F23-006",
+      "path": "deploy/staging/seed/seed_staging.py",
+      "kind": "seed-script",
+      "ac_ids": [
+        "AC-S3-F23-003-01",
+        "AC-S3-F23-003-02",
+        "AC-S3-F23-003-03",
+        "AC-S3-F23-003-04",
+        "AC-S3-F23-003-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DELIVERY-S3-F23-007",
+      "path": "deploy/staging/seed/demo_dataset.json",
+      "kind": "seed-data",
+      "ac_ids": [
+        "AC-S3-F23-003-01",
+        "AC-S3-F23-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DELIVERY-S3-F23-008",
+      "path": "deploy/staging/seed/tests/test_seed_staging.py",
+      "kind": "seed-unit-tests (python unittest, run by staging-seed.yml)",
+      "ac_ids": [
+        "AC-S3-F23-003-02",
+        "AC-S3-F23-003-03",
+        "AC-S3-F23-003-04",
+        "AC-S3-F23-003-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DELIVERY-S3-F23-009",
+      "path": "deploy/render/README.md",
+      "kind": "runbook",
+      "ac_ids": [
+        "AC-S3-F23-004-01",
+        "AC-S3-F23-004-02",
+        "AC-S3-F23-004-03",
+        "AC-S3-F23-005-01",
+        "AC-S3-F23-005-02",
+        "AC-S3-F23-006-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DELIVERY-S3-F23-010",
+      "path": "deploy/railway/Caddyfile",
+      "kind": "proxy-config",
+      "ac_ids": [
+        "AC-S3-F23-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DELIVERY-S3-F23-011",
+      "path": ".github/workflows/backend-ci.yml",
+      "kind": "ci-workflow",
+      "ac_ids": [
+        "AC-S3-F23-001-02"
+      ],
+      "br_ids": []
     }
   ],
   "source_documents": [
@@ -60110,6 +61708,42 @@
         }
       ],
       "notes": "Document-level source inventory only; derived Sprint 2 implementation ACs and executable coverage are not established."
+    },
+    {
+      "id": "SRC-S2-F17-REC11",
+      "status": "approved",
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint2/11-approval-record-s2-f17.md",
+          "locator": "# Approval record: S2-F17 question sheet, 2026-12-06"
+        }
+      ],
+      "notes": "S2-F17 decision record 11, cited by the S2-F17 registry entries through approval_ref. Listed here so the source lock covers it (record 22 K-2: A reviews records 11 to 13; the human who holds that authority runs trace.py lock). Document-level source inventory only.",
+      "approval_ref": "backend/docs/reviews/sprint2/11-approval-record-s2-f17.md#effect"
+    },
+    {
+      "id": "SRC-S2-F17-REC12",
+      "status": "approved",
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md",
+          "locator": "# Approval record: S2-F17 architect's and PO's answers, 2026-12-06"
+        }
+      ],
+      "notes": "S2-F17 decision record 12, cited by the S2-F17 registry entries through approval_ref. Listed here so the source lock covers it (record 22 K-2: A reviews records 11 to 13; the human who holds that authority runs trace.py lock). Document-level source inventory only.",
+      "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#effect"
+    },
+    {
+      "id": "SRC-S2-F17-REC13",
+      "status": "approved",
+      "source_refs": [
+        {
+          "path": "backend/docs/reviews/sprint2/13-approval-record-s2-f17.md",
+          "locator": "# Approval record: S2-F17 design gate and platform questions, 2026-12-06"
+        }
+      ],
+      "notes": "S2-F17 decision record 13, cited by the S2-F17 registry entries through approval_ref. Listed here so the source lock covers it (record 22 K-2: A reviews records 11 to 13; the human who holds that authority runs trace.py lock). Document-level source inventory only.",
+      "approval_ref": "backend/docs/reviews/sprint2/13-approval-record-s2-f17.md#effect"
     }
   ]
 }

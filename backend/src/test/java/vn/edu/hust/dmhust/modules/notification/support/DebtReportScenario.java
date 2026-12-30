@@ -22,7 +22,12 @@ public record DebtReportScenario(UUID student, UUID invoiceA, UUID invoiceB) {
   public static final LocalDate DUE_B = LocalDate.of(2026, 9, 15);
 
   public static DebtReportScenario seed(FakePostedBalanceQuery balances, String prefix) {
-    UUID student = UUID.randomUUID();
+    return seed(balances, prefix, UUID.randomUUID());
+  }
+
+  /** The example for {@code student}, for example a real student account with a label. */
+  public static DebtReportScenario seed(
+      FakePostedBalanceQuery balances, String prefix, UUID student) {
     UUID a =
         balances.issue(
             prefix + "-A",

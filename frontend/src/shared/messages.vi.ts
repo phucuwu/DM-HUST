@@ -237,6 +237,7 @@ export const pages = {
     submittedAt: 'Nộp lúc',
     prev: 'Trang trước',
     pagination: 'Phân trang',
+    showAllRows: 'Hiển thị tất cả các dòng để tìm kiếm và in',
     next: 'Trang sau',
     page: (page: number, total: number) => `Trang ${page}/${total}`,
   },

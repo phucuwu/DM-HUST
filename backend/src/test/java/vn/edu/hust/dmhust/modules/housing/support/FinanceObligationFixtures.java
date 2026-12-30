@@ -14,6 +14,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWriteRepository.Kind;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWriteRepository.Posting;
 import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.PublicationWriteRepositoryAdapter;
+import vn.edu.hust.dmhust.modules.finance.support.PaymentActionTestRows;
 
 /**
  * Generated Finance obligations written as the schema stores them, for the housing tests of the
@@ -92,6 +93,7 @@ public final class FinanceObligationFixtures {
           List.of(posting(invoice, Kind.RECEIPT, -100, UUID.randomUUID(), student)),
           List.of(),
           ISSUE.plusSeconds(60));
+      PaymentActionTestRows.mirrorLedger(jdbc, invoice);
     });
   }
 

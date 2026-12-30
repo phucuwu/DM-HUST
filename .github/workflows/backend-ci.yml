@@ -1,5 +1,6 @@
 # TRACE: US-S1-F01-001 AC-S1-F01-001-02 AC-S1-F01-001-04 AC-S1-F01-001-05 AC-S1-F01-001-07 (research R14)
 # TRACE: US-S1-F01-010 AC-S1-F01-010-01 (job image-smoke, research R15)
+# TRACE: US-S3-F23-001 AC-S3-F23-001-02 (image-smoke builds with the commit and checks /version.json)
 name: backend-ci
 
 on:
@@ -134,7 +135,7 @@ jobs:
       - name: Check out
         uses: actions/checkout@v4
       - name: Build the image
-        run: docker build -t dms-image:${{ github.sha }} .
+        run: docker build --build-arg DMS_BUILD_SHA=${{ github.sha }} -t dms-image:${{ github.sha }} .
       - name: Scan container image for CVEs
         uses: aquasecurity/trivy-action@v0.36.0
         with:
@@ -155,6 +156,7 @@ jobs:
         working-directory: backend
         run: >-
           ./mvnw -B -Dit.test=ContainerImageIT -Ddms.smoke.image=dms-image:${{ github.sha }}
+          -Ddms.smoke.commit=${{ github.sha }}
           test-compile failsafe:integration-test failsafe:verify
       - name: Pass the image smoke test report to verification
         id: junit
