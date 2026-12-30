@@ -35429,6 +35429,203 @@
       "br_ids": []
     },
     {
+      "id": "CODE-S2-F15-1601",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/metering/ManageReadingCorrectionResourceHandler.java",
+      "symbol": "ManageReadingCorrectionResourceHandler#correctStream",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03",
+        "AC-S2-F15-002-06"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1602",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/metering/ManageReadingCorrectionResourceHandler.java",
+      "symbol": "ManageReadingCorrectionResourceHandler#correctStream",
+      "ac_ids": [
+        "AC-S2-F15-002-08",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1603",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageCorrectionEffectHandler.java",
+      "symbol": "ManageCorrectionEffectHandler#apply",
+      "ac_ids": [
+        "AC-S2-F15-002-08",
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": [
+        "BR-RT-03"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1604",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageCorrectionEffectHandler.java",
+      "symbol": "ManageCorrectionEffectHandler#apply",
+      "ac_ids": [
+        "AC-S2-F15-009-02",
+        "AC-S2-F15-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1605",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageCorrectionEffectHandler.java",
+      "symbol": "ManageCorrectionEffectHandler#recalculatedTotal",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": [
+        "BR-RT-03"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1606",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageInvoiceAdjustmentResourceHandler.java",
+      "symbol": "ManageInvoiceAdjustmentResourceHandler#adjustStream",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03",
+        "AC-S2-F15-007-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-RT-03"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1607",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageInvoiceAdjustmentResourceHandler.java",
+      "symbol": "ManageInvoiceAdjustmentResourceHandler#adjustStream",
+      "ac_ids": [
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1608",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageMonthResultReopenResourceHandler.java",
+      "symbol": "ManageMonthResultReopenResourceHandler#reopenStream",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03",
+        "AC-S2-F15-007-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1609",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageMonthResultReopenResourceHandler.java",
+      "symbol": "ManageMonthResultReopenResourceHandler#reopenStream",
+      "ac_ids": [
+        "AC-S2-F15-009-02",
+        "AC-S2-F15-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1610",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceReadingCorrectionController.java",
+      "symbol": "FinanceReadingCorrectionController#correct",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03",
+        "AC-S2-F15-002-06"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1611",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceReadingCorrectionController.java",
+      "symbol": "FinanceReadingCorrectionController#correct",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1612",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceInvoiceAdjustmentController.java",
+      "symbol": "FinanceInvoiceAdjustmentController#adjust",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03",
+        "AC-S2-F15-007-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04",
+        "BR-RT-03"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1613",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceInvoiceAdjustmentController.java",
+      "symbol": "FinanceInvoiceAdjustmentController#adjust",
+      "ac_ids": [
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1614",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingResultReopenController.java",
+      "symbol": "FinanceBillingResultReopenController#reopen",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03",
+        "AC-S2-F15-007-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-03",
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1615",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingResultReopenController.java",
+      "symbol": "FinanceBillingResultReopenController#reopen",
+      "ac_ids": [
+        "AC-S2-F15-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1616",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadCorrectionResultScopeHandler.java",
+      "symbol": "ReadCorrectionResultScopeHandler#admitConservatively",
+      "ac_ids": [
+        "AC-S2-F15-002-08",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1617",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/InvoiceReadRepositoryAdapter.java",
+      "symbol": "InvoiceReadRepositoryAdapter#ledgerPosition",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "CODE-S2-F15-1661",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/billing/ReadResidencyRosterHandler.java",
       "symbol": "ReadResidencyRosterHandler#readRoster",
@@ -54186,6 +54383,126 @@
       ],
       "br_ids": [
         "BR-RT-03"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-007-800",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceCorrectionWritesHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceCorrectionWritesHttpIT",
+      "method": "correctionAdjustsIssuedInvalidatesPreviewKeepsNoChargeAndReplaysOnlyTheOriginal",
+      "ac_ids": [
+        "AC-S2-F15-002-08",
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02",
+        "AC-S2-F15-009-02",
+        "AC-S2-F15-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-815",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceCorrectionWritesHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceCorrectionWritesHttpIT",
+      "method": "aCorrectionThatLeavesTheChargeUnchangedPostsNothing",
+      "ac_ids": [
+        "AC-S2-F15-002-08",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-816",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceCorrectionWritesHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceCorrectionWritesHttpIT",
+      "method": "aNoChargeMonthThatBecomesPositiveIsReopenedForTheControlledFirstIssuance",
+      "ac_ids": [
+        "AC-S2-F15-002-08",
+        "AC-S2-F15-009-02",
+        "AC-S2-F15-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-817",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceCorrectionWritesHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceCorrectionWritesHttpIT",
+      "method": "anIncompleteRecalculationIsATypedRefusalWithoutAnyEffect",
+      "ac_ids": [
+        "AC-S2-F15-002-08",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-007-801",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceCorrectionWritesHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceCorrectionWritesHttpIT",
+      "method": "anAuditFailureRollsBackTheWholeCorrectionAndTheSameRequestRetries",
+      "ac_ids": [
+        "AC-S2-F15-007-02",
+        "AC-S2-F15-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-007-802",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceCorrectionWritesHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceCorrectionWritesHttpIT",
+      "method": "racingCorrectionsOfTheSameRevisionSerializeAndOnlyOneTakesEffect",
+      "ac_ids": [
+        "AC-S2-F15-006-05",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-818",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceCorrectionWritesHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceCorrectionWritesHttpIT",
+      "method": "theClosingObservationOfARetainedRolloverIsCorrectedThroughHttpWithAReplacementProof",
+      "ac_ids": [
+        "AC-S2-F15-002-06",
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-007-803",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceCorrectionWritesHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceCorrectionWritesHttpIT",
+      "method": "theAdjustmentRoutePostsOnlyTheServerRecalculatedDifferenceOncePerOrigin",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": [
+        "BR-RT-03"
+      ]
+    },
+    {
+      "id": "TC-S2-F15-007-804",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceCorrectionWritesHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceCorrectionWritesHttpIT",
+      "method": "theReopenRouteKeepsTheOriginalBasisAndInvoiceAndPublishesReadiness",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-009-02",
+        "AC-S2-F15-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-007-805",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceCorrectionWritesHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceCorrectionWritesHttpIT",
+      "method": "permissionAndCsrfPrecedeTheBodyAndTheOpenApiDocumentsTheStrictContracts",
+      "ac_ids": [
+        "AC-S2-F15-001-01",
+        "AC-S2-F15-001-03",
+        "AC-S2-F15-001-05"
+      ],
+      "br_ids": [
+        "BR-AUTH-03"
       ]
     },
     {

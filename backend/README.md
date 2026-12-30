@@ -140,6 +140,18 @@ After a checkout, two jobs keep the stay's financial clearance up to date with F
 - `dms.accommodation.clearance.enabled` (`true` in `application.yml`, record 33; the environment variable `DMS_ACCOMMODATION_CLEARANCE_ENABLED` overrides it). Set it to `false` to stop both jobs; clearances then stay as they are until it is on again. The automated tests turn it off and call the jobs themselves.
 - A question Finance refuses (C-10 v1 §2) leaves the clearance PENDING as `FINANCE_INCOMPLETE`; the feed moves on and the sweep asks again an hour later. A failed event (for example a database error) is read again at the next poll.
 
+### Finance routes (opt-in)
+
+Every Finance HTTP route has its own `dms.finance.*.enabled` property and is off unless the property is `true`; `application.yml` sets none of them. The correction writes of S2-F15 task list §2.3 follow the same rule:
+
+| Property | Route |
+| --- | --- |
+| `dms.finance.reading-correction-api.enabled` | `POST /api/finance/readings/{readingId}/corrections` |
+| `dms.finance.adjustment-write-api.enabled` | `POST /api/finance/invoices/{invoiceId}/adjustments` |
+| `dms.finance.result-reopen-api.enabled` | `POST /api/finance/billing-results/{resultId}/reopen` |
+
+They recalculate through the `MonthlyChargeAdmission` bean. While its utility part is unavailable, a correction that affects a generated month result is refused with `409 CORRECTION_CONFLICT` and changes nothing. Contract notes: `specs/015-s2-metering-billing/contracts/http-api.md`.
+
 ### Container runtime
 
 The deployed image comes from the root `Dockerfile`: the backend plus the built frontend behind Caddy, running as non-root user `10001`. The backend runs with `-XX:MaxRAMPercentage=70.0`, `-Duser.timezone=UTC`, and `-XX:+ExitOnOutOfMemoryError`. Hosting and deploys: [`docs/deployment.technical.md`](docs/deployment.technical.md).
