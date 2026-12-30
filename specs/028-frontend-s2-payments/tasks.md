@@ -52,7 +52,7 @@ Tests first, one Vitest test per AC named with its ID. No code before T001 to T0
 
 ## Phase 8: Corrections (US-010, needs Phase 7)
 
-- [ ] T017 [US10] Tests AC-S2-F28-010-01 to 010-04 in `features/finance/payments/correction.test.tsx`; `CorrectionBlock.tsx`
+- [x] T017 [US10] Tests AC-S2-F28-010-01 to 010-04 in `features/finance/payments/correction.test.tsx`; `CorrectionBlock.tsx`
 
 ## Phase 9: Receiving account and QR (US-011, US-012)
 

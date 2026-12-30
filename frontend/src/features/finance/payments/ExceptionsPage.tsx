@@ -12,6 +12,7 @@ import { usePageParam } from '../../residency/helpers'
 import { PagedList } from '../../residency/PagedList'
 import { useRequestId } from '../useRequestId'
 import { bankEvidence, useExceptions } from './api'
+import { CorrectionBlock } from './CorrectionBlock'
 import { ExceptionForm } from './ExceptionForm'
 
 type Message = { tone: 'success' | 'danger'; text: string }
@@ -77,6 +78,7 @@ export function ExceptionsPage() {
             )}
           </PagedList>
         </div>
+        <CorrectionBlock />
       </div>
       {adding && (
         <ExceptionForm
