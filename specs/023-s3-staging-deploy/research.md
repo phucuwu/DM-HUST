@@ -53,6 +53,15 @@ Each entry: **Decision**, **Rationale**, **Alternatives considered**. Entries on
 
 **Alternatives considered**: lower the default for everyone (changes Heroku and the tested image without evidence); pick the 2 GB tier up front (USD 25/month, decided by A only if needed; Q-01 option D).
 
+**Measurement (T004, 2026-12-30)**: image `dms-image-it:local` from this branch, `docker run --memory=512m --cpus=0.5`, profile `shared-dev`, PostgreSQL 17 on an empty database, on a developer machine shared with other builds (so times are pessimistic). After readiness and about 60 page, docs and denied-API requests:
+
+| Heap share | Start-up (Spring "Started … in") | Ready after | java RSS | caddy RSS | cgroup anon | cgroup peak | OOM |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 70 (image default) | 158 s | 196 s | 459 MiB | 52 MiB | 445 MiB | 464 MiB | no |
+| 50 (`DMS_JAVA_MAX_RAM_PERCENTAGE`) | 280 s | 312 s | 457 MiB | 48 MiB | 446 MiB | 503 MiB | no |
+
+Reading: the service starts and serves inside 512 MB, but with almost no headroom; the heap share barely changes the resident size at this load, so most of it is non-heap (metaspace, code cache, threads) plus Caddy. T005 was done anyway (configurable heap share, staging 50) because a smaller heap bounds growth under load. **Risk left open for A:** under real UAT load the instance may be restarted for memory. If Render's metrics or events show an out-of-memory restart, move to the 2 GB instance (about USD 25 instead of 7; Q-01 option D). Start-up on 0.5 CPU takes 3 to 5 minutes; the deploy workflow waits up to 20 minutes.
+
 ## R5 Database connection
 
 **Decision**: Neon direct (non-pooled) endpoint; `DB_URL=jdbc:postgresql://<host>/<db>?sslmode=require`; `DMS_DB_POOL_MAX_SIZE=5`; `DATABASE_URL` unset. Region Singapore for both providers (Q-11).

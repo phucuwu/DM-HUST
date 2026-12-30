@@ -55547,6 +55547,129 @@
         "AC-S2-F14-006-03"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S3-F23-001-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/ContainerImageIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.ContainerImageIT",
+      "method": "theImageServesTheCommitItWasBuiltFromWithoutCaching",
+      "ac_ids": [
+        "AC-S3-F23-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F23-001-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/hygiene/CiWorkflowTest.java",
+      "class_name": "vn.edu.hust.dmhust.hygiene.CiWorkflowTest",
+      "method": "imageSmokeJobBuildsAndChecksTheImage",
+      "ac_ids": [
+        "AC-S3-F23-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F23-001-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/hygiene/StagingDeploymentConfigTest.java",
+      "class_name": "vn.edu.hust.dmhust.hygiene.StagingDeploymentConfigTest",
+      "method": "deployWorkflowReleasesOnlyTheScannedTipOfMainAndChecksIt",
+      "ac_ids": [
+        "AC-S3-F23-001-01",
+        "AC-S3-F23-001-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F23-001-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/hygiene/StagingDeploymentConfigTest.java",
+      "class_name": "vn.edu.hust.dmhust.hygiene.StagingDeploymentConfigTest",
+      "method": "workflowsAndBlueprintHoldNoSecretValue",
+      "ac_ids": [
+        "AC-S3-F23-001-05",
+        "AC-S3-F23-003-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F23-001-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/hygiene/StagingDeploymentConfigTest.java",
+      "class_name": "vn.edu.hust.dmhust.hygiene.StagingDeploymentConfigTest",
+      "method": "blueprintRunsTheSharedDevProfileBehindTheReadinessHealthCheck",
+      "ac_ids": [
+        "AC-S3-F23-001-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F23-003-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/hygiene/StagingDeploymentConfigTest.java",
+      "class_name": "vn.edu.hust.dmhust.hygiene.StagingDeploymentConfigTest",
+      "method": "seedWorkflowIsManualAndTargetsOnlyTheStagingUrl",
+      "ac_ids": [
+        "AC-S3-F23-003-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F23-002-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/persistence/MigrationIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.persistence.MigrationIT",
+      "method": "emptyDatabaseGetsEveryChangesetOnceInOrderAndReportsReady",
+      "ac_ids": [
+        "AC-S3-F23-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F23-002-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/persistence/MigrationIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.persistence.MigrationIT",
+      "method": "restartAppliesNothing",
+      "ac_ids": [
+        "AC-S3-F23-002-01",
+        "AC-S3-F23-002-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F23-002-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/persistence/MigrationIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.persistence.MigrationIT",
+      "method": "aChangesetThatFailsHalfwayIsNeitherRecordedNorPartlyApplied",
+      "ac_ids": [
+        "AC-S3-F23-002-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F23-002-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/persistence/MigrationIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.persistence.MigrationIT",
+      "method": "defaultMigrationsCreateNoSampleRows",
+      "ac_ids": [
+        "AC-S3-F23-002-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F23-002-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/BootstrapIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.BootstrapIT",
+      "method": "anEmptyDatabaseGetsExactlyOneAdministratorWhoMustChangeThePassword",
+      "ac_ids": [
+        "AC-S3-F23-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S3-F23-002-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/BootstrapIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.BootstrapIT",
+      "method": "aRestartWithTheSameOrAnotherEmailChangesNothingAndIsAuditedAsRejected",
+      "ac_ids": [
+        "AC-S3-F23-002-01"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
@@ -60489,6 +60612,126 @@
       ],
       "br_ids": [],
       "notes": "Existing unchanged PR workflow, draft PR62; real PostgreSQL RED artifact recorded, GREEN pending."
+    },
+    {
+      "id": "DELIVERY-S3-F23-001",
+      "path": ".github/workflows/staging-deploy.yml",
+      "kind": "cd-workflow",
+      "ac_ids": [
+        "AC-S3-F23-001-01",
+        "AC-S3-F23-001-02",
+        "AC-S3-F23-001-03",
+        "AC-S3-F23-001-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DELIVERY-S3-F23-002",
+      "path": "deploy/render/smoke.sh",
+      "kind": "smoke-script",
+      "ac_ids": [
+        "AC-S3-F23-001-02",
+        "AC-S3-F23-001-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DELIVERY-S3-F23-003",
+      "path": "render.yaml",
+      "kind": "render-blueprint",
+      "ac_ids": [
+        "AC-S3-F23-001-04",
+        "AC-S3-F23-001-05",
+        "AC-S3-F23-006-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DELIVERY-S3-F23-004",
+      "path": "Dockerfile",
+      "kind": "container-image",
+      "ac_ids": [
+        "AC-S3-F23-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DELIVERY-S3-F23-005",
+      "path": ".github/workflows/staging-seed.yml",
+      "kind": "seed-workflow",
+      "ac_ids": [
+        "AC-S3-F23-003-01",
+        "AC-S3-F23-003-04",
+        "AC-S3-F23-003-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DELIVERY-S3-F23-006",
+      "path": "deploy/staging/seed/seed_staging.py",
+      "kind": "seed-script",
+      "ac_ids": [
+        "AC-S3-F23-003-01",
+        "AC-S3-F23-003-02",
+        "AC-S3-F23-003-03",
+        "AC-S3-F23-003-04",
+        "AC-S3-F23-003-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DELIVERY-S3-F23-007",
+      "path": "deploy/staging/seed/demo_dataset.json",
+      "kind": "seed-data",
+      "ac_ids": [
+        "AC-S3-F23-003-01",
+        "AC-S3-F23-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DELIVERY-S3-F23-008",
+      "path": "deploy/staging/seed/tests/test_seed_staging.py",
+      "kind": "seed-unit-tests (python unittest, run by staging-seed.yml)",
+      "ac_ids": [
+        "AC-S3-F23-003-02",
+        "AC-S3-F23-003-03",
+        "AC-S3-F23-003-04",
+        "AC-S3-F23-003-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DELIVERY-S3-F23-009",
+      "path": "deploy/render/README.md",
+      "kind": "runbook",
+      "ac_ids": [
+        "AC-S3-F23-004-01",
+        "AC-S3-F23-004-02",
+        "AC-S3-F23-004-03",
+        "AC-S3-F23-005-01",
+        "AC-S3-F23-005-02",
+        "AC-S3-F23-006-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DELIVERY-S3-F23-010",
+      "path": "deploy/railway/Caddyfile",
+      "kind": "proxy-config",
+      "ac_ids": [
+        "AC-S3-F23-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DELIVERY-S3-F23-011",
+      "path": ".github/workflows/backend-ci.yml",
+      "kind": "ci-workflow",
+      "ac_ids": [
+        "AC-S3-F23-001-02"
+      ],
+      "br_ids": []
     }
   ],
   "source_documents": [

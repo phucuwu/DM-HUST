@@ -42,7 +42,7 @@ One project, one branch `main`, one database `dms`, one role for the application
 | environment `staging` | `STAGING_URL` | variable | `staging-deploy.yml`, `staging-seed.yml` |
 | environment `staging` | `STAGING_ADMIN_EMAIL`, `STAGING_ADMIN_INITIAL_PASSWORD`, `STAGING_ADMIN_PASSWORD` | secrets | `staging-seed.yml` |
 | environment `staging` | `STAGING_HM_EMAIL`, `STAGING_HM_PASSWORD`, `STAGING_AS_EMAIL`, `STAGING_AS_PASSWORD` | secrets | `staging-seed.yml` |
-| environment `staging` | `STAGING_DEMO_STUDENT_PASSWORD`, `STAGING_DEMO_MAILBOX` (optional) | secrets | `staging-seed.yml` |
+| environment `staging` | `STAGING_DEMO_STAFF_PASSWORD`, `STAGING_DEMO_STUDENT_PASSWORD`, `STAGING_DEMO_MAILBOX` (optional) | secrets | `staging-seed.yml` |
 | package `dm-hust` (GHCR) | visibility | setting | public (confirmed Q-08) |
 
 The workflow pushes with the built-in `GITHUB_TOKEN` (`packages: write`); no personal token is stored.

@@ -16,8 +16,9 @@ seed_staging.py --base-url URL --expect-url URL [--dry-run] [--dataset PATH]
 | `--dry-run` | flag | runs every guard and every lookup, prints the plan, writes nothing |
 | `STAGING_ADMIN_EMAIL`, `STAGING_ADMIN_INITIAL_PASSWORD`, `STAGING_ADMIN_PASSWORD` | env, secret | bootstrap administrator; the initial password is used only if the final one is refused and the account requires a change |
 | `STAGING_HM_EMAIL`, `STAGING_HM_PASSWORD`, `STAGING_AS_EMAIL`, `STAGING_AS_PASSWORD` | env, secret | env-seeded staff |
+| `STAGING_DEMO_STAFF_PASSWORD` | env, secret | demo staff the administrator creates (Accommodation Staff 2, Finance, Maintenance); the script replaces each temporary password with it |
 | `STAGING_DEMO_STUDENT_PASSWORD` | env, secret | all demo students |
-| `STAGING_DEMO_MAILBOX` | env, secret, optional | team mailbox for plus-addressed accounts |
+| `STAGING_DEMO_MAILBOX` | env, secret, optional | team mailbox: demo staff get `<local>+dms-<tag>@<domain>`; otherwise `dms.demo.<tag>@example.com` |
 
 ## Guards (all before the first write; exit 3 with the reason)
 

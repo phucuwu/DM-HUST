@@ -154,6 +154,7 @@ class CiWorkflowTest {
 
   @Test
   @Tag("AC-S1-F01-010-01")
+  @Tag("AC-S3-F23-001-02")
   void imageSmokeJobBuildsAndChecksTheImage() throws Exception {
     Map<String, Object> job = job("image-smoke");
     assertThat(job).as("job image-smoke").isNotNull();
@@ -161,9 +162,12 @@ class CiWorkflowTest {
     List<Map<String, Object>> steps = steps("image-smoke");
     String runs = String.join("\n", steps.stream().map(s -> String.valueOf(s.get("run"))).toList());
     assertThat(runs)
-        .contains("docker build -t dms-image:${{ github.sha }} .")
+        .contains(
+            "docker build --build-arg DMS_BUILD_SHA=${{ github.sha }} -t dms-image:${{ github.sha }} .")
         .contains("./mvnw -B -Dit.test=ContainerImageIT")
         .contains("-Ddms.smoke.image=dms-image:${{ github.sha }}")
+        // S3-F23: the image reports the commit it was built from, and the smoke test checks it.
+        .contains("-Ddms.smoke.commit=${{ github.sha }}")
         .contains("failsafe:integration-test failsafe:verify");
     // The readiness, authentication, non-root and JWT checks live in ContainerImageIT, which
     // supplies its own PostgreSQL container and random signing key, so the JUnit XML is evidence.

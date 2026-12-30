@@ -12,8 +12,8 @@ Status: CONFIRMED by A on 2026-12-30 (`backend/docs/reviews/sprint3/02-approval-
   1. Tip check: skip the job unless `GITHUB_SHA` is the tip of `main` (same query as `heroku-deploy.yml`).
   2. `docker buildx build --platform linux/amd64 --build-arg DMS_BUILD_SHA=$GITHUB_SHA -t ghcr.io/phucuwu/dm-hust:sha-$GITHUB_SHA --load .`
   3. Trivy image scan: `severity: CRITICAL,HIGH`, `ignore-unfixed: true`, `exit-code: 1` (same as `image-smoke`).
-  4. Push the tag to GHCR.
-  5. Tip check again; if superseded, stop with a notice (not a failure of the newer run).
+  4. Push the tag to GHCR, and the moving tag `:main` (the image `render.yaml` starts the service with).
+  5. If the environment has no `RENDER_DEPLOY_HOOK_URL` or `STAGING_URL` yet, stop here with a warning (staging not provisioned; nothing released). Otherwise check the tip again; if superseded, fail this run (the newer run releases its own commit).
   6. `curl --fail` the deploy hook with `imgURL=ghcr.io/phucuwu/dm-hust:sha-$GITHUB_SHA` (URL-encoded). The hook URL is read from the secret and never echoed; `set +x`.
   7. Poll `$STAGING_URL/version.json` every 15 s, up to 20 min, until `.commit == GITHUB_SHA`.
   8. `deploy/render/smoke.sh "$STAGING_URL" "$GITHUB_SHA"`.
