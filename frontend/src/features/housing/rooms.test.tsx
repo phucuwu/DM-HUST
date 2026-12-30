@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { afterEach, describe, expect, it } from 'vitest'
-import { BUILDING_B5, housingData, ROOM_B5_305, ROOM_B6_101, TYPE_8 } from '../../mocks/housing'
+import { BUILDING_B5, BUILDING_B6, housingData, ROOM_B5_305, ROOM_B6_101, TYPE_8 } from '../../mocks/housing'
 import { server } from '../../mocks/server'
 import { signInAs } from '../../mocks/state'
 import { renderApp } from '../../test/renderApp'
@@ -44,11 +44,34 @@ describe('US-S1-F09-004 manage rooms', () => {
     await user.selectOptions(within(d).getByLabelText('Tòa'), BUILDING_B5)
     expect(options('Tầng', d)).toEqual(['Chưa chọn', '1', '2', '3', '4', '5'])
     await user.selectOptions(within(d).getByLabelText('Tầng'), '3')
-    await user.type(within(d).getByLabelText('Số phòng'), '307')
+    await user.type(within(d).getByLabelText('Số phòng'), ' 307 ')
     await user.selectOptions(within(d).getByLabelText('Loại phòng'), TYPE_8)
     await user.click(within(d).getByRole('button', { name: 'Lưu' }))
     expect(await screen.findByText('Đã tạo.')).toBeInTheDocument()
     expect(box.body).toEqual({ buildingId: BUILDING_B5, floor: '3', roomNumber: '307', roomTypeId: TYPE_8 })
+    await user.click(screen.getByRole('button', { name: 'Thêm phòng' }))
+    expect(within(dialog()).getByLabelText('Số phòng')).toHaveValue('')
+  })
+
+  it('AC-S1-F09-004-01 keeps the draft through validation and resets only the floor on building change', async () => {
+    const { user, d } = await openCreate()
+    const form = within(d)
+    const number = form.getByLabelText('Số phòng')
+    const save = form.getByRole('button', { name: 'Lưu' })
+    await user.selectOptions(form.getByLabelText('Tòa'), BUILDING_B5)
+    await user.selectOptions(form.getByLabelText('Tầng'), '5')
+    await user.selectOptions(form.getByLabelText('Loại phòng'), TYPE_8)
+    await user.type(number, '   ')
+    await user.click(save)
+    expect(number).toBeInvalid()
+    await user.clear(number)
+    await user.type(number, '1'.repeat(21))
+    await user.click(save)
+    expect(number).toBeInvalid()
+    await user.selectOptions(form.getByLabelText('Tòa'), BUILDING_B6)
+    expect(form.getByLabelText('Tầng')).toHaveValue('')
+    expect(form.getByLabelText('Loại phòng')).toHaveValue(TYPE_8)
+    expect(number).toHaveValue('1'.repeat(21))
   })
 
   it('AC-S1-F09-004-01 shows a taken number and an out-of-range floor next to their fields', async () => {
