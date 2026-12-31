@@ -3,7 +3,9 @@ package vn.edu.hust.dmhust.platform.audit;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -180,6 +182,87 @@ class AuditSearchIT extends PostgresIT {
     assertThat(rest.hasNext()).isFalse();
   }
 
+  /**
+   * Rows of two domains recorded at the same instants, with ids on both sides of the sign bit that
+   * {@link UUID#compareTo} reads and PostgreSQL does not. {@link AuditQuery#search} is the
+   * reference: it reads both domains in one ordered query.
+   */
+  @Test
+  @Tag("AC-S2-F17-008-01")
+  void aSliceOfSeveralDomainsPagesInTheSearchOrderAcrossEqualInstants() {
+    Instant base = Instant.parse("2001-03-01T00:00:00Z");
+    String[] idStarts = {"0", "7", "8", "f"};
+    for (int i = 0; i < 24; i++) {
+      insertAt(
+          base.plusSeconds(i / 8),
+          UUID.fromString(idStarts[i % 4] + UUID.randomUUID().toString().substring(1)),
+          i % 3 == 0 ? "RESIDENCY" : "APPLICATION",
+          "SUCCESS");
+    }
+    insertAt(base, UUID.randomUUID(), "FINANCE", "SUCCESS");
+    insertAt(base, UUID.randomUUID(), "RESIDENCY", "REJECTED");
+    insertAt(base.minusSeconds(1), UUID.randomUUID(), "RESIDENCY", "SUCCESS");
+    insertAt(base.plusSeconds(3), UUID.randomUUID(), "APPLICATION", "SUCCESS");
+    Set<String> both = Set.of("APPLICATION", "RESIDENCY");
+    List<UUID> expected = ids(query.search(within(both, base, base.plusSeconds(3), 100)));
+
+    assertThat(expected).hasSize(24);
+    for (int size : new int[] {1, 5, 8, 24, 100}) {
+      assertThat(walk(within(both, base, base.plusSeconds(3), size)))
+          .as("pages of %d", size)
+          .containsExactlyElementsOf(expected);
+    }
+  }
+
+  @Test
+  @Tag("AC-S2-F17-008-01")
+  void aSliceOfSeveralDomainsIsTheSameWhenOneOfThemHasNoRows() {
+    Instant base = Instant.parse("2001-04-01T00:00:00Z");
+    for (int i = 0; i < 5; i++) {
+      insertAt(base.plusSeconds(i), UUID.randomUUID(), "APPLICATION", "SUCCESS");
+    }
+    Set<String> both = Set.of("APPLICATION", "RESIDENCY");
+    List<UUID> expected = ids(query.search(within(both, base, base.plusSeconds(60), 100)));
+
+    assertThat(expected).hasSize(5);
+    assertThat(walk(within(both, base, base.plusSeconds(60), 2)))
+        .containsExactlyElementsOf(expected);
+    assertThat(query.searchSlice(within(both, base.plusSeconds(60), base.plusSeconds(120), 2)))
+        .isEmpty();
+  }
+
+  @Test
+  @Tag("AC-S2-F17-008-01")
+  void everyOtherFilterAndPageOfASliceOfSeveralDomainsMatchesTheSearch() {
+    Set<String> both = Set.of("APPLICATION", "RESIDENCY");
+    String ref = "REF-" + UUID.randomUUID();
+    UUID actor = UUID.randomUUID();
+    UUID original = record(actor, "ROOM_ALLOCATED", "ASSIGNMENT", ref, "RESIDENCY", null);
+    record(actor, "APPLICATION_APPROVED", "APPLICATION", ref, "APPLICATION", original);
+    record(UUID.randomUUID(), "ROOM_ALLOCATED", "ASSIGNMENT", ref, "RESIDENCY", null);
+    record(UUID.randomUUID(), "ROOM_ALLOCATED", "ASSIGNMENT", "other", "RESIDENCY", null);
+
+    for (AuditSearch criteria :
+        List.of(
+            new AuditSearch(both, null, ref, null, null, null, null, null, 0, 2),
+            new AuditSearch(both, null, ref, null, null, null, null, null, 1, 2),
+            new AuditSearch(both, "ASSIGNMENT", null, null, null, null, null, null, 0, 20),
+            new AuditSearch(both, null, null, "ROOM_ALLOCATED", null, null, null, null, 0, 20),
+            new AuditSearch(both, null, null, null, actor, null, null, null, 0, 20),
+            new AuditSearch(both, null, null, null, null, original, null, null, 0, 20),
+            AuditSearch.in(both, 0, 2),
+            AuditSearch.in(both, 1, 2))) {
+      Page<AuditSearchView> reference = query.search(criteria);
+      Slice<AuditSearchView> slice = query.searchSlice(criteria);
+
+      assertThat(reference.getContent()).as("%s", criteria).isNotEmpty();
+      assertThat(slice.getContent())
+          .as("%s", criteria)
+          .containsExactlyElementsOf(reference.getContent());
+      assertThat(slice.hasNext()).as("%s", criteria).isEqualTo(reference.hasNext());
+    }
+  }
+
   @Test
   @Tag("AC-S2-F17-008-02")
   void correctionsForBatchesAcrossOriginalsOrdersNewestFirstAndCapsPerOriginal() {
@@ -237,6 +320,37 @@ class AuditSearchIT extends PostgresIT {
                 + " ORDER BY indexname",
             String.class);
     assertThat(indexes).containsExactly("ix_audit_event_corrects", "ix_audit_event_domain_success");
+  }
+
+  private static AuditSearch within(Set<String> domains, Instant from, Instant to, int size) {
+    return new AuditSearch(domains, null, null, null, null, null, from, to, 0, size);
+  }
+
+  /** Every id of the search, read slice by slice from the last row of the one before. */
+  private List<UUID> walk(AuditSearch first) {
+    List<UUID> seen = new ArrayList<>();
+    Slice<AuditSearchView> slice = query.searchSlice(first);
+    seen.addAll(ids(slice));
+    while (slice.hasNext()) {
+      AuditSearchView last = slice.getContent().get(slice.getNumberOfElements() - 1);
+      slice = query.searchSlice(first.olderThan(last.occurredAt(), last.id()));
+      seen.addAll(ids(slice));
+    }
+    return seen;
+  }
+
+  private static List<UUID> ids(Slice<AuditSearchView> slice) {
+    return slice.getContent().stream().map(AuditSearchView::id).toList();
+  }
+
+  private void insertAt(Instant occurredAt, UUID id, String domain, String outcome) {
+    jdbc.update(
+        "INSERT INTO audit_event (id, occurred_at, actor_type, event_type, target_type, target_id,"
+            + " outcome, reason, domain) VALUES (?, ?, 'SYSTEM', 'TIED', 'TIED', 'TIED', ?, 'r', ?)",
+        id,
+        Timestamp.from(occurredAt),
+        outcome,
+        domain);
   }
 
   private static AuditSearch search(
