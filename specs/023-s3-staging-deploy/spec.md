@@ -30,7 +30,7 @@ The agent could not ask the user, so each answer below was first adopted as a dr
 
 - Q: Why build a separate staging when every merge already deploys to Heroku? → A ([S3-03]): **Heroku is the staging environment; Render and Neon are dropped.** This replaces the answers to Q-01 (platform and cost) and Q-02 below, and the plan-level Q-06 (address), Q-08 (image registry) and Q-11 (region). The availability target of Q-04 is unchanged.
 - Q: Does the Heroku app hold real people's data? → A: no, so demo data may be loaded there.
-- Q: Which dyno plan? → A: "gói free mặc định" (the default free plan). Heroku listed no free dyno plan on 2026-12-31, so the real plan (Eco or Basic) is still to be read from the app's Resources tab ([S3-03] Open points).
+- Q: Which dyno plan? → A: "gói free mặc định" (the default free plan). The app actually runs one Basic dyno, which does not sleep, and Postgres Essential-0, about USD 12 a month in total (read with the Heroku CLI on 2026-12-31, [S3-03] Open points).
 
 ### Session 2026-12-30 (Q-01 and Q-02 superseded by the session above)
 

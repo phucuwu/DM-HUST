@@ -5,8 +5,8 @@
 Staging is the public HTTPS copy of the latest `main`, with synthetic demo data, for the team, the lecturer and UAT (WBS 3.05, feature S3-F23). It is the Heroku app `dm-hust`. Decision: record S3-03 (`backend/docs/reviews/sprint3/03-approval-record-s3.md`), which replaces Render + Neon. Design: `specs/023-s3-staging-deploy/`.
 
 - **URL:** `https://dm-hust-fef89ae08599.herokuapp.com`
-- **What runs:** the root `Dockerfile` image (backend + built frontend + Caddy), profile `shared-dev`, one web dyno.
-- **Database:** Heroku Postgres, through the `DATABASE_URL` that Heroku sets.
+- **What runs:** the root `Dockerfile` image (backend + built frontend + Caddy), profile `shared-dev`, one Basic web dyno (read 2026-12-31).
+- **Database:** Heroku Postgres Essential-0, through the `DATABASE_URL` that Heroku sets.
 - **Deploys:** every commit that becomes the tip of `main` (`.github/workflows/heroku-deploy.yml`).
 - **Demo data:** loaded by hand (`.github/workflows/staging-seed.yml`).
 
@@ -17,7 +17,7 @@ Never put a secret value in Git, an issue, a PR, a chat or a log. Never enter re
 Only A (or someone A delegates) types secrets. The app already runs, so for the current app only steps 2 to 7 are needed.
 
 1. **From zero only.** Heroku → create an app, add Heroku Postgres, set the Config Vars of section 2. Then put the app name and URL in `heroku-deploy.yml` (`APP_NAME`, `APP_URL`, environment `url`) and `staging-seed.yml` (`STAGING_URL`, environment `url`), and an API key of the app's owner in the GitHub secret `HEROKU_API_KEY`.
-2. **Dyno plan.** Heroku → app → **Resources**: note whether the web dyno is Eco or Basic (section 8), and which Postgres plan is attached.
+2. **Plans.** Heroku → app → **Resources**: keep the web dyno on Basic or higher. An Eco dyno sleeps (section 5).
 3. **Config Vars.** Heroku → app → **Settings** → **Reveal Config Vars**: compare the names with section 2 and add what is missing. Each change restarts the app.
 4. **GitHub secrets for the demo data.** Repository → Settings → Environments → `heroku` → add:
    `STAGING_ADMIN_EMAIL`, `STAGING_ADMIN_INITIAL_PASSWORD`, `STAGING_ADMIN_PASSWORD`, `STAGING_HM_EMAIL`, `STAGING_HM_PASSWORD`, `STAGING_AS_EMAIL`, `STAGING_AS_PASSWORD`, `STAGING_DEMO_STAFF_PASSWORD`, `STAGING_DEMO_STUDENT_PASSWORD`, and optionally `STAGING_DEMO_MAILBOX` (a team mailbox; demo staff then get plus-addresses of it).
@@ -78,7 +78,7 @@ A changeset that fails rolls back on its own (one change per changeset); the app
 
 Target: at least 99% of the monitor's checks `UP` over 7 days, deploy windows excluded; the sign-in page usable within 10 seconds after an hour without traffic.
 
-- **Basic dyno:** does not sleep.
+- **Basic dyno (current):** does not sleep.
 - **Eco dyno:** sleeps after 30 minutes without web traffic, and the next visitor waits for a full application start. The 5-minute monitor of step 6 is web traffic, so it keeps the dyno awake, using about 730 of the account's 1,000 Eco hours a month. Other Eco apps on the same account share those hours.
 
 Evidence: export the monitor's 7-day report and keep it with the S3-F23 evidence.
@@ -110,7 +110,7 @@ Prices read from Heroku's pages on 2026-12-31; check them again before paying. N
 | Web dyno, Basic | 512 MB, does not sleep, no preboot | USD 7 |
 | Heroku Postgres Essential-0 | 1 GB, 20 connections, daily backups kept 7 days, no point-in-time rollback | USD 5 |
 | GitHub Actions, uptime monitor | free plans | 0 |
-| **Total** | | **USD 10 (Eco) or 12 (Basic)** |
+| **Total** | | **USD 12 (current: Basic + Essential-0)** |
 
 Heroku's student page offers USD 13 of platform credit a month for 24 months; whether the app's account has it is for A to check.
 

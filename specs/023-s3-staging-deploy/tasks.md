@@ -131,7 +131,7 @@ description: "Task list for S3-F23 — Deploy to the staging environment (Render
 
 - [x] T036 [US1] Move staging to Heroku (S3-03): in `.github/workflows/heroku-deploy.yml` add the build SHA, the Trivy gate, the version wait, the smoke check and the automatic rollback; delete `.github/workflows/staging-deploy.yml` and `render.yaml`; move the smoke script and the runbook to `deploy/staging/`; point `.github/workflows/staging-seed.yml` at the Heroku URL; update `StagingDeploymentConfigTest`
 - [ ] T037 [US1] After the first release with T036: check the smoke table, and exercise the rollback once on purpose (AC-S3-F23-001-03)
-- [ ] T038 [US4] (manual, A) Read the dyno and Postgres plans on the app's Resources tab, add the missing Config Vars and the GitHub secrets (`deploy/staging/README.md` section 1)
+- [ ] T038 [US4] (manual, A) Add the missing Config Vars and the GitHub secrets (`deploy/staging/README.md` section 1)
 
 ## Dependencies & execution order
 

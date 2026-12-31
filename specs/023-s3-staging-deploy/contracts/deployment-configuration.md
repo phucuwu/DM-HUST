@@ -27,7 +27,7 @@ Status: CONFIRMED by A on 2026-12-30 (`backend/docs/reviews/sprint3/02-approval-
 
 Not set on staging (defaults apply): `DMS_COOKIE_SECURE` (default `true`), `DMS_COOKIE_DOMAIN` (host-only), `DMS_BUSINESS_TIMEZONE`, `MANAGEMENT_SERVER_PORT`, all `DMS_GOOGLE_*_URI` test overrides, every `dms.finance.*.enabled` (off, confirmed Q-05; A may switch one on for a demo with its relaxed-binding name, for example `DMS_FINANCE_ADJUSTMENT_WRITE_API_ENABLED=true`). `PORT` is set by Heroku.
 
-One web dyno. Plan: to be read from the app's Resources tab (S3-03 Open points).
+One web dyno. Plan: Basic, with Heroku Postgres Essential-0 (read 2026-12-31, S3-03 Open points).
 
 ## GitHub
 
