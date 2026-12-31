@@ -16,14 +16,6 @@ import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWri
 
 @Repository
 public class MonthResultWriteRepositoryAdapter implements MonthResultWriteRepository {
-  private record Existing(
-      UUID id,
-      UUID studentAccountId,
-      LocalDate billingMonth,
-      long revision,
-      String state,
-      UUID currentRevisionId) {}
-
   private final NamedParameterJdbcOperations jdbc;
   private final PublicationWriteRepository publication;
 
@@ -46,19 +38,96 @@ public class MonthResultWriteRepositoryAdapter implements MonthResultWriteReposi
         || input.stream().map(Preview::studentAccountId).distinct().count() != input.size()
         || input.stream().anyMatch(v -> !v.billingMonth().equals(input.getFirst().billingMonth())))
       throw new IllegalArgumentException("Invalid selected preview batch");
+    var billingMonth = input.getFirst().billingMonth();
+    if (billingMonth.getDayOfMonth() != 1)
+      throw new IllegalArgumentException("Invalid month-result preview input");
     var ordered =
         input.stream().sorted(Comparator.comparing(v -> v.studentAccountId().toString())).toList();
-    var saved = new ArrayList<SavedPreview>();
-    for (var v : ordered)
-      saved.add(
-          savePreviewState(
-              v.studentAccountId(),
-              v.billingMonth(),
-              v.basisJson(),
-              v.sourceCoverageJson(),
-              v.sourceCorrectionId(),
-              actor,
-              at));
+    var correctionIds = new LinkedHashSet<UUID>();
+    var studentIds = new UUID[ordered.size()];
+    for (int i = 0; i < ordered.size(); i++) {
+      var v = ordered.get(i);
+      if (Objects.requireNonNull(v.basisJson()).isBlank()
+          || Objects.requireNonNull(v.sourceCoverageJson()).isBlank())
+        throw new IllegalArgumentException("Invalid month-result preview input");
+      studentIds[i] = v.studentAccountId();
+      if (v.sourceCorrectionId() != null) correctionIds.add(v.sourceCorrectionId());
+    }
+    var timestamp = Timestamp.from(at);
+    if (!correctionIds.isEmpty())
+      MonthResultBatchSql.verifyCorrections(jdbc, correctionIds, timestamp);
+    var existingByStudent = MonthResultBatchSql.lockExisting(jdbc, billingMonth, studentIds);
+    var previousRecordedAt =
+        existingByStudent.isEmpty()
+            ? Map.<UUID, Instant>of()
+            : MonthResultBatchSql.fetchPreviousRecordedAt(jdbc, existingByStudent.values());
+    for (var current : existingByStudent.values()) {
+      var previous = previousRecordedAt.get(current.currentRevisionId());
+      if (previous == null || previous.isAfter(at))
+        throw new IllegalArgumentException("Preview recording precedes current result revision");
+    }
+
+    var toInsert = new ArrayList<MonthResultBatchSql.InsertResultRow>();
+    var toUpdate = new ArrayList<MonthResultBatchSql.UpdateResultRow>();
+    var revisions = new ArrayList<MonthResultBatchSql.RevisionInsertRow>();
+    var saved = new ArrayList<SavedPreview>(ordered.size());
+    for (var v : ordered) {
+      var current = existingByStudent.get(v.studentAccountId());
+      if (current == null) {
+        var resultId = UUID.randomUUID();
+        var revId = UUID.randomUUID();
+        toInsert.add(
+            new MonthResultBatchSql.InsertResultRow(resultId, v.studentAccountId(), revId));
+        revisions.add(
+            new MonthResultBatchSql.RevisionInsertRow(
+                revId,
+                resultId,
+                1L,
+                v.basisJson(),
+                v.sourceCoverageJson(),
+                v.sourceCorrectionId()));
+        saved.add(
+            new SavedPreview(
+                resultId, v.studentAccountId(), billingMonth, 1L, "PREVIEW", revId, false));
+      } else if (!current.state().equals("PREVIEW")) {
+        saved.add(
+            new SavedPreview(
+                current.id(),
+                v.studentAccountId(),
+                billingMonth,
+                current.revision(),
+                current.state(),
+                current.currentRevisionId(),
+                true));
+      } else {
+        long nextRevision = Math.incrementExact(current.revision());
+        var nextRevId = UUID.randomUUID();
+        toUpdate.add(
+            new MonthResultBatchSql.UpdateResultRow(
+                current.id(), current.revision(), nextRevision, nextRevId));
+        revisions.add(
+            new MonthResultBatchSql.RevisionInsertRow(
+                nextRevId,
+                current.id(),
+                nextRevision,
+                v.basisJson(),
+                v.sourceCoverageJson(),
+                v.sourceCorrectionId()));
+        saved.add(
+            new SavedPreview(
+                current.id(),
+                v.studentAccountId(),
+                billingMonth,
+                nextRevision,
+                "PREVIEW",
+                nextRevId,
+                false));
+      }
+    }
+    if (!toInsert.isEmpty()) MonthResultBatchSql.insertResults(jdbc, toInsert, billingMonth);
+    if (!toUpdate.isEmpty()) MonthResultBatchSql.updateResults(jdbc, toUpdate);
+    if (!revisions.isEmpty())
+      MonthResultBatchSql.insertRevisions(jdbc, revisions, actor, timestamp);
     publishStates(saved, actor, at);
     return List.copyOf(saved);
   }
@@ -84,146 +153,6 @@ public class MonthResultWriteRepositoryAdapter implements MonthResultWriteReposi
             actor,
             recordedAt)
         .getFirst();
-  }
-
-  private SavedPreview savePreviewState(
-      UUID studentAccountId,
-      LocalDate billingMonth,
-      String basisJson,
-      String sourceCoverageJson,
-      UUID sourceCorrectionId,
-      UUID actor,
-      Instant recordedAt) {
-    requireTransaction();
-    Objects.requireNonNull(studentAccountId);
-    Objects.requireNonNull(billingMonth);
-    Objects.requireNonNull(actor);
-    var at = Objects.requireNonNull(recordedAt).truncatedTo(ChronoUnit.MICROS);
-    if (billingMonth.getDayOfMonth() != 1
-        || Objects.requireNonNull(basisJson).isBlank()
-        || Objects.requireNonNull(sourceCoverageJson).isBlank())
-      throw new IllegalArgumentException("Invalid month-result preview input");
-
-    if (sourceCorrectionId != null) {
-      Boolean verified =
-          jdbc.queryForObject(
-              """
-              SELECT EXISTS(
-                SELECT 1 FROM finance_source_correction c
-                JOIN finance_evidence e ON e.id=c.evidence_reference
-                WHERE c.id=:correction AND c.recorded_at<=:at
-                  AND e.kind='CORRECTION' AND e.created_at<=c.recorded_at)
-              """,
-              new MapSqlParameterSource("correction", sourceCorrectionId)
-                  .addValue("at", Timestamp.from(at)),
-              Boolean.class);
-      if (!Boolean.TRUE.equals(verified))
-        throw new IllegalArgumentException("Unverified or future source correction");
-    }
-
-    var existing =
-        jdbc.query(
-            """
-            SELECT id,student_account_id,billing_month,revision,state,current_revision_id
-            FROM finance_month_result
-            WHERE student_account_id=:student AND billing_month=:month
-            FOR UPDATE
-            """,
-            new MapSqlParameterSource("student", studentAccountId).addValue("month", billingMonth),
-            (rs, n) ->
-                new Existing(
-                    rs.getObject("id", UUID.class),
-                    rs.getObject("student_account_id", UUID.class),
-                    rs.getDate("billing_month").toLocalDate(),
-                    rs.getLong("revision"),
-                    rs.getString("state"),
-                    rs.getObject("current_revision_id", UUID.class)));
-
-    if (existing.isEmpty()) {
-      var resultId = UUID.randomUUID();
-      var revId = UUID.randomUUID();
-      var p =
-          new MapSqlParameterSource("id", resultId)
-              .addValue("student", studentAccountId)
-              .addValue("month", billingMonth)
-              .addValue("revId", revId)
-              .addValue("basis", basisJson)
-              .addValue("coverage", sourceCoverageJson)
-              .addValue("at", Timestamp.from(at))
-              .addValue("actor", actor)
-              .addValue("correction", sourceCorrectionId);
-      jdbc.update(
-          """
-          INSERT INTO finance_month_result(id,student_account_id,billing_month,revision,state,current_revision_id)
-          VALUES(:id,:student,:month,1,'PREVIEW',:revId)
-          """,
-          p);
-      jdbc.update(
-          """
-          INSERT INTO finance_month_result_revision(id,result_id,revision,state,basis_json,
-            source_coverage_json,recorded_at,actor_id,source_correction_id)
-          VALUES(:revId,:id,1,'PREVIEW',CAST(:basis AS jsonb),CAST(:coverage AS jsonb),:at,:actor,:correction)
-          """,
-          p);
-      return new SavedPreview(
-          resultId, studentAccountId, billingMonth, 1L, "PREVIEW", revId, false);
-    }
-
-    var current = existing.getFirst();
-    var previousRecordedAt =
-        jdbc.queryForObject(
-            """
-            SELECT recorded_at FROM finance_month_result_revision
-            WHERE id=:revision AND result_id=:result AND revision=:number AND state=:state
-            """,
-            new MapSqlParameterSource("revision", current.currentRevisionId())
-                .addValue("result", current.id())
-                .addValue("number", current.revision())
-                .addValue("state", current.state()),
-            (rs, n) -> rs.getTimestamp("recorded_at").toInstant());
-    if (previousRecordedAt == null || previousRecordedAt.isAfter(at))
-      throw new IllegalArgumentException("Preview recording precedes current result revision");
-    if (!current.state().equals("PREVIEW")) {
-      return new SavedPreview(
-          current.id(),
-          studentAccountId,
-          billingMonth,
-          current.revision(),
-          current.state(),
-          current.currentRevisionId(),
-          true);
-    }
-
-    long nextRevision = Math.incrementExact(current.revision());
-    var nextRevId = UUID.randomUUID();
-    var p =
-        new MapSqlParameterSource("id", current.id())
-            .addValue("expected", current.revision())
-            .addValue("next", nextRevision)
-            .addValue("revId", nextRevId)
-            .addValue("basis", basisJson)
-            .addValue("coverage", sourceCoverageJson)
-            .addValue("at", Timestamp.from(at))
-            .addValue("actor", actor)
-            .addValue("correction", sourceCorrectionId);
-    int updated =
-        jdbc.update(
-            """
-            UPDATE finance_month_result
-            SET revision=:next,current_revision_id=:revId
-            WHERE id=:id AND revision=:expected AND state='PREVIEW'
-            """,
-            p);
-    if (updated != 1) throw new IllegalStateException("Concurrent month-result preview mutation");
-    jdbc.update(
-        """
-        INSERT INTO finance_month_result_revision(id,result_id,revision,state,basis_json,
-          source_coverage_json,recorded_at,actor_id,source_correction_id)
-        VALUES(:revId,:id,:next,'PREVIEW',CAST(:basis AS jsonb),CAST(:coverage AS jsonb),:at,:actor,:correction)
-        """,
-        p);
-    return new SavedPreview(
-        current.id(), studentAccountId, billingMonth, nextRevision, "PREVIEW", nextRevId, false);
   }
 
   // TRACE: US-S2-F15-007 AC-S2-F15-007-01 AC-S2-F15-009-02 AC-S2-F15-009-03
@@ -264,7 +193,7 @@ public class MonthResultWriteRepositoryAdapter implements MonthResultWriteReposi
                 .addValue("correction", sourceCorrectionId)
                 .addValue("at", Timestamp.from(at)),
             (rs, n) ->
-                new Existing(
+                new MonthResultBatchSql.Existing(
                     rs.getObject("id", UUID.class),
                     rs.getObject("student_account_id", UUID.class),
                     rs.getDate("billing_month").toLocalDate(),
