@@ -52,6 +52,7 @@ import { FinanceGate } from '../features/finance/FinanceGate'
 import { ImportPage } from '../features/finance/ImportPage'
 import { InvoicePage } from '../features/finance/InvoicePage'
 import { InvoicesPage } from '../features/finance/InvoicesPage'
+import { ResultPage } from '../features/finance/ResultPage'
 import { MeterPage } from '../features/finance/MeterPage'
 import { MetersPage } from '../features/finance/MetersPage'
 import { MonthClosePage } from '../features/finance/MonthClosePage'
@@ -159,6 +160,7 @@ export function AppRoutes() {
                 <Route path={`${paths.readings}/:readingId`} element={<ReadingPage />} />
                 <Route path={paths.invoices} element={<InvoicesPage />} />
                 <Route path={`${paths.invoices}/:invoiceId`} element={<InvoicePage />} />
+                <Route path={`${paths.results}/:resultId`} element={<ResultPage />} />
                 <Route path={paths.claimQueue} element={<ClaimQueuePage />} />
                 <Route path={paths.receiptExceptions} element={<ExceptionsPage />} />
                 <Route path={paths.receivingAccounts} element={<AccountsPage />} />
