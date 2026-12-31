@@ -42,7 +42,10 @@ public class ApplicationAllocations {
     this.claim = claim;
   }
 
-  /** The ranked queue at {@code at}, best candidate first; unlocked. */
+  /**
+   * The ranked queue at {@code at}, best candidate first; unlocked. 2.04 may read a candidate only
+   * when it is used, so callers use the list inside {@link #held} and stop where they can.
+   */
   public List<RankedCandidate> queue(Instant at) {
     AllocationQueue source = available(queue);
     return held(() -> source.rankedCandidates(at));

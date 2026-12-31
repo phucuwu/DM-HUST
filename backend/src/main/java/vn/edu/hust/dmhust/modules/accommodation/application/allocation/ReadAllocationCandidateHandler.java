@@ -82,21 +82,25 @@ public class ReadAllocationCandidateHandler {
       throw AccommodationError.ROOM_NOT_ALLOCATABLE.exception();
     }
     List<RankedCandidate> queue = applications.queue(now);
-    List<Optional<SkipReason>> reasons = evaluator.evaluate(roomId, queue, now);
-    UUID first = null;
-    for (int i = 0; i < queue.size() && first == null; i++) {
-      first = reasons.get(i).isEmpty() ? queue.get(i).applicationId() : null;
-    }
     int from = (int) Math.min(queue.size(), (long) page * size);
     int to = Math.min(queue.size(), from + size);
+    List<RankedCandidate> shown = held(() -> List.copyOf(queue.subList(from, to)));
+    List<Optional<SkipReason>> reasons = evaluator.evaluate(roomId, shown, now);
+    // The first page is the top of the queue, already evaluated.
+    int searched = from == 0 ? to : 0;
+    UUID first = null;
+    for (int i = 0; i < searched && first == null; i++) {
+      first = reasons.get(i).isEmpty() ? shown.get(i).applicationId() : null;
+    }
+    if (first == null) {
+      first =
+          evaluator
+              .firstQualifying(roomId, queue.subList(searched, queue.size()), now)
+              .map(RankedCandidate::applicationId)
+              .orElse(null);
+    }
     return new AllocationCandidatesResult(
-        room,
-        now,
-        first,
-        items(queue.subList(from, to), reasons.subList(from, to)),
-        page,
-        size,
-        queue.size());
+        room, now, first, items(shown, reasons), page, size, queue.size());
   }
 
   private List<Candidate> items(List<RankedCandidate> queue, List<Optional<SkipReason>> reasons) {
