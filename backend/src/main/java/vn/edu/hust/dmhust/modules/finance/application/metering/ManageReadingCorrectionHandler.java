@@ -1,7 +1,6 @@
 package vn.edu.hust.dmhust.modules.finance.application.metering;
 
 import java.math.BigDecimal;
-import java.nio.charset.StandardCharsets;
 import java.security.*;
 import java.time.*;
 import java.time.temporal.ChronoUnit;
@@ -17,8 +16,10 @@ import vn.edu.hust.dmhust.modules.finance.application.billing.ReadCorrectionResu
 import vn.edu.hust.dmhust.modules.finance.application.port.read.ReadingReadRepository;
 import vn.edu.hust.dmhust.modules.finance.contract.FinanceBillingGuard;
 import vn.edu.hust.dmhust.modules.finance.domain.*;
+import vn.edu.hust.dmhust.modules.finance.domain.Sha256;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.*;
 import vn.edu.hust.dmhust.platform.audit.AuditEntry;
+import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
 
 /**
  * Internal reading-correction command boundary. It is not an HTTP adapter: the caller supplies
@@ -41,7 +42,7 @@ import vn.edu.hust.dmhust.platform.audit.AuditEntry;
  */
 public final class ManageReadingCorrectionHandler {
   public static final String OPERATION = "READING_CORRECT_V1";
-  private static final ZoneId VIETNAM = ZoneId.of("Asia/Ho_Chi_Minh");
+  private static final ZoneId VIETNAM = BusinessCalendar.defaultZone();
 
   public record Command(
       UUID actor,
@@ -477,13 +478,6 @@ public final class ManageReadingCorrectionHandler {
     if (c.originId() != null) lines.add("origin=" + c.originId());
     var payload = new StringBuilder("F15-READING-CORRECT:v1");
     for (var line : lines) payload.append('\n').append(line.length()).append(':').append(line);
-    try {
-      return HexFormat.of()
-          .formatHex(
-              MessageDigest.getInstance("SHA-256")
-                  .digest(payload.toString().getBytes(StandardCharsets.UTF_8)));
-    } catch (NoSuchAlgorithmException error) {
-      throw new IllegalStateException("SHA-256 unavailable", error);
-    }
+    return Sha256.hex(payload);
   }
 }

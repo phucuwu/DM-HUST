@@ -562,6 +562,33 @@ class ArchitectureRulesTest {
         .noneMatch(d -> d.contains("UsesClockAndCalendar"));
   }
 
+  // AC-S3-F19-003-04 ------------------------------------------------------------------------------
+
+  static ArchRule modulesUseTheBusinessZone(String root) {
+    return classes()
+        .that()
+        .resideInAPackage(root + ".modules..")
+        .should(notCallZoneIdOf())
+        .as("business modules take the zone from BusinessCalendar, never from ZoneId.of(...)");
+  }
+
+  @Test
+  @Tag("AC-S3-F19-003-04")
+  void productionModulesUseTheBusinessZone() {
+    modulesUseTheBusinessZone(PRODUCTION).allowEmptyShould(true).check(production);
+  }
+
+  @Test
+  @Tag("AC-S3-F19-003-04")
+  void aLiteralZoneInAModuleFails() {
+    EvaluationResult result = modulesUseTheBusinessZone(FIXTURE).evaluate(fixtures);
+
+    assertThat(result.hasViolation()).isTrue();
+    assertThat(details(result))
+        .anyMatch(d -> d.contains("UsesLiteralZone") && d.contains("ZoneId.of"))
+        .noneMatch(d -> d.contains("UsesClockAndCalendar"));
+  }
+
   // Conditions ------------------------------------------------------------------------------------
 
   private static ArchCondition<JavaClass> useOtherModulesOnlyThroughTheirApi(String root) {
@@ -693,6 +720,20 @@ class ArchitectureRulesTest {
               call.getTarget().getRawParameterTypes().stream()
                   .anyMatch(param -> Clock.class.getName().equals(param.getName()));
           if (!takesClock) {
+            events.add(SimpleConditionEvent.violated(call, call.getDescription()));
+          }
+        }
+      }
+    };
+  }
+
+  private static ArchCondition<JavaClass> notCallZoneIdOf() {
+    return new ArchCondition<>("not call java.time.ZoneId.of(...)") {
+      @Override
+      public void check(JavaClass origin, ConditionEvents events) {
+        for (JavaMethodCall call : origin.getMethodCallsFromSelf()) {
+          if ("of".equals(call.getTarget().getName())
+              && "java.time.ZoneId".equals(call.getTarget().getOwner().getName())) {
             events.add(SimpleConditionEvent.violated(call, call.getDescription()));
           }
         }

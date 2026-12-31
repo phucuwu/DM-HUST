@@ -4,6 +4,7 @@ import java.time.*;
 import java.util.*;
 import vn.edu.hust.dmhust.modules.finance.contract.*;
 import vn.edu.hust.dmhust.modules.finance.domain.BillableNightPolicy;
+import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
 
 /**
  * Internal calculation over the two published snapshots. Wire it only with the real producers.
@@ -19,7 +20,7 @@ import vn.edu.hust.dmhust.modules.finance.domain.BillableNightPolicy;
  * appear. Every segment must belong to the student and carry its stay's returned revision.
  */
 public final class ReadMonthlyRentHandler {
-  private static final ZoneId VIETNAM = ZoneId.of("Asia/Ho_Chi_Minh");
+  private static final ZoneId VIETNAM = BusinessCalendar.defaultZone();
   private final ResidencyFactsPort residency;
   private final EffectiveHousingFactsPort housing;
   private final BillableNightPolicy policy = new BillableNightPolicy(VIETNAM);

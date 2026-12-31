@@ -10,6 +10,7 @@ import vn.edu.hust.dmhust.modules.finance.application.meter.*;
 import vn.edu.hust.dmhust.modules.finance.application.port.read.*;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.*;
 import vn.edu.hust.dmhust.platform.audit.AuditRecorder;
+import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
 
 /** Candidate only; F15-REP-01 consumer/lead review gates production activation. */
 @Configuration(proxyBeanMethods = false)
@@ -37,7 +38,7 @@ public class FinanceMeterReplacementApiConfiguration {
         new ManageMeterReplacementHandler(
             manager,
             clock,
-            ZoneId.of("Asia/Ho_Chi_Minh"),
+            BusinessCalendar.defaultZone(),
             requests,
             assignments,
             meterWrites,

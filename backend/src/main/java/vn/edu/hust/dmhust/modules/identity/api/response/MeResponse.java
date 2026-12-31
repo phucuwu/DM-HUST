@@ -19,6 +19,12 @@ public record MeResponse(
     boolean mustChangePassword,
     String profileStatus) {
 
+  /** Keeps its own unmodifiable copy of {@code roles} (S3-F19 RF-06). */
+  // TRACE: US-S3-F19-003 AC-S3-F19-003-06
+  public MeResponse {
+    roles = List.copyOf(roles);
+  }
+
   public static MeResponse of(AccountViewResult view) {
     return new MeResponse(
         view.accountId(),

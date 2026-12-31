@@ -12,6 +12,7 @@ import vn.edu.hust.dmhust.modules.finance.application.tariff.ManageTariffResourc
 import vn.edu.hust.dmhust.modules.finance.application.tariff.ReadTariffDirectoryHandler;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.*;
 import vn.edu.hust.dmhust.platform.audit.AuditRecorder;
+import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
 
 @Configuration(proxyBeanMethods = false)
 @ConditionalOnProperty(name = "dms.finance.tariff-read-api.enabled", havingValue = "true")
@@ -44,7 +45,7 @@ public class FinanceTariffReadApiConfiguration {
         new ManageTariffHandler(
             manager,
             clock,
-            ZoneId.of("Asia/Ho_Chi_Minh"),
+            BusinessCalendar.defaultZone(),
             requests,
             assignments,
             meters,

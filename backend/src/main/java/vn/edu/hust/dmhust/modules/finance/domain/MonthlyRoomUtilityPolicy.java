@@ -3,6 +3,7 @@ package vn.edu.hust.dmhust.modules.finance.domain;
 import java.math.BigInteger;
 import java.time.*;
 import java.util.*;
+import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
 
 /** Pure composition over complete, revision-verified room sources supplied by the caller. */
 public final class MonthlyRoomUtilityPolicy {
@@ -28,7 +29,7 @@ public final class MonthlyRoomUtilityPolicy {
       List<BillableNightPolicy.Stay> completeStays) {
     Objects.requireNonNull(room);
     var nights =
-        new BillableNightPolicy(ZoneId.of("Asia/Ho_Chi_Minh"))
+        new BillableNightPolicy(BusinessCalendar.defaultZone())
             .nights(month, List.copyOf(completeStays));
     var weights = new HashMap<UUID, Integer>();
     for (var night : nights)
