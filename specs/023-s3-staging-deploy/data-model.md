@@ -1,5 +1,7 @@
 # Data model: S3-F23 staging deployment
 
+> **Superseded in part (2026-12-31, record S3-03, `backend/docs/reviews/sprint3/03-approval-record-s3.md`):** staging is the Heroku app `dm-hust`. Everything below about Render, Neon, GHCR, `render.yaml` and `staging-deploy.yml` is history. Current: `contracts/deployment-pipeline.md`, `contracts/deployment-configuration.md` and `deploy/staging/README.md`.
+
 No database schema change. This file defines the operational records and the demo data set.
 
 ## Release

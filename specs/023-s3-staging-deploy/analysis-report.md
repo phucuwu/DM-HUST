@@ -1,5 +1,7 @@
 # Specification analysis report: S3-F23
 
+> **Superseded in part (2026-12-31, record S3-03, `backend/docs/reviews/sprint3/03-approval-record-s3.md`):** staging is the Heroku app `dm-hust`. Everything below about Render, Neon, GHCR, `render.yaml` and `staging-deploy.yml` is history. Current: `contracts/deployment-pipeline.md`, `contracts/deployment-configuration.md` and `deploy/staging/README.md`.
+
 Date 2026-12-30. Artifacts: `spec.md` (rev. 2), `plan.md`, `tasks.md`, `research.md`, `data-model.md`, `contracts/`. Constitution 2.4.0.
 
 ## Pass 1 findings

@@ -1,5 +1,7 @@
 # Research: S3-F23 staging deployment
 
+> **Superseded in part (2026-12-31, record S3-03, `backend/docs/reviews/sprint3/03-approval-record-s3.md`):** staging is the Heroku app `dm-hust`. Everything below about Render, Neon, GHCR, `render.yaml` and `staging-deploy.yml` is history. Current: `contracts/deployment-pipeline.md`, `contracts/deployment-configuration.md` and `deploy/staging/README.md`.
+
 Date 2026-12-30. Provider facts were read from the providers' documentation on this date (`render.com/docs/free`, `render.com/pricing`, `render.com/docs/deploy-hooks`, `neon.com/docs/introduction/plans`) and must be re-checked when A provisions. Repository facts cite files on `origin/main` at `dd1c2590`.
 
 Each entry: **Decision**, **Rationale**, **Alternatives considered**. Entries once marked "DRAFT" and the questions Q-01 to Q-14 are CONFIRMED by A on 2026-12-30 (`backend/docs/reviews/sprint3/02-approval-record-s3.md`): every recommended option applies.

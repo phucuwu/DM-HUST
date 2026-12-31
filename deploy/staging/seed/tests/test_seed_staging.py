@@ -174,15 +174,15 @@ class GuardTest(unittest.TestCase):
             seed.check_target("https://a.example.org", "")
 
     def test_target_must_be_https_and_public(self):
-        for url in ("http://dm-hust-staging.onrender.com", "https://localhost", "https://127.0.0.1",
+        for url in ("http://staging.example.net", "https://localhost", "https://127.0.0.1",
                     "https://10.0.0.5", "https://192.168.1.2", "https://db.internal",
                     "https://staging.example.org/api"):
             with self.subTest(url=url), self.assertRaises(seed.GuardError):
                 seed.check_target(url, url)
 
     def test_a_staging_origin_passes(self):
-        url = "https://dm-hust-staging.onrender.com/"
-        self.assertEqual(seed.check_target(url, url), "https://dm-hust-staging.onrender.com")
+        url = "https://staging.example.net/"
+        self.assertEqual(seed.check_target(url, url), "https://staging.example.net")
 
     def test_missing_secrets_are_named_never_valued(self):
         env = dict(SECRETS, STAGING_HM_PASSWORD="")
