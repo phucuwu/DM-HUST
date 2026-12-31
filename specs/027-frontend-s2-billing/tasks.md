@@ -47,7 +47,7 @@ Tests first, one Vitest test per AC named with its ID. No code before T001 to T0
 ## Phase 6: Past balances and readings (US-009, US-010)
 
 - [x] T021 [US9] Tests AC-S2-F27-009-01 and 009-02 in `features/finance/reference.test.tsx`; the reference control
-- [x] T022 [US10] Tests AC-S2-F27-010-01 to 010-03 in `features/finance/readings.test.tsx`; `ReadingPage.tsx`, correction dialog
+- [x] T022 [US10] Tests AC-S2-F27-010-01 to 010-03 in `features/finance/readings.test.tsx` and `features/finance/meterDirectory.test.tsx`; `ReadingPage.tsx`, correction dialog
 
 ## Phase 7: Replacement and tariff changes (US-011, US-012)
 

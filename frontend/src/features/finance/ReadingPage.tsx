@@ -12,7 +12,7 @@ import { cell, primary, rowClass } from '../housing/helpers'
 import { BackLink, DetailState, Table } from '../housing/shared'
 import { finance, financeKeys } from './api'
 import { CorrectionDialog } from './CorrectionDialog'
-import { useAllMeters } from './queries'
+import { useMeter } from './queries'
 
 export function ReadingPage() {
   const { readingId = '' } = useParams()
@@ -33,16 +33,16 @@ export function ReadingPage() {
 
 function History({ items }: { items: Reading[] }) {
   const client = useQueryClient()
-  const meters = useAllMeters()
   const [correcting, setCorrecting] = useState(false)
   // Newest revision first; revisions are integers sent as strings.
   const revisions = [...items].sort((a, b) => (BigInt(a.revision) < BigInt(b.revision) ? 1 : -1))
   const current = revisions[0]
+  const meter = useMeter(current.meterId)
 
   return (
     <>
       <dl className="grid grid-cols-2 gap-4 rounded-xl border border-border-strong bg-surface p-4 sm:grid-cols-4">
-        <Field label={t.reading.meter} value={meters.data?.find((m) => m.id === current.meterId)?.identifier ?? current.meterId} />
+        <Field label={t.reading.meter} value={meter.data?.identifier ?? current.meterId} />
         <Field label={t.reading.time} value={formatDateTime(current.observedAt)} />
         <Field label={t.reading.value} value={`${current.registerValue} ${current.unit}`} />
         <Field label={t.reading.revision} value={current.revision} />

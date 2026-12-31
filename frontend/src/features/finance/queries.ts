@@ -29,18 +29,53 @@ export function useStudentLookup(search: string, page: number, size: number, ena
   })
 }
 
+export function useMeter(meterId: string) {
+  return useQuery({ queryKey: [...financeKeys.all, 'meter', meterId], queryFn: () => finance<Meter>(`/meters/${meterId}`) })
+}
+
+// Few enough to leave most of the backend's database connections to other users.
+const METER_READERS = 3
+
+// A meter is only ever added: no route changes or removes one. So a list that has as many different
+// meters as the backend counts is complete, and `known` needs one page to check instead of all.
+async function readAllMeters(signal: AbortSignal, known: Meter[] = []): Promise<Meter[]> {
+  const read = (page: number) => finance<Page<Meter>>('/meters', { query: { page, size: 100 }, signal })
+  const first = await read(0)
+  if (known.length > 0 && new Set(known.map((m) => m.id)).size === first.totalElements) return known
+  const pages = [first]
+  let next = 1
+  let steady = true
+  const reader = async () => {
+    while (steady && next < first.totalPages) {
+      const page = next++
+      pages[page] = await read(page)
+      if (pages[page].totalElements !== first.totalElements) steady = false
+    }
+  }
+  try {
+    await Promise.all(Array.from({ length: METER_READERS }, reader))
+  } catch (cause) {
+    // One failed page fails the read; the other readers take no further page.
+    next = first.totalPages
+    throw cause
+  }
+  if (steady) return pages.flatMap((p) => p.items)
+
+  // A meter was added meanwhile and moved others to a later page. Pages read out of order could
+  // miss one of those, so read again in order.
+  const meters: Meter[] = []
+  for (let page = 0, total = 1; page < total; page++) {
+    const part = await read(page)
+    meters.push(...part.items)
+    total = part.totalPages
+  }
+  return meters
+}
+
 // All meters, for choosing one and for showing identifiers.
 export function useAllMeters() {
   return useQuery({
     queryKey: [...financeKeys.all, 'allMeters'],
-    queryFn: async () => {
-      const meters: Meter[] = []
-      for (let page = 0, total = 1; page < total; page++) {
-        const part = await finance<Page<Meter>>('/meters', { query: { page, size: 100 } })
-        meters.push(...part.items)
-        total = part.totalPages
-      }
-      return meters
-    },
+    queryFn: ({ signal, client, queryKey }) => readAllMeters(signal, client.getQueryData<Meter[]>(queryKey)),
   })
 }
