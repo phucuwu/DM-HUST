@@ -32,6 +32,16 @@ public class SourceCorrectionReadRepositoryAdapter implements SourceCorrectionRe
             .addValue("corrected", Objects.requireNonNull(corrected)));
   }
 
+  // TRACE: AC-S2-F15-007-02
+  @Override
+  public Optional<SourceCorrection> latest(String kind, UUID source) {
+    return read(
+        "source_kind=:kind AND source_id=:source"
+            + " ORDER BY cast(split_part(corrected_revision,':',1) AS bigint) DESC LIMIT 1",
+        new MapSqlParameterSource("kind", Objects.requireNonNull(kind))
+            .addValue("source", Objects.requireNonNull(source)));
+  }
+
   private Optional<SourceCorrection> read(String predicate, MapSqlParameterSource p) {
     return jdbc
         .query(

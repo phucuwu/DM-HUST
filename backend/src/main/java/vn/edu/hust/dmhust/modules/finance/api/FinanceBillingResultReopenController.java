@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import tools.jackson.core.*;
 import tools.jackson.databind.*;
 import vn.edu.hust.dmhust.modules.finance.application.billing.ManageMonthResultReopenResourceHandler;
+import vn.edu.hust.dmhust.modules.finance.application.billing.ManageResidencyCorrectionResourceHandler;
 import vn.edu.hust.dmhust.platform.error.*;
 import vn.edu.hust.dmhust.platform.web.ApiResponse;
 
@@ -133,9 +134,26 @@ public final class FinanceBillingResultReopenController {
   private final ManageMonthResultReopenResourceHandler reopens;
   private final ObjectReader json;
 
+  @Schema(
+      name = "FinanceResidencyCorrectionCreate",
+      additionalProperties = Schema.AdditionalPropertiesValue.FALSE)
+  public record ResidencyCorrection(
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED, minLength = 1, maxLength = 128)
+          String expectedRevision,
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED, format = "uuid") UUID sourceCorrectionId,
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED, format = "uuid") UUID evidenceReference,
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED, minLength = 1, maxLength = 1000)
+          String reason,
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED, format = "uuid") UUID requestId) {}
+
+  private final ManageResidencyCorrectionResourceHandler residency;
+
   public FinanceBillingResultReopenController(
-      ManageMonthResultReopenResourceHandler reopens, ObjectMapper mapper) {
+      ManageMonthResultReopenResourceHandler reopens,
+      ManageResidencyCorrectionResourceHandler residency,
+      ObjectMapper mapper) {
     this.reopens = reopens;
+    this.residency = residency;
     json =
         mapper
             .readerFor(JsonNode.class)
@@ -162,7 +180,32 @@ public final class FinanceBillingResultReopenController {
   public ApiResponse<Batch> reopen(
       @Parameter(schema = @Schema(format = "uuid")) @PathVariable String resultId,
       @Parameter(hidden = true) HttpServletRequest request) {
-    var done = reopens.reopenStream(request::getInputStream, body -> parse(resultId, body));
+    return response(reopens.reopenStream(request::getInputStream, body -> parse(resultId, body)));
+  }
+
+  @Operation(
+      operationId = "correctFinanceMonthResidency",
+      summary = "Record a late or corrected residency of a month and post the difference")
+  @io.swagger.v3.oas.annotations.parameters.RequestBody(
+      required = true,
+      content = @Content(schema = @Schema(implementation = ResidencyCorrection.class)))
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "200",
+      description = "Corrected result with its recalculated total, or the original request replay",
+      content = @Content(schema = @Schema(implementation = Envelope.class)))
+  @PostMapping(
+      value = "/{resultId}/residency-corrections",
+      consumes = "application/json",
+      produces = "application/json")
+  // TRACE: AC-S2-F15-001-01 AC-S2-F15-001-03 AC-S2-F15-004-06 AC-S2-F15-007-02
+  public ApiResponse<Batch> correctResidency(
+      @Parameter(schema = @Schema(format = "uuid")) @PathVariable String resultId,
+      @Parameter(hidden = true) HttpServletRequest request) {
+    return response(
+        residency.correctStream(request::getInputStream, body -> parseResidency(resultId, body)));
+  }
+
+  private static ApiResponse<Batch> response(ManageMonthResultReopenResourceHandler.Reopened done) {
     return ApiResponse.ok(
         new Batch(
             done.id(),
@@ -195,6 +238,38 @@ public final class FinanceBillingResultReopenController {
           uuid(node, "requestId"),
           Long.parseLong(revision),
           uuid(node, "sourceCorrectionReference"),
+          reason);
+    } catch (JacksonException | NumberFormatException malformed) {
+      throw invalid("body");
+    }
+  }
+
+  private ManageResidencyCorrectionResourceHandler.Correct parseResidency(
+      String resultId, String body) {
+    if (!resultId.matches(UUID_TEXT)) throw invalid("resultId");
+    try {
+      JsonNode node = json.readValue(body);
+      if (node == null
+          || !node.isObject()
+          || !new HashSet<>(node.propertyNames())
+              .equals(
+                  Set.of(
+                      "expectedRevision",
+                      "sourceCorrectionId",
+                      "evidenceReference",
+                      "reason",
+                      "requestId"))) throw invalid("body");
+      var revision = text(node, "expectedRevision");
+      if (!revision.matches("[1-9][0-9]{0,17}")) throw invalid("expectedRevision");
+      var reason = text(node, "reason");
+      if (reason.isBlank() || reason.codePointCount(0, reason.length()) > 1000)
+        throw invalid("reason");
+      return new ManageResidencyCorrectionResourceHandler.Correct(
+          UUID.fromString(resultId),
+          uuid(node, "requestId"),
+          uuid(node, "sourceCorrectionId"),
+          Long.parseLong(revision),
+          uuid(node, "evidenceReference"),
           reason);
     } catch (JacksonException | NumberFormatException malformed) {
       throw invalid("body");

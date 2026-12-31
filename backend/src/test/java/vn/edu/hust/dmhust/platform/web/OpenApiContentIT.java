@@ -133,6 +133,7 @@ class OpenApiContentIT extends PostgresIT {
           "GET /api/finance/billing-results/{resultId}",
           "GET /api/finance/billing-results/{resultId}/history",
           "POST /api/finance/billing-results/{resultId}/reopen",
+          "POST /api/finance/billing-results/{resultId}/residency-corrections",
           "POST /api/finance/balance-references",
           "GET /api/finance/invoices",
           "GET /api/finance/invoices/{invoiceId}",

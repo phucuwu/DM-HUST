@@ -188,4 +188,60 @@ public class FinanceCorrectionWriteApiConfiguration {
     return new ManageMonthResultReopenResourceHandler(
         manager, clock, actors, requests, results, origins, guards, writes, json, audit::record);
   }
+
+  @Bean
+  @ConditionalOnProperty(name = "dms.finance.result-reopen-api.enabled", havingValue = "true")
+  ManageResidencyCorrectionResourceHandler manageResidencyCorrectionResourceHandler(
+      PlatformTransactionManager manager,
+      Clock clock,
+      FinanceActorGuard actors,
+      RequestWriteRepository requests,
+      MonthResultReadRepository results,
+      FinanceBillingGuard guards,
+      MonthlyChargeAdmission admission,
+      SourceCorrectionReadRepository origins,
+      SourceCorrectionWriteRepository originWrites,
+      MonthResultWriteRepository resultWrites,
+      InvoiceReadRepository invoices,
+      InvoiceWriteRepository invoiceWrites,
+      PostedBalanceReadRepository balances,
+      PublicationWriteRepository publication,
+      AdjustmentWriteRepository adjustmentWrites,
+      ObjectMapper json,
+      AuditRecorder audit) {
+    var effects =
+        new ManageCorrectionEffectHandler(
+            manager,
+            clock,
+            admission,
+            results,
+            resultWrites,
+            adjustments(
+                manager,
+                clock,
+                requests,
+                origins,
+                invoices,
+                guards,
+                invoiceWrites,
+                balances,
+                publication,
+                adjustmentWrites,
+                json,
+                audit),
+            json,
+            audit::record);
+    return new ManageResidencyCorrectionResourceHandler(
+        manager,
+        clock,
+        actors,
+        requests,
+        results,
+        guards,
+        admission,
+        origins,
+        originWrites,
+        effects,
+        json);
+  }
 }

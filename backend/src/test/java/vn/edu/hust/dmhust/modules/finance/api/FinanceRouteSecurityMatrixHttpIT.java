@@ -80,7 +80,7 @@ class FinanceRouteSecurityMatrixHttpIT {
     return new Route(HttpMethod.POST, path, "application/json");
   }
 
-  /** All 33 Finance routes present on main (18 GET, 15 POST). */
+  /** All 34 Finance routes present on main (18 GET, 16 POST). */
   private static final List<Route> ROUTES =
       List.of(
           get("/api/finance/billing-batches/" + BAD + BAD_QUERY),
@@ -115,7 +115,8 @@ class FinanceRouteSecurityMatrixHttpIT {
           post("/api/finance/utility-tariffs/" + BAD + "/amendments"),
           post("/api/finance/readings/" + BAD + "/corrections"),
           post("/api/finance/invoices/" + BAD + "/adjustments"),
-          post("/api/finance/billing-results/" + BAD + "/reopen"));
+          post("/api/finance/billing-results/" + BAD + "/reopen"),
+          post("/api/finance/billing-results/" + BAD + "/residency-corrections"));
 
   @Autowired MockMvc mvc;
   @Autowired JdbcTemplate jdbc;
