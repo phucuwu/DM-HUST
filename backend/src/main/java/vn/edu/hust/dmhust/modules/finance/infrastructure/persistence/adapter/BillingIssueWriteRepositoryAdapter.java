@@ -90,6 +90,7 @@ public class BillingIssueWriteRepositoryAdapter implements BillingIssueWriteRepo
                     i.studentAccountId(),
                     i.billingMonth(),
                     "ISSUED",
+                    UUID.randomUUID(),
                     actor,
                     predictedAt))
             .toList());
@@ -124,22 +125,19 @@ public class BillingIssueWriteRepositoryAdapter implements BillingIssueWriteRepo
               item.studentAccountId(),
               "INVOICE"));
     }
-    var released =
-        free.stream()
-            .map(i ->
-                step(
-                    i.resultId(),
-                    i.basisRevisionId(),
-                    i.studentAccountId(),
-                    i.billingMonth(),
-                    "NO_CHARGE",
-                    actor,
-                    predictedAt))
-            .toList();
-    advance(released);
-    for (int i = 0; i < free.size(); i++) {
-      var item = free.get(i);
-      var resultRevision = released.get(i).getValue("child");
+    var released = new ArrayList<MapSqlParameterSource>();
+    for (var item : free) {
+      var resultRevision = UUID.randomUUID();
+      released.add(
+          step(
+              item.resultId(),
+              item.basisRevisionId(),
+              item.studentAccountId(),
+              item.billingMonth(),
+              "NO_CHARGE",
+              resultRevision,
+              actor,
+              predictedAt));
       postings.add(
           new PublicationWriteRepository.Posting(
               UUID.randomUUID(),
@@ -152,6 +150,7 @@ public class BillingIssueWriteRepositoryAdapter implements BillingIssueWriteRepo
           readiness(
               item.resultId(), resultRevision.toString(), item.studentAccountId(), "MONTH_RESULT"));
     }
+    advance(released);
     var actual = publication.publish(postings, outcomes, requested);
     if (actual.revision() != predictedRevision || !actual.postedAt().equals(predictedAt))
       throw new IllegalStateException(
@@ -172,6 +171,7 @@ public class BillingIssueWriteRepositoryAdapter implements BillingIssueWriteRepo
       UUID student,
       LocalDate month,
       String nextState,
+      UUID child,
       UUID actor,
       Instant at) {
     return new MapSqlParameterSource("result", result)
@@ -179,7 +179,7 @@ public class BillingIssueWriteRepositoryAdapter implements BillingIssueWriteRepo
         .addValue("student", student)
         .addValue("month", month)
         .addValue("state", nextState)
-        .addValue("child", UUID.randomUUID())
+        .addValue("child", child)
         .addValue("actor", actor)
         .addValue("at", Timestamp.from(at));
   }
