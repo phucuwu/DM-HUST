@@ -78,7 +78,8 @@ import vn.edu.hust.dmhust.support.TestSessions;
 @AutoConfigureMockMvc
 @Import(MutableClockConfig.class)
 class PaymentClaimIT {
-  private static final String URL = SharedPostgres.freshDatabase();
+  private static final String URL =
+      SharedPostgres.migratedDatabase("db/changelog/db.changelog-master.xml");
   private static final String INVOICES = "/api/me/invoices";
   private static final String FINANCE_CLAIMS = "/api/finance/payment-claims";
 

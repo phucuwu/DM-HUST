@@ -26,7 +26,8 @@ import vn.edu.hust.dmhust.support.SharedPostgres;
     properties = "spring.liquibase.change-log=classpath:db/changelog/db.changelog-master.xml")
 @ActiveProfiles("test")
 class GeneratedObligationGuardWiringIT {
-  private static final String URL = SharedPostgres.freshDatabase();
+  private static final String URL =
+      SharedPostgres.migratedDatabase("db/changelog/db.changelog-master.xml");
 
   @DynamicPropertySource
   static void database(DynamicPropertyRegistry r) {

@@ -34,7 +34,9 @@ import vn.edu.hust.dmhust.support.*;
 @ActiveProfiles("test")
 @AutoConfigureMockMvc
 class FinanceEvidenceHttpIT {
-  private static final String URL = SharedPostgres.freshDatabase(), PATH = "/api/finance/evidence";
+  private static final String
+      URL = SharedPostgres.migratedDatabase("db/changelog/db.changelog-master.xml"),
+      PATH = "/api/finance/evidence";
   private static final byte[] CONTENT = "Chỉ số công tơ\n1,2,3\n".getBytes(StandardCharsets.UTF_8);
 
   @DynamicPropertySource

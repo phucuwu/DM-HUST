@@ -54,7 +54,8 @@ import vn.edu.hust.dmhust.support.*;
 @AutoConfigureMockMvc
 @Import(MutableClockConfig.class)
 class FinanceAuditEmissionIT {
-  private static final String URL = SharedPostgres.freshDatabase();
+  private static final String URL =
+      SharedPostgres.migratedDatabase("db/changelog/db.changelog-master.xml");
   private static final LocalDate MONTH = LocalDate.of(2026, 12, 1);
   private static final ZoneId VN = ZoneId.of("Asia/Ho_Chi_Minh");
 

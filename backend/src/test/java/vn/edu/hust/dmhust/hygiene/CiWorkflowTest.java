@@ -19,6 +19,26 @@ import org.yaml.snakeyaml.Yaml;
 class CiWorkflowTest {
 
   private static final Path WORKFLOW = Path.of("..", ".github", "workflows", "backend-ci.yml");
+  private static final Path IT_SHARD_ACTION =
+      Path.of("..", ".github", "actions", "backend-it-shard", "action.yml");
+  private static final List<String> IT_SHARDS =
+      List.of(
+          "backend-it-1",
+          "backend-it-2",
+          "backend-it-3",
+          "backend-it-4",
+          "backend-it-5",
+          "backend-it-6");
+  private static final List<String> PRODUCER_JOBS =
+      List.of(
+          "backend-unit",
+          "backend-it-1",
+          "backend-it-2",
+          "backend-it-3",
+          "backend-it-4",
+          "backend-it-5",
+          "backend-it-6",
+          "image-smoke");
 
   @SuppressWarnings("unchecked")
   private static Map<String, Object> workflow() throws Exception {
@@ -68,13 +88,59 @@ class CiWorkflowTest {
     assertThat((List<String>) push.get("branches")).containsExactly("main");
   }
 
+  @SuppressWarnings("unchecked")
+  private static Map<String, Object> action(Path path) throws Exception {
+    try (Reader reader = Files.newBufferedReader(path)) {
+      return new Yaml().load(reader);
+    }
+  }
+
+  @SuppressWarnings("unchecked")
+  private static List<Map<String, Object>> actionSteps(Path path) throws Exception {
+    Map<String, Object> runs = (Map<String, Object>) action(path).get("runs");
+    return (List<Map<String, Object>>) runs.get("steps");
+  }
+
   @Test
   @Tag("AC-S1-F01-001-02")
-  void mavenRunsInParallelWithImageSmoke() throws Exception {
-    assertThat(job("backend-tests")).doesNotContainKey("needs");
-    assertThat(job("verify")).containsEntry("name", "backend-verify");
-    assertThat(steps("backend-tests"))
-        .anySatisfy(s -> assertThat(String.valueOf(s.get("run"))).contains("./mvnw -B verify"));
+  void unitAndShardedItJobsRunInParallelWithImageSmoke() throws Exception {
+    for (String producer : PRODUCER_JOBS) {
+      assertThat(job(producer).get("needs"))
+          .as("%s must start immediately in parallel", producer)
+          .isNull();
+    }
+    assertThat(steps("backend-unit"))
+        .anySatisfy(
+            s -> assertThat(String.valueOf(s.get("run"))).contains("./mvnw -B -DskipITs verify"))
+        .anySatisfy(s -> {
+          assertThat(String.valueOf(s.get("uses"))).startsWith("aquasecurity/trivy-action");
+          assertThat(String.valueOf(s.get("with"))).contains("scan-ref=backend");
+        })
+        .anySatisfy(s ->
+            assertThat(String.valueOf(s.get("run")))
+                .contains("junit_output.py encode", "surefire-reports"));
+
+    for (int i = 0; i < IT_SHARDS.size(); i++) {
+      String jobName = IT_SHARDS.get(i);
+      String expectedShard = String.valueOf(i + 1);
+      assertThat(job(jobName).get("outputs"))
+          .isEqualTo(Map.of("failsafe", "${{ steps.shard.outputs.failsafe }}"));
+      assertThat(steps(jobName))
+          .anySatisfy(s -> {
+            assertThat(s.get("uses")).isEqualTo("./.github/actions/backend-it-shard");
+            assertThat(s.get("with")).isEqualTo(Map.of("shard", expectedShard, "total", "6"));
+          });
+    }
+
+    List<Map<String, Object>> shardSteps = actionSteps(IT_SHARD_ACTION);
+    String shardRuns =
+        String.join("\n", shardSteps.stream().map(s -> String.valueOf(s.get("run"))).toList());
+    assertThat(shardRuns)
+        .contains("it_shards.py list")
+        .contains("-Dit.test=\"${{ steps.select.outputs.tests }}\"")
+        .contains("test-compile failsafe:integration-test failsafe:verify")
+        .contains("@redocly/cli@1.34.3 lint backend/target/openapi.json")
+        .contains("junit_output.py encode", "failsafe-reports");
   }
 
   @Test
@@ -86,6 +152,8 @@ class CiWorkflowTest {
       assertThat(steps(name))
           .noneSatisfy(s -> assertThat(s.get("continue-on-error")).isEqualTo(true));
     }
+    assertThat(actionSteps(IT_SHARD_ACTION))
+        .noneSatisfy(s -> assertThat(s.get("continue-on-error")).isEqualTo(true));
   }
 
   @Test
@@ -108,6 +176,12 @@ class CiWorkflowTest {
         }
       }
     }
+    assertThat(actionSteps(IT_SHARD_ACTION))
+        .as("backend-it-shard artifact actions")
+        .extracting(step -> String.valueOf(step.get("uses")))
+        .noneMatch(action ->
+            action.startsWith("actions/upload-artifact@")
+                || action.startsWith("actions/download-artifact@"));
   }
 
   @Test
@@ -117,10 +191,12 @@ class CiWorkflowTest {
     List<Map<String, Object>> steps = steps("verify");
     int packaging =
         indexOfRun(
-            steps, "./mvnw -B -Dmaven.test.skip=true package", "test -s target/dms-backend-*.jar");
+            steps,
+            "./mvnw -B -Dmaven.test.skip=true -Dspotless.check.skip=true package",
+            "test -s target/dms-backend-*.jar");
     assertThat(packaging)
-        .as("packaging follows strict evidence")
-        .isGreaterThan(indexOfRun(steps, "trace.py evidence"));
+        .as("packaging follows the traceability gate")
+        .isGreaterThan(indexOfRun(steps, "trace.py evidence", "--strict"));
     assertThat(steps.get(packaging).get("if"))
         .as("packaging uses the default success condition")
         .isNull();
@@ -141,22 +217,20 @@ class CiWorkflowTest {
   void strictTraceabilityGateRunsAfterTestsAndBeforePackaging() throws Exception {
     // Constitution G8: the gate is `validate --strict` and `evidence --strict`.
     assertThat(job("verify"))
-        .containsEntry("needs", List.of("backend-tests", "image-smoke"))
+        .containsEntry("name", "backend-verify")
+        .containsEntry("needs", PRODUCER_JOBS)
         .containsEntry("if", "${{ !cancelled() }}");
     List<Map<String, Object>> steps = steps("verify");
-    List<Map<String, Object>> tests = steps("backend-tests");
-    int build = indexOfRun(tests, "./mvnw -B verify");
-    assertThat(indexOfRun(tests, "junit_output.py", "$GITHUB_OUTPUT")).isGreaterThan(build);
     int restore =
         indexOfRun(
             steps,
-            "MAVEN_RESULT",
-            "SUREFIRE_JUNIT:?",
-            "FAILSAFE_JUNIT:?",
+            "UNIT_RESULT",
             "IMAGE_SMOKE_RESULT",
             "exit 1",
             "base64 --decode",
-            "target/failsafe-reports/TEST-");
+            "target/surefire-reports/TEST-unit-suite.xml",
+            "target/failsafe-reports/TEST-it-shard-");
+    int coverage = indexOfRun(steps, "it_shards.py verify", "--total 6");
     int validate = indexOfRun(steps, "trace.py validate", "--strict");
     int evidence =
         indexOfRun(
@@ -165,17 +239,20 @@ class CiWorkflowTest {
             "--strict",
             "backend/target/surefire-reports",
             "backend/target/failsafe-reports");
-    int jar = indexOfRun(steps, "./mvnw -B -Dmaven.test.skip=true package");
-    assertThat(build).as("build step").isGreaterThanOrEqualTo(0);
-    assertThat(restore).as("restore both jobs' reports").isGreaterThanOrEqualTo(0);
-    assertThat(String.valueOf(steps.get(restore).get("env")))
-        .contains(
-            "needs.backend-tests.result",
-            "needs.image-smoke.result",
-            "needs.backend-tests.outputs.surefire",
-            "needs.backend-tests.outputs.failsafe",
-            "needs.image-smoke.outputs.junit");
-    assertThat(validate).as("strict validate step").isGreaterThan(restore);
+    int jar =
+        indexOfRun(steps, "./mvnw -B -Dmaven.test.skip=true -Dspotless.check.skip=true package");
+    assertThat(restore).as("restore all producer reports").isGreaterThanOrEqualTo(0);
+    String restoreEnv = String.valueOf(steps.get(restore).get("env"));
+    for (String producer : PRODUCER_JOBS) {
+      assertThat(restoreEnv).contains("needs." + producer + ".result");
+    }
+    for (int i = 1; i <= IT_SHARDS.size(); i++) {
+      assertThat(restoreEnv).contains("needs.backend-it-" + i + ".outputs.failsafe");
+    }
+    assertThat(restoreEnv)
+        .contains("needs.backend-unit.outputs.surefire", "needs.image-smoke.outputs.junit");
+    assertThat(coverage).as("shard coverage verification").isGreaterThan(restore);
+    assertThat(validate).as("strict validate step").isGreaterThan(coverage);
     assertThat(evidence).as("strict evidence step").isGreaterThan(validate);
     assertThat(jar).as("JAR packaging comes after the gate").isGreaterThan(evidence);
     assertThat(steps.get(validate).get("if")).as("validate runs only after a green build").isNull();
@@ -190,11 +267,20 @@ class CiWorkflowTest {
     assertThat(job).as("job image-smoke").isNotNull();
     assertThat(job.get("needs")).isNull();
     List<Map<String, Object>> steps = steps("image-smoke");
+    assertThat(steps)
+        .anySatisfy(s -> {
+          assertThat(String.valueOf(s.get("uses"))).startsWith("docker/build-push-action@");
+          String with = String.valueOf(s.get("with"));
+          assertThat(with)
+              .contains("load=true")
+              .contains("provenance=false")
+              .contains("tags=dms-image:${{ github.sha }}")
+              .contains("build-args=DMS_BUILD_SHA=${{ github.sha }}")
+              .contains("cache-from=type=gha,scope=image-smoke");
+        });
     String runs = String.join("\n", steps.stream().map(s -> String.valueOf(s.get("run"))).toList());
     assertThat(runs)
-        .contains(
-            "docker build --build-arg DMS_BUILD_SHA=${{ github.sha }} -t dms-image:${{ github.sha }} .")
-        .contains("./mvnw -B -Dit.test=ContainerImageIT")
+        .contains("./mvnw -B -Dspotless.check.skip=true -Dit.test=ContainerImageIT")
         .contains("-Ddms.smoke.image=dms-image:${{ github.sha }}")
         // S3-F23: the image reports the commit it was built from, and the smoke test checks it.
         .contains("-Ddms.smoke.commit=${{ github.sha }}")
@@ -209,7 +295,7 @@ class CiWorkflowTest {
     assertThat(job.get("outputs")).isEqualTo(Map.of("junit", "${{ steps.junit.outputs.report }}"));
     assertThat(indexOfRun(steps, "gzip --stdout", "ContainerImageIT.xml", "$GITHUB_OUTPUT"))
         .as("the smoke report is passed after the smoke test")
-        .isGreaterThan(indexOfRun(steps, "./mvnw -B -Dit.test=ContainerImageIT"));
+        .isGreaterThan(indexOfRun(steps, "-Dit.test=ContainerImageIT"));
   }
 
   @Test

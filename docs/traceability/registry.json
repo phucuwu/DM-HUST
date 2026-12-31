@@ -48870,7 +48870,7 @@
       "id": "TC-S1-F01-001-06",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/hygiene/CiWorkflowTest.java",
       "class_name": "vn.edu.hust.dmhust.hygiene.CiWorkflowTest",
-      "method": "mavenRunsInParallelWithImageSmoke",
+      "method": "unitAndShardedItJobsRunInParallelWithImageSmoke",
       "ac_ids": [
         "AC-S1-F01-001-02"
       ],

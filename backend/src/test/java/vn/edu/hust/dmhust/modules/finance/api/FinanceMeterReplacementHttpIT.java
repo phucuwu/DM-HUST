@@ -38,7 +38,8 @@ import vn.edu.hust.dmhust.support.*;
 @AutoConfigureMockMvc
 @Import(MutableClockConfig.class)
 class FinanceMeterReplacementHttpIT {
-  private static final String URL = SharedPostgres.freshDatabase();
+  private static final String URL =
+      SharedPostgres.migratedDatabase("db/changelog/db.changelog-master.xml");
   private static final Instant AT = Instant.parse("2027-01-15T00:00:00Z");
 
   @DynamicPropertySource

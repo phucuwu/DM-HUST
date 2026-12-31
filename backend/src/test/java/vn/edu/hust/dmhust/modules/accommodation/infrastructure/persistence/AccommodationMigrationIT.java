@@ -56,13 +56,17 @@ class AccommodationMigrationIT {
 
   @BeforeEach
   void sprint1Database() throws Exception {
-    connection = SharedPostgres.connect(SharedPostgres.freshDatabase());
-    try {
-      Liquibase master = master(null);
-      master.update(indexOfFirstS3(master), new Contexts(), new LabelExpression());
-    } finally {
-      connection.setAutoCommit(true);
-    }
+    String url =
+        SharedPostgres.templateDatabase(
+            "accommodation-pre-s3",
+            templateUrl -> {
+              try (Connection c = SharedPostgres.connect(templateUrl);
+                  Liquibase master = master(c, null)) {
+                master.update(indexOfFirstS3(master), new Contexts(), new LabelExpression());
+              }
+            });
+    connection = SharedPostgres.connect(url);
+    connection.setAutoCommit(true);
     jdbc = new JdbcTemplate(new SingleConnectionDataSource(connection, true));
     fixtures = new AccommodationFixtures(jdbc);
   }
@@ -700,8 +704,12 @@ class AccommodationMigrationIT {
 
   /** The production master; {@code zone} null leaves the changelog's own default zone. */
   private Liquibase master(String zone) throws Exception {
+    return master(connection, zone);
+  }
+
+  private static Liquibase master(Connection target, String zone) throws Exception {
     Liquibase liquibase =
-        new Liquibase(MASTER, new ClassLoaderResourceAccessor(), new JdbcConnection(connection));
+        new Liquibase(MASTER, new ClassLoaderResourceAccessor(), new JdbcConnection(target));
     if (zone != null) {
       liquibase.setChangeLogParameter("dms.businessTimezone", zone);
     }

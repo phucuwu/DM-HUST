@@ -33,7 +33,8 @@ import vn.edu.hust.dmhust.support.*;
 @ActiveProfiles("test")
 @AutoConfigureMockMvc
 class FinanceMeterAssignmentReadHttpIT {
-  private static final String URL = SharedPostgres.freshDatabase();
+  private static final String URL =
+      SharedPostgres.migratedDatabase("db/changelog/db.changelog-master.xml");
   private static final Instant FIRST = Instant.parse("2026-10-01T17:00:00.000001Z"),
       CUT = FIRST.plusSeconds(86400),
       AT = Instant.parse("2026-12-01T00:00:00Z");

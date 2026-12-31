@@ -9,6 +9,11 @@ spring:
       minimum-idle: 1
       idle-timeout: 10000
 
+# Suppress per-changeset Liquibase INFO chatter across hundreds of integration tests.
+logging:
+  level:
+    liquibase: WARN
+
 # Test-only signing key (support/TestKeys.JWT_SIGNING_KEY); it signs nothing outside the tests.
 DMS_JWT_SIGNING_KEY: Rcd+d7PVi29THUQ/Ra6YnJB2ygBpHQB0XjUongUkMWo=
 
