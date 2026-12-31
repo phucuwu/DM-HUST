@@ -147,14 +147,20 @@ public class AuditQuery {
 
   /**
    * As {@link #search(AuditSearch)}, without running a {@code count(*)} query. Fetches {@code size
-   * + 1} rows to report {@link Slice#hasNext()}.
+   * + 1} rows to report {@link Slice#hasNext()}. Multi-domain queries without a selective
+   * single-row index predicate run as a per-domain {@code UNION ALL} so PostgreSQL merges
+   * per-domain scans of {@code ix_audit_event_domain_success} instead of choosing a parallel
+   * sequential scan.
    */
   // TRACE: US-S2-F17-008 AC-S2-F17-008-01 AC-S2-F17-008-04
   @Transactional(readOnly = true)
   public Slice<AuditSearchView> searchSlice(AuditSearch criteria) {
     PageRequest request = searchRequest(criteria);
-    String where = whereClause(criteria);
-    List<AuditSearchView> fetched = searchRows(criteria, where, request, criteria.size() + 1);
+    int maxResults = criteria.size() + 1;
+    List<AuditSearchView> fetched =
+        usesPerDomainUnion(criteria)
+            ? AuditUnionQuery.searchRows(entityManager, criteria, request.getOffset(), maxResults)
+            : searchRows(criteria, whereClause(criteria), request, maxResults);
     boolean hasNext = fetched.size() > criteria.size();
     List<AuditSearchView> content = hasNext ? fetched.subList(0, criteria.size()) : fetched;
     return new SliceImpl<>(content, request, hasNext);
@@ -286,6 +292,10 @@ public class AuditQuery {
     return where.toString();
   }
 
+  static boolean usesPerDomainUnion(AuditSearch criteria) {
+    return AuditUnionQuery.usesPerDomainUnion(criteria);
+  }
+
   private List<AuditSearchView> searchRows(
       AuditSearch criteria, String where, PageRequest request, int maxResults) {
     TypedQuery<AuditEventEntity> rows =
@@ -362,7 +372,7 @@ public class AuditQuery {
     return query;
   }
 
-  private static AuditSearchView view(AuditEventEntity e) {
+  static AuditSearchView view(AuditEventEntity e) {
     return new AuditSearchView(
         e.getId(),
         e.getOccurredAt(),
