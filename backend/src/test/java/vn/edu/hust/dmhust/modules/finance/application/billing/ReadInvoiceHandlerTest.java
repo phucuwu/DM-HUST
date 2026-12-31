@@ -10,6 +10,7 @@ import org.springframework.security.access.AccessDeniedException;
 import tools.jackson.databind.ObjectMapper;
 import vn.edu.hust.dmhust.modules.finance.application.authorization.FinanceActorGuard;
 import vn.edu.hust.dmhust.modules.finance.application.port.read.InvoiceSnapshotReadRepository;
+import vn.edu.hust.dmhust.modules.finance.contract.BalanceReference;
 import vn.edu.hust.dmhust.modules.finance.domain.FinancialReadReference;
 import vn.edu.hust.dmhust.modules.identity.contract.Operation;
 import vn.edu.hust.dmhust.platform.error.DomainException;
@@ -68,6 +69,8 @@ class ReadInvoiceHandlerTest {
     when(captures.captureForRead()).thenReturn(ref);
     when(invoices.read(any(), any(), any(), any(), anyInt(), anyInt(), any()))
         .thenReturn(new InvoiceSnapshotReadRepository.Page(List.of(), 0, 0, 20, true));
+    when(invoices.list(any(), any(), anyInt(), anyInt(), any()))
+        .thenReturn(new InvoiceSnapshotReadRepository.Listing(List.of(), 0, 0, 20));
     var result =
         handler.read(() ->
             new ReadInvoiceHandler.Query(
@@ -87,5 +90,26 @@ class ReadInvoiceHandlerTest {
                     null)))
         .isInstanceOfSatisfying(
             DomainException.class, e -> assertThat(e.code()).isEqualTo("NOT_FOUND"));
+  }
+
+  @Test
+  @Tag("AC-S2-F15-008-03")
+  void onlyADormitoryWideListSkipsTheBalancesOutsideItsPage() {
+    var at = Instant.parse("2027-01-01T00:00:00Z");
+    var ref = new FinancialReadReference(UUID.randomUUID(), at, 1, "0".repeat(64), at, null);
+    var cut = new BalanceReference(at, 1);
+    var month = LocalDate.of(2026, 12, 1);
+    var student = UUID.randomUUID();
+    var sort = InvoiceSnapshotReadRepository.Sort.ISSUED_DESC;
+    when(captures.captureForRead()).thenReturn(ref);
+    when(invoices.list(cut, month, 2, 20, sort))
+        .thenReturn(new InvoiceSnapshotReadRepository.Listing(List.of(), 7, 2, 20));
+    when(invoices.read(cut, null, student, month, 2, 20, sort))
+        .thenReturn(new InvoiceSnapshotReadRepository.Page(List.of(), 5, 2, 20, false));
+
+    var all = new ReadInvoiceHandler.Query(null, null, month, 2, 20, sort, null, null);
+    var one = new ReadInvoiceHandler.Query(null, student, month, 2, 20, sort, null, null);
+    assertThat(handler.read(() -> all).total()).isEqualTo(7);
+    assertThat(handler.read(() -> one).total()).isEqualTo(5);
   }
 }

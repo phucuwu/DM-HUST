@@ -13,18 +13,84 @@ final class PostedBalanceSql {
   // like adjustments: a ledger row without its action, or an action inside the cut without its
   // ledger row, makes the invoice row INCONSISTENT.
   static String basis() {
+    return template()
+        .replace("/*HEAD_CHECK*/", "")
+        .replace("/*PAGE*/", "")
+        .replace("/*ROWS*/", "/*SCOPE*/");
+  }
+
+  /**
+   * The same basis, calculated only for the invoices of one page.
+   *
+   * <p>{@code page_scope} counts, and {@code page_ids} picks from, exactly the invoices {@code
+   * base} would hold for the whole scope. An invoice is in the cut from its ORIGINAL posting, or
+   * from its issue time when that posting is missing. The two times are normally equal, so the
+   * issue time decides, corrected by the invoices whose two times fall on different sides of {@code
+   * asOf}. Those come from the ledger itself: nothing here relies on posting times following
+   * revisions.
+   *
+   * <p>{@code integrity} still covers the whole scope, but reads it only when the highest issued
+   * revision, one index lookup, is beyond the head. {@code totals} covers the page only, so do not
+   * read it. {@code ANY(ARRAY(...))} keeps the primary-key lookup in a generic plan too, where
+   * PostgreSQL does not know the page size.
+   */
+  // TRACE: US-S2-F15-008 AC-S2-F15-008-03
+  static String pageBasis(String order) {
+    String inCut =
+        """
+        FROM finance_invoice i
+          WHERE i.issued_ledger_revision<=:revision AND /*SCOPE*/
+            AND (i.issued_at<=:asOf OR i.id=ANY(ARRAY(SELECT id FROM posted_before_issue)))
+            AND i.id<>ALL(ARRAY(SELECT id FROM posted_after_issue))
+        """;
+    String page =
+        """
+        , posted_before_issue AS (
+          SELECT i.id FROM finance_ledger_event e JOIN finance_invoice i
+            ON i.id=e.invoice_id AND i.issued_ledger_revision=e.ledger_revision
+          WHERE e.kind='ORIGINAL' AND e.posted_at<=:asOf AND i.issued_at>:asOf
+        ), posted_after_issue AS (
+          SELECT i.id FROM finance_ledger_event e JOIN finance_invoice i
+            ON i.id=e.invoice_id AND i.issued_ledger_revision=e.ledger_revision
+          WHERE e.kind='ORIGINAL' AND e.posted_at>:asOf AND i.issued_at<=:asOf
+            AND NOT EXISTS(SELECT 1 FROM finance_ledger_event o WHERE o.invoice_id=i.id
+              AND o.kind='ORIGINAL' AND o.ledger_revision=i.issued_ledger_revision AND o.posted_at<=:asOf)
+        ), page_scope AS (
+          SELECT COUNT(*) AS invoice_count /*IN_CUT*/
+        ), page_ids AS (
+          SELECT i.id /*IN_CUT*/ ORDER BY /*ORDER*/ LIMIT :limit OFFSET :offset
+        )
+        """
+            .replace("/*IN_CUT*/", inCut)
+            .replace("/*ORDER*/", order);
+    String headCheck =
+        """
+        AND (SELECT MAX(issued_ledger_revision) FROM finance_invoice)
+              >(SELECT committed_revision FROM head)\
+        """;
+    return template()
+        .replace("/*HEAD_CHECK*/", " " + headCheck)
+        .replace("/*PAGE*/", page)
+        .replace("/*ROWS*/", "i.id=ANY(ARRAY(SELECT id FROM page_ids))");
+  }
+
+  /**
+   * {@code HEAD_CHECK}: extra condition of the integrity check; {@code PAGE}: extra CTEs; {@code
+   * ROWS}: the invoices whose balances are calculated; {@code SCOPE}: the caller's filter.
+   */
+  private static String template() {
     return """
     WITH head AS (
       SELECT ledger_revision AS committed_revision FROM finance_publication_fence WHERE id=1
     ), integrity AS (
       SELECT EXISTS(SELECT 1 FROM finance_invoice i
         JOIN finance_month_result m ON m.id=i.month_result_id CROSS JOIN head h
-        WHERE i.issued_ledger_revision>h.committed_revision AND i.issued_at<=:asOf AND /*SCOPE*/) AS broken
-    ), base AS (
+        WHERE i.issued_ledger_revision>h.committed_revision AND i.issued_at<=:asOf AND /*SCOPE*//*HEAD_CHECK*/) AS broken
+    )/*PAGE*/, base AS (
       SELECT i.id,i.reference AS invoice_reference,m.student_account_id,m.billing_month,
              i.due_date,i.original_total,i.issued_ledger_revision
       FROM finance_invoice i JOIN finance_month_result m ON m.id=i.month_result_id
-      WHERE i.issued_ledger_revision<=:revision AND /*SCOPE*/ AND (
+      WHERE i.issued_ledger_revision<=:revision AND /*ROWS*/ AND (
         EXISTS(SELECT 1 FROM finance_ledger_event e WHERE e.invoice_id=i.id AND e.kind='ORIGINAL'
           AND e.ledger_revision=i.issued_ledger_revision AND e.posted_at<=:asOf)
         OR (NOT EXISTS(SELECT 1 FROM finance_ledger_event e WHERE e.invoice_id=i.id AND e.kind='ORIGINAL'

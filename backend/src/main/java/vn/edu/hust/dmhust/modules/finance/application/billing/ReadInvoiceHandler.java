@@ -77,8 +77,7 @@ public final class ReadInvoiceHandler {
             ? references.resolve(q::referenceId)
             : q.asOf() != null ? captures.captureForRead(q.asOf()) : captures.captureForRead();
     var cut = new BalanceReference(ref.asOf(), ref.ledgerRevision());
-    var page =
-        invoices.read(cut, q.invoiceId(), q.studentId(), q.month(), q.page(), q.size(), q.sort());
+    var page = page(cut, q);
     if (page.page() != q.page()
         || page.size() != q.size()
         || page.total() < 0
@@ -115,5 +114,15 @@ public final class ReadInvoiceHandler {
     }
     if (q.invoiceId() != null && result.isEmpty()) throw DomainException.notFound();
     return new Result(result, page.total(), page.page(), page.size(), ref);
+  }
+
+  /** The response reports completeness per invoice, so a dormitory-wide page needs only its own. */
+  private InvoiceSnapshotReadRepository.Listing page(BalanceReference cut, Query q) {
+    if (q.invoiceId() == null && q.studentId() == null)
+      return invoices.list(cut, q.month(), q.page(), q.size(), q.sort());
+    var scope =
+        invoices.read(cut, q.invoiceId(), q.studentId(), q.month(), q.page(), q.size(), q.sort());
+    return new InvoiceSnapshotReadRepository.Listing(
+        scope.items(), scope.total(), scope.page(), scope.size());
   }
 }

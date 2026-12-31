@@ -168,10 +168,12 @@ class PostedBalanceJitOffIT {
 
     new InvoiceSnapshotReadRepositoryAdapter(probe)
         .read(cut, null, null, null, 0, 10, InvoiceSnapshotReadRepository.Sort.ID_ASC);
+    new InvoiceSnapshotReadRepositoryAdapter(probe)
+        .list(cut, null, 0, 10, InvoiceSnapshotReadRepository.Sort.ISSUED_DESC);
     new AdjustmentAtReadRepositoryAdapter(probe)
         .history(UUID.randomUUID(), cut, 0, 10, AdjustmentAtReadRepository.Sort.ID_ASC);
 
-    assertThat(probe.seen).hasSize(2).allSatisfy(this::jitOff);
+    assertThat(probe.seen).hasSize(3).allSatisfy(this::jitOff);
     assertThat(show()).isEqualTo("on");
     assertThat(nextTransaction()).isEqualTo("on");
   }
