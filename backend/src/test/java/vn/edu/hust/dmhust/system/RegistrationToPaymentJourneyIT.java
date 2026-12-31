@@ -2,8 +2,11 @@ package vn.edu.hust.dmhust.system;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.time.LocalDateTime;
+import java.time.Year;
 import java.time.YearMonth;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -20,7 +23,6 @@ import tools.jackson.databind.JsonNode;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 import vn.edu.hust.dmhust.modules.notification.contract.AccommodationOutcomeFeed;
 import vn.edu.hust.dmhust.system.Actor.Reply;
-import vn.edu.hust.dmhust.system.JourneySupport.Route;
 
 /**
  * Journey J1, registration to payment (US-S3-F22-001; tasks T007 to T013), over HTTP only.
@@ -28,10 +30,11 @@ import vn.edu.hust.dmhust.system.JourneySupport.Route;
  * <p>Student S registers, signs in with real cookies and CSRF, and is taken through profile,
  * application, ranking, allocation and check-in by staff acting through their routes. A second
  * student T registers and has an approved profile but takes no part; T must get no notice and is
- * refused on every one of S's records. The ranking and notice-feed jobs run through their own entry
- * points ({@link JourneySupport}). Billing (J1.6) and payment (J1.7, J1.8) have no route on this
- * commit, so those cases are checked against the request mappings and BLOCKED, never simulated by a
- * handler call or a database write.
+ * refused on every one of S's records. A third student R shares S's room from the middle of the
+ * month, so S's part of the electricity and water is a real share. The ranking and notice-feed jobs
+ * run through their own entry points ({@link JourneySupport}). Billing (J1.6) and payment (J1.7,
+ * J1.8) go through the Finance and student routes ({@link BillingSteps}); a missing route makes the
+ * case BLOCKED, never simulated by a handler call or a database write.
  *
  * <p>Profile evidence: the pre-approval gate (AC-S1-F02-013-01) lets a student whose profile is not
  * approved call only the profile routes, so the evidence file is uploaded right after approval and
@@ -41,37 +44,53 @@ import vn.edu.hust.dmhust.system.JourneySupport.Route;
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class RegistrationToPaymentJourneyIT extends SystemIT {
 
-  /** The S2-F15 billing-batch routes (contracts/http-api.md of 015, OPEN-7). */
-  static final Route[] BILLING =
-      new Route[] {
-        new Route("POST", "/api/finance/billing-batches"),
-        new Route("GET", "/api/finance/billing-batches/{batchId}"),
-        new Route("POST", "/api/finance/billing-batches/{batchId}/issue")
-      };
-
-  /** The S2-F16 student routes of J1.7 (016 http-handoff, OPEN-2). */
-  static final Route[] CLAIM =
-      new Route[] {
-        new Route("GET", "/api/me/invoices/{id}"),
-        new Route("POST", "/api/me/invoices/{id}/payment-claims")
-      };
-
-  /** The S2-F16 Finance route of J1.8. */
-  static final Route[] RECEIPT =
-      new Route[] {new Route("POST", "/api/finance/payment-claims/{id}/confirm")};
-
   private static final long MONTHLY_RENT = 600_000;
+
+  // The expected-values table of TC-S3-F22-001-23, worked out by hand from the inputs below for a
+  // February of 28 days. Never fill it from the application's output.
+  //
+  //   Nights: S arrives on 4 February, so nights 4 to 28 = 25. R arrives on 15 February, so nights
+  //   15 to 28 = 14. The room has 25 + 14 = 39 resident-nights.
+  //
+  //   Rent          600,000 x 25 / 28 = 535,714.28...                          -> 535,714
+  //   Electricity   205.75 - 120.5 = 85.25 kWh x 3,000 = 255,750 for the room
+  //                 S 255,750 x 25 / 39 = 163,942.307...  R 91,807.692...
+  //                 whole parts leave 1 VND, which goes to R (larger remainder) -> 163,942
+  //   Water         17.7 - 10.2 = 7.5 m3 x 8,000 = 60,000 for the room
+  //                 S 60,000 x 25 / 39 = 38,461.538...    R 21,538.461...
+  //                 whole parts leave 1 VND, which goes to S (larger remainder) ->  38,462
+  //   Total         535,714 + 163,942 + 38,462                                 -> 738,118
+  private static final BillingSteps.MeterPlan ELECTRICITY =
+      new BillingSteps.MeterPlan("ELECTRICITY", "kWh", "120.5", "205.75", "3000");
+  private static final BillingSteps.MeterPlan WATER =
+      new BillingSteps.MeterPlan("WATER", "m3", "10.2", "17.7", "8000");
+  private static final int S_ARRIVAL_DAY = 4;
+  private static final int R_ARRIVAL_DAY = 15;
+  private static final int EXPECTED_S_NIGHTS = 25;
+  private static final int EXPECTED_ROOM_NIGHTS = 39;
+  private static final String EXPECTED_RENT = "535714";
+  private static final String EXPECTED_ELECTRICITY = "163942";
+  private static final String EXPECTED_WATER = "38462";
+  private static final String EXPECTED_TOTAL = "738118";
 
   @Autowired private ObjectProvider<AccommodationOutcomeFeed> accommodationFeed;
 
-  private final Timeline t = newTimeline();
+  private final Timeline t = commonYear();
+
+  /** A year whose February has 28 days, as the table above assumes. */
+  private static Timeline commonYear() {
+    Timeline next = newTimeline();
+    return Year.isLeap(next.year()) ? newTimeline() : next;
+  }
 
   private Actor manager;
   private Actor reviewer;
   private Actor assigner;
   private Actor s;
   private Actor other;
+  private Actor roommate;
   private Actor finance;
+  private BillingSteps billing;
 
   private String studentId;
   private long profileVersion;
@@ -82,6 +101,12 @@ class RegistrationToPaymentJourneyIT extends SystemIT {
   private UUID application;
   private long applicationRevision;
   private UUID assignment;
+  private UUID roommateApplication;
+  private UUID roommateAssignment;
+  private List<BillingSteps.RoomMeter> meters;
+  private UUID receivingAccount;
+  private UUID invoice;
+  private UUID claim;
   private final List<UUID> notices = new ArrayList<>();
 
   /** What T got back for each of S's records, probed after each step that ran (TC-001-22). */
@@ -91,6 +116,12 @@ class RegistrationToPaymentJourneyIT extends SystemIT {
 
   private void signInEveryone() {
     signInAgain(manager, reviewer, assigner, s, other);
+    if (roommate != null) {
+      signInAgain(roommate);
+    }
+    if (finance != null) {
+      signInAgain(finance);
+    }
   }
 
   @Test
@@ -180,6 +211,7 @@ class RegistrationToPaymentJourneyIT extends SystemIT {
     housing = housing(manager, 2, MONTHLY_RENT);
     giveBuilding(assigner, reviewer, housing.building());
     intake = publishedIntake(reviewer, t);
+    roommate = approvedStudent("student-r", reviewer);
 
     journey().moveClockTo(t.inWindow());
     signInEveryone();
@@ -194,6 +226,10 @@ class RegistrationToPaymentJourneyIT extends SystemIT {
     Reply own = s.get("/api/me/applications/" + application);
     assertThat(own.status()).isEqualTo(200);
     assertThat(own.data().get("intakeId").asText()).isEqualTo(intake.toString());
+
+    Reply roommateApplied = apply(roommate, intake, t, false);
+    assertThat(roommateApplied.status()).as(roommateApplied.toString()).isEqualTo(201);
+    roommateApplication = roommateApplied.id("id");
 
     probe("J1.3", HttpMethod.GET, "/api/me/applications/%s", application, null, 404);
     probe("J1.3", HttpMethod.GET, "/api/applications/%s", application, null, 403);
@@ -219,6 +255,18 @@ class RegistrationToPaymentJourneyIT extends SystemIT {
             evidenceVersion);
     assertThat(approved.status()).as(approved.toString()).isEqualTo(200);
     assertThat(approved.data().get("status").asText()).isEqualTo("APPROVED");
+    Reply roommateApproved =
+        approveApplication(
+            reviewer,
+            roommateApplication,
+            reviewer
+                .get("/api/applications/" + roommateApplication)
+                .data()
+                .get("revision")
+                .asLong(),
+            null,
+            null);
+    assertThat(roommateApproved.status()).as(roommateApproved.toString()).isEqualTo(200);
 
     // After the review deadline the ranking job records the intake's first ranking (S2-F13 006-02).
     journey().moveClockTo(t.allocation());
@@ -253,18 +301,52 @@ class RegistrationToPaymentJourneyIT extends SystemIT {
     assertThat(mine.status()).isEqualTo(200);
     assertThat(mine.data().get("status").asText()).isEqualTo("ALLOCATED");
 
+    JsonNode next = candidates(reviewer, housing.room()).data().get("items").get(0);
+    assertThat(next.get("applicationId").asText()).isEqualTo(roommateApplication.toString());
+    Reply second =
+        allocate(
+            reviewer,
+            housing.room(),
+            roommateApplication,
+            next.get("applicationRevision").asLong());
+    assertThat(second.status()).as(second.toString()).isEqualTo(201);
+    roommateAssignment = second.id("id");
+
     probe("J1.4", HttpMethod.GET, "/api/me/room-assignments/%s", assignment, null, 404);
     probe("J1.4", HttpMethod.GET, "/api/room-assignments/%s", assignment, null, 403);
     journey().pass(JourneySupport.TC_04);
   }
 
+  /**
+   * First half of J1.6: tariffs are scheduled before their month, so Finance equips the room in
+   * January. The case's outcome is logged by the second half.
+   */
   @Test
   @Order(5)
+  @Tag("AC-S3-F22-001-01")
+  void j16FinancePutsMetersAndTariffsOnTheRoomBeforeTheMonth() {
+    // TC-S3-F22-001-06
+    journey().requirePassed(JourneySupport.TC_06, JourneySupport.TC_04);
+    journey().requireRoutes(JourneySupport.TC_06, BillingSteps.METERING);
+    journey().moveClockTo(t.allocation().plusHours(2));
+    finance = staff("finance", RoleCode.FINANCE_STAFF);
+    billing = new BillingSteps(finance, json);
+    meters =
+        billing.equip(
+            housing.room(),
+            JourneySupport.vietnam(t.allocation()),
+            YearMonth.from(t.stayStart()),
+            List.of(ELECTRICITY, WATER));
+    assertThat(meters).hasSize(2);
+  }
+
+  @Test
+  @Order(6)
   @Tag("AC-S3-F22-001-01")
   void j15StaffCheckTheStudentIn() {
     // TC-S3-F22-001-05
     journey().requirePassed(JourneySupport.TC_05, JourneySupport.TC_04);
-    journey().moveClockTo(t.arrival());
+    journey().moveClockTo(arrivalOn(S_ARRIVAL_DAY));
     signInEveryone();
     Reply checkedIn = reviewer.post("/api/room-assignments/" + assignment + "/check-in", "{}");
     assertThat(checkedIn.status()).as(checkedIn.toString()).isEqualTo(200);
@@ -277,24 +359,169 @@ class RegistrationToPaymentJourneyIT extends SystemIT {
     journey().pass(JourneySupport.TC_05);
   }
 
+  private LocalDateTime arrivalOn(int day) {
+    return t.arrival().withDayOfMonth(day);
+  }
+
   @Test
-  @Order(6)
+  @Order(7)
+  @Tag("AC-S3-F22-001-01")
+  void j16MonthEndBillingIssuesOneInvoiceForTheStudentMonth() {
+    // TC-S3-F22-001-06
+    journey().requirePassed(JourneySupport.TC_06, JourneySupport.TC_05);
+    journey().requireRoutes(JourneySupport.TC_06, BillingSteps.BILLING);
+    assertThat(meters).as("the room was equipped in January").isNotNull();
+    journey().moveClockTo(arrivalOn(R_ARRIVAL_DAY));
+    signInEveryone();
+    Reply second = reviewer.post("/api/room-assignments/" + roommateAssignment + "/check-in", "{}");
+    assertThat(second.status()).as(second.toString()).isEqualTo(200);
+
+    // After the end of S's first resident month, Finance records the readings and bills the month.
+    YearMonth month = YearMonth.from(t.stayStart());
+    journey().moveClockTo(month.plusMonths(1).atDay(1).atTime(9, 0));
+    signInEveryone();
+    billing.recordMonth(month, meters);
+    invoice = billing.bill(month, s.accountId());
+    assertThat(
+            count(
+                "SELECT count(*) FROM finance_invoice i JOIN finance_month_result r"
+                    + " ON r.id = i.month_result_id"
+                    + " WHERE r.student_account_id = ? AND r.billing_month = ?",
+                s.accountId(),
+                month.atDay(1)))
+        .as("one original invoice for the student-month")
+        .isEqualTo(1);
+
+    probe("J1.6", HttpMethod.GET, "/api/me/invoices/%s", invoice, null, 404);
+    probe("J1.6", HttpMethod.GET, "/api/finance/invoices/%s", invoice, null, 403);
+    journey().pass(JourneySupport.TC_06);
+  }
+
+  @Test
+  @Order(8)
+  @Tag("AC-S3-F22-001-01")
+  void j17TheStudentReadsTheOwnInvoiceAndSubmitsAPaymentClaim() {
+    // TC-S3-F22-001-07
+    journey().requirePassed(JourneySupport.TC_07, JourneySupport.TC_06);
+    journey()
+        .requireRoutes(
+            JourneySupport.TC_07, BillingSteps.concat(BillingSteps.CLAIM, BillingSteps.RECEIPT));
+    // Finance publishes the account first: a transfer is proved against the account valid then.
+    LocalDateTime published = YearMonth.from(t.stayStart()).plusMonths(1).atDay(1).atTime(12, 0);
+    journey().moveClockTo(published);
+    signInEveryone();
+    receivingAccount = billing.receivingAccount(published);
+
+    journey().moveClockTo(published.plusDays(1));
+    signInEveryone();
+    Reply mine = s.get("/api/me/invoices/" + invoice);
+    assertThat(mine.status()).as(mine.toString()).isEqualTo(200);
+    assertThat(mine.data().get("settlement").asText()).isEqualTo("UNPAID");
+    String owed = mine.data().get("outstandingVnd").asText();
+    assertThat(owed).isEqualTo(mine.data().get("originalVnd").asText());
+    assertThat(mine.data().get("claims")).isEmpty();
+    probeClaim();
+
+    claim = BillingSteps.claim(s, invoice, published.plusDays(1).toLocalDate(), owed);
+
+    // A claim is only a report: nothing is posted before Finance confirms it.
+    Reply after = s.get("/api/me/invoices/" + invoice);
+    assertThat(after.data().get("claims")).hasSize(1);
+    assertThat(after.data().get("claims").get(0).get("id").asText()).isEqualTo(claim.toString());
+    assertThat(after.data().get("outstandingVnd").asText()).isEqualTo(owed);
+    assertThat(after.data().get("postings")).isEmpty();
+
+    probe("J1.7", HttpMethod.GET, "/api/me/payment-claims/%s/evidence", claim, null, 404);
+    probe(
+        "J1.7",
+        HttpMethod.POST,
+        "/api/me/payment-claims/%s/withdraw",
+        claim,
+        Map.of("requestId", UUID.randomUUID().toString()),
+        404);
+    journey().pass(JourneySupport.TC_07);
+  }
+
+  @Test
+  @Order(9)
+  @Tag("AC-S3-F22-001-01")
+  void j18FinanceConfirmsTheReceiptAndThePostedBalanceIsZero() {
+    // TC-S3-F22-001-08
+    journey().requirePassed(JourneySupport.TC_08, JourneySupport.TC_07);
+    journey().requireRoutes(JourneySupport.TC_08, BillingSteps.RECEIPT);
+    LocalDateTime paid = YearMonth.from(t.stayStart()).plusMonths(1).atDay(2).atTime(12, 0);
+    journey().moveClockTo(paid.plusDays(1));
+    signInEveryone();
+    String owed = billing.invoice(invoice).get("outstandingVnd").asText();
+    billing.confirm(claim, receivingAccount, paid.toLocalDate(), owed);
+
+    JsonNode posted = billing.invoice(invoice);
+    assertThat(posted.get("complete").asBoolean()).isTrue();
+    assertThat(posted.get("outstandingVnd").asText()).isEqualTo("0");
+    assertThat(posted.get("creditVnd").asText()).isEqualTo("0");
+    JsonNode mine = s.get("/api/me/invoices/" + invoice).data();
+    assertThat(mine.get("settlement").asText()).isEqualTo("PAID");
+    assertThat(mine.get("outstandingVnd").asText()).isEqualTo("0");
+    assertThat(mine.get("postings")).hasSize(1);
+    assertThat(mine.get("claims").get(0).get("status").asText()).isEqualTo("CONFIRMED");
+    journey().pass(JourneySupport.TC_08);
+  }
+
+  @Test
+  @Order(10)
+  @Tag("AC-S3-F22-001-05")
+  void theJourneyInvoiceEqualsTheHandComputedTableAndTheBalanceIsZeroAfterTheReceipt() {
+    // TC-S3-F22-001-23
+    journey().requirePassed(JourneySupport.TC_23, JourneySupport.TC_06, JourneySupport.TC_08);
+    signInEveryone();
+    JsonNode issued = billing.invoice(invoice);
+    Map<String, JsonNode> lines = new HashMap<>();
+    issued.get("lines").forEach(line -> lines.put(line.get("kind").asText(), line));
+    assertThat(issued.get("lines")).hasSize(3);
+    assertThat(lines.keySet()).containsExactlyInAnyOrder("RENT", "ELECTRICITY", "WATER");
+    assertThat(lines.get("RENT").get("amountVnd").asText()).isEqualTo(EXPECTED_RENT);
+    assertThat(lines.get("ELECTRICITY").get("amountVnd").asText()).isEqualTo(EXPECTED_ELECTRICITY);
+    assertThat(lines.get("WATER").get("amountVnd").asText()).isEqualTo(EXPECTED_WATER);
+    lines
+        .values()
+        .forEach(line ->
+            assertThat(line.get("calculation").get("residentBillableNights").asInt())
+                .as(line.toString())
+                .isEqualTo(EXPECTED_S_NIGHTS));
+    for (String utility : List.of("ELECTRICITY", "WATER")) {
+      assertThat(lines.get(utility).get("calculation").get("roomBillableNights").asInt())
+          .isEqualTo(EXPECTED_ROOM_NIGHTS);
+    }
+    assertThat(issued.get("originalTotalVnd").asText()).isEqualTo(EXPECTED_TOTAL);
+    assertThat(issued.get("netReceiptsVnd").asText()).isEqualTo(EXPECTED_TOTAL);
+    assertThat(issued.get("outstandingVnd").asText()).isEqualTo("0");
+    journey().pass(JourneySupport.TC_23);
+  }
+
+  @Test
+  @Order(11)
   @Tag("AC-S3-F22-001-03")
   void eachOutcomeOfTheStepsThatRanReachesTheStudentOnceAndTheOtherStudentNone() {
     // TC-S3-F22-001-21
     journey()
         .requirePassed(
             JourneySupport.TC_21, JourneySupport.TC_03, JourneySupport.TC_04, JourneySupport.TC_05);
+    signInEveryone();
     journey().pollNoticeFeeds();
     journey().pollNoticeFeeds(); // a second run creates nothing more (one notice per outcome)
     boolean residencyFeed = accommodationFeed.getIfAvailable() != null;
 
-    // In-scope outcomes of J1.1 to J1.5 (S2-F17 AC-001-01): the application approved and the room
-    // allocated. A profile review, an intake and a check-in create none.
+    // In-scope outcomes of J1 (S2-F17 AC-001-01): the application approved, the room allocated, and
+    // of the billing steps that ran the invoice issued and the claim confirmed. A profile review,
+    // an intake, a check-in and a claim still pending create none.
+    boolean billed = journey().log().isPassed(JourneySupport.TC_06);
+    boolean confirmed = journey().log().isPassed(JourneySupport.TC_08);
     Reply inbox = s.get("/api/me/notices?size=100");
     assertThat(inbox.status()).as(inbox.toString()).isEqualTo(200);
     List<JsonNode> approvedNotices = new ArrayList<>();
     List<JsonNode> allocatedNotices = new ArrayList<>();
+    List<JsonNode> invoiceNotices = new ArrayList<>();
+    List<JsonNode> claimNotices = new ArrayList<>();
     List<String> kinds = new ArrayList<>();
     inbox
         .data()
@@ -306,11 +533,33 @@ class RegistrationToPaymentJourneyIT extends SystemIT {
             approvedNotices.add(n);
           } else if (n.get("kind").asText().equals("ROOM_ALLOCATED")) {
             allocatedNotices.add(n);
+          } else if (n.get("kind").asText().equals("INVOICE_ISSUED")) {
+            invoiceNotices.add(n);
+          } else if (n.get("kind").asText().equals("PAYMENT_CLAIM_CONFIRMED")) {
+            claimNotices.add(n);
           }
         });
     assertThat(kinds)
         .as("only in-scope kinds")
-        .isSubsetOf("APPLICATION_APPROVED", "ROOM_ALLOCATED");
+        .isSubsetOf(
+            "APPLICATION_APPROVED", "ROOM_ALLOCATED", "INVOICE_ISSUED", "PAYMENT_CLAIM_CONFIRMED");
+    assertThat(invoiceNotices).as("one notice for the invoice").hasSize(billed ? 1 : 0);
+    assertThat(claimNotices).as("one notice for the receipt").hasSize(confirmed ? 1 : 0);
+    if (billed) {
+      assertThat(invoiceNotices.getFirst().get("recordType").asText()).isEqualTo("INVOICE");
+      assertThat(invoiceNotices.getFirst().get("recordRef").asText()).isEqualTo(invoice.toString());
+    }
+    if (confirmed) {
+      // The receipt's outcome is recorded on the payment action, which leads to S's invoice.
+      assertThat(claimNotices.getFirst().get("recordType").asText()).isEqualTo("PAYMENT_ACTION");
+      Reply action =
+          s.get(
+              "/api/me/payment-actions/"
+                  + claimNotices.getFirst().get("recordRef").asText()
+                  + "/invoices");
+      assertThat(action.status()).as(action.toString()).isEqualTo(200);
+      assertThat(action.raw()).contains(invoice.toString());
+    }
     assertThat(approvedNotices).as("one notice for the approval").hasSize(1);
     assertThat(approvedNotices.getFirst().get("recordType").asText()).isEqualTo("APPLICATION");
     assertThat(approvedNotices.getFirst().get("recordRef").asText())
@@ -344,7 +593,7 @@ class RegistrationToPaymentJourneyIT extends SystemIT {
   }
 
   @Test
-  @Order(7)
+  @Order(12)
   @Tag("AC-S3-F22-001-04")
   void theOtherStudentIsRefusedOnEveryRecordOfTheJourneyAndNothingChanges() {
     // TC-S3-F22-001-22
@@ -355,6 +604,7 @@ class RegistrationToPaymentJourneyIT extends SystemIT {
             JourneySupport.TC_03,
             JourneySupport.TC_04,
             JourneySupport.TC_05);
+    signInEveryone();
     assertThat(notices).as("S's notices were read in TC-001-21").isNotEmpty();
     for (UUID notice : notices) {
       probe("J1.9", HttpMethod.POST, "/api/me/notices/%s/read", notice, null, 404);
@@ -389,6 +639,9 @@ class RegistrationToPaymentJourneyIT extends SystemIT {
           .doesNotContain(studentId)
           .doesNotContain("Nguyễn Thị Hệ Thống")
           .doesNotContain("\"success\":true");
+      if (invoice != null) {
+        assertThat(p.foreign().raw()).as(what).doesNotContain("Vnd");
+      }
     }
 
     // S's records are unchanged by T's attempts.
@@ -404,158 +657,13 @@ class RegistrationToPaymentJourneyIT extends SystemIT {
     assertThat(
             count("SELECT count(*) FROM cancellation_request WHERE assignment_id = ?", assignment))
         .isZero();
+    if (journey().log().isPassed(JourneySupport.TC_08)) {
+      JsonNode paid = s.get("/api/me/invoices/" + invoice).data();
+      assertThat(paid.get("outstandingVnd").asText()).isEqualTo("0");
+      assertThat(paid.get("claims")).as("only S's own claim").hasSize(1);
+      assertThat(paid.get("claims").get(0).get("status").asText()).isEqualTo("CONFIRMED");
+    }
     journey().pass(JourneySupport.TC_22);
-  }
-
-  @Test
-  @Order(8)
-  @Tag("AC-S3-F22-001-01")
-  void j16MonthEndBillingIssuesOneInvoiceForTheStudentMonth() {
-    // TC-S3-F22-001-06
-    journey().requirePassed(JourneySupport.TC_06, JourneySupport.TC_05);
-    journey().requireRoutes(JourneySupport.TC_06, BILLING);
-    // After the end of S's first resident month, Finance prepares that month for S and reads it
-    // back (S2-F15 http-api.md, FinanceBillingBatchController), with the production admission.
-    YearMonth month = YearMonth.from(t.stayStart());
-    journey().moveClockTo(month.plusMonths(1).atDay(1).atTime(9, 0));
-    finance = staff("finance", RoleCode.FINANCE_STAFF);
-    signInEveryone();
-    Reply prepared =
-        finance.post(
-            "/api/finance/billing-batches",
-            Map.of(
-                "billingMonth", month.atDay(1).toString(),
-                "studentAccountIds", List.of(s.accountId().toString()),
-                "requestId", UUID.randomUUID().toString()));
-    assertThat(prepared.status()).as(prepared.toString()).isEqualTo(201);
-    UUID batch = prepared.id("id");
-    assertThat(prepared.data().get("billingMonth").asText()).isEqualTo(month.atDay(1).toString());
-    Reply read = finance.get("/api/finance/billing-batches/" + batch);
-    assertThat(read.status()).as(read.toString()).isEqualTo(200);
-    JsonNode data = read.data();
-    assertThat(data.get("revision").asText()).isEqualTo(prepared.data().get("revision").asText());
-    assertThat(data.get("cases")).hasSize(1);
-    JsonNode only = data.get("cases").get(0);
-    assertThat(only.get("studentAccountId").asText()).isEqualTo(s.accountId().toString());
-    String invoices =
-        "SELECT count(*) FROM finance_invoice i JOIN finance_month_result r"
-            + " ON r.id = i.month_result_id WHERE r.student_account_id = ? AND r.billing_month = ?";
-
-    if (!data.get("ready").asBoolean()) {
-      // The production admission could not complete S's case: the batch says so and is not
-      // issued (a batch is issued whole or not at all, AC-S2-F15-006-02).
-      assertThat(only.get("complete").asBoolean()).isFalse();
-      assertThat(only.get("state").asText()).isEqualTo("PREVIEW");
-      assertThat(only.get("reasons")).isNotEmpty();
-      assertThat(only.get("totalVnd").isNull()).isTrue();
-      List<String> reasons = new ArrayList<>();
-      only.get("reasons").forEach(r -> reasons.add(r.asText()));
-      List<String> lines = new ArrayList<>();
-      only.get("lines").forEach(l -> lines.add(l.get("kind").asText()));
-      assertThat(count(invoices, s.accountId(), month.atDay(1))).isZero();
-      // Which source is missing: the admission's own record of each utility of the prepared
-      // result (read only; ManageMonthlyChargeAdmissionHandler writes "utility" items with "gap").
-      List<String> gaps = new ArrayList<>();
-      jdbc.queryForList(
-              "SELECT rv.basis_json::text FROM finance_month_result r"
-                  + " JOIN finance_month_result_revision rv ON rv.id = r.current_revision_id"
-                  + " WHERE r.student_account_id = ? AND r.billing_month = ?",
-              String.class,
-              s.accountId(),
-              month.atDay(1))
-          .forEach(text ->
-              json.readTree(text)
-                  .path("sources")
-                  .path("utility")
-                  .forEach(item -> {
-                    if (item.hasNonNull("gap")) {
-                      gaps.add(item.get("utility").asText() + " " + item.get("gap").asText());
-                    }
-                  }));
-      assertThat(gaps).as("the admission records which utility source is missing").isNotEmpty();
-      journey()
-          .requirePresent(
-              JourneySupport.TC_06,
-              false,
-              "case incomplete in the production configuration: reasons "
-                  + reasons
-                  + ", lines "
-                  + lines
-                  + ", utility gaps "
-                  + gaps
-                  + "; a room's electricity and water need a meter assignment, readings and a"
-                  + " tariff (RoomUtilityShares ROOM_UTILITY_SOURCES), and the Finance meter,"
-                  + " assignment, import/reading and tariff routes are off by default"
-                  + " (dms.finance.meter-read-api, assignment-api, import-read-api,"
-                  + " reading-read-api, tariff-read-api); not issued");
-    }
-
-    Reply issued =
-        finance.post(
-            "/api/finance/billing-batches/" + batch + "/issue",
-            Map.of(
-                "expectedRevision", data.get("revision").asText(),
-                "dueDate", month.plusMonths(1).atEndOfMonth().toString(),
-                "requestId", UUID.randomUUID().toString()));
-    assertThat(issued.status()).as(issued.toString()).isEqualTo(200);
-    assertThat(issued.data().get("invoiceIds")).hasSize(1);
-    assertThat(count(invoices, s.accountId(), month.atDay(1)))
-        .as("one original invoice for the student-month")
-        .isEqualTo(1);
-    journey().pass(JourneySupport.TC_06);
-  }
-
-  @Test
-  @Order(9)
-  @Tag("AC-S3-F22-001-01")
-  void j17TheStudentReadsTheOwnInvoiceAndSubmitsAPaymentClaim() {
-    // TC-S3-F22-001-07
-    journey().requireRoutes(JourneySupport.TC_07, CLAIM);
-    // The routes exist but the step is not written yet: logged BLOCKED, never PASS, and CI
-    // stays green for the producers' own merges (T010).
-    journey()
-        .requirePresent(
-            JourneySupport.TC_07,
-            false,
-            "journey step not written yet (T010): The S2-F16 student payment routes exist now: implement J1.7 (task T010)");
-  }
-
-  @Test
-  @Order(10)
-  @Tag("AC-S3-F22-001-01")
-  void j18FinanceConfirmsTheReceiptAndThePostedBalanceIsZero() {
-    // TC-S3-F22-001-08
-    journey().requireRoutes(JourneySupport.TC_08, RECEIPT);
-    // The routes exist but the step is not written yet: logged BLOCKED, never PASS, and CI
-    // stays green for the producers' own merges (T010).
-    journey()
-        .requirePresent(
-            JourneySupport.TC_08,
-            false,
-            "journey step not written yet (T010): The S2-F16 receipt route exists now: implement J1.8 (task T010)");
-  }
-
-  @Test
-  @Order(11)
-  @Tag("AC-S3-F22-001-05")
-  void theJourneyInvoiceEqualsTheHandComputedTableAndTheBalanceIsZeroAfterTheReceipt() {
-    // TC-S3-F22-001-23
-    journey().requireRoutes(JourneySupport.TC_23, concat(BILLING, CLAIM, RECEIPT));
-    // The routes exist but the step is not written yet: logged BLOCKED, never PASS, and CI
-    // stays green for the producers' own merges (T011).
-    journey()
-        .requirePresent(
-            JourneySupport.TC_23,
-            false,
-            "journey step not written yet (T011): Billing and payment routes exist now: implement the expected-values table (T011)");
-  }
-
-  static Route[] concat(Route[]... groups) {
-    List<Route> all = new ArrayList<>();
-    for (Route[] group : groups) {
-      all.addAll(List.of(group));
-    }
-    return all.toArray(Route[]::new);
   }
 
   /** T asks for S's record and for a random id on the same route; both answers are kept. */
@@ -570,5 +678,22 @@ class RegistrationToPaymentJourneyIT extends SystemIT {
             expected,
             other.send(method, foreignPath, body),
             other.send(method, missingPath, body)));
+  }
+
+  /** T tries to claim a payment on S's invoice, and on one that does not exist. */
+  private void probeClaim() {
+    String format = "/api/me/invoices/%s/payment-claims";
+    Map<String, String> fields =
+        BillingSteps.claimFields(
+            YearMonth.from(t.stayStart()).plusMonths(1).atDay(2), EXPECTED_TOTAL);
+    probes.add(
+        new Probe(
+            "J1.7",
+            "POST " + format,
+            404,
+            other.submitForm(
+                String.format(format, invoice), "evidence", BillingSteps.pdf(), fields),
+            other.submitForm(
+                String.format(format, UUID.randomUUID()), "evidence", BillingSteps.pdf(), fields)));
   }
 }

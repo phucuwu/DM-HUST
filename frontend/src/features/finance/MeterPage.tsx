@@ -52,9 +52,7 @@ function Details({ meter }: { meter: Meter }) {
         <Field label={t.meter.unit} value={meter.unit} />
         <Field label={t.meter.limit} value={meter.registerLimit ?? t.meter.noLimit} />
         {/* The meterId column of a readings file; nothing else shows it. */}
-        <div className="col-span-2 min-w-0 break-all sm:col-span-4">
-          <Field label={t.meter.id} value={meter.id} />
-        </div>
+        <Field className="col-span-2 break-all sm:col-span-4" label={t.meter.id} value={meter.id} />
       </dl>
 
       <div className="flex flex-wrap items-center justify-between gap-3">

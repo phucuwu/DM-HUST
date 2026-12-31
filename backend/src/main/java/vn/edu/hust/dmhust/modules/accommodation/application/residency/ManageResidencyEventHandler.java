@@ -156,6 +156,7 @@ public class ManageResidencyEventHandler {
    */
   // TRACE: US-S2-F14-007 AC-S2-F14-007-01 AC-S2-F14-007-02 BR-RM-01
   // TRACE: US-S2-F14-009 AC-S2-F14-009-01 AC-S2-F14-009-02 AC-S2-F14-009-03 BR-AUTH-04 BR-AUTH-49
+  // TRACE: US-S2-F14-009 AC-S2-F14-009-04
   public ResidencyEvent correct(UUID eventId, Instant correctedAt, String reason) {
     UUID staff = actor.require(Operation.RESIDENCY_CORRECT);
     String valid = CancellationRequest.validReason(reason);
@@ -246,6 +247,7 @@ public class ManageResidencyEventHandler {
   // TRACE: US-S2-F14-007 AC-S2-F14-007-02 AC-S2-F14-007-04 AC-S2-F14-007-05 AC-S2-F14-007-06
   // TRACE: US-S2-F14-007 AC-S2-F14-007-07
   // TRACE: US-S2-F14-009 AC-S2-F14-009-01 AC-S2-F14-009-02 AC-S2-F14-009-03 BR-AUTH-04 BR-AUTH-49
+  // TRACE: US-S2-F14-009 AC-S2-F14-009-04
   public ResidencyEvent reverse(UUID eventId, String reason) {
     UUID staff = actor.require(Operation.RESIDENCY_CORRECT);
     String valid = CancellationRequest.validReason(reason);

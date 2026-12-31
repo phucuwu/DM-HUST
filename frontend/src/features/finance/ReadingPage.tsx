@@ -51,7 +51,7 @@ function History({ items }: { items: Reading[] }) {
         {t.correct.action}
       </button>
       <div className="min-w-0">
-        <Table head={[t.reading.revision, t.reading.value, t.reading.time, t.reading.recordedAt, t.correct.reason]}>
+        <Table head={[t.reading.revision, t.reading.value, t.reading.time, t.reading.recordedAt, t.correct.reason, t.result.source]}>
           {revisions.map((r) => (
             <tr key={r.id} className={rowClass}>
               <td className={`${cell} tabular-nums`}>{r.revision}</td>
@@ -61,6 +61,7 @@ function History({ items }: { items: Reading[] }) {
               <td className={cell}>{formatDateTime(r.observedAt)}</td>
               <td className={cell}>{formatDateTime(r.recordedAt)}</td>
               <td className={cell}>{r.reason ?? '—'}</td>
+              <td className={`${cell} break-all`}>{r.sourceCorrectionId ?? '—'}</td>
             </tr>
           ))}
         </Table>
