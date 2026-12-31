@@ -49,6 +49,8 @@ describe('US-S2-F27-007 issue', () => {
     expect(await screen.findByText(message)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Tính lại' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Phát hành' })).toBeDisabled()
+    // These facts would contradict the refusal.
+    expect(screen.queryByText('Sẵn sàng phát hành')).not.toBeInTheDocument()
     await waitFor(() => expect(sent.some((s) => s.method === 'GET' && s.path === `/billing-batches/${financeData.batches[0].id}`)).toBe(true))
     expect(issues(sent)).toHaveLength(1)
   })

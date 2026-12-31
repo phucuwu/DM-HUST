@@ -55,7 +55,7 @@ export function OccupancyPage() {
         />
         <SelectField label={housing.occupancy.roomStatus} options={occupancyStatusLabel} value={roomStatus} onChange={(e) => update('roomStatus', e.target.value)} />
       </div>
-      <div className="mt-5 grid gap-6">
+      <div className="mt-5 grid grid-cols-1 gap-6">
         {report.isPending ? (
           <LoadingState />
         ) : report.isError ? (
@@ -64,7 +64,7 @@ export function OccupancyPage() {
           <EmptyState>{text.home.occupancy.unavailable}</EmptyState>
         ) : (
           <>
-            <div>
+            <div className="min-w-0">
               <h2 className="mb-2 text-sm font-medium text-muted">{housing.occupancy.buildings}</h2>
               {report.data.buildings.length === 0 ? (
                 <EmptyState>{housing.empty}</EmptyState>
@@ -83,7 +83,7 @@ export function OccupancyPage() {
                 </Table>
               )}
             </div>
-            <div>
+            <div className="min-w-0">
               <h2 className="mb-2 text-sm font-medium text-muted">{housing.occupancy.rooms}</h2>
               {report.data.rooms.length === 0 ? (
                 <EmptyState>{housing.empty}</EmptyState>

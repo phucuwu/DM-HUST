@@ -2,7 +2,7 @@ import { ReceiptText } from 'lucide-react'
 import { useParams } from 'react-router'
 import type { MyInvoice } from '../../api/types'
 import { formatDate, formatDateTime, formatVndText } from '../../shared/format'
-import { invoices as t } from '../../shared/messages'
+import { finance, invoices as t } from '../../shared/messages'
 import { Field } from '../../shared/ui/Field'
 import { StatusBadge } from '../../shared/ui/fields'
 import { PageTitle } from '../../shared/ui/PageTitle'
@@ -28,6 +28,9 @@ export function InvoicePage() {
     </section>
   )
 }
+
+// The backend names a charge by its kind; any other label is shown as sent.
+const chargeName = (label: string) => (finance.kind as Record<string, string>)[label] ?? label
 
 const money = (value: string) => <span className="whitespace-nowrap tabular-nums">{formatVndText(value)}</span>
 
@@ -76,7 +79,7 @@ function Details({ invoice }: { invoice: MyInvoice }) {
         <Table head={[t.line, t.amount]}>
           {invoice.lines.map((line) => (
             <tr key={line.id} className={rowClass}>
-              <td className={cell}>{line.label}</td>
+              <td className={cell}>{chargeName(line.label)}</td>
               <td className={cell}>{money(line.amountVnd)}</td>
             </tr>
           ))}

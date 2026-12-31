@@ -30,6 +30,7 @@ export function MonthClosePage() {
   const preparing = useSubmit()
   const [month, setMonth] = useState('')
   const [chosen, setChosen] = useState<string[]>([])
+  const [refusedBatch, setRefusedBatch] = useState<string | null>(null)
   const [tried, setTried] = useState(false)
   const batch = useQuery({
     queryKey: [...financeKeys.all, 'batch', batchId],
@@ -93,7 +94,7 @@ export function MonthClosePage() {
           <DetailState query={batch}>
             {() => (
               <div className="grid min-w-0 gap-4">
-                <BatchReview key={current!.id} batch={current!} />
+                <BatchReview key={current!.id} batch={current!} refused={refusedBatch === current!.id} />
                 {current!.cases.some((c) => c.state === 'PREVIEW') && (
                   <button
                     type="button"
@@ -104,7 +105,7 @@ export function MonthClosePage() {
                     {t.close.again}
                   </button>
                 )}
-                <IssueBar key={`issue-${current!.id}`} batch={current!} />
+                <IssueBar key={`issue-${current!.id}`} batch={current!} onRefused={() => setRefusedBatch(current!.id)} />
               </div>
             )}
           </DetailState>

@@ -33,6 +33,7 @@ export function ClaimPanel({ claim, confirmRun, rejectRun, onClose, onDecided }:
   const invoice = useClaimInvoice(claim.invoiceId)
   const student = useClaimStudent(claim.studentAccountId)
   const { reload, onConflict } = useReload()
+  const [confirmed, setConfirmed] = useState(false)
   const [rejecting, setRejecting] = useState(false)
   const [reason, setReason] = useState('')
   const [problem, setProblem] = useState<string | null>(null)
@@ -86,11 +87,13 @@ export function ClaimPanel({ claim, confirmRun, rejectRun, onClose, onDecided }:
         <button type="button" className={button} onClick={() => void download()}>
           {t.download}
         </button>
-        <button type="button" className={button} onClick={() => setRejecting(true)}>
-          {t.reject}
-        </button>
+        {!confirmed && (
+          <button type="button" className={button} onClick={() => setRejecting(true)}>
+            {t.reject}
+          </button>
+        )}
       </div>
-      <ConfirmForm claim={claim} run={confirmRun} />
+      <ConfirmForm claim={claim} run={confirmRun} onConfirmed={() => setConfirmed(true)} />
       {rejecting && (
         <FinanceDialog
           title={t.reject}
