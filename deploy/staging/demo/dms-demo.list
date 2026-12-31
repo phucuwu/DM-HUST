@@ -1,0 +1,614 @@
+;
+; Archive created at 2026-12-31 04:09:19 UTC
+;     dbname: dms
+;     TOC Entries: 607
+;     Compression: gzip
+;     Dump Version: 1.16-0
+;     Format: CUSTOM
+;     Integer: 4 bytes
+;     Offset: 8 bytes
+;     Dumped from database version: 17.12 (Debian 17.12-1.pgdg13+1)
+;     Dumped by pg_dump version: 17.12 (Debian 17.12-1.pgdg13+1)
+;
+;
+; Selected TOC Entries:
+;
+349; 1255 18532 FUNCTION public finance_protect_evidence_history() dms
+434; 1255 18501 FUNCTION public finance_protect_import() dms
+455; 1255 18507 FUNCTION public finance_protect_request_response() dms
+414; 1255 18530 FUNCTION public finance_protect_result_identity() dms
+365; 1255 18108 FUNCTION public finance_reject_history_change() dms
+408; 1255 18504 FUNCTION public finance_require_request_completion() dms
+246; 1259 17558 TABLE public accommodation_application dms
+230; 1259 17156 TABLE public account_action_link dms
+223; 1259 17068 TABLE public user_account dms
+229; 1259 17151 VIEW public account_directory dms
+225; 1259 17094 TABLE public account_role dms
+258; 1259 17867 TABLE public allocation_skip dms
+249; 1259 17622 TABLE public application_appeal dms
+253; 1259 17692 TABLE public application_appeal_file dms
+252; 1259 17683 TABLE public application_outcome dms
+251; 1259 17676 TABLE public application_outcome_sequence dms
+245; 1259 17557 SEQUENCE public application_reference_seq dms
+248; 1259 17601 TABLE public application_review dms
+247; 1259 17582 TABLE public application_revision dms
+260; 1259 17888 TABLE public assignment_outcome dms
+259; 1259 17881 TABLE public assignment_outcome_sequence dms
+221; 1259 16395 TABLE public audit_event dms
+236; 1259 17371 TABLE public building dms
+305; 1259 18905 TABLE public business_email_preference dms
+255; 1259 17742 TABLE public cancellation_request dms
+261; 1259 17923 TABLE public clearance dms
+262; 1259 17963 TABLE public clearance_review_item dms
+219; 1259 16385 TABLE public databasechangelog dms
+220; 1259 16390 TABLE public databasechangeloglock dms
+227; 1259 17125 TABLE public dms_session dms
+301; 1259 18847 TABLE public finance_active_receipt_posting dms
+283; 1259 18414 TABLE public finance_adjustment dms
+298; 1259 18753 TABLE public finance_bank_receipt dms
+288; 1259 18540 TABLE public finance_billing_batch dms
+289; 1259 18558 TABLE public finance_billing_batch_case dms
+269; 1259 18049 TABLE public finance_evidence dms
+263; 1259 17987 TABLE public finance_feed_checkpoint dms
+286; 1259 18488 TABLE public finance_financial_reference dms
+274; 1259 18184 TABLE public finance_import dms
+287; 1259 18510 TABLE public finance_import_accepted_row dms
+281; 1259 18368 TABLE public finance_invoice dms
+282; 1259 18389 TABLE public finance_invoice_line dms
+284; 1259 18440 TABLE public finance_ledger_event dms
+271; 1259 18085 TABLE public finance_meter dms
+272; 1259 18110 TABLE public finance_meter_assignment dms
+273; 1259 18133 TABLE public finance_meter_assignment_revision dms
+279; 1259 18320 TABLE public finance_month_result dms
+280; 1259 18333 TABLE public finance_month_result_revision dms
+285; 1259 18461 TABLE public finance_outcome dms
+293; 1259 18652 TABLE public finance_payment_claim dms
+294; 1259 18678 TABLE public finance_payment_claim_decision dms
+292; 1259 18643 TABLE public finance_payment_claim_evidence dms
+291; 1259 18604 TABLE public finance_payment_posting_action dms
+290; 1259 18588 TABLE public finance_payment_receipt dms
+264; 1259 17996 TABLE public finance_publication_fence dms
+275; 1259 18212 TABLE public finance_reading dms
+276; 1259 18230 TABLE public finance_reading_revision dms
+299; 1259 18776 TABLE public finance_receipt_exception dms
+300; 1259 18808 TABLE public finance_receipt_exception_resolution dms
+295; 1259 18700 TABLE public finance_receiving_account dms
+296; 1259 18711 TABLE public finance_receiving_instruction_version dms
+297; 1259 18734 TABLE public finance_receiving_qr dms
+268; 1259 18035 TABLE public finance_request dms
+266; 1259 18013 TABLE public finance_room_utility_guard dms
+270; 1259 18065 TABLE public finance_source_correction dms
+265; 1259 18003 TABLE public finance_student_guard dms
+267; 1259 18024 TABLE public finance_student_month_guard dms
+277; 1259 18266 TABLE public finance_tariff dms
+278; 1259 18284 TABLE public finance_tariff_revision dms
+231; 1259 17183 TABLE public google_identity dms
+244; 1259 17536 TABLE public intake dms
+303; 1259 18875 TABLE public notice dms
+304; 1259 18889 TABLE public notice_delivery dms
+302; 1259 18869 TABLE public notification_feed_position dms
+306; 1259 18911 TABLE public notification_job_lease dms
+232; 1259 17197 TABLE public oauth_authorization_request dms
+234; 1259 17237 TABLE public profile_correction_request dms
+235; 1259 17265 TABLE public profile_evidence_file dms
+250; 1259 17654 TABLE public queue_calculation dms
+222; 1259 17058 TABLE public rate_limit_event dms
+228; 1259 17138 TABLE public refresh_token dms
+257; 1259 17824 TABLE public residency_event dms
+256; 1259 17765 TABLE public residency_stay dms
+224; 1259 17086 TABLE public role dms
+240; 1259 17458 TABLE public room dms
+254; 1259 17713 TABLE public room_assignment dms
+237; 1259 17399 TABLE public room_type dms
+241; 1259 17464 TABLE public room_type_association dms
+238; 1259 17407 TABLE public room_type_capacity_version dms
+239; 1259 17412 TABLE public room_type_rent_price dms
+243; 1259 17517 TABLE public staff_building_assignment dms
+242; 1259 17505 TABLE public staff_scope dms
+233; 1259 17211 TABLE public student dms
+226; 1259 17114 TABLE public system_bootstrap dms
+4880; 0 17558 TABLE DATA public accommodation_application dms
+4864; 0 17156 TABLE DATA public account_action_link dms
+4860; 0 17094 TABLE DATA public account_role dms
+4892; 0 17867 TABLE DATA public allocation_skip dms
+4883; 0 17622 TABLE DATA public application_appeal dms
+4887; 0 17692 TABLE DATA public application_appeal_file dms
+4886; 0 17683 TABLE DATA public application_outcome dms
+4885; 0 17676 TABLE DATA public application_outcome_sequence dms
+4882; 0 17601 TABLE DATA public application_review dms
+4881; 0 17582 TABLE DATA public application_revision dms
+4894; 0 17888 TABLE DATA public assignment_outcome dms
+4893; 0 17881 TABLE DATA public assignment_outcome_sequence dms
+4856; 0 16395 TABLE DATA public audit_event dms
+4870; 0 17371 TABLE DATA public building dms
+4939; 0 18905 TABLE DATA public business_email_preference dms
+4889; 0 17742 TABLE DATA public cancellation_request dms
+4895; 0 17923 TABLE DATA public clearance dms
+4896; 0 17963 TABLE DATA public clearance_review_item dms
+4854; 0 16385 TABLE DATA public databasechangelog dms
+4855; 0 16390 TABLE DATA public databasechangeloglock dms
+4862; 0 17125 TABLE DATA public dms_session dms
+4935; 0 18847 TABLE DATA public finance_active_receipt_posting dms
+4917; 0 18414 TABLE DATA public finance_adjustment dms
+4932; 0 18753 TABLE DATA public finance_bank_receipt dms
+4922; 0 18540 TABLE DATA public finance_billing_batch dms
+4923; 0 18558 TABLE DATA public finance_billing_batch_case dms
+4903; 0 18049 TABLE DATA public finance_evidence dms
+4897; 0 17987 TABLE DATA public finance_feed_checkpoint dms
+4920; 0 18488 TABLE DATA public finance_financial_reference dms
+4908; 0 18184 TABLE DATA public finance_import dms
+4921; 0 18510 TABLE DATA public finance_import_accepted_row dms
+4915; 0 18368 TABLE DATA public finance_invoice dms
+4916; 0 18389 TABLE DATA public finance_invoice_line dms
+4918; 0 18440 TABLE DATA public finance_ledger_event dms
+4905; 0 18085 TABLE DATA public finance_meter dms
+4906; 0 18110 TABLE DATA public finance_meter_assignment dms
+4907; 0 18133 TABLE DATA public finance_meter_assignment_revision dms
+4913; 0 18320 TABLE DATA public finance_month_result dms
+4914; 0 18333 TABLE DATA public finance_month_result_revision dms
+4919; 0 18461 TABLE DATA public finance_outcome dms
+4927; 0 18652 TABLE DATA public finance_payment_claim dms
+4928; 0 18678 TABLE DATA public finance_payment_claim_decision dms
+4926; 0 18643 TABLE DATA public finance_payment_claim_evidence dms
+4925; 0 18604 TABLE DATA public finance_payment_posting_action dms
+4924; 0 18588 TABLE DATA public finance_payment_receipt dms
+4898; 0 17996 TABLE DATA public finance_publication_fence dms
+4909; 0 18212 TABLE DATA public finance_reading dms
+4910; 0 18230 TABLE DATA public finance_reading_revision dms
+4933; 0 18776 TABLE DATA public finance_receipt_exception dms
+4934; 0 18808 TABLE DATA public finance_receipt_exception_resolution dms
+4929; 0 18700 TABLE DATA public finance_receiving_account dms
+4930; 0 18711 TABLE DATA public finance_receiving_instruction_version dms
+4931; 0 18734 TABLE DATA public finance_receiving_qr dms
+4902; 0 18035 TABLE DATA public finance_request dms
+4900; 0 18013 TABLE DATA public finance_room_utility_guard dms
+4904; 0 18065 TABLE DATA public finance_source_correction dms
+4899; 0 18003 TABLE DATA public finance_student_guard dms
+4901; 0 18024 TABLE DATA public finance_student_month_guard dms
+4911; 0 18266 TABLE DATA public finance_tariff dms
+4912; 0 18284 TABLE DATA public finance_tariff_revision dms
+4865; 0 17183 TABLE DATA public google_identity dms
+4878; 0 17536 TABLE DATA public intake dms
+4937; 0 18875 TABLE DATA public notice dms
+4938; 0 18889 TABLE DATA public notice_delivery dms
+4936; 0 18869 TABLE DATA public notification_feed_position dms
+4940; 0 18911 TABLE DATA public notification_job_lease dms
+4866; 0 17197 TABLE DATA public oauth_authorization_request dms
+4868; 0 17237 TABLE DATA public profile_correction_request dms
+4869; 0 17265 TABLE DATA public profile_evidence_file dms
+4884; 0 17654 TABLE DATA public queue_calculation dms
+4857; 0 17058 TABLE DATA public rate_limit_event dms
+4863; 0 17138 TABLE DATA public refresh_token dms
+4891; 0 17824 TABLE DATA public residency_event dms
+4890; 0 17765 TABLE DATA public residency_stay dms
+4859; 0 17086 TABLE DATA public role dms
+4874; 0 17458 TABLE DATA public room dms
+4888; 0 17713 TABLE DATA public room_assignment dms
+4871; 0 17399 TABLE DATA public room_type dms
+4875; 0 17464 TABLE DATA public room_type_association dms
+4872; 0 17407 TABLE DATA public room_type_capacity_version dms
+4873; 0 17412 TABLE DATA public room_type_rent_price dms
+4877; 0 17517 TABLE DATA public staff_building_assignment dms
+4876; 0 17505 TABLE DATA public staff_scope dms
+4867; 0 17211 TABLE DATA public student dms
+4861; 0 17114 TABLE DATA public system_bootstrap dms
+4858; 0 17068 TABLE DATA public user_account dms
+4949; 0 0 SEQUENCE SET public application_reference_seq dms
+4153; 2606 16394 CONSTRAINT public databasechangeloglock databasechangeloglock_pkey dms
+4287; 2606 17821 CONSTRAINT public room_assignment ex_room_assignment_student_overlap dms
+4488; 2606 18853 CONSTRAINT public finance_active_receipt_posting finance_active_receipt_posting_action_id_key dms
+4490; 2606 18851 CONSTRAINT public finance_active_receipt_posting finance_active_receipt_posting_pkey dms
+4480; 2606 18763 CONSTRAINT public finance_bank_receipt finance_bank_receipt_pkey dms
+4468; 2606 18686 CONSTRAINT public finance_payment_claim_decision finance_payment_claim_decision_pkey dms
+4462; 2606 18651 CONSTRAINT public finance_payment_claim_evidence finance_payment_claim_evidence_pkey dms
+4464; 2606 18660 CONSTRAINT public finance_payment_claim finance_payment_claim_pkey dms
+4484; 2606 18787 CONSTRAINT public finance_receipt_exception finance_receipt_exception_pkey dms
+4486; 2606 18812 CONSTRAINT public finance_receipt_exception_resolution finance_receipt_exception_resolution_pkey dms
+4470; 2606 18708 CONSTRAINT public finance_receiving_account finance_receiving_account_pkey dms
+4474; 2606 18721 CONSTRAINT public finance_receiving_instruction_version finance_receiving_instruction_version_effective_from_key dms
+4476; 2606 18719 CONSTRAINT public finance_receiving_instruction_version finance_receiving_instruction_version_pkey dms
+4478; 2606 18741 CONSTRAINT public finance_receiving_qr finance_receiving_qr_pkey dms
+4256; 2606 17564 CONSTRAINT public accommodation_application pk_accommodation_application dms
+4189; 2606 17160 CONSTRAINT public account_action_link pk_account_action_link dms
+4177; 2606 17098 CONSTRAINT public account_role pk_account_role dms
+4311; 2606 17873 CONSTRAINT public allocation_skip pk_allocation_skip dms
+4271; 2606 17628 CONSTRAINT public application_appeal pk_application_appeal dms
+4285; 2606 17700 CONSTRAINT public application_appeal_file pk_application_appeal_file dms
+4280; 2606 17689 CONSTRAINT public application_outcome pk_application_outcome dms
+4278; 2606 17682 CONSTRAINT public application_outcome_sequence pk_application_outcome_sequence dms
+4266; 2606 17607 CONSTRAINT public application_review pk_application_review dms
+4261; 2606 17588 CONSTRAINT public application_revision pk_application_revision dms
+4317; 2606 17899 CONSTRAINT public assignment_outcome pk_assignment_outcome dms
+4315; 2606 17887 CONSTRAINT public assignment_outcome_sequence pk_assignment_outcome_sequence dms
+4161; 2606 16401 CONSTRAINT public audit_event pk_audit_event dms
+4220; 2606 17379 CONSTRAINT public building pk_building dms
+4510; 2606 18909 CONSTRAINT public business_email_preference pk_business_email_preference dms
+4299; 2606 17752 CONSTRAINT public cancellation_request pk_cancellation_request dms
+4323; 2606 17935 CONSTRAINT public clearance pk_clearance dms
+4327; 2606 17973 CONSTRAINT public clearance_review_item pk_clearance_review_item dms
+4182; 2606 17129 CONSTRAINT public dms_session pk_dms_session dms
+4421; 2606 18420 CONSTRAINT public finance_adjustment pk_finance_adjustment dms
+4444; 2606 18544 CONSTRAINT public finance_billing_batch pk_finance_billing_batch dms
+4448; 2606 18562 CONSTRAINT public finance_billing_batch_case pk_finance_billing_batch_case dms
+4343; 2606 18055 CONSTRAINT public finance_evidence pk_finance_evidence dms
+4331; 2606 17992 CONSTRAINT public finance_feed_checkpoint pk_finance_feed_checkpoint dms
+4440; 2606 18492 CONSTRAINT public finance_financial_reference pk_finance_financial_reference dms
+4369; 2606 18190 CONSTRAINT public finance_import pk_finance_import dms
+4442; 2606 18514 CONSTRAINT public finance_import_accepted_row pk_finance_import_accepted_row dms
+4410; 2606 18372 CONSTRAINT public finance_invoice pk_finance_invoice dms
+4419; 2606 18395 CONSTRAINT public finance_invoice_line pk_finance_invoice_line dms
+4426; 2606 18444 CONSTRAINT public finance_ledger_event pk_finance_ledger_event dms
+4349; 2606 18089 CONSTRAINT public finance_meter pk_finance_meter dms
+4359; 2606 18114 CONSTRAINT public finance_meter_assignment pk_finance_meter_assignment dms
+4363; 2606 18139 CONSTRAINT public finance_meter_assignment_revision pk_finance_meter_assignment_revision dms
+4395; 2606 18324 CONSTRAINT public finance_month_result pk_finance_month_result dms
+4399; 2606 18339 CONSTRAINT public finance_month_result_revision pk_finance_month_result_revision dms
+4433; 2606 18465 CONSTRAINT public finance_outcome pk_finance_outcome dms
+4457; 2606 18610 CONSTRAINT public finance_payment_posting_action pk_finance_payment_posting_action dms
+4452; 2606 18593 CONSTRAINT public finance_payment_receipt pk_finance_payment_receipt dms
+4333; 2606 18000 CONSTRAINT public finance_publication_fence pk_finance_publication_fence dms
+4372; 2606 18216 CONSTRAINT public finance_reading pk_finance_reading dms
+4376; 2606 18234 CONSTRAINT public finance_reading_revision pk_finance_reading_revision dms
+4341; 2606 18041 CONSTRAINT public finance_request pk_finance_request dms
+4337; 2606 18017 CONSTRAINT public finance_room_utility_guard pk_finance_room_utility_guard dms
+4345; 2606 18071 CONSTRAINT public finance_source_correction pk_finance_source_correction dms
+4335; 2606 18007 CONSTRAINT public finance_student_guard pk_finance_student_guard dms
+4339; 2606 18028 CONSTRAINT public finance_student_month_guard pk_finance_student_month_guard dms
+4382; 2606 18270 CONSTRAINT public finance_tariff pk_finance_tariff dms
+4386; 2606 18290 CONSTRAINT public finance_tariff_revision pk_finance_tariff_revision dms
+4194; 2606 17189 CONSTRAINT public google_identity pk_google_identity dms
+4250; 2606 17544 CONSTRAINT public intake pk_intake dms
+4498; 2606 18879 CONSTRAINT public notice pk_notice dms
+4506; 2606 18893 CONSTRAINT public notice_delivery pk_notice_delivery dms
+4492; 2606 18873 CONSTRAINT public notification_feed_position pk_notification_feed_position dms
+4512; 2606 18915 CONSTRAINT public notification_job_lease pk_notification_job_lease dms
+4198; 2606 17201 CONSTRAINT public oauth_authorization_request pk_oauth_authorization_request dms
+4213; 2606 17244 CONSTRAINT public profile_correction_request pk_profile_correction_request dms
+4216; 2606 17271 CONSTRAINT public profile_evidence_file pk_profile_evidence_file dms
+4275; 2606 17660 CONSTRAINT public queue_calculation pk_queue_calculation dms
+4164; 2606 17062 CONSTRAINT public rate_limit_event pk_rate_limit_event dms
+4185; 2606 17142 CONSTRAINT public refresh_token pk_refresh_token dms
+4308; 2606 17838 CONSTRAINT public residency_event pk_residency_event dms
+4303; 2606 17775 CONSTRAINT public residency_stay pk_residency_stay dms
+4173; 2606 17090 CONSTRAINT public role pk_role dms
+4236; 2606 17463 CONSTRAINT public room pk_room dms
+4293; 2606 17718 CONSTRAINT public room_assignment pk_room_assignment dms
+4223; 2606 17406 CONSTRAINT public room_type pk_room_type dms
+4240; 2606 17468 CONSTRAINT public room_type_association pk_room_type_association dms
+4226; 2606 17411 CONSTRAINT public room_type_capacity_version pk_room_type_capacity_version dms
+4232; 2606 17416 CONSTRAINT public room_type_rent_price pk_room_type_rent_price dms
+4247; 2606 17521 CONSTRAINT public staff_building_assignment pk_staff_building_assignment dms
+4244; 2606 17511 CONSTRAINT public staff_scope pk_staff_scope dms
+4208; 2606 17219 CONSTRAINT public student pk_student dms
+4179; 2606 17118 CONSTRAINT public system_bootstrap pk_system_bootstrap dms
+4168; 2606 17078 CONSTRAINT public user_account pk_user_account dms
+4313; 2606 17875 CONSTRAINT public allocation_skip uq_allocation_skip_candidate dms
+4273; 2606 17630 CONSTRAINT public application_appeal uq_application_appeal_rejection dms
+4282; 2606 17691 CONSTRAINT public application_outcome uq_application_outcome_event dms
+4259; 2606 17566 CONSTRAINT public accommodation_application uq_application_reference dms
+4263; 2606 17600 CONSTRAINT public application_revision uq_application_revision dms
+4319; 2606 17901 CONSTRAINT public assignment_outcome uq_assignment_outcome_event dms
+4242; 2606 17498 CONSTRAINT public room_type_association uq_association_effective_from dms
+4228; 2606 17437 CONSTRAINT public room_type_capacity_version uq_capacity_version_id_type dms
+4230; 2606 17435 CONSTRAINT public room_type_capacity_version uq_capacity_version_number dms
+4329; 2606 17975 CONSTRAINT public clearance_review_item uq_clearance_review_item_event dms
+4423; 2606 18437 CONSTRAINT public finance_adjustment uq_finance_adjustment_invoice_correction dms
+4482; 2606 18765 CONSTRAINT public finance_bank_receipt uq_finance_bank_receipt_identity dms
+4450; 2606 18564 CONSTRAINT public finance_billing_batch_case uq_finance_billing_batch_case_result dms
+4446; 2606 18546 CONSTRAINT public finance_billing_batch uq_finance_billing_batch_request dms
+4412; 2606 18376 CONSTRAINT public finance_invoice uq_finance_invoice_reference dms
+4414; 2606 18374 CONSTRAINT public finance_invoice uq_finance_invoice_result dms
+4428; 2606 18456 CONSTRAINT public finance_ledger_event uq_finance_ledger_event_ordinal dms
+4430; 2606 18458 CONSTRAINT public finance_ledger_event uq_finance_ledger_event_source dms
+4365; 2606 18173 CONSTRAINT public finance_meter_assignment_revision uq_finance_meter_assignment_revision_number dms
+4367; 2606 18175 CONSTRAINT public finance_meter_assignment_revision uq_finance_meter_assignment_revision_owner dms
+4361; 2606 18131 CONSTRAINT public finance_meter_assignment uq_finance_meter_assignment_utility dms
+4351; 2606 18104 CONSTRAINT public finance_meter uq_finance_meter_identity dms
+4353; 2606 18211 CONSTRAINT public finance_meter uq_finance_meter_unit dms
+4355; 2606 18102 CONSTRAINT public finance_meter uq_finance_meter_utility dms
+4401; 2606 18341 CONSTRAINT public finance_month_result_revision uq_finance_month_result_revision_number dms
+4403; 2606 18343 CONSTRAINT public finance_month_result_revision uq_finance_month_result_revision_owner dms
+4405; 2606 18345 CONSTRAINT public finance_month_result_revision uq_finance_month_result_revision_projection dms
+4397; 2606 18326 CONSTRAINT public finance_month_result uq_finance_month_result_student_month dms
+4436; 2606 18482 CONSTRAINT public finance_outcome uq_finance_outcome_position dms
+4438; 2606 18484 CONSTRAINT public finance_outcome uq_finance_outcome_recipient dms
+4459; 2606 18612 CONSTRAINT public finance_payment_posting_action uq_finance_payment_posting_action_receipt dms
+4374; 2606 18228 CONSTRAINT public finance_reading uq_finance_reading_observation dms
+4378; 2606 18257 CONSTRAINT public finance_reading_revision uq_finance_reading_revision_number dms
+4380; 2606 18259 CONSTRAINT public finance_reading_revision uq_finance_reading_revision_owner dms
+4472; 2606 18710 CONSTRAINT public finance_receiving_account uq_finance_receiving_account_bank_number dms
+4347; 2606 18084 CONSTRAINT public finance_source_correction uq_finance_source_correction_origin dms
+4384; 2606 18282 CONSTRAINT public finance_tariff uq_finance_tariff_month dms
+4388; 2606 18311 CONSTRAINT public finance_tariff_revision uq_finance_tariff_revision_number dms
+4390; 2606 18313 CONSTRAINT public finance_tariff_revision uq_finance_tariff_revision_owner dms
+4466; 2606 18662 CONSTRAINT public finance_payment_claim uq_payment_claim_invoice dms
+4187; 2606 17144 CONSTRAINT public refresh_token uq_refresh_token_hash dms
+4234; 2606 17451 CONSTRAINT public room_type_rent_price uq_rent_price_effective_from dms
+4175; 2606 17092 CONSTRAINT public role uq_role_code_classification dms
+4295; 2606 17798 CONSTRAINT public room_assignment uq_room_assignment_application dms
+4170; 2606 17081 CONSTRAINT public user_account uq_user_account_id_classification dms
+4192; 2606 17162 CONSTRAINT public account_action_link ux_account_action_link_secret dms
+4196; 2606 17196 CONSTRAINT public google_identity ux_google_identity_subject dms
+4508; 2606 18902 CONSTRAINT public notice_delivery ux_notice_delivery_notice_channel dms
+4500; 2606 18884 CONSTRAINT public notice ux_notice_source_event_recipient dms
+4200; 2606 17203 CONSTRAINT public oauth_authorization_request ux_oauth_authorization_request_state dms
+4267; 1259 17708 INDEX public ix_appeal_application_filed dms
+4268; 1259 17709 INDEX public ix_appeal_pending_application dms
+4269; 1259 17710 INDEX public ix_appeal_status_filed dms
+4283; 1259 17706 INDEX public ix_application_appeal_file_appeal dms
+4251; 1259 17712 INDEX public ix_application_intake_status_submitted dms
+4252; 1259 17711 INDEX public ix_application_intake_submitted dms
+4253; 1259 17581 INDEX public ix_application_queue dms
+4264; 1259 17621 INDEX public ix_application_review_application dms
+4254; 1259 17707 INDEX public ix_application_student_submitted dms
+4238; 1259 17504 INDEX public ix_association_room_type dms
+4154; 1259 16406 INDEX public ix_audit_event_actor dms
+4155; 1259 17066 INDEX public ix_audit_event_corrects dms
+4156; 1259 17065 INDEX public ix_audit_event_domain dms
+4157; 1259 17067 INDEX public ix_audit_event_domain_success dms
+4158; 1259 16405 INDEX public ix_audit_event_target dms
+4159; 1259 16407 INDEX public ix_audit_event_target_query dms
+4297; 1259 17994 INDEX public ix_cancellation_request_assignment_submitted dms
+4320; 1259 17957 INDEX public ix_clearance_departure_event dms
+4321; 1259 17962 INDEX public ix_clearance_pending dms
+4325; 1259 17986 INDEX public ix_clearance_review_item_open dms
+4180; 1259 17137 INDEX public ix_dms_session_live_account dms
+4406; 1259 18529 INDEX public ix_finance_invoice_due_cut dms
+4407; 1259 18586 INDEX public ix_finance_invoice_issued_at_id dms
+4408; 1259 18587 INDEX public ix_finance_invoice_issued_rev dms
+4424; 1259 18527 INDEX public ix_finance_ledger_invoice_cut dms
+4415; 1259 18528 INDEX public ix_finance_line_invoice dms
+4416; 1259 18536 INDEX public ix_finance_line_room_kind_month dms
+4417; 1259 18583 INDEX public ix_finance_line_room_type_month dms
+4356; 1259 18183 INDEX public ix_finance_meter_assignment_meter dms
+4357; 1259 18182 INDEX public ix_finance_meter_assignment_room dms
+4391; 1259 18537 INDEX public ix_finance_month_result_month dms
+4392; 1259 18584 INDEX public ix_finance_month_result_no_charge dms
+4393; 1259 18538 INDEX public ix_finance_month_result_unissued dms
+4431; 1259 18585 INDEX public ix_finance_outcome_owner_stream dms
+4453; 1259 18642 INDEX public ix_finance_payment_posting_action_corrects dms
+4454; 1259 18641 INDEX public ix_finance_payment_posting_action_source dms
+4455; 1259 18640 INDEX public ix_finance_payment_posting_action_target dms
+4370; 1259 18539 INDEX public ix_finance_reading_observed dms
+4493; 1259 18887 INDEX public ix_notice_created dms
+4501; 1259 18904 INDEX public ix_notice_delivery_failed dms
+4502; 1259 18918 INDEX public ix_notice_delivery_failed_updated dms
+4503; 1259 18903 INDEX public ix_notice_delivery_pending dms
+4504; 1259 18917 INDEX public ix_notice_delivery_sent_at dms
+4494; 1259 18885 INDEX public ix_notice_inbox dms
+4495; 1259 18916 INDEX public ix_notice_record_outcome dms
+4496; 1259 18886 INDEX public ix_notice_unread dms
+4210; 1259 17261 INDEX public ix_profile_correction_request_status_submitted dms
+4211; 1259 17286 INDEX public ix_profile_correction_request_student_submitted dms
+4162; 1259 17063 INDEX public ix_rate_limit_event_key dms
+4183; 1259 17150 INDEX public ix_refresh_token_session dms
+4304; 1259 17866 INDEX public ix_residency_event_assignment_effective dms
+4305; 1259 17865 INDEX public ix_residency_event_stay_revision dms
+4306; 1259 17993 INDEX public ix_residency_event_target dms
+4301; 1259 17791 INDEX public ix_residency_stay_student dms
+4288; 1259 17995 INDEX public ix_room_assignment_overstaying dms
+4289; 1259 17741 INDEX public ix_room_assignment_room_status dms
+4290; 1259 17823 INDEX public ix_room_assignment_stay dms
+4291; 1259 17822 INDEX public ix_room_assignment_student_status dms
+4245; 1259 17535 INDEX public ix_staff_building_assignment_building dms
+4201; 1259 17263 INDEX public ix_student_full_name_search dms
+4202; 1259 17370 INDEX public ix_student_full_name_search_trgm dms
+4203; 1259 17285 INDEX public ix_student_pending_queue dms
+4204; 1259 17369 INDEX public ix_student_phone_trgm dms
+4205; 1259 17284 INDEX public ix_student_student_id_account dms
+4206; 1259 17262 INDEX public ix_student_student_id_lower dms
+4165; 1259 17368 INDEX public ix_user_account_login_email_trgm dms
+4166; 1259 17181 INDEX public ix_user_account_staff_full_name_search dms
+4257; 1259 17580 INDEX public uq_application_active_per_intake dms
+4221; 1259 17380 INDEX public uq_building_code_active dms
+4434; 1259 18485 INDEX public uq_finance_outcome_no_recipient dms
+4460; 1259 18867 INDEX public uq_finance_posting_correction_successor dms
+4276; 1259 17675 INDEX public uq_queue_calculation_initial_ranking dms
+4237; 1259 17475 INDEX public uq_room_building_number dms
+4224; 1259 17417 INDEX public uq_room_type_name dms
+4190; 1259 17171 INDEX public ux_account_action_link_open dms
+4300; 1259 17763 INDEX public ux_cancellation_request_pending dms
+4324; 1259 17956 INDEX public ux_clearance_stay dms
+4214; 1259 17260 INDEX public ux_profile_correction_request_open dms
+4217; 1259 17283 INDEX public ux_profile_evidence_file_current dms
+4218; 1259 17282 INDEX public ux_profile_evidence_file_version dms
+4309; 1259 17864 INDEX public ux_residency_event_reversal dms
+4296; 1259 17959 INDEX public ux_room_assignment_previous dms
+4248; 1259 17534 INDEX public ux_staff_building_assignment_open dms
+4209; 1259 17231 INDEX public ux_student_student_id_reserved dms
+4171; 1259 17079 INDEX public ux_user_account_login_email dms
+4677; 2620 18505 TRIGGER public finance_request complete_finance_request dms
+4690; 2620 18439 TRIGGER public finance_adjustment immutable_finance_adjustment dms
+4705; 2620 18864 TRIGGER public finance_bank_receipt immutable_finance_bank_receipt dms
+4695; 2620 18581 TRIGGER public finance_billing_batch immutable_finance_billing_batch dms
+4696; 2620 18582 TRIGGER public finance_billing_batch_case immutable_finance_billing_batch_case dms
+4680; 2620 18533 TRIGGER public finance_evidence immutable_finance_evidence dms
+4693; 2620 18494 TRIGGER public finance_financial_reference immutable_finance_financial_reference dms
+4694; 2620 18526 TRIGGER public finance_import_accepted_row immutable_finance_import_accepted_row dms
+4688; 2620 18388 TRIGGER public finance_invoice immutable_finance_invoice dms
+4689; 2620 18413 TRIGGER public finance_invoice_line immutable_finance_invoice_line dms
+4691; 2620 18460 TRIGGER public finance_ledger_event immutable_finance_ledger_event dms
+4682; 2620 18181 TRIGGER public finance_meter_assignment_revision immutable_finance_meter_assignment_revision dms
+4687; 2620 18367 TRIGGER public finance_month_result_revision immutable_finance_month_result_revision dms
+4692; 2620 18487 TRIGGER public finance_outcome immutable_finance_outcome dms
+4700; 2620 18698 TRIGGER public finance_payment_claim immutable_finance_payment_claim dms
+4701; 2620 18699 TRIGGER public finance_payment_claim_decision immutable_finance_payment_claim_decision dms
+4699; 2620 18697 TRIGGER public finance_payment_claim_evidence immutable_finance_payment_claim_evidence dms
+4698; 2620 18639 TRIGGER public finance_payment_posting_action immutable_finance_payment_posting_action dms
+4697; 2620 18638 TRIGGER public finance_payment_receipt immutable_finance_payment_receipt dms
+4684; 2620 18265 TRIGGER public finance_reading_revision immutable_finance_reading_revision dms
+4706; 2620 18865 TRIGGER public finance_receipt_exception immutable_finance_receipt_exception dms
+4707; 2620 18866 TRIGGER public finance_receipt_exception_resolution immutable_finance_receipt_exception_resolution dms
+4702; 2620 18732 TRIGGER public finance_receiving_account immutable_finance_receiving_account dms
+4703; 2620 18733 TRIGGER public finance_receiving_instruction_version immutable_finance_receiving_instruction_version dms
+4704; 2620 18752 TRIGGER public finance_receiving_qr immutable_finance_receiving_qr dms
+4678; 2620 18508 TRIGGER public finance_request immutable_finance_request_response dms
+4679; 2620 18509 TRIGGER public finance_request immutable_finance_request_retention dms
+4686; 2620 18531 TRIGGER public finance_month_result immutable_finance_result_identity dms
+4681; 2620 18109 TRIGGER public finance_source_correction immutable_finance_source_correction dms
+4685; 2620 18319 TRIGGER public finance_tariff_revision immutable_finance_tariff_revision dms
+4683; 2620 18502 TRIGGER public finance_import protect_finance_import dms
+4674; 2606 18854 FK CONSTRAINT public finance_active_receipt_posting finance_active_receipt_posting_receipt_id_fkey dms
+4665; 2606 18766 FK CONSTRAINT public finance_bank_receipt finance_bank_receipt_receiving_account_id_fkey dms
+4666; 2606 18771 FK CONSTRAINT public finance_bank_receipt finance_bank_receipt_verified_by_fkey dms
+4659; 2606 18687 FK CONSTRAINT public finance_payment_claim_decision finance_payment_claim_decision_claim_id_fkey dms
+4660; 2606 18692 FK CONSTRAINT public finance_payment_claim_decision finance_payment_claim_decision_decided_by_fkey dms
+4656; 2606 18663 FK CONSTRAINT public finance_payment_claim finance_payment_claim_id_fkey dms
+4657; 2606 18668 FK CONSTRAINT public finance_payment_claim finance_payment_claim_invoice_id_fkey dms
+4667; 2606 18788 FK CONSTRAINT public finance_receipt_exception finance_receipt_exception_claim_id_fkey dms
+4668; 2606 18803 FK CONSTRAINT public finance_receipt_exception finance_receipt_exception_opened_by_fkey dms
+4669; 2606 18793 FK CONSTRAINT public finance_receipt_exception finance_receipt_exception_receipt_id_fkey dms
+4670; 2606 18798 FK CONSTRAINT public finance_receipt_exception finance_receipt_exception_receiving_account_id_fkey dms
+4671; 2606 18813 FK CONSTRAINT public finance_receipt_exception_resolution finance_receipt_exception_resolution_exception_id_fkey dms
+4672; 2606 18818 FK CONSTRAINT public finance_receipt_exception_resolution finance_receipt_exception_resolution_receipt_id_fkey dms
+4673; 2606 18823 FK CONSTRAINT public finance_receipt_exception_resolution finance_receipt_exception_resolution_resolved_by_fkey dms
+4661; 2606 18722 FK CONSTRAINT public finance_receiving_instruction_version finance_receiving_instruction_version_account_id_fkey dms
+4662; 2606 18727 FK CONSTRAINT public finance_receiving_instruction_version finance_receiving_instruction_version_recorded_by_fkey dms
+4663; 2606 18747 FK CONSTRAINT public finance_receiving_qr finance_receiving_qr_recorded_by_fkey dms
+4664; 2606 18742 FK CONSTRAINT public finance_receiving_qr finance_receiving_qr_version_id_fkey dms
+4519; 2606 17163 FK CONSTRAINT public account_action_link fk_account_action_link_account dms
+4513; 2606 17099 FK CONSTRAINT public account_role fk_account_role_account dms
+4514; 2606 17109 FK CONSTRAINT public account_role fk_account_role_assigned_by dms
+4515; 2606 17104 FK CONSTRAINT public account_role fk_account_role_role dms
+4577; 2606 17876 FK CONSTRAINT public allocation_skip fk_allocation_skip_assignment dms
+4555; 2606 17636 FK CONSTRAINT public application_appeal fk_application_appeal_application dms
+4556; 2606 17641 FK CONSTRAINT public application_appeal fk_application_appeal_decided_by dms
+4559; 2606 17701 FK CONSTRAINT public application_appeal_file fk_application_appeal_file_appeal dms
+4557; 2606 17631 FK CONSTRAINT public application_appeal fk_application_appeal_review dms
+4548; 2606 17567 FK CONSTRAINT public accommodation_application fk_application_intake dms
+4552; 2606 17649 FK CONSTRAINT public application_review fk_application_review_appeal dms
+4553; 2606 17608 FK CONSTRAINT public application_review fk_application_review_application dms
+4554; 2606 17613 FK CONSTRAINT public application_review fk_application_review_decided_by dms
+4550; 2606 17589 FK CONSTRAINT public application_revision fk_application_revision_application dms
+4551; 2606 17594 FK CONSTRAINT public application_revision fk_application_revision_changed_by dms
+4549; 2606 17572 FK CONSTRAINT public accommodation_application fk_application_student dms
+4578; 2606 17902 FK CONSTRAINT public assignment_outcome fk_assignment_outcome_assignment dms
+4579; 2606 17917 FK CONSTRAINT public assignment_outcome fk_assignment_outcome_corrects dms
+4580; 2606 17912 FK CONSTRAINT public assignment_outcome fk_assignment_outcome_request dms
+4581; 2606 17907 FK CONSTRAINT public assignment_outcome fk_assignment_outcome_stay dms
+4539; 2606 17492 FK CONSTRAINT public room_type_association fk_association_capacity_version dms
+4540; 2606 17499 FK CONSTRAINT public room_type_association fk_association_created_by dms
+4541; 2606 17487 FK CONSTRAINT public room_type_association fk_association_room dms
+4527; 2606 17389 FK CONSTRAINT public building fk_building_created_by dms
+4528; 2606 17384 FK CONSTRAINT public building fk_building_deleted_by dms
+4529; 2606 17394 FK CONSTRAINT public building fk_building_updated_by dms
+4567; 2606 17753 FK CONSTRAINT public cancellation_request fk_cancellation_request_assignment dms
+4568; 2606 17758 FK CONSTRAINT public cancellation_request fk_cancellation_request_decided_by dms
+4532; 2606 17440 FK CONSTRAINT public room_type_capacity_version fk_capacity_version_created_by dms
+4533; 2606 17429 FK CONSTRAINT public room_type_capacity_version fk_capacity_version_room_type dms
+4582; 2606 17946 FK CONSTRAINT public clearance fk_clearance_created_by dms
+4583; 2606 17941 FK CONSTRAINT public clearance fk_clearance_departure_event dms
+4586; 2606 17976 FK CONSTRAINT public clearance_review_item fk_clearance_review_item_clearance dms
+4587; 2606 17981 FK CONSTRAINT public clearance_review_item fk_clearance_review_item_resolved_by dms
+4584; 2606 17936 FK CONSTRAINT public clearance fk_clearance_stay dms
+4585; 2606 17951 FK CONSTRAINT public clearance fk_clearance_updated_by dms
+4517; 2606 17130 FK CONSTRAINT public dms_session fk_dms_session_account dms
+4675; 2606 18859 FK CONSTRAINT public finance_active_receipt_posting fk_finance_active_receipt_action dms
+4633; 2606 18426 FK CONSTRAINT public finance_adjustment fk_finance_adjustment_actor dms
+4634; 2606 18431 FK CONSTRAINT public finance_adjustment fk_finance_adjustment_correction dms
+4635; 2606 18421 FK CONSTRAINT public finance_adjustment fk_finance_adjustment_invoice dms
+4645; 2606 18565 FK CONSTRAINT public finance_billing_batch_case fk_finance_billing_batch_case_batch dms
+4646; 2606 18575 FK CONSTRAINT public finance_billing_batch_case fk_finance_billing_batch_case_revision dms
+4647; 2606 18570 FK CONSTRAINT public finance_billing_batch_case fk_finance_billing_batch_case_student dms
+4643; 2606 18552 FK CONSTRAINT public finance_billing_batch fk_finance_billing_batch_preparer dms
+4644; 2606 18547 FK CONSTRAINT public finance_billing_batch fk_finance_billing_batch_request dms
+4592; 2606 18056 FK CONSTRAINT public finance_evidence fk_finance_evidence_actor_id dms
+4641; 2606 18515 FK CONSTRAINT public finance_import_accepted_row fk_finance_import_accepted_row_parent dms
+4642; 2606 18520 FK CONSTRAINT public finance_import_accepted_row fk_finance_import_accepted_row_reading_owner dms
+4606; 2606 18496 FK CONSTRAINT public finance_import fk_finance_import_acceptor dms
+4607; 2606 18196 FK CONSTRAINT public finance_import fk_finance_import_actor dms
+4608; 2606 18201 FK CONSTRAINT public finance_import fk_finance_import_parent_import_id dms
+4609; 2606 18191 FK CONSTRAINT public finance_import fk_finance_import_source_reference dms
+4628; 2606 18382 FK CONSTRAINT public finance_invoice fk_finance_invoice_basis_owner dms
+4630; 2606 18396 FK CONSTRAINT public finance_invoice_line fk_finance_invoice_line_invoice dms
+4631; 2606 18401 FK CONSTRAINT public finance_invoice_line fk_finance_invoice_line_room dms
+4632; 2606 18406 FK CONSTRAINT public finance_invoice_line fk_finance_invoice_line_room_type dms
+4629; 2606 18377 FK CONSTRAINT public finance_invoice fk_finance_invoice_result dms
+4636; 2606 18450 FK CONSTRAINT public finance_ledger_event fk_finance_ledger_event_actor dms
+4637; 2606 18445 FK CONSTRAINT public finance_ledger_event fk_finance_ledger_event_invoice dms
+4596; 2606 18176 FK CONSTRAINT public finance_meter_assignment fk_finance_meter_assignment_current_owner dms
+4597; 2606 18125 FK CONSTRAINT public finance_meter_assignment fk_finance_meter_assignment_evidence_reference dms
+4598; 2606 18115 FK CONSTRAINT public finance_meter_assignment fk_finance_meter_assignment_meter_utility dms
+4600; 2606 18160 FK CONSTRAINT public finance_meter_assignment_revision fk_finance_meter_assignment_revision_actor_id dms
+4601; 2606 18140 FK CONSTRAINT public finance_meter_assignment_revision fk_finance_meter_assignment_revision_assignment_id dms
+4602; 2606 18150 FK CONSTRAINT public finance_meter_assignment_revision fk_finance_meter_assignment_revision_evidence_reference dms
+4603; 2606 18165 FK CONSTRAINT public finance_meter_assignment_revision fk_finance_meter_assignment_revision_meter_utility dms
+4604; 2606 18145 FK CONSTRAINT public finance_meter_assignment_revision fk_finance_meter_assignment_revision_room_id dms
+4605; 2606 18155 FK CONSTRAINT public finance_meter_assignment_revision fk_finance_meter_assignment_revision_source_correction_id dms
+4599; 2606 18120 FK CONSTRAINT public finance_meter_assignment fk_finance_meter_assignment_room_id dms
+4595; 2606 18090 FK CONSTRAINT public finance_meter fk_finance_meter_evidence_revision dms
+4623; 2606 18362 FK CONSTRAINT public finance_month_result fk_finance_month_result_current_owner dms
+4625; 2606 18351 FK CONSTRAINT public finance_month_result_revision fk_finance_month_result_revision_actor dms
+4626; 2606 18356 FK CONSTRAINT public finance_month_result_revision fk_finance_month_result_revision_correction dms
+4627; 2606 18346 FK CONSTRAINT public finance_month_result_revision fk_finance_month_result_revision_result dms
+4624; 2606 18327 FK CONSTRAINT public finance_month_result fk_finance_month_result_student dms
+4638; 2606 18476 FK CONSTRAINT public finance_outcome fk_finance_outcome_corrects dms
+4639; 2606 18466 FK CONSTRAINT public finance_outcome fk_finance_outcome_owner dms
+4640; 2606 18471 FK CONSTRAINT public finance_outcome fk_finance_outcome_recipient dms
+4650; 2606 18628 FK CONSTRAINT public finance_payment_posting_action fk_finance_payment_posting_action_actor dms
+4651; 2606 18633 FK CONSTRAINT public finance_payment_posting_action fk_finance_payment_posting_action_correction dms
+4652; 2606 18613 FK CONSTRAINT public finance_payment_posting_action fk_finance_payment_posting_action_receipt dms
+4653; 2606 18618 FK CONSTRAINT public finance_payment_posting_action fk_finance_payment_posting_action_source dms
+4654; 2606 18623 FK CONSTRAINT public finance_payment_posting_action fk_finance_payment_posting_action_target dms
+4655; 2606 18829 FK CONSTRAINT public finance_payment_posting_action fk_finance_payment_posting_invoice_claim dms
+4648; 2606 18599 FK CONSTRAINT public finance_payment_receipt fk_finance_payment_receipt_actor dms
+4649; 2606 18594 FK CONSTRAINT public finance_payment_receipt fk_finance_payment_receipt_student dms
+4610; 2606 18260 FK CONSTRAINT public finance_reading fk_finance_reading_current_owner dms
+4611; 2606 18222 FK CONSTRAINT public finance_reading fk_finance_reading_import_id dms
+4612; 2606 18217 FK CONSTRAINT public finance_reading fk_finance_reading_meter_unit dms
+4613; 2606 18250 FK CONSTRAINT public finance_reading_revision fk_finance_reading_revision_actor_id dms
+4614; 2606 18240 FK CONSTRAINT public finance_reading_revision fk_finance_reading_revision_evidence_reference dms
+4615; 2606 18235 FK CONSTRAINT public finance_reading_revision fk_finance_reading_revision_reading_id dms
+4616; 2606 18245 FK CONSTRAINT public finance_reading_revision fk_finance_reading_revision_source_correction_id dms
+4591; 2606 18042 FK CONSTRAINT public finance_request fk_finance_request_actor_id dms
+4589; 2606 18018 FK CONSTRAINT public finance_room_utility_guard fk_finance_room_utility_guard_room_id dms
+4593; 2606 18072 FK CONSTRAINT public finance_source_correction fk_finance_source_correction_actor_id dms
+4594; 2606 18077 FK CONSTRAINT public finance_source_correction fk_finance_source_correction_evidence_reference dms
+4588; 2606 18008 FK CONSTRAINT public finance_student_guard fk_finance_student_guard_student_account_id dms
+4590; 2606 18029 FK CONSTRAINT public finance_student_month_guard fk_finance_student_month_guard_student_account_id dms
+4617; 2606 18276 FK CONSTRAINT public finance_tariff fk_finance_tariff_actor dms
+4618; 2606 18271 FK CONSTRAINT public finance_tariff fk_finance_tariff_assignment_utility dms
+4619; 2606 18314 FK CONSTRAINT public finance_tariff fk_finance_tariff_current_owner dms
+4620; 2606 18301 FK CONSTRAINT public finance_tariff_revision fk_finance_tariff_revision_actor_id dms
+4621; 2606 18296 FK CONSTRAINT public finance_tariff_revision fk_finance_tariff_revision_source_correction_id dms
+4622; 2606 18291 FK CONSTRAINT public finance_tariff_revision fk_finance_tariff_revision_tariff_id dms
+4520; 2606 17190 FK CONSTRAINT public google_identity fk_google_identity_account dms
+4545; 2606 17663 FK CONSTRAINT public intake fk_intake_cancelled_by dms
+4546; 2606 17547 FK CONSTRAINT public intake fk_intake_created_by dms
+4547; 2606 17552 FK CONSTRAINT public intake fk_intake_published_by dms
+4676; 2606 18894 FK CONSTRAINT public notice_delivery fk_notice_delivery_notice dms
+4521; 2606 17204 FK CONSTRAINT public oauth_authorization_request fk_oauth_authorization_request_account dms
+4658; 2606 18673 FK CONSTRAINT public finance_payment_claim fk_payment_claim_prior_invoice dms
+4524; 2606 17250 FK CONSTRAINT public profile_correction_request fk_profile_correction_request_decided_by dms
+4525; 2606 17245 FK CONSTRAINT public profile_correction_request fk_profile_correction_request_student dms
+4526; 2606 17272 FK CONSTRAINT public profile_evidence_file fk_profile_evidence_file_student dms
+4558; 2606 17670 FK CONSTRAINT public queue_calculation fk_queue_calculation_intake dms
+4518; 2606 17145 FK CONSTRAINT public refresh_token fk_refresh_token_session dms
+4534; 2606 17453 FK CONSTRAINT public room_type_rent_price fk_rent_price_created_by dms
+4535; 2606 17445 FK CONSTRAINT public room_type_rent_price fk_rent_price_room_type dms
+4572; 2606 17849 FK CONSTRAINT public residency_event fk_residency_event_actor dms
+4573; 2606 17839 FK CONSTRAINT public residency_event fk_residency_event_assignment dms
+4574; 2606 17859 FK CONSTRAINT public residency_event fk_residency_event_linked dms
+4575; 2606 17844 FK CONSTRAINT public residency_event fk_residency_event_stay dms
+4576; 2606 17854 FK CONSTRAINT public residency_event fk_residency_event_target dms
+4569; 2606 17781 FK CONSTRAINT public residency_stay fk_residency_stay_created_by dms
+4570; 2606 17776 FK CONSTRAINT public residency_stay fk_residency_stay_student dms
+4571; 2606 17786 FK CONSTRAINT public residency_stay fk_residency_stay_updated_by dms
+4560; 2606 17799 FK CONSTRAINT public room_assignment fk_room_assignment_application dms
+4561; 2606 17731 FK CONSTRAINT public room_assignment fk_room_assignment_created_by dms
+4562; 2606 17806 FK CONSTRAINT public room_assignment fk_room_assignment_previous dms
+4563; 2606 17719 FK CONSTRAINT public room_assignment fk_room_assignment_room dms
+4564; 2606 17792 FK CONSTRAINT public room_assignment fk_room_assignment_stay dms
+4565; 2606 17724 FK CONSTRAINT public room_assignment fk_room_assignment_student dms
+4566; 2606 17736 FK CONSTRAINT public room_assignment fk_room_assignment_updated_by dms
+4536; 2606 17469 FK CONSTRAINT public room fk_room_building dms
+4537; 2606 17477 FK CONSTRAINT public room fk_room_created_by dms
+4530; 2606 17419 FK CONSTRAINT public room_type fk_room_type_created_by dms
+4531; 2606 17424 FK CONSTRAINT public room_type fk_room_type_updated_by dms
+4538; 2606 17482 FK CONSTRAINT public room fk_room_updated_by dms
+4543; 2606 17527 FK CONSTRAINT public staff_building_assignment fk_staff_building_assignment_account dms
+4544; 2606 17522 FK CONSTRAINT public staff_building_assignment fk_staff_building_assignment_building dms
+4542; 2606 17512 FK CONSTRAINT public staff_scope fk_staff_scope_account dms
+4522; 2606 17221 FK CONSTRAINT public student fk_student_account dms
+4523; 2606 17226 FK CONSTRAINT public student fk_student_reviewed_by dms
+4516; 2606 17119 FK CONSTRAINT public system_bootstrap fk_system_bootstrap_account dms
