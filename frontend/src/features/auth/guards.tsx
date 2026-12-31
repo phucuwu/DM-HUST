@@ -1,15 +1,18 @@
+import { lazy, Suspense, useState } from 'react'
 import { Navigate, Outlet, useLocation, useSearchParams } from 'react-router'
 import type { Role } from '../../api/types'
 import { text } from '../../shared/messages'
+import { Brand } from '../../shared/ui/Brand'
 import { ErrorState } from '../../shared/ui/ErrorState'
 import { ForbiddenPage } from '../../shared/ui/ForbiddenPage'
 import { LoadingState } from '../../shared/ui/LoadingState'
-import { useState } from 'react'
-import { Brand } from '../../shared/ui/Brand'
-import { ChangePasswordPage } from './ChangePasswordPage'
 import { gatedPaths, homeFor, paths } from './permissions'
 import { loginPath, pathAfterSignIn } from './returnTo'
 import { useAuth, useCurrentUser } from './useAuth'
+
+const ChangePasswordPage = lazy(() =>
+  import('./ChangePasswordPage').then((module) => ({ default: module.ChangePasswordPage })),
+)
 
 // Signed-out users go to sign-in, keeping the page they asked for.
 export function RequireAuth() {
@@ -35,7 +38,9 @@ function ForcedPasswordScreen() {
   return (
     <div className="mx-auto grid min-h-dvh max-w-md content-center gap-4 px-4 py-10">
       <Brand />
-      <ChangePasswordPage />
+      <Suspense fallback={<LoadingState />}>
+        <ChangePasswordPage />
+      </Suspense>
       {failed && <p role="alert" className="text-sm text-danger">{text.signOutFailed}</p>}
       <button
         type="button"
