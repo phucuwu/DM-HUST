@@ -62,6 +62,18 @@ class AdminChangeNoticeIT extends StudentApiIT {
 
   @Test
   @Tag("AC-S1-F03-010-02")
+  void aChangeAtTheExactHistoryViewTimeIsAlreadySeen() throws Exception {
+    Session student = fx.approved("notice-equal");
+    correct(student, "School of Biology");
+    jdbc.update(
+        "UPDATE student SET history_last_viewed_at = ? WHERE account_id = ?",
+        java.sql.Timestamp.from(latestChange(student)),
+        student.accountId());
+    assertThat(notice(student).isNull()).isTrue();
+  }
+
+  @Test
+  @Tag("AC-S1-F03-010-02")
   void openingTheHistoryClearsTheNoticeUntilTheNextChange() throws Exception {
     Session student = fx.approved("notice-clear");
     correct(student, "School of Biology");

@@ -343,6 +343,8 @@ export const pages = {
     noField: 'Hãy chọn ít nhất một thông tin cần sửa.',
     fieldsLegend: 'Thông tin cần sửa',
     openExists: 'Bạn đang có một yêu cầu chờ xử lý. Mỗi lúc chỉ được có một yêu cầu.',
+    showAll: (count: number) => `Xem tất cả ${count} yêu cầu`,
+    showLess: 'Thu gọn',
     mine: 'Yêu cầu của tôi',
     none: 'Bạn chưa gửi yêu cầu nào.',
     decision: 'Phản hồi của Ban quản lý',

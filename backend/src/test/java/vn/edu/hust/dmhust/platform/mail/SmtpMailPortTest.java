@@ -283,6 +283,116 @@ class SmtpMailPortTest {
     assertThat(configured.getJavaMailProperties()).doesNotContainKey("mail.smtp.auth");
   }
 
+  @Test
+  @Tag("AC-S2-F12-003-02")
+  void batchSessionReusesOneStarttlsAuthenticatedConnectionAcrossMessages() throws Exception {
+    try (MockStarttlsSmtpServer smtp = MockStarttlsSmtpServer.start()) {
+      SmtpMailPort port = smtp.mailPort(10_000);
+      try (MailPort.Batch batch = port.openBatch()) {
+        for (int i = 0; i < 10; i++) {
+          batch.send(new OutgoingMail("u" + i + "@example.test", "Sub " + i, "Body " + i));
+        }
+      }
+
+      assertThat(smtp.connections()).isEqualTo(1);
+      assertThat(smtp.starttlsHandshakes()).isEqualTo(1);
+      assertThat(smtp.authCommands()).isEqualTo(1);
+      assertThat(smtp.messagesAccepted()).isEqualTo(10);
+    }
+  }
+
+  @Test
+  @Tag("AC-S2-F12-003-02")
+  void batchSessionReconnectsAfterDroppedConnectionWithoutDuplicatingAcceptedMessages()
+      throws Exception {
+    try (MockStarttlsSmtpServer smtp = MockStarttlsSmtpServer.start()) {
+      smtp.dropAfterAccept(accepted -> accepted == 3);
+      SmtpMailPort port = smtp.mailPort(10_000);
+      int succeeded = 0;
+      int connectFailures = 0;
+      try (MailPort.Batch batch = port.openBatch()) {
+        for (int i = 0; i < 8; i++) {
+          try {
+            batch.send(new OutgoingMail("u" + i + "@example.test", "Sub " + i, "Body " + i));
+            succeeded++;
+          } catch (MailDeliveryException ex) {
+            assertThat(ex.failure()).isEqualTo(Failure.CONNECT);
+            connectFailures++;
+          }
+        }
+      }
+
+      assertThat(succeeded + connectFailures).isEqualTo(8);
+      assertThat(smtp.messagesAccepted()).isEqualTo(succeeded);
+      assertThat(smtp.connections()).isEqualTo(2);
+      assertThat(smtp.starttlsHandshakes()).isEqualTo(2);
+      assertThat(smtp.authCommands()).isEqualTo(2);
+      assertThat(smtp.recipients()).hasSize(succeeded).doesNotHaveDuplicates();
+    }
+  }
+
+  @Test
+  @Tag("AC-S2-F12-003-02")
+  void batchSessionKeepsConnectionOpenAfterRecipientRejection() throws Exception {
+    try (MockStarttlsSmtpServer smtp = MockStarttlsSmtpServer.start()) {
+      smtp.rejectRcptAttempt(2);
+      SmtpMailPort port = smtp.mailPort(10_000);
+      int succeeded = 0;
+      int rejected = 0;
+      try (MailPort.Batch batch = port.openBatch()) {
+        for (int i = 0; i < 4; i++) {
+          try {
+            batch.send(new OutgoingMail("u" + i + "@example.test", "Sub " + i, "Body " + i));
+            succeeded++;
+          } catch (MailDeliveryException ex) {
+            assertThat(ex.failure()).isEqualTo(Failure.REJECTED);
+            rejected++;
+          }
+        }
+      }
+
+      assertThat(succeeded).isEqualTo(3);
+      assertThat(rejected).isEqualTo(1);
+      assertThat(smtp.connections()).isEqualTo(1);
+      assertThat(smtp.messagesAccepted()).isEqualTo(3);
+    }
+  }
+
+  @Test
+  @Tag("AC-S2-F12-003-02")
+  void batchSessionRefusesServerWithoutStarttlsAndIgnoresQuitFailure() throws Exception {
+    try (MockStarttlsSmtpServer smtp = MockStarttlsSmtpServer.start()) {
+      smtp.offerStarttls(false);
+      SmtpMailPort port = smtp.mailPort(5_000);
+      try (MailPort.Batch batch = port.openBatch()) {
+        assertThatThrownBy(() -> batch.send(new OutgoingMail(TO, "s", "secret")))
+            .isInstanceOfSatisfying(
+                MailDeliveryException.class,
+                failure -> assertThat(failure.failure()).isEqualTo(Failure.CONNECT));
+      }
+      assertThat(smtp.authCommands()).isZero();
+      assertThat(smtp.messagesAccepted()).isZero();
+    }
+
+    try (MockStarttlsSmtpServer smtp = MockStarttlsSmtpServer.start()) {
+      smtp.failOnQuit(true);
+      SmtpMailPort port = smtp.mailPort(5_000);
+      try (MailPort.Batch batch = port.openBatch()) {
+        batch.send(new OutgoingMail(TO, "s", "body"));
+      }
+      assertThat(smtp.messagesAccepted()).isEqualTo(1);
+      assertThat(smtp.quitFailCount()).isEqualTo(1);
+    }
+
+    SmtpMailPort unconfigured = new SmtpMailPort("", 587, "", "", FROM);
+    try (MailPort.Batch batch = unconfigured.openBatch()) {
+      assertThatThrownBy(() -> batch.send(new OutgoingMail(TO, "s", "body")))
+          .isInstanceOfSatisfying(
+              MailDeliveryException.class,
+              failure -> assertThat(failure.failure()).isEqualTo(Failure.NOT_CONFIGURED));
+    }
+  }
+
   private static Failure classify(MailException failure) {
     return SmtpMailPort.classify(failure);
   }

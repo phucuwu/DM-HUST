@@ -17,7 +17,8 @@ public class SessionReadRepositoryAdapter implements SessionReadRepository {
 
   private static final String PEEK_SESSION =
       """
-      SELECT a.classification, a.must_change_password
+      SELECT a.classification, a.must_change_password,
+        ARRAY(SELECT r.role_code FROM account_role r WHERE r.account_id = a.id) AS role_codes
       FROM dms_session s JOIN user_account a ON a.id = s.account_id
       WHERE s.id = :sid AND s.account_id = :account AND s.revoked_at IS NULL
         AND s.last_activity_at > CAST(:now AS timestamptz) - make_interval(secs => :idleSeconds)

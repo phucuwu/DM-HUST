@@ -28,6 +28,7 @@ import vn.edu.hust.dmhust.modules.accommodation.application.port.read.StaffAssig
 import vn.edu.hust.dmhust.modules.accommodation.application.port.read.StaffAssignmentRow;
 import vn.edu.hust.dmhust.modules.accommodation.application.port.read.StaffRequestReadRepository;
 import vn.edu.hust.dmhust.modules.accommodation.application.residency.PresenceRules;
+import vn.edu.hust.dmhust.modules.accommodation.application.residency.PresenceRules.ReservationCheck;
 import vn.edu.hust.dmhust.modules.accommodation.domain.AssignmentStatus;
 import vn.edu.hust.dmhust.modules.accommodation.domain.ReservationInterval;
 import vn.edu.hust.dmhust.modules.accommodation.domain.RoomAssignment;
@@ -154,15 +155,35 @@ public class ReadStaffAssignmentHandler {
     Instant now = now();
     Map<UUID, List<StaffAssignmentRow>> overstaying =
         byRoom(assignments.overstaying(scope.rooms(staff, null), now));
+    Map<UUID, List<StaffAssignmentRow>> allocatedByRoom =
+        byRoom(assignments.allocated(overstaying.keySet()));
+    List<ReservationCheck> checks = new ArrayList<>();
+    allocatedByRoom
+        .values()
+        .forEach(reservedList ->
+            reservedList.forEach(row -> {
+              RoomAssignment reserved = row.assignment();
+              ReservationInterval reservation = reserved.reservation();
+              Instant from = reservation.from().isBefore(now) ? now : reservation.from();
+              boolean ended = reservation.until() != null && !reservation.until().isAfter(from);
+              if (!ended) {
+                checks.add(
+                    new ReservationCheck(
+                        reserved.id(),
+                        reserved.roomId(),
+                        reserved.studentAccountId(),
+                        new ReservationInterval(from, reservation.until())));
+              }
+            }));
+    Set<UUID> blockedIds = presence.blockedIds(checks, now);
     Map<UUID, List<StaffAssignmentRow>> conflicting = new HashMap<>();
-    byRoom(assignments.allocated(overstaying.keySet()))
-        .forEach((room, reserved) -> {
-          List<StaffAssignmentRow> blocked =
-              reserved.stream().filter(r -> blocked(r.assignment(), now)).toList();
-          if (!blocked.isEmpty()) {
-            conflicting.put(room, blocked);
-          }
-        });
+    allocatedByRoom.forEach((room, reserved) -> {
+      List<StaffAssignmentRow> blocked =
+          reserved.stream().filter(r -> blockedIds.contains(r.assignment().id())).toList();
+      if (!blocked.isEmpty()) {
+        conflicting.put(room, blocked);
+      }
+    });
     List<RoomLabel> rooms =
         directory.labels(Set.copyOf(conflicting.keySet())).values().stream()
             .sorted(
@@ -170,28 +191,28 @@ public class ReadStaffAssignmentHandler {
                     .thenComparing(RoomLabel::roomNumber)
                     .thenComparing(RoomLabel::roomId))
             .toList();
+    List<RoomLabel> pageRooms = slice(rooms, page);
+    List<StaffAssignmentRow> pageRows = new ArrayList<>();
+    for (RoomLabel room : pageRooms) {
+      pageRows.addAll(overstaying.get(room.roomId()));
+      pageRows.addAll(conflicting.get(room.roomId()));
+    }
+    Map<UUID, StaffAssignmentResult> viewed =
+        views.of(pageRows).stream()
+            .collect(Collectors.toMap(r -> r.assignment().id(), Function.identity()));
     List<OverstayConflictResult> items =
-        slice(rooms, page).stream()
+        pageRooms.stream()
             .map(room ->
                 new OverstayConflictResult(
                     room,
-                    views.of(overstaying.get(room.roomId())),
-                    views.of(conflicting.get(room.roomId()))))
+                    overstaying.get(room.roomId()).stream()
+                        .map(r -> viewed.get(r.assignment().id()))
+                        .toList(),
+                    conflicting.get(room.roomId()).stream()
+                        .map(r -> viewed.get(r.assignment().id()))
+                        .toList()))
             .toList();
     return new PageImpl<>(items, page, rooms.size());
-  }
-
-  /** Whether what is left of a reservation has no bed while the overstaying residents remain. */
-  private boolean blocked(RoomAssignment reserved, Instant now) {
-    ReservationInterval reservation = reserved.reservation();
-    Instant from = reservation.from().isBefore(now) ? now : reservation.from();
-    boolean ended = reservation.until() != null && !reservation.until().isAfter(from);
-    return !ended
-        && !presence.fits(
-            reserved.roomId(),
-            reserved.studentAccountId(),
-            new ReservationInterval(from, reservation.until()),
-            now);
   }
 
   private static boolean studying(StudentEligibility.Facts facts) {

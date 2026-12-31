@@ -1,6 +1,6 @@
 # ERD version 3: the DMS data model as migrated
 
-Baseline: schema of `main` `dd1c2590` (no changeset added since), rendered 2026-12-30 · Feature: S3-F21 (WBS 3.03) · Status: draft
+Baseline: schema of `main` `214936b9` plus the changesets of PR #333, rendered 2026-12-31 · Feature: S3-F21 (WBS 3.03) · Status: draft
 
 ERD version 3 is the current data model of the HUST Dormitory Management System: every table that the Liquibase changesets create today, Sprint 1 and Sprint 2, grouped by the module that owns it. It is drawn from a database migrated by every changeset, not from the design diagrams.
 
@@ -20,7 +20,7 @@ ERD version 3 is the current data model of the HUST Dormitory Management System:
 
 <!-- BEGIN GENERATED: tools/docs/erd.py -->
 
-Tables: 83. Foreign keys: 164. Modules: platform 2, identity 9, student 3, housing 8, application 9, accommodation 10, finance 38, notification 4.
+Tables: 84. Foreign keys: 164. Modules: platform 2, identity 9, student 3, housing 8, application 9, accommodation 10, finance 38, notification 5.
 
 ### Module dependencies (a foreign key from a table of one module to another)
 
@@ -1086,7 +1086,7 @@ erDiagram
   user_account ||--o{ finance_tariff_revision : "actor_id"
 ```
 
-### Module `notification` (4 tables)
+### Module `notification` (5 tables)
 
 ```mermaid
 erDiagram
@@ -1125,6 +1125,12 @@ erDiagram
   notification_feed_position {
     int8 last_position
     varchar source PK
+    timestamptz updated_at
+  }
+  notification_job_lease {
+    varchar job_key PK
+    timestamptz lease_until
+    uuid owner_token
     timestamptz updated_at
   }
   notice ||--o{ notice_delivery : "notice_id"

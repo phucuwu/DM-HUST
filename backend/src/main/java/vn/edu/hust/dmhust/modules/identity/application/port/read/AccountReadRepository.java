@@ -16,6 +16,15 @@ public interface AccountReadRepository {
 
   Optional<UserAccount> findById(UUID id);
 
+  /** Non-secret {@code Me} projection with sorted role codes; never loads {@code password_hash}. */
+  Optional<AccountSummaryRow> findSummaryById(UUID id);
+
+  /** Non-secret contact fields for callers that already hold {@code CurrentAccount}. */
+  Optional<AccountContactRow> findContactById(UUID id);
+
+  /** Reads {@code password_hash} without locking so Argon2id runs outside any transaction. */
+  Optional<String> findPasswordHashById(UUID id);
+
   Optional<UserAccount> findByLoginEmail(String email);
 
   List<UserAccount> findAllById(Iterable<UUID> ids);

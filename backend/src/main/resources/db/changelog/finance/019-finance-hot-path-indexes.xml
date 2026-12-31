@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TRACE: US-S2-F15-002 AC-S2-F15-002-06 AC-S2-F15-002-08 US-S2-F15-003 AC-S2-F15-003-01 US-S2-F15-007 AC-S2-F15-007-01 AC-S2-F15-007-02 BR-RT-03 -->
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+ xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+ xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+  <changeSet id="finance-index-line-room-kind-month" author="dms-finance">
+    <createIndex tableName="finance_invoice_line" indexName="ix_finance_line_room_kind_month">
+      <column name="room_id"/>
+      <column name="kind"/>
+      <column name="service_month"/>
+      <column name="invoice_id"/>
+    </createIndex>
+    <rollback>
+      <dropIndex tableName="finance_invoice_line" indexName="ix_finance_line_room_kind_month"/>
+    </rollback>
+  </changeSet>
+
+  <changeSet id="finance-index-month-result-month" author="dms-finance">
+    <createIndex tableName="finance_month_result" indexName="ix_finance_month_result_month">
+      <column name="billing_month"/>
+      <column name="state"/>
+    </createIndex>
+    <rollback>
+      <dropIndex tableName="finance_month_result" indexName="ix_finance_month_result_month"/>
+    </rollback>
+  </changeSet>
+
+  <changeSet id="finance-index-month-result-unissued" author="dms-finance">
+    <sql>CREATE INDEX ix_finance_month_result_unissued ON finance_month_result (billing_month, student_account_id, id) WHERE state IN ('PREVIEW','NO_CHARGE')</sql>
+    <rollback>
+      <dropIndex tableName="finance_month_result" indexName="ix_finance_month_result_unissued"/>
+    </rollback>
+  </changeSet>
+
+  <changeSet id="finance-index-reading-observed" author="dms-finance">
+    <createIndex tableName="finance_reading" indexName="ix_finance_reading_observed">
+      <column name="observed_at"/>
+      <column name="current_revision"/>
+    </createIndex>
+    <rollback>
+      <dropIndex tableName="finance_reading" indexName="ix_finance_reading_observed"/>
+    </rollback>
+  </changeSet>
+</databaseChangeLog>

@@ -9,7 +9,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.edu.hust.dmhust.modules.identity.contract.IdentityQueries;
 import vn.edu.hust.dmhust.modules.student.application.error.ProfileErrors;
-import vn.edu.hust.dmhust.modules.student.application.port.read.EvidenceContentRow;
 import vn.edu.hust.dmhust.modules.student.application.port.read.EvidenceRow;
 import vn.edu.hust.dmhust.modules.student.application.port.read.ProfileEvidenceReadRepository;
 import vn.edu.hust.dmhust.modules.student.contract.ProfileEvidence;
@@ -76,8 +75,7 @@ public class ReadProfileEvidenceHandler implements ProfileEvidence {
   public Optional<EvidenceContent> content(UUID accountId, UUID fileId) {
     Objects.requireNonNull(accountId, "accountId");
     Objects.requireNonNull(fileId, "fileId");
-    Optional<EvidenceContentRow> row = files.content(accountId, fileId);
-    return row.map(r -> new EvidenceContent(r.fileId(), r.contentType(), r.content()));
+    return files.content(accountId, fileId);
   }
 
   private UUID owner() {

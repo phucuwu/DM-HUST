@@ -1,3 +1,4 @@
+import { saveDetail } from './saveDetail'
 import { BedDouble } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
@@ -58,9 +59,12 @@ export function RoomTypeForm({ roomType, onDone }: { roomType?: RoomType; onDone
     }
     setBusy(true)
     try {
-      if (roomType && body) await updateRoomType(roomType.id, body)
-      else await createRoomType({ name, description, bedCapacity: Number(values.bedCapacity), monthlyRent: Number(values.monthlyRent) })
-      await queryClient.invalidateQueries({ queryKey: housingKeys.roomTypes })
+      if (roomType && body) {
+        await saveDetail(queryClient, roomType, updateRoomType(roomType.id, body))
+      } else {
+        await createRoomType({ name, description, bedCapacity: Number(values.bedCapacity), monthlyRent: Number(values.monthlyRent) })
+        await queryClient.invalidateQueries({ queryKey: housingKeys.roomTypes })
+      }
       onDone(roomType ? housing.saved : housing.created)
     } catch (cause) {
       const err = actionError(cause)

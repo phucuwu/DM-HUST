@@ -17,7 +17,7 @@ Tests first, named with the AC ID. **Gate**: Phase 1 and later only after T001â€
 
 ## Phase 2: US-001 Read (P1)
 
-- [x] T008 [P] Tests AC-S1-F09-001-01 to 001-04 in frontend/src/features/housing/directory.test.tsx
+- [x] T008 [P] Tests AC-S1-F09-001-01 to 001-04 in frontend/src/features/housing/directory.test.tsx and filter cancellation in frontend/src/features/housing/cancellation.test.tsx
 - [x] T009 BuildingsPage, BuildingPage, RoomTypesPage, RoomTypePage, RoomsPage, RoomPage (read parts)
 
 ## Phase 3: US-002 Buildings (P1)

@@ -37,12 +37,23 @@ public class ReadingDirectoryReadRepositoryAdapter implements ReadingDirectoryRe
   public Page page(Query query) {
     Objects.requireNonNull(query);
     var p =
-        new MapSqlParameterSource("meter", query.meterId())
-            .addValue("from", query.from() == null ? null : Timestamp.from(query.from()))
-            .addValue("to", query.to() == null ? null : Timestamp.from(query.to()))
-            .addValue("sort", query.sort())
+        new MapSqlParameterSource("sort", query.sort())
             .addValue("limit", query.size())
             .addValue("offset", (long) query.page() * query.size());
+    var filters = new ArrayList<String>(3);
+    if (query.meterId() != null) {
+      filters.add("t.meter_id=:meter");
+      p.addValue("meter", query.meterId());
+    }
+    if (query.from() != null) {
+      filters.add("t.observed_at>=:from");
+      p.addValue("from", Timestamp.from(query.from()));
+    }
+    if (query.to() != null) {
+      filters.add("t.observed_at<:to");
+      p.addValue("to", Timestamp.from(query.to()));
+    }
+    String where = filters.isEmpty() ? "" : " WHERE " + String.join(" AND ", filters);
     String sql =
         "WITH filtered AS(SELECT "
             + PROJECTION
@@ -52,10 +63,9 @@ public class ReadingDirectoryReadRepositoryAdapter implements ReadingDirectoryRe
             LEFT JOIN finance_source_correction c ON c.id=r.source_correction_id
             """
             + EVIDENCE_KINDS
+            + where
             + """
-            WHERE (CAST(:meter AS uuid) IS NULL OR t.meter_id=:meter)
-             AND (CAST(:from AS timestamptz) IS NULL OR t.observed_at>=:from)
-             AND (CAST(:to AS timestamptz) IS NULL OR t.observed_at<:to)),
+            ),
             total AS(SELECT count(*) AS total FROM filtered),
             chosen AS(SELECT * FROM filtered ORDER BY
              CASE WHEN :sort='observedAt,desc' THEN observed_at END DESC,

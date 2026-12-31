@@ -60,6 +60,36 @@ class HousingDirectoryIT extends HousingWebIT {
   }
 
   @Test
+  void roomTotalCountsEachVisibleRoomOnceEvenWithoutCurrentRent() {
+    var building = createBuilding(unique("B"), 3);
+    var type = createRoomType(unique("T"), 4, 500000);
+    var visible = room(building, "2", "201", type);
+    var future = room(building, "2", "202", type);
+    jdbc.update(
+        "INSERT INTO room_type_association(id,room_id,room_type_id,capacity_version_id,effective_from,created_at)"
+            + " SELECT gen_random_uuid(),room_id,room_type_id,capacity_version_id,effective_from-1,now()"
+            + " FROM room_type_association WHERE room_id=?",
+        visible);
+    jdbc.update(
+        "UPDATE room_type_association SET effective_from=effective_from+30 WHERE room_id=?",
+        future);
+    jdbc.update(
+        "UPDATE room_type_rent_price SET effective_from=effective_from+30 WHERE room_type_id=?",
+        type);
+
+    var path = "/api/rooms?buildingId=" + building;
+    var page = read(path, HOUSING_MANAGER).data();
+    assertThat(page.get("items").size()).isEqualTo(1);
+    assertThat(page.get("items").get(0).get("id").asText()).isEqualTo(visible.toString());
+    assertThat(page.get("totalElements").asLong()).isEqualTo(1);
+
+    jdbc.update("UPDATE building SET is_deleted=true,deleted_at=now() WHERE id=?", building);
+    var deleted = read(path, HOUSING_MANAGER).data();
+    assertThat(deleted.get("items").size()).isZero();
+    assertThat(deleted.get("totalElements").asLong()).isZero();
+  }
+
+  @Test
   void roomFiltersPaginationAndRentRedaction() {
     var building = createBuilding(unique("B"), 3);
     var type = createRoomType(unique("T"), 4, 500000);
@@ -72,6 +102,7 @@ class HousingDirectoryIT extends HousingWebIT {
     assertThat(page.data().get("items").get(0).get("monthlyRent").asLong()).isEqualTo(500000);
     var hidden = read(path, MAINTENANCE_STAFF);
     assertThat(hidden.status()).isEqualTo(200);
+    assertThat(hidden.data().get("totalElements").asLong()).isEqualTo(1);
     assertThat(hidden.data().get("items").get(0).has("monthlyRent")).isFalse();
     assertThat(read("/api/rooms/" + room, MAINTENANCE_STAFF).data().has("monthlyRent")).isFalse();
     var beyond = read(path + "&page=1", HOUSING_MANAGER);

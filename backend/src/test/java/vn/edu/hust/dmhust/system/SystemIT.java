@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Tag;
+import org.springframework.beans.factory.ListableBeanFactory;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -88,6 +89,7 @@ public abstract class SystemIT extends PostgresIT {
   @Autowired private ManageNoticeHandler notices;
   @Autowired private ObjectProvider<ManageClearanceHandler> clearances;
   @Autowired private SingleRunJobs singleRun;
+  @Autowired private ListableBeanFactory beans;
 
   @Value("${dms.notification.polling.finance-enabled:false}")
   private boolean financeFeed;
@@ -103,7 +105,12 @@ public abstract class SystemIT extends PostgresIT {
               mappings,
               clock,
               new JourneySupport.Jobs(
-                  calculations, notices, clearances.getIfAvailable(), singleRun, financeFeed));
+                  calculations,
+                  notices,
+                  clearances.getIfAvailable(),
+                  singleRun,
+                  beans,
+                  financeFeed));
     }
     return journey;
   }

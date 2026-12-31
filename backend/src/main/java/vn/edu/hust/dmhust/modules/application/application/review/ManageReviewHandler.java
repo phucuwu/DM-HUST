@@ -28,6 +28,7 @@ import vn.edu.hust.dmhust.modules.application.domain.repository.write.Applicatio
 import vn.edu.hust.dmhust.modules.application.domain.repository.write.ApplicationWriteRepository.Owner;
 import vn.edu.hust.dmhust.modules.identity.contract.Operation;
 import vn.edu.hust.dmhust.modules.student.contract.StudentEligibility;
+import vn.edu.hust.dmhust.platform.audit.AuditEntry;
 import vn.edu.hust.dmhust.platform.audit.AuditRecorder;
 import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
 
@@ -132,7 +133,13 @@ public class ManageReviewHandler {
     Integer done =
         transaction.execute(status -> {
           List<Overdue> due = applications.overdueForUpdate(clock.instant(), limit);
-          List<ApplicationOutcome> outcomes = new ArrayList<>();
+          if (due.isEmpty()) {
+            return 0;
+          }
+          List<Application> rejected = new ArrayList<>(due.size());
+          List<ReviewDecision> reviews = new ArrayList<>(due.size());
+          List<AuditEntry> entries = new ArrayList<>(due.size());
+          List<ApplicationOutcome> outcomes = new ArrayList<>(due.size());
           for (Overdue o : due) {
             Application application = o.application();
             long seen = application.revision();
@@ -140,9 +147,9 @@ public class ManageReviewHandler {
             application.decide(ReviewResult.REJECTED);
             ReviewDecision review =
                 ReviewDecision.rejectAtDeadline(application, seen, o.reviewDeadline(), calendar);
-            applications.save(application, null, false);
-            applications.createReview(review);
-            audit.record(
+            rejected.add(application);
+            reviews.add(review);
+            entries.add(
                 ApplicationAudit.bySystem(
                     "APPLICATION_REJECTED",
                     ApplicationAudit.TARGET_APPLICATION,
@@ -152,6 +159,9 @@ public class ManageReviewHandler {
                     o.reviewDeadline()));
             outcomes.add(ApplicationOutcome.reviewed(application, review));
           }
+          applications.saveRejectedBatch(rejected);
+          applications.createReviewsBatch(reviews);
+          audit.recordBatch(entries);
           applications.createOutcomes(outcomes);
           return due.size();
         });

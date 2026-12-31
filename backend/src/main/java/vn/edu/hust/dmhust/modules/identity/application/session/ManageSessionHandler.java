@@ -25,7 +25,6 @@ import vn.edu.hust.dmhust.modules.identity.application.port.read.SessionReadRepo
 import vn.edu.hust.dmhust.modules.identity.contract.Classification;
 import vn.edu.hust.dmhust.modules.identity.contract.CurrentAccount;
 import vn.edu.hust.dmhust.modules.identity.contract.RoleCode;
-import vn.edu.hust.dmhust.modules.identity.domain.AccountRole;
 import vn.edu.hust.dmhust.modules.identity.domain.LockoutPolicy;
 import vn.edu.hust.dmhust.modules.identity.domain.LoginEmail;
 import vn.edu.hust.dmhust.modules.identity.domain.PasswordPolicy;
@@ -187,7 +186,7 @@ public class ManageSessionHandler implements LinkedIdentitySignIn {
 
   /**
    * Ordinary per-request session check (research SD-04; BR-AUTH-14, 16, 17): touches and checks the
-   * session in one statement, then reads roles from the database.
+   * session and loads its role codes in one statement.
    */
   // TRACE: US-S1-F02-003 AC-S1-F02-003-01 AC-S1-F02-003-11
   public Optional<CurrentAccount> authenticate(UUID accountId, UUID sessionId) {
@@ -199,7 +198,7 @@ public class ManageSessionHandler implements LinkedIdentitySignIn {
                     accountId,
                     sessionId,
                     Classification.valueOf(s.classification()),
-                    rolesOf(accountId),
+                    toRoleCodes(s.roleCodes()),
                     s.mustChangePassword())));
   }
 
@@ -269,10 +268,10 @@ public class ManageSessionHandler implements LinkedIdentitySignIn {
     }
   }
 
-  private Set<RoleCode> rolesOf(UUID accountId) {
+  static Set<RoleCode> toRoleCodes(Set<String> roleCodes) {
     Set<RoleCode> codes = EnumSet.noneOf(RoleCode.class);
-    for (AccountRole role : readAccounts.findRolesByAccountId(accountId)) {
-      codes.add(RoleCode.valueOf(role.roleCode().name()));
+    for (String code : roleCodes) {
+      codes.add(RoleCode.valueOf(code));
     }
     return codes;
   }

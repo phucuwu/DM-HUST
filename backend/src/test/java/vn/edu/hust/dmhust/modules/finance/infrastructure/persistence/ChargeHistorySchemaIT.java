@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.*;
 
 import java.time.LocalDate;
 import java.util.*;
+import java.util.concurrent.*;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -13,6 +14,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWriteRepository.*;
 import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.PublicationWriteRepositoryAdapter;
 import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
+import vn.edu.hust.dmhust.support.LockWaits;
 import vn.edu.hust.dmhust.support.SharedPostgres;
 
 class ChargeHistorySchemaIT {
@@ -77,9 +79,9 @@ class ChargeHistorySchemaIT {
     var f = fixture();
     var write = publisher(f);
     var when = java.time.Instant.parse("2026-12-01T00:00:00Z");
-    var held = new java.util.concurrent.CountDownLatch(1);
-    var release = new java.util.concurrent.CountDownLatch(1);
-    try (var pool = java.util.concurrent.Executors.newFixedThreadPool(2)) {
+    var held = new CountDownLatch(1);
+    var release = new CountDownLatch(1);
+    try (var pool = Executors.newFixedThreadPool(2)) {
       try {
         var first =
             pool.submit(() ->
@@ -88,17 +90,10 @@ class ChargeHistorySchemaIT {
                       "SELECT id FROM user_account WHERE id=? FOR KEY SHARE", f.actor);
                   var publication =
                       write.publish(List.of(), List.of(signal(f, Stream.READINESS)), when);
-                  held.countDown();
-                  try {
-                    if (!release.await(15, java.util.concurrent.TimeUnit.SECONDS))
-                      throw new IllegalStateException("Release timed out");
-                  } catch (InterruptedException error) {
-                    Thread.currentThread().interrupt();
-                    throw new IllegalStateException(error);
-                  }
+                  holdFence(held, release);
                   return publication;
                 }));
-        assertThat(held.await(10, java.util.concurrent.TimeUnit.SECONDS)).isTrue();
+        assertThat(held.await(10, TimeUnit.SECONDS)).isTrue();
         var read =
             new vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter
                 .OutcomeFeedReadRepositoryAdapter(new NamedParameterJdbcTemplate(f.jdbc));
@@ -118,12 +113,11 @@ class ChargeHistorySchemaIT {
                   return write.publish(
                       List.of(), List.of(signal(f, Stream.READINESS)), when.minusSeconds(1));
                 }));
-        vn.edu.hust.dmhust.support.LockWaits.awaitWaiters(f.jdbc, 1);
+        LockWaits.awaitWaiters(f.jdbc, 1);
         assertThat(second).isNotDone();
         release.countDown();
-        assertThat(first.get(10, java.util.concurrent.TimeUnit.SECONDS).readinessPosition())
-            .isOne();
-        var last = second.get(10, java.util.concurrent.TimeUnit.SECONDS);
+        assertThat(first.get(10, TimeUnit.SECONDS).readinessPosition()).isOne();
+        var last = second.get(10, TimeUnit.SECONDS);
         assertThat(last.revision()).isEqualTo(2);
         assertThat(last.readinessPosition()).isEqualTo(2);
         assertThat(last.postedAt()).isEqualTo(when);
@@ -149,6 +143,17 @@ class ChargeHistorySchemaIT {
       } finally {
         release.countDown();
       }
+    }
+  }
+
+  private static void holdFence(CountDownLatch held, CountDownLatch release) {
+    held.countDown();
+    try {
+      if (!release.await(15, TimeUnit.SECONDS))
+        throw new IllegalStateException("Release timed out");
+    } catch (InterruptedException error) {
+      Thread.currentThread().interrupt();
+      throw new IllegalStateException(error);
     }
   }
 
@@ -243,6 +248,100 @@ class ChargeHistorySchemaIT {
     assertThat(next.postedAt()).isEqualTo(when);
     assertThat(next.noticePosition()).isOne();
     assertThat(next.readinessPosition()).isEqualTo(2);
+  }
+
+  @Test
+  @Tag("AC-S2-F15-006-06")
+  @Tag("AC-S2-F15-009-03")
+  void publicationPreservesOrderAndRollsBackAcrossBatchBoundaries() throws Exception {
+    var f = fixture();
+    var write = publisher(f);
+    var when = java.time.Instant.parse("2026-12-01T00:00:00Z");
+    var postings = new ArrayList<Posting>();
+    var outcomes = new ArrayList<Outcome>();
+    var streams = List.of(Stream.INTERNAL, Stream.NOTICE, Stream.READINESS);
+    for (int i = 0; i < 101; i++) {
+      postings.add(
+          new Posting(
+              UUID.randomUUID(),
+              null,
+              Kind.NO_CHARGE_RESULT,
+              java.math.BigInteger.ZERO,
+              UUID.randomUUID(),
+              f.actor));
+      outcomes.add(signal(f, streams.get(i % streams.size())));
+    }
+    var last = outcomes.set(100, outcomes.getFirst());
+    var competing = List.of(signal(f, Stream.NOTICE), signal(f, Stream.READINESS));
+    var held = new CountDownLatch(1);
+    var release = new CountDownLatch(1);
+    try (var pool = Executors.newFixedThreadPool(2)) {
+      try {
+        var failing =
+            pool.submit(() ->
+                f.tx.executeWithoutResult(s -> {
+                  lockParents(f);
+                  // Keep the fence locked until the competing publisher queues.
+                  write.publish(List.of(), List.of(signal(f, Stream.NOTICE)), when.plusSeconds(1));
+                  holdFence(held, release);
+                  write.publish(postings, outcomes, when.plusSeconds(1));
+                }));
+        assertThat(held.await(10, TimeUnit.SECONDS)).isTrue();
+        var waiting =
+            pool.submit(() ->
+                f.tx.execute(s -> {
+                  f.jdbc.queryForList(
+                      "SELECT id FROM user_account WHERE id=? FOR KEY SHARE", f.actor);
+                  return write.publish(List.of(), competing, when);
+                }));
+        LockWaits.awaitWaiters(f.jdbc, 1);
+        assertThat(waiting).isNotDone();
+        release.countDown();
+        refuses("23505", () -> failing.get(10, TimeUnit.SECONDS));
+        assertThat(waiting.get(10, TimeUnit.SECONDS)).isEqualTo(new Published(1, when, 1, 1));
+      } finally {
+        release.countDown();
+      }
+    }
+    assertThat(f.jdbc.queryForObject("SELECT count(*) FROM finance_ledger_event", Integer.class))
+        .isZero();
+    assertThat(f.jdbc.queryForList("SELECT event_id FROM finance_outcome", UUID.class))
+        .containsExactlyInAnyOrderElementsOf(competing.stream().map(Outcome::eventId).toList());
+
+    outcomes.set(100, last);
+    var result =
+        f.tx.execute(s -> {
+          lockParents(f);
+          return write.publish(postings, outcomes, when);
+        });
+    assertThat(result).isEqualTo(new Published(2, when, 35, 34));
+    assertThat(
+            f.jdbc.queryForList(
+                "SELECT id FROM finance_ledger_event WHERE invoice_id IS NULL ORDER BY event_ordinal",
+                UUID.class))
+        .containsExactlyElementsOf(postings.stream().map(Posting::id).toList());
+    for (var stream : List.of(Stream.NOTICE, Stream.READINESS)) {
+      long end = stream == Stream.NOTICE ? 35 : 34;
+      assertThat(
+              f.jdbc.queryForList(
+                  "SELECT position FROM finance_outcome WHERE stream=? ORDER BY position",
+                  Long.class,
+                  stream.name()))
+          .containsExactlyElementsOf(
+              java.util.stream.LongStream.rangeClosed(1, end).boxed().toList());
+      assertThat(
+              f.jdbc.queryForList(
+                  "SELECT event_id FROM finance_outcome WHERE ledger_revision=2 AND stream=? ORDER BY position",
+                  UUID.class,
+                  stream.name()))
+          .containsExactlyElementsOf(
+              outcomes.stream().filter(o -> o.stream() == stream).map(Outcome::eventId).toList());
+    }
+    assertThat(
+            f.jdbc.queryForObject(
+                "SELECT count(*) FROM finance_outcome WHERE stream='INTERNAL' AND position IS NULL AND recipient IS NULL AND corrects_event_id IS NULL",
+                Integer.class))
+        .isEqualTo(34);
   }
 
   private record Fixture(
