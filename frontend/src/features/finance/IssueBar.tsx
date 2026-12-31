@@ -24,7 +24,8 @@ export function IssueBar({ batch }: { batch: BillingBatch }) {
   const [refused, setRefused] = useState<string | null>(null)
   const [issued, setIssued] = useState<IssueResult | null>(null)
   const open = batch.cases.some((c) => c.state === 'PREVIEW')
-  const cause = batch.stale ? t.close.causeStale : !batch.ready ? t.close.causeNotReady : null
+  // A refusal finds source changes that the batch read cannot see, so only a new batch can be issued.
+  const cause = batch.stale || refused === ErrorCode.REVISION_CONFLICT ? t.close.causeStale : !batch.ready || refused ? t.close.causeNotReady : null
 
   const reload = () => void client.invalidateQueries({ queryKey: financeKeys.all })
 
@@ -97,10 +98,11 @@ function Issued({ result }: { result: IssueResult }) {
           </li>
         ))}
       </ul>
-      {/* A month result has no page yet (US-013), so only its id is shown. */}
       {result.noChargeResultIds.map((id) => (
-        <p key={id} className="break-all">
-          {t.close.noCharge(id)}
+        <p key={id}>
+          <Link to={paths.result(id)} className="inline-flex min-h-9 items-center break-all font-medium underline">
+            {t.close.noCharge(id)}
+          </Link>
         </p>
       ))}
     </Notice>

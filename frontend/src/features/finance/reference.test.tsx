@@ -29,7 +29,7 @@ describe('US-S2-F27-009 past balances', () => {
     await askPast(user)
     expect(await screen.findByText('Số liệu tại thời điểm 08:00 01/12/2026')).toBeInTheDocument()
     expect(json(posts(sent)[0])).toEqual({ requestId: expect.any(String), asOf: '2026-12-01T01:00:00.000Z' })
-    const id = financeData.references.find((r) => r.asOf === '2026-12-01T01:00:00.000Z')!.id
+    const id = financeData.references.find((r) => r.asOf === '2026-12-01T01:00:00.000Z')!.referenceId
     expect(app.location()).toBe(`/tai-chinh/hoa-don?reference=${id}`)
     expect(sent[sent.length - 1].query.get('referenceId')).toBe(id)
     await user.click(within(screen.getByRole('table')).getByRole('link', { name: 'HD-1' }))

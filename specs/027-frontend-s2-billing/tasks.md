@@ -54,10 +54,10 @@ Tests first, one Vitest test per AC named with its ID. No code before T001 to T0
 - [x] T023 [US11] Tests AC-S2-F27-011-01 and 011-02 in `features/finance/replacement.test.tsx`; `ReplaceDialog.tsx` (needs D-01 answered)
 - [x] T024 [US12] Tests AC-S2-F27-012-01 to 012-03 in `features/finance/amendment.test.tsx`; history and amend dialogs
 
-## Phase 8: Results and linked corrections (US-013, not in this delivery: OPEN-FE-3)
+## Phase 8: Results and linked corrections (US-013, record 36 D36-7)
 
-- [ ] T025 [US13] Tests AC-S2-F27-013-01 to 013-04 in `features/finance/corrections.test.tsx`
-- [ ] T026 [US13] `ResultPage.tsx`, reopen and adjustment dialogs
+- [x] T025 [US13] Tests AC-S2-F27-013-01 to 013-04 in `features/finance/corrections.test.tsx`
+- [x] T026 [US13] `ResultPage.tsx`, reopen and adjustment dialogs
 
 ## Phase 9: Checks
 

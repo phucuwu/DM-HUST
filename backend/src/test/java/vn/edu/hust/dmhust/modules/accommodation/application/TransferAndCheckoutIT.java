@@ -104,6 +104,41 @@ class TransferAndCheckoutIT extends ResidencyIT {
     assertThat(status(source)).isEqualTo("CHECKED_IN");
   }
 
+  @Test
+  @Tag("AC-S2-F14-003-02")
+  @Tag("BR-RM-01")
+  @Tag("BR-RM-56")
+  @Tag("BR-RT-11")
+  void aTargetThatLosesABedLaterInTheStayIsRefused() {
+    LocalDate may1 = LocalDate.of(2027, 5, 1);
+    UUID target = room(2);
+    fixtures.housing().association(target, type(1, "ACTIVE"), may1); // two beds, then one
+    allocated(target);
+    UUID source = resident(room);
+    clock.set(hanoi(MAR_1, 14));
+
+    refuseTransfer(source, target, "ROOM_CAPACITY_EXCEEDED");
+    UUID created =
+        asStaff(staff, () -> residency.transfer(source, target, null, "Move", may1.minusDays(1)))
+            .created()
+            .assignment()
+            .id();
+
+    assertThat(status(created)).as("two beds until then").isEqualTo("CHECKED_IN");
+  }
+
+  @Test
+  @Tag("AC-S2-F14-003-02")
+  void aStudentStillLivingInAThirdRoomIsNotMoved() {
+    UUID source = resident(room);
+    LocalDate past = LocalDate.of(2027, 1, 1);
+    // no command leaves a student in two rooms; the rule still holds on such legacy rows
+    fixtures.assignment(room(1), studentOf(source), "CHECKED_IN", past, past.plusDays(5));
+    clock.set(hanoi(MAR_1, 14));
+
+    refuseTransfer(source, room(1), "STUDENT_ASSIGNMENT_OVERLAP");
+  }
+
   private void refuseTransfer(UUID source, UUID target, String code) {
     assertRefusal(TRANSFER, source, code, () -> transfer(source, target, null));
   }
