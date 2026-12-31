@@ -15801,13 +15801,13 @@
       "CsrfToken" : {
         "type" : "object",
         "properties" : {
+          "token" : {
+            "type" : "string"
+          },
           "headerName" : {
             "type" : "string"
           },
           "parameterName" : {
-            "type" : "string"
-          },
-          "token" : {
             "type" : "string"
           }
         }
