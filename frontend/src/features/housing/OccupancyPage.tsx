@@ -1,4 +1,5 @@
 import { ChartColumnBig } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import type { OccupancyMeasures } from '../../api/types'
 import { housing, occupancyStatusLabel, pages, text } from '../../shared/messages'
@@ -26,9 +27,32 @@ export function OccupancyPage() {
   const [params, setParams] = useSearchParams()
   const building = params.get('building') ?? ''
   const roomStatus = params.get('roomStatus') ?? ''
-  // Building choices come from the unfiltered snapshot, so no label is typed by hand.
-  const all = useOccupancyReport()
+  const isUnfiltered = !building && !roomStatus
+
+  const [buildingChoices, setBuildingChoices] = useState<string[] | null>(null)
+  const [loadAllBuildings, setLoadAllBuildings] = useState(false)
+
   const report = useOccupancyReport(building || undefined, roomStatus || undefined)
+  // Building choices come from the unfiltered snapshot, so no label is typed by hand.
+  // Only fetch it when the user opens the building filter on a cold filtered URL.
+  const needsAll = !isUnfiltered && buildingChoices === null && loadAllBuildings
+  const all = useOccupancyReport(undefined, undefined, needsAll)
+
+  useEffect(() => {
+    const snapshot = isUnfiltered ? report.data : all.data
+    if (snapshot && snapshot.source !== 'UNAVAILABLE') {
+      setBuildingChoices(snapshot.buildings.map((b) => b.building))
+    }
+  }, [isUnfiltered, report.data, all.data])
+
+  const buildingOptions = useMemo(() => {
+    const list =
+      buildingChoices ??
+      (isUnfiltered ? report.data : all.data)?.buildings.map((b) => b.building) ??
+      report.data?.buildings.map((b) => b.building) ??
+      []
+    return Object.fromEntries(list.map((b) => [b, b]))
+  }, [buildingChoices, isUnfiltered, report.data, all.data])
 
   const update = (key: string, value: string) => {
     const next = new URLSearchParams(params)
@@ -49,8 +73,10 @@ export function OccupancyPage() {
       <div className="mt-4 grid grid-cols-1 gap-3 rounded-xl border border-border-strong bg-surface p-4 sm:grid-cols-2">
         <SelectField
           label={housing.field.building}
-          options={Object.fromEntries((all.data?.buildings ?? []).map((b) => [b.building, b.building]))}
+          options={buildingOptions}
           value={building}
+          onFocus={() => setLoadAllBuildings(true)}
+          onPointerDown={() => setLoadAllBuildings(true)}
           onChange={(e) => update('building', e.target.value)}
         />
         <SelectField label={housing.occupancy.roomStatus} options={occupancyStatusLabel} value={roomStatus} onChange={(e) => update('roomStatus', e.target.value)} />

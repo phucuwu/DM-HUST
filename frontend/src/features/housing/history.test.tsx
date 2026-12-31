@@ -82,6 +82,11 @@ describe('US-S1-F10-001 room rent and capacity history', () => {
 
   it('AC-S1-F10-001-03 filters by a building from the unfiltered history and keeps it in the URL', async () => {
     const box = capture('GET', /^\/api\/occupancy\/rent-history$/)
+    const urls: string[] = []
+    server.events.on('request:start', ({ request }) => {
+      const url = new URL(request.url)
+      if (request.method === 'GET' && url.pathname === '/api/occupancy/rent-history') urls.push(url.search)
+    })
     signInAs('ha.pt@ktx.hust.edu.vn')
     const app = renderApp('/lich-su-phong')
     await waitFor(() => expect(rows()).toHaveLength(4))
@@ -91,6 +96,58 @@ describe('US-S1-F10-001 room rent and capacity history', () => {
     await waitFor(() => expect(rows()).toHaveLength(2))
     expect(box.url?.searchParams.get('building')).toBe('B6')
     expect(app.location()).toBe('/lich-su-phong?building=B6')
+    expect(urls).toEqual(['', '?building=B6'])
+  })
+
+  it('AC-S1-F10-001-03 reuses loaded tabs without unfiltered double-fetches and drops everything on exit', async () => {
+    const calls: string[] = []
+    server.events.on('request:start', ({ request }) => {
+      const url = new URL(request.url)
+      if (request.method === 'GET' && /^\/api\/occupancy\/(rent|capacity)-history$/.test(url.pathname)) {
+        calls.push(`${url.pathname}${url.search}`)
+      }
+    })
+    signInAs('ha.pt@ktx.hust.edu.vn')
+    const app = renderApp('/lich-su-phong?building=B6')
+    const user = userEvent.setup()
+    await waitFor(() => expect(rows()).toHaveLength(2))
+    expect(calls).toEqual(['/api/occupancy/rent-history?building=B6'])
+    await user.click(screen.getByRole('tab', { name: 'Sức chứa' }))
+    await waitFor(() => expect(rows()).toHaveLength(2))
+    expect(calls).toEqual(['/api/occupancy/rent-history?building=B6', '/api/occupancy/capacity-history?building=B6'])
+    await user.click(screen.getByRole('tab', { name: vi.housing.history.rent }))
+    await waitFor(() => expect(screen.getByRole('columnheader', { name: vi.housing.field.monthlyRent })).toBeInTheDocument())
+    expect(calls).toEqual(['/api/occupancy/rent-history?building=B6', '/api/occupancy/capacity-history?building=B6'])
+    const select = screen.getByLabelText('Tòa') as HTMLSelectElement
+    await user.click(select)
+    await waitFor(() => expect(Array.from(select.options).map((o) => o.text)).toEqual(['Chưa chọn', 'B5', 'B6']))
+    expect(calls).toEqual([
+      '/api/occupancy/rent-history?building=B6',
+      '/api/occupancy/capacity-history?building=B6',
+      '/api/occupancy/rent-history',
+    ])
+    await user.click(screen.getAllByRole('link', { name: vi.housing.nav.buildings })[0])
+    await waitFor(() => expect(app.location()).toBe('/toa-nha'))
+    await waitFor(() => expect(app.queryClient.getQueryCache().findAll({ queryKey: ['room-history'] })).toHaveLength(0))
+  })
+
+  it('AC-S1-F10-001-01 marks upcoming UTC Z and offset timestamps accurately', async () => {
+    const entries = [
+      { building: 'B5', floor: 3, roomNumber: '301', roomType: 'Phòng 8 người', effectiveFrom: '2025-08-31T17:00:00Z', monthlyRentVnd: 300000 },
+      { building: 'B5', floor: 3, roomNumber: '302', roomType: 'Phòng 8 người', effectiveFrom: '2099-01-01T00:00:00Z', monthlyRentVnd: 400000 },
+      { building: 'B5', floor: 3, roomNumber: '303', roomType: 'Phòng 8 người', effectiveFrom: '2025-09-01T00:00:00+07:00', monthlyRentVnd: 350000 },
+      { building: 'B5', floor: 3, roomNumber: '304', roomType: 'Phòng 8 người', effectiveFrom: '2099-01-01T00:00:00+07:00', monthlyRentVnd: 450000 },
+    ]
+    server.use(
+      http.get('/api/occupancy/rent-history', () => HttpResponse.json({ success: true, data: { source: 'LIVE', entries }, message: null })),
+    )
+    signInAs('ha.pt@ktx.hust.edu.vn')
+    renderApp('/lich-su-phong')
+    await waitFor(() => expect(rows()).toHaveLength(4))
+    expect(within(rows()[0]).queryByText('Sắp áp dụng')).not.toBeInTheDocument()
+    expect(within(rows()[1]).getByText('Sắp áp dụng')).toBeInTheDocument()
+    expect(within(rows()[2]).queryByText('Sắp áp dụng')).not.toBeInTheDocument()
+    expect(within(rows()[3]).getByText('Sắp áp dụng')).toBeInTheDocument()
   })
 
   it('AC-S1-F10-001-04 labels sample data, says when unavailable and shows an empty message', async () => {
