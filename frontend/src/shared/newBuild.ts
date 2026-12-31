@@ -30,6 +30,12 @@ function mayReloadUnasked(): boolean {
   }
 }
 
+// Whether the server runs another build than this tab.
+export async function newBuildServed(): Promise<boolean> {
+  const served = await servedEntry()
+  return served !== null && served !== entryOf(document)
+}
+
 // Whether a page load is the way out of a failed download. Never while the server is unreachable:
 // that would replace the app with the browser's own offline page.
 export async function shouldReload(askedByUser: boolean): Promise<boolean> {
@@ -39,3 +45,13 @@ export async function shouldReload(askedByUser: boolean): Promise<boolean> {
 }
 
 export const reloadPage = () => location.reload()
+
+// The page stays usable until the server answers a reload, so a user can move on and start typing.
+export function cancelReload() {
+  window.stop()
+  try {
+    sessionStorage.removeItem(RELOADED_AT)
+  } catch {
+    // storage blocked: nothing was counted
+  }
+}

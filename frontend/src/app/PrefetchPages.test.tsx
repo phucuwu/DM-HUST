@@ -5,20 +5,22 @@ import { server } from '../mocks/server'
 import { signInAs } from '../mocks/state'
 import { text } from '../shared/messages'
 import { App } from './App'
-import { reloadPage } from './newBuild'
+import { reloadPage } from '../shared/newBuild'
 import { financePages, staffPages, studentPages } from './pageGroups'
 
-vi.mock('./newBuild', async (original) => ({ ...(await original<typeof import('./newBuild')>()), reloadPage: vi.fn() }))
+vi.mock('../shared/newBuild', async (original) => ({ ...(await original<typeof import('../shared/newBuild')>()), reloadPage: vi.fn() }))
 
 const groups = { student: studentPages, staff: staffPages, finance: financePages }
-const asked: string[] = []
+// Every group asked for, in the order of the first request.
+const asked = new Set<string>()
+const askedGroups = () => [...asked]
 
 beforeEach(() => {
-  asked.length = 0
+  asked.clear()
   window.history.replaceState(null, '', '/')
   for (const [name, group] of Object.entries(groups)) {
     vi.spyOn(group, 'load').mockImplementation(() => {
-      asked.push(name)
+      asked.add(name)
       return Promise.reject(new Error('offline'))
     })
   }
@@ -29,11 +31,11 @@ describe('PrefetchPages', () => {
   it.each([
     ['an.nv213001@sis.hust.edu.vn', ['student']],
     ['huy.dq@ktx.hust.edu.vn', ['staff']],
-    ['lan.vt@ktx.hust.edu.vn', ['staff', 'finance']],
+    ['lan.vt@ktx.hust.edu.vn', ['finance', 'staff']],
   ])('gets the groups of %s after home, and a failure changes nothing', async (email, expected) => {
     signInAs(email)
     render(<App />)
-    await waitFor(() => expect(asked).toEqual(expected))
+    await waitFor(() => expect(askedGroups()).toEqual(expected))
     expect(screen.queryByText(text.pageLoadFailed)).not.toBeInTheDocument()
     expect(reloadPage).not.toHaveBeenCalled()
   })
@@ -41,25 +43,24 @@ describe('PrefetchPages', () => {
   it('gets the student group on the sign-in page', async () => {
     render(<App />)
     expect(await screen.findByRole('button', { name: text.login.submit })).toBeInTheDocument()
-    await waitFor(() => expect(asked).toEqual(['student']))
+    await waitFor(() => expect(askedGroups()).toEqual(['student']))
   })
 
-  it('waits until the page on screen has its data', async () => {
+  it('starts the first group next to the data of the page, and the others after it', async () => {
     let answer = () => {}
-    const waiting = vi.fn()
     server.use(
-      http.get('/api/me/home', async () => {
-        waiting()
+      http.get('/api/me/google-identity', async () => {
         await new Promise<void>((resolve) => (answer = resolve))
         // no return: the normal handler answers
       }),
     )
-    signInAs('an.nv213001@sis.hust.edu.vn')
+    window.history.replaceState(null, '', '/tai-khoan-google')
+    signInAs('lan.vt@ktx.hust.edu.vn')
     render(<App />)
-    await waitFor(() => expect(waiting).toHaveBeenCalled())
+    await waitFor(() => expect(askedGroups()).toEqual(['finance']))
     await new Promise((resolve) => setTimeout(resolve, 700))
-    expect(asked).toEqual([])
+    expect(askedGroups()).toEqual(['finance'])
     answer()
-    await waitFor(() => expect(asked).toEqual(['student']))
+    await waitFor(() => expect(askedGroups()).toEqual(['finance', 'staff']))
   })
 })

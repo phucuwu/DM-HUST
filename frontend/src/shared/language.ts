@@ -28,14 +28,19 @@ function show(next: Language) {
   listeners.forEach((listener) => listener())
 }
 
-// The app switches with `chooseLanguage` (messages.ts), which first makes sure the texts are here.
-export function setLanguage(next: Language) {
-  if (next === current) return
+// For the next page load.
+export function saveLanguage(next: Language) {
   try {
     localStorage.setItem(KEY, next)
   } catch {
     // storage blocked: the choice lasts for this page only
   }
+}
+
+// The app switches with `chooseLanguage` (messages.ts), which first makes sure the texts are here.
+export function setLanguage(next: Language) {
+  if (next === current) return
+  saveLanguage(next)
   show(next)
 }
 

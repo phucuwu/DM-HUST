@@ -37,5 +37,5 @@ export function groupsFor(auth: AuthState): PageGroup<unknown>[] {
   if (auth.status === 'signedOut') return [studentPages]
   if (auth.status !== 'signedIn') return []
   if (auth.user.classification === 'STUDENT') return [studentPages]
-  return auth.user.roles.includes('FINANCE_STAFF') ? [staffPages, financePages] : [staffPages]
+  return auth.user.roles.includes('FINANCE_STAFF') ? [financePages, staffPages] : [staffPages]
 }

@@ -6,10 +6,10 @@ import { signInAs } from '../mocks/state'
 import { text } from '../shared/messages'
 import { renderApp } from '../test/renderApp'
 import { DOWNLOAD_TIMEOUT_MS, LazyPage, SPINNER_DELAY_MS } from './lazyPages'
-import { reloadPage } from './newBuild'
+import { cancelReload, reloadPage } from '../shared/newBuild'
 import { pageGroup, studentPages } from './pageGroups'
 
-vi.mock('./newBuild', async (original) => ({ ...(await original<typeof import('./newBuild')>()), reloadPage: vi.fn() }))
+vi.mock('../shared/newBuild', async (original) => ({ ...(await original<typeof import('../shared/newBuild')>()), reloadPage: vi.fn(), cancelReload: vi.fn() }))
 
 const pages = { Rooms: () => <h1>Rooms</h1>, Bills: () => <h1>Bills</h1> }
 const lost = () => Promise.reject(new TypeError('Failed to fetch dynamically imported module'))
@@ -22,6 +22,7 @@ const serverDown = () => server.use(http.get('/', () => HttpResponse.error()))
 let entry: HTMLScriptElement
 beforeEach(() => {
   vi.mocked(reloadPage).mockClear()
+  vi.mocked(cancelReload).mockClear()
   entry = document.createElement('script')
   entry.type = 'module'
   entry.setAttribute('src', '/assets/index-old.js')
@@ -146,6 +147,27 @@ describe('LazyPage', () => {
     await new Promise((resolve) => setTimeout(resolve, 50))
     expect(screen.getByRole('heading', { name: 'Bills' })).toBeInTheDocument()
     expect(reloadPage).not.toHaveBeenCalled()
+  })
+
+  it('cancels a reload the server has not answered when the user moves on', async () => {
+    serve('index-new.js')
+    const here = pageGroup(() => Promise.resolve(pages))
+    await here.load()
+    const { rerender } = render(<LazyPage group={pageGroup(lost)} name="Rooms" />)
+    await waitFor(() => expect(reloadPage).toHaveBeenCalledTimes(1))
+    expect(cancelReload).not.toHaveBeenCalled()
+    rerender(<LazyPage group={here} name="Bills" />)
+    expect(cancelReload).toHaveBeenCalledTimes(1)
+  })
+
+  it('ends a reload the server never answers in the retry screen', async () => {
+    serve('index-new.js')
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    render(<LazyPage group={pageGroup(lost)} name="Rooms" />)
+    await vi.waitFor(() => expect(reloadPage).toHaveBeenCalledTimes(1))
+    act(() => vi.advanceTimersByTime(DOWNLOAD_TIMEOUT_MS))
+    expect(cancelReload).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole('button', { name: text.retry })).toBeInTheDocument()
   })
 
   it('keeps the shell and the session while a page is missing', async () => {

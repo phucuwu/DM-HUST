@@ -2,22 +2,36 @@
 
     python browser_tests/test_late_files.py -v
 
-Setup is in test_login_startup.py. The API answers are local fixtures.
+Setup is in test_login_startup.py. The API answers are local fixtures. BROWSER=firefox or webkit runs
+another browser, after `python -m playwright install firefox webkit`.
 """
 
-import json
+import os
 import re
 import unittest
 from urllib.parse import urlsplit
 
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import Error, expect, sync_playwright
 
 from test_login_startup import DIST
 
 ORIGIN = "https://late.test"
 INDEX = (DIST / "index.html").read_text(encoding="utf-8")
 ENTRY = re.search(r'src="/assets/(index-[^"]+\.js)"', INDEX).group(1)
-NEW_ENTRY = "index-NewBuild.js"
+SCRIPTS = [file.name for file in (DIST / "assets").glob("*.js")]
+
+
+def renamed(name):
+    """The name in the next build. Vite puts a content hash in each name, so every changed file gets another one."""
+    stem, content_hash = name[:-len("-12345678.js")], name[-len("12345678.js"):-len(".js")]
+    return f"{stem}-{content_hash.swapcase()}.js"
+
+
+def next_build(text):
+    return re.sub("|".join(map(re.escape, SCRIPTS)), lambda match: renamed(match.group()), text)
+
+
+NEW_ENTRY = renamed(ENTRY)
 ME = {
     "accountId": "00000000-0000-0000-0000-000000000001", "email": "an@example.invalid", "classification": "STUDENT",
     "fullName": "An", "roles": ["STUDENT"], "mustChangePassword": False, "profileStatus": "APPROVED",
@@ -30,13 +44,16 @@ class LateFiles(unittest.TestCase):
     def setUpClass(cls):
         playwright = sync_playwright().start()
         cls.addClassCleanup(playwright.stop)
-        cls.browser = playwright.chromium.launch()
+        cls.browser = getattr(playwright, os.environ.get("BROWSER", "chromium")).launch()
         cls.addClassCleanup(cls.browser.close)
 
     def setUp(self):
         self.deployed = False  # the server has a new build; files of the old one are gone
         self.lost = lambda path: False  # connection drops for these paths
         self.gone = lambda path: False  # 404 for these paths
+        self.signed_out = False
+        self.hold_reload = False  # the server accepts a reload but does not answer yet
+        self.held = None
         self.documents = 0
         self.asked = []
         self.context = self.browser.new_context()
@@ -52,23 +69,26 @@ class LateFiles(unittest.TestCase):
         self.asked.append(path)
         if route.request.resource_type == "document":
             self.documents += 1
+            if self.hold_reload:
+                self.held = route
+                return
         if self.lost(path):
             route.abort("connectionreset")
         elif path.startswith("/api/"):
-            body = {"/api/me": ME, "/api/me/home": HOME}.get(path)
-            route.fulfill(status=200 if body else 404, json={"success": bool(body), "data": body, "message": None})
+            body = None if self.signed_out else {"/api/me": ME, "/api/me/home": HOME}.get(path)
+            route.fulfill(status=200 if body else 401 if self.signed_out else 404, json={"success": bool(body), "data": body, "message": None})
         elif path.startswith("/assets/"):
             name = path[len("/assets/"):]
-            from_new = NEW_ENTRY in (name, urlsplit(route.request.headers.get("referer", "")).path.split("/")[-1])
-            if self.gone(path) or (self.deployed and name.endswith(".js") and not from_new and self.documents < 2):
+            files = {(renamed(script) if self.deployed else script): script for script in SCRIPTS}
+            file = DIST / "assets" / files.get(name, name)
+            if self.gone(path) or (name.endswith(".js") and name not in files) or not file.exists():
                 route.fulfill(status=404)
             else:
-                file = DIST / "assets" / (ENTRY if name == NEW_ENTRY else name)
                 body = file.read_text(encoding="utf-8")
                 kind = "text/css" if name.endswith(".css") else "text/javascript"
-                route.fulfill(body=body.replace(ENTRY, NEW_ENTRY) if self.deployed else body, content_type=kind)
+                route.fulfill(body=next_build(body) if self.deployed else body, content_type=kind)
         else:
-            route.fulfill(body=INDEX.replace(ENTRY, NEW_ENTRY) if self.deployed else INDEX, content_type="text/html")
+            route.fulfill(body=next_build(INDEX) if self.deployed else INDEX, content_type="text/html")
 
     def open_home(self):
         """The home page, with the page group not downloaded yet."""
@@ -142,6 +162,46 @@ class LateFiles(unittest.TestCase):
         self.page.wait_for_timeout(500)
         self.expect_retry_screen()
         self.assertTrue(self.page.evaluate("window.sameDocument"))
+
+    def test_reload_still_waiting_for_the_server_does_not_wipe_a_form_opened_meanwhile(self):
+        self.gone = lambda path: "/student-" in path and not self.deployed
+        self.open_home()
+        self.page.wait_for_timeout(300)
+        self.deployed = self.hold_reload = True
+        # In-page steps, because Playwright itself waits for the pending navigation.
+        self.page.evaluate('''() => {
+            const later = (ms, step) => setTimeout(step, ms)
+            later(50, () => document.querySelector('aside a[href="/hoa-don"]').click())
+            later(1500, () => document.querySelector('a[href="/doi-mat-khau"]').click())
+            later(1700, () => {
+                const field = document.querySelector('input[type=password]')
+                Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(field, 'typed text')
+                field.dispatchEvent(new Event('input', { bubbles: true }))
+            })
+        }''')
+        self.page.wait_for_timeout(2500)
+        self.assertIsNotNone(self.held)
+        try:
+            self.held.fulfill(body=next_build(INDEX), content_type="text/html")
+        except Error:
+            pass  # the browser has dropped the request
+        self.page.wait_for_timeout(500)
+        self.assertEqual(urlsplit(self.page.url).path, "/doi-mat-khau")
+        expect(self.page.locator("input[type=password]").first).to_have_value("typed text")
+
+    def test_english_removed_by_a_deploy_keeps_a_half_filled_form_until_the_user_reloads(self):
+        self.signed_out = True
+        self.page.goto(ORIGIN + "/dang-nhap", wait_until="commit")
+        email = self.page.locator("input[name=email]")
+        email.fill("half@example.invalid")
+        self.deployed = True
+        self.page.get_by_role("button", name="English", exact=True).click()
+        expect(self.page.get_by_role("alert")).to_contain_text("Nội dung đang nhập dở sẽ mất")
+        expect(email).to_have_value("half@example.invalid")
+        self.assertEqual(self.documents, 1)
+        self.page.get_by_role("button", name="Tải lại bằng tiếng Anh").click()
+        expect(self.page.locator("h1")).to_have_text("Sign in to HUST Dormitory")
+        self.assertEqual(self.documents, 2)
 
     def test_saved_english_from_the_first_paint_or_whole_vietnamese(self):
         self.context.add_init_script("localStorage.setItem('dms.lang', 'en')")

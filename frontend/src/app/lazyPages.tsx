@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ComponentType } from 'react'
 import { text } from '../shared/messages'
 import { ErrorState } from '../shared/ui/ErrorState'
 import { LoadingState } from '../shared/ui/LoadingState'
-import { reloadPage, shouldReload } from './newBuild'
+import { cancelReload, reloadPage, shouldReload } from '../shared/newBuild'
 import type { PageGroup } from './pageGroups'
 
 export const SPINNER_DELAY_MS = 150
@@ -26,18 +26,28 @@ function Download({ load, onReady }: { load: () => Promise<void>; onReady: () =>
 
   useEffect(() => {
     let shown = true
+    let reloading: ReturnType<typeof setTimeout> | undefined
     const giveUp = async () => {
       clearTimeout(deadline)
       const reload = await shouldReload(attempt > 0)
       if (!shown) return
-      if (reload) reloadPage()
-      else setState('failed')
+      if (!reload) return setState('failed')
+      reloadPage()
+      reloading = setTimeout(() => {
+        reloading = undefined
+        cancelReload()
+        setState('failed')
+      }, DOWNLOAD_TIMEOUT_MS)
     }
     const spinner = setTimeout(() => setState((now) => (now === 'started' ? 'slow' : now)), SPINNER_DELAY_MS)
     const deadline = setTimeout(() => void giveUp(), DOWNLOAD_TIMEOUT_MS)
     load().then(() => shown && ready.current(), giveUp)
     return () => {
       shown = false
+      if (reloading) {
+        clearTimeout(reloading)
+        cancelReload() // the user moved on and may be typing
+      }
       clearTimeout(spinner)
       clearTimeout(deadline)
     }

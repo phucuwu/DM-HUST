@@ -1,19 +1,25 @@
 import { useState } from 'react'
-import { type Language, useLanguage } from '../language'
+import { type Language, saveLanguage, useLanguage } from '../language'
 import { chooseLanguage, languageLabel, languageName, text } from '../messages'
+import { newBuildServed, reloadPage } from '../newBuild'
 
 const LANGUAGES: Language[] = ['vi', 'en']
 
 // Vietnamese / English switch on the sign-in pages and in the user menu (AC-S1-F11-001-01).
 export function LanguageSwitch({ className = '' }: { className?: string }) {
   const lang = useLanguage()
-  const [status, setStatus] = useState<'idle' | 'loading' | 'failed'>('idle')
+  const [status, setStatus] = useState<'idle' | 'loading' | 'failed' | 'updated'>('idle')
   const choose = (code: Language) => {
     setStatus('loading')
     chooseLanguage(code).then(
       () => setStatus('idle'),
-      () => setStatus('failed'),
+      // The page may hold a half-filled form, so after a deploy the user decides when to reload.
+      async () => setStatus((await newBuildServed()) ? 'updated' : 'failed'),
     )
+  }
+  const reloadInEnglish = () => {
+    saveLanguage('en')
+    reloadPage()
   }
   return (
     <div className="flex max-w-48 flex-col items-end">
@@ -42,6 +48,14 @@ export function LanguageSwitch({ className = '' }: { className?: string }) {
         <p role="alert" className="mt-1 text-right text-xs text-danger">
           {text.englishLoadFailed}
         </p>
+      )}
+      {status === 'updated' && (
+        <div role="alert" className="mt-1 text-right text-xs text-danger">
+          <p>{text.englishNeedsReload}</p>
+          <button type="button" onClick={reloadInEnglish} className="mt-1 h-7 max-md:h-11 font-medium text-primary hover:underline">
+            {text.reloadInEnglish}
+          </button>
+        </div>
       )}
     </div>
   )

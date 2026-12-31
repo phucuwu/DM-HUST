@@ -7,6 +7,8 @@ import { vi as viTexts } from './messages.vi'
 // English as a separate download: fresh modules without the texts that src/test/setup.ts adds.
 let download: { arrive: () => void; fail: () => void }
 let downloads = 0
+const newBuildServed = vi.fn(async () => false)
+const reloadPage = vi.fn()
 
 async function fresh(saved?: 'en') {
   if (saved) localStorage.setItem('dms.lang', saved)
@@ -18,6 +20,7 @@ async function fresh(saved?: 'en') {
       download = { arrive: () => resolve({ en }), fail: () => reject(new Error('offline')) }
     })
   })
+  vi.doMock('./newBuild', () => ({ newBuildServed, reloadPage }))
   const messages = await import('./messages')
   const language = await import('./language')
   const { formatMoney } = await import('./format')
@@ -29,6 +32,7 @@ async function fresh(saved?: 'en') {
         <h1>{messages.text.login.title}</h1>
         <p>{formatMoney(350000)}</p>
         <LanguageSwitch />
+        <input aria-label="note" />
       </>
     )
   }
@@ -52,10 +56,15 @@ function expectEnglish() {
   expect(document.documentElement.lang).toBe('en')
 }
 
-beforeEach(() => localStorage.clear())
+beforeEach(() => {
+  localStorage.clear()
+  newBuildServed.mockReset().mockResolvedValue(false)
+  reloadPage.mockReset()
+})
 afterEach(() => {
   vi.useRealTimers()
   vi.doUnmock('./messages.en')
+  vi.doUnmock('./newBuild')
   vi.resetModules()
 })
 
@@ -137,6 +146,24 @@ describe('English texts as a separate download', () => {
     await act(async () => download.arrive())
     await vi.waitFor(expectEnglish)
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('warns before it reloads after a deploy, and keeps typed text until the user agrees', async () => {
+    newBuildServed.mockResolvedValue(true)
+    const { Screen } = await fresh()
+    render(<Screen />)
+    await userEvent.type(screen.getByLabelText('note'), 'half a form')
+    await userEvent.click(button('English'))
+    await downloading()
+    await act(async () => download.fail())
+    expect(await screen.findByRole('alert')).toHaveTextContent(viTexts.text.englishNeedsReload)
+    expect(reloadPage).not.toHaveBeenCalled()
+    expect(screen.getByLabelText('note')).toHaveValue('half a form')
+    expect(localStorage.getItem('dms.lang')).toBeNull()
+
+    await userEvent.click(button(viTexts.text.reloadInEnglish))
+    expect(reloadPage).toHaveBeenCalledTimes(1)
+    expect(localStorage.getItem('dms.lang')).toBe('en')
   })
 
   it('names both languages before English is here', async () => {
