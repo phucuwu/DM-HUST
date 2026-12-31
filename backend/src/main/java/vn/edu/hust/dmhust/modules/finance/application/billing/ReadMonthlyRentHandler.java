@@ -102,6 +102,65 @@ public final class ReadMonthlyRentHandler {
     this.housing = Objects.requireNonNull(housing);
   }
 
+  /** One month's rent of students whose sources were read together. */
+  @FunctionalInterface
+  public interface Month {
+    /**
+     * As {@link ReadMonthlyRentHandler#detail} without expected revisions.
+     *
+     * @throws SourceUnavailable when a source cannot give this student's whole month
+     */
+    Detail detail(UUID student);
+  }
+
+  // TRACE: US-S2-F15-004 AC-S2-F15-004-04 BR-RT-04 BR-RT-09 BR-RT-14
+  /**
+   * {@link #detail} for each of these students, over one residency answer and one housing answer.
+   * Each student gets the part of them that reading the student alone would give. The caller holds
+   * the students' billing guards, so their residency cannot change between the reads.
+   */
+  public Month forStudents(Set<UUID> students, YearMonth month) {
+    var from = month.atDay(1).atStartOfDay(VIETNAM).toInstant();
+    var end = month.plusMonths(1).atDay(1).atStartOfDay(VIETNAM).toInstant();
+    var facts = residency.readFacts(Set.copyOf(students), from, end, Map.of());
+    var rooms = new HashSet<UUID>();
+    var located = new HashSet<UUID>();
+    for (var segment : facts.facts()) {
+      located.add(segment.stayId());
+      if (!segment.heldPlace()) rooms.add(segment.roomId());
+    }
+    ResidencyFactsPort ofStudent = residency;
+    // A stay that began and ended at one instant has a revision but no segment, so this answer does
+    // not say whose it is. It is part of its student's basis: each student is then read alone.
+    if (located.equals(facts.revisions().keySet()))
+      ofStudent =
+          (ids, a, b, expected) -> {
+            var own = facts.facts().stream().filter(s -> ids.contains(s.studentId())).toList();
+            var stays = new HashSet<UUID>();
+            for (var segment : own) stays.add(segment.stayId());
+            return new ResidencyFactsBatch(
+                own, only(facts.coverage(), ids), only(facts.revisions(), stays));
+          };
+    var prices =
+        rooms.isEmpty()
+            ? new HousingFactsBatch(List.of(), Map.of(), Map.of())
+            : housing.readFacts(Set.copyOf(rooms), from, end, Map.of());
+    EffectiveHousingFactsPort ofRooms =
+        (ids, a, b, expected) ->
+            new HousingFactsBatch(
+                prices.segments().stream().filter(s -> ids.contains(s.roomId())).toList(),
+                only(prices.coverage(), ids),
+                only(prices.revisions(), ids));
+    var each = new ReadMonthlyRentHandler(ofStudent, ofRooms);
+    return student -> each.detail(student, month, Map.of(), Map.of());
+  }
+
+  private static <V> Map<UUID, V> only(Map<UUID, V> all, Set<UUID> ids) {
+    var part = new HashMap<UUID, V>();
+    for (var id : ids) if (all.containsKey(id)) part.put(id, all.get(id));
+    return part;
+  }
+
   // TRACE: US-S2-F15-004 AC-S2-F15-004-04 BR-RT-04 BR-RT-09 BR-RT-14
   // TRACE: US-S2-F15-005 AC-S2-F15-005-03
   /**

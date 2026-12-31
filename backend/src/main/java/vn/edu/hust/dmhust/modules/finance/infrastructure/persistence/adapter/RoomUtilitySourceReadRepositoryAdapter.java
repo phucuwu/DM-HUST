@@ -15,6 +15,66 @@ import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
 @Repository
 public class RoomUtilitySourceReadRepositoryAdapter implements RoomUtilitySourceReadRepository {
   private static final ZoneId VIETNAM = BusinessCalendar.defaultZone();
+  private static final int MAX_ROWS = 50000;
+
+  /**
+   * Assignments are found by their own row or by their current revision's, each through its own
+   * predicate: a projection that differs from its revision is refused, not skipped. {@code
+   * wanted_room} and {@code wanted_utility} name the side that matched.
+   */
+  private static final String SOURCES =
+      """
+      SELECT p.room_id AS wanted_room,p.utility AS wanted_utility,
+        a.id AS assignment_id,a.current_revision AS assignment_revision,a.room_id,
+        a.effective_from,a.effective_to,m.id AS meter_id,m.utility,m.unit,m.register_identity,
+        m.normalized_identity,m.register_limit,
+        (ar.id IS NOT NULL AND ar.meter_id=a.meter_id AND ar.room_id=a.room_id
+         AND ar.utility=a.utility AND m.utility=a.utility AND ar.effective_from=a.effective_from
+         AND ar.effective_to IS NOT DISTINCT FROM a.effective_to
+         AND ar.evidence_reference=a.evidence_reference AND ar.recorded_at<=:at) AS assignment_valid,
+        t.tariff_revision,t.rate_month,t.price,t.rate_revision,t.tariff_valid,
+        r.id AS reading_id,r.current_revision AS reading_revision,r.observed_at,r.register_value,
+        (rr.id IS NOT NULL AND rr.revision=r.source_revision AND rr.register_value=r.register_value
+         AND rr.observed_at=r.observed_at AND r.unit=m.unit AND e.id IS NOT NULL
+         AND e.created_at<=rr.recorded_at AND r.accepted_at<=:at AND rr.recorded_at<=:at) AS reading_valid,
+        e.id AS evidence_id,e.kind AS evidence_kind,e.media_type,e.sha256,e.size_bytes,e.actor_id,
+        e.created_at,CASE WHEN e.kind='ROLLOVER' THEN e.content ELSE NULL END AS rollover_content
+      FROM (
+        SELECT c.room_id,c.utility,c.id FROM finance_meter_assignment c
+        WHERE c.room_id IN (:rooms) AND c.utility IN (:utilities) AND c.effective_from<:closing
+          AND (c.effective_to IS NULL OR c.effective_to>:opening)
+        UNION
+        SELECT cr.room_id,cr.utility,c.id FROM finance_meter_assignment_revision cr
+        JOIN finance_meter_assignment c ON c.id=cr.assignment_id AND c.current_revision=cr.id
+        WHERE cr.room_id IN (:rooms) AND cr.utility IN (:utilities) AND cr.effective_from<:closing
+          AND (cr.effective_to IS NULL OR cr.effective_to>:opening)
+      ) p
+      JOIN finance_meter_assignment a ON a.id=p.id
+      JOIN finance_meter m ON m.id=a.meter_id
+      LEFT JOIN finance_meter_assignment_revision ar ON ar.id=a.current_revision AND ar.assignment_id=a.id
+      LEFT JOIN LATERAL (
+        SELECT tr.id AS tariff_revision,tr.effective_month AS rate_month,tr.unit_price AS price,
+          tr.revision AS rate_revision,
+          (tr.effective_month=ft.effective_month AND tr.unit_price=ft.unit_price
+           AND tr.recorded_at<=:at) AS tariff_valid
+        FROM finance_tariff ft JOIN finance_tariff_revision tr
+          ON tr.id=ft.current_revision AND tr.tariff_id=ft.id
+        WHERE ft.assignment_scope=a.id AND ft.utility=a.utility
+          AND (ft.effective_month<=:month OR tr.effective_month<=:month)
+          AND tr.action<>'CANCEL_FUTURE'
+        ORDER BY ft.effective_month DESC,ft.id LIMIT 1
+      ) t ON TRUE
+      LEFT JOIN (finance_reading r
+          LEFT JOIN finance_reading_revision rr ON rr.id=r.current_revision AND rr.reading_id=r.id)
+        ON r.meter_id=a.meter_id
+        AND ((r.observed_at>=GREATEST(a.effective_from,:opening)
+          AND r.observed_at<=LEAST(COALESCE(a.effective_to,:closing),:closing))
+          OR (rr.observed_at>=GREATEST(a.effective_from,:opening)
+            AND rr.observed_at<=LEAST(COALESCE(a.effective_to,:closing),:closing)))
+      LEFT JOIN finance_evidence e ON e.id=rr.evidence_reference
+      ORDER BY p.room_id,p.utility,a.effective_from,a.id,r.observed_at,r.id LIMIT 50001
+      """;
+
   private final NamedParameterJdbcOperations jdbc;
   private final RolloverEvidenceDecoder decoder;
 
@@ -33,6 +93,8 @@ public class RoomUtilitySourceReadRepositoryAdapter implements RoomUtilitySource
 
   private record Row(AssignmentSource assignment, ReadingSource reading) {}
 
+  private record Key(UUID room, Meter.Utility utility) {}
+
   public RoomUtilitySourceReadRepositoryAdapter(
       NamedParameterJdbcOperations jdbc, ObjectMapper json) {
     this.jdbc = jdbc;
@@ -44,69 +106,70 @@ public class RoomUtilitySourceReadRepositoryAdapter implements RoomUtilitySource
   public Snapshot read(UUID roomId, Meter.Utility utility, YearMonth month, Instant observedAt) {
     Objects.requireNonNull(roomId);
     Objects.requireNonNull(utility);
+    var rows =
+        jdbc.query(
+            SOURCES,
+            parameters(Set.of(roomId), List.of(utility.name()), month, observedAt),
+            (rs, n) -> row(rs));
+    if (rows.size() > MAX_ROWS)
+      throw new IllegalStateException("Room utility source exceeds snapshot bound");
+    return snapshot(roomId, utility, month, observedAt, rows);
+  }
+
+  // TRACE: US-S2-F15-005 AC-S2-F15-002-05 AC-S2-F15-002-06 AC-S2-F15-003-02 AC-S2-F15-005-02
+  @Override
+  public Rooms readRooms(Set<UUID> roomIds, YearMonth month, Instant observedAt) {
+    var utilities = Meter.Utility.values();
+    var rows = new HashMap<Key, List<Row>>();
+    var count = new int[1];
+    if (!roomIds.isEmpty())
+      jdbc.query(
+          SOURCES,
+          parameters(roomIds, Arrays.stream(utilities).map(Enum::name).toList(), month, observedAt),
+          rs -> {
+            count[0]++;
+            var key =
+                new Key(
+                    rs.getObject("wanted_room", UUID.class),
+                    Meter.Utility.valueOf(rs.getString("wanted_utility")));
+            rows.computeIfAbsent(key, ignored -> new ArrayList<>()).add(row(rs));
+          });
+    // Resolved here and not when a room is asked for, so that a source which cannot be used fails
+    // this call as it fails read(). The row bound is per room and utility: beyond it, one by one.
+    var snapshots = new HashMap<Key, Snapshot>();
+    for (var room : roomIds)
+      for (var utility : utilities) {
+        var key = new Key(room, utility);
+        snapshots.put(
+            key,
+            count[0] > MAX_ROWS
+                ? read(room, utility, month, observedAt)
+                : snapshot(room, utility, month, observedAt, rows.getOrDefault(key, List.of())));
+      }
+    return (room, utility) -> {
+      var snapshot = snapshots.get(new Key(room, utility));
+      if (snapshot == null) throw new IllegalStateException("Room source was not read");
+      return snapshot;
+    };
+  }
+
+  private static MapSqlParameterSource parameters(
+      Set<UUID> rooms, List<String> utilities, YearMonth month, Instant observedAt) {
     Objects.requireNonNull(observedAt);
     var opening = Objects.requireNonNull(month).atDay(1).atStartOfDay(VIETNAM).toInstant();
     var closing = month.plusMonths(1).atDay(1).atStartOfDay(VIETNAM).toInstant();
     if (observedAt.isBefore(closing))
       throw new IllegalArgumentException("Billing month has not ended");
-    var parameters =
-        new MapSqlParameterSource("room", roomId)
-            .addValue("utility", utility.name())
-            .addValue("opening", Timestamp.from(opening))
-            .addValue("closing", Timestamp.from(closing))
-            .addValue("month", month.atDay(1))
-            .addValue("at", Timestamp.from(observedAt));
-    var rows =
-        jdbc.query(
-            """
-            SELECT a.id AS assignment_id,a.current_revision AS assignment_revision,a.room_id,
-              a.effective_from,a.effective_to,m.id AS meter_id,m.utility,m.unit,m.register_identity,
-              m.normalized_identity,m.register_limit,
-              (ar.id IS NOT NULL AND ar.meter_id=a.meter_id AND ar.room_id=a.room_id
-               AND ar.utility=a.utility AND m.utility=a.utility AND ar.effective_from=a.effective_from
-               AND ar.effective_to IS NOT DISTINCT FROM a.effective_to
-               AND ar.evidence_reference=a.evidence_reference AND ar.recorded_at<=:at) AS assignment_valid,
-              t.tariff_revision,t.rate_month,t.price,t.rate_revision,t.tariff_valid,
-              r.id AS reading_id,r.current_revision AS reading_revision,r.observed_at,r.register_value,
-              (rr.id IS NOT NULL AND rr.revision=r.source_revision AND rr.register_value=r.register_value
-               AND rr.observed_at=r.observed_at AND r.unit=m.unit AND e.id IS NOT NULL
-               AND e.created_at<=rr.recorded_at AND r.accepted_at<=:at AND rr.recorded_at<=:at) AS reading_valid,
-              e.id AS evidence_id,e.kind AS evidence_kind,e.media_type,e.sha256,e.size_bytes,e.actor_id,
-              e.created_at,CASE WHEN e.kind='ROLLOVER' THEN e.content ELSE NULL END AS rollover_content
-            FROM finance_meter_assignment a
-            JOIN finance_meter m ON m.id=a.meter_id
-            LEFT JOIN finance_meter_assignment_revision ar ON ar.id=a.current_revision AND ar.assignment_id=a.id
-            LEFT JOIN LATERAL (
-              SELECT tr.id AS tariff_revision,tr.effective_month AS rate_month,tr.unit_price AS price,
-                tr.revision AS rate_revision,
-                (tr.effective_month=ft.effective_month AND tr.unit_price=ft.unit_price
-                 AND tr.recorded_at<=:at) AS tariff_valid
-              FROM finance_tariff ft JOIN finance_tariff_revision tr
-                ON tr.id=ft.current_revision AND tr.tariff_id=ft.id
-              WHERE ft.assignment_scope=a.id AND ft.utility=a.utility
-                AND (ft.effective_month<=:month OR tr.effective_month<=:month)
-                AND tr.action<>'CANCEL_FUTURE'
-              ORDER BY ft.effective_month DESC,ft.id LIMIT 1
-            ) t ON TRUE
-            LEFT JOIN finance_reading r ON r.meter_id=a.meter_id
-              AND ((r.observed_at>=GREATEST(a.effective_from,:opening)
-                AND r.observed_at<=LEAST(COALESCE(a.effective_to,:closing),:closing))
-                OR EXISTS(SELECT 1 FROM finance_reading_revision selected
-                  WHERE selected.id=r.current_revision AND selected.reading_id=r.id
-                    AND selected.observed_at>=GREATEST(a.effective_from,:opening)
-                    AND selected.observed_at<=LEAST(COALESCE(a.effective_to,:closing),:closing)))
-            LEFT JOIN finance_reading_revision rr ON rr.id=r.current_revision AND rr.reading_id=r.id
-            LEFT JOIN finance_evidence e ON e.id=rr.evidence_reference
-            WHERE (a.room_id=:room AND a.utility=:utility AND a.effective_from<:closing
-              AND (a.effective_to IS NULL OR a.effective_to>:opening))
-              OR (ar.room_id=:room AND ar.utility=:utility AND ar.effective_from<:closing
-                AND (ar.effective_to IS NULL OR ar.effective_to>:opening))
-            ORDER BY a.effective_from,a.id,r.observed_at,r.id LIMIT 50001
-            """,
-            parameters,
-            (rs, n) -> row(rs));
-    if (rows.size() > 50000)
-      throw new IllegalStateException("Room utility source exceeds snapshot bound");
+    return new MapSqlParameterSource("rooms", rooms)
+        .addValue("utilities", utilities)
+        .addValue("opening", Timestamp.from(opening))
+        .addValue("closing", Timestamp.from(closing))
+        .addValue("month", month.atDay(1))
+        .addValue("at", Timestamp.from(observedAt));
+  }
+
+  private Snapshot snapshot(
+      UUID roomId, Meter.Utility utility, YearMonth month, Instant observedAt, List<Row> rows) {
     var assignments = new LinkedHashMap<UUID, AssignmentSource>();
     var observations = new HashMap<UUID, List<ReadingSource>>();
     for (var row : rows) {

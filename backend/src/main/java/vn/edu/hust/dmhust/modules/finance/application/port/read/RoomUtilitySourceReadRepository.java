@@ -23,5 +23,16 @@ public interface RoomUtilitySourceReadRepository {
     }
   }
 
+  /** The snapshots of several rooms, both utilities, over one month at one instant. */
+  @FunctionalInterface
+  interface Rooms {
+    Snapshot read(UUID roomId, Meter.Utility utility);
+  }
+
   Snapshot read(UUID roomId, Meter.Utility utility, YearMonth month, Instant observedAt);
+
+  /** {@link #read} for each of these rooms and both utilities, which may be read together. */
+  default Rooms readRooms(Set<UUID> roomIds, YearMonth month, Instant observedAt) {
+    return (room, utility) -> read(room, utility, month, observedAt);
+  }
 }

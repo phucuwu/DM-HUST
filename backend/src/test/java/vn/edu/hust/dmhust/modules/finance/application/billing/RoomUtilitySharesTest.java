@@ -198,7 +198,7 @@ class RoomUtilitySharesTest {
     lived(c, FROM, "CheckedIn", false);
     meter(Meter.Utility.ELECTRICITY, FROM, END, "100", "3000");
     meter(Meter.Utility.WATER, FROM, END, "10", "10000");
-    var view = shares.scoped();
+    var view = shares.scoped(MONTH, Set.of(room));
     for (var student : List.of(a, c))
       for (var utility : Meter.Utility.values())
         assertThat(view.share(student, MONTH, room, type, 31, utility, AT).problems()).isEmpty();
@@ -216,5 +216,54 @@ class RoomUtilitySharesTest {
     coverage.set(new Coverage(false, Set.of(SourceProblem.UNAVAILABLE), FROM, END));
     assertThatThrownBy(() -> shares.recheck(MONTH, Map.of(room, "room-roster-v1:a")))
         .isInstanceOf(MonthlyChargeAdmission.SourceChanged.class);
+  }
+
+  @Test
+  @Tag("AC-S2-F15-005-01")
+  @Tag("AC-S2-F15-005-03")
+  void severalRoomsAreReadTogetherAndOneRoomsGapStaysItsOwn() {
+    var other = UUID.randomUUID();
+    lived(a, FROM, "CheckedIn", false);
+    var elsewhere =
+        new ResidencySegment(
+            b, UUID.randomUUID(), other, FROM, END, "CheckedIn", false, FROM, "3", "x:1");
+    meter(Meter.Utility.ELECTRICITY, FROM, END, "100", "3000");
+    var asked = new ArrayList<Set<UUID>>();
+    var together =
+        new RoomUtilityShares(
+            new ReadRoomUtilityHandler(
+                Clock.fixed(AT, ZoneOffset.UTC),
+                (roomId, utility, month, at) ->
+                    new RoomUtilitySourceReadRepository.Snapshot(
+                        roomId,
+                        utility,
+                        month,
+                        at,
+                        roomId.equals(room) ? meters.getOrDefault(utility, List.of()) : List.of(),
+                        tariffs)),
+            (rooms, from, to) -> {
+              asked.add(rooms);
+              return new ResidencyRoster(
+                  List.of(segments.getFirst(), elsewhere),
+                  Map.of(room, coverage.get(), other, coverage.get()),
+                  Map.of(room, "room-roster-v1:a", other, "room-roster-v1:other"));
+            },
+            JsonMapper.builder().build());
+
+    var view = together.scoped(MONTH, Set.of(room, other));
+    var mine = view.share(a, MONTH, room, type, 31, Meter.Utility.ELECTRICITY, AT);
+    var theirs = view.share(b, MONTH, other, type, 31, Meter.Utility.ELECTRICITY, AT);
+
+    assertThat(asked).containsExactly(Set.of(room, other));
+    assertThat(mine.problems()).isEmpty();
+    assertThat(mine.rosterRevision()).isEqualTo("room-roster-v1:a");
+    assertThat(mine.lines().getFirst().roundedAmount())
+        .as("the other room's resident adds no night to this one")
+        .isEqualTo(BigInteger.valueOf(300_000));
+    assertThat(theirs.gap()).isEqualTo(RoomUtilityShares.SOURCE_GAP);
+    assertThat(theirs.rosterRevision()).isEqualTo("room-roster-v1:other");
+    assertThatThrownBy(
+            () -> view.share(c, MONTH, UUID.randomUUID(), type, 31, Meter.Utility.ELECTRICITY, AT))
+        .isInstanceOf(IllegalStateException.class);
   }
 }

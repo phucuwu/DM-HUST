@@ -57824,6 +57824,18 @@
       "br_ids": []
     },
     {
+      "id": "TC-S2-F15-005-994",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/RoomUtilitySourceRepositoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.RoomUtilitySourceRepositoryIT",
+      "method": "severalRoomsReadInOneStatementMatchEachRoomReadAlone",
+      "ac_ids": [
+        "AC-S2-F15-002-05",
+        "AC-S2-F15-002-06",
+        "AC-S2-F15-005-02"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "TC-S2-F15-005-807",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadRoomUtilityHandlerTest.java",
       "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.ReadRoomUtilityHandlerTest",
@@ -67458,6 +67470,30 @@
       "br_ids": []
     },
     {
+      "id": "TC-S2-F15-005-992",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/MonthlyUtilityAdmissionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.MonthlyUtilityAdmissionIT",
+      "method": "aMixedSelectionGivesEachStudentTheBasisOfItsOwnAdmission",
+      "ac_ids": [
+        "AC-S2-F15-004-02",
+        "AC-S2-F15-005-01",
+        "AC-S2-F15-005-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-995",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/RandomMonthAdmissionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.RandomMonthAdmissionIT",
+      "method": "everyStudentOfARandomMonthGetsTheBasisOfItsOwnAdmissionAndEachRoomIsPaidOnce",
+      "ac_ids": [
+        "AC-S2-F15-004-02",
+        "AC-S2-F15-005-01",
+        "AC-S2-F15-005-03"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "TC-S2-F15-005-817",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/RoomUtilitySharesTest.java",
       "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.RoomUtilitySharesTest",
@@ -67499,6 +67535,17 @@
       "br_ids": []
     },
     {
+      "id": "TC-S2-F15-005-993",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/RoomUtilitySharesTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.RoomUtilitySharesTest",
+      "method": "severalRoomsAreReadTogetherAndOneRoomsGapStaysItsOwn",
+      "ac_ids": [
+        "AC-S2-F15-005-01",
+        "AC-S2-F15-005-03"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "TC-S2-F15-005-821",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageMonthlyChargeAdmissionHandlerTest.java",
       "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.ManageMonthlyChargeAdmissionHandlerTest",
@@ -67506,6 +67553,27 @@
       "ac_ids": [
         "AC-S2-F15-005-03",
         "AC-S2-F15-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-004-993",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageMonthlyChargeAdmissionHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.ManageMonthlyChargeAdmissionHandlerTest",
+      "method": "aSelectionReadsEachSourceOnceAndEachStudentKeepsOnlyItsOwnFacts",
+      "ac_ids": [
+        "AC-S2-F15-004-02",
+        "AC-S2-F15-004-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-004-994",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageMonthlyChargeAdmissionHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.ManageMonthlyChargeAdmissionHandlerTest",
+      "method": "aStayThatBeganAndEndedAtOneInstantStaysInItsStudentsBasis",
+      "ac_ids": [
+        "AC-S2-F15-004-04"
       ],
       "br_ids": []
     },

@@ -276,4 +276,117 @@ class ManageMonthlyChargeAdmissionHandlerTest {
         .as("a retained roster with no producer to recheck it is refused")
         .isInstanceOf(MonthlyChargeAdmission.SourceChanged.class);
   }
+
+  private static ResidencySegment lived(UUID student, UUID stay, UUID room) {
+    return new ResidencySegment(
+        student, stay, room, FROM, END, "CheckedIn", false, FROM, "7", "ROOM_ASSIGNMENT:x");
+  }
+
+  /** Two students in two rooms and one who did not live here, over sources that count each read. */
+  private void readsPerSelection(Map<UUID, UUID> instantStays, int expectedResidencyReads) {
+    var ids = List.of(new UUID(0, 1), new UUID(0, 2), new UUID(0, 3));
+    var rooms = List.of(new UUID(1, 1), new UUID(1, 2));
+    var stays = List.of(new UUID(2, 1), new UUID(2, 2));
+    var facts =
+        List.of(
+            lived(ids.get(0), stays.get(0), rooms.get(0)),
+            lived(ids.get(1), stays.get(1), rooms.get(1)));
+    var residencyReads = new AtomicInteger();
+    ResidencyFactsPort counted =
+        (students, from, to, expected) -> {
+          residencyReads.incrementAndGet();
+          var own = facts.stream().filter(s -> students.contains(s.studentId())).toList();
+          var coverage = new HashMap<UUID, Coverage>();
+          var revisions = new HashMap<UUID, String>();
+          for (var id : students) coverage.put(id, new Coverage(true, Set.of(), from, to));
+          for (var s : own) revisions.put(s.stayId(), s.revision());
+          instantStays.forEach((stay, owner) -> {
+            if (students.contains(owner)) revisions.put(stay, "2");
+          });
+          return new ResidencyFactsBatch(own, coverage, revisions);
+        };
+    var roomReads = new ArrayList<Set<UUID>>();
+    EffectiveHousingFactsPort priced =
+        (asked, from, to, expected) -> {
+          roomReads.add(asked);
+          var rates = new ArrayList<RentSegment>();
+          var coverage = new HashMap<UUID, Coverage>();
+          var revisions = new HashMap<UUID, String>();
+          for (var id : asked) {
+            var rent = BigInteger.valueOf(id.equals(rooms.get(0)) ? 3_100_000 : 6_200_000);
+            rates.add(
+                new RentSegment(id, type, from, to, rent, from, "housing:" + id, housingRows));
+            coverage.put(id, new Coverage(true, Set.of(), from, to));
+            revisions.put(id, "housing:" + id);
+          }
+          return new HousingFactsBatch(rates, coverage, revisions);
+        };
+    var scopes = new ArrayList<Set<UUID>>();
+    var utility =
+        new ManageMonthlyChargeAdmissionHandler.RoomUtility() {
+          @Override
+          public ManageMonthlyChargeAdmissionHandler.Share share(
+              UUID s, YearMonth m, UUID r, UUID t, int n, Meter.Utility u, Instant at) {
+            return NONE.share(s, m, r, t, n, u, at);
+          }
+
+          @Override
+          public ManageMonthlyChargeAdmissionHandler.RoomUtility scoped(
+              YearMonth m, Set<UUID> roomIds) {
+            scopes.add(Set.copyOf(roomIds));
+            return this;
+          }
+        };
+    var selection =
+        new ManageMonthlyChargeAdmissionHandler(
+                Clock.fixed(AT, ZoneOffset.UTC),
+                guards,
+                new ReadMonthlyRentHandler(counted, priced),
+                priced,
+                utility,
+                json)
+            .admit(MONTH, Set.copyOf(ids), Set.copyOf(ids));
+
+    assertThat(residencyReads).hasValue(expectedResidencyReads);
+    assertThat(roomReads).containsExactly(Set.copyOf(rooms));
+    assertThat(scopes).containsExactly(Set.copyOf(rooms));
+    assertThat(selection)
+        .extracting(MonthlyChargeAdmission.Calculation::studentId)
+        .containsExactlyElementsOf(ids);
+    for (int i = 0; i < ids.size(); i++) {
+      var id = ids.get(i);
+      var source = tree(selection.get(i).sourceBasisJson());
+      var ownStays = new ArrayList<String>();
+      if (i < 2) ownStays.add(stays.get(i).toString());
+      instantStays.forEach((stay, owner) -> {
+        if (owner.equals(id)) ownStays.add(stay.toString());
+      });
+      assertThat(source.get("residency").get("stays"))
+          .as("the stays of student %s", i)
+          .extracting(s -> s.get("stayId").stringValue())
+          .containsExactlyInAnyOrderElementsOf(ownStays);
+      assertThat(source.get("housing").get("rooms"))
+          .extracting(r -> r.get("roomId").stringValue())
+          .containsExactlyElementsOf(i < 2 ? List.of(rooms.get(i).toString()) : List.of());
+      assertThat(selection.get(i).lines())
+          .extracting(l -> l.roundedAmount().longValue())
+          .containsExactlyElementsOf(
+              i == 0 ? List.of(3_100_000L) : i == 1 ? List.of(6_200_000L) : List.of());
+    }
+  }
+
+  @Test
+  @Tag("AC-S2-F15-004-02")
+  @Tag("AC-S2-F15-004-04")
+  void aSelectionReadsEachSourceOnceAndEachStudentKeepsOnlyItsOwnFacts() {
+    readsPerSelection(Map.of(), 1);
+  }
+
+  @Test
+  @Tag("AC-S2-F15-004-04")
+  void aStayThatBeganAndEndedAtOneInstantStaysInItsStudentsBasis() {
+    // The joint answer names the stay's revision but no owner, so each student is read again.
+    readsPerSelection(Map.of(new UUID(2, 9), new UUID(0, 3)), 4);
+    readsPerSelection(Map.of(new UUID(2, 9), new UUID(0, 1)), 4);
+  }
 }
