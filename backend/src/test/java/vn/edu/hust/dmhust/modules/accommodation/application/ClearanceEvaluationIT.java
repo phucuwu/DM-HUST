@@ -183,4 +183,34 @@ class ClearanceEvaluationIT extends ClearanceIT {
     jobs.sweepPending();
     assertThat(finance.asked()).as("evaluated again later").hasSize(asked.size() + 1);
   }
+
+  @Test
+  @Tag("AC-S2-F14-006-03")
+  void theSweepListsEveryoneNeverEvaluatedBeforeThoseThatStayBlocked() {
+    UUID departed = departed(room);
+    clearances.evaluate(studentOf(departed));
+    clock.set(clock.instant().plus(Duration.ofHours(2)));
+    for (int i = 0; i < 120; i++) {
+      jdbc.update(
+          "WITH stay AS (INSERT INTO residency_stay"
+              + " (id, student_account_id, status, opened_at, closed_at, created_at, updated_at)"
+              + " VALUES (gen_random_uuid(), ?, 'CLOSED', now(), now(), now(), now())"
+              + " RETURNING id)"
+              + " INSERT INTO clearance"
+              + " (id, stay_id, departure_event_id, status, opened_at, created_at, updated_at)"
+              + " SELECT gen_random_uuid(), stay.id, ?, 'PENDING', now(), now(), now() FROM stay",
+          fixtures.student(),
+          event(departed, "CHECKED_OUT"));
+    }
+
+    assertThat(clearances.due())
+        .hasSize(120)
+        .doesNotHaveDuplicates()
+        .doesNotContain(studentOf(departed));
+
+    jdbc.update(
+        "DELETE FROM clearance WHERE evaluated_at IS NULL AND id NOT IN"
+            + " (SELECT id FROM clearance WHERE evaluated_at IS NULL LIMIT 20)");
+    assertThat(clearances.due()).hasSize(21).last().isEqualTo(studentOf(departed));
+  }
 }

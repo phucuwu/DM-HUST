@@ -138,6 +138,7 @@ Forgot password and temporary-password replacement email single-use links valid 
 After a checkout, two jobs keep the stay's financial clearance up to date with Finance (S2-F14 S5): a poll of Finance's readiness feed every minute and a sweep of PENDING clearances every ten minutes. Each runs on one instance at a time (`SingleRunJobs`) and asks Finance's real readiness query (C-10, `ReadStayFinancialReadinessHandler`).
 
 - `dms.accommodation.clearance.enabled` (`true` in `application.yml`, record 33; the environment variable `DMS_ACCOMMODATION_CLEARANCE_ENABLED` overrides it). Set it to `false` to stop both jobs; clearances then stay as they are until it is on again. The automated tests turn it off and call the jobs themselves.
+- A run goes through its backlog in short transactions, but a poll ends after one minute and a sweep after two; the next run goes on from there. A stopping application ends the run after the current transaction. A sweep evaluates every clearance never evaluated; clearances that stay blocked only fill its list up to 100 students.
 - A question Finance refuses (C-10 v1 §2) leaves the clearance PENDING as `FINANCE_INCOMPLETE`; the feed moves on and the sweep asks again an hour later. A failed event (for example a database error) is read again at the next poll.
 
 ### Finance HTTP routes
