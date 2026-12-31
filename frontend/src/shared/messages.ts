@@ -1,11 +1,13 @@
-import { getLanguage, subscribeLanguage, type Language } from './language'
-import { en } from './messages.en'
+import { getLanguage, setLanguage, subscribeLanguage, type Language, showVietnameseForNow } from './language'
 import { vi } from './messages.vi'
 
 // Live plain-object views of the texts in the current language (S1-F11). On language change the
 // existing objects are updated in place, so reads are direct property accesses (no Proxy) and even
 // destructured or cached references stay current. The app re-renders when the language changes
 // (routes.tsx), so every text is read again.
+//
+// English is a separate download, made only for people who use it. Nothing may show English before
+// `addEnglish` has run: go through `startLanguage` and `chooseLanguage`.
 
 // Same keys as Vietnamese, with any string allowed: a missing English text fails `tsc` (FR-001).
 type Widen<T> = T extends string
@@ -18,7 +20,8 @@ type Widen<T> = T extends string
 
 export type Dictionary = Widen<typeof vi>
 
-const dictionaries: Record<Language, Dictionary> = { vi, en }
+let english: Dictionary | null = null
+const dictionary = (): Dictionary => (currentLang === 'en' && english ? english : vi)
 
 type AnyFn = (...args: unknown[]) => unknown
 
@@ -26,12 +29,12 @@ interface StringBinding {
   target: Record<string, unknown>
   key: string
   vi: string
-  en: string
+  en: () => string
 }
 
 interface ProducedEntry {
   viFn: AnyFn
-  enFn: AnyFn
+  enFn: () => AnyFn
   args: unknown[]
 }
 
@@ -43,7 +46,7 @@ export const MAX_PRODUCED_MESSAGES = 256
 // in the other language. Cleared on sign-out and session expiry so user strings are not kept.
 const produced = new Map<string, ProducedEntry>()
 
-function recordProduced(out: string, viFn: AnyFn, enFn: AnyFn, args: unknown[]) {
+function recordProduced(out: string, viFn: AnyFn, enFn: () => AnyFn, args: unknown[]) {
   if (produced.has(out)) {
     produced.delete(out)
   } else if (produced.size >= MAX_PRODUCED_MESSAGES) {
@@ -60,28 +63,26 @@ export function clearLocalizedMessages() {
 let currentLang: Language = getLanguage()
 const stringBindings: StringBinding[] = []
 
-function wrapFunction(viFn: AnyFn, enFn: AnyFn): AnyFn {
+function wrapFunction(viFn: AnyFn, enFn: () => AnyFn): AnyFn {
   return (...args: unknown[]) => {
-    const out = (currentLang === 'en' ? enFn : viFn)(...args)
+    const out = (currentLang === 'en' ? enFn() : viFn)(...args)
     if (typeof out === 'string') recordProduced(out, viFn, enFn, args)
     return out
   }
 }
 
-function buildLive(viNode: unknown, enNode: unknown): unknown {
-  if (typeof viNode === 'function' && typeof enNode === 'function') {
-    return wrapFunction(viNode as AnyFn, enNode as AnyFn)
+// `enNode` reads the same place in the English texts, or undefined until they are here.
+function buildLive(viNode: unknown, enNode: () => unknown): unknown {
+  if (typeof viNode === 'function') {
+    return wrapFunction(viNode as AnyFn, () => (enNode() ?? viNode) as AnyFn)
   }
   if (viNode && typeof viNode === 'object') {
     // Shallow-clone via spread so V8 keeps fast hidden-class properties instead of dictionary mode.
     const target: Record<string, unknown> = { ...(viNode as Record<string, unknown>) }
-    const enRecord = (enNode && typeof enNode === 'object' ? enNode : {}) as Record<string, unknown>
     for (const [key, viVal] of Object.entries(viNode)) {
-      const enVal = enRecord[key]
+      const enVal = () => (enNode() as Record<string, unknown> | undefined)?.[key]
       if (typeof viVal === 'string') {
-        const enText = typeof enVal === 'string' ? enVal : viVal
-        stringBindings.push({ target, key, vi: viVal, en: enText })
-        target[key] = currentLang === 'en' ? enText : viVal
+        stringBindings.push({ target, key, vi: viVal, en: () => (enVal() ?? viVal) as string })
       } else {
         target[key] = buildLive(viVal, enVal)
       }
@@ -91,28 +92,81 @@ function buildLive(viNode: unknown, enNode: unknown): unknown {
   return viNode
 }
 
-const root = buildLive(vi, en) as Dictionary
+const root = buildLive(vi, () => english ?? undefined) as Dictionary
 
 // Every fixed text of both languages, mapped directly to its Vietnamese and English pair.
 // Vietnamese is indexed first, matching the previous `keyOf` precedence on shared strings.
 const staticByText = new Map<string, StringBinding>()
-for (let i = 0; i < stringBindings.length; i++) {
-  const binding = stringBindings[i]
-  if (!staticByText.has(binding.vi)) staticByText.set(binding.vi, binding)
+function indexTexts(lang: Language) {
+  for (const binding of stringBindings) {
+    const value = lang === 'en' ? binding.en() : binding.vi
+    if (!staticByText.has(value)) staticByText.set(value, binding)
+  }
 }
-for (let i = 0; i < stringBindings.length; i++) {
-  const binding = stringBindings[i]
-  if (!staticByText.has(binding.en)) staticByText.set(binding.en, binding)
+indexTexts('vi')
+
+function showTexts() {
+  for (let i = 0; i < stringBindings.length; i++) {
+    const binding = stringBindings[i]
+    binding.target[binding.key] = currentLang === 'en' ? binding.en() : binding.vi
+  }
+}
+
+export function addEnglish(texts: Dictionary) {
+  if (english) return
+  english = texts
+  indexTexts('en')
+  if (currentLang === 'en') showTexts()
+}
+
+let loadingEnglish: Promise<void> | undefined
+
+function loadEnglish(): Promise<void> {
+  loadingEnglish ??= import('./messages.en').then(
+    ({ en }) => addEnglish(en),
+    (error: unknown) => {
+      loadingEnglish = undefined // the next call asks again
+      throw error
+    },
+  )
+  return loadingEnglish
+}
+
+export const ENGLISH_TIMEOUT_MS = 10_000
+
+function englishInTime(): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('English texts took too long')), ENGLISH_TIMEOUT_MS)
+    loadEnglish().then(resolve, reject).finally(() => clearTimeout(timer))
+  })
+}
+
+// Before the first render: the saved language with all its texts. Without them the whole page is
+// Vietnamese and the saved choice stays for the next visit.
+export async function startLanguage(): Promise<void> {
+  if (getLanguage() !== 'en') return
+  try {
+    await englishInTime()
+  } catch {
+    showVietnameseForNow()
+  }
+}
+
+let lastChoice = 0
+
+// The language switch. The screen changes once all texts are here, in the same task when they
+// already are; the last click wins. Rejects when English cannot be downloaded: nothing changed.
+export async function chooseLanguage(next: Language): Promise<void> {
+  const choice = ++lastChoice
+  if (next === 'en' && !english) await englishInTime()
+  if (choice === lastChoice) setLanguage(next)
 }
 
 function syncLanguage() {
   const next = getLanguage()
   if (next === currentLang) return
   currentLang = next
-  for (let i = 0; i < stringBindings.length; i++) {
-    const binding = stringBindings[i]
-    binding.target[binding.key] = next === 'en' ? binding.en : binding.vi
-  }
+  showTexts()
 }
 
 subscribeLanguage(syncLanguage)
@@ -126,10 +180,10 @@ export function localize<T>(value: T): T | string {
     // Refresh recency so messages currently displayed are not evicted by unrelated churn.
     produced.delete(value)
     produced.set(value, entry)
-    return String((currentLang === 'en' ? entry.enFn : entry.viFn)(...entry.args))
+    return String((currentLang === 'en' ? entry.enFn() : entry.viFn)(...entry.args))
   }
   const pair = staticByText.get(value)
-  if (pair) return currentLang === 'en' ? pair.en : pair.vi
+  if (pair) return currentLang === 'en' ? pair.en() : pair.vi
   return value
 }
 
@@ -164,20 +218,21 @@ export const payments = root.payments
 
 // One text per error code; server `message` text is never shown (S1-F06 FR-003).
 export function messageFor(code: string): string {
-  const d = dictionaries[currentLang]
+  const d = dictionary()
   return d.errorText[code] ?? d.housingErrorText[code] ?? d.genericError
 }
 
 // The text for one VALIDATION_FAILED detail code; the generic field text when it has none.
 export function fieldMessage(code: string): string {
-  const d = dictionaries[currentLang]
+  const d = dictionary()
   return d.fieldErrorText[code] ?? d.housingErrorText[code] ?? d.text.form.fieldInvalid
 }
 
 // The text of a VALIDATION_FAILED detail on the account forms.
 export function accountDetail(code: string): string {
-  return (dictionaries[currentLang].accountArea.details as Record<string, string>)[code] ?? fieldMessage(code)
+  return (dictionary().accountArea.details as Record<string, string>)[code] ?? fieldMessage(code)
 }
 
-export const languageName = (lang: Language) => dictionaries[lang].languageName
-export const languageLabel = () => dictionaries[currentLang].languageLabel
+// Each language is named in itself, also before English is here.
+export const languageName = (lang: Language) => (lang === 'en' ? 'English' : vi.languageName)
+export const languageLabel = () => dictionary().languageLabel

@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import { App } from './app/App'
+import { startLanguage } from './shared/messages'
 
 async function enableMocking() {
   if (import.meta.env.PROD || import.meta.env.VITE_USE_MOCKS !== 'true') return
@@ -12,7 +13,7 @@ async function enableMocking() {
 const root = document.getElementById('root')
 if (!root) throw new Error('Missing #root element in index.html')
 
-void enableMocking().then(() => {
+void Promise.all([enableMocking(), startLanguage()]).then(() => {
   createRoot(root).render(
     <StrictMode>
       {/* Load Inter after startup so a slow stylesheet can't delay the session check. */}

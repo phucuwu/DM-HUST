@@ -15,7 +15,7 @@ class CacheTest(unittest.TestCase):
             assets = site / "assets"
             assets.mkdir()
             (site / "index.html").write_text("shell")
-            for name in ("app-aB_12-34.js", "app-12345678.css", "app.js",
+            for name in ("app-aB_12-34.js", "messages.en-DT49caS_.js", "app-12345678.css", "app.js",
                          "app-short.css", "app-12345678.svg", "app-12345678.html"):
                 (assets / name).write_text("asset")
 
@@ -40,6 +40,7 @@ class CacheTest(unittest.TestCase):
                 etag = self.check(address, script, 200, immutable)
                 self.check(address, script, 304, None, {"If-None-Match": etag})
                 self.check(address, script, 206, None, {"Range": "bytes=0-1"})
+                self.check(address, "/assets/messages.en-DT49caS_.js", 200, immutable)
                 self.check(address, "/assets/app-12345678.css", 200, immutable)
                 self.check(address, "/assets/gone-12345678.js", 404, None)
                 for name in ("app.js", "app-short.css", "app-12345678.svg", "app-12345678.html"):
