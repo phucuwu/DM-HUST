@@ -176,6 +176,52 @@ final class BillingSteps {
       rows.add(row(meter, monthStart(month), meter.plan().opening(), proof));
       rows.add(row(meter, monthStart(month.plusMonths(1)), meter.plan().closing(), proof));
     }
+    importRows(rows);
+  }
+
+  /** Imports and accepts one register value per meter, observed at the start of {@code month}. */
+  void recordStartOf(YearMonth month, List<RoomMeter> meters, List<String> values) {
+    UUID proof = evidence("READING_SOURCE", MediaType.TEXT_PLAIN, "Ảnh chụp công tơ " + month);
+    List<Map<String, String>> rows = new ArrayList<>();
+    for (int i = 0; i < meters.size(); i++) {
+      rows.add(row(meters.get(i), monthStart(month), values.get(i), proof));
+    }
+    importRows(rows);
+  }
+
+  /**
+   * Corrects the register value {@code meter} had at the start of {@code month}. Finance then
+   * adjusts the issued invoices the value was used for.
+   */
+  void correctStartOf(YearMonth month, RoomMeter meter, String value) {
+    JsonNode reading = null;
+    for (JsonNode item :
+        expect(200, finance.get("/api/finance/readings?size=100&meterId=" + meter.meter()))
+            .data()
+            .get("items")) {
+      if (Instant.parse(item.get("observedAt").asText()).equals(monthStart(month))) {
+        reading = item;
+      }
+    }
+    assertThat(reading).as("the reading of %s", month).isNotNull();
+    Map<String, Object> body = new LinkedHashMap<>();
+    body.put("requestId", id());
+    body.put("sourceCorrectionId", id());
+    body.put("expectedRevision", reading.get("revision").asText());
+    body.put("registerValue", value);
+    body.put("observedAt", monthStart(month).toString());
+    body.put("unit", meter.plan().unit());
+    body.put(
+        "evidenceReference",
+        evidence("CORRECTION", MediaType.TEXT_PLAIN, "Biên bản đọc lại công tơ").toString());
+    body.put("reason", "Đọc nhầm chỉ số công tơ");
+    expect(
+        201,
+        finance.post(
+            "/api/finance/readings/" + reading.get("readingId").asText() + "/corrections", body));
+  }
+
+  private void importRows(List<Map<String, String>> rows) {
     // The retained source is the submitted rows themselves (S2-F15 002-02).
     UUID source =
         evidence("READING_SOURCE", MediaType.APPLICATION_JSON, json.writeValueAsString(rows));
@@ -213,6 +259,11 @@ final class BillingSteps {
 
   /** Prepares {@code month} for one student, reads the batch back and issues it: one invoice. */
   UUID bill(YearMonth month, UUID student) {
+    return bill(month, student, month.plusMonths(1).atEndOfMonth());
+  }
+
+  /** As {@link #bill(YearMonth, UUID)}, due on {@code due}. */
+  UUID bill(YearMonth month, UUID student, LocalDate due) {
     Reply prepared =
         expect(
             201,
@@ -238,7 +289,7 @@ final class BillingSteps {
                 "/api/finance/billing-batches/" + batch + "/issue",
                 Map.of(
                     "expectedRevision", read.get("revision").asText(),
-                    "dueDate", month.plusMonths(1).atEndOfMonth().toString(),
+                    "dueDate", due.toString(),
                     "requestId", id())));
     assertThat(issued.data().get("invoiceIds")).hasSize(1);
     return UUID.fromString(issued.data().get("invoiceIds").get(0).asText());
@@ -290,8 +341,8 @@ final class BillingSteps {
     return claimed.id("id");
   }
 
-  /** Finance confirms {@code claim} against a bank extract. */
-  void confirm(UUID claim, UUID account, LocalDate receivedOn, String amountVnd) {
+  /** Finance confirms {@code claim} against a bank extract; returns the receipt's posting. */
+  UUID confirm(UUID claim, UUID account, LocalDate receivedOn, String amountVnd) {
     Map<String, String> fields = new LinkedHashMap<>();
     fields.put("requestId", id());
     fields.put("receivingAccountId", account.toString());
@@ -311,5 +362,6 @@ final class BillingSteps {
     assertThat(decision.get("claim").get("status").asText()).isEqualTo("CONFIRMED");
     assertThat(decision.get("receiptId").isNull()).isFalse();
     assertThat(decision.get("activePostingId").isNull()).isFalse();
+    return UUID.fromString(decision.get("activePostingId").asText());
   }
 }
