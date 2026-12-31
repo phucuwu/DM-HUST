@@ -70755,6 +70755,16 @@
       "br_ids": []
     },
     {
+      "id": "TC-S2-F17-008-33",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditSearchIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.audit.AuditSearchIT",
+      "method": "multiDomainSearchSliceMatchesSearchWithTiesOffsetsEmptyBranchAndFilters",
+      "ac_ids": [
+        "AC-S2-F17-008-01"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "TC-S2-F14-007-28",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/ResidencyEventHistoryIT.java",
       "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.persistence.ResidencyEventHistoryIT",

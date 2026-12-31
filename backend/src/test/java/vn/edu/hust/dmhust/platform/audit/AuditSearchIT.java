@@ -239,6 +239,269 @@ class AuditSearchIT extends PostgresIT {
     assertThat(indexes).containsExactly("ix_audit_event_corrects", "ix_audit_event_domain_success");
   }
 
+  @Test
+  @Tag("AC-S2-F17-008-01")
+  void multiDomainSearchSliceMatchesSearchWithTiesOffsetsEmptyBranchAndFilters() {
+    String run = UUID.randomUUID().toString();
+    UUID actorA = UUID.randomUUID();
+    UUID actorB = UUID.randomUUID();
+    String targetTypeA = "TT_A_" + run.substring(0, 8);
+    String targetTypeB = "TT_B_" + run.substring(0, 8);
+    String targetIdShared = "REF-" + run;
+    String targetIdOther = "OTHER-" + run;
+    String eventShared = "EV_SHARED_" + run;
+    String eventAppOnly = "EV_APP_" + run;
+
+    Instant t0 = Instant.parse("2020-01-01T00:00:00Z");
+    Instant tieInstant = Instant.parse("2020-01-01T00:10:00Z");
+    Instant tNew = Instant.parse("2020-01-01T00:20:00Z");
+
+    UUID idTieAppLow = UUID.randomUUID();
+    UUID idTieResMid = UUID.randomUUID();
+    UUID idTieFinHigh = UUID.randomUUID();
+    UUID idAppOld = UUID.randomUUID();
+    UUID idResNew = UUID.randomUUID();
+    UUID idAppOnly = UUID.randomUUID();
+    UUID idRejected = UUID.randomUUID();
+    UUID original = UUID.randomUUID();
+    UUID idCorrection = UUID.randomUUID();
+
+    insertAuditRow(
+        idAppOld,
+        t0,
+        actorA,
+        eventShared,
+        targetTypeA,
+        targetIdShared,
+        "SUCCESS",
+        null,
+        "APPLICATION",
+        "ACCOMMODATION_STAFF",
+        t0,
+        null,
+        "{\"v\":0}",
+        "{\"v\":1}");
+    insertAuditRow(
+        idTieAppLow,
+        tieInstant,
+        actorA,
+        eventShared,
+        targetTypeA,
+        targetIdShared,
+        "SUCCESS",
+        null,
+        "APPLICATION",
+        "ACCOMMODATION_STAFF",
+        tieInstant,
+        null,
+        null,
+        "{\"tie\":\"app\"}");
+    insertAuditRow(
+        idTieResMid,
+        tieInstant,
+        actorB,
+        eventShared,
+        targetTypeB,
+        targetIdShared,
+        "SUCCESS",
+        null,
+        "RESIDENCY",
+        "ACCOMMODATION_STAFF",
+        tieInstant,
+        null,
+        null,
+        "{\"tie\":\"res\"}");
+    insertAuditRow(
+        idTieFinHigh,
+        tieInstant,
+        actorA,
+        eventShared,
+        targetTypeA,
+        targetIdShared,
+        "SUCCESS",
+        null,
+        "FINANCE",
+        "FINANCE_STAFF",
+        tieInstant,
+        null,
+        null,
+        "{\"tie\":\"fin\"}");
+    insertAuditRow(
+        idResNew,
+        tNew,
+        actorB,
+        eventShared,
+        targetTypeB,
+        targetIdOther,
+        "SUCCESS",
+        "note",
+        "RESIDENCY",
+        "ACCOMMODATION_STAFF",
+        tNew,
+        null,
+        "{\"old\":true}",
+        "{\"new\":true}");
+    insertAuditRow(
+        idAppOnly,
+        tNew.minusSeconds(10),
+        actorA,
+        eventAppOnly,
+        targetTypeA,
+        targetIdShared,
+        "SUCCESS",
+        null,
+        "APPLICATION",
+        "ACCOMMODATION_STAFF",
+        tNew,
+        null,
+        null,
+        "{\"only\":1}");
+    insertAuditRow(
+        idCorrection,
+        tNew.minusSeconds(5),
+        actorA,
+        eventShared,
+        targetTypeA,
+        targetIdShared,
+        "SUCCESS",
+        "fix",
+        "APPLICATION",
+        "ACCOMMODATION_STAFF",
+        tNew,
+        original,
+        null,
+        "{\"corr\":true}");
+    insertAuditRow(
+        idRejected,
+        tNew,
+        actorA,
+        eventShared,
+        targetTypeA,
+        targetIdShared,
+        "REJECTED",
+        "denied",
+        "RESIDENCY",
+        "ACCOMMODATION_STAFF",
+        tNew,
+        null,
+        null,
+        "{\"rejected\":true}");
+
+    Set<String> oneDomain = Set.of("APPLICATION");
+    Set<String> twoDomains = Set.of("APPLICATION", "RESIDENCY");
+    Set<String> threeDomains = Set.of("APPLICATION", "RESIDENCY", "FINANCE");
+
+    // Parity across single-domain, 2-domain, and 3-domain for all offsets (0, 1, 2, 3, 4).
+    for (Set<String> domains : List.of(oneDomain, twoDomains, threeDomains)) {
+      for (int page = 0; page < 5; page++) {
+        assertSliceMatchesPage(
+            new AuditSearch(domains, null, null, eventShared, null, null, null, null, page, 2));
+      }
+    }
+
+    // Empty branch: only APPLICATION has eventAppOnly.
+    assertSliceMatchesPage(
+        new AuditSearch(twoDomains, null, null, eventAppOnly, null, null, null, null, 0, 2));
+    assertSliceMatchesPage(
+        new AuditSearch(threeDomains, null, null, eventAppOnly, null, null, null, null, 0, 2));
+
+    // targetType only (UNION ALL path) and targetId only (UNION ALL path).
+    assertSliceMatchesPage(
+        new AuditSearch(twoDomains, targetTypeA, null, null, null, null, null, null, 0, 2));
+    assertSliceMatchesPage(
+        new AuditSearch(twoDomains, targetTypeA, null, null, null, null, null, null, 1, 2));
+    assertSliceMatchesPage(
+        new AuditSearch(threeDomains, null, targetIdShared, null, null, null, null, null, 0, 2));
+    assertSliceMatchesPage(
+        new AuditSearch(threeDomains, null, targetIdShared, null, null, null, null, null, 2, 2));
+
+    // from (inclusive) and to (exclusive) bounds around the exact tie timestamp.
+    Slice<AuditSearchView> onlyTie =
+        assertSliceMatchesPage(
+            new AuditSearch(
+                threeDomains,
+                null,
+                targetIdShared,
+                eventShared,
+                null,
+                null,
+                tieInstant,
+                tieInstant.plusSeconds(1),
+                0,
+                10));
+    assertThat(onlyTie.getContent())
+        .extracting(AuditSearchView::id)
+        .containsExactlyInAnyOrder(idTieAppLow, idTieResMid, idTieFinHigh);
+
+    // Keyset cursor placed on the first row of the tie must return the remaining tied rows.
+    AuditSearchView firstTieRow = onlyTie.getContent().get(0);
+    Slice<AuditSearchView> afterFirstTie =
+        assertSliceMatchesPage(
+            new AuditSearch(
+                    threeDomains, null, targetIdShared, eventShared, null, null, null, null, 0, 2)
+                .olderThan(firstTieRow.occurredAt(), firstTieRow.id()));
+    assertThat(afterFirstTie.getContent())
+        .extracting(AuditSearchView::id)
+        .containsExactly(onlyTie.getContent().get(1).id(), onlyTie.getContent().get(2).id());
+
+    // Selective single-row index fallbacks (targetType + targetId, actor, correctsEventId).
+    assertSliceMatchesPage(
+        new AuditSearch(
+            twoDomains, targetTypeA, targetIdShared, null, null, null, null, null, 0, 2));
+    assertSliceMatchesPage(
+        new AuditSearch(twoDomains, null, null, eventShared, actorA, null, null, null, 0, 2));
+    assertSliceMatchesPage(
+        new AuditSearch(twoDomains, null, null, null, null, original, null, null, 0, 2));
+  }
+
+  private Slice<AuditSearchView> assertSliceMatchesPage(AuditSearch criteria) {
+    Page<AuditSearchView> expected = query.search(criteria);
+    Slice<AuditSearchView> actual = query.searchSlice(criteria);
+    assertThat(actual.getContent()).isEqualTo(expected.getContent());
+    assertThat(actual.hasNext()).isEqualTo(expected.hasNext());
+    assertThat(actual.getNumber()).isEqualTo(expected.getNumber());
+    assertThat(actual.getSize()).isEqualTo(expected.getSize());
+    return actual;
+  }
+
+  private void insertAuditRow(
+      UUID id,
+      Instant occurredAt,
+      UUID actorAccountId,
+      String eventType,
+      String targetType,
+      String targetId,
+      String outcome,
+      String reason,
+      String domain,
+      String actorRole,
+      Instant effectiveAt,
+      UUID correctsEventId,
+      String oldValuesJson,
+      String newValuesJson) {
+    jdbc.update(
+        "INSERT INTO audit_event ("
+            + "id, occurred_at, actor_type, actor_account_id, event_type, target_type, target_id,"
+            + " outcome, reason, old_values, new_values, domain, actor_role, effective_at,"
+            + " corrects_event_id)"
+            + " VALUES (?, ?, 'USER', ?, ?, ?, ?, ?, ?, CAST(? AS jsonb), CAST(? AS jsonb),"
+            + " ?, ?, ?, ?)",
+        id,
+        java.sql.Timestamp.from(occurredAt),
+        actorAccountId,
+        eventType,
+        targetType,
+        targetId,
+        outcome,
+        reason,
+        oldValuesJson,
+        newValuesJson,
+        domain,
+        actorRole,
+        effectiveAt == null ? null : java.sql.Timestamp.from(effectiveAt),
+        correctsEventId);
+  }
+
   private static AuditSearch search(
       String domain, String targetType, String targetId, String eventType, UUID actor) {
     return new AuditSearch(
