@@ -154,9 +154,8 @@ public class ManageResidencyEventHandler {
    * Moves the event to {@code correctedAt}. The new time stays between the events around it, and
    * the presence it adds must fit the room and the student's other assignments.
    */
-  // TRACE: US-S2-F14-007 AC-S2-F14-007-01 AC-S2-F14-007-02 BR-RM-01
+  // TRACE: US-S2-F14-007 AC-S2-F14-007-01 AC-S2-F14-007-02 BR-RM-01 AC-S2-F14-009-04
   // TRACE: US-S2-F14-009 AC-S2-F14-009-01 AC-S2-F14-009-02 AC-S2-F14-009-03 BR-AUTH-04 BR-AUTH-49
-  // TRACE: US-S2-F14-009 AC-S2-F14-009-04
   public ResidencyEvent correct(UUID eventId, Instant correctedAt, String reason) {
     UUID staff = actor.require(Operation.RESIDENCY_CORRECT);
     String valid = CancellationRequest.validReason(reason);
@@ -245,9 +244,8 @@ public class ManageResidencyEventHandler {
    * return to the state before it. Refused while a later event of the stay stands (DR-38).
    */
   // TRACE: US-S2-F14-007 AC-S2-F14-007-02 AC-S2-F14-007-04 AC-S2-F14-007-05 AC-S2-F14-007-06
-  // TRACE: US-S2-F14-007 AC-S2-F14-007-07
+  // TRACE: US-S2-F14-007 AC-S2-F14-007-07 AC-S2-F14-009-04
   // TRACE: US-S2-F14-009 AC-S2-F14-009-01 AC-S2-F14-009-02 AC-S2-F14-009-03 BR-AUTH-04 BR-AUTH-49
-  // TRACE: US-S2-F14-009 AC-S2-F14-009-04
   public ResidencyEvent reverse(UUID eventId, String reason) {
     UUID staff = actor.require(Operation.RESIDENCY_CORRECT);
     String valid = CancellationRequest.validReason(reason);

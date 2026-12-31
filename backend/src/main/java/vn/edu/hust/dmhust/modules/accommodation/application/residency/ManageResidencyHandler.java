@@ -112,8 +112,7 @@ public class ManageResidencyHandler {
   // TRACE: US-S2-F14-002 AC-S2-F14-002-01 AC-S2-F14-002-02 AC-S2-F14-002-03 AC-S2-F14-002-04
   // TRACE: US-S2-F14-002 AC-S2-F14-002-05 AC-S2-F14-002-06 AC-S2-F14-002-07 AC-S2-F14-002-08
   // TRACE: US-S2-F14-007 AC-S2-F14-007-03
-  // TRACE: US-S2-F14-009 AC-S2-F14-009-01 AC-S2-F14-009-02 BR-AUTH-04 BR-AUTH-49
-  // TRACE: US-S2-F14-009 AC-S2-F14-009-04
+  // TRACE: US-S2-F14-009 AC-S2-F14-009-01 AC-S2-F14-009-02 BR-AUTH-04 BR-AUTH-49 AC-S2-F14-009-04
   public CheckInResult checkIn(UUID assignmentId, Instant effectiveAt) {
     UUID staff = actor.require(Operation.CHECK_IN_RECORD);
     RoomAssignment seen = inScope(staff, assignmentId);
@@ -227,8 +226,7 @@ public class ManageResidencyHandler {
    */
   // TRACE: US-S2-F14-003 AC-S2-F14-003-01 AC-S2-F14-003-02 AC-S2-F14-003-03 AC-S2-F14-003-04
   // TRACE: US-S2-F14-003 AC-S2-F14-003-05 BR-AUTH-04 BR-RM-01 BR-RM-52 BR-RT-11 BR-RT-22
-  // TRACE: US-S2-F14-009 AC-S2-F14-009-01 AC-S2-F14-009-02 BR-AUTH-04 BR-AUTH-49
-  // TRACE: US-S2-F14-009 AC-S2-F14-009-04
+  // TRACE: US-S2-F14-009 AC-S2-F14-009-01 AC-S2-F14-009-02 BR-AUTH-04 BR-AUTH-49 AC-S2-F14-009-04
   public TransferResult transfer(
       UUID assignmentId,
       UUID targetRoomId,
@@ -336,8 +334,7 @@ public class ManageResidencyHandler {
    * record.
    */
   // TRACE: US-S2-F14-006 AC-S2-F14-006-01 AC-S2-F14-006-02 AC-S2-F14-006-06 BR-RM-40
-  // TRACE: US-S2-F14-009 AC-S2-F14-009-01 AC-S2-F14-009-02 BR-AUTH-04 BR-AUTH-49
-  // TRACE: US-S2-F14-009 AC-S2-F14-009-04
+  // TRACE: US-S2-F14-009 AC-S2-F14-009-01 AC-S2-F14-009-02 BR-AUTH-04 BR-AUTH-49 AC-S2-F14-009-04
   public CheckoutResult checkOut(UUID assignmentId, Instant effectiveAt, String reason) {
     UUID staff = actor.require(Operation.CHECK_OUT_RECORD);
     String valid = CancellationRequest.optionalReason(reason);
