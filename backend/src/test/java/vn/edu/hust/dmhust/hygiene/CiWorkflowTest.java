@@ -45,9 +45,27 @@ class CiWorkflowTest {
     // YAML 1.1 reads the key "on" as boolean true.
     Map<String, Object> triggers =
         (Map<String, Object>) (wf.containsKey("on") ? wf.get("on") : wf.get(true));
-    assertThat(triggers).containsKey("pull_request").doesNotContainKey("push");
+    assertThat(triggers).containsKey("pull_request");
     Map<String, Object> concurrency = (Map<String, Object>) wf.get("concurrency");
-    assertThat(concurrency).isNotNull().containsEntry("cancel-in-progress", true);
+    assertThat(concurrency).isNotNull();
+    // A newer run for the same pull request cancels the superseded one; other events never cancel.
+    assertThat(String.valueOf(concurrency.get("group")))
+        .contains("github.event.pull_request.number");
+    assertThat(concurrency.get("cancel-in-progress"))
+        .isEqualTo("${{ github.event_name == 'pull_request' }}");
+  }
+
+  @Test
+  @Tag("AC-S1-F01-001-02")
+  @SuppressWarnings("unchecked")
+  void alsoVerifiesMainAfterEachMergeOnly() throws Exception {
+    Map<String, Object> wf = workflow();
+    Map<String, Object> triggers =
+        (Map<String, Object>) (wf.containsKey("on") ? wf.get("on") : wf.get(true));
+    // S3-F19 RF-01: main deploys on every merge, so CI verifies it too, and only main.
+    Map<String, Object> push = (Map<String, Object>) triggers.get("push");
+    assertThat(push).isNotNull();
+    assertThat((List<String>) push.get("branches")).containsExactly("main");
   }
 
   @Test

@@ -5,10 +5,14 @@ name: backend-ci
 
 on:
   pull_request:
+  # S3-F19 RF-01: also verify main after each merge, because main deploys.
+  push:
+    branches: [main]
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  # A main run has its own group and is never cancelled: each merge needs its own verdict.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read

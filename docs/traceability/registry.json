@@ -71064,6 +71064,16 @@
         "AC-S2-F15-007-02"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-001-13",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/hygiene/CiWorkflowTest.java",
+      "class_name": "vn.edu.hust.dmhust.hygiene.CiWorkflowTest",
+      "method": "alsoVerifiesMainAfterEachMergeOnly",
+      "ac_ids": [
+        "AC-S1-F01-001-02"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
