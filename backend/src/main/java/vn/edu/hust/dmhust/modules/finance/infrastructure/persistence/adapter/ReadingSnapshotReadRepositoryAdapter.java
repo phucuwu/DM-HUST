@@ -324,9 +324,14 @@ public class ReadingSnapshotReadRepositoryAdapter implements ReadingSnapshotRead
       var part = meters.subList(start, Math.min(start + CHUNK, meters.size()));
       jdbc.query(
           """
-          SELECT DISTINCT ON(meter_id) meter_id,observed_at,register_value,unit
-          FROM finance_reading WHERE meter_id IN (:ids)
-            AND (CAST(:excluded AS uuid) IS NULL OR id<>CAST(:excluded AS uuid)) ORDER BY meter_id,observed_at DESC
+          SELECT r.meter_id,r.observed_at,r.register_value,r.unit
+          FROM unnest(CAST(ARRAY[:ids] AS uuid[])) AS m(meter_id)
+          CROSS JOIN LATERAL (
+            SELECT meter_id,observed_at,register_value,unit FROM finance_reading
+            WHERE meter_id=m.meter_id
+              AND (CAST(:excluded AS uuid) IS NULL OR id<>CAST(:excluded AS uuid))
+            ORDER BY observed_at DESC LIMIT 1
+          ) r ORDER BY r.meter_id
           """,
           new MapSqlParameterSource("ids", part).addValue("excluded", excluded),
           (RowCallbackHandler)

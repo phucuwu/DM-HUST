@@ -56286,6 +56286,17 @@
       "br_ids": []
     },
     {
+      "id": "TC-S2-F15-002-175",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ReadingSnapshotRepositoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ReadingSnapshotRepositoryIT",
+      "method": "keepsLatestBeyondBothNeighborsForEachRequestedMeter",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-05"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "TC-S2-F15-005-889",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ReadingSnapshotRepositoryIT.java",
       "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ReadingSnapshotRepositoryIT",
