@@ -3,6 +3,8 @@ package vn.edu.hust.dmhust.modules.accommodation.application.allocation;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.time.Clock;
@@ -27,6 +29,7 @@ import vn.edu.hust.dmhust.modules.accommodation.domain.AssignmentStatus;
 import vn.edu.hust.dmhust.modules.accommodation.domain.ReservationInterval;
 import vn.edu.hust.dmhust.modules.accommodation.domain.RoomReservation;
 import vn.edu.hust.dmhust.modules.accommodation.domain.SkipReason;
+import vn.edu.hust.dmhust.modules.application.contract.AllocationQueue.BlockReason;
 import vn.edu.hust.dmhust.modules.application.contract.AllocationQueue.RankedCandidate;
 import vn.edu.hust.dmhust.modules.housing.contract.RoomCapacityLock;
 import vn.edu.hust.dmhust.modules.housing.contract.RoomCapacityLock.CapacitySegment;
@@ -117,7 +120,23 @@ class CandidateEvaluatorTest {
     return ReservationInterval.ofStay(start, end, calendar.zone());
   }
 
+  /** As 2.04's queue marks a student: an Inactive account before enrollment. */
+  private Optional<BlockReason> mark(UUID student) {
+    Facts known = facts.get(student);
+    if (!known.accountActive()) {
+      return Optional.of(BlockReason.ACCOUNT_INACTIVE);
+    }
+    return known.enrollment().equals(Optional.of(Enrollment.STUDYING))
+        ? Optional.empty()
+        : Optional.of(BlockReason.NOT_STUDYING);
+  }
+
   private static RankedCandidate candidate(int position, UUID student, LocalDate from) {
+    return candidate(position, student, from, Optional.empty());
+  }
+
+  private static RankedCandidate candidate(
+      int position, UUID student, LocalDate from, Optional<BlockReason> blocked) {
     return new RankedCandidate(
         UUID.randomUUID(),
         1,
@@ -131,7 +150,7 @@ class CandidateEvaluatorTest {
         NOW,
         position,
         NOW.plusSeconds(60),
-        Optional.empty());
+        blocked);
   }
 
   private static List<RankedCandidate> queue(int size, IntFunction<UUID> student) {
@@ -182,7 +201,8 @@ class CandidateEvaluatorTest {
                   case 1 -> student(false, Enrollment.STUDYING);
                   default -> overlapping();
                 };
-        queue.add(candidate(i + 1, student, FEB_1.plusDays(random.nextInt(90))));
+        Optional<BlockReason> marked = seed % 2 == 0 ? mark(student) : Optional.empty();
+        queue.add(candidate(i + 1, student, FEB_1.plusDays(random.nextInt(90)), marked));
       }
 
       assertThat(evaluator.firstQualifying(ROOM, queue, NOW))
@@ -219,11 +239,26 @@ class CandidateEvaluatorTest {
 
   @Test
   @Tag("AC-S2-F14-001-02")
+  void thoseMarkedBlockedOrWithAReservationNeedNoEligibility() {
+    List<RankedCandidate> queue = new ArrayList<>();
+    for (int i = 0; i < 3000; i++) {
+      UUID student = i % 2 == 0 ? student(true, Enrollment.ON_LEAVE) : overlapping();
+      queue.add(candidate(i + 1, student, FEB_1, mark(student)));
+    }
+
+    assertThat(evaluator.firstQualifying(ROOM, queue, NOW)).isEmpty();
+
+    assertThat(reads).isEmpty();
+  }
+
+  @Test
+  @Tag("AC-S2-F14-001-02")
   void aFullRoomNeedsNoStudent() {
     beds = 0;
 
     assertThat(evaluator.firstQualifying(ROOM, queue(5000, i -> qualifying()), NOW)).isEmpty();
 
     assertThat(reads.stream().mapToInt(Set::size).sum()).isZero();
+    verify(rooms, times(1)).read(any(), any(), any()); // every stay is the same
   }
 }

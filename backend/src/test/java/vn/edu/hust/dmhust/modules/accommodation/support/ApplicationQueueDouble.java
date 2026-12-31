@@ -4,17 +4,20 @@ import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.AbstractList;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.RandomAccess;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReference;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
+import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import vn.edu.hust.dmhust.modules.application.contract.AllocationClaim;
@@ -38,6 +41,7 @@ public final class ApplicationQueueDouble implements AllocationQueue, Allocation
   private final Map<UUID, Integer> scores = new ConcurrentHashMap<>();
   private final AtomicReference<RuntimeException> outage = new AtomicReference<>();
   private final AtomicReference<Runnable> afterRead = new AtomicReference<>();
+  private volatile int usable = Integer.MAX_VALUE;
 
   ApplicationQueueDouble(JdbcTemplate jdbc, Clock clock, StudentEligibility eligibility) {
     this.jdbc = jdbc;
@@ -50,6 +54,7 @@ public final class ApplicationQueueDouble implements AllocationQueue, Allocation
     scores.clear();
     outage.set(null);
     afterRead.set(null);
+    usable = Integer.MAX_VALUE;
   }
 
   void enroll(UUID applicationId, int score) {
@@ -64,6 +69,11 @@ public final class ApplicationQueueDouble implements AllocationQueue, Allocation
   /** Runs {@code change} once, between the next queue read and what its caller reads next. */
   public void afterNextRead(Runnable change) {
     afterRead.set(change);
+  }
+
+  /** In every later queue, using a candidate after the first {@code count} finds no database. */
+  public void failAfter(int count) {
+    usable = count;
   }
 
   private record Row(
@@ -138,38 +148,35 @@ public final class ApplicationQueueDouble implements AllocationQueue, Allocation
               r.closesAt(),
               Optional.empty()));
     }
-    return queue;
-  }
-
-  @Override
-  public Optional<RankedCandidate> queued(Instant at, UUID applicationId) {
-    return rankedCandidates(at).stream()
-        .filter(c -> c.applicationId().equals(applicationId))
-        .findFirst();
-  }
-
-  @Override
-  public List<RankedCandidate> rankedAbove(Instant at, RankedCandidate candidate) {
-    return rankedCandidates(at).stream()
-        .filter(c ->
-            Comparator.comparingInt(RankedCandidate::score)
-                    .reversed()
-                    .thenComparing(RankedCandidate::applicationTime)
-                    .thenComparing(RankedCandidate::reference)
-                    .compare(c, candidate)
-                < 0)
-        .toList();
-  }
-
-  /** This double never fills in {@code blocked}, so both reads are the same. */
-  @Override
-  public List<RankedCandidate> rankedOrder(Instant at) {
-    List<RankedCandidate> queue = rankedCandidates(at);
     Runnable change = afterRead.getAndSet(null);
     if (change != null) {
       change.run();
     }
-    return queue;
+    return new Queue(queue, usable);
+  }
+
+  /** Like the real queue, it can fail when a candidate is used rather than when it is read. */
+  private static final class Queue extends AbstractList<RankedCandidate> implements RandomAccess {
+    private final List<RankedCandidate> candidates;
+    private final int usable;
+
+    private Queue(List<RankedCandidate> candidates, int usable) {
+      this.candidates = candidates;
+      this.usable = usable;
+    }
+
+    @Override
+    public RankedCandidate get(int index) {
+      if (index >= usable) {
+        throw new DataAccessResourceFailureException("no connection");
+      }
+      return candidates.get(index);
+    }
+
+    @Override
+    public int size() {
+      return candidates.size();
+    }
   }
 
   @Override

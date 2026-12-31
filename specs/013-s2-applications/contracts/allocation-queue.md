@@ -68,7 +68,6 @@ Rules:
 - **Blocked candidates stay listed.** A candidate who is no longer STUDYING, or whose account is Inactive, keeps their position with `blocked` set, so D can record why a higher-ranked candidate was skipped. `blocked` comes from `StudentEligibility.readAll`, a snapshot without locks. A claim for them is refused (§3). Their approval is not cancelled; after reactivation or a return to STUDYING they can be allocated before the cutoff (BA-5).
 - **No room logic.** The list says nothing about which rooms suit a candidate; D decides that and records skips.
 - **Read-only and unlocked.** The read takes no lock. D must not rely on it for correctness; the claim rechecks everything under lock.
-- **Reads without eligibility (addition to r2, not yet agreed).** Three more reads follow the same membership and order and do not call `StudentEligibility`, so `blocked` is always empty in what they return. D reads eligibility itself (C-01), only for the candidates it shows or passes over. `rankedOrder(at)` is the whole queue. `queued(at, applicationId)` is one candidate, with `position` 0 because it is not calculated. `rankedAbove(at, candidate)` is the part of the queue above a candidate, with its positions, also when that candidate has just been claimed. `rankedCandidates` and the claim are unchanged. B, D and the lead have not recorded an answer to this addition.
 - **Privacy.** The record carries no profile data or evidence. D reads what it needs about the student through A's contract.
 
 ## 3 Claim inside D's transaction: `AllocationClaim`

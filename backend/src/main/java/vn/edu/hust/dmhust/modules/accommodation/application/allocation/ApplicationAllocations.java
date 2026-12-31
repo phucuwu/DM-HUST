@@ -3,7 +3,6 @@ package vn.edu.hust.dmhust.modules.accommodation.application.allocation;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
 import org.springframework.beans.factory.ObjectProvider;
@@ -44,24 +43,12 @@ public class ApplicationAllocations {
   }
 
   /**
-   * The ranked queue at {@code at}, best candidate first; unlocked. {@code blocked} is not filled
-   * in: {@link CandidateEvaluator} reads eligibility for the candidates that need it.
+   * The ranked queue at {@code at}, best candidate first; unlocked. 2.04 may read a candidate only
+   * when it is used, so callers use the list inside {@link #held} and stop where they can.
    */
   public List<RankedCandidate> queue(Instant at) {
     AllocationQueue source = available(queue);
-    return held(() -> source.rankedOrder(at));
-  }
-
-  /** The application as a candidate at {@code at}; empty when it is not in the queue; unlocked. */
-  public Optional<RankedCandidate> queued(Instant at, UUID applicationId) {
-    AllocationQueue source = available(queue);
-    return held(() -> source.queued(at, applicationId));
-  }
-
-  /** Who ranks above {@code candidate} at {@code at}, best first; unlocked. */
-  public List<RankedCandidate> above(Instant at, RankedCandidate candidate) {
-    AllocationQueue source = available(queue);
-    return held(() -> source.rankedAbove(at, candidate));
+    return held(() -> source.rankedCandidates(at));
   }
 
   /** Claims the application in the caller's transaction, or throws with a 2.05 code. */

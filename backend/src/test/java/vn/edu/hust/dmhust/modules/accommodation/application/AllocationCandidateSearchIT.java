@@ -1,6 +1,7 @@
 package vn.edu.hust.dmhust.modules.accommodation.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -15,6 +16,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import vn.edu.hust.dmhust.modules.accommodation.application.allocation.AllocationCandidatesResult;
 import vn.edu.hust.dmhust.modules.accommodation.application.allocation.ReadAllocationCandidateHandler;
 import vn.edu.hust.dmhust.modules.accommodation.support.AllocationIT;
+import vn.edu.hust.dmhust.platform.error.DomainException;
 
 /** The candidate list and the allocation when a long run of the queue's top is blocked. */
 class AllocationCandidateSearchIT extends AllocationIT {
@@ -145,5 +147,47 @@ class AllocationCandidateSearchIT extends AllocationIT {
     AllocationCandidatesResult after = page(0);
     assertThat(after.firstQualifying()).isEqualTo(line.getFirst().id());
     assertThat(after.items().getFirst().skipReason()).isEmpty();
+  }
+
+  @Test
+  @Tag("AC-S2-F14-001-02")
+  void anAllocationUsesTheQueueOnlyAsFarAsItsCandidate() {
+    Applied first = apply();
+    Applied second = apply();
+    Applied third = apply();
+
+    // Each is first when their turn comes: the next one shows that nobody else is above.
+    queue.failAfter(1);
+    allocate(room, first);
+    allocate(room, second);
+
+    queue.failAfter(0);
+    assertRefused(room(1), third, "ALLOCATION_HELD");
+  }
+
+  @Test
+  @Tag("AC-S2-F14-001-10")
+  void aProducerThatFailsWhileTheQueueIsUsedHoldsTheAllocation() {
+    Applied first = apply();
+    Applied second = apply();
+    enrollment(first.student(), "ON_LEAVE");
+
+    queue.failAfter(1);
+    assertRefused(room, second, "ALLOCATION_HELD");
+    assertThatThrownBy(() -> page(0))
+        .isInstanceOfSatisfying(
+            DomainException.class, e -> assertThat(e.code()).isEqualTo("ALLOCATION_HELD"));
+  }
+
+  @Test
+  @Tag("AC-S2-F14-001-10")
+  void aProducerThatFailsBelowThePageHoldsTheSearchForTheFirst() {
+    blockedTop();
+
+    queue.failAfter(PAGE);
+
+    assertThatThrownBy(() -> page(0))
+        .isInstanceOfSatisfying(
+            DomainException.class, e -> assertThat(e.code()).isEqualTo("ALLOCATION_HELD"));
   }
 }

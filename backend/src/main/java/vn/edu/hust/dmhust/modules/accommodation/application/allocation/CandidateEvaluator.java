@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 import org.springframework.stereotype.Component;
 import vn.edu.hust.dmhust.modules.accommodation.application.port.read.RoomAssignmentReadRepository;
 import vn.edu.hust.dmhust.modules.accommodation.domain.AllocationRules;
@@ -72,33 +73,41 @@ public class CandidateEvaluator {
     if (candidates.isEmpty()) {
       return List.of();
     }
-    Students students = students(candidates);
-    Beds beds = beds(roomId, candidates);
-    return candidates.stream().map(c -> reason(c, students, fits(c, beds, now))).toList();
+    Map<UUID, StudentEligibility.Facts> facts = facts(candidates);
+    Map<UUID, List<ReservationInterval>> reserved = reserved(candidates);
+    Beds beds = beds(roomId, stays(candidates));
+    return candidates.stream()
+        .map(c -> reason(c, facts, overlaps(c, reserved), fits(c, beds, now)))
+        .toList();
   }
 
   /**
-   * The first candidate, in the given order, for whom {@link #evaluate} gives no reason. It reads
-   * the students in growing batches from the top, and only those the room has a bed for, so it
-   * costs little when somebody near the top qualifies. The batches see one state of the database
-   * only inside a REPEATABLE READ transaction.
+   * The first candidate, in the given order, for whom {@link #evaluate} gives no reason. It takes
+   * the candidates in growing batches from the top, and reads less about those the queue marks as
+   * blocked, the room has no bed for, or who have a reservation already. The marks and the batches
+   * show one state of the database only inside the REPEATABLE READ transaction that read the queue.
    */
   // TRACE: US-S2-F14-001 AC-S2-F14-001-02
   public Optional<RankedCandidate> firstQualifying(
       UUID roomId, List<RankedCandidate> candidates, Instant now) {
-    if (candidates.isEmpty()) {
-      return Optional.empty();
-    }
-    Beds beds = beds(roomId, candidates);
+    Beds beds = null;
     int size = FIRST_BATCH;
     for (int from = 0; from < candidates.size(); from += size, size = Math.min(BATCH, size * 4)) {
+      List<RankedCandidate> part =
+          candidates.subList(from, Math.min(candidates.size(), from + size));
+      List<RankedCandidate> batch = held(() -> List.copyOf(part));
+      ReservationInterval stays = stays(batch);
+      if (beds == null || !beds.cover(stays)) {
+        beds = beds(roomId, stays);
+      }
+      Beds known = beds;
       List<RankedCandidate> fitting =
-          candidates.subList(from, Math.min(candidates.size(), from + size)).stream()
-              .filter(c -> fits(c, beds, now))
-              .toList();
-      Students students = students(fitting);
+          batch.stream().filter(c -> c.blocked().isEmpty() && fits(c, known, now)).toList();
+      Map<UUID, List<ReservationInterval>> reserved = reserved(fitting);
+      List<RankedCandidate> open = fitting.stream().filter(c -> !overlaps(c, reserved)).toList();
+      Map<UUID, StudentEligibility.Facts> facts = facts(open);
       Optional<RankedCandidate> first =
-          fitting.stream().filter(c -> reason(c, students, true).isEmpty()).findFirst();
+          open.stream().filter(c -> reason(c, facts, false, true).isEmpty()).findFirst();
       if (first.isPresent()) {
         return first;
       }
@@ -106,47 +115,69 @@ public class CandidateEvaluator {
     return Optional.empty();
   }
 
-  /** What the candidates' students are and have reserved. */
-  private record Students(
-      Map<UUID, StudentEligibility.Facts> facts, Map<UUID, List<ReservationInterval>> reserved) {}
-
-  private Students students(List<RankedCandidate> candidates) {
-    List<UUID> ids = candidates.stream().map(RankedCandidate::studentAccountId).distinct().toList();
-    Students students = new Students(new HashMap<>(), new HashMap<>());
-    for (int from = 0; from < ids.size(); from += BATCH) {
-      List<UUID> batch = ids.subList(from, Math.min(ids.size(), from + BATCH));
-      students.facts().putAll(held(() -> eligibility.readAll(batch)));
-      students.reserved().putAll(assignments.reservedBy(batch));
-    }
-    return students;
+  private Map<UUID, StudentEligibility.Facts> facts(List<RankedCandidate> candidates) {
+    return ofStudents(candidates, ids -> held(() -> eligibility.readAll(ids)));
   }
 
-  /** The room's beds and reservations over every stay of the candidates it was read for. */
-  private record Beds(List<RoomReservation> reservations, List<CapacityPeriod> capacity) {}
+  private Map<UUID, List<ReservationInterval>> reserved(List<RankedCandidate> candidates) {
+    return ofStudents(candidates, assignments::reservedBy);
+  }
+
+  /** What {@code read} knows about the candidates' students, read in batches. */
+  private static <T> Map<UUID, T> ofStudents(
+      List<RankedCandidate> candidates, Function<List<UUID>, Map<UUID, T>> read) {
+    List<UUID> ids = candidates.stream().map(RankedCandidate::studentAccountId).distinct().toList();
+    Map<UUID, T> found = new HashMap<>();
+    for (int from = 0; from < ids.size(); from += BATCH) {
+      found.putAll(read.apply(ids.subList(from, Math.min(ids.size(), from + BATCH))));
+    }
+    return found;
+  }
+
+  private boolean overlaps(RankedCandidate c, Map<UUID, List<ReservationInterval>> reserved) {
+    return reserved.getOrDefault(c.studentAccountId(), List.of()).stream()
+        .anyMatch(stay(c)::overlaps);
+  }
+
+  /** The room's beds and reservations over the period it was read for. */
+  private record Beds(
+      ReservationInterval period,
+      List<RoomReservation> reservations,
+      List<CapacityPeriod> capacity) {
+
+    boolean cover(ReservationInterval stays) {
+      return !stays.from().isBefore(period.from()) && !stays.until().isAfter(period.until());
+    }
+  }
 
   private boolean fits(RankedCandidate c, Beds beds, Instant now) {
     return AllocationRules.fits(
         stay(c), c.studentAccountId(), now, beds.reservations(), beds.capacity());
   }
 
-  private Beds beds(UUID roomId, List<RankedCandidate> candidates) {
+  /** From the start of the earliest stay to the end of the latest one. */
+  private ReservationInterval stays(List<RankedCandidate> candidates) {
     List<ReservationInterval> stays = candidates.stream().map(this::stay).toList();
-    Instant first = stays.stream().map(ReservationInterval::from).min(Instant::compareTo).get();
-    Instant last = stays.stream().map(ReservationInterval::until).max(Instant::compareTo).get();
-    RoomFacts room = held(() -> rooms.read(Set.of(roomId), first, last)).rooms().get(roomId);
-    List<CapacityPeriod> capacity = room == null ? List.of() : capacity(room);
-    return new Beds(assignments.reservationsOf(roomId, first), capacity);
+    return new ReservationInterval(
+        stays.stream().map(ReservationInterval::from).min(Instant::compareTo).get(),
+        stays.stream().map(ReservationInterval::until).max(Instant::compareTo).get());
   }
 
-  private Optional<SkipReason> reason(RankedCandidate candidate, Students students, boolean fits) {
-    UUID student = candidate.studentAccountId();
-    ReservationInterval stay = stay(candidate);
-    StudentEligibility.Facts known = students.facts().get(student);
+  private Beds beds(UUID roomId, ReservationInterval period) {
+    RoomFacts room =
+        held(() -> rooms.read(Set.of(roomId), period.from(), period.until())).rooms().get(roomId);
+    List<CapacityPeriod> capacity = room == null ? List.of() : capacity(room);
+    return new Beds(period, assignments.reservationsOf(roomId, period.from()), capacity);
+  }
+
+  private static Optional<SkipReason> reason(
+      RankedCandidate candidate,
+      Map<UUID, StudentEligibility.Facts> facts,
+      boolean overlaps,
+      boolean fits) {
+    StudentEligibility.Facts known = facts.get(candidate.studentAccountId());
     return AllocationRules.skipReason(
-        studying(known),
-        known != null && known.accountActive(),
-        students.reserved().getOrDefault(student, List.of()).stream().anyMatch(stay::overlaps),
-        fits);
+        studying(known), known != null && known.accountActive(), overlaps, fits);
   }
 
   private ReservationInterval stay(RankedCandidate candidate) {
