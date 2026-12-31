@@ -5,6 +5,7 @@ import static org.mockito.Mockito.*;
 
 import java.time.*;
 import java.util.Optional;
+import java.util.UUID;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import vn.edu.hust.dmhust.modules.finance.application.port.read.PostedBalanceReadRepository;
@@ -29,6 +30,11 @@ class PostedBalanceQueryAdapterTest {
         .isThrownBy(() -> query.dueRowsOn(LocalDate.of(2026, 12, 1), ref, Optional.empty(), 0));
     assertThatIllegalArgumentException()
         .isThrownBy(() -> query.dueRowsOn(LocalDate.of(2026, 12, 1), ref, Optional.empty(), 15001));
+    var key = new InvoiceKey(LocalDate.of(2026, 12, 1), new UUID(0, 1), new UUID(0, 2));
+    assertThatIllegalArgumentException()
+        .isThrownBy(() -> query.reportRowsAfter(ref, BalanceFilter.all(), key, 0));
+    assertThatIllegalArgumentException()
+        .isThrownBy(() -> query.reportRowsAfter(ref, BalanceFilter.all(), key, 15001));
     verifyNoInteractions(repo);
   }
 

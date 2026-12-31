@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.sql.Connection;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
@@ -31,6 +32,7 @@ import vn.edu.hust.dmhust.modules.finance.application.port.read.AdjustmentAtRead
 import vn.edu.hust.dmhust.modules.finance.application.port.read.InvoiceSnapshotReadRepository;
 import vn.edu.hust.dmhust.modules.finance.contract.BalanceFilter;
 import vn.edu.hust.dmhust.modules.finance.contract.BalanceReference;
+import vn.edu.hust.dmhust.modules.finance.contract.InvoiceKey;
 import vn.edu.hust.dmhust.modules.finance.contract.PostedBalanceQuery;
 import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.AdjustmentAtReadRepositoryAdapter;
 import vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter.InvoiceSnapshotReadRepositoryAdapter;
@@ -151,11 +153,13 @@ class PostedBalanceJitOffIT {
 
     tx.executeWithoutResult(s -> {
       balances.dueOn(AS_OF.atZone(ZoneOffset.UTC).toLocalDate(), ref, Optional.empty(), 100);
+      var key = new InvoiceKey(LocalDate.of(2026, 1, 1), new UUID(0, 1), new UUID(0, 2));
+      balances.reportRowsAfter(ref, BalanceFilter.all(), key, 100);
       s.setRollbackOnly();
     });
     assertThat(show()).as("after a rolled-back caller transaction").isEqualTo("on");
     assertThat(nextTransaction()).isEqualTo("on");
-    assertThat(probe.seen).hasSize(2).allSatisfy(this::jitOff);
+    assertThat(probe.seen).hasSize(3).allSatisfy(this::jitOff);
   }
 
   @Test

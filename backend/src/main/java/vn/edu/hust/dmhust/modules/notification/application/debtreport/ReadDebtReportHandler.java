@@ -22,6 +22,7 @@ import vn.edu.hust.dmhust.modules.finance.contract.BalanceFilter;
 import vn.edu.hust.dmhust.modules.finance.contract.BalancePage;
 import vn.edu.hust.dmhust.modules.finance.contract.BalanceReference;
 import vn.edu.hust.dmhust.modules.finance.contract.BalanceRow;
+import vn.edu.hust.dmhust.modules.finance.contract.BalanceSlice;
 import vn.edu.hust.dmhust.modules.finance.contract.BalanceTotals;
 import vn.edu.hust.dmhust.modules.finance.contract.Coverage.SourceProblem;
 import vn.edu.hust.dmhust.modules.finance.contract.InvoiceKey;
@@ -46,9 +47,9 @@ import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
 public class ReadDebtReportHandler {
 
   /**
-   * Rows read per call of {@link PostedBalanceQuery#readReportAt}: the bound of C's report read,
-   * which also matches the plan's report size (about 15,000 rows). Pages are joined at one
-   * reference, so the report does not depend on it.
+   * Rows read per call of {@link PostedBalanceQuery}: the bound of C's report read, which also
+   * matches the plan's report size (about 15,000 rows). Pages are joined at one reference, so the
+   * report does not depend on it.
    */
   static final int SOURCE_BATCH = 15_000;
 
@@ -203,24 +204,31 @@ public class ReadDebtReportHandler {
         Optional.ofNullable(query.studentAccountId()).map(Set::of), month, month, status);
   }
 
-  /** Every page of one filter at one reference. */
+  /**
+   * Every page of one filter at one reference. The first page carries the totals of the whole
+   * filter. When it is complete, the later pages read rows only, and {@link #reconciles} checks
+   * those rows against the totals.
+   */
   private Part readAll(BalanceReference reference, BalanceFilter filter) {
-    List<BalanceRow> rows = new ArrayList<>();
+    BalancePage first = balances.readReportAt(reference, filter, Optional.empty(), SOURCE_BATCH);
+    List<BalanceRow> rows = new ArrayList<>(first.rows());
     Set<SourceProblem> problems = EnumSet.noneOf(SourceProblem.class);
-    boolean complete = true;
-    BalanceTotals totals = null;
-    Optional<InvoiceKey> after = Optional.empty();
-    do {
-      BalancePage page = balances.readReportAt(reference, filter, after, SOURCE_BATCH);
-      rows.addAll(page.rows());
-      complete &= page.complete();
-      problems.addAll(page.completenessReasons());
-      if (totals == null) {
-        totals = page.totals();
+    problems.addAll(first.completenessReasons());
+    Optional<InvoiceKey> after = first.nextKey();
+    while (after.isPresent()) {
+      if (first.complete()) {
+        BalanceSlice slice = balances.reportRowsAfter(reference, filter, after.get(), SOURCE_BATCH);
+        rows.addAll(slice.rows());
+        slice.rows().forEach(row -> problems.addAll(row.completenessReasons()));
+        after = slice.nextKey();
+      } else {
+        BalancePage page = balances.readReportAt(reference, filter, after, SOURCE_BATCH);
+        rows.addAll(page.rows());
+        problems.addAll(page.completenessReasons());
+        after = page.nextKey();
       }
-      after = page.nextKey();
-    } while (after.isPresent());
-    return new Part(rows, totals, complete, problems);
+    }
+    return new Part(rows, first.totals(), problems.isEmpty(), problems);
   }
 
   /** Whether the rows sum to 2.06's totals for the same filter and reference (AC-S2-F17-006-05). */

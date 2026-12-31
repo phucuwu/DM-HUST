@@ -16,6 +16,18 @@ public interface PostedBalanceQuery {
   BalancePage readReportAt(
       BalanceReference reference, BalanceFilter filter, Optional<InvoiceKey> after, int limit);
 
+  /**
+   * The rows {@link #readReportAt} returns after {@code after}, without computing full-set totals
+   * or cursor validation again. Only for a caller whose first {@link #readReportAt} page at the
+   * same reference and filter was complete; after an incomplete page, keep to {@link
+   * #readReportAt}.
+   */
+  default BalanceSlice reportRowsAfter(
+      BalanceReference reference, BalanceFilter filter, InvoiceKey after, int limit) {
+    BalancePage page = readReportAt(reference, filter, Optional.of(after), limit);
+    return new BalanceSlice(page.rows(), page.reference(), page.nextKey());
+  }
+
   BalancePage dueOn(
       LocalDate date, BalanceReference reference, Optional<InvoiceKey> after, int limit);
 

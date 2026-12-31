@@ -190,15 +190,54 @@ final class PostedBalanceSql {
   }
 
   static String rowsQuery() {
-    return basis()
-        + """
-        , page AS (
-          SELECT * FROM filtered WHERE /*AFTER*/
-          ORDER BY billing_month,student_account_id,id LIMIT :limit
-        )
-        SELECT h.committed_revision,p.*
-        FROM head h LEFT JOIN page p ON TRUE
-        ORDER BY p.billing_month,p.student_account_id,p.id
-        """;
+    return basis() + ROWS;
   }
+
+  /**
+   * The rows after the cursor, calculated only for the invoices of this page.
+   *
+   * <p>Only for a filter whose whole set is complete at this cut. Every invoice then has its
+   * ORIGINAL posting in the cut, and its ledger sum is outstanding minus credit, so {@code
+   * page_ids} can pick the page from the ledger alone. It reads the invoices in key order and stops
+   * at the limit. {@code base} to {@code calculated} still check every picked invoice in full.
+   * {@code ANY(ARRAY(...))} is there for the same reason as in {@link #pageBasis}.
+   */
+  // TRACE: US-S2-F15-008 AC-S2-F15-008-05
+  static String reportRowsQuery() {
+    String page =
+        """
+        , page_ids AS (
+          SELECT k.id FROM (
+            SELECT m.billing_month,m.student_account_id,i.id,i.issued_ledger_revision
+            FROM finance_invoice i JOIN finance_month_result m ON m.id=i.month_result_id
+            WHERE i.issued_ledger_revision<=:revision AND /*SCOPE*/
+            ORDER BY m.billing_month,m.student_account_id,i.id
+          ) k CROSS JOIN LATERAL (
+            SELECT SUM(e.signed_amount) AS balance,
+              BOOL_OR(e.kind='ORIGINAL' AND e.ledger_revision=k.issued_ledger_revision) AS in_cut
+            FROM finance_ledger_event e
+            WHERE e.invoice_id=k.id AND e.ledger_revision<=:revision AND e.posted_at<=:asOf
+          ) c
+          WHERE /*AFTER*/ AND c.in_cut AND (:status='ALL' OR (:status='OUTSTANDING' AND c.balance>0)
+            OR (:status='SETTLED' AND c.balance=0) OR (:status='CREDIT' AND c.balance<0))
+          ORDER BY k.billing_month,k.student_account_id,k.id LIMIT :limit
+        )
+        """;
+    return template()
+            .replace("/*HEAD_CHECK*/", "")
+            .replace("/*PAGE*/", page)
+            .replace("/*ROWS*/", "i.id=ANY(ARRAY(SELECT id FROM page_ids))")
+        + ROWS;
+  }
+
+  private static final String ROWS =
+      """
+      , page AS (
+        SELECT * FROM filtered WHERE /*AFTER*/
+        ORDER BY billing_month,student_account_id,id LIMIT :limit
+      )
+      SELECT h.committed_revision,p.*
+      FROM head h LEFT JOIN page p ON TRUE
+      ORDER BY p.billing_month,p.student_account_id,p.id
+      """;
 }

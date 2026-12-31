@@ -1052,6 +1052,113 @@ class PostedBalanceQueryIT {
         .isThrownBy(() -> invoices.list(beyondHead, november, 0, 20, oldest));
   }
 
+  @Test
+  @Tag("AC-S2-F15-008-03")
+  @Tag("AC-S2-F15-008-05")
+  void reportRowsAfterAKeyEqualTheReportPageForEveryStatusCutAndPageBoundary() throws Exception {
+    var f = fixture();
+    var second = UUID.randomUUID();
+    student(f.jdbc, second);
+    original(f, f.student, 12, ISSUE, true);
+    var partial = original(f, second, 12, ISSUE, true);
+    post(f, partial, Kind.RECEIPT, -40, UUID.randomUUID(), LATE);
+    var paid = original(f, f.student, 11, ISSUE, true);
+    var paidReceipt = UUID.randomUUID();
+    post(f, paid, Kind.RECEIPT, -100, paidReceipt, LATE);
+    post(f, paid, Kind.REVERSAL, 100, UUID.randomUUID(), LATE.plusSeconds(20));
+    var credit = original(f, second, 11, ISSUE, true);
+    post(f, credit, Kind.RECEIPT, -150, UUID.randomUUID(), LATE);
+    var adjusted = original(f, f.student, 10, ISSUE, true);
+    adjustment(f, adjusted, 25, LATE.plusSeconds(1), true);
+    var settled = original(f, second, 10, ISSUE, true);
+    post(f, settled, Kind.RECEIPT, -100, UUID.randomUUID(), LATE);
+    var secondCredit = original(f, f.student, 8, ISSUE, true);
+    post(f, secondCredit, Kind.RECEIPT, -130, UUID.randomUUID(), LATE);
+    var secondSettled = original(f, second, 8, ISSUE, true);
+    post(f, secondSettled, Kind.RECEIPT, -100, UUID.randomUUID(), LATE);
+    // Its receipt is in earlier cuts than its original, so those cuts must not list it at all.
+    originalPostedAt(f, f.student, 9, ISSUE, LATE.plusSeconds(60));
+    var early =
+        f.jdbc.queryForObject(
+            "SELECT i.id FROM finance_invoice i JOIN finance_month_result m ON m.id=i.month_result_id WHERE m.billing_month='2026-09-01'",
+            UUID.class);
+    post(f, early, Kind.RECEIPT, -30, UUID.randomUUID(), LATE);
+    original(f, second, 9, ISSUE, true);
+
+    long head = f.query.captureReadReference(NOW).ledgerRevision();
+    var compared = EnumSet.noneOf(BalanceFilter.Status.class);
+    for (var asOf : List.of(ISSUE, LATE, LATE.plusSeconds(1), LATE.plusSeconds(30), NOW))
+      for (long revision : List.of(head / 2, head - 2, head))
+        compared.addAll(assertSameReportRows(f, new BalanceReference(asOf, revision)));
+    assertThat(compared).containsExactlyInAnyOrder(BalanceFilter.Status.values());
+
+    // What is published between two pages stays out of the report that started before it.
+    var cut = f.query.captureReadReference(NOW);
+    var filter = BalanceFilter.outstanding();
+    var first = f.query.readReportAt(cut, filter, Optional.empty(), 2);
+    var key = first.nextKey().orElseThrow();
+    var before = f.query.reportRowsAfter(cut, filter, key, 100);
+    assertThat(before.rows()).isNotEmpty();
+    var last = before.rows().getLast();
+    post(
+        f,
+        last.invoiceId(),
+        Kind.RECEIPT,
+        last.positiveOutstanding().negate().longValueExact(),
+        UUID.randomUUID(),
+        NOW.minusSeconds(1));
+    var third = UUID.randomUUID();
+    student(f.jdbc, third);
+    original(f, third, 12, NOW.minusSeconds(1), true);
+    assertThat(f.query.reportRowsAfter(cut, filter, key, 100)).isEqualTo(before);
+    assertThat(f.query.reportRowsAfter(f.query.captureReadReference(NOW), filter, key, 100).rows())
+        .extracting(BalanceRow::invoiceId)
+        .doesNotContain(last.invoiceId());
+
+    assertThatIllegalArgumentException()
+        .isThrownBy(
+            () -> f.query.reportRowsAfter(new BalanceReference(NOW, 999), filter, key, 100));
+
+    // Damage that arrives after the first page still marks the row it hits.
+    var next = before.rows().getFirst();
+    adjustment(f, next.invoiceId(), 5, NOW.minusSeconds(2), false);
+    var damagedCut = f.query.captureReadReference(NOW);
+    assertThat(f.query.reportRowsAfter(damagedCut, filter, key, 100).rows())
+        .filteredOn(r -> r.invoiceId().equals(next.invoiceId()))
+        .singleElement()
+        .satisfies(r -> {
+          assertThat(r.complete()).isFalse();
+          assertThat(r.completenessReasons()).containsExactly(Coverage.SourceProblem.INCONSISTENT);
+        });
+  }
+
+  /**
+   * Compares the rows after every key of a complete report with the report page after it. Returns
+   * the statuses that had a second page to compare.
+   */
+  private static Set<BalanceFilter.Status> assertSameReportRows(Fixture f, BalanceReference cut) {
+    var compared = EnumSet.noneOf(BalanceFilter.Status.class);
+    var months = Optional.of(LocalDate.of(2026, 10, 1));
+    for (var status : BalanceFilter.Status.values())
+      for (var filter :
+          List.of(
+              new BalanceFilter(Optional.empty(), Optional.empty(), Optional.empty(), status),
+              new BalanceFilter(
+                  Optional.of(Set.of(f.student)), months, Optional.empty(), status))) {
+        var page = f.query.readReportAt(cut, filter, Optional.empty(), 1);
+        assertThat(page.complete()).isTrue();
+        while (page.nextKey().isPresent()) {
+          var key = page.nextKey().get();
+          page = f.query.readReportAt(cut, filter, Optional.of(key), 1);
+          assertThat(f.query.reportRowsAfter(cut, filter, key, 1))
+              .as("%s %s after %s", cut, filter, key)
+              .isEqualTo(new BalanceSlice(page.rows(), page.reference(), page.nextKey()));
+          compared.add(status);
+        }
+      }
+    return compared;
+  }
+
   /** Compares every page of the list, and one past the end, with the whole-scope read. */
   private static void assertSameList(InvoiceSnapshotReadRepository invoices, BalanceReference cut) {
     for (var sort : InvoiceSnapshotReadRepository.Sort.values())

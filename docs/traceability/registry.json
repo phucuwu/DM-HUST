@@ -48446,6 +48446,33 @@
       "br_ids": []
     },
     {
+      "id": "CODE-S2-F15-1670",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PostedBalanceQueryAdapter.java",
+      "symbol": "PostedBalanceQueryAdapter#reportRowsAfter",
+      "ac_ids": [
+        "AC-S2-F15-008-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1671",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PostedBalanceReadRepositoryAdapter.java",
+      "symbol": "PostedBalanceReadRepositoryAdapter#readReportRows",
+      "ac_ids": [
+        "AC-S2-F15-008-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1672",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PostedBalanceSql.java",
+      "symbol": "PostedBalanceSql#reportRowsQuery",
+      "ac_ids": [
+        "AC-S2-F15-008-05"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "CODE-S2-F17-114",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeFeedJobs.java",
       "symbol": "NoticeFeedJobs#pollApplications",
@@ -58928,6 +58955,47 @@
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/debtreport/DebtReportPostedBalanceIT.java",
       "class_name": "vn.edu.hust.dmhust.modules.notification.application.debtreport.DebtReportPostedBalanceIT",
       "method": "anIncompleteBalanceOfCsLedgerIsFlaggedWithoutAFinalTotal",
+      "ac_ids": [
+        "AC-S2-F17-006-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-006-902",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/debtreport/ReadDebtReportHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.debtreport.ReadDebtReportHandlerTest",
+      "method": "laterPagesReadRowsOnlyAndReconcileWithTheTotalsOfTheFirst",
+      "ac_ids": [
+        "AC-S2-F17-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-006-903",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/debtreport/ReadDebtReportHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.debtreport.ReadDebtReportHandlerTest",
+      "method": "aRowMissingFromALaterPageLeavesTheReportUnreconciled",
+      "ac_ids": [
+        "AC-S2-F17-006-05",
+        "AC-S2-F17-006-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-006-904",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/debtreport/ReadDebtReportHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.debtreport.ReadDebtReportHandlerTest",
+      "method": "damageThatArrivesAfterTheFirstPageMakesTheReportIncomplete",
+      "ac_ids": [
+        "AC-S2-F17-006-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-006-905",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/debtreport/ReadDebtReportHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.debtreport.ReadDebtReportHandlerTest",
+      "method": "anIncompleteFirstPageKeepsReadingFullPages",
       "ac_ids": [
         "AC-S2-F17-006-06"
       ],
@@ -70513,6 +70581,17 @@
       "method": "onlyADormitoryWideListSkipsTheBalancesOutsideItsPage",
       "ac_ids": [
         "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-995",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/PostedBalanceQueryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.PostedBalanceQueryIT",
+      "method": "reportRowsAfterAKeyEqualTheReportPageForEveryStatusCutAndPageBoundary",
+      "ac_ids": [
+        "AC-S2-F15-008-03",
+        "AC-S2-F15-008-05"
       ],
       "br_ids": []
     },
