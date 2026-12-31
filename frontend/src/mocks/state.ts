@@ -4,6 +4,7 @@ import { resetFinance } from './finance'
 import { resetApplications } from './applications'
 import { resetHousing } from './housing'
 import { resetNotices } from './notices'
+import { resetPayments } from './payments'
 import { resetProfiles } from './profiles'
 import { resetResidency } from './residency'
 
@@ -44,6 +45,7 @@ export function resetMockState() {
   resetResidency()
   resetNotices()
   resetFinance()
+  resetPayments()
 }
 
 export function findAccount(email: string): MockAccount | undefined {
