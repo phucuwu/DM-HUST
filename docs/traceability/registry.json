@@ -59959,6 +59959,36 @@
       "br_ids": []
     },
     {
+      "id": "TC-S2-F15-002-621",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceReadingReadHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceReadingReadHttpIT",
+      "method": "pagesOfTiedReadingsFollowTheFullOrderWithoutGapsOrRepeats",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-622",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceReadingReadHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceReadingReadHttpIT",
+      "method": "aReadingThatDisagreesWithItsRevisionIsRefusedOnlyOnThePageThatShowsIt",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-623",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceReadingReadHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceReadingReadHttpIT",
+      "method": "acceptingAndCorrectingAReadingLeaveItsTimeEqualToItsCurrentRevision",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "TC-S2-F15-003-954",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/tariff/ManageTariffResourceHandlerTest.java",
       "class_name": "vn.edu.hust.dmhust.modules.finance.application.tariff.ManageTariffResourceHandlerTest",
