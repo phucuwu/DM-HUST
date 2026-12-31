@@ -80,6 +80,6 @@ public class DebtReportController {
         .header(
             HttpHeaders.CONTENT_DISPOSITION,
             ContentDisposition.attachment().filename(file.fileName()).build().toString())
-        .body(file.csv().getBytes(StandardCharsets.UTF_8));
+        .body(file.csv());
   }
 }

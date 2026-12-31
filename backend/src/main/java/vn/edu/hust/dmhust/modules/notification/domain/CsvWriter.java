@@ -1,5 +1,7 @@
 package vn.edu.hust.dmhust.modules.notification.domain;
 
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.function.Function;
 
@@ -16,26 +18,31 @@ public final class CsvWriter {
   private CsvWriter() {}
 
   // TRACE: US-S2-F17-007 AC-S2-F17-007-01
-  public static <T> String write(
+  public static <T> byte[] write(
       List<String> header, List<T> rows, Function<T, List<String>> cells) {
-    // A typical debt row takes about 120 characters. Allow space for the header too.
-    StringBuilder csv = new StringBuilder(BOM);
-    csv.ensureCapacity(256 + 128 * rows.size());
-    line(csv, header);
+    byte[] bom = BOM.getBytes(StandardCharsets.UTF_8);
+    byte[] first = line(header);
+    // The rows are encoded twice, to measure and to write, so that the file is in memory only once.
+    int size = bom.length + first.length;
     for (T row : rows) {
-      line(csv, cells.apply(row));
+      size = Math.addExact(size, line(cells.apply(row)).length);
     }
-    return csv.toString();
+    ByteBuffer csv = ByteBuffer.allocate(size).put(bom).put(first);
+    for (T row : rows) {
+      csv.put(line(cells.apply(row)));
+    }
+    return csv.array();
   }
 
-  private static void line(StringBuilder csv, List<String> cells) {
+  private static byte[] line(List<String> cells) {
+    StringBuilder line = new StringBuilder(256);
     for (int i = 0; i < cells.size(); i++) {
       if (i > 0) {
-        csv.append(',');
+        line.append(',');
       }
-      csv.append(cell(cells.get(i)));
+      line.append(cell(cells.get(i)));
     }
-    csv.append("\r\n");
+    return line.append("\r\n").toString().getBytes(StandardCharsets.UTF_8);
   }
 
   static String cell(String value) {

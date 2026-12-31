@@ -88,7 +88,7 @@ class ReadDebtReportHandlerTest {
   void laterPagesReadRowsOnlyAndReconcileWithTheTotalsOfTheFirst() {
     DebtReport report = report();
 
-    assertThat(source.reads).containsExactly("page", "rows", "rows");
+    assertThat(source.reads).containsExactly("page", "rows", "rows", "rows", "rows");
     assertThat(report.flags()).isEmpty();
     assertThat(report.coverage().complete()).isTrue();
     assertThat(report.rows())
@@ -139,6 +139,32 @@ class ReadDebtReportHandlerTest {
     assertThat(report.rows()).hasSize(ROWS);
     assertThat(report.coverage().reasons()).containsExactly("MISSING");
     assertThat(report.totals()).isEqualTo(DebtReportTotals.withheld());
+  }
+
+  @Test
+  @Tag("AC-S2-F17-006-06")
+  void anIncompleteInvoiceFoundUnderTwoStatusesIsOneRowInReportOrder() {
+    YearMonth month = YearMonth.of(2026, 11);
+    LocalDate due = LocalDate.of(2026, 11, 15);
+    Instant posted = NOW.minusSeconds(60);
+    UUID credit = source.issue("CREDIT", new UUID(0, 1), month, due, 1, posted);
+    source.receive(credit, 3, posted);
+    UUID damaged = source.issue("DAMAGED", new UUID(0, 2), month, due, 1, posted);
+    source.markIncomplete(damaged, SourceProblem.MISSING);
+    source.issue("OWED", new UUID(0, 3), month, due, 1, posted);
+
+    DebtReport report =
+        reports.report(new DebtReportQuery(null, null, month, List.of("OUTSTANDING", "CREDIT")));
+
+    assertThat(source.reads).containsExactly("page", "page");
+    assertThat(report.rows())
+        .extracting(DebtReportLine::invoiceRef)
+        .containsExactly("CREDIT", "DAMAGED", "OWED");
+    assertThat(report.flags())
+        .extracting(DebtReportFlag::scope, DebtReportFlag::reasons)
+        .containsExactly(
+            org.assertj.core.groups.Tuple.tuple("REPORT", List.of("MISSING")),
+            org.assertj.core.groups.Tuple.tuple("INVOICE", List.of("MISSING")));
   }
 
   private DebtReport report() {

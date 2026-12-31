@@ -4,6 +4,7 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
+import java.util.function.Function;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -14,7 +15,7 @@ class CsvWriterTest {
   @Tag("AC-S2-F17-007-01")
   void theCsvStartsWithTheBomAndAHeaderAndKeepsVietnameseNames() {
     String csv =
-        CsvWriter.write(
+        write(
             List.of("reference", "studentName", "outstanding"),
             List.of("Trần Thị Bình"),
             name -> List.of("2026-12-07T00:00:00Z", name, "650000"));
@@ -39,7 +40,7 @@ class CsvWriterTest {
   void everyRowCarriesTheReferenceItWasGivenAndRowsEndWithCrLf() {
     String reference = "2026-11-01T00:00:00Z";
     String csv =
-        CsvWriter.write(
+        write(
             List.of("reference", "invoiceRef"),
             List.of("INV-1", "INV-2"),
             invoice -> List.of(reference, invoice));
@@ -53,11 +54,16 @@ class CsvWriterTest {
   @Tag("AC-S2-F17-007-01")
   void writesExactUtf8BytesForQuotedFormulasAndMultilineText() {
     String csv =
-        CsvWriter.write(
+        write(
             List.of("ref", "amount"),
             List.of("=1,2", "Trần \"A\"\r\nB"),
             ref -> List.of(ref, "-5"));
     String expected = "\uFEFFref,amount\r\n\"'=1,2\",'-5\r\n\"Trần \"\"A\"\"\r\nB\",'-5\r\n";
     assertThat(csv.getBytes(UTF_8)).isEqualTo(expected.getBytes(UTF_8));
+  }
+
+  private static String write(
+      List<String> header, List<String> rows, Function<String, List<String>> cells) {
+    return new String(CsvWriter.write(header, rows, cells), UTF_8);
   }
 }

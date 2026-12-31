@@ -59002,6 +59002,16 @@
       "br_ids": []
     },
     {
+      "id": "TC-S2-F17-006-951",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/debtreport/ReadDebtReportHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.debtreport.ReadDebtReportHandlerTest",
+      "method": "anIncompleteInvoiceFoundUnderTwoStatusesIsOneRowInReportOrder",
+      "ac_ids": [
+        "AC-S2-F17-006-06"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "TC-S2-F17-007-01",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportExportIT.java",
       "class_name": "vn.edu.hust.dmhust.modules.notification.api.DebtReportExportIT",
@@ -59086,6 +59096,16 @@
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/domain/DebtReportFingerprintTest.java",
       "class_name": "vn.edu.hust.dmhust.modules.notification.domain.DebtReportFingerprintTest",
       "method": "aChangeOfReferenceFilterSourceRowOrFlagChangesIt",
+      "ac_ids": [
+        "AC-S2-F17-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-007-950",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/domain/DebtReportFingerprintTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.domain.DebtReportFingerprintTest",
+      "method": "theFingerprintOfAViewedReportStaysTheSameAcrossVersions",
       "ac_ids": [
         "AC-S2-F17-007-02"
       ],
