@@ -815,6 +815,11 @@ export const en: Dictionary = {
     resultState: { PREVIEW: 'Preview', NO_CHARGE: 'No charge', ISSUED: 'Issued' },
     kind: { RENT: 'Rent', ELECTRICITY: 'Electricity', WATER: 'Water' },
     completeness: {
+      // The billing batch sends these four; the invoice read sends the ones below.
+      MISSING: "Some of the month's data is missing: check the meter readings, the tariffs, the meters of the room and the residency.",
+      UNAVAILABLE: 'The source data could not be read.',
+      REVISION_MISMATCH: 'The source data has changed; prepare the month again.',
+      INCONSISTENT: 'The source data conflicts, or the month has several tariffs.',
       SOURCE_UNAVAILABLE: 'Source data is not available.',
       SOURCE_CONFLICT: 'Source data conflicts.',
       MISSING_READING: 'A meter reading is missing.',
@@ -908,7 +913,7 @@ export const en: Dictionary = {
       title: 'Readings check result',
       total: 'Rows in total',
       status: { VALID: 'Valid', DUPLICATE: 'Duplicate', EXCEPTION: 'Exception' },
-      row: 'Row',
+      row: 'Data row',
       state: 'Result',
       why: 'Reason',
       noRows: 'The file has no row.',
@@ -958,6 +963,7 @@ export const en: Dictionary = {
       utility: 'Utility',
       identifier: 'Meter identifier',
       unit: 'Unit',
+      id: 'Meter ID (the meterId column of a CSV file)',
       limit: 'Register limit',
       limitOptional: 'Register limit (optional)',
       noLimit: 'Not configured',
@@ -1286,6 +1292,7 @@ export const en: Dictionary = {
       INVOICE: 'Invoice',
       ADJUSTMENT: 'Charge adjustment',
       PAYMENT_ACTION: 'Payment action',
+      PAYMENT_CLAIM: 'Reported transfer',
     },
     list: {
       empty: 'You have no notices yet.',

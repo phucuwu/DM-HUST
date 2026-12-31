@@ -10,10 +10,11 @@ import tools.jackson.databind.ObjectMapper;
 import vn.edu.hust.dmhust.modules.finance.application.metering.RolloverEvidenceDecoder;
 import vn.edu.hust.dmhust.modules.finance.application.port.read.RoomUtilitySourceReadRepository;
 import vn.edu.hust.dmhust.modules.finance.domain.*;
+import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
 
 @Repository
 public class RoomUtilitySourceReadRepositoryAdapter implements RoomUtilitySourceReadRepository {
-  private static final ZoneId VIETNAM = ZoneId.of("Asia/Ho_Chi_Minh");
+  private static final ZoneId VIETNAM = BusinessCalendar.defaultZone();
   private final NamedParameterJdbcOperations jdbc;
   private final RolloverEvidenceDecoder decoder;
 

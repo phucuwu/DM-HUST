@@ -173,6 +173,9 @@ class CorrectionRequestIT extends StudentApiIT {
     assertThat(own.get("status").asText()).isEqualTo("APPROVED");
     assertThat(data(get("/api/me/student-profile", student)).get("fullName").asText())
         .isEqualTo("Phạm Minh");
+    assertThat(data(get("/api/me", student)).get("fullName").asText())
+        .as("the pages greet the student by this name (AC-S1-F06-004-01)")
+        .isEqualTo("Phạm Minh");
   }
 
   @Test

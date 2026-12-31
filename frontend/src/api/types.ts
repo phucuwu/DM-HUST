@@ -880,7 +880,7 @@ export interface MonthResultRevision {
 }
 
 export interface BalanceReference {
-  id: string
+  referenceId: string
   asOf: string
   ledgerRevision: string
 }

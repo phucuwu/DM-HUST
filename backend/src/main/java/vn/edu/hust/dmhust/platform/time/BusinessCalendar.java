@@ -17,6 +17,8 @@ public final class BusinessCalendar {
 
   public static final String DEFAULT_ZONE = "Asia/Ho_Chi_Minh";
 
+  private static final ZoneId DEFAULT_ZONE_ID = ZoneId.of(DEFAULT_ZONE);
+
   private final Clock clock;
   private final ZoneId zone;
 
@@ -45,6 +47,16 @@ public final class BusinessCalendar {
 
   public ZoneId zone() {
     return zone;
+  }
+
+  /**
+   * {@link #DEFAULT_ZONE} as a {@link ZoneId}, for code that fixes the business zone statically
+   * instead of taking it from a calendar bean. Modules never call {@code ZoneId.of} themselves
+   * (S3-F19 RF-05).
+   */
+  // TRACE: US-S3-F19-003 AC-S3-F19-003-04
+  public static ZoneId defaultZone() {
+    return DEFAULT_ZONE_ID;
   }
 
   private static ZoneId parse(String zoneId) {

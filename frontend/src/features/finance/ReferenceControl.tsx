@@ -23,7 +23,7 @@ export function ReferenceControl({ reference, onChange }: Props) {
     asking.submit(async () => {
       const body = { asOf: fromLocalInput(local) }
       const created = await run(body, ({ requestId }) => post<BalanceReference>('/balance-references', { requestId, ...body }))
-      onChange(created.id)
+      onChange(created.referenceId)
     })
 
   return (

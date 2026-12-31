@@ -156,9 +156,9 @@ function stage(body: { sourceReference: string; rows?: SourceRow[] }) {
   }
   const rows = values.map((r, i): ImportRow => {
     const reason = rowReason(r)
-    if (reason) return { row: i + 1, status: 'EXCEPTION', reason }
+    if (reason) return { row: i, status: 'EXCEPTION', reason }
     const known = financeData.readings.some((x) => x.meterId === r.meterId && x.observedAt === r.observedAt)
-    return { row: i + 1, status: known ? 'DUPLICATE' : 'VALID', reason: null }
+    return { row: i, status: known ? 'DUPLICATE' : 'VALID', reason: null }
   })
   const staged = { id: crypto.randomUUID(), revision: 1, accepted: false, rows, values }
   financeData.imports.push(staged)
@@ -188,7 +188,7 @@ function prepare(body: { billingMonth: string; studentAccountIds: string[] }) {
         complete,
         lines: complete && !free ? mockLines(body.billingMonth) : [],
         totalVnd: !complete ? null : free ? '0' : '438700',
-        reasons: complete ? [] : ['MISSING_READING'],
+        reasons: complete ? [] : ['MISSING'],
       }
     }),
   }
@@ -226,11 +226,11 @@ function referenceOf(request: Request) {
   const query = new URL(request.url).searchParams
   const id = query.get('referenceId')
   if (!id) {
-    const current = { id: crypto.randomUUID(), asOf: mockNow().toISOString(), ledgerRevision: '1' }
+    const current = { referenceId: crypto.randomUUID(), asOf: mockNow().toISOString(), ledgerRevision: '1' }
     financeData.references.push(current)
     return current
   }
-  return financeData.references.find((r) => r.id === id) ?? missing()
+  return financeData.references.find((r) => r.referenceId === id) ?? missing()
 }
 
 const resultsOf = (resultId: string) => {
@@ -293,7 +293,7 @@ export const financeHandlers: HttpHandler[] = [
   ),
   command<{ asOf: string }>('/balance-references', 201, ['requestId', 'asOf'], (body) => {
     if (Number.isNaN(Date.parse(body.asOf)) || Date.parse(body.asOf) > mockNow().getTime()) invalid('asOf')
-    const reference = { id: crypto.randomUUID(), asOf: body.asOf, ledgerRevision: '1' }
+    const reference = { referenceId: crypto.randomUUID(), asOf: body.asOf, ledgerRevision: '1' }
     financeData.references.push(reference)
     return reference
   }),

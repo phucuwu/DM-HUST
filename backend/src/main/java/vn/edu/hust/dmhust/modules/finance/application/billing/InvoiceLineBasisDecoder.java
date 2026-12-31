@@ -8,6 +8,7 @@ import tools.jackson.core.*;
 import tools.jackson.databind.*;
 import vn.edu.hust.dmhust.modules.finance.domain.BillingIssueRecord;
 import vn.edu.hust.dmhust.modules.finance.domain.MeterReadingInput;
+import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
 
 /** Unwired retained-format reader; it never calculates or certifies external source facts. */
 public final class InvoiceLineBasisDecoder {
@@ -15,7 +16,7 @@ public final class InvoiceLineBasisDecoder {
   private static final String REFERENCES_VERSION = "F15-LINE-SOURCE-REFERENCES-v1";
   private static final String RULE = "S2-F15-VND-HALFUP-LR-UUID-BYTE-V1";
   private static final int MAX_BYTES = 5242880, MAX_RATIONAL_DIGITS = 128;
-  private static final ZoneId VIETNAM = ZoneId.of("Asia/Ho_Chi_Minh");
+  private static final ZoneId VIETNAM = BusinessCalendar.defaultZone();
   private static final Set<String> CALCULATION_FIELDS =
       Set.of(
           "periodStart",

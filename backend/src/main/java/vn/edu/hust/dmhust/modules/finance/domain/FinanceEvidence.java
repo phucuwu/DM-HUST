@@ -4,10 +4,7 @@ import java.nio.ByteBuffer;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
-import java.util.HexFormat;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -51,12 +48,7 @@ public final class FinanceEvidence {
     } catch (CharacterCodingException e) {
       throw new IllegalArgumentException("Evidence must be UTF-8", e);
     }
-    try {
-      this.sha256 =
-          HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(this.content));
-    } catch (NoSuchAlgorithmException e) {
-      throw new IllegalStateException("SHA-256 unavailable", e);
-    }
+    this.sha256 = Sha256.hex(this.content);
   }
 
   // TRACE: US-S2-F15-002 AC-S2-F15-002-02

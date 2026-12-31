@@ -1,7 +1,6 @@
 package vn.edu.hust.dmhust.modules.finance.application.meter;
 
 import java.math.BigDecimal;
-import java.nio.charset.StandardCharsets;
 import java.security.*;
 import java.time.Clock;
 import java.time.temporal.ChronoUnit;
@@ -15,6 +14,7 @@ import tools.jackson.core.StreamReadFeature;
 import tools.jackson.databind.*;
 import vn.edu.hust.dmhust.modules.finance.application.audit.FinanceAudit;
 import vn.edu.hust.dmhust.modules.finance.domain.*;
+import vn.edu.hust.dmhust.modules.finance.domain.Sha256;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.*;
 import vn.edu.hust.dmhust.platform.audit.AuditEntry;
 
@@ -118,13 +118,6 @@ public final class ManageMeterHandler {
             + (meter.registerLimit() == null
                 ? "null"
                 : meter.registerLimit().stripTrailingZeros().toPlainString());
-    try {
-      return HexFormat.of()
-          .formatHex(
-              MessageDigest.getInstance("SHA-256")
-                  .digest(payload.getBytes(StandardCharsets.UTF_8)));
-    } catch (NoSuchAlgorithmException error) {
-      throw new IllegalStateException("SHA-256 unavailable", error);
-    }
+    return Sha256.hex(payload);
   }
 }

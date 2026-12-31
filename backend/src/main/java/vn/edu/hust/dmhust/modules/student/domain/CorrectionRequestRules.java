@@ -1,6 +1,8 @@
 package vn.edu.hust.dmhust.modules.student.domain;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -17,7 +19,9 @@ public final class CorrectionRequestRules {
   /** The checked request: normalized changes and reason, or the violations. */
   public record Checked(
       Map<String, String> changes, String reason, List<ProfileFieldRules.Violation> violations) {
+    // TRACE: US-S3-F19-003 AC-S3-F19-003-06
     public Checked {
+      changes = Collections.unmodifiableMap(new LinkedHashMap<>(changes));
       violations = List.copyOf(violations);
     }
 

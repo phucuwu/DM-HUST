@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,6 +19,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
+import vn.edu.hust.dmhust.support.EnableAllOptInRoutes;
 import vn.edu.hust.dmhust.support.PostgresIT;
 import vn.edu.hust.fixtures.FixtureSecurity;
 
@@ -29,7 +31,13 @@ import vn.edu.hust.fixtures.FixtureSecurity;
  */
 @AutoConfigureMockMvc
 @ActiveProfiles("local")
+@EnableAllOptInRoutes
 class OpenApiContentIT extends PostgresIT {
+
+  // The S2-F16 payment routes have no property: they are always served.
+  private static final Pattern ALWAYS_ON_FINANCE =
+      Pattern.compile(
+          "^/api/finance/(payment-claims|postings|receipts|receipt-exceptions|receiving-instructions)");
 
   private static final List<String> ENVELOPE_SCHEMAS =
       List.of("ApiResponse", "ApiErrorResponse", "ApiError", "FieldError", "PageResponse");
@@ -249,6 +257,8 @@ class OpenApiContentIT extends PostgresIT {
 
   @Test
   @Tag("AC-S1-F01-003-06")
+  @Tag("AC-S3-F21-001-01")
+  @Tag("AC-S3-F21-001-03")
   void thePackagedServiceDocumentsOnlyImplementedOperations() throws Exception {
     JsonNode paths = apiDocs().get("paths");
     assertThat(paths.isObject()).isTrue();
@@ -314,6 +324,67 @@ class OpenApiContentIT extends PostgresIT {
     Files.writeString(output, json.writerWithDefaultPrettyPrinter().writeValueAsString(doc));
     assertThat(Files.isRegularFile(output)).isTrue();
     assertThat(Files.size(output)).isGreaterThan(0L);
+  }
+
+  /**
+   * AC-S3-F21-001-01 and 001-02 (access part): every opt-in operation names its property, and every
+   * operation is either marked public or carries the session requirement.
+   */
+  @Test
+  @Tag("AC-S3-F21-001-01")
+  @Tag("AC-S3-F21-001-02")
+  void everyOperationDocumentsItsAccessAndOptIn() throws Exception {
+    JsonNode doc = apiDocs();
+    assertThat(doc.at("/components/securitySchemes/dmsSession/in").asText()).isEqualTo("cookie");
+    List<String> problems = new ArrayList<>();
+    int optIn = 0;
+    for (var path : doc.path("paths").properties()) {
+      for (var entry : path.getValue().properties()) {
+        String id = entry.getKey().toUpperCase() + " " + path.getKey();
+        JsonNode op = entry.getValue();
+        boolean open = op.path("x-dms-public").asBoolean(false);
+        if (path.getKey().startsWith("/api/finance/") && !path.getKey().contains("debt-report")) {
+          boolean named = op.path("x-dms-opt-in").asText().startsWith("dms.finance.");
+          if (ALWAYS_ON_FINANCE.matcher(path.getKey()).find()) {
+            if (named) {
+              problems.add(id + ": x-dms-opt-in on a route without a property");
+            }
+          } else if (!named) {
+            problems.add(id + ": no x-dms-opt-in");
+          } else {
+            optIn++;
+          }
+        }
+        if (!open && !op.path("security").toString().contains("dmsSession")) {
+          problems.add(id + ": no session requirement");
+        }
+        if (open && op.path("security").size() != 0) {
+          problems.add(id + ": public but has a security requirement");
+        }
+      }
+    }
+    assertThat(problems).isEmpty();
+    assertThat(optIn).isEqualTo(33);
+  }
+
+  /**
+   * AC-S3-F21-001-03: the published copy {@code docs/api/openapi.json} equals the live document.
+   * Regenerate it with {@code -Ddms.docs.write-published=true}.
+   */
+  @Test
+  @Tag("AC-S3-F21-001-03")
+  void thePublishedCopyMatchesTheLiveDocument() throws Exception {
+    String live = json.writerWithDefaultPrettyPrinter().writeValueAsString(apiDocs()) + "\n";
+    Path root = Files.isDirectory(Path.of("backend")) ? Path.of(".") : Path.of("..");
+    Path published = root.resolve("docs/api/openapi.json");
+    if (Boolean.getBoolean("dms.docs.write-published")) {
+      Files.createDirectories(published.getParent());
+      Files.writeString(published, live);
+    }
+    assertThat(Files.isRegularFile(published)).as(published.toString()).isTrue();
+    assertThat(json.readTree(Files.readString(published)))
+        .as("docs/api/openapi.json is stale; rerun with -Ddms.docs.write-published=true")
+        .isEqualTo(json.readTree(live));
   }
 
   private JsonNode apiDocs() throws Exception {

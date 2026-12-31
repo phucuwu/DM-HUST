@@ -54,6 +54,7 @@ import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsJwtCodec;
 import vn.edu.hust.dmhust.modules.notification.application.notice.ManageNoticeHandler;
 import vn.edu.hust.dmhust.modules.notification.domain.NoticeSource;
+import vn.edu.hust.dmhust.support.IdentityFixtures;
 import vn.edu.hust.dmhust.support.LockWaits;
 import vn.edu.hust.dmhust.support.MutableClock;
 import vn.edu.hust.dmhust.support.MutableClockConfig;
@@ -1270,6 +1271,147 @@ class ReceiptVerificationIT {
     }
     assertThat(summary(first, firstInvoice).path("outstandingVnd").asText()).isEqualTo("100");
     assertThat(summary(second, secondInvoice).path("outstandingVnd").asText()).isEqualTo("160");
+  }
+
+  @Test
+  @Tag("AC-S2-F17-001-01")
+  void aRejectedAndAConfirmedClaimEachNotifyOnlyTheirOwnerOnce() throws Exception {
+    var reviewer = sessions.staff("f17-claim-reviewer", RoleCode.FINANCE_STAFF);
+    var refused = approvedStudent("f17-claim-refused", "STUDYING");
+    var accepted = approvedStudent("f17-claim-accepted", "STUDYING");
+    var withdrawn = approvedStudent("f17-claim-withdrawn", "STUDYING");
+    UUID refusedClaim = submit(refused, issue(refused, LocalDate.of(2026, 11, 1), 100), "40");
+    UUID acceptedClaim = submit(accepted, issue(accepted, LocalDate.of(2026, 11, 1), 100), "40");
+    UUID withdrawnClaim = submit(withdrawn, issue(withdrawn, LocalDate.of(2026, 11, 1), 100), "40");
+    pollFinance();
+    long before = noticeCount();
+
+    data(rejectClaim(reviewer, refusedClaim, "Private refusal"), 200);
+    var decision =
+        data(
+            confirm(
+                reviewer,
+                acceptedClaim,
+                UUID.randomUUID(),
+                "FT-F17-" + UUID.randomUUID(),
+                "40",
+                pdf(),
+                "application/pdf"),
+            200);
+    // A withdrawal is not an outcome the student is notified of.
+    data(withdraw(withdrawn, withdrawnClaim, UUID.randomUUID()), 200);
+    pollFinance();
+    pollFinance();
+
+    assertThat(noticeCount()).isEqualTo(before + 2);
+    assertThat(paymentNotices(refused, "PAYMENT_CLAIM_REJECTED"))
+        .singleElement()
+        .satisfies(notice -> {
+          assertThat(notice.path("recordType").asText()).isEqualTo("PAYMENT_CLAIM");
+          assertThat(notice.path("recordRef").asText()).isEqualTo(refusedClaim.toString());
+          assertThat(notice.toString()).doesNotContain("Private refusal");
+        });
+    assertThat(paymentNotices(accepted, "PAYMENT_CLAIM_CONFIRMED"))
+        .singleElement()
+        .satisfies(notice -> {
+          assertThat(notice.path("recordType").asText()).isEqualTo("PAYMENT_ACTION");
+          assertThat(notice.path("recordRef").asText())
+              .isEqualTo(decision.path("activePostingId").asText());
+        });
+  }
+
+  @Test
+  @Tag("AC-S2-F17-002-04")
+  void financeLinksRecheckTheOwnerAndTheAccountAndLeaveTheNoticeUnchanged() throws Exception {
+    var reviewer = sessions.staff("f17-link-reviewer", RoleCode.FINANCE_STAFF);
+    var owner = approvedStudent("f17-link-owner", "STUDYING");
+    var other = approvedStudent("f17-link-other", "STUDYING");
+    UUID invoice = issue(owner, LocalDate.of(2026, 11, 1), 100);
+    UUID confirmed = submit(owner, invoice, "40");
+    data(
+        confirm(
+            reviewer,
+            confirmed,
+            UUID.randomUUID(),
+            "FT-F17-" + UUID.randomUUID(),
+            "40",
+            pdf(),
+            "application/pdf"),
+        200);
+    data(rejectClaim(reviewer, submit(owner, invoice, "10"), "Unmatched transfer"), 200);
+    pollFinance();
+
+    var routes =
+        Map.of(
+            "INVOICE_ISSUED", "/api/me/invoices/%s",
+            "PAYMENT_CLAIM_CONFIRMED", "/api/me/payment-actions/%s/invoices",
+            "PAYMENT_CLAIM_REJECTED", "/api/me/payment-claims/%s/evidence");
+    for (var route : routes.entrySet()) {
+      var notice = paymentNotices(owner, route.getKey()).getFirst();
+      var target = data(openNotice(owner, notice), 200);
+      assertThat(target.propertyNames()).containsExactlyInAnyOrder("recordType", "recordRef");
+      String ref = target.path("recordRef").asText();
+      String link = route.getValue().formatted(ref);
+      assertThat(read(link, owner).getStatus()).as(link).isEqualTo(200);
+
+      var foreign = read(link, other);
+      var missing = read(route.getValue().formatted(UUID.randomUUID()), other);
+      assertThat(foreign.getStatus()).as(link).isEqualTo(404);
+      assertThat(foreign.getContentAsString())
+          .isEqualTo(missing.getContentAsString())
+          .doesNotContain(ref, invoice.toString(), owner.accountId().toString());
+    }
+
+    var stored = noticeRows(owner);
+    new IdentityFixtures(jdbc).deactivate(owner.accountId());
+    for (var row : stored) {
+      var refused =
+          mvc.perform(
+                  post("/api/me/notices/" + row.get("id") + "/open")
+                      .cookie(owner.cookie(), new Cookie("XSRF-TOKEN", CSRF))
+                      .header("X-XSRF-TOKEN", CSRF))
+              .andReturn()
+              .getResponse();
+      assertThat(refused.getStatus()).isEqualTo(401);
+      assertThat(refused.getContentAsString()).doesNotContain(row.get("record_ref").toString());
+    }
+    for (var row : stored) {
+      String format = routes.get(row.get("kind").toString());
+      var refused = read(format.formatted(row.get("record_ref")), owner);
+      assertThat(refused.getStatus()).isEqualTo(401);
+      assertThat(refused.getContentAsString())
+          .doesNotContain(row.get("record_ref").toString(), invoice.toString());
+    }
+    assertThat(noticeRows(owner)).isEqualTo(stored).hasSize(3);
+  }
+
+  private void pollFinance() {
+    while (notices.poll(NoticeSource.FINANCE, 100) == 100) {
+      // Read the whole Finance feed.
+    }
+  }
+
+  private long noticeCount() {
+    return jdbc.queryForObject("SELECT count(*) FROM notice", Long.class);
+  }
+
+  private List<Map<String, Object>> noticeRows(TestSessions.Session owner) {
+    return jdbc.queryForList(
+        "SELECT * FROM notice WHERE recipient_account_id = ? ORDER BY id", owner.accountId());
+  }
+
+  private MockHttpServletResponse rejectClaim(TestSessions.Session actor, UUID claim, String reason)
+      throws Exception {
+    return mvc.perform(
+            post(FINANCE_CLAIMS + "/" + claim + "/reject")
+                .cookie(actor.cookie(), new Cookie("XSRF-TOKEN", CSRF))
+                .header("X-XSRF-TOKEN", CSRF)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    json.writeValueAsString(
+                        Map.of("requestId", UUID.randomUUID(), "reason", reason))))
+        .andReturn()
+        .getResponse();
   }
 
   private List<JsonNode> paymentNotices(TestSessions.Session owner, String kind) throws Exception {

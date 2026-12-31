@@ -38,6 +38,7 @@ class DocumentationExposureIT {
   @NullSource
   @ValueSource(strings = {"production-typo"})
   @Tag("AC-S1-F01-008-02")
+  @Tag("AC-S3-F21-001-04")
   void documentationIsDeniedUnderEveryOtherProfile(String profile) {
     try (ConfigurableApplicationContext app = startWeb(profile)) {
       for (String path : DOC_PATHS) {

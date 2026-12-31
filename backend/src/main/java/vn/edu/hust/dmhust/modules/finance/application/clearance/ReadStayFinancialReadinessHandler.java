@@ -22,6 +22,7 @@ import vn.edu.hust.dmhust.modules.finance.contract.ReadinessBlock;
 import vn.edu.hust.dmhust.modules.finance.contract.ResidencyFactsBatch;
 import vn.edu.hust.dmhust.modules.finance.contract.ResidencyFactsPort;
 import vn.edu.hust.dmhust.modules.finance.contract.ResidencySegment;
+import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
 
 /**
  * C-10 {@link FinancialReadinessQuery} for one stay (R-1 option B, C-R1 A): D passes the stay's
@@ -46,7 +47,7 @@ import vn.edu.hust.dmhust.modules.finance.contract.ResidencySegment;
 @Service
 public final class ReadStayFinancialReadinessHandler implements FinancialReadinessQuery {
   /** Billing months are calendar months in Vietnam. */
-  static final ZoneId VIETNAM = ZoneId.of("Asia/Ho_Chi_Minh");
+  static final ZoneId VIETNAM = BusinessCalendar.defaultZone();
 
   static final String RESIDENT = "CheckedIn";
   static final String HELD = "Allocated";

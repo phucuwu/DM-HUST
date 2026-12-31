@@ -8,17 +8,20 @@ import vn.edu.hust.dmhust.modules.finance.domain.ReadingImport;
 
 /** Validates all source rows. Diagnostic reports never authorize acceptance of a partial file. */
 public final class ReadingImportValidation {
+  /** {@code diagnosticRows}: every well-formed row, also of a file that is not ready. */
   public record Result(
       boolean ready,
       List<MeterReadingCsvParser.Row> sourceRows,
       List<MeterReadingPolicy.Reading> uniqueReadings,
       List<MeterReadingCsvParser.Problem> problems,
-      List<ReadingImport.RowReport> report) {
+      List<ReadingImport.RowReport> report,
+      List<MeterReadingCsvParser.Row> diagnosticRows) {
     public Result {
       sourceRows = List.copyOf(sourceRows);
       uniqueReadings = List.copyOf(uniqueReadings);
       problems = List.copyOf(problems);
       report = List.copyOf(report);
+      diagnosticRows = List.copyOf(diagnosticRows);
     }
   }
 
@@ -47,7 +50,12 @@ public final class ReadingImportValidation {
     var reports = report(parsed.totalRows(), diagnostics, problems);
     boolean ready = parsed.ready() && checked != null && checked.ready();
     return new Result(
-        ready, parsed.rows(), ready ? checked.readings() : List.of(), problems, reports);
+        ready,
+        parsed.rows(),
+        ready ? checked.readings() : List.of(),
+        problems,
+        reports,
+        diagnostics);
   }
 
   private List<ReadingImport.RowReport> report(

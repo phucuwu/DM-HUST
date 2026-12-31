@@ -1,5 +1,6 @@
 package vn.edu.hust.dmhust.modules.identity.contract;
 
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -12,6 +13,11 @@ public interface StudentAccessGate {
 
   /** The review state of the student profile of {@code accountId}. */
   ProfileGateState stateFor(UUID accountId);
+
+  /** The full name in the student profile of {@code accountId}; empty without a profile. */
+  default Optional<String> fullNameOf(UUID accountId) {
+    return Optional.empty();
+  }
 
   /** Profile states as the gate sees them; no profile row means {@link #NOT_SUBMITTED}. */
   enum ProfileGateState {
