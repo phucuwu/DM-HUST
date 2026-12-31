@@ -30,9 +30,13 @@ public interface ClearanceReadRepository {
   /** The student's stays with a clearance that is not VOID, in ascending id. */
   List<UUID> staysWithClearanceOf(UUID studentAccountId);
 
+  /** Which of these students have a stay with a clearance that is not VOID. */
+  Set<UUID> studentsWithClearance(Set<UUID> studentAccountIds);
+
   /**
    * Students with a PENDING clearance never evaluated, or last evaluated before {@code before}; the
-   * longest waiting first.
+   * longest waiting first. The list ends at {@code limit}, or later when more clearances were never
+   * evaluated.
    */
   List<UUID> studentsToEvaluate(Instant before, int limit);
 

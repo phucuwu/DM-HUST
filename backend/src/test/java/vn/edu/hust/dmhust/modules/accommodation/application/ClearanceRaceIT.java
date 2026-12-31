@@ -98,6 +98,34 @@ class ClearanceRaceIT extends ClearanceIT {
   }
 
   @Test
+  @Tag("AC-S2-F14-006-03")
+  @Tag("AC-S2-F14-006-04")
+  void aClearanceOpenedWhileItsEventIsPassedIsEvaluatedByTheSweep() throws Exception {
+    finance.change(UUID.randomUUID());
+    jobs.pollFinance();
+    UUID id = resident(room);
+    finance.answer(studentOf(id));
+    finance.change(studentOf(id));
+
+    // The poll has seen no clearance and waits to move the position when the departure commits.
+    whileHolding(
+        () -> jdbc.update("UPDATE finance_feed_checkpoint SET updated_at = now()"),
+        () -> {
+          jobs.pollFinance();
+          return null;
+        },
+        () -> checkOut(id, null));
+
+    assertThat(position()).isEqualTo(2);
+    assertThat(clearanceOf(id))
+        .containsEntry("status", "PENDING")
+        .containsEntry("evaluated_at", null);
+
+    jobs.sweepPending();
+    assertThat(clearanceOf(id)).containsEntry("status", "FINAL");
+  }
+
+  @Test
   @Tag("AC-S2-F14-006-08")
   void twoStaffResolveOneItemOnce() {
     UUID id = cleared(room);

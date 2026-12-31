@@ -48516,6 +48516,15 @@
       "br_ids": []
     },
     {
+      "id": "CODE-S2-F14-130",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/adapter/ClearanceReadRepositoryAdapter.java",
+      "symbol": "ClearanceReadRepositoryAdapter#studentsWithClearance",
+      "ac_ids": [
+        "AC-S2-F14-006-04"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "CODE-S1-F01-033",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/audit/AuditRecorder.java",
       "symbol": "AuditRecorder#recordBatch",
@@ -69643,6 +69652,109 @@
       "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.RealReadinessClearanceIT",
       "method": "aReferenceBeyondTheHeadIsRefusedInsideARepository",
       "ac_ids": [
+        "AC-S2-F14-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-814",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/FinanceFeedIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.FinanceFeedIT",
+      "method": "aLongBacklogIsHandledInOrderAndNeverPassesAFailedEvent",
+      "ac_ids": [
+        "AC-S2-F14-006-04",
+        "AC-S2-F14-006-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-815",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/ClearanceRaceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.ClearanceRaceIT",
+      "method": "aClearanceOpenedWhileItsEventIsPassedIsEvaluatedByTheSweep",
+      "ac_ids": [
+        "AC-S2-F14-006-03",
+        "AC-S2-F14-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-816",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/ClearanceEvaluationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.ClearanceEvaluationIT",
+      "method": "theSweepListsEveryoneNeverEvaluatedBeforeThoseThatStayBlocked",
+      "ac_ids": [
+        "AC-S2-F14-006-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-817",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/clearance/ClearanceJobsTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.clearance.ClearanceJobsTest",
+      "method": "aPollGoesOnUntilTheFeedIsEmpty",
+      "ac_ids": [
+        "AC-S2-F14-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-818",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/clearance/ClearanceJobsTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.clearance.ClearanceJobsTest",
+      "method": "aPollEndsWhenItsTimeIsUp",
+      "ac_ids": [
+        "AC-S2-F14-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-819",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/clearance/ClearanceJobsTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.clearance.ClearanceJobsTest",
+      "method": "aPollEndsAtAFailureAndWhenAnotherInstancePolls",
+      "ac_ids": [
+        "AC-S2-F14-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-820",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/clearance/ClearanceJobsTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.clearance.ClearanceJobsTest",
+      "method": "aSweepEvaluatesEachListedStudentOnceAndPassesAFailure",
+      "ac_ids": [
+        "AC-S2-F14-006-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-821",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/clearance/ClearanceJobsTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.clearance.ClearanceJobsTest",
+      "method": "aSweepEndsWhenItsTimeIsUp",
+      "ac_ids": [
+        "AC-S2-F14-006-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-822",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/clearance/ClearanceJobsTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.clearance.ClearanceJobsTest",
+      "method": "aSweepEndsWhenEveryoneFailsAndWhenAnotherInstanceSweeps",
+      "ac_ids": [
+        "AC-S2-F14-006-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-823",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/clearance/ClearanceJobsTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.clearance.ClearanceJobsTest",
+      "method": "aClosingApplicationEndsTheRunAfterTheCurrentTransaction",
+      "ac_ids": [
+        "AC-S2-F14-006-03",
         "AC-S2-F14-006-04"
       ],
       "br_ids": []

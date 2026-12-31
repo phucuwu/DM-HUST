@@ -174,6 +174,18 @@ public class ClearanceReadRepositoryAdapter implements ClearanceReadRepository {
         UUID.class);
   }
 
+  // TRACE: US-S2-F14-006 AC-S2-F14-006-04
+  @Override
+  public Set<UUID> studentsWithClearance(Set<UUID> studentAccountIds) {
+    return Set.copyOf(
+        jdbc.queryForList(
+            "SELECT DISTINCT s.student_account_id FROM residency_stay s"
+                + " JOIN clearance c ON c.stay_id = s.id"
+                + " WHERE s.student_account_id = ANY(:students) AND c.status <> 'VOID'",
+            new MapSqlParameterSource("students", studentAccountIds.toArray(UUID[]::new)),
+            UUID.class));
+  }
+
   // TRACE: US-S2-F14-006 AC-S2-F14-006-03
   @Override
   public List<UUID> studentsToEvaluate(Instant before, int limit) {
@@ -182,7 +194,8 @@ public class ClearanceReadRepositoryAdapter implements ClearanceReadRepository {
             + " WHERE c.status = 'PENDING' AND (c.evaluated_at IS NULL OR c.evaluated_at < :before)"
             + " GROUP BY s.student_account_id"
             + " ORDER BY min(COALESCE(c.evaluated_at, '-infinity')), s.student_account_id"
-            + " LIMIT :limit",
+            + " LIMIT greatest(:limit, (SELECT count(*) FROM clearance"
+            + " WHERE status = 'PENDING' AND evaluated_at IS NULL))",
         new MapSqlParameterSource("before", Timestamp.from(before)).addValue("limit", limit),
         UUID.class);
   }

@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.InvalidDataAccessApiUsageException;
 import vn.edu.hust.dmhust.modules.accommodation.support.ClearanceIT;
+import vn.edu.hust.dmhust.modules.accommodation.support.FinancialReadinessDouble.Asked;
 import vn.edu.hust.dmhust.modules.finance.contract.ReadinessBlock;
 
 /** S2-F14 T130: Finance's changes reach the clearance through its feed. */
@@ -198,5 +199,45 @@ class FinanceFeedIT extends ClearanceIT {
                 .containsEntry("blocks", "[\"FINANCE_INCOMPLETE\"]"));
     assertThat(clearanceOf(id)).as("still final").isEqualTo(before);
     assertThat(position()).isEqualTo(1);
+  }
+
+  @Test
+  @Tag("AC-S2-F14-006-04")
+  @Tag("AC-S2-F14-006-07")
+  void aLongBacklogIsHandledInOrderAndNeverPassesAFailedEvent() {
+    UUID pending = departed(room);
+    clock.set(NOW);
+    UUID cleared = cleared(room(1));
+    finance.answer(studentOf(pending));
+    finance.answer(studentOf(cleared), ReadinessBlock.POSITIVE_POSTED_BALANCE);
+    changesOfOthers(250);
+    finance.change(studentOf(pending));
+    changesOfOthers(130);
+    UUID charge = finance.change(studentOf(cleared));
+    changesOfOthers(20);
+    int asked = finance.asked().size();
+    finance.failing(true);
+
+    jobs.pollFinance();
+
+    assertThat(position()).as("up to the event that failed").isEqualTo(250);
+    assertThat(clearanceOf(pending)).containsEntry("status", "PENDING");
+
+    finance.failing(false);
+    jobs.pollFinance();
+
+    assertThat(position()).as("one run reaches the end").isEqualTo(402);
+    assertThat(clearanceOf(pending)).containsEntry("status", "FINAL");
+    assertThat(itemsOf(cleared))
+        .singleElement()
+        .satisfies(item -> assertThat(item).containsEntry("finance_event_id", charge));
+    assertThat(finance.asked().stream().skip(asked).map(Asked::student))
+        .containsExactly(studentOf(pending), studentOf(cleared));
+  }
+
+  private void changesOfOthers(int count) {
+    for (int i = 0; i < count; i++) {
+      finance.change(UUID.randomUUID());
+    }
   }
 }

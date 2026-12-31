@@ -4,7 +4,9 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.InvalidDataAccessApiUsageException;
@@ -47,7 +49,11 @@ public class ManageClearanceHandler {
   /** How long a PENDING clearance waits for a finance event before it is evaluated again. */
   static final Duration RECHECK_AFTER = Duration.ofHours(1);
 
+  /** The students one sweep lists, or more when more were never evaluated. */
   private static final int SWEEP = 100;
+
+  /** The events without effect passed at once: the most the feed gives. */
+  private static final int PAGE = 100;
 
   private final FinancialReadinessQuery readiness;
   private final PostedBalanceQuery balances;
@@ -83,7 +89,11 @@ public class ManageClearanceHandler {
     this.audit = audit;
   }
 
-  /** The students whose PENDING clearance is due, the longest waiting first. */
+  /**
+   * The students whose PENDING clearance is due, the longest waiting first. Everyone never
+   * evaluated is listed; the clearances that stay blocked only fill the list up to {@link #SWEEP},
+   * so that they are not all evaluated again every hour.
+   */
   // TRACE: US-S2-F14-006 AC-S2-F14-006-03
   @Transactional(readOnly = true)
   public List<UUID> due() {
@@ -100,6 +110,8 @@ public class ManageClearanceHandler {
   /**
    * Handles the next event of Finance's readiness feed. The effect and the position commit
    * together, so a failure leaves the event to the next call and a repeated read changes nothing.
+   * When its student has no clearance, the events after it that have no effect either are passed in
+   * the same step.
    *
    * @return whether there was an event
    */
@@ -111,9 +123,31 @@ public class ManageClearanceHandler {
       return false;
     }
     ReadinessEvent event = events.getFirst();
-    evaluate(event.studentAccountId(), UUID.fromString(event.eventId()));
-    checkpoints.advance(FEED, event.position(), locks.now());
+    long handled = event.position();
+    if (!evaluate(event.studentAccountId(), UUID.fromString(event.eventId()))) {
+      handled = lastWithoutEffectAfter(handled);
+    }
+    checkpoints.advance(FEED, handled, locks.now());
     return true;
+  }
+
+  /**
+   * The position before the next event, of one page, whose student has a clearance. A clearance
+   * opened after this read is PENDING and never evaluated, so the sweep picks it up.
+   */
+  private long lastWithoutEffectAfter(long position) {
+    List<ReadinessEvent> events = feed.readAfter(position, PAGE).events();
+    Set<UUID> concerned =
+        reads.studentsWithClearance(
+            events.stream().map(ReadinessEvent::studentAccountId).collect(Collectors.toSet()));
+    long last = position;
+    for (ReadinessEvent event : events) {
+      if (concerned.contains(event.studentAccountId())) {
+        break;
+      }
+      last = event.position();
+    }
+    return last;
   }
 
   private record Current(ResidencyStay stay, Clearance clearance) {}
@@ -123,10 +157,12 @@ public class ManageClearanceHandler {
    * of C-10 v1 §5 and constitution §V (FC-2, record 31): {@code user_account} and {@code student}
    * at their own tier, the per-student key, the stays, the clearances, Finance's billing guard,
    * then the reference, captured after the guard (R-3), and only then Finance's answer.
+   *
+   * @return whether the student has a clearance
    */
-  private void evaluate(UUID student, UUID financeEvent) {
+  private boolean evaluate(UUID student, UUID financeEvent) {
     if (reads.staysWithClearanceOf(student).isEmpty()) {
-      return; // A clearance opened after this read is picked up by the sweep.
+      return false; // A clearance opened after this read is picked up by the sweep.
     }
     locks.acquireStudent(student);
     List<Current> current = new ArrayList<>();
@@ -145,6 +181,7 @@ public class ManageClearanceHandler {
         review(one, reference, now, financeEvent);
       }
     }
+    return true;
   }
 
   private void finalizeIfReady(Current current, BalanceReference reference, Instant now) {
