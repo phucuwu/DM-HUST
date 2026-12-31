@@ -70,8 +70,10 @@ class CiWorkflowTest {
 
   @Test
   @Tag("AC-S1-F01-001-02")
-  void verifyJobRunsTheFullBuild() throws Exception {
-    assertThat(steps("verify"))
+  void mavenRunsInParallelWithImageSmoke() throws Exception {
+    assertThat(job("backend-tests")).doesNotContainKey("needs");
+    assertThat(job("verify")).containsEntry("name", "backend-verify");
+    assertThat(steps("backend-tests"))
         .anySatisfy(s -> assertThat(String.valueOf(s.get("run"))).contains("./mvnw -B verify"));
   }
 
@@ -117,8 +119,8 @@ class CiWorkflowTest {
         indexOfRun(
             steps, "./mvnw -B -Dmaven.test.skip=true package", "test -s target/dms-backend-*.jar");
     assertThat(packaging)
-        .as("packaging follows the full build")
-        .isGreaterThan(indexOfRun(steps, "./mvnw -B verify"));
+        .as("packaging follows strict evidence")
+        .isGreaterThan(indexOfRun(steps, "trace.py evidence"));
     assertThat(steps.get(packaging).get("if"))
         .as("packaging uses the default success condition")
         .isNull();
@@ -139,13 +141,18 @@ class CiWorkflowTest {
   void strictTraceabilityGateRunsAfterTestsAndBeforePackaging() throws Exception {
     // Constitution G8: the gate is `validate --strict` and `evidence --strict`.
     assertThat(job("verify"))
-        .containsEntry("needs", "image-smoke")
+        .containsEntry("needs", List.of("backend-tests", "image-smoke"))
         .containsEntry("if", "${{ !cancelled() }}");
     List<Map<String, Object>> steps = steps("verify");
-    int build = indexOfRun(steps, "./mvnw -B verify");
+    List<Map<String, Object>> tests = steps("backend-tests");
+    int build = indexOfRun(tests, "./mvnw -B verify");
+    assertThat(indexOfRun(tests, "junit_output.py", "$GITHUB_OUTPUT")).isGreaterThan(build);
     int restore =
         indexOfRun(
             steps,
+            "MAVEN_RESULT",
+            "SUREFIRE_JUNIT:?",
+            "FAILSAFE_JUNIT:?",
             "IMAGE_SMOKE_RESULT",
             "exit 1",
             "base64 --decode",
@@ -160,9 +167,14 @@ class CiWorkflowTest {
             "backend/target/failsafe-reports");
     int jar = indexOfRun(steps, "./mvnw -B -Dmaven.test.skip=true package");
     assertThat(build).as("build step").isGreaterThanOrEqualTo(0);
-    assertThat(restore)
-        .as("restore the smoke report after Maven verification")
-        .isGreaterThan(build);
+    assertThat(restore).as("restore both jobs' reports").isGreaterThanOrEqualTo(0);
+    assertThat(String.valueOf(steps.get(restore).get("env")))
+        .contains(
+            "needs.backend-tests.result",
+            "needs.image-smoke.result",
+            "needs.backend-tests.outputs.surefire",
+            "needs.backend-tests.outputs.failsafe",
+            "needs.image-smoke.outputs.junit");
     assertThat(validate).as("strict validate step").isGreaterThan(restore);
     assertThat(evidence).as("strict evidence step").isGreaterThan(validate);
     assertThat(jar).as("JAR packaging comes after the gate").isGreaterThan(evidence);

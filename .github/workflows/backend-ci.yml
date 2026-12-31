@@ -18,10 +18,10 @@ permissions:
   contents: read
 
 jobs:
-  verify:
-    name: backend-verify
-    needs: image-smoke
-    if: ${{ !cancelled() }}
+  backend-tests:
+    outputs:
+      surefire: ${{ steps.junit.outputs.surefire }}
+      failsafe: ${{ steps.junit.outputs.failsafe }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -81,16 +81,47 @@ jobs:
           severity: "CRITICAL,HIGH"
           ignore-unfixed: true
           exit-code: "1"
-      - name: Restore the image smoke test report
+      - name: Pass Maven JUnit suites to verification
+        id: junit
+        working-directory: .
+        run: |
+          python3 -m unittest tools.ci.test_junit_output
+          cd backend
+          python3 ../tools/ci/junit_output.py >> "$GITHUB_OUTPUT"
+
+  verify:
+    name: backend-verify
+    needs: [backend-tests, image-smoke]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Restore all JUnit reports
         shell: bash
         env:
+          MAVEN_RESULT: ${{ needs.backend-tests.result }}
+          SUREFIRE_JUNIT: ${{ needs.backend-tests.outputs.surefire }}
+          FAILSAFE_JUNIT: ${{ needs.backend-tests.outputs.failsafe }}
           IMAGE_SMOKE_RESULT: ${{ needs.image-smoke.result }}
           IMAGE_JUNIT: ${{ needs.image-smoke.outputs.junit }}
         run: |
-          if [[ "$IMAGE_SMOKE_RESULT" != success ]]; then
-            echo "::error::Image smoke verification did not pass."
+          if [[ "$MAVEN_RESULT" != success || "$IMAGE_SMOKE_RESULT" != success ]]; then
+            echo "::error::Maven or image smoke verification did not pass."
             exit 1
           fi
+          mkdir -p target/{surefire,failsafe}-reports
+          printf '%s' "${SUREFIRE_JUNIT:?}" | base64 --decode | gzip --decompress > target/surefire-reports/TEST-unit.xml
+          printf '%s' "${FAILSAFE_JUNIT:?}" | base64 --decode | gzip --decompress > target/failsafe-reports/TEST-integration.xml
           test -n "$IMAGE_JUNIT"
           printf '%s' "$IMAGE_JUNIT" | base64 --decode | gzip --decompress > target/failsafe-reports/TEST-vn.edu.hust.dmhust.platform.ContainerImageIT.xml
       # The checker gates every PR, so its own tests run first.
