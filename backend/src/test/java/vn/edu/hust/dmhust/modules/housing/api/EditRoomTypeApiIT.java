@@ -81,7 +81,7 @@ class EditRoomTypeApiIT extends HousingWebIT {
       assertThat(refused.status()).isEqualTo(400);
       assertThat(refused.detailFields()).containsExactly(field);
       assertThat(refused.detailCodes()).containsExactly("FIELD_NOT_EDITABLE");
-      assertThat(refused.body().toString()).contains("capacity-versions", "rent scheduling");
+      assertThat(refused.body().toString()).contains("capacity-versions", "rent-changes");
     }
     assertThat(
             count("SELECT count(*) FROM room_type_capacity_version WHERE room_type_id = ?", type))
