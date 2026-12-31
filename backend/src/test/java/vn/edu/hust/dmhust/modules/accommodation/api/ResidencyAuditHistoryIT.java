@@ -2,6 +2,7 @@ package vn.edu.hust.dmhust.modules.accommodation.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -11,6 +12,7 @@ import org.springframework.http.HttpMethod;
 import tools.jackson.databind.JsonNode;
 import vn.edu.hust.dmhust.modules.accommodation.support.ResidencyIT;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
+import vn.edu.hust.dmhust.support.IdentityFixtures;
 import vn.edu.hust.dmhust.support.TestSessions.Session;
 
 /**
@@ -111,6 +113,37 @@ class ResidencyAuditHistoryIT extends ResidencyIT {
     assertThat(targets(history(memberOf(building), filter))).containsExactly(move);
     assertThat(targets(history(memberOf(elsewhere), filter))).containsExactly(move);
     assertThat(targets(history(memberOf(fixtures.housing().building(5)), filter))).isEmpty();
+  }
+
+  /** The notice of a move names its residency event; the link rechecks the student's access. */
+  @Test
+  @Tag("AC-S2-F17-002-04")
+  @Tag("BR-AUTH-04")
+  void theLinkOfAMoveShowsOnlyTheStudentsOwnAssignment() throws Exception {
+    Session owner = students.approved("move-link");
+    Session other = students.approved("move-link-other");
+    Instant signedInAt = clock.instant();
+    UUID source = allocated(room, owner.accountId(), FEB_1, JUN_30);
+    clock.set(ARRIVAL);
+    checkIn(source, null);
+    UUID created = transfer(source, far, null).created().assignment().id();
+    clock.set(signedInAt);
+    String link = "/api/me/residency-events/%s/room-assignment";
+    String path = link.formatted(event(created, "TRANSFERRED_IN"));
+
+    Response own = call(HttpMethod.GET, path, owner, null);
+    assertThat(own.status()).as("%s", own.body()).isEqualTo(200);
+    assertThat(own.data().get("id").asText()).isEqualTo(created.toString());
+
+    Response foreign = call(HttpMethod.GET, path, other, null);
+    Response missing = call(HttpMethod.GET, link.formatted(UUID.randomUUID()), other, null);
+    assertThat(foreign.status()).isEqualTo(404);
+    assertThat(foreign.body()).isEqualTo(missing.body());
+    assertThat(call(HttpMethod.GET, path, memberOf(building), null).status()).isEqualTo(403);
+    assertThat(call(HttpMethod.GET, path, null, null).status()).isEqualTo(401);
+
+    new IdentityFixtures(jdbc).deactivate(owner.accountId());
+    assertThat(call(HttpMethod.GET, path, owner, null).status()).isEqualTo(401);
   }
 
   @Test

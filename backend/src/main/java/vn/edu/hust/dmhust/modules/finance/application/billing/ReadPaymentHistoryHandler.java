@@ -230,6 +230,24 @@ public final class ReadPaymentHistoryHandler {
     }
   }
 
+  /**
+   * The invoice of the caller's own adjustment; another student's is not found, as a missing one.
+   */
+  // TRACE: US-S2-F17-002 AC-S2-F17-002-04 BR-AUTH-04
+  public UUID readAdjustmentInvoice(UUID adjustmentId) {
+    try {
+      return Objects.requireNonNull(
+          detailTransaction.execute(status ->
+              history
+                  .findOwnedAdjustmentInvoice(adjustmentId, requireOwner())
+                  .orElseThrow(() ->
+                      DomainException.notFound(
+                          "PAYMENT_RESOURCE_NOT_FOUND", "Resource not found."))));
+    } catch (DataAccessResourceFailureException | QueryTimeoutException failure) {
+      throw new BalanceUnavailableException(failure);
+    }
+  }
+
   private UUID requireOwner() {
     permissions.require(Operation.STUDENT_PAYMENT_OWN_READ);
     var owner =

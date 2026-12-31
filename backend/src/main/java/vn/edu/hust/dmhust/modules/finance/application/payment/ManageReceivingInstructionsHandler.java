@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.ObjectMapper;
+import vn.edu.hust.dmhust.modules.finance.application.audit.FinanceAudit;
 import vn.edu.hust.dmhust.modules.finance.application.authorization.FinanceActorGuard;
 import vn.edu.hust.dmhust.modules.finance.domain.FinanceRequest;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.ReceivingInstructionWriteRepository;
@@ -133,12 +134,13 @@ public final class ManageReceivingInstructionsHandler {
           var saved = append.apply(input, actor, now);
           audit.record(
               AuditEntry.byUser(
-                  actor,
-                  "RECEIVING_INSTRUCTIONS_CHANGED",
-                  "FINANCE_RECEIVING_INSTRUCTIONS",
-                  saved.id().toString(),
-                  current == null ? Map.of() : Map.of("id", current.id()),
-                  Map.of("id", saved.id(), "effectiveFrom", effectiveFrom.toString())));
+                      actor,
+                      "RECEIVING_INSTRUCTIONS_CHANGED",
+                      "FINANCE_RECEIVING_INSTRUCTIONS",
+                      saved.id().toString(),
+                      current == null ? Map.of() : Map.of("id", current.id()),
+                      Map.of("id", saved.id(), "effectiveFrom", effectiveFrom.toString()))
+                  .withContext(FinanceAudit.STAFF_CONTEXT));
           requests.complete(request, encodeVersion.apply(saved));
           return saved;
         }));

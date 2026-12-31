@@ -293,14 +293,13 @@ public final class ManageReceiptHandler {
               result.postedAt()));
       if (observation != null)
         resolveObservation.apply(observation.id(), candidate.receiptId(), actor, result.postedAt());
-      audit.record(
-          AuditEntry.byUser(
-              actor,
-              "PAYMENT_CLAIM_CONFIRMED",
-              "PAYMENT_CLAIM",
-              claimId.toString(),
-              Map.of("status", "PENDING"),
-              Map.of("status", "CONFIRMED", "actionId", action)));
+      record(
+          actor,
+          "PAYMENT_CLAIM_CONFIRMED",
+          "PAYMENT_CLAIM",
+          claimId.toString(),
+          Map.of("status", "PENDING"),
+          Map.of("status", "CONFIRMED", "actionId", action));
       var decision = new Decision(confirmed, action, candidate.receiptId());
       requests.complete(request, writer.writeValueAsString(decision));
       return decision;
@@ -384,14 +383,13 @@ public final class ManageReceiptHandler {
               proof,
               actor,
               at);
-      audit.record(
-          AuditEntry.byUser(
-              actor,
-              "RECEIPT_EXCEPTION_OPENED",
-              "RECEIPT_EXCEPTION",
-              observation.id().toString(),
-              Map.of(),
-              Map.of("kind", observation.kind())));
+      record(
+          actor,
+          "RECEIPT_EXCEPTION_OPENED",
+          "RECEIPT_EXCEPTION",
+          observation.id().toString(),
+          Map.of(),
+          Map.of("kind", observation.kind()));
       var response = view(observation);
       requests.complete(key, writer.writeValueAsString(response));
       return response;
@@ -521,5 +519,17 @@ public final class ManageReceiptHandler {
 
   private static DomainException hidden() {
     return DomainException.notFound("PAYMENT_RESOURCE_NOT_FOUND", "Resource not found.");
+  }
+
+  private void record(
+      UUID actor,
+      String event,
+      String type,
+      String id,
+      Map<String, Object> before,
+      Map<String, Object> after) {
+    audit.record(
+        AuditEntry.byUser(actor, event, type, id, before, after)
+            .withContext(FinanceAudit.STAFF_CONTEXT));
   }
 }

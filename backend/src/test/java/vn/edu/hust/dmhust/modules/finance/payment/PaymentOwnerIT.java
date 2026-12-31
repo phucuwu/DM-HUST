@@ -570,6 +570,35 @@ class PaymentOwnerIT {
         actionInvoicesPath(reverse, "reversalPostingId"), second, sameOwner, "REVERSED");
   }
 
+  /** The notice of a posted adjustment names the adjustment; its link rechecks the owner. */
+  @Test
+  @Tag("AC-S2-F17-002-04")
+  @Tag("BR-AUTH-04")
+  void anAdjustmentLinkLeadsOnlyItsOwnerToTheInvoice() throws Exception {
+    var owner = approvedStudent("f17-adjustment-owner", "STUDYING");
+    var foreign = approvedStudent("f17-adjustment-other", "STUDYING");
+    UUID invoice = issue(owner, LocalDate.of(2026, 11, 1), 100);
+    var adjustment = adjustHistoryInvoice(owner.accountId(), invoice, LocalDate.of(2026, 11, 1));
+    String link = "/api/me/adjustments/%s/invoice";
+    String path = link.formatted(adjustment.id());
+
+    var target = data(read(path, owner), 200);
+    assertThat(target.propertyNames()).containsExactly("invoiceId");
+    assertThat(target.path("invoiceId").asText()).isEqualTo(invoice.toString());
+
+    var denied = read(path, foreign);
+    var missing = read(link.formatted(UUID.randomUUID()), foreign);
+    assertThat(denied.getStatus()).isEqualTo(404);
+    assertThat(denied.getContentAsString()).isEqualTo(missing.getContentAsString());
+    assertThat(read(path, sessions.staff("f17-adjustment-staff", RoleCode.FINANCE_STAFF)))
+        .extracting(MockHttpServletResponse::getStatus)
+        .isEqualTo(403);
+    assertThat(read(path, null).getStatus()).isEqualTo(401);
+
+    new IdentityFixtures(jdbc).deactivate(owner.accountId());
+    assertThat(read(path, owner).getStatus()).isEqualTo(401);
+  }
+
   private JsonNode correctHistoryPosting(
       TestSessions.Session reviewer, String active, Map<String, Object> fields) throws Exception {
     var body = new java.util.HashMap<>(fields);

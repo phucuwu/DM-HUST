@@ -57,6 +57,7 @@ class ContractConformanceIT extends PostgresIT {
           "/api/allocation-queue",
           // S2-F14: specs/014-s2-allocation-residency/contracts/accommodation-api.yaml
           "/api/me/room-assignments",
+          "/api/me/residency-events",
           "/api/me/cancellation-requests",
           "/api/allocation-candidates",
           "/api/room-assignments",
@@ -110,6 +111,7 @@ class ContractConformanceIT extends PostgresIT {
                     && !path.equals("/api/me/invoices")
                     && !path.equals("/api/me/invoices/{id}")
                     && !path.equals("/api/me/payment-actions/{actionId}/invoices")
+                    && !path.equals("/api/me/adjustments/{adjustmentId}/invoice")
                     && !path.equals("/api/me/invoices/{id}/payment-claims")
                     && !path.equals("/api/me/payment-claims/{id}/withdraw")
                     && !path.equals("/api/me/payment-claims/{id}/evidence")

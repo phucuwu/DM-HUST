@@ -105,16 +105,13 @@ A gap (P-08) is shown when the searched record has an outcome of a declared kind
 | `CHARGE_ADJUSTED` | `FINANCE` | `CHARGE_ADJUSTED` | §2.3; record 29 AU-7 (target `ADJUSTMENT` / adjustment id = the outcome's record) |
 | `PAYMENT_CLAIM_CONFIRMED` | `FINANCE` | `PAYMENT_POSTED` | record 29 P-5/AU-8; C's `ManageReceiptPostingHandler` (target `PAYMENT_ACTION` / F16 action id = the outcome's record); S2-F15 receipt-posting-handoff-v1 §7 |
 | `PAYMENT_POSTING_CORRECTED` | `FINANCE` | `PAYMENT_POSTING_CORRECTED` | as above |
+| `PAYMENT_CLAIM_REJECTED` | `FINANCE` | `PAYMENT_CLAIM_REJECTED` | `ManagePaymentClaimRejectionHandler` (target `PAYMENT_CLAIM` / claim id = the outcome's record). Entries written before 2026-12-31 have no domain, so an older rejection shows a gap |
 
 No other kind is declared, so no other kind makes a gap (§4).
 
 ## 4 Outcomes with no audit event type (the gaps P-08 cannot yet mark)
 
-These outcome kinds have no entry that the audit history can find. Until their owner writes one, 2.08 has nothing to compare and marks no gap for them; their history can look complete when it is not.
-
-| Outcome kind | Owner | Required by | Feed on `main` | Audit entry on `main` |
-| --- | --- | --- | --- | --- |
-| `PAYMENT_CLAIM_REJECTED` | C-F16 (2.07) | as above | delivered | `PAYMENT_CLAIM_REJECTED` on `PAYMENT_CLAIM` / claim id, but without the `FINANCE` domain, so no search returns it; the kind is not declared in §3 |
+None. `PAYMENT_CLAIM_REJECTED`, the last one, moved to §3 on 2026-12-31.
 
 Update of 2026-12-30: D's four kinds left this table; they are declared in §3 (`ROOM_TRANSFERRED` after record 34 G-5).
 

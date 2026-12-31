@@ -24638,7 +24638,7 @@
       "story_id": "US-S2-F17-002",
       "kind": "security",
       "given_when_then": "Given a notice whose link points to a record, when the student opens the link, then DMS checks again that the account is Active and that the student may see that record now. If not, the student gets a generic result that discloses no detail of the record, and the notice itself is unchanged.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
@@ -24653,7 +24653,7 @@
           "locator": "| A student opens another student's record through a notice link. |"
         }
       ],
-      "notes": "Proven for INVOICE, PAYMENT_ACTION and PAYMENT_CLAIM: another student gets the same 404 as for a missing record, a deactivated account gets 401 on the notice and on the record, and the stored notice does not change (ReceiptVerificationIT#financeLinksRecheckTheOwnerAndTheAccountAndLeaveTheNoticeUnchanged). B's /api/me/applications and D's /api/me/room-assignments and cancellation-request endpoints recheck their own records (research R-04). Open: (1) ADJUSTMENT has no student endpoint that takes the adjustment id, so the student's access to that record is not rechecked; the adjustment is only listed inside the student's own invoice. (2) RESIDENCY_EVENT (record 34) has none either: the frontend opens the student's own room page, whose list /api/me/room-assignments is limited to the signed-in student, but nothing checks the event the notice names."
+      "notes": "Every link target has a student endpoint that rechecks the record's owner and the account: another student gets the same 404 as for a missing record, a deactivated account gets 401, and the stored notice does not change. INVOICE, PAYMENT_ACTION, PAYMENT_CLAIM: ReceiptVerificationIT. ADJUSTMENT: GET /api/me/adjustments/{adjustmentId}/invoice (PaymentOwnerIT). RESIDENCY_EVENT (record 34): GET /api/me/residency-events/{eventId}/room-assignment (ResidencyAuditHistoryIT). B's applications and D's assignments and cancellation requests recheck their own records (research R-04)."
     },
     {
       "id": "AC-S2-F17-010-01",
@@ -24792,12 +24792,12 @@
       "story_id": "US-S2-F17-008",
       "kind": "negative",
       "given_when_then": "Given a record whose expected history entry is unavailable, when its history is reviewed, then the review marks the gap instead of showing an apparently complete history.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
       "design_findings": [],
-      "notes": "Proposal P-08 (T043), catalog contracts/audit-event-catalog.md, delegated by record 22 X-6. Declared: B's three kinds, C's four, and D's four; a move's notice links to its RESIDENCY_EVENT, the target of D's ROOM_TRANSFERRED entry (record 34 (backend/docs/reviews/sprint2/34-approval-record-s2-f17.md), G-5). Real entries leave no gap and a missing one is marked (AccommodationOutcomeFeedIT, AuditHistoryIT). Open: PAYMENT_CLAIM_REJECTED. Its producer is on main and writes an entry on PAYMENT_CLAIM / claim id, but (1) ManagePaymentClaimRejectionHandler records it without the FINANCE domain, so the Finance history of the claim is empty, and (2) AuditDeclarations does not declare the kind, so no gap is marked. The history of a rejected claim therefore looks complete when it is not. Both need a code change.",
+      "notes": "Proposal P-08 (T043), catalog contracts/audit-event-catalog.md, delegated by record 22 X-6. Every producer outcome kind is declared; a move's notice links to its RESIDENCY_EVENT (record 34 (backend/docs/reviews/sprint2/34-approval-record-s2-f17.md), G-5). Real entries leave no gap and a missing one is marked (AccommodationOutcomeFeedIT, AuditHistoryIT, ReceiptVerificationIT). Payment entries written before 2026-12-31 carry no FINANCE domain, so an earlier rejection shows a gap.",
       "source_refs": [
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
@@ -48346,6 +48346,50 @@
         "AC-S3-F19-003-06"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-906",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/StudentAdjustmentController.java",
+      "symbol": "StudentAdjustmentController#readMyAdjustmentInvoice",
+      "ac_ids": [
+        "AC-S2-F17-002-04"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "CODE-S2-F17-907",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadPaymentHistoryHandler.java",
+      "symbol": "ReadPaymentHistoryHandler#readAdjustmentInvoice",
+      "ac_ids": [
+        "AC-S2-F17-002-04"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "CODE-S2-F17-908",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/api/MeResidencyEventController.java",
+      "symbol": "MeResidencyEventController#read",
+      "ac_ids": [
+        "AC-S2-F17-002-04"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "CODE-S2-F17-909",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/roomassignment/ReadRoomAssignmentHandler.java",
+      "symbol": "ReadRoomAssignmentHandler#readOwnByEvent",
+      "ac_ids": [
+        "AC-S2-F17-002-04"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
     }
   ],
   "test_links": [
@@ -70031,6 +70075,51 @@
       "method": "financeLinksRecheckTheOwnerAndTheAccountAndLeaveTheNoticeUnchanged",
       "ac_ids": [
         "AC-S2-F17-002-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-002-902",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/payment/PaymentOwnerIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.payment.PaymentOwnerIT",
+      "method": "anAdjustmentLinkLeadsOnlyItsOwnerToTheInvoice",
+      "ac_ids": [
+        "AC-S2-F17-002-04"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "TC-S2-F17-002-903",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/api/ResidencyAuditHistoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.api.ResidencyAuditHistoryIT",
+      "method": "theLinkOfAMoveShowsOnlyTheStudentsOwnAssignment",
+      "ac_ids": [
+        "AC-S2-F17-002-04"
+      ],
+      "br_ids": [
+        "BR-AUTH-04"
+      ]
+    },
+    {
+      "id": "TC-S2-F17-008-903",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/payment/ReceiptVerificationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.payment.ReceiptVerificationIT",
+      "method": "paymentCommandsAppearInTheFinanceHistoryWithoutAGap",
+      "ac_ids": [
+        "AC-S2-F17-008-01",
+        "AC-S2-F17-008-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-904",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/AuditHistoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.AuditHistoryIT",
+      "method": "aRejectedClaimIsAGapUntilItsEntryExists",
+      "ac_ids": [
+        "AC-S2-F17-008-06"
       ],
       "br_ids": []
     }

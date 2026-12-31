@@ -3,7 +3,7 @@ import type { NoticeTarget, NoticeTeam, Role } from '../../api/types'
 import { messageFor, notices, pages, text } from '../../shared/messages'
 import { paths } from '../auth/permissions'
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 // The page of a notice's record, or null when the record has no page.
 export function noticeTarget({ recordType, recordRef }: NoticeTarget): string | null {

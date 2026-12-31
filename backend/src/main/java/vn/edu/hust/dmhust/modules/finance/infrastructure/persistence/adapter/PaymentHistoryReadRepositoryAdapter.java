@@ -3,6 +3,7 @@ package vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter;
 import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcOperations;
@@ -60,6 +61,22 @@ public class PaymentHistoryReadRepositoryAdapter implements PaymentHistoryReadRe
             new InvoiceEffect(
                 row.getObject("invoice_id", UUID.class),
                 "REVERSAL".equals(row.getString("kind")) ? Effect.REVERSED : Effect.CREDITED));
+  }
+
+  @Override
+  public Optional<UUID> findOwnedAdjustmentInvoice(UUID adjustmentId, UUID owner) {
+    return jdbc
+        .queryForList(
+            """
+            SELECT a.invoice_id FROM finance_adjustment a
+            JOIN finance_invoice i ON i.id=a.invoice_id
+            JOIN finance_month_result m ON m.id=i.month_result_id
+            WHERE a.id=:adjustment AND m.student_account_id=:owner
+            """,
+            new MapSqlParameterSource("adjustment", adjustmentId).addValue("owner", owner),
+            UUID.class)
+        .stream()
+        .findFirst();
   }
 
   private List<Adjustment> adjustments(MapSqlParameterSource scope) {

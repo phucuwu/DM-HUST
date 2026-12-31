@@ -70,6 +70,16 @@ public final class FinanceAudit {
    */
   public static final String PAYMENT_POSTING_CORRECTED = "PAYMENT_POSTING_CORRECTED";
 
+  /**
+   * The context of an entry a Finance Staff command of S2-F16 writes; the history filters on it.
+   */
+  // TRACE: US-S2-F17-008 AC-S2-F17-008-06
+  public static final AuditContext STAFF_CONTEXT = new AuditContext(DOMAIN, ROLE, null, null);
+
+  /** The context of an entry a student's own claim command writes. */
+  public static final AuditContext STUDENT_CONTEXT =
+      new AuditContext(DOMAIN, RoleCode.STUDENT.name(), null, null);
+
   /** Every Finance event type of the agreed catalog. */
   public static final Set<String> EVENT_TYPES =
       Set.of(
