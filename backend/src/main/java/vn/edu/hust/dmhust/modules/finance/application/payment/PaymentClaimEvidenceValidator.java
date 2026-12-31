@@ -14,6 +14,7 @@ import org.apache.pdfbox.pdfparser.PDFParser;
 public final class PaymentClaimEvidenceValidator {
   public static final int MAX_BYTES = 5_242_880;
   private static final long MAX_IMAGE_PIXELS = 20_000_000L;
+  private static final int IMAGE_SAMPLES = 64;
   private static final byte[] JPEG_SIGNATURE = {(byte) 0xff, (byte) 0xd8, (byte) 0xff};
   private static final byte[] PNG_SIGNATURE = {(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1a, '\n'};
   private static final byte[] PDF_SIGNATURE = {'%', 'P', 'D', 'F', '-'};
@@ -109,14 +110,25 @@ public final class PaymentClaimEvidenceValidator {
       int width = reader.getWidth(0);
       int height = reader.getHeight(0);
       // A small compressed receipt may expand dramatically during decoding.
-      if (width <= 0
-          || height <= 0
-          || (long) width * height > MAX_IMAGE_PIXELS
-          || reader.read(0) == null) {
+      if (width <= 0 || height <= 0 || (long) width * height > MAX_IMAGE_PIXELS) {
+        throw new Rejected(Reason.INVALID_CONTENT);
+      }
+      // The reader still decodes every row, but keeps fewer than 128 x 128 sampled pixels.
+      var sampled = reader.getDefaultReadParam();
+      sampled.setSourceSubsampling(samplingStep(width), samplingStep(height), 0, 0);
+      if (reader.read(0, sampled) == null) {
         throw new Rejected(Reason.INVALID_CONTENT);
       }
     } finally {
       reader.dispose();
     }
+  }
+
+  /**
+   * The step is always odd. The columns of an interlaced PNG pass are 1, 2, 4 or 8 pixels apart. An
+   * even step can miss all columns of a pass, and the reader then skips its rows without checking.
+   */
+  private static int samplingStep(int length) {
+    return (length / IMAGE_SAMPLES) | 1;
   }
 }
