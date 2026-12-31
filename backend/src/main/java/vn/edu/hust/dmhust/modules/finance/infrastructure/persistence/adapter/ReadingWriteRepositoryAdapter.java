@@ -1,6 +1,9 @@
 package vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.adapter;
 
+import java.math.BigDecimal;
 import java.sql.Timestamp;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.*;
 import java.util.stream.Collectors;
 import org.springframework.jdbc.core.namedparam.*;
@@ -104,50 +107,108 @@ public class ReadingWriteRepositoryAdapter implements ReadingWriteRepository {
     var meters = input.stream().map(r -> r.reading().meterId()).collect(Collectors.toSet());
     var locked = MeterWriteRepositoryAdapter.lockRows(jdbc, meters);
     if (!meters.equals(Set.copyOf(locked))) throw new IllegalArgumentException("Missing meter");
-    var result = new ArrayList<UUID>();
-    for (var accepted : input) result.add(insert(accepted));
+    var result = new ArrayList<UUID>(input.size());
+    for (int start = 0; start < input.size(); start += CHUNK_SIZE) {
+      insertChunk(input.subList(start, Math.min(start + CHUNK_SIZE, input.size())), result);
+    }
     return List.copyOf(result);
   }
 
-  private UUID insert(AcceptedReading accepted) {
-    var reading = accepted.reading();
-    var p =
-        new MapSqlParameterSource("meter", reading.meterId())
-            .addValue("observed", Timestamp.from(reading.observedAt()))
-            .addValue("value", reading.value())
-            .addValue("unit", reading.unit());
-    var old =
-        jdbc.query(
-            """
-            SELECT id,register_value,unit FROM finance_reading WHERE meter_id=:meter AND observed_at=:observed
-            """,
-            p,
-            (rs, n) -> {
-              if (rs.getBigDecimal("register_value").compareTo(reading.value()) != 0
-                  || !rs.getString("unit").equals(reading.unit()))
-                throw new IllegalArgumentException("Conflicting accepted reading");
-              return rs.getObject("id", UUID.class);
-            });
-    if (!old.isEmpty()) return old.getFirst();
-    var id = UUID.randomUUID();
-    p.addValue("id", id)
-        .addValue("revisionId", UUID.randomUUID())
-        .addValue("evidence", accepted.evidenceId())
-        .addValue("actor", accepted.actorId())
-        .addValue("import", accepted.importId())
-        .addValue("accepted", Timestamp.from(accepted.acceptedAt()));
+  private static final int CHUNK_SIZE = 500;
+
+  private record Observation(UUID meter, Instant observed) {}
+
+  private record Canonical(UUID id, BigDecimal value, String unit) {}
+
+  private void insertChunk(List<AcceptedReading> chunk, List<UUID> result) {
+    var keys =
+        chunk.stream()
+            .map(AcceptedReading::reading)
+            .map(r -> new Object[] {r.meterId(), r.observedAt().atOffset(ZoneOffset.UTC)})
+            .toList();
+    // The caller holds all meter locks. This query sees earlier chunks in the same transaction.
+    // The unique observation index guarantees at most one match. LATERAL with LIMIT 1
+    // keeps each probe on both columns even when all 500 keys share a meter.
+    var known = new HashMap<Observation, Canonical>();
+    jdbc.query(
+        """
+        SELECT meter_id,observed_at,id,register_value,unit
+        FROM (VALUES :keys) AS requested(meter_id,observed_at)
+        CROSS JOIN LATERAL (
+          SELECT id,register_value,unit FROM finance_reading r
+          WHERE r.meter_id=requested.meter_id AND r.observed_at=requested.observed_at
+          LIMIT 1
+        ) AS matched
+        """,
+        new MapSqlParameterSource("keys", keys),
+        rs -> {
+          var key =
+              new Observation(
+                  rs.getObject("meter_id", UUID.class), rs.getTimestamp("observed_at").toInstant());
+          known.put(
+              key,
+              new Canonical(
+                  rs.getObject("id", UUID.class),
+                  rs.getBigDecimal("register_value"),
+                  rs.getString("unit")));
+        });
+
+    var rows = new ArrayList<Object[]>();
+    var revisions = new ArrayList<Object[]>();
+    for (var accepted : chunk) {
+      var reading = accepted.reading();
+      var key = new Observation(reading.meterId(), reading.observedAt());
+      var existing = known.get(key);
+      if (existing != null) {
+        if (existing.value().compareTo(reading.value()) != 0
+            || !existing.unit().equals(reading.unit()))
+          throw new IllegalArgumentException("Conflicting accepted reading");
+        result.add(existing.id());
+        continue;
+      }
+
+      var id = UUID.randomUUID();
+      var revision = UUID.randomUUID();
+      var observed = Timestamp.from(reading.observedAt());
+      var at = Timestamp.from(accepted.acceptedAt());
+      known.put(key, new Canonical(id, reading.value(), reading.unit()));
+      result.add(id);
+      rows.add(
+          new Object[] {
+            id,
+            reading.meterId(),
+            observed,
+            revision,
+            at,
+            reading.unit(),
+            reading.value(),
+            1,
+            accepted.importId()
+          });
+      revisions.add(
+          new Object[] {
+            revision,
+            id,
+            1,
+            reading.value(),
+            observed,
+            accepted.evidenceId(),
+            at,
+            accepted.actorId()
+          });
+    }
+    if (rows.isEmpty()) return;
     jdbc.update(
         """
         INSERT INTO finance_reading(id,meter_id,observed_at,current_revision,accepted_at,unit,register_value,source_revision,import_id)
-        VALUES (:id,:meter,:observed,:revisionId,:accepted,:unit,:value,1,:import)
+        VALUES :rows
         """,
-        p);
+        new MapSqlParameterSource("rows", rows));
     jdbc.update(
         """
         INSERT INTO finance_reading_revision(id,reading_id,revision,register_value,observed_at,evidence_reference,recorded_at,actor_id)
-        VALUES (:revisionId,:id,1,:value,:observed,:evidence,:accepted,:actor)
+        VALUES :rows
         """,
-        p);
-    return id;
+        new MapSqlParameterSource("rows", revisions));
   }
 }

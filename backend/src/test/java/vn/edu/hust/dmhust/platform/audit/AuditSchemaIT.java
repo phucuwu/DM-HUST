@@ -84,11 +84,17 @@ class AuditSchemaIT extends PostgresIT {
                 + " AND indexname <> 'pk_audit_event'",
             String.class);
     assertThat(definitions)
-        .hasSize(4)
+        .hasSize(6)
         .anyMatch(d -> d.endsWith("(target_type, target_id, occurred_at)"))
         .anyMatch(d -> d.endsWith("(target_type, target_id, event_type, outcome, occurred_at)"))
         .anyMatch(d -> d.endsWith("(actor_account_id, occurred_at)"))
-        .anyMatch(d -> d.endsWith("(domain, occurred_at DESC)"));
+        .anyMatch(d -> d.endsWith("(domain, occurred_at DESC)"))
+        .anyMatch(d ->
+            d.contains("ix_audit_event_corrects")
+                && d.contains("(corrects_event_id, domain, occurred_at DESC, id DESC)"))
+        .anyMatch(d ->
+            d.contains("ix_audit_event_domain_success")
+                && d.contains("(domain, occurred_at DESC, id DESC)"));
   }
 
   @Test

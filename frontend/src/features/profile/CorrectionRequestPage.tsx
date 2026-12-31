@@ -11,7 +11,7 @@ import { Notice, SubmitButton, TextInput } from '../../shared/ui/form'
 import { LoadingState } from '../../shared/ui/LoadingState'
 import { emailError, serverFieldErrors, type FieldErrors } from '../auth/validation'
 import { valueText } from './valueText'
-import { ownRequestsKey, submitCorrectionRequest, useOwnRequests } from './api'
+import { correctionSubmission, submitCorrectionRequest, useOwnRequests } from './api'
 import { PageTitle } from '../../shared/ui/PageTitle'
 
 // Student ID and phone are never offered (AC-S1-F07-003-01).
@@ -53,7 +53,6 @@ function RequestForm() {
   const queryClient = useQueryClient()
   const [chosen, setChosen] = useState<CorrectableField[]>([])
   const [values, setValues] = useState<Partial<Record<CorrectableField, string>>>({})
-  const [reason, setReason] = useState('')
   const [errors, setErrors] = useState<FieldErrors<CorrectableField | 'reason' | 'fields'>>({})
   const [notice, setNotice] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -62,7 +61,7 @@ function RequestForm() {
   const toggle = (field: CorrectableField) =>
     setChosen((c) => (c.includes(field) ? c.filter((f) => f !== field) : [...c, field]))
 
-  const submit = async (event: FormEvent) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (busyRef.current) return
     const found: FieldErrors<CorrectableField | 'reason' | 'fields'> = {}
@@ -73,6 +72,7 @@ function RequestForm() {
       else if (field === 'email' && emailError(value)) found[field] = emailError(value)!
       else if (LIMITS[field] && value.length > LIMITS[field]) found[field] = pages.common.tooLong(LIMITS[field])
     }
+    const reason = String(new FormData(event.currentTarget).get('reason') ?? '')
     if (!reason.trim()) found.reason = pages.common.reasonRequired
     else if (reason.trim().length > 500) found.reason = pages.common.reasonTooLong
     setErrors(found)
@@ -81,14 +81,15 @@ function RequestForm() {
 
     busyRef.current = true
     setBusy(true)
+    const submission = correctionSubmission(queryClient)
     try {
       const changes = Object.fromEntries(chosen.map((f) => [f, (values[f] ?? '').trim()]))
-      await submitCorrectionRequest(changes, reason.trim())
-      await queryClient.invalidateQueries({ queryKey: ownRequestsKey })
+      const created = await submitCorrectionRequest(changes, reason.trim())
+      await submission.accept(created)
     } catch (cause) {
       if (isApiError(cause) && cause.code === ErrorCode.CORRECTION_REQUEST_ALREADY_OPEN) {
         setNotice(pages.correction.openExists)
-        await queryClient.invalidateQueries({ queryKey: ownRequestsKey })
+        await submission.conflict()
       } else if (isApiError(cause) && cause.code === ErrorCode.VALIDATION_FAILED) {
         setErrors(serverFieldErrors(cause.details, {}))
       } else setNotice(messageFor(isApiError(cause) ? cause.code : ErrorCode.UNKNOWN))
@@ -138,7 +139,7 @@ function RequestForm() {
         ),
       )}
 
-      <TextInput label={pages.common.reason} name="reason" value={reason} error={errors.reason} onChange={(e) => setReason(e.target.value)} />
+      <TextInput label={pages.common.reason} name="reason" error={errors.reason} />
       <div className="sm:max-w-xs">
         <SubmitButton busy={busy} busyLabel={pages.correction.sending}>
           {pages.correction.send}
@@ -165,21 +166,45 @@ export function CorrectionRequestPage() {
         ) : (
           <>
             {open ? <Notice tone="info">{pages.correction.openExists}</Notice> : <RequestForm />}
-            <div>
-              <h2 className="text-sm font-medium text-muted">{pages.correction.mine}</h2>
-              {items.length === 0 ? (
-                <p className="mt-2 text-sm text-muted">{pages.correction.none}</p>
-              ) : (
-                <ul className="mt-2 grid gap-3">
-                  {items.map((r) => (
-                    <RequestCard key={r.requestId} request={r} />
-                  ))}
-                </ul>
-              )}
-            </div>
+            <RequestHistory items={items} />
           </>
         )}
       </div>
     </section>
+  )
+}
+
+const RECENT_COUNT = 3
+
+function RequestHistory({ items }: { items: CorrectionRequest[] }) {
+  const [expanded, setExpanded] = useState(false)
+  const recent = items.filter((request, index) => index < RECENT_COUNT || request.status === 'OPEN')
+
+  return (
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-sm font-medium text-muted">{pages.correction.mine}</h2>
+        {recent.length < items.length && (
+          <button
+            type="button"
+            className="min-h-10 text-sm font-medium text-primary underline"
+            aria-expanded={expanded}
+            aria-controls="correction-history"
+            onClick={() => setExpanded(!expanded)}
+          >
+            {expanded ? pages.correction.showLess : pages.correction.showAll(items.length)}
+          </button>
+        )}
+      </div>
+      {items.length === 0 ? (
+        <p className="mt-2 text-sm text-muted">{pages.correction.none}</p>
+      ) : (
+        <ul id="correction-history" className="mt-2 grid gap-3">
+          {(expanded ? items : recent).map((request) => (
+            <RequestCard key={request.requestId} request={request} />
+          ))}
+        </ul>
+      )}
+    </div>
   )
 }

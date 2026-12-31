@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TRACE: US-S2-F17-008 AC-S2-F17-008-01
+  Partial index matching audit-history page scans (outcome = 'SUCCESS', newest first with id
+  tie-breaker), removing the incremental sort and outcome filter of ix_audit_event_domain.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="platform-013-audit-event-domain-success-index" author="dms-platform">
+    <sql>
+      CREATE INDEX ix_audit_event_domain_success
+        ON audit_event (domain, occurred_at DESC, id DESC)
+        WHERE outcome = 'SUCCESS'
+    </sql>
+    <rollback>
+      <dropIndex tableName="audit_event" indexName="ix_audit_event_domain_success"/>
+    </rollback>
+  </changeSet>
+
+</databaseChangeLog>

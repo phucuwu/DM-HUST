@@ -418,4 +418,103 @@ class InvoiceLineBasisDecoderTest {
     assertThat(retained.exactBasisJson()).isEqualTo(original);
     assertThat(retained.roundedAmount()).isZero();
   }
+
+  @Test
+  @Tag("AC-S2-F15-005-03")
+  @Tag("AC-S2-F15-008-03")
+  void multiByteUtf8ByteLengthBoundaryMatchesExactLimitWithoutOverCounting() throws Exception {
+    var refs = references();
+    int refsBytes = refs.getBytes(java.nio.charset.StandardCharsets.UTF_8).length;
+    String wrapper = "{\"version\":\"F15-LINE-CALCULATION-v0\",\"p\":\"\"}";
+    int available = 5242880 - refsBytes - wrapper.length();
+
+    // 2-byte UTF-8 ("é") right at MAX_BYTES -> reaches version check (UNSUPPORTED_FORMAT).
+    int twoByteCount = available / 2;
+    String twoBytePad = "é".repeat(twoByteCount) + (available % 2 == 1 ? "a" : "");
+    assertThat(
+            decoder.decode(
+                line(
+                    "{\"version\":\"F15-LINE-CALCULATION-v0\",\"p\":\"" + twoBytePad + "\"}",
+                    refs)))
+        .isEqualTo(
+            new InvoiceLineBasisDecoder.Unavailable(
+                InvoiceLineBasisDecoder.Problem.UNSUPPORTED_FORMAT));
+    // 2-byte UTF-8 one byte over MAX_BYTES -> INVALID_BASIS.
+    assertThat(
+            decoder.decode(
+                line(
+                    "{\"version\":\"F15-LINE-CALCULATION-v0\",\"p\":\"" + twoBytePad + "a\"}",
+                    refs)))
+        .isEqualTo(
+            new InvoiceLineBasisDecoder.Unavailable(InvoiceLineBasisDecoder.Problem.INVALID_BASIS));
+
+    // 3-byte UTF-8 ("中") right at MAX_BYTES and one byte over.
+    int threeByteCount = available / 3;
+    String threeBytePad = "中".repeat(threeByteCount) + "a".repeat(available % 3);
+    assertThat(
+            decoder.decode(
+                line(
+                    "{\"version\":\"F15-LINE-CALCULATION-v0\",\"p\":\"" + threeBytePad + "\"}",
+                    refs)))
+        .isEqualTo(
+            new InvoiceLineBasisDecoder.Unavailable(
+                InvoiceLineBasisDecoder.Problem.UNSUPPORTED_FORMAT));
+    assertThat(
+            decoder.decode(
+                line(
+                    "{\"version\":\"F15-LINE-CALCULATION-v0\",\"p\":\"" + threeBytePad + "a\"}",
+                    refs)))
+        .isEqualTo(
+            new InvoiceLineBasisDecoder.Unavailable(InvoiceLineBasisDecoder.Problem.INVALID_BASIS));
+
+    // 4-byte UTF-8 surrogate pair ("😀") right at MAX_BYTES and one byte over.
+    int fourByteCount = available / 4;
+    String fourBytePad = "😀".repeat(fourByteCount) + "a".repeat(available % 4);
+    assertThat(
+            decoder.decode(
+                line(
+                    "{\"version\":\"F15-LINE-CALCULATION-v0\",\"p\":\"" + fourBytePad + "\"}",
+                    refs)))
+        .isEqualTo(
+            new InvoiceLineBasisDecoder.Unavailable(
+                InvoiceLineBasisDecoder.Problem.UNSUPPORTED_FORMAT));
+    assertThat(
+            decoder.decode(
+                line(
+                    "{\"version\":\"F15-LINE-CALCULATION-v0\",\"p\":\"" + fourBytePad + "a\"}",
+                    refs)))
+        .isEqualTo(
+            new InvoiceLineBasisDecoder.Unavailable(InvoiceLineBasisDecoder.Problem.INVALID_BASIS));
+
+    // Lone surrogates count as 1 byte in String.getBytes(UTF_8).
+    String lonePad = "\uD800".repeat(available / 2) + "a".repeat(available - available / 2);
+    assertThat(
+            decoder.decode(
+                line("{\"version\":\"F15-LINE-CALCULATION-v0\",\"p\":\"" + lonePad + "\"}", refs)))
+        .isEqualTo(
+            new InvoiceLineBasisDecoder.Unavailable(
+                InvoiceLineBasisDecoder.Problem.UNSUPPORTED_FORMAT));
+    assertThat(
+            decoder.decode(
+                line("{\"version\":\"F15-LINE-CALCULATION-v0\",\"p\":\"" + lonePad + "a\"}", refs)))
+        .isEqualTo(
+            new InvoiceLineBasisDecoder.Unavailable(InvoiceLineBasisDecoder.Problem.INVALID_BASIS));
+  }
+
+  @Test
+  @Tag("AC-S2-F15-005-03")
+  @Tag("AC-S2-F15-008-03")
+  void moneyPatternRejectsLeadingZeroAndExcessiveDigits() throws Exception {
+    var badLeadingZero = calculation();
+    badLeadingZero.put("roundingAdjustmentVnd", "00");
+    unavailable(line(basis(badLeadingZero, BillingIssueRecord.Kind.RENT), references()));
+    var badOverflow = calculation();
+    badOverflow.put("unit", "m3");
+    badOverflow.put("quantity", "1");
+    badOverflow.put("unitRateVnd", "1");
+    badOverflow.put("roomBillableNights", 1);
+    badOverflow.put("roomConsumption", "1");
+    badOverflow.put("roundedRoomChargeVnd", "1" + "0".repeat(28));
+    unavailable(line(basis(badOverflow, BillingIssueRecord.Kind.WATER), references()));
+  }
 }

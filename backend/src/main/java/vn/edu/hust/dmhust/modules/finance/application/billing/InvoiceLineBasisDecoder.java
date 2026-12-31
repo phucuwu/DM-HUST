@@ -1,9 +1,9 @@
 package vn.edu.hust.dmhust.modules.finance.application.billing;
 
 import java.math.*;
-import java.nio.charset.StandardCharsets;
 import java.time.*;
 import java.util.*;
+import java.util.regex.Pattern;
 import tools.jackson.core.*;
 import tools.jackson.databind.*;
 import vn.edu.hust.dmhust.modules.finance.domain.BillingIssueRecord;
@@ -16,6 +16,9 @@ public final class InvoiceLineBasisDecoder {
   private static final String REFERENCES_VERSION = "F15-LINE-SOURCE-REFERENCES-v1";
   private static final String RULE = "S2-F15-VND-HALFUP-LR-UUID-BYTE-V1";
   private static final int MAX_BYTES = 5242880, MAX_RATIONAL_DIGITS = 128;
+  private static final Pattern MONEY = Pattern.compile("(?:0|[1-9][0-9]{0,27})");
+  private static final Pattern POS_INT = Pattern.compile("[1-9][0-9]*");
+  private static final Pattern NON_NEG_INT = Pattern.compile("[0-9]+");
   private static final ZoneId VIETNAM = BusinessCalendar.defaultZone();
   private static final Set<String> CALCULATION_FIELDS =
       Set.of(
@@ -122,10 +125,8 @@ public final class InvoiceLineBasisDecoder {
     try {
       var basisText = line.exactBasisJson();
       var refsText = line.basisRefsJson();
-      if ((long) basisText.length() + refsText.length() > MAX_BYTES
-          || (long) basisText.getBytes(StandardCharsets.UTF_8).length
-                  + refsText.getBytes(StandardCharsets.UTF_8).length
-              > MAX_BYTES) return new Unavailable(Problem.INVALID_BASIS);
+      if (exceedsMaxBytes(basisText, refsText, MAX_BYTES))
+        return new Unavailable(Problem.INVALID_BASIS);
       JsonNode basis = reader.readValue(basisText), refs = reader.readValue(refsText);
       if (!version(basis, CALCULATION_VERSION) || !version(refs, REFERENCES_VERSION))
         return new Unavailable(Problem.UNSUPPORTED_FORMAT);
@@ -259,14 +260,47 @@ public final class InvoiceLineBasisDecoder {
     return property.asText();
   }
 
+  private static boolean exceedsMaxBytes(String first, String second, int maxBytes) {
+    long charLen = (long) first.length() + second.length();
+    if (charLen > maxBytes) return true;
+    if (charLen * 3L <= maxBytes) return false;
+    long bytes = utf8ByteLengthBounded(first, 0L, maxBytes);
+    if (bytes > maxBytes) return true;
+    return utf8ByteLengthBounded(second, bytes, maxBytes) > maxBytes;
+  }
+
+  private static long utf8ByteLengthBounded(String value, long initial, int maxBytes) {
+    long total = initial;
+    int len = value.length();
+    for (int i = 0; i < len; i++) {
+      char c = value.charAt(i);
+      if (c < 0x80) {
+        total += 1;
+      } else if (c < 0x800) {
+        total += 2;
+      } else if (Character.isHighSurrogate(c)
+          && i + 1 < len
+          && Character.isLowSurrogate(value.charAt(i + 1))) {
+        total += 4;
+        i++;
+      } else if (Character.isSurrogate(c)) {
+        total += 1;
+      } else {
+        total += 3;
+      }
+      if (total > maxBytes) return total;
+    }
+    return total;
+  }
+
   private static BigInteger money(String value) {
-    if (!value.matches("(?:0|[1-9][0-9]{0,27})")) throw invalid();
+    if (!MONEY.matcher(value).matches()) throw invalid();
     return new BigInteger(value);
   }
 
   private static BigInteger rationalInteger(String value, boolean positive) {
-    if (value.length() > MAX_RATIONAL_DIGITS || !value.matches(positive ? "[1-9][0-9]*" : "[0-9]+"))
-      throw invalid();
+    if (value.length() > MAX_RATIONAL_DIGITS
+        || !(positive ? POS_INT : NON_NEG_INT).matcher(value).matches()) throw invalid();
     return new BigInteger(value);
   }
 

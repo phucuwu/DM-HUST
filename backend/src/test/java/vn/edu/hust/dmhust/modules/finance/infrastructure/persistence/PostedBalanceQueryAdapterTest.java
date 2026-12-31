@@ -25,6 +25,10 @@ class PostedBalanceQueryAdapterTest {
         .isThrownBy(() -> query.readReportAt(ref, BalanceFilter.all(), Optional.empty(), 15001));
     assertThatIllegalArgumentException()
         .isThrownBy(() -> query.dueOn(LocalDate.of(2026, 12, 1), ref, Optional.empty(), 0));
+    assertThatIllegalArgumentException()
+        .isThrownBy(() -> query.dueRowsOn(LocalDate.of(2026, 12, 1), ref, Optional.empty(), 0));
+    assertThatIllegalArgumentException()
+        .isThrownBy(() -> query.dueRowsOn(LocalDate.of(2026, 12, 1), ref, Optional.empty(), 15001));
     verifyNoInteractions(repo);
   }
 
@@ -39,5 +43,9 @@ class PostedBalanceQueryAdapterTest {
     query.firstOverdueOn(date.plusDays(1), ref, Optional.empty(), 10);
     verify(repo, times(2))
         .read(ref, BalanceFilter.outstanding(), Optional.empty(), 10, Optional.of(date));
+    query.dueRowsOn(date, ref, Optional.empty(), 5000);
+    query.firstOverdueRowsOn(date.plusDays(1), ref, Optional.empty(), 5000);
+    verify(repo, times(2))
+        .readRows(ref, BalanceFilter.outstanding(), Optional.empty(), 5000, Optional.of(date));
   }
 }

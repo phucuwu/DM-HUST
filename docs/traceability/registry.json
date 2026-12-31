@@ -39581,7 +39581,7 @@
     {
       "id": "CODE-S2-F12-045",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/adapter/StaffDirectoryReadRepositoryAdapter.java",
-      "symbol": "StaffDirectoryReadRepositoryAdapter#StaffDirectoryReadRepositoryAdapter",
+      "symbol": "StaffDirectoryReadRepositoryAdapter#find",
       "ac_ids": [
         "AC-S2-F12-007-01",
         "AC-S2-F12-007-02"
@@ -48344,6 +48344,242 @@
       "symbol": "AccountViewResult#AccountViewResult",
       "ac_ids": [
         "AC-S3-F19-003-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F03-050",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/persistence/adapter/StudentProfileReadRepositoryAdapter.java",
+      "symbol": "StudentProfileReadRepositoryAdapter#findHomeProfile",
+      "ac_ids": [
+        "AC-S1-F03-006-01",
+        "AC-S1-F03-010-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F03-051",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/student/infrastructure/persistence/adapter/CorrectionRequestReadRepositoryAdapter.java",
+      "symbol": "CorrectionRequestReadRepositoryAdapter#open",
+      "ac_ids": [
+        "AC-S1-F03-008-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F12-099",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/identity/infrastructure/persistence/adapter/StaffDirectoryReadRepositoryAdapter.java",
+      "symbol": "StaffDirectoryReadRepositoryAdapter#count",
+      "ac_ids": [
+        "AC-S2-F12-007-01",
+        "AC-S2-F12-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1666",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PostedBalanceQueryAdapter.java",
+      "symbol": "PostedBalanceQueryAdapter#dueRowsOn",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1667",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PostedBalanceQueryAdapter.java",
+      "symbol": "PostedBalanceQueryAdapter#firstOverdueRowsOn",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1668",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PostedBalanceReadRepositoryAdapter.java",
+      "symbol": "PostedBalanceReadRepositoryAdapter#readRows",
+      "ac_ids": [
+        "AC-S2-F15-008-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "CODE-S2-F15-1669",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/PostedBalanceReadRepositoryAdapter.java",
+      "symbol": "PostedBalanceReadRepositoryAdapter#readRows",
+      "ac_ids": [
+        "AC-S2-F15-008-03",
+        "AC-S2-F15-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-114",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeFeedJobs.java",
+      "symbol": "NoticeFeedJobs#pollApplications",
+      "ac_ids": [
+        "AC-S2-F17-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-115",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeFeedJobs.java",
+      "symbol": "NoticeFeedJobs#pollResidency",
+      "ac_ids": [
+        "AC-S2-F17-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-909",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/delivery/ManageDeliveryHandler.java",
+      "symbol": "ManageDeliveryHandler#deliverBatch",
+      "ac_ids": [
+        "AC-S2-F17-003-01",
+        "AC-S2-F17-005-01",
+        "AC-S2-F17-005-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-910",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/infrastructure/persistence/adapter/DeliveryWriteRepositoryAdapter.java",
+      "symbol": "DeliveryWriteRepositoryAdapter#recordOutcomes",
+      "ac_ids": [
+        "AC-S2-F17-003-01",
+        "AC-S2-F17-005-01",
+        "AC-S2-F17-005-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-116",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/infrastructure/persistence/adapter/DeliveryWriteRepositoryAdapter.java",
+      "symbol": "DeliveryWriteRepositoryAdapter#acquireJobLease",
+      "ac_ids": [
+        "AC-S2-F17-003-01",
+        "AC-S2-F17-005-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-117",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/infrastructure/persistence/adapter/DeliveryWriteRepositoryAdapter.java",
+      "symbol": "DeliveryWriteRepositoryAdapter#releaseJobLease",
+      "ac_ids": [
+        "AC-S2-F17-003-01",
+        "AC-S2-F17-005-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-127",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/residency/PresenceRules.java",
+      "symbol": "PresenceRules#blockedIds",
+      "ac_ids": [
+        "AC-S2-F14-007-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F14-128",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/adapter/PresenceReadRepositoryAdapter.java",
+      "symbol": "PresenceReadRepositoryAdapter#occupantsOf",
+      "ac_ids": [
+        "AC-S2-F14-003-02"
+      ],
+      "br_ids": [
+        "BR-RM-01"
+      ]
+    },
+    {
+      "id": "CODE-S2-F14-129",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/adapter/PresenceReadRepositoryAdapter.java",
+      "symbol": "PresenceReadRepositoryAdapter#occupantsOf",
+      "ac_ids": [
+        "AC-S2-F14-007-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F01-033",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/audit/AuditRecorder.java",
+      "symbol": "AuditRecorder#recordBatch",
+      "ac_ids": [
+        "AC-S1-F01-005-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-113",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/infrastructure/persistence/adapter/ApplicationWriteRepositoryAdapter.java",
+      "symbol": "ApplicationWriteRepositoryAdapter#saveRejectedBatch",
+      "ac_ids": [
+        "AC-S2-F13-005-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-114",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/infrastructure/persistence/adapter/ApplicationWriteRepositoryAdapter.java",
+      "symbol": "ApplicationWriteRepositoryAdapter#createReviewsBatch",
+      "ac_ids": [
+        "AC-S2-F13-005-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-906",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/audit/AuditQuery.java",
+      "symbol": "AuditQuery#searchSlice",
+      "ac_ids": [
+        "AC-S2-F17-008-01",
+        "AC-S2-F17-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-907",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/audit/AuditQuery.java",
+      "symbol": "AuditQuery#correctionsFor",
+      "ac_ids": [
+        "AC-S2-F17-008-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-908",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/audit/AuditQuery.java",
+      "symbol": "AuditQuery#exists",
+      "ac_ids": [
+        "AC-S2-F17-008-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1853",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/evidence/ReadEvidenceHandler.java",
+      "symbol": "ReadEvidenceHandler#metadata",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-1854",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/evidence/ReadFinanceEvidenceHandler.java",
+      "symbol": "ReadFinanceEvidenceHandler#metadata",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07"
       ],
       "br_ids": []
     }
@@ -70033,6 +70269,565 @@
         "AC-S2-F17-002-04"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-010-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/AdminChangeNoticeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.AdminChangeNoticeIT",
+      "method": "aChangeAtTheExactHistoryViewTimeIsAlreadySeen",
+      "ac_ids": [
+        "AC-S1-F03-010-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F03-006-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/StudentHomeIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.StudentHomeIT",
+      "method": "homeReadsOneSummaryEvenWhenTheProfileIsMissing",
+      "ac_ids": [
+        "AC-S1-F03-006-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-007-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/StaffAccountsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.StaffAccountsIT",
+      "method": "emailSearchMatchesLiteralWildcardsAndPreservesOtherScripts",
+      "ac_ids": [
+        "AC-S2-F12-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-010-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/student/application/EvidenceContentTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.student.application.EvidenceContentTest",
+      "method": "downloadBytesAreIsolatedFromSourceAndCallerMutations",
+      "ac_ids": [
+        "AC-S2-F12-010-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-006-899",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/ChargeHistorySchemaIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.ChargeHistorySchemaIT",
+      "method": "publicationPreservesOrderAndRollsBackAcrossBatchBoundaries",
+      "ac_ids": [
+        "AC-S2-F15-006-06",
+        "AC-S2-F15-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-856",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/MeterAssignmentRepositoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.MeterAssignmentRepositoryIT",
+      "method": "readingChunksRetainFirstEvidenceAndOrderAndRollBackLateConflict",
+      "ac_ids": [
+        "AC-S2-F15-002-03",
+        "AC-S2-F15-002-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-857",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/MeterAssignmentRepositoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.MeterAssignmentRepositoryIT",
+      "method": "concurrentReadingChunksReuseExistingAndNewIdsInEachCallersOrder",
+      "ac_ids": [
+        "AC-S2-F15-002-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-869",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/metering/MeterReadingCsvParserTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.MeterReadingCsvParserTest",
+      "method": "wideRowKeepsOneOverflowMarkerAndPreservesLogicalIndexes",
+      "ac_ids": [
+        "AC-S2-F15-002-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-867",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/metering/MeterReadingCsvParserTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.MeterReadingCsvParserTest",
+      "method": "onlyReadingImportsDiscardColumnsFromWiderEvidenceRecords",
+      "ac_ids": [
+        "AC-S2-F15-002-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-868",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/metering/MeterReadingCsvParserTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.metering.MeterReadingCsvParserTest",
+      "method": "fileErrorsTakePrecedenceOverExcessColumns",
+      "ac_ids": [
+        "AC-S2-F15-002-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-943",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/PostedBalanceQueryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.infrastructure.persistence.PostedBalanceQueryIT",
+      "method": "reminderRowsMatchFullBalanceQueryAcrossAdjustedUnpostedAndIncompleteInvoices",
+      "ac_ids": [
+        "AC-S2-F15-008-01",
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "TC-S2-F17-001-19",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeConcurrencyIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.NoticeConcurrencyIT",
+      "method": "largeBatchReturnsOnlyNewIdsInFirstOccurrenceOrder",
+      "ac_ids": [
+        "AC-S2-F17-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-001-20",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeConcurrencyIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.NoticeConcurrencyIT",
+      "method": "concurrentBatchesReturnTheSharedEventOnlyToItsWinner",
+      "ac_ids": [
+        "AC-S2-F17-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-001-21",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeCreationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.NoticeCreationIT",
+      "method": "missingFeedsSkipLocksUntilRegistered",
+      "ac_ids": [
+        "AC-S2-F17-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-001-22",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeCreationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.NoticeCreationIT",
+      "method": "scheduledFeedsDrainFullBatchesAndDeliverBothSources",
+      "ac_ids": [
+        "AC-S2-F17-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-007-12",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/domain/CsvWriterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.domain.CsvWriterTest",
+      "method": "writesExactUtf8BytesForQuotedFormulasAndMultilineText",
+      "ac_ids": [
+        "AC-S2-F17-007-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-003-12",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/notice/NoticeDeliveryRowsIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.notice.NoticeDeliveryRowsIT",
+      "method": "deliveryFailureRollsBackTheWholePageAndRetryCreatesEachDeliveryOnce",
+      "ac_ids": [
+        "AC-S2-F17-001-06",
+        "AC-S2-F17-003-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-003-19",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/mail/SmtpMailPortTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.mail.SmtpMailPortTest",
+      "method": "batchSessionReusesOneStarttlsAuthenticatedConnectionAcrossMessages",
+      "ac_ids": [
+        "AC-S2-F12-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-003-20",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/mail/SmtpMailPortTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.mail.SmtpMailPortTest",
+      "method": "batchSessionReconnectsAfterDroppedConnectionWithoutDuplicatingAcceptedMessages",
+      "ac_ids": [
+        "AC-S2-F12-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-003-21",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/mail/SmtpMailPortTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.mail.SmtpMailPortTest",
+      "method": "batchSessionKeepsConnectionOpenAfterRecipientRejection",
+      "ac_ids": [
+        "AC-S2-F12-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-003-22",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/mail/SmtpMailPortTest.java",
+      "class_name": "vn.edu.hust.dmhust.platform.mail.SmtpMailPortTest",
+      "method": "batchSessionRefusesServerWithoutStarttlsAndIgnoresQuitFailure",
+      "ac_ids": [
+        "AC-S2-F12-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-004-28",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/reminder/ReminderPostedBalanceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.reminder.ReminderPostedBalanceIT",
+      "method": "adjustedAndUnpostedAdjustmentInvoicesFollowPostedBalanceCompleteness",
+      "ac_ids": [
+        "AC-S2-F17-004-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-005-18",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/delivery/DeliveryResilienceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.delivery.DeliveryResilienceIT",
+      "method": "dailyLimitStormStopsAfterOneBatchedPassAndHonorsQ7",
+      "ac_ids": [
+        "AC-S2-F17-005-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-005-19",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/delivery/DeliveryResilienceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.delivery.DeliveryResilienceIT",
+      "method": "outcomeUpdatesAreBatchedIntoOneTransactionPerBatch",
+      "ac_ids": [
+        "AC-S2-F17-003-01",
+        "AC-S2-F17-005-01",
+        "AC-S2-F17-005-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-003-14",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/delivery/DeliveryResilienceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.delivery.DeliveryResilienceIT",
+      "method": "noDatabaseTransactionOrConnectionIsHeldDuringMailSend",
+      "ac_ids": [
+        "AC-S2-F17-003-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-005-20",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/delivery/DeliveryResilienceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.delivery.DeliveryResilienceIT",
+      "method": "consecutiveConnectFailuresTripCircuitBreakerAndReleaseRemainingRows",
+      "ac_ids": [
+        "AC-S2-F17-005-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-005-21",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/delivery/DeliveryResilienceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.delivery.DeliveryResilienceIT",
+      "method": "notConfiguredAndAuthStopAfterFirstFailureAndReleaseRemainingRows",
+      "ac_ids": [
+        "AC-S2-F17-005-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-005-22",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/delivery/DeliveryResilienceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.delivery.DeliveryResilienceIT",
+      "method": "batchDeadlineStopsBeforeLeaseExpiresAndReleasesRemainingRows",
+      "ac_ids": [
+        "AC-S2-F17-005-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-005-23",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/delivery/DeliveryResilienceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.delivery.DeliveryResilienceIT",
+      "method": "recipientRejectionsDoNotTripOutageCircuitBreaker",
+      "ac_ids": [
+        "AC-S2-F17-005-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-003-13",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/delivery/DeliveryResilienceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.delivery.DeliveryResilienceIT",
+      "method": "reclaimedRowIsNotOverwrittenByStaleBatchWrite",
+      "ac_ids": [
+        "AC-S2-F17-003-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-005-24",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/delivery/DeliveryResilienceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.delivery.DeliveryResilienceIT",
+      "method": "concurrentWorkersDoNotExceedDailyLimit",
+      "ac_ids": [
+        "AC-S2-F17-003-01",
+        "AC-S2-F17-005-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-005-25",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/delivery/DeliveryResilienceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.delivery.DeliveryResilienceIT",
+      "method": "slowRecipientLookupPastLeaseBudgetSendsNothingAndReleasesRows",
+      "ac_ids": [
+        "AC-S2-F17-005-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-26",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/audithistory/ReadAuditHistoryHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.audithistory.ReadAuditHistoryHandlerTest",
+      "method": "financePageOf100ItemsUsesOneSliceAndOneBatchedCorrectionQuery",
+      "ac_ids": [
+        "AC-S2-F17-008-01",
+        "AC-S2-F17-008-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-27",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/audithistory/ReadAuditHistoryHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.audithistory.ReadAuditHistoryHandlerTest",
+      "method": "emptyPageSkipsCorrectionLookup",
+      "ac_ids": [
+        "AC-S2-F17-008-01",
+        "AC-S2-F17-008-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-28",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/audithistory/ReadAuditHistoryHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.audithistory.ReadAuditHistoryHandlerTest",
+      "method": "accommodationFiltersBatchedCorrectionsAndChecksGapsWithExists",
+      "ac_ids": [
+        "AC-S2-F17-008-04",
+        "AC-S2-F17-008-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-29",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditSearchIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.audit.AuditSearchIT",
+      "method": "searchSliceMatchesSearchAndDetectsNextWithoutCounting",
+      "ac_ids": [
+        "AC-S2-F17-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-30",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditSearchIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.audit.AuditSearchIT",
+      "method": "correctionsForBatchesAcrossOriginalsOrdersNewestFirstAndCapsPerOriginal",
+      "ac_ids": [
+        "AC-S2-F17-008-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-31",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditSearchIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.audit.AuditSearchIT",
+      "method": "existsChecksSuccessRowsInDomainOnly",
+      "ac_ids": [
+        "AC-S2-F17-008-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-32",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditSearchIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.audit.AuditSearchIT",
+      "method": "auditHistoryPartialIndexesExist",
+      "ac_ids": [
+        "AC-S2-F17-008-01",
+        "AC-S2-F17-008-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-007-28",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/persistence/ResidencyEventHistoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.persistence.ResidencyEventHistoryIT",
+      "method": "unionMatchesLegacyOrQueryAcrossLinkedMovesCorrectionsReversalsAndTies",
+      "ac_ids": [
+        "AC-S2-F14-007-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-007-29",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/roomassignment/OverstayConflictsBatchTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.roomassignment.OverstayConflictsBatchTest",
+      "method": "blockedIdsMatchesSingleAssignmentFitsAcrossMixedCapacityChanges",
+      "ac_ids": [
+        "AC-S2-F14-007-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-007-30",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/roomassignment/OverstayConflictsBatchTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.roomassignment.OverstayConflictsBatchTest",
+      "method": "overstayConflictsChunksStudentLabelsAbove1000DistinctStudents",
+      "ac_ids": [
+        "AC-S2-F14-007-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-005-13",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.audit.AuditIT",
+      "method": "recordBatchWritesAllColumnsMatchesSingleRecordAndRollsBack",
+      "ac_ids": [
+        "AC-S1-F01-005-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-005-28",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/application/review/ManageReviewHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.application.review.ManageReviewHandlerTest",
+      "method": "rejectOverdueSkipsAllWritesWhenNothingIsOverdue",
+      "ac_ids": [
+        "AC-S2-F13-005-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-005-29",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/application/review/ManageReviewHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.application.review.ManageReviewHandlerTest",
+      "method": "rejectOverdueBatchesUpdatesReviewsAndAuditEntriesInOrder",
+      "ac_ids": [
+        "AC-S2-F13-005-08",
+        "AC-S2-F13-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-005-30",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/application/ReviewDeadlineJobIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.application.ReviewDeadlineJobIT",
+      "method": "moreThanOneBatchOfOverdueApplicationsIsRejectedWithParityToSingleRejection",
+      "ac_ids": [
+        "AC-S2-F13-005-08",
+        "AC-S2-F13-009-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-007-31",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/roomassignment/OverstayConflictsBatchTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.roomassignment.OverstayConflictsBatchTest",
+      "method": "overstayConflictsUsesConstantBatchedQueriesAcross400Rooms",
+      "ac_ids": [
+        "AC-S2-F14-007-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-171",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/evidence/EvidenceHandlersTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.evidence.EvidenceHandlersTest",
+      "method": "metadataUsesIntegrityQueryWithoutLoadingBlobAndRejectsCorruption",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-172",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/FinanceEvidenceTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.FinanceEvidenceTest",
+      "method": "validatesUtf8BoundariesAndSurrogateOverlongAndTruncatedSequences",
+      "ac_ids": [
+        "AC-S2-F15-002-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-173",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/domain/FinanceEvidenceTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.domain.FinanceEvidenceTest",
+      "method": "contentReadEnforcesBoundsWithOrWithoutContentLengthHint",
+      "ac_ids": [
+        "AC-S2-F15-002-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-990",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/InvoiceLineBasisDecoderTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.InvoiceLineBasisDecoderTest",
+      "method": "multiByteUtf8ByteLengthBoundaryMatchesExactLimitWithoutOverCounting",
+      "ac_ids": [
+        "AC-S2-F15-005-03",
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-005-991",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/InvoiceLineBasisDecoderTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.InvoiceLineBasisDecoderTest",
+      "method": "moneyPatternRejectsLeadingZeroAndExcessiveDigits",
+      "ac_ids": [
+        "AC-S2-F15-005-03",
+        "AC-S2-F15-008-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-013-26",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/PreApprovalAllowlistFilterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.security.PreApprovalAllowlistFilterTest",
+      "method": "allowlistedAndPublicOperationsNeverQueryTheStudentGate",
+      "ac_ids": [
+        "AC-S1-F02-013-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-002-174",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/evidence/EvidenceHandlersTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.evidence.EvidenceHandlersTest",
+      "method": "metadataRejectsStoredBytesThatAreNotUtf8EvenWhenSizeAndDigestMatch",
+      "ac_ids": [
+        "AC-S2-F15-002-02",
+        "AC-S2-F15-002-07"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [
@@ -73535,6 +74330,302 @@
       "kind": "liquibase-changeset",
       "ac_ids": [
         "AC-S2-F14-006-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-207",
+      "path": "backend/src/main/resources/db/changelog/finance/019-finance-hot-path-indexes.xml",
+      "changeset": "finance-index-line-room-kind-month",
+      "kind": "index",
+      "ac_ids": [
+        "AC-S2-F15-002-06",
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": [
+        "BR-RT-03"
+      ]
+    },
+    {
+      "id": "DB-S2-F15-208",
+      "path": "backend/src/main/resources/db/changelog/finance/019-finance-hot-path-indexes.xml",
+      "changeset": "finance-index-month-result-month",
+      "kind": "index",
+      "ac_ids": [
+        "AC-S2-F15-002-06",
+        "AC-S2-F15-003-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-209",
+      "path": "backend/src/main/resources/db/changelog/finance/019-finance-hot-path-indexes.xml",
+      "changeset": "finance-index-month-result-unissued",
+      "kind": "index",
+      "ac_ids": [
+        "AC-S2-F15-007-01",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": [
+        "BR-RT-03"
+      ]
+    },
+    {
+      "id": "DB-S2-F15-210",
+      "path": "backend/src/main/resources/db/changelog/finance/019-finance-hot-path-indexes.xml",
+      "changeset": "finance-index-reading-observed",
+      "kind": "index",
+      "ac_ids": [
+        "AC-S2-F15-002-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F17-016",
+      "path": "backend/src/main/resources/db/changelog/notification/016-notification-job-lease.xml",
+      "changeset": "notification-016-job-lease",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F17-003-01",
+        "AC-S2-F17-005-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F17-019",
+      "path": "backend/src/main/resources/db/changelog/platform/012-audit-event-corrects-index.xml",
+      "changeset": "platform-012-audit-event-corrects-index",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F17-008-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F17-020",
+      "path": "backend/src/main/resources/db/changelog/platform/013-audit-event-domain-success-index.xml",
+      "changeset": "platform-013-audit-event-domain-success-index",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F17-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F14-038",
+      "path": "backend/src/main/resources/db/changelog/accommodation/021-accommodation-hot-path-indexes.xml",
+      "changeset": "accommodation-021-residency-event-target-index",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F14-007-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F14-039",
+      "path": "backend/src/main/resources/db/changelog/accommodation/021-accommodation-hot-path-indexes.xml",
+      "changeset": "accommodation-021-cancellation-request-assignment-submitted-index",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F14-004-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F14-040",
+      "path": "backend/src/main/resources/db/changelog/accommodation/021-accommodation-hot-path-indexes.xml",
+      "changeset": "accommodation-021-room-assignment-overstaying-index",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F14-007-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F13-008",
+      "path": "backend/src/main/resources/db/changelog/application/013-application-hot-path-indexes.xml",
+      "changeset": "application-013-application-student-submitted-index",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F13-003-01",
+        "AC-S2-F13-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F13-009",
+      "path": "backend/src/main/resources/db/changelog/application/013-application-hot-path-indexes.xml",
+      "changeset": "application-013-appeal-application-filed-index",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F13-008-01",
+        "AC-S2-F13-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F13-010",
+      "path": "backend/src/main/resources/db/changelog/application/013-application-hot-path-indexes.xml",
+      "changeset": "application-013-appeal-pending-application-index",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F13-002-09"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F13-011",
+      "path": "backend/src/main/resources/db/changelog/application/013-application-hot-path-indexes.xml",
+      "changeset": "application-013-appeal-status-filed-index",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F13-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F13-012",
+      "path": "backend/src/main/resources/db/changelog/application/013-application-hot-path-indexes.xml",
+      "changeset": "application-013-application-intake-submitted-index",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F13-005-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F13-013",
+      "path": "backend/src/main/resources/db/changelog/application/013-application-hot-path-indexes.xml",
+      "changeset": "application-013-application-intake-status-submitted-index",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F13-005-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-211",
+      "path": "backend/src/main/resources/db/changelog/finance/022-finance-invoice-issued-indexes.xml",
+      "changeset": "finance-index-invoice-issued-at-id",
+      "kind": "index",
+      "ac_ids": [
+        "AC-S2-F15-008-03",
+        "AC-S2-F15-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F15-212",
+      "path": "backend/src/main/resources/db/changelog/finance/022-finance-invoice-issued-indexes.xml",
+      "changeset": "finance-index-invoice-issued-rev",
+      "kind": "index",
+      "ac_ids": [
+        "AC-S2-F15-008-03",
+        "AC-S2-F15-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S1-F03-005",
+      "path": "backend/src/main/resources/db/changelog/student/012-student-hot-path-indexes.xml",
+      "changeset": "student-012-student-id-account-index",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S1-F03-003-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S1-F03-006",
+      "path": "backend/src/main/resources/db/changelog/student/012-student-hot-path-indexes.xml",
+      "changeset": "student-012-pg-trgm-extension",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S1-F03-003-01",
+        "AC-S1-F03-003-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S1-F03-007",
+      "path": "backend/src/main/resources/db/changelog/student/012-student-hot-path-indexes.xml",
+      "changeset": "student-012-user-account-login-email-trgm-index",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S1-F03-003-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S1-F03-008",
+      "path": "backend/src/main/resources/db/changelog/student/012-student-hot-path-indexes.xml",
+      "changeset": "student-012-student-phone-trgm-index",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S1-F03-003-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S1-F03-009",
+      "path": "backend/src/main/resources/db/changelog/student/012-student-hot-path-indexes.xml",
+      "changeset": "student-012-student-full-name-search-trgm-index",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S1-F03-003-01",
+        "AC-S1-F03-003-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S1-F03-010",
+      "path": "backend/src/main/resources/db/changelog/student/012-student-hot-path-indexes.xml",
+      "changeset": "student-012-student-pending-queue-index",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S1-F03-004-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S1-F03-011",
+      "path": "backend/src/main/resources/db/changelog/student/012-student-hot-path-indexes.xml",
+      "changeset": "student-012-profile-correction-request-student-submitted-index",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S1-F03-008-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F17-021",
+      "path": "backend/src/main/resources/db/changelog/notification/017-notification-hot-path-indexes.xml",
+      "changeset": "notification-017-notice-record-outcome-index",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F17-008-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F17-022",
+      "path": "backend/src/main/resources/db/changelog/notification/017-notification-hot-path-indexes.xml",
+      "changeset": "notification-017-notice-delivery-sent-at-index",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F17-005-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "DB-S2-F17-023",
+      "path": "backend/src/main/resources/db/changelog/notification/017-notification-hot-path-indexes.xml",
+      "changeset": "notification-017-notice-delivery-failed-updated-index",
+      "kind": "liquibase-changeset",
+      "ac_ids": [
+        "AC-S2-F17-005-02",
+        "AC-S2-F17-005-03"
       ],
       "br_ids": []
     }

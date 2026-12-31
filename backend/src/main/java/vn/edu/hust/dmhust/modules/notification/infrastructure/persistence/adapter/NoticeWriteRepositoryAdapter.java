@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -21,11 +22,11 @@ import vn.edu.hust.dmhust.modules.notification.domain.repository.write.NoticeWri
 @Repository
 public class NoticeWriteRepositoryAdapter implements NoticeWriteRepository {
 
+  private static final int INSERT_BATCH = 200;
+
   private static final String INSERT =
       "INSERT INTO notice (id, recipient_account_id, source, source_event_id, kind, record_type,"
-          + " record_ref, corrects_event_id, owning_team, outcome_recorded_at, created_at, read_at)"
-          + " VALUES (:id, :recipient, :source, :eventId, :kind, :recordType, :recordRef,"
-          + " :corrects, :team, :recordedAt, :createdAt, NULL)"
+          + " record_ref, corrects_event_id, owning_team, outcome_recorded_at, created_at) VALUES :rows"
           + " ON CONFLICT (source, source_event_id, recipient_account_id) DO NOTHING"
           + " RETURNING id";
 
@@ -71,21 +72,32 @@ public class NoticeWriteRepositoryAdapter implements NoticeWriteRepository {
   @Override
   public List<UUID> createIfAbsent(List<Notice> notices) {
     List<UUID> inserted = new ArrayList<>();
-    for (Notice n : notices) {
-      MapSqlParameterSource row =
-          new MapSqlParameterSource()
-              .addValue("id", n.id())
-              .addValue("recipient", n.recipientAccountId())
-              .addValue("source", n.source().name())
-              .addValue("eventId", n.sourceEventId())
-              .addValue("kind", n.kind().name())
-              .addValue("recordType", n.recordType())
-              .addValue("recordRef", n.recordRef())
-              .addValue("corrects", n.correctsEventId().orElse(null))
-              .addValue("team", n.owningTeam().name())
-              .addValue("recordedAt", ts(n.outcomeRecordedAt()))
-              .addValue("createdAt", ts(n.createdAt()));
-      inserted.addAll(jdbc.queryForList(INSERT, row, UUID.class));
+    for (int start = 0; start < notices.size(); start += INSERT_BATCH) {
+      List<Notice> batch = notices.subList(start, Math.min(start + INSERT_BATCH, notices.size()));
+      List<Object[]> rows = new ArrayList<>(batch.size());
+      for (Notice n : batch) {
+        rows.add(
+            new Object[] {
+              n.id(),
+              n.recipientAccountId(),
+              n.source().name(),
+              n.sourceEventId(),
+              n.kind().name(),
+              n.recordType(),
+              n.recordRef(),
+              n.correctsEventId().orElse(null),
+              n.owningTeam().name(),
+              ts(n.outcomeRecordedAt()),
+              ts(n.createdAt())
+            });
+      }
+      // RETURNING has no guaranteed order. Consume each inserted ID once in input order.
+      var ids = new HashSet<>(jdbc.queryForList(INSERT, Map.of("rows", rows), UUID.class));
+      for (Notice notice : batch) {
+        if (ids.remove(notice.id())) {
+          inserted.add(notice.id());
+        }
+      }
     }
     return inserted;
   }

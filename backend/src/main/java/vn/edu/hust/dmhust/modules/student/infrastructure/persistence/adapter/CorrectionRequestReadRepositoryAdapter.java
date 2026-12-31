@@ -24,11 +24,14 @@ public class CorrectionRequestReadRepositoryAdapter implements CorrectionRequest
   private static final TypeReference<LinkedHashMap<String, String>> CHANGES =
       new TypeReference<>() {};
 
-  private static final String SELECT =
+  private static final String SELECT_COLUMNS =
       "SELECT r.id, r.account_id, r.status, r.requested_changes::text AS changes, r.reason,"
           + " r.submitted_at, r.decided_at, r.decision_reason, r.version, s.student_id,"
-          + " s.full_name FROM profile_correction_request r"
-          + " JOIN student s ON s.account_id = r.account_id";
+          + " s.full_name";
+
+  private static final String JOIN_STUDENT = " JOIN student s ON s.account_id = r.account_id";
+  private static final String SELECT =
+      SELECT_COLUMNS + " FROM profile_correction_request r" + JOIN_STUDENT;
 
   private final ProfileCorrectionRequestJpaRepository jpa;
   private final NamedParameterJdbcTemplate jdbc;
@@ -83,11 +86,15 @@ public class CorrectionRequestReadRepositoryAdapter implements CorrectionRequest
   }
 
   /** OPEN requests, oldest first: the administrator queue. */
+  // TRACE: US-S1-F03-008 AC-S1-F03-008-05
   @Override
   public List<CorrectionRequestRow> open(int page, int size) {
     return jdbc.query(
-        SELECT
-            + " WHERE r.status = 'OPEN' ORDER BY r.submitted_at, r.id LIMIT :limit OFFSET :offset",
+        SELECT_COLUMNS
+            + " FROM (SELECT * FROM profile_correction_request WHERE status = 'OPEN'"
+            + " ORDER BY submitted_at, id LIMIT :limit OFFSET :offset) r"
+            + JOIN_STUDENT
+            + " ORDER BY r.submitted_at, r.id",
         new MapSqlParameterSource().addValue("limit", size).addValue("offset", (long) page * size),
         row);
   }

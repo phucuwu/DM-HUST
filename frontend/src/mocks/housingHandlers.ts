@@ -189,7 +189,6 @@ export const housingHandlers: HttpHandler[] = [
     if (housingData.rooms.some((x) => x.roomTypeId === t.id)) return fail(409, 'ROOM_TYPE_IN_USE')
     t.bedCapacity = body.bedCapacity
     t.capacityVersion += 1
-    t.version += 1
     return ok(t, 201)
   }),
   ...(['deactivate', 'reactivate'] as const).map((action) =>

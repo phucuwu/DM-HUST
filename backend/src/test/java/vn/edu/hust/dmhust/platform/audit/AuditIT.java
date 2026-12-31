@@ -25,6 +25,8 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.transaction.IllegalTransactionStateException;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import vn.edu.hust.dmhust.platform.web.ConflictException;
 import vn.edu.hust.dmhust.support.PostgresIT;
 import vn.edu.hust.dmhust.support.SharedPostgres;
@@ -63,6 +65,7 @@ class AuditIT extends PostgresIT {
   @Autowired AuditRecorder recorder;
   @Autowired JdbcTemplate jdbc;
   @Autowired HikariDataSource pool;
+  @Autowired PlatformTransactionManager transactions;
 
   // AC-S1-F01-005-01 ------------------------------------------------------------------------------
 
@@ -121,6 +124,108 @@ class AuditIT extends PostgresIT {
             ActorType.SYSTEM, "FIXTURE_TOUCHED", "FIXTURE_ITEM", "x", null, null);
     assertThatThrownBy(() -> recorder.record(entry))
         .isInstanceOf(IllegalTransactionStateException.class);
+    assertThatThrownBy(() -> recorder.recordBatch(List.of(entry)))
+        .isInstanceOf(IllegalTransactionStateException.class);
+    assertThatThrownBy(() -> recorder.recordBatch(List.of()))
+        .isInstanceOf(IllegalTransactionStateException.class);
+  }
+
+  @Test
+  @Tag("AC-S1-F01-005-01")
+  void recordBatchWritesAllColumnsMatchesSingleRecordAndRollsBack() {
+    UUID targetUser = UUID.randomUUID();
+    UUID targetSystem = UUID.randomUUID();
+    UUID targetRollback = UUID.randomUUID();
+    UUID actor = UUID.randomUUID();
+    UUID corrects = UUID.randomUUID();
+    Instant effectiveAt = NOW.minusSeconds(120);
+    AuditEntry userEntry =
+        AuditEntry.byUser(
+                actor,
+                "BATCH_EVENT",
+                "BATCH_TARGET",
+                targetUser.toString(),
+                Map.of("name", "before"),
+                Map.of("name", "after"))
+            .withReason("Operator reason")
+            .withContext(
+                new AuditContext("APPLICATION", "ACCOMMODATION_STAFF", effectiveAt, corrects));
+    AuditEntry systemEntry =
+        AuditEntry.withoutAccount(
+            ActorType.SYSTEM, "BATCH_EVENT", "BATCH_TARGET", targetSystem.toString(), null, null);
+
+    new TransactionTemplate(transactions)
+        .executeWithoutResult(status -> recorder.recordBatch(List.of(userEntry, systemEntry)));
+
+    List<Map<String, Object>> userRows =
+        jdbc.queryForList(
+            "SELECT actor_type, actor_account_id, event_type, target_type, target_id, outcome,"
+                + " reason, old_values::text AS old_values, new_values::text AS new_values,"
+                + " domain, actor_role, corrects_event_id,"
+                + " to_char(occurred_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"') AS"
+                + " occurred_at,"
+                + " to_char(effective_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"') AS"
+                + " effective_at"
+                + " FROM audit_event WHERE target_id = ?",
+            targetUser.toString());
+    assertThat(userRows).hasSize(1);
+    assertThat(userRows.get(0))
+        .containsEntry("actor_type", "USER")
+        .containsEntry("actor_account_id", actor)
+        .containsEntry("event_type", "BATCH_EVENT")
+        .containsEntry("target_type", "BATCH_TARGET")
+        .containsEntry("outcome", "SUCCESS")
+        .containsEntry("reason", "Operator reason")
+        .containsEntry("old_values", "{\"name\": \"before\"}")
+        .containsEntry("new_values", "{\"name\": \"after\"}")
+        .containsEntry("domain", "APPLICATION")
+        .containsEntry("actor_role", "ACCOMMODATION_STAFF")
+        .containsEntry("corrects_event_id", corrects)
+        .containsEntry("occurred_at", NOW.toString())
+        .containsEntry("effective_at", effectiveAt.toString());
+
+    Map<String, Object> sysRow =
+        jdbc.queryForMap(
+            "SELECT actor_type, actor_account_id, reason, old_values, new_values, domain,"
+                + " actor_role, effective_at, corrects_event_id FROM audit_event"
+                + " WHERE target_id = ?",
+            targetSystem.toString());
+    assertThat(sysRow.get("actor_type")).isEqualTo("SYSTEM");
+    assertThat(sysRow.get("actor_account_id")).isNull();
+    assertThat(sysRow.get("reason")).isNull();
+    assertThat(sysRow.get("old_values")).isNull();
+    assertThat(sysRow.get("new_values")).isNull();
+    assertThat(sysRow.get("domain")).isNull();
+    assertThat(sysRow.get("actor_role")).isNull();
+    assertThat(sysRow.get("effective_at")).isNull();
+    assertThat(sysRow.get("corrects_event_id")).isNull();
+
+    // Ordered UUIDv7 ids preserve list order.
+    UUID userId =
+        jdbc.queryForObject(
+            "SELECT id FROM audit_event WHERE target_id = ?", UUID.class, targetUser.toString());
+    UUID sysId =
+        jdbc.queryForObject(
+            "SELECT id FROM audit_event WHERE target_id = ?", UUID.class, targetSystem.toString());
+    assertThat(userId).isLessThan(sysId);
+
+    // Rolls back with the business transaction.
+    assertThatThrownBy(() ->
+            new TransactionTemplate(transactions)
+                .executeWithoutResult(status -> {
+                  recorder.recordBatch(
+                      List.of(
+                          AuditEntry.withoutAccount(
+                              ActorType.SYSTEM,
+                              "BATCH_EVENT",
+                              "BATCH_TARGET",
+                              targetRollback.toString(),
+                              null,
+                              null)));
+                  throw new IllegalStateException("forced rollback");
+                }))
+        .hasMessageContaining("forced rollback");
+    assertThat(rows(targetRollback)).isEmpty();
   }
 
   // AC-S1-F01-005-02 ------------------------------------------------------------------------------

@@ -126,11 +126,11 @@ public class FinanceEvidenceController {
   // TRACE: AC-S2-F15-001-01 AC-S2-F15-001-03 BR-AUTH-03 BR-AUTH-04 BR-AUTH-49
   // TRACE: US-S2-F15-002 AC-S2-F15-002-02 AC-S2-F15-002-07
   public ApiResponse<Metadata> metadata(@PathVariable String evidenceId) {
-    var result =
+    var row =
         reads
-            .read(() -> FinanceRequestValues.uuid(evidenceId, "evidenceId"))
+            .metadata(() -> FinanceRequestValues.uuid(evidenceId, "evidenceId"))
             .orElseThrow(DomainException::notFound);
-    return ApiResponse.ok(Metadata.from(result.metadata()));
+    return ApiResponse.ok(Metadata.from(row));
   }
 
   @Operation(
@@ -244,7 +244,8 @@ public class FinanceEvidenceController {
                 FinanceRequestValues.uuid(requestId, "requestId"),
                 FinanceEvidence.Kind.valueOf(kind),
                 type,
-                request.getInputStream());
+                request.getInputStream(),
+                request.getContentLengthLong());
           } catch (IOException failed) {
             throw new UncheckedIOException("Cannot read evidence upload", failed);
           }

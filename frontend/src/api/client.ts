@@ -58,7 +58,8 @@ interface RefreshOutcome {
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const response = await sendWithRefresh(path, options)
   if (response.status === 204) return undefined as T
-  const envelope = await readEnvelope<T>(response)
+  const envelope = await readEnvelope<T>(response, options.signal)
+  options.signal?.throwIfAborted()
   if (response.ok && envelope?.success) return envelope.data
   throw await refused(response, options, envelope)
 }
@@ -76,12 +77,12 @@ async function sendWithRefresh(path: string, options: RequestOptions): Promise<R
 
   if (response.status === 401 && !options.skipRefresh) {
     const first = await toError(response)
+    options.signal?.throwIfAborted()
     if (first.code !== ErrorCode.AUTH_REQUIRED) throw first
+    // The refresh belongs to all callers. Only cancel this caller's replay.
     const outcome = await refreshSessionOutcome(sentAt)
-    if (outcome.result === 'unauthorized') {
-      listener?.({ type: 'session-expired' })
-      throw first
-    }
+    options.signal?.throwIfAborted()
+    if (outcome.result === 'unauthorized') throw first
     if (outcome.result === 'error') {
       throw outcome.error ?? new ApiError(0, ErrorCode.NETWORK_ERROR, 'Network error')
     }
@@ -131,6 +132,8 @@ function refreshSessionOutcome(sentAt: number): Promise<RefreshOutcome> {
     }
     const error = await toError(response)
     if (response.status === 401 || response.status === 403) {
+      // Report the shared failure once, even if the initiating query has gone away.
+      listener?.({ type: 'session-expired' })
       return { result: 'unauthorized' as const, error }
     }
     return { result: 'error' as const, error }
@@ -213,11 +216,14 @@ function withQuery(path: string, query: RequestOptions['query']): string {
   return text ? `${path}?${text}` : path
 }
 
-async function readEnvelope<T>(response: Response): Promise<Envelope<T> | null> {
+async function readEnvelope<T>(response: Response, signal?: AbortSignal): Promise<Envelope<T> | null> {
   if (!(response.headers.get('Content-Type') ?? '').includes('json')) return null
   try {
     return (await response.json()) as Envelope<T>
-  } catch {
+  } catch (error) {
+    signal?.throwIfAborted()
+    // A connection can fail after fetch resolves but before the body finishes.
+    if (response.ok && error instanceof TypeError) throw new ApiError(0, ErrorCode.NETWORK_ERROR, 'Network error')
     return null
   }
 }

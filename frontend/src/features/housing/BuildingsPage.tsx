@@ -1,3 +1,4 @@
+import { saveDetail } from './saveDetail'
 import { Building2 } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
@@ -56,9 +57,12 @@ export function BuildingForm({ building, onDone }: { building?: Building; onDone
     }
     setBusy(true)
     try {
-      if (building && body) await updateBuilding(building.id, body)
-      else await createBuilding(next)
-      await queryClient.invalidateQueries({ queryKey: housingKeys.buildings })
+      if (building && body) {
+        await saveDetail(queryClient, building, updateBuilding(building.id, body))
+      } else {
+        await createBuilding(next)
+        await queryClient.invalidateQueries({ queryKey: housingKeys.buildings })
+      }
       onDone(building ? housing.saved : housing.created)
     } catch (cause) {
       const err = actionError(cause)

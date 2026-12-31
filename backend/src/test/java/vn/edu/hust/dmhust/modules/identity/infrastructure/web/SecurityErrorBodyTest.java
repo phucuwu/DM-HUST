@@ -132,7 +132,7 @@ class SecurityErrorBodyTest {
                     Classification.STAFF,
                     Set.of(RoleCode.FINANCE_STAFF),
                     false)));
-    when(readAccounts.describe(account))
+    when(readAccounts.describe(any(CurrentAccount.class)))
         .thenReturn(
             new AccountViewResult(
                 account,

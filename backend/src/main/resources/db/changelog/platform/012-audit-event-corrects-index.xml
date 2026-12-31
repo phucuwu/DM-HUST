@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TRACE: US-S2-F17-008 AC-S2-F17-008-02
+  Supports batched correction lookup ordered newest-first without loading JSONB payloads.
+  Includes occurred_at DESC, id DESC so LATERAL LIMIT scans only the newest rows per original.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="platform-012-audit-event-corrects-index" author="dms-platform">
+    <sql>
+      CREATE INDEX ix_audit_event_corrects
+        ON audit_event (corrects_event_id, domain, occurred_at DESC, id DESC)
+        WHERE outcome = 'SUCCESS' AND corrects_event_id IS NOT NULL
+    </sql>
+    <rollback>
+      <dropIndex tableName="audit_event" indexName="ix_audit_event_corrects"/>
+    </rollback>
+  </changeSet>
+
+</databaseChangeLog>

@@ -34,6 +34,59 @@ public interface DeliveryWriteRepository {
   boolean markFailed(
       ClaimedDelivery delivery, String errorClass, Optional<Instant> nextAttemptAt, Instant now);
 
+  /** Outcome of a claimed delivery to record in a batch write. */
+  record OutcomeUpdate(
+      ClaimedDelivery delivery,
+      Kind kind,
+      String errorClass,
+      Optional<Instant> nextAttemptAt,
+      Instant now) {
+
+    /** The transition to apply to the claimed row. */
+    public enum Kind {
+      SENT,
+      SUPPRESSED,
+      FAILED,
+      RELEASED
+    }
+
+    public static OutcomeUpdate sent(ClaimedDelivery delivery, Instant now) {
+      return new OutcomeUpdate(delivery, Kind.SENT, null, Optional.empty(), now);
+    }
+
+    public static OutcomeUpdate suppressed(ClaimedDelivery delivery, Instant now) {
+      return new OutcomeUpdate(delivery, Kind.SUPPRESSED, null, Optional.empty(), now);
+    }
+
+    public static OutcomeUpdate failed(
+        ClaimedDelivery delivery, String errorClass, Optional<Instant> nextAttemptAt, Instant now) {
+      return new OutcomeUpdate(delivery, Kind.FAILED, errorClass, nextAttemptAt, now);
+    }
+
+    public static OutcomeUpdate released(
+        ClaimedDelivery delivery, Instant nextAttemptAt, Instant now) {
+      return new OutcomeUpdate(delivery, Kind.RELEASED, null, Optional.of(nextAttemptAt), now);
+    }
+  }
+
+  /**
+   * Records all {@code outcomes} in the caller's transaction, guarded by each row's claimed
+   * version. Returns the IDs of deliveries that had already been reclaimed or moved out of {@code
+   * PENDING}.
+   */
+  List<UUID> recordOutcomes(List<OutcomeUpdate> outcomes);
+
+  /**
+   * Acquires a short-lived database lease for {@code jobKey} until {@code leaseUntil}, or takes
+   * over an expired lease whose {@code lease_until <= now}.
+   *
+   * @return {@code true} if {@code ownerToken} now holds the lease
+   */
+  boolean acquireJobLease(String jobKey, UUID ownerToken, Instant now, Instant leaseUntil);
+
+  /** Releases the lease for {@code jobKey} only if {@code ownerToken} still owns it. */
+  void releaseJobLease(String jobKey, UUID ownerToken);
+
   /** The number of deliveries sent in {@code [from, to)}, for the daily sending limit. */
   int sentBetween(Instant from, Instant to);
 

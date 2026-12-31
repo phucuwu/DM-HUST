@@ -12,7 +12,7 @@
 - [x] T005 English dictionary in frontend/src/shared/messages.en.ts
 - [x] T006 Locale-aware dates and money in frontend/src/shared/format.ts, features/housing/helpers.ts
 - [x] T007 LanguageSwitch on the auth card and in the user menu; re-render on change in app/routes.tsx
-- [x] T008 [P] Tests AC-S1-F11-001-01 to 001-04 in frontend/src/shared/language.test.tsx
+- [x] T008 [P] Tests AC-S1-F11-001-01 to 001-04 in frontend/src/shared/language.test.tsx and frontend/src/shared/format.test.ts
 
 ## Phase 2: Polish
 
