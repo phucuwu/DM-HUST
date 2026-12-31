@@ -82,21 +82,40 @@ public class ReadAllocationCandidateHandler {
       throw AccommodationError.ROOM_NOT_ALLOCATABLE.exception();
     }
     List<RankedCandidate> queue = applications.queue(now);
-    List<Optional<SkipReason>> reasons = evaluator.evaluate(roomId, queue, now);
-    UUID first = null;
-    for (int i = 0; i < queue.size() && first == null; i++) {
-      first = reasons.get(i).isEmpty() ? queue.get(i).applicationId() : null;
-    }
     int from = (int) Math.min(queue.size(), (long) page * size);
     int to = Math.min(queue.size(), from + size);
+    List<RankedCandidate> shown = queue.subList(from, to);
+    List<Optional<SkipReason>> reasons = evaluator.evaluate(roomId, shown, now);
     return new AllocationCandidatesResult(
         room,
         now,
-        first,
-        items(queue.subList(from, to), reasons.subList(from, to)),
+        first(roomId, queue, from, reasons, now),
+        items(shown, reasons),
         page,
         size,
         queue.size());
+  }
+
+  /** The first candidate of the whole queue that qualifies; null when nobody does. */
+  private UUID first(
+      UUID roomId,
+      List<RankedCandidate> queue,
+      int from,
+      List<Optional<SkipReason>> reasons,
+      Instant now) {
+    int searched = 0;
+    if (from == 0) { // the page is the top of the queue, already evaluated
+      for (int i = 0; i < reasons.size(); i++) {
+        if (reasons.get(i).isEmpty()) {
+          return queue.get(i).applicationId();
+        }
+      }
+      searched = reasons.size();
+    }
+    return evaluator
+        .firstQualifying(roomId, queue.subList(searched, queue.size()), now)
+        .map(RankedCandidate::applicationId)
+        .orElse(null);
   }
 
   private List<Candidate> items(List<RankedCandidate> queue, List<Optional<SkipReason>> reasons) {

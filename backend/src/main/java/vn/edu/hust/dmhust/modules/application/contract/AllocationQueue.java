@@ -22,6 +22,25 @@ public interface AllocationQueue {
   List<RankedCandidate> rankedCandidates(Instant at);
 
   /**
+   * The same candidates, order and positions as {@link #rankedCandidates}, without the eligibility
+   * snapshot: {@code blocked} is always empty and says nothing about a claim. For a caller that
+   * reads eligibility itself, for the candidates it needs.
+   */
+  List<RankedCandidate> rankedOrder(Instant at);
+
+  /**
+   * One application as a candidate at {@code at}; empty when it is not in the queue. {@code
+   * blocked} is empty as in {@link #rankedOrder}, and {@code position} is 0: neither is read.
+   */
+  Optional<RankedCandidate> queued(Instant at, UUID applicationId);
+
+  /**
+   * The part of {@link #rankedOrder} that ranks above {@code candidate}, with the same positions.
+   * The candidate itself need not be in the queue any more.
+   */
+  List<RankedCandidate> rankedAbove(Instant at, RankedCandidate candidate);
+
+  /**
    * One candidate in the queue.
    *
    * @param stayStart first day of the stay, inclusive

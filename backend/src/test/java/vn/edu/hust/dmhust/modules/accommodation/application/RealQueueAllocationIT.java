@@ -237,6 +237,32 @@ class RealQueueAllocationIT extends RealQueueIT {
   }
 
   @Test
+  @Tag("AC-S2-F14-001-02")
+  void twoStaffAllocatingTheFirstTwoInLineNeverPassOverTheFirst() {
+    UUID other = staffOf(building);
+    for (int i = 0; i < REPETITIONS; i++) {
+      Applied first = ranked(1);
+      Applied second = ranked(0);
+      UUID left = room(1);
+      UUID right = room(1);
+
+      List<String> answers =
+          race(() -> allocateAs(staff, left, first), () -> allocateAs(other, right, second));
+
+      // The second waits its turn: refused while the first still qualifies, allocated after.
+      assertThat(answers).as("repetition %d", i).contains(DONE);
+      assertThat(answers)
+          .as("repetition %d", i)
+          .allMatch(answer -> answer.equals(DONE) || answer.equals("CANDIDATE_OUT_OF_ORDER"));
+      assertThat(assignments(first)).as("repetition %d", i).isEqualTo(1);
+      if (assignments(second) == 0) {
+        assertThat(answers).contains("CANDIDATE_OUT_OF_ORDER");
+        allocate(right, second);
+      }
+    }
+  }
+
+  @Test
   @Tag("AC-S2-F14-001-05")
   void aWithdrawalAndAnAllocationTakeOneSerialOrder() {
     for (int i = 0; i < REPETITIONS; i++) {

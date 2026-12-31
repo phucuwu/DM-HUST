@@ -37,6 +37,7 @@ public final class ApplicationQueueDouble implements AllocationQueue, Allocation
   private final StudentEligibility eligibility;
   private final Map<UUID, Integer> scores = new ConcurrentHashMap<>();
   private final AtomicReference<RuntimeException> outage = new AtomicReference<>();
+  private final AtomicReference<Runnable> afterRead = new AtomicReference<>();
 
   ApplicationQueueDouble(JdbcTemplate jdbc, Clock clock, StudentEligibility eligibility) {
     this.jdbc = jdbc;
@@ -48,6 +49,7 @@ public final class ApplicationQueueDouble implements AllocationQueue, Allocation
   public void reset() {
     scores.clear();
     outage.set(null);
+    afterRead.set(null);
   }
 
   void enroll(UUID applicationId, int score) {
@@ -57,6 +59,11 @@ public final class ApplicationQueueDouble implements AllocationQueue, Allocation
   /** Every later queue read fails with {@code failure}. */
   public void failWith(RuntimeException failure) {
     outage.set(failure);
+  }
+
+  /** Runs {@code change} once, between the next queue read and what its caller reads next. */
+  public void afterNextRead(Runnable change) {
+    afterRead.set(change);
   }
 
   private record Row(
@@ -130,6 +137,37 @@ public final class ApplicationQueueDouble implements AllocationQueue, Allocation
               queue.size() + 1,
               r.closesAt(),
               Optional.empty()));
+    }
+    return queue;
+  }
+
+  @Override
+  public Optional<RankedCandidate> queued(Instant at, UUID applicationId) {
+    return rankedCandidates(at).stream()
+        .filter(c -> c.applicationId().equals(applicationId))
+        .findFirst();
+  }
+
+  @Override
+  public List<RankedCandidate> rankedAbove(Instant at, RankedCandidate candidate) {
+    return rankedCandidates(at).stream()
+        .filter(c ->
+            Comparator.comparingInt(RankedCandidate::score)
+                    .reversed()
+                    .thenComparing(RankedCandidate::applicationTime)
+                    .thenComparing(RankedCandidate::reference)
+                    .compare(c, candidate)
+                < 0)
+        .toList();
+  }
+
+  /** This double never fills in {@code blocked}, so both reads are the same. */
+  @Override
+  public List<RankedCandidate> rankedOrder(Instant at) {
+    List<RankedCandidate> queue = rankedCandidates(at);
+    Runnable change = afterRead.getAndSet(null);
+    if (change != null) {
+      change.run();
     }
     return queue;
   }

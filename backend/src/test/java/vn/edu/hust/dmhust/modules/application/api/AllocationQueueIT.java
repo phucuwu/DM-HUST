@@ -11,8 +11,11 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
 import tools.jackson.databind.JsonNode;
+import vn.edu.hust.dmhust.modules.application.contract.AllocationQueue;
+import vn.edu.hust.dmhust.modules.application.contract.AllocationQueue.RankedCandidate;
 import vn.edu.hust.dmhust.modules.application.support.ApplicationWebIT;
 
 /**
@@ -20,6 +23,8 @@ import vn.edu.hust.dmhust.modules.application.support.ApplicationWebIT;
  * relative order of its own applications in the whole queue.
  */
 class AllocationQueueIT extends ApplicationWebIT {
+
+  @Autowired private AllocationQueue contract;
 
   /** Every queue entry, all pages, in queue order. */
   private List<JsonNode> queue() {
@@ -176,6 +181,70 @@ class AllocationQueueIT extends ApplicationWebIT {
     assertThat(e.get(onLeave.id()).get("blocked").asText()).isEqualTo("NOT_STUDYING");
     assertThat(e.get(inactive.id()).get("blocked").asText()).isEqualTo("ACCOUNT_INACTIVE");
     assertThat(e.get(fine).get("blocked").isNull()).isTrue();
+  }
+
+  @Test
+  @Tag("AC-S2-F13-006-01")
+  void theOrderWithoutEligibilityHasTheSameCandidatesInTheSamePositions() {
+    UUID intake = openIntake();
+    Student leaving = eligibleStudent();
+    Response onLeave = submitted(leaving, intake);
+    approve(onLeave.id(), 1, 0, 1);
+    approved(intake, 0);
+    ranked(intake);
+    setEnrollment(leaving.id(), "ON_LEAVE");
+
+    List<RankedCandidate> full = contract.rankedCandidates(NOW);
+
+    assertThat(full).anyMatch(c -> c.blocked().isPresent());
+    assertThat(contract.rankedOrder(NOW))
+        .allMatch(c -> c.blocked().isEmpty())
+        .usingRecursiveFieldByFieldElementComparatorIgnoringFields("blocked")
+        .isEqualTo(full);
+  }
+
+  @Test
+  @Tag("AC-S2-F13-006-01")
+  @Tag("AC-S2-F13-006-03")
+  void theCandidatesAboveOneAreThoseTheWholeQueueListsBeforeIt() {
+    UUID intake = openIntake();
+    approved(intake, 1);
+    UUID early = approved(intake, 0);
+    UUID late = approved(intake, 1);
+    UUID last = approved(intake, 0);
+    // The same instant, so the reference alone orders these two.
+    jdbc.update(
+        "UPDATE accommodation_application SET application_time = (SELECT application_time FROM"
+            + " accommodation_application WHERE id = ?) WHERE id = ?",
+        early,
+        last);
+    UUID pending = submitted(eligibleStudent(), intake).id();
+    ranked(intake);
+    List<RankedCandidate> queue = contract.rankedOrder(NOW);
+    assertThat(queue).extracting(RankedCandidate::applicationId).contains(early, late, last);
+
+    for (int i = 0; i < queue.size(); i++) {
+      RankedCandidate candidate = queue.get(i);
+      assertThat(contract.rankedAbove(NOW, candidate)).isEqualTo(queue.subList(0, i));
+      assertThat(contract.queued(NOW, candidate.applicationId()))
+          .get()
+          .usingRecursiveComparison()
+          .ignoringFields("position")
+          .isEqualTo(candidate);
+    }
+
+    // As in an allocation: the claimed candidate has left the queue, those above it have not.
+    RankedCandidate claimed = queue.getLast();
+    jdbc.update(
+        "UPDATE accommodation_application SET allocated_at = ? WHERE id = ?",
+        Timestamp.from(NOW),
+        claimed.applicationId());
+    assertThat(contract.queued(NOW, claimed.applicationId())).isEmpty();
+    assertThat(contract.rankedAbove(NOW, claimed)).isEqualTo(queue.subList(0, queue.size() - 1));
+    assertThat(contract.queued(NOW, pending)).as("not approved").isEmpty();
+    assertThat(contract.queued(NOW, UUID.randomUUID())).isEmpty();
+    setAllocationClose(intake, NOW);
+    assertThat(contract.queued(NOW, early)).as("allocation has closed").isEmpty();
   }
 
   @Test

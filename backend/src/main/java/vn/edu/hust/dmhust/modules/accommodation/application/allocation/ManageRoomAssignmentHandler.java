@@ -6,7 +6,6 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -60,13 +59,6 @@ public class ManageRoomAssignmentHandler {
 
   /** The per-student key shared with 2.04 (contract C-14). */
   private static final String STUDENT_KEY = "student-residency";
-
-  /** 2.04's queue order (contract r2 §2): the claimed application has left the queue itself. */
-  private static final Comparator<RankedCandidate> QUEUE_ORDER =
-      Comparator.comparingInt(RankedCandidate::score)
-          .reversed()
-          .thenComparing(RankedCandidate::applicationTime)
-          .thenComparing(RankedCandidate::reference);
 
   private final AccommodationActor actor;
   private final RoomDirectoryQuery directory;
@@ -146,10 +138,7 @@ public class ManageRoomAssignmentHandler {
     UUID roomId = room.roomId();
     Instant started = now();
     // Unlocked: names the student whose rows are locked first. The claim proves the rest.
-    Optional<RankedCandidate> listed =
-        applications.queue(started).stream()
-            .filter(c -> c.applicationId().equals(applicationId))
-            .findFirst();
+    Optional<RankedCandidate> listed = applications.queued(started, applicationId);
     listed.ifPresent(c -> held(() -> eligibility.readLocked(c.studentAccountId())));
     if (!scopes.lockedOf(staff).includes(room.buildingId())) {
       throw DomainException.notFound();
@@ -211,12 +200,7 @@ public class ManageRoomAssignmentHandler {
    * qualifying one, or a reason that disqualifies {@code candidate} itself, refuses the allocation.
    */
   private List<AllocationSkip> check(UUID roomId, RankedCandidate candidate, Instant now) {
-    List<RankedCandidate> evaluated =
-        new ArrayList<>(
-            applications.queue(now).stream()
-                .filter(c -> !c.applicationId().equals(candidate.applicationId()))
-                .filter(c -> QUEUE_ORDER.compare(c, candidate) < 0)
-                .toList());
+    List<RankedCandidate> evaluated = new ArrayList<>(applications.above(now, candidate));
     int higher = evaluated.size();
     evaluated.add(candidate);
     List<Optional<SkipReason>> reasons = evaluator.evaluate(roomId, evaluated, now);

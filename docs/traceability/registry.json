@@ -48516,6 +48516,15 @@
       "br_ids": []
     },
     {
+      "id": "CODE-S2-F14-130",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/allocation/CandidateEvaluator.java",
+      "symbol": "CandidateEvaluator#firstQualifying",
+      "ac_ids": [
+        "AC-S2-F14-001-02"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "CODE-S1-F01-033",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/audit/AuditRecorder.java",
       "symbol": "AuditRecorder#recordBatch",
@@ -48539,6 +48548,41 @@
       "symbol": "ApplicationWriteRepositoryAdapter#createReviewsBatch",
       "ac_ids": [
         "AC-S2-F13-005-08"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-115",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/allocationqueue/ReadAllocationQueueHandler.java",
+      "symbol": "ReadAllocationQueueHandler#rankedOrder",
+      "ac_ids": [
+        "AC-S2-F13-006-01",
+        "AC-S2-F13-006-02",
+        "AC-S2-F13-006-03",
+        "AC-S2-F13-006-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-116",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/allocationqueue/ReadAllocationQueueHandler.java",
+      "symbol": "ReadAllocationQueueHandler#queued",
+      "ac_ids": [
+        "AC-S2-F13-006-02",
+        "AC-S2-F13-006-03",
+        "AC-S2-F13-006-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F13-117",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/application/allocationqueue/ReadAllocationQueueHandler.java",
+      "symbol": "ReadAllocationQueueHandler#rankedAbove",
+      "ac_ids": [
+        "AC-S2-F13-006-01",
+        "AC-S2-F13-006-02",
+        "AC-S2-F13-006-03",
+        "AC-S2-F13-006-06"
       ],
       "br_ids": []
     },
@@ -62409,6 +62453,27 @@
       "br_ids": []
     },
     {
+      "id": "TC-S2-F13-006-22",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/AllocationQueueIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.AllocationQueueIT",
+      "method": "theOrderWithoutEligibilityHasTheSameCandidatesInTheSamePositions",
+      "ac_ids": [
+        "AC-S2-F13-006-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-006-23",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/AllocationQueueIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.AllocationQueueIT",
+      "method": "theCandidatesAboveOneAreThoseTheWholeQueueListsBeforeIt",
+      "ac_ids": [
+        "AC-S2-F13-006-01",
+        "AC-S2-F13-006-03"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "TC-S2-F13-007-01",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/domain/ApplicationTest.java",
       "class_name": "vn.edu.hust.dmhust.modules.application.domain.ApplicationTest",
@@ -69788,6 +69853,76 @@
       "br_ids": [
         "BR-RT-11"
       ]
+    },
+    {
+      "id": "TC-S2-F14-001-62",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/allocation/CandidateEvaluatorTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.allocation.CandidateEvaluatorTest",
+      "method": "theSearchFindsTheFirstOfTheWholeQueueAndAPageHasTheSameReasons",
+      "ac_ids": [
+        "AC-S2-F14-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-001-63",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/allocation/CandidateEvaluatorTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.allocation.CandidateEvaluatorTest",
+      "method": "theSearchStopsReadingStudentsOnceSomebodyQualifies",
+      "ac_ids": [
+        "AC-S2-F14-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-001-64",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/allocation/CandidateEvaluatorTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.allocation.CandidateEvaluatorTest",
+      "method": "aQueueWhereNobodyQualifiesIsReadOnceInFewBatches",
+      "ac_ids": [
+        "AC-S2-F14-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-001-65",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/allocation/CandidateEvaluatorTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.allocation.CandidateEvaluatorTest",
+      "method": "aFullRoomNeedsNoStudent",
+      "ac_ids": [
+        "AC-S2-F14-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-001-66",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/AllocationCandidateSearchIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.AllocationCandidateSearchIT",
+      "method": "everyPageShowsItsOwnReasonsAndTheFirstWhoQualifiesBehindALongBlockedRun",
+      "ac_ids": [
+        "AC-S2-F14-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-001-67",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/AllocationCandidateSearchIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.AllocationCandidateSearchIT",
+      "method": "aChangeCommittedAfterTheQueueWasReadIsNotMixedIntoTheList",
+      "ac_ids": [
+        "AC-S2-F14-001-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-001-68",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/RealQueueAllocationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.RealQueueAllocationIT",
+      "method": "twoStaffAllocatingTheFirstTwoInLineNeverPassOverTheFirst",
+      "ac_ids": [
+        "AC-S2-F14-001-02"
+      ],
+      "br_ids": []
     },
     {
       "id": "TC-S3-F22-001-11",

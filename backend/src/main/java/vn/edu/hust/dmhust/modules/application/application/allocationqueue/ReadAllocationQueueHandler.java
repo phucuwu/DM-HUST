@@ -54,6 +54,28 @@ public class ReadAllocationQueueHandler implements AllocationQueue {
     return withBlocked(repository.candidates(at));
   }
 
+  // TRACE: US-S2-F13-006 AC-S2-F13-006-01 AC-S2-F13-006-02 AC-S2-F13-006-03 AC-S2-F13-006-06
+  @Override
+  public List<RankedCandidate> rankedOrder(Instant at) {
+    return unchecked(repository.candidates(at));
+  }
+
+  // TRACE: US-S2-F13-006 AC-S2-F13-006-02 AC-S2-F13-006-03 AC-S2-F13-006-06
+  @Override
+  public Optional<RankedCandidate> queued(Instant at, UUID applicationId) {
+    return repository.candidate(at, applicationId).map(r -> candidate(r, Optional.empty()));
+  }
+
+  // TRACE: US-S2-F13-006 AC-S2-F13-006-01 AC-S2-F13-006-02 AC-S2-F13-006-03 AC-S2-F13-006-06
+  @Override
+  public List<RankedCandidate> rankedAbove(Instant at, RankedCandidate c) {
+    return unchecked(repository.candidatesAbove(at, c.score(), c.applicationTime(), c.reference()));
+  }
+
+  private static List<RankedCandidate> unchecked(List<QueueCandidateRow> rows) {
+    return rows.stream().map(r -> candidate(r, Optional.empty())).toList();
+  }
+
   /** One page of the queue now, for staff with {@code ACCOMMODATION_APPLICATION_REVIEW}. */
   // TRACE: US-S2-F13-006 AC-S2-F13-006-01 AC-S2-F13-006-04
   // TRACE: US-S2-F13-009 AC-S2-F13-009-02
@@ -73,23 +95,26 @@ public class ReadAllocationQueueHandler implements AllocationQueue {
     }
     List<RankedCandidate> out = new ArrayList<>(rows.size());
     for (QueueCandidateRow r : rows) {
-      out.add(
-          new RankedCandidate(
-              r.applicationId(),
-              r.revision(),
-              r.reference(),
-              r.studentAccountId(),
-              r.intakeId(),
-              r.stayStart(),
-              r.stayEnd(),
-              r.preferences(),
-              r.score(),
-              r.applicationTime(),
-              r.position(),
-              r.allocationClosesAt(),
-              blocked(facts.get(r.studentAccountId()))));
+      out.add(candidate(r, blocked(facts.get(r.studentAccountId()))));
     }
     return out;
+  }
+
+  private static RankedCandidate candidate(QueueCandidateRow r, Optional<BlockReason> blocked) {
+    return new RankedCandidate(
+        r.applicationId(),
+        r.revision(),
+        r.reference(),
+        r.studentAccountId(),
+        r.intakeId(),
+        r.stayStart(),
+        r.stayEnd(),
+        r.preferences(),
+        r.score(),
+        r.applicationTime(),
+        r.position(),
+        r.allocationClosesAt(),
+        blocked);
   }
 
   /** The claim's order: an Inactive account before enrollment (contract r2 §3). */
