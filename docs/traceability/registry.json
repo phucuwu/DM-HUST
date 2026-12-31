@@ -22772,7 +22772,7 @@
       "title": "Late residency correction and continuing overstay",
       "kind": "positive",
       "given_when_then": "Given late-recorded residency or a correction, When charges are prepared/revisited, Then use D-owned effective facts and retain recorded-time/source basis; expected end alone does not end CheckedIn residence, and issued differences use adjustments rather than overwritten originals.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "DECISION",
       "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
       "br_ids": [],
@@ -22799,7 +22799,8 @@
         }
       ],
       "blocked_by": [],
-      "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria"
+      "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria",
+      "notes": "FinanceResidencyCorrectionHttpIT: a late or corrected check-in, transfer or checkout is read from Accommodation again; an issued month gets a linked adjustment and its invoice does not change, an unissued month is recalculated, and a passed expected end does not end a checked-in stay. Finance staff start the correction for one student's month; co-residents whose utility share moved are not listed (contracts/residency-correction.md)."
     },
     {
       "id": "AC-S2-F15-005-01",
@@ -23147,7 +23148,7 @@
       "title": "Correction delta applied once",
       "kind": "concurrency",
       "given_when_then": "Given corrected residency/reading inputs and existing linked adjustments, When correction repeats or races, Then show and apply only the difference against the already-posted basis once; correction of a prior adjustment remains a linked audited entry.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "DECISION",
       "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
       "br_ids": [],
@@ -23161,7 +23162,8 @@
         }
       ],
       "blocked_by": [],
-      "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria"
+      "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria",
+      "notes": "FinanceResidencyCorrectionHttpIT: only the difference against what is posted is applied, once for repeated and racing requests; a later correction is another linked, audited adjustment. Reading corrections: see the earlier links."
     },
     {
       "id": "AC-S2-F15-007-03",
@@ -48396,6 +48398,35 @@
         "AC-S2-F15-007-03"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-007-991",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ManageResidencyCorrectionResourceHandler.java",
+      "symbol": "ManageResidencyCorrectionResourceHandler#correctStream",
+      "ac_ids": [
+        "AC-S2-F15-004-06",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-007-992",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingResultReopenController.java",
+      "symbol": "FinanceBillingResultReopenController#correctResidency",
+      "ac_ids": [
+        "AC-S2-F15-004-06",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-007-993",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/infrastructure/persistence/adapter/SourceCorrectionReadRepositoryAdapter.java",
+      "symbol": "SourceCorrectionReadRepositoryAdapter#latest",
+      "ac_ids": [
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -70156,6 +70187,88 @@
         "BR-RT-32",
         "BR-RM-55"
       ]
+    },
+    {
+      "id": "TC-S2-F15-004-981",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceResidencyCorrectionHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceResidencyCorrectionHttpIT",
+      "method": "aLateCheckoutIsPostedOnceAsTheDifferenceAgainstWhatIsAlreadyPosted",
+      "ac_ids": [
+        "AC-S2-F15-004-06",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-004-982",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceResidencyCorrectionHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceResidencyCorrectionHttpIT",
+      "method": "aCorrectedCheckInIsAdjustedAndCorrectedAgainWithoutTouchingTheOriginal",
+      "ac_ids": [
+        "AC-S2-F15-004-06",
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-004-983",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceResidencyCorrectionHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceResidencyCorrectionHttpIT",
+      "method": "aLateTransferPostsTheDifferenceOfBothRooms",
+      "ac_ids": [
+        "AC-S2-F15-004-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-004-984",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceResidencyCorrectionHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceResidencyCorrectionHttpIT",
+      "method": "aLateCheckInReopensTheNoChargeMonthInsteadOfAdjustingIt",
+      "ac_ids": [
+        "AC-S2-F15-004-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-004-985",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceResidencyCorrectionHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceResidencyCorrectionHttpIT",
+      "method": "anUnissuedPreviewIsRecalculatedAndNothingIsPosted",
+      "ac_ids": [
+        "AC-S2-F15-004-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-004-986",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceResidencyCorrectionHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceResidencyCorrectionHttpIT",
+      "method": "aPassedExpectedEndDoesNotEndACheckedInStay",
+      "ac_ids": [
+        "AC-S2-F15-004-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-007-987",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceResidencyCorrectionHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceResidencyCorrectionHttpIT",
+      "method": "racingRequestsPostTheDifferenceOnce",
+      "ac_ids": [
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-007-988",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceResidencyCorrectionHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceResidencyCorrectionHttpIT",
+      "method": "aResidencyChangePostedByAReadingCorrectionCanBeTakenBack",
+      "ac_ids": [
+        "AC-S2-F15-007-02"
+      ],
+      "br_ids": []
     }
   ],
   "db_links": [

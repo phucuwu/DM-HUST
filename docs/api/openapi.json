@@ -5061,6 +5061,109 @@
         "x-dms-opt-in" : "dms.finance.evidence-api.enabled"
       }
     },
+    "/api/finance/billing-results/{resultId}/residency-corrections" : {
+      "post" : {
+        "tags" : [ "finance-billing-result-reopen-controller" ],
+        "summary" : "Record a late or corrected residency of a month and post the difference",
+        "description" : "Served only when `dms.finance.result-reopen-api.enabled=true`.",
+        "operationId" : "correctFinanceMonthResidency",
+        "parameters" : [ {
+          "name" : "resultId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FinanceResidencyCorrectionCreate"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Corrected result with its recalculated total, or the original request replay",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FinanceResultReopenEnvelope"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "IDEMPOTENCY_CONFLICT, REVISION_CONFLICT or CORRECTION_CONFLICT",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "VALIDATION_FAILED",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "AUTH_REQUIRED",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "FORBIDDEN or CSRF_INVALID",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "NOT_FOUND",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "INTERNAL_ERROR",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "dmsSession" : [ ]
+        } ],
+        "x-dms-opt-in" : "dms.finance.result-reopen-api.enabled"
+      }
+    },
     "/api/finance/billing-results/{resultId}/reopen" : {
       "post" : {
         "tags" : [ "finance-billing-result-reopen-controller" ],
@@ -13553,7 +13656,7 @@
         },
         "required" : [ "createdAt", "createdBy", "id", "kind", "mediaType", "retentionHeld", "sha256", "sizeBytes" ]
       },
-      "FinanceResultReopenCreate" : {
+      "FinanceResidencyCorrectionCreate" : {
         "type" : "object",
         "additionalProperties" : false,
         "properties" : {
@@ -13562,7 +13665,11 @@
             "maxLength" : 128,
             "minLength" : 1
           },
-          "sourceCorrectionReference" : {
+          "sourceCorrectionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "evidenceReference" : {
             "type" : "string",
             "format" : "uuid"
           },
@@ -13576,7 +13683,7 @@
             "format" : "uuid"
           }
         },
-        "required" : [ "expectedRevision", "reason", "requestId", "sourceCorrectionReference" ]
+        "required" : [ "evidenceReference", "expectedRevision", "reason", "requestId", "sourceCorrectionId" ]
       },
       "FinanceResultReopenBatch" : {
         "type" : "object",
@@ -13642,6 +13749,31 @@
           }
         },
         "required" : [ "data", "message", "success" ]
+      },
+      "FinanceResultReopenCreate" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "expectedRevision" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 1
+          },
+          "sourceCorrectionReference" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "reason" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 1
+          },
+          "requestId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "expectedRevision", "reason", "requestId", "sourceCorrectionReference" ]
       },
       "FinanceBillingBatchCreate" : {
         "type" : "object",
@@ -15672,10 +15804,10 @@
           "headerName" : {
             "type" : "string"
           },
-          "token" : {
+          "parameterName" : {
             "type" : "string"
           },
-          "parameterName" : {
+          "token" : {
             "type" : "string"
           }
         }
