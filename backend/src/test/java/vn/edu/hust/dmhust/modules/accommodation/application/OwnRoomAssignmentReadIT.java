@@ -100,6 +100,7 @@ class OwnRoomAssignmentReadIT extends AccommodationIT {
   }
 
   @Test
+  @Tag("AC-S1-F02-005-02")
   @Tag("AC-S2-F14-008-02")
   @Tag("BR-AUTH-04")
   void anotherStudentsAssignmentIsNeverShown() {

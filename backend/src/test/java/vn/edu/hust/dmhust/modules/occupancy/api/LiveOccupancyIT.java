@@ -129,6 +129,41 @@ class LiveOccupancyIT extends ResidencyIT {
   }
 
   @Test
+  @Tag("AC-S1-F05-001-07")
+  @Tag("BR-RM-05")
+  @Tag("BR-RM-15")
+  @Tag("BR-RM-40")
+  @Tag("BR-RM-52")
+  @Tag("BR-RM-53")
+  @Tag("BR-RT-22")
+  void freeBedsDoNotMakeAnInactiveRoomOrTypeEligible() {
+    // The current type is Inactive and an Active one is pending: only the current type decides.
+    var closing = type(4, "ACTIVE");
+    UUID pending = fixtures.housing().room(building, "1", closing, SINCE);
+    // A future stay made before the type is deactivated persists.
+    allocated(pending);
+    UUID closed = room(4);
+    UUID left = resident(closed);
+    jdbc.update("UPDATE room_type SET status = 'INACTIVE' WHERE id = ?", closing.id());
+    LocalDate change = FEB_1.plusDays(9);
+    fixtures.housing().association(pending, type(4, "ACTIVE"), change);
+    assertThat(roomOf(pending).allocatableNow()).isFalse();
+    clock.set(hanoi(change, 0).minusSeconds(1));
+    assertCounts(pending, 1, 0, 3);
+    assertThat(roomOf(pending).allocatableNow()).isFalse();
+    clock.set(hanoi(change, 0));
+    assertCounts(pending, 1, 0, 3);
+    assertThat(roomOf(pending).allocatableNow()).isTrue();
+
+    // Everyone has left the room and it is Inactive: four free beds, history kept, not eligible.
+    checkOut(left, null);
+    roomStatus(closed, "INACTIVE");
+    assertCounts(closed, 0, 0, 4);
+    assertThat(roomOf(closed).allocatableNow()).isFalse();
+    assertThat(tally(closed, "status = 'CHECKED_OUT'", null)).isOne();
+  }
+
+  @Test
   @Tag("AC-S1-F05-001-08")
   @Tag("BR-RM-40")
   @Tag("BR-RM-56")

@@ -124,6 +124,7 @@ public class ReadRoomAssignmentHandler {
   /** The caller's own assignment; another student's id is not found, as a missing one is. */
   // TRACE: US-S2-F14-008 AC-S2-F14-008-01 AC-S2-F14-008-02 BR-AUTH-04 BR-RM-15 BR-RM-40
   // TRACE: US-S2-F14-008 AC-S2-F14-008-04
+  // TRACE: US-S1-F02-005 AC-S1-F02-005-02 BR-AUTH-04
   @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
   public OwnRoomAssignmentResult readOwn(UUID assignmentId) {
     OwnAssignmentRow row =
