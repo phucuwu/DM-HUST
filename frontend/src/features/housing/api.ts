@@ -55,10 +55,11 @@ export function useRoom(id: string) {
   return useQuery({ queryKey: roomKey(id), queryFn: () => request<Room>(`/api/rooms/${id}`) })
 }
 
-export function useOccupancyReport(building?: string, roomStatus?: string) {
+export function useOccupancyReport(building?: string, roomStatus?: string, enabled = true) {
   return useQuery({
     queryKey: ['occupancy', building ?? '', roomStatus ?? ''],
     queryFn: () => request<OccupancySnapshot>('/api/occupancy', { query: { building, roomStatus } }),
+    enabled,
   })
 }
 
@@ -88,10 +89,11 @@ export const changeRoomStatus = (id: string, status: RoomStatus) =>
 
 // Room history (S1-F10). `building` is sent only when chosen: a blank value gives 400.
 // `gcTime: 0` drops the entries as soon as the page is left (spec edge case: no copy kept).
-export function useRoomHistory(kind: 'rent' | 'capacity', building?: string) {
+export function useRoomHistory(kind: 'rent' | 'capacity', building?: string, enabled = true) {
   return useQuery({
     queryKey: ['room-history', kind, building ?? ''],
     gcTime: 0,
+    enabled,
     queryFn: ({ signal }) =>
       request<RoomHistory<RentHistoryEntry | CapacityHistoryEntry>>(`/api/occupancy/${kind}-history`, { signal, query: { building } }),
   })

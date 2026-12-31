@@ -39,6 +39,11 @@ describe('US-S1-F09-005 occupancy dashboard', () => {
 
   it('AC-S1-F09-005-01 shows building totals and rooms, null as a dash, with filters', async () => {
     const box = capture('GET', /^\/api\/occupancy$/)
+    const urls: string[] = []
+    server.events.on('request:start', ({ request }) => {
+      const url = new URL(request.url)
+      if (request.method === 'GET' && url.pathname === '/api/occupancy') urls.push(url.search)
+    })
     signInAs('ha.pt@ktx.hust.edu.vn')
     renderApp('/tinh-hinh-cho-o')
     await waitFor(() => expect(tables()).toHaveLength(2))
@@ -54,6 +59,25 @@ describe('US-S1-F09-005 occupancy dashboard', () => {
     expect(box.url?.searchParams.get('roomStatus')).toBe('UnderMaintenance')
     await user.selectOptions(screen.getByLabelText('Tòa'), 'B6')
     await waitFor(() => expect(box.url?.searchParams.get('building')).toBe('B6'))
+    expect(urls.filter((search) => search === '')).toHaveLength(1)
+  })
+
+  it('AC-S1-F09-005-01 skips the unfiltered fetch on a cold filtered URL until the building select is opened', async () => {
+    const urls: string[] = []
+    server.events.on('request:start', ({ request }) => {
+      const url = new URL(request.url)
+      if (request.method === 'GET' && url.pathname === '/api/occupancy') urls.push(url.search)
+    })
+    signInAs('ha.pt@ktx.hust.edu.vn')
+    renderApp('/tinh-hinh-cho-o?building=B6')
+    await waitFor(() => expect(tables()).toHaveLength(2))
+    expect(bodyRows(tables()[0])).toHaveLength(1)
+    expect(urls).toEqual(['?building=B6'])
+    const select = screen.getByLabelText('Tòa') as HTMLSelectElement
+    expect(Array.from(select.options).map((o) => o.text)).toEqual(['Chưa chọn', 'B6'])
+    await userEvent.setup().click(select)
+    await waitFor(() => expect(Array.from(select.options).map((o) => o.text)).toEqual(['Chưa chọn', 'B5', 'B6', 'B9']))
+    expect(urls).toEqual(['?building=B6', ''])
   })
 
   it('AC-S1-F09-005-02 labels sample data and says when the source is unavailable', async () => {
