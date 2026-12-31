@@ -24375,7 +24375,7 @@
       "story_id": "US-S2-F17-001",
       "kind": "positive",
       "given_when_then": "Given a recorded outcome of one of these kinds, when 2.08 reads it from its producer, then one notice is created for the student who owns the related record, carrying the outcome, the reference and a link to the student's own record: - application approved or rejected; appeal decided (2.04); - room allocated, transferred or cancelled; cancellation request decided (2.05). An approved cancellation request gives one notice covering both the decision and the cancelled assignment; - invoice issued; a posted adjustment changes the amount owed (2.06); - payment claim confirmed or rejected; a confirmed posting corrected (2.07). No other account receives the notice, and any other outcome creates none.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
@@ -24394,7 +24394,7 @@
           "locator": "| NOT-Q01 |"
         }
       ],
-      "notes": "Real producers on main are now consumed end to end: B's 2.04 review and appeal outcomes (ApplicationNoticeIT), D's four 2.05 outcomes through A's AccommodationOutcomeFeedAdapter (record 22 D-2; S2-F14 record 26 Q13-A-2, Q13-A-3; AccommodationOutcomeFeedIT), and C's issuance, confirmed and corrected receipt postings (ReceiptPostingIT; FinanceOutcomeDeliveryReplayIT for adjustments). An approved cancellation request is one notice. Open: PAYMENT_CLAIM_REJECTED has no producer on main (C-F16's claim rejection is not delivered), and C's receipt posting is called by a test standing in for C-F16, whose caller is not on main."
+      "notes": "Every kind is consumed from its real producer: B's 2.04 review and appeal outcomes (ApplicationNoticeIT), D's four 2.05 outcomes (AccommodationOutcomeFeedIT; record 22 D-2; S2-F14 record 26 Q13-A-2, Q13-A-3), C's issuance and adjustment (FinanceOutcomeDeliveryReplayIT), and C-F16's claim decisions through the Finance routes: reject and confirm (ReceiptVerificationIT#aRejectedAndAConfirmedClaimEachNotifyOnlyTheirOwnerOnce) and a corrected posting (ReceiptVerificationIT#publishesPrivateReplaySafeOutcomes). An approved cancellation request is one notice; a withdrawn claim gives none. The link is the record type and reference (data-model.md). The frontend has a page for APPLICATION, APPEAL, ROOM_ASSIGNMENT, CANCELLATION_REQUEST, RESIDENCY_EVENT and INVOICE; for ADJUSTMENT, PAYMENT_ACTION and PAYMENT_CLAIM it shows the reference only (AC-S2-F26-002-03)."
     },
     {
       "id": "AC-S2-F17-001-03",
@@ -24449,7 +24449,7 @@
       "story_id": "US-S2-F17-001",
       "kind": "security",
       "given_when_then": "Given any notice, in-app or by email, when it is created, then its text names only the action, the record reference and the next step. Amounts, reasons, other students' data and any detail of the record are reachable only through the authorized source record.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
@@ -24460,7 +24460,7 @@
           "locator": "Keep message text limited to action, reference and next step, with details accessible through the authorized source record."
         }
       ],
-      "notes": "Email half implemented (T114, T115): NoticeEmailTemplates gives every kind a Vietnamese subject and body naming the action, the record reference and 'Mở DMS để xem chi tiết', with no amount, reason or placeholder; only the two reminder kinds may name the due date (record 19 Q-11) (NoticeEmailTemplatesTest). The notice row holds no free text (NoticeContentTest). The in-app text is rendered by the frontend and not checked here; real producer feeds are open (OPEN-03)."
+      "notes": "Email (T114, T115): NoticeEmailTemplates gives every kind a Vietnamese subject and body naming the action, the record reference and 'Mở DMS để xem chi tiết', with no amount, reason or placeholder; only the two reminder kinds may name the due date (record 19 Q-11) (NoticeEmailTemplatesTest). The notice row holds no free text (NoticeContentTest). In-app: the frontend shows the action of each of the 14 kinds, in Vietnamese and English, with the time and the unread mark, and nothing else the answer may hold; a record without a page is named by its reference only (frontend/src/features/notices/noticeText.test.tsx; frontend tests have no registry link). The list row itself does not show the reference; opening the notice is the next step."
     },
     {
       "id": "AC-S2-F17-001-06",
@@ -24555,7 +24555,7 @@
           "locator": "| A student opens another student's record through a notice link. |"
         }
       ],
-      "notes": "The account recheck is delivered, and each producer's own endpoint rechecks the student's access to the record (research R-04): B's /api/me/applications and D's /api/me/room-assignments and cancellation-request endpoints exist on main. Open: no student endpoint on main serves the Finance link targets (INVOICE, ADJUSTMENT, PAYMENT_ACTION), so for those notices nothing can recheck the student's current access; owner C / C-F16. Since record 34 (backend/docs/reviews/sprint2/34-approval-record-s2-f17.md) a move's notice links to RESIDENCY_EVENT, which has no student endpoint either."
+      "notes": "Proven for INVOICE, PAYMENT_ACTION and PAYMENT_CLAIM: another student gets the same 404 as for a missing record, a deactivated account gets 401 on the notice and on the record, and the stored notice does not change (ReceiptVerificationIT#financeLinksRecheckTheOwnerAndTheAccountAndLeaveTheNoticeUnchanged). B's /api/me/applications and D's /api/me/room-assignments and cancellation-request endpoints recheck their own records (research R-04). Open: (1) ADJUSTMENT has no student endpoint that takes the adjustment id, so the student's access to that record is not rechecked; the adjustment is only listed inside the student's own invoice. (2) RESIDENCY_EVENT (record 34) has none either: the frontend opens the student's own room page, whose list /api/me/room-assignments is limited to the signed-in student, but nothing checks the event the notice names."
     },
     {
       "id": "AC-S2-F17-010-01",
@@ -24699,7 +24699,7 @@
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
       "design_findings": [],
-      "notes": "Proposal P-08 (T043), catalog contracts/audit-event-catalog.md, delegated by record 22 X-6. Declared: B's three kinds, C's four, and D's four; a move's notice links to its RESIDENCY_EVENT, the target of D's ROOM_TRANSFERRED entry (record 34 (backend/docs/reviews/sprint2/34-approval-record-s2-f17.md), G-5). Real entries leave no gap and a missing one is marked (AccommodationOutcomeFeedIT, AuditHistoryIT). Open: PAYMENT_CLAIM_REJECTED has no producer on main (C-F16), so its gap cannot be shown.",
+      "notes": "Proposal P-08 (T043), catalog contracts/audit-event-catalog.md, delegated by record 22 X-6. Declared: B's three kinds, C's four, and D's four; a move's notice links to its RESIDENCY_EVENT, the target of D's ROOM_TRANSFERRED entry (record 34 (backend/docs/reviews/sprint2/34-approval-record-s2-f17.md), G-5). Real entries leave no gap and a missing one is marked (AccommodationOutcomeFeedIT, AuditHistoryIT). Open: PAYMENT_CLAIM_REJECTED. Its producer is on main and writes an entry on PAYMENT_CLAIM / claim id, but (1) ManagePaymentClaimRejectionHandler records it without the FINANCE domain, so the Finance history of the claim is empty, and (2) AuditDeclarations does not declare the kind, so no gap is marked. The history of a rejected claim therefore looks complete when it is not. Both need a code change.",
       "source_refs": [
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
@@ -69368,6 +69368,26 @@
       "method": "aBlankOrTooLongBuildingFilterIs400",
       "ac_ids": [
         "AC-S3-F21-002-03"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-001-909",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/payment/ReceiptVerificationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.payment.ReceiptVerificationIT",
+      "method": "aRejectedAndAConfirmedClaimEachNotifyOnlyTheirOwnerOnce",
+      "ac_ids": [
+        "AC-S2-F17-001-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-002-901",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/payment/ReceiptVerificationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.payment.ReceiptVerificationIT",
+      "method": "financeLinksRecheckTheOwnerAndTheAccountAndLeaveTheNoticeUnchanged",
+      "ac_ids": [
+        "AC-S2-F17-002-04"
       ],
       "br_ids": []
     }
