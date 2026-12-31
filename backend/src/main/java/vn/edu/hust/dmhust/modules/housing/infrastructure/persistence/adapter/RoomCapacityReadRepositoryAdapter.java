@@ -48,7 +48,10 @@ public class RoomCapacityReadRepositoryAdapter implements RoomCapacityReadReposi
   // TRACE: US-S2-F14-001 AC-S2-F14-001-06 AC-S2-F14-001-07 AC-S2-F14-001-08
   @Override
   public void lockRooms(Collection<UUID> roomIds) {
-    lock("SELECT id FROM room WHERE id IN (:ids) ORDER BY id FOR UPDATE", roomIds);
+    // Not FOR UPDATE: that also blocks the foreign key check of an invoice line. Billing holds the
+    // student's guard while it writes the line, and a check-in holds the room while it waits for
+    // that guard, so the two would deadlock.
+    lock("SELECT id FROM room WHERE id IN (:ids) ORDER BY id FOR NO KEY UPDATE", roomIds);
   }
 
   private void lock(String sql, Collection<UUID> ids) {

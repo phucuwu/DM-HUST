@@ -26,14 +26,15 @@ Code facts are from the tree at `5b7b187` (`backend/`); paths are relative to `b
 - **Decision.** D writes a new housing contract under [DEC4] L-13, and the lead reviews it. `RoomCapacityLock.lock(Set<UUID> roomIds, Instant from, Instant until)` requires an active transaction. It takes three tiers of locks, each in ascending UUID order:
   1. every distinct building of the rooms `FOR SHARE`;
   2. every room type associated with those rooms over the interval `FOR SHARE`;
-  3. the rooms `FOR UPDATE`.
+  3. the rooms `FOR NO KEY UPDATE`.
 
   It then returns `RoomCapacityFacts` read after the locks: room status, building, type status per segment, and effective capacity segments over the interval. It never calls back into accommodation.
-- **Rationale.** DR-07: without the room lock, an allocation and a Housing Manager closing the room both commit. `ManageRoomHandler.changeStatus` takes `buildings.findForShare` then `rooms.findForUpdate`. Taking `room FOR UPDATE` in the allocation serializes the two, and the shared building and type locks block concurrent type and capacity changes without serializing allocations to different rooms. The existing `findForShare`/`findForUpdate` repository methods already express this order (`housing/infrastructure/persistence/jpa/*JpaRepository`).
+- **Rationale.** DR-07: without the room lock, an allocation and a Housing Manager closing the room both commit. `ManageRoomHandler.changeStatus` takes `buildings.findForShare` then `rooms.findForUpdate`. Taking a room write lock in the allocation serializes the two, and the shared building and type locks block concurrent type and capacity changes without serializing allocations to different rooms. The existing `findForShare`/`findForUpdate` repository methods already express this order (`housing/infrastructure/persistence/jpa/*JpaRepository`).
 - **Alternatives.**
   - `building FOR UPDATE`: correct but serializes every allocation in a building.
   - Advisory locks per room: they bypass the row-lock order that housing uses, so housing and accommodation would not serialize.
   - Reading facts without locks: the DR-07 counterexample.
+- **Lock mode of the rooms (changed from `FOR UPDATE`; waits for the owner's approval).** `FOR UPDATE` also blocks the `FOR KEY SHARE` lock that PostgreSQL takes on a room when a row that references it is inserted. A billing issue holds the student's billing guard while it inserts the invoice lines; a check-in holds the room while it waits for that guard. For one student and room this was a deadlock. `FOR NO KEY UPDATE` lets the foreign key check pass and still excludes itself, `FOR SHARE`, `FOR UPDATE` and every update of the room, so DR-07 and the last-bed rule hold. It is also what Hibernate sends for `rooms.findForUpdate` on PostgreSQL. The order of the tiers is unchanged. The price: a foreign key insert no longer waits for the room lock, so a writer that depends on the room's status, type or free beds must take a room lock itself. Every such writer does today.
 - **Open for review:** the exact type rows. They are the room's associations overlapping the interval, read from housing's own tables inside housing. The class name must also fit `ResourceNamingRulesTest`.
 
 ## R-04 Shared per-student key

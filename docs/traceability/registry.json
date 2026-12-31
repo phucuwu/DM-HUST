@@ -64960,6 +64960,28 @@
       "br_ids": []
     },
     {
+      "id": "TC-S2-F14-002-21",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceBillingBatchHttpIT",
+      "method": "anArrivalDuringTheIssueOfTheStudentsInvoiceWaitsAndBothSucceed",
+      "ac_ids": [
+        "AC-S2-F15-006-05",
+        "AC-S2-F14-002-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-002-22",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceBillingBatchHttpIT",
+      "method": "theIssueOfTheStudentsInvoiceDoesNotWaitForAnArrivalThatHoldsTheRoom",
+      "ac_ids": [
+        "AC-S2-F15-006-05",
+        "AC-S2-F14-002-01"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "TC-S2-F14-007-25",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/CheckInIT.java",
       "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.CheckInIT",
@@ -69648,6 +69670,28 @@
       "br_ids": []
     },
     {
+      "id": "TC-S2-F14-006-814",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceBillingBatchHttpIT",
+      "method": "aDepartureDuringTheIssueOfTheStudentsInvoiceWaitsAndBothSucceed",
+      "ac_ids": [
+        "AC-S2-F15-006-05",
+        "AC-S2-F14-006-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-815",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceBillingBatchHttpIT",
+      "method": "theIssueOfTheStudentsInvoiceDoesNotWaitForADepartureThatHoldsTheRoom",
+      "ac_ids": [
+        "AC-S2-F15-006-05",
+        "AC-S2-F14-006-01"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "TC-S2-F14-009-29",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/notification/AccommodationOutcomeFeedIT.java",
       "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.notification.AccommodationOutcomeFeedIT",
@@ -69710,6 +69754,40 @@
       "method": "aStudentStillLivingInAThirdRoomIsNotMoved",
       "ac_ids": [
         "AC-S2-F14-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-003-17",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceBillingBatchHttpIT",
+      "method": "aMoveDuringTheIssueOfTheStudentsInvoiceWaitsAndBothSucceed",
+      "ac_ids": [
+        "AC-S2-F15-006-05",
+        "AC-S2-F14-003-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-003-18",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceBillingBatchHttpIT",
+      "method": "theIssueOfTheStudentsInvoiceDoesNotWaitForAMoveThatHoldsTheRooms",
+      "ac_ids": [
+        "AC-S2-F15-006-05",
+        "AC-S2-F14-003-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-003-19",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceBillingBatchHttpIT",
+      "method": "movesAndDeparturesRacingTheIssueOfTheirRoomsAllSucceed",
+      "ac_ids": [
+        "AC-S2-F15-006-05",
+        "AC-S2-F14-003-01",
+        "AC-S2-F14-006-01"
       ],
       "br_ids": []
     },
@@ -69788,6 +69866,28 @@
       "br_ids": [
         "BR-RT-11"
       ]
+    },
+    {
+      "id": "TC-S2-F14-001-62",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/application/AllocationRaceIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.application.AllocationRaceIT",
+      "method": "anAllocationWaitsForAnotherOnesRoomAndSeesItsBedTaken",
+      "ac_ids": [
+        "AC-S2-F14-001-08"
+      ],
+      "br_ids": [
+        "BR-RM-01"
+      ]
+    },
+    {
+      "id": "TC-S2-F14-001-63",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/application/RoomCapacityLockIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.application.RoomCapacityLockIT",
+      "method": "aHeldRoomExcludesEveryOtherRoomLockButNotAReferenceToTheRoom",
+      "ac_ids": [
+        "AC-S2-F14-001-08"
+      ],
+      "br_ids": []
     },
     {
       "id": "TC-S3-F22-001-11",

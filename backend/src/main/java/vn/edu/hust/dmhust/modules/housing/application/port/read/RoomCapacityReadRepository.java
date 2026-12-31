@@ -14,7 +14,10 @@ public interface RoomCapacityReadRepository {
   /** Locks these room types {@code FOR SHARE}, in ascending id. */
   void lockTypes(Collection<UUID> roomTypeIds);
 
-  /** Locks these rooms {@code FOR UPDATE}, in ascending id. */
+  /**
+   * Locks these rooms {@code FOR NO KEY UPDATE}, in ascending id: against every other lock and
+   * change of the room, but not against a new row that only references it.
+   */
   void lockRooms(Collection<UUID> roomIds);
 
   /**

@@ -13,10 +13,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Supplier;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -28,6 +31,9 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
+import vn.edu.hust.dmhust.modules.accommodation.application.residency.CheckInResult;
+import vn.edu.hust.dmhust.modules.accommodation.application.residency.CheckoutResult;
+import vn.edu.hust.dmhust.modules.accommodation.application.residency.TransferResult;
 import vn.edu.hust.dmhust.modules.accommodation.support.ResidencyIT;
 import vn.edu.hust.dmhust.modules.finance.application.billing.ManageMonthlyChargeAdmissionHandler;
 import vn.edu.hust.dmhust.modules.finance.application.billing.MonthlyChargeAdmission;
@@ -40,6 +46,8 @@ import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
 import vn.edu.hust.dmhust.modules.identity.application.session.ManageSessionHandler;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsJwtCodec;
+import vn.edu.hust.dmhust.support.LockWaits;
+import vn.edu.hust.dmhust.support.Race;
 import vn.edu.hust.dmhust.support.TestSessions;
 
 /**
@@ -669,6 +677,192 @@ class FinanceBillingBatchHttpIT extends ResidencyIT {
       assertThat(codes).singleElement().isIn("REVISION_CONFLICT", "CONCURRENT_RETRY");
     }
     assertThat(invoices(others)).isEqualTo(2);
+  }
+
+  /**
+   * A student who lived in {@code room} in March, left it, and has a bed there again from 2 April,
+   * so that the arrival and the March invoice line meet on one room. Returns the second assignment;
+   * the clock then stands at its arrival.
+   */
+  private UUID returning(UUID room) {
+    var student = studying();
+    var lived = allocated(room, student, FEB_1, LocalDate.of(2027, 3, 31));
+    var next = allocated(room, student, APR_1.plusDays(1), JUN_30);
+    clock.set(ARRIVAL);
+    checkIn(lived, null);
+    clock.set(hanoi(LocalDate.of(2027, 3, 31), 17));
+    checkOut(lived, null);
+    clock.set(hanoi(APR_1.plusDays(1), 9));
+    return next;
+  }
+
+  /** A resident of {@code room} for all of March who still lives there on 2 April. */
+  private UUID staying(UUID room) {
+    return living(List.of(room)).getFirst();
+  }
+
+  private List<UUID> living(List<UUID> rooms) {
+    var lived = live(rooms.toArray(UUID[]::new));
+    clock.set(hanoi(APR_1.plusDays(1), 9));
+    return lived;
+  }
+
+  /**
+   * The student's residency changes while their invoice is issued: the issue already holds the
+   * student's guard, the change takes the rooms and then waits for that guard. Both must succeed.
+   */
+  private Object changedDuringTheIssue(UUID assignment, Supplier<Object> change) throws Exception {
+    var student = studentOf(assignment);
+    var actor = finance();
+    var batch = prepared(actor, List.of(student)).data();
+    var changed = new CompletableFuture<Object>();
+
+    var issued =
+        (Reply)
+            whileHolding(
+                // Stops the issue after it took the student's guard, before the invoice line.
+                () -> jdbc.execute("LOCK TABLE finance_invoice_line IN SHARE MODE"),
+                () -> issue(actor, batch, UUID.randomUUID(), DUE),
+                () -> {
+                  changed.completeAsync(change);
+                  LockWaits.awaitWaiters(jdbc, 2);
+                });
+
+    assertThat(issued.status()).as(issued.body().toString()).isEqualTo(200);
+    var result = changed.get(20, TimeUnit.SECONDS); // throws when the change was refused
+    assertThat(invoices(List.of(student))).isOne();
+    return result;
+  }
+
+  /** The other order: the change holds the rooms, and the issue finishes without waiting for it. */
+  private Object issuedDuringTheChange(UUID assignment, Supplier<Object> change) throws Exception {
+    var student = studentOf(assignment);
+    var actor = finance();
+    var batch = prepared(actor, List.of(student)).data();
+    var before = status(assignment);
+
+    var result =
+        whileHolding(
+            // Stops the change after it took the rooms, before it asks for the student's guard.
+            () ->
+                jdbc.queryForList(
+                    "SELECT id FROM room_assignment WHERE id = ? FOR UPDATE", assignment),
+            change::get,
+            () -> {
+              assertThat(issued(actor, batch).status()).isEqualTo(200);
+              assertThat(status(assignment)).as("the change still waits").isEqualTo(before);
+            });
+
+    assertThat(invoices(List.of(student))).isOne();
+    return result;
+  }
+
+  @Test
+  @Tag("AC-S2-F15-006-05")
+  @Tag("AC-S2-F14-002-01")
+  void anArrivalDuringTheIssueOfTheStudentsInvoiceWaitsAndBothSucceed() throws Exception {
+    var next = returning(twin(false));
+
+    assertThat(changedDuringTheIssue(next, () -> checkIn(next, null)))
+        .isInstanceOf(CheckInResult.class);
+    assertThat(status(next)).isEqualTo("CHECKED_IN");
+  }
+
+  @Test
+  @Tag("AC-S2-F15-006-05")
+  @Tag("AC-S2-F14-002-01")
+  void theIssueOfTheStudentsInvoiceDoesNotWaitForAnArrivalThatHoldsTheRoom() throws Exception {
+    var next = returning(twin(false));
+
+    assertThat(issuedDuringTheChange(next, () -> checkIn(next, null)))
+        .isInstanceOf(CheckInResult.class);
+    assertThat(status(next)).isEqualTo("CHECKED_IN");
+  }
+
+  @Test
+  @Tag("AC-S2-F15-006-05")
+  @Tag("AC-S2-F14-003-01")
+  void aMoveDuringTheIssueOfTheStudentsInvoiceWaitsAndBothSucceed() throws Exception {
+    var target = twin(false);
+    var home = staying(twin(false));
+
+    assertThat(changedDuringTheIssue(home, () -> transfer(home, target, null)))
+        .isInstanceOf(TransferResult.class);
+    assertThat(status(home)).isEqualTo("CHECKED_OUT");
+  }
+
+  @Test
+  @Tag("AC-S2-F15-006-05")
+  @Tag("AC-S2-F14-003-01")
+  void theIssueOfTheStudentsInvoiceDoesNotWaitForAMoveThatHoldsTheRooms() throws Exception {
+    var target = twin(false);
+    var home = staying(twin(false));
+
+    assertThat(issuedDuringTheChange(home, () -> transfer(home, target, null)))
+        .isInstanceOf(TransferResult.class);
+    assertThat(status(home)).isEqualTo("CHECKED_OUT");
+  }
+
+  @Test
+  @Tag("AC-S2-F15-006-05")
+  @Tag("AC-S2-F14-006-01")
+  void aDepartureDuringTheIssueOfTheStudentsInvoiceWaitsAndBothSucceed() throws Exception {
+    var home = staying(twin(false));
+
+    assertThat(changedDuringTheIssue(home, () -> checkOut(home, null)))
+        .isInstanceOf(CheckoutResult.class);
+    assertThat(status(home)).isEqualTo("CHECKED_OUT");
+  }
+
+  @Test
+  @Tag("AC-S2-F15-006-05")
+  @Tag("AC-S2-F14-006-01")
+  void theIssueOfTheStudentsInvoiceDoesNotWaitForADepartureThatHoldsTheRoom() throws Exception {
+    var home = staying(twin(false));
+
+    assertThat(issuedDuringTheChange(home, () -> checkOut(home, null)))
+        .isInstanceOf(CheckoutResult.class);
+    assertThat(status(home)).isEqualTo("CHECKED_OUT");
+  }
+
+  @Test
+  @Tag("AC-S2-F15-006-05")
+  @Tag("AC-S2-F14-003-01")
+  @Tag("AC-S2-F14-006-01")
+  void movesAndDeparturesRacingTheIssueOfTheirRoomsAllSucceed() throws Exception {
+    var rooms = new ArrayList<UUID>();
+    for (int i = 0; i < 10; i++) rooms.add(twin(false));
+    var targets = List.of(twin(false), twin(false), twin(false), twin(false), twin(false));
+    var residents = living(rooms);
+    var actor = finance();
+    for (int i = 0; i < residents.size(); i++) {
+      var home = residents.get(i);
+      var target = i % 2 == 0 ? targets.get(i / 2) : null;
+      var batch = prepared(actor, List.of(studentOf(home))).data();
+      var issued = new CompletableFuture<Reply>();
+      Race.run(
+          () -> issued.complete(issued(actor, batch)),
+          () -> {
+            if (target != null) transfer(home, target, null);
+            else checkOut(home, null);
+          });
+      var reply = issued.join();
+      if (reply.status() != 200) { // the change was first, so the prepared batch is out of date
+        assertThat(reply.code()).as("repetition %d", i).isEqualTo("REVISION_CONFLICT");
+        var again = prepared(actor, List.of(studentOf(home))).data();
+        assertThat(issued(actor, again).status()).as("repetition %d", i).isEqualTo(200);
+      }
+      assertThat(status(home)).as("repetition %d", i).isEqualTo("CHECKED_OUT");
+    }
+    assertThat(invoices(residents.stream().map(this::studentOf).toList())).isEqualTo(10);
+  }
+
+  private Reply issued(TestSessions.Session actor, JsonNode batch) {
+    try {
+      return issue(actor, batch, UUID.randomUUID(), DUE);
+    } catch (Exception e) {
+      throw new AssertionError(e);
+    }
   }
 
   @Test
