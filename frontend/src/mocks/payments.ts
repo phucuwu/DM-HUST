@@ -58,7 +58,7 @@ export function mockPaymentInvoice(seed: Partial<MockPaymentInvoice> = {}): Mock
     outstandingVnd: '438700',
     creditVnd: '0',
     overdue: true,
-    lines: [{ id: id('fc000000', 1), label: 'Tiền phòng tháng 12/2026', amountVnd: '450000' }],
+    lines: [{ id: id('fc000000', 1), label: 'RENT', amountVnd: '450000' }],
     adjustments: [{ id: id('fd000000', 1), postedAt: '2026-12-03T02:00:00Z', deltaVnd: '-11300', reason: 'Giảm theo ngày ở thực tế' }],
     postings: [],
     ...seed,

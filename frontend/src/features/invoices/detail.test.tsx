@@ -16,7 +16,7 @@ describe('US-S2-F28-002 one invoice', () => {
     expect(fact('Đã ghi nhận')).toHaveTextContent(amount('0'))
     expect(fact('Còn phải nộp')).toHaveTextContent(amount('438700'))
     expect(fact('Tiền dư')).toHaveTextContent(amount('0'))
-    expect(screen.getByText('Tiền phòng tháng 12/2026')).toBeInTheDocument()
+    expect(screen.getByText('Tiền phòng')).toBeInTheDocument()
     expect(screen.getByRole('row', { name: /Giảm theo ngày ở thực tế/ })).toHaveTextContent(amount('-11300'))
     // A claim that waits is not money.
     expect(screen.getByText('Chờ xác nhận')).toBeInTheDocument()

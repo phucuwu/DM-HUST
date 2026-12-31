@@ -18,10 +18,11 @@ import { AMOUNT, fileKey, pdfProblem, receivedProblems, typed, vietnamInstant } 
 interface Props {
   claim: QueueClaim
   run: ReturnType<typeof useRequestId>
+  onConfirmed: () => void
 }
 
 // Everything is typed from the bank record: nothing is taken from what the student reported.
-export function ConfirmForm({ claim, run }: Props) {
+export function ConfirmForm({ claim, run, onConfirmed }: Props) {
   const t = payments.confirm
   const accounts = useAccountChoices()
   const exceptions = useExceptionChoices()
@@ -84,6 +85,7 @@ export function ConfirmForm({ claim, run }: Props) {
         return onConflict(confirmClaim(claim.id, body), paymentKeys.claims, paymentKeys.exceptions, paymentKeys.invoice)
       })
       setDone(result)
+      onConfirmed()
       reload(paymentKeys.claims, paymentKeys.exceptions, paymentKeys.invoice)
     })
   }
