@@ -67482,6 +67482,18 @@
       "br_ids": []
     },
     {
+      "id": "TC-S2-F15-005-995",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/RandomMonthAdmissionIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.RandomMonthAdmissionIT",
+      "method": "everyStudentOfARandomMonthGetsTheBasisOfItsOwnAdmissionAndEachRoomIsPaidOnce",
+      "ac_ids": [
+        "AC-S2-F15-004-02",
+        "AC-S2-F15-005-01",
+        "AC-S2-F15-005-03"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "TC-S2-F15-005-817",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/billing/RoomUtilitySharesTest.java",
       "class_name": "vn.edu.hust.dmhust.modules.finance.application.billing.RoomUtilitySharesTest",
