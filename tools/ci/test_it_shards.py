@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+from collections import defaultdict
 from pathlib import Path
 
 from tools.ci.it_shards import (
@@ -12,9 +13,9 @@ from tools.ci.it_shards import (
 
 
 class ItShardsTest(unittest.TestCase):
-    def test_partition_covers_every_repo_it_once_and_excludes_container_image(self):
+    def test_partition_covers_every_repo_it_once_and_keeps_shared_contexts_together(self):
         test_root = Path("backend/src/test/java")
-        runnable, perf_only = discover_classes(test_root)
+        runnable, perf_only, clusters = discover_classes(test_root)
         self.assertNotIn(CONTAINER_IMAGE_IT, runnable)
         self.assertIn(OPENAPI_CONTENT_IT, runnable)
         self.assertGreaterEqual(len(runnable), 290)
@@ -23,13 +24,24 @@ class ItShardsTest(unittest.TestCase):
             perf_only,
         )
 
-        shards = assign_shards(runnable, 6)
+        shards = assign_shards(runnable, 6, clusters)
         self.assertEqual(len(shards), 6)
         self.assertTrue(all(shards))
         union = [cls for shard in shards for cls in shard]
         self.assertEqual(sorted(union), sorted(runnable))
         self.assertEqual(len(union), len(set(union)))
         self.assertEqual(sum(OPENAPI_CONTENT_IT in s for s in shards), 1)
+
+        cluster_shards: dict[str, set[int]] = defaultdict(set)
+        for i, shard in enumerate(shards):
+            for cls in shard:
+                if clusters[cls].startswith("base:"):
+                    cluster_shards[clusters[cls]].add(i)
+        self.assertTrue(cluster_shards)
+        self.assertTrue(
+            all(len(indices) == 1 for indices in cluster_shards.values()),
+            f"Shared Spring context split across shards: {cluster_shards}",
+        )
 
     def test_verify_reports_detects_missing_class(self):
         with tempfile.TemporaryDirectory() as tmp:
