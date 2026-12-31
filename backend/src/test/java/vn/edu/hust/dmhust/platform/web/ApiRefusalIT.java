@@ -118,7 +118,9 @@ class ApiRefusalIT extends PostgresIT {
       String uri = op.path().replace("{" + uuidVariable + "}", "not-a-uuid");
       uri = uri.replaceAll("\\{[^}]+}", UUID.randomUUID().toString());
       MockHttpServletRequestBuilder call = request(HttpMethod.valueOf(op.method()), uri);
-      if (unsafe(op.method())) {
+      if (op.node().at("/requestBody/content").has(MediaType.MULTIPART_FORM_DATA_VALUE)) {
+        call.contentType(MediaType.MULTIPART_FORM_DATA);
+      } else if (unsafe(op.method())) {
         call.contentType(MediaType.APPLICATION_JSON).content("{}");
       }
       return call;
