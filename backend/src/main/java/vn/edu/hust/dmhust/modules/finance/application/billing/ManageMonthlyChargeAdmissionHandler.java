@@ -29,6 +29,7 @@ import tools.jackson.databind.ObjectWriter;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.JsonNodeFactory;
 import tools.jackson.databind.node.ObjectNode;
+import vn.edu.hust.dmhust.modules.finance.application.billing.SelectionRents.Rent;
 import vn.edu.hust.dmhust.modules.finance.contract.Coverage.SourceProblem;
 import vn.edu.hust.dmhust.modules.finance.contract.EffectiveHousingFactsPort;
 import vn.edu.hust.dmhust.modules.finance.contract.FinanceBillingGuard;
@@ -129,8 +130,8 @@ public final class ManageMonthlyChargeAdmissionHandler implements MonthlyChargeA
         Meter.Utility utility,
         Instant at);
 
-    /** The view one admission uses: it may read each room once. */
-    default RoomUtility scoped() {
+    /** The view one admission uses: it may read all these rooms of the month at once. */
+    default RoomUtility scoped(YearMonth month, Set<UUID> roomIds) {
       return this;
     }
 
@@ -203,11 +204,11 @@ public final class ManageMonthlyChargeAdmissionHandler implements MonthlyChargeA
     var period = YearMonth.from(month);
     if (at.isBefore(period.plusMonths(1).atDay(1).atStartOfDay(VIETNAM).toInstant()))
       throw new IllegalArgumentException("Admission requires an ended billing month");
-    var view = utility.scoped();
+    var rents = SelectionRents.read(rent, pending, period);
+    var view = utility.scoped(period, rents.billedRooms());
     var rosters = new TreeMap<UUID, String>(ORDER);
     var result = new ArrayList<Calculation>();
-    for (var student : pending.stream().sorted(ORDER).toList())
-      result.add(calculate(student, period, at, view, rosters));
+    for (var known : rents.students()) result.add(calculate(known, period, at, view, rosters));
     // FC-2: the co-residents' rows are not guarded; their roster must not have moved meanwhile.
     if (!rosters.isEmpty()) utility.recheck(period, Map.copyOf(rosters));
     return List.copyOf(result);
@@ -263,20 +264,19 @@ public final class ManageMonthlyChargeAdmissionHandler implements MonthlyChargeA
   }
 
   private Calculation calculate(
-      UUID student, YearMonth month, Instant at, RoomUtility view, Map<UUID, String> rosters) {
+      Rent known, YearMonth month, Instant at, RoomUtility view, Map<UUID, String> rosters) {
+    var student = known.student();
     var source = NODES.objectNode();
     source.put("version", SOURCE_VERSION);
     source.put("month", month.toString());
     source.put("roundingRuleVersion", ROUNDING_RULE);
     var problems = EnumSet.noneOf(SourceProblem.class);
-    ReadMonthlyRentHandler.Detail detail;
-    try {
-      detail = rent.detail(student, month, Map.of(), Map.of());
-    } catch (ReadMonthlyRentHandler.SourceUnavailable unavailable) {
-      problems.addAll(unavailable.problems());
+    var detail = known.detail();
+    if (detail == null) {
+      problems.addAll(known.problems());
       var gap = source.putObject("rent");
       gap.put("complete", false);
-      reasons(gap, unavailable.problems());
+      reasons(gap, known.problems());
       return calculation(student, month, at, List.of(), source, problems);
     }
     residency(source.putObject("residency"), detail);

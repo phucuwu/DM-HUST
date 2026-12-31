@@ -439,6 +439,107 @@ class MonthlyUtilityAdmissionIT extends ResidencyIT {
         .hasMessageContaining("BATCH_NOT_READY");
   }
 
+  private UUID room(String number, int beds, long rent) {
+    var housing = fixtures.housing();
+    return housing.room(
+        building,
+        number,
+        housing.roomType(HousingFixtures.unique("Mixed"), beds, rent, "ACTIVE", SINCE),
+        SINCE);
+  }
+
+  /** The calculation without its random line ids and its time. */
+  private static String content(MonthlyChargeAdmission.Calculation c) {
+    var text = new StringBuilder(c.sourceBasisJson()).append(c.coverageJson());
+    for (var l : c.lines())
+      text.append('\n')
+          .append(List.of(l.roomId(), l.roomTypeId(), l.serviceMonth(), l.kind(), l.nights()))
+          .append(List.of(l.monthDays(), l.quantity(), l.roundedAmount(), l.exactBasisJson()))
+          .append(List.of(l.assignmentRevision(), l.basisRefsJson(), l.roundingRuleVersion()))
+          .append(l.rentRevision())
+          .append(l.readingRevision())
+          .append(l.tariffRevision());
+    return text.toString();
+  }
+
+  private void sameTogetherAsAlone(Set<UUID> students) {
+    var together = locked(students, () -> wired.admit(MARCH.atDay(1), students, students));
+    assertThat(together).hasSize(students.size());
+    for (var calculation : together)
+      assertThat(content(calculation)).isEqualTo(content(admit(calculation.studentId())));
+  }
+
+  @Test
+  @Tag("AC-S2-F15-004-02")
+  @Tag("AC-S2-F15-005-01")
+  @Tag("AC-S2-F15-005-03")
+  void aMixedSelectionGivesEachStudentTheBasisOfItsOwnAdmission() {
+    UUID unmetered = room("7", 1, 1_550_000L);
+    UUID untariffed = room("8", 1, 930_000L);
+    UUID mover = allocated(twin);
+    UUID stayer = allocated(twin);
+    UUID inUnmetered = allocated(unmetered);
+    UUID inUntariffed = allocated(untariffed);
+    UUID noShow = allocated(room("9", 1, 620_000L));
+    clock.set(ARRIVAL);
+    for (var id : List.of(mover, stayer, inUnmetered, inUntariffed)) checkIn(id, null);
+    clock.set(hanoi(MAR_11, 9));
+    transfer(mover, single, hanoi(MAR_11, 0));
+    clock.set(hanoi(APR_1, 9));
+    standardMeters(twin);
+    metered(single, Meter.Utility.ELECTRICITY, "10", "60", "3000");
+    metered(single, Meter.Utility.WATER, "1", "3", "10000");
+    metered(untariffed, Meter.Utility.ELECTRICITY, "10", "60", null);
+    metered(untariffed, Meter.Utility.WATER, "1", null, "10000");
+    var students = new java.util.HashSet<UUID>();
+    for (var id : List.of(mover, stayer, inUnmetered, inUntariffed, noShow))
+      students.add(studentOf(id));
+
+    sameTogetherAsAlone(students);
+
+    // The student who never arrived also has a stay that began and ended at one instant.
+    var stay = UUID.randomUUID();
+    var instant = java.sql.Timestamp.from(hanoi(LocalDate.of(2027, 3, 15), 10));
+    jdbc.update(
+        """
+        INSERT INTO residency_stay(id,student_account_id,status,revision,opened_at,closed_at,
+          created_at,updated_at) VALUES (?,?,'CLOSED',1,?,?,?,?)
+        """,
+        stay,
+        studentOf(noShow),
+        instant,
+        instant,
+        instant,
+        instant);
+    jdbc.update(
+        """
+        INSERT INTO room_assignment(id,room_id,student_account_id,status,start_date,
+          expected_end_date,checked_in_at,checked_out_at,created_at,updated_at,effective_start_at,
+          reserved_until,stay_id,end_reason)
+        VALUES (?,?,?,'CHECKED_OUT','2027-03-15','2027-03-15',?,?,?,?,?,?,?,'DEPARTURE')
+        """,
+        UUID.randomUUID(),
+        twin,
+        studentOf(noShow),
+        instant,
+        instant,
+        instant,
+        instant,
+        instant,
+        instant,
+        stay);
+    sameTogetherAsAlone(students);
+    var stays =
+        locked(students, () -> wired.admit(MARCH.atDay(1), students, students)).stream()
+            .filter(c -> c.studentId().equals(studentOf(noShow)))
+            .map(c -> tree(c.sourceBasisJson()).get("residency").get("stays"))
+            .findFirst()
+            .orElseThrow();
+    assertThat(stays)
+        .extracting(s -> s.get("stayId").stringValue())
+        .containsExactly(stay.toString());
+  }
+
   @Test
   @Tag("AC-S2-F15-005-03")
   @Tag("AC-S2-F15-004-05")

@@ -262,8 +262,99 @@ class RoomUtilitySourceRepositoryIT {
           .isThrownBy(() -> f.handler.read(f.room, Meter.Utility.WATER, MONTH));
       s.setRollbackOnly();
     });
+    // The current revision names another room than the row: neither room may leave it out.
+    var h = new HousingFixtures(f.jdbc);
+    var other =
+        h.room(
+            h.building(1),
+            "102",
+            h.roomType(1, LocalDate.of(2024, 1, 1)),
+            LocalDate.of(2024, 1, 1));
+    f.tx.executeWithoutResult(s -> {
+      f.jdbc.update(
+          "UPDATE finance_meter_assignment SET room_id=? WHERE id=?", other, f.assignment);
+      for (var asked : List.of(f.room, other)) {
+        assertThatIllegalStateException()
+            .isThrownBy(() -> f.handler.read(asked, Meter.Utility.WATER, MONTH));
+        assertThatIllegalStateException()
+            .isThrownBy(
+                () -> f.handler.readRooms(Set.of(asked), MONTH).read(asked, Meter.Utility.WATER));
+      }
+      s.setRollbackOnly();
+    });
     assertThat(f.handler.read(f.room, Meter.Utility.WATER, MONTH).charge().chargeVnd())
         .isEqualTo(BigInteger.valueOf(100));
+  }
+
+  @Test
+  @Tag("AC-S2-F15-002-05")
+  @Tag("AC-S2-F15-002-06")
+  @Tag("AC-S2-F15-005-02")
+  void severalRoomsReadInOneStatementMatchEachRoomReadAlone() throws Exception {
+    var f = fixture();
+    tariff(f, new BigDecimal("2500.25"), MONTH.atDay(1));
+    readings(f, "100", "110", f.source);
+    var h = new HousingFixtures(f.jdbc);
+    var type = h.roomType(1, LocalDate.of(2024, 1, 1));
+    var building = h.building(1);
+    var empty = h.room(building, "201", type, LocalDate.of(2024, 1, 1));
+    var unproven = h.room(building, "202", type, LocalDate.of(2024, 1, 1));
+    // The same meter readings elsewhere, closing on a rollover proof of another meter.
+    var second =
+        new Fixture(
+            f.jdbc,
+            f.named,
+            f.tx,
+            f.actor,
+            unproven,
+            UUID.randomUUID(),
+            UUID.randomUUID(),
+            f.source,
+            f.handler);
+    f.tx.executeWithoutResult(s -> {
+      new MeterWriteRepositoryAdapter(f.named)
+          .insert(
+              Meter.create(
+                  second.meter,
+                  Meter.Utility.WATER,
+                  "m3",
+                  second.meter.toString(),
+                  new BigDecimal("1000")));
+      new MeterAssignmentWriteRepositoryAdapter(f.named)
+          .insert(
+              second.assignment,
+              new MeterAssignmentPolicy.Assignment(
+                  second.meter, unproven, Meter.Utility.WATER, OPEN.minusSeconds(1), null),
+              f.source,
+              f.actor,
+              OPEN);
+    });
+    tariff(second, BigDecimal.TEN, MONTH.atDay(1));
+    readings(second, "990", "10", rollover(second, UUID.randomUUID(), "990", "10"));
+
+    var counted = org.mockito.Mockito.spy(f.named);
+    var rooms = Set.of(f.room, empty);
+    var together =
+        new RoomUtilitySourceReadRepositoryAdapter(counted, JsonMapper.builder().build())
+            .readRooms(rooms, MONTH, NOW);
+    var alone = new RoomUtilitySourceReadRepositoryAdapter(f.named, JsonMapper.builder().build());
+    for (var utility : Meter.Utility.values())
+      for (var room : List.of(f.room, empty))
+        assertThat(together.read(room, utility)).isEqualTo(alone.read(room, utility, MONTH, NOW));
+    assertThat(together.read(f.room, Meter.Utility.WATER).segments()).hasSize(1);
+    assertThat(together.read(empty, Meter.Utility.WATER).segments()).isEmpty();
+    // A proof that does not match its readings fails the read, alone or with other rooms.
+    assertThatIllegalArgumentException()
+        .isThrownBy(() -> alone.read(unproven, Meter.Utility.WATER, MONTH, NOW));
+    assertThatIllegalArgumentException()
+        .isThrownBy(() -> alone.readRooms(Set.of(f.room, unproven), MONTH, NOW));
+    org.mockito.Mockito.verify(counted, org.mockito.Mockito.times(1))
+        .query(
+            org.mockito.ArgumentMatchers.anyString(),
+            org.mockito.ArgumentMatchers.any(
+                org.springframework.jdbc.core.namedparam.SqlParameterSource.class),
+            org.mockito.ArgumentMatchers.any(
+                org.springframework.jdbc.core.RowCallbackHandler.class));
   }
 
   @Test

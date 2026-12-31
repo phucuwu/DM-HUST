@@ -25,6 +25,7 @@ import vn.edu.hust.dmhust.modules.finance.application.billing.MonthlyChargeAdmis
 import vn.edu.hust.dmhust.modules.finance.application.port.read.RoomUtilitySourceReadRepository;
 import vn.edu.hust.dmhust.modules.finance.contract.Coverage;
 import vn.edu.hust.dmhust.modules.finance.contract.Coverage.SourceProblem;
+import vn.edu.hust.dmhust.modules.finance.contract.ResidencyRoster;
 import vn.edu.hust.dmhust.modules.finance.contract.ResidencyRosterPort;
 import vn.edu.hust.dmhust.modules.finance.contract.ResidencySegment;
 import vn.edu.hust.dmhust.modules.finance.domain.BillableNightPolicy;
@@ -87,13 +88,16 @@ public final class RoomUtilityShares implements RoomUtility {
       int residentNights,
       Meter.Utility utility,
       Instant at) {
-    return scoped().share(student, month, roomId, roomTypeId, residentNights, utility, at);
+    return scoped(month, Set.of(roomId))
+        .share(student, month, roomId, roomTypeId, residentNights, utility, at);
   }
 
-  /** One admission: each room's roster and each room utility's charge are read once. */
+  // TRACE: US-S2-F15-005 AC-S2-F15-005-01 AC-S2-F15-005-03
+  /** One admission: the rooms' rosters are read together, then their meter sources. */
   @Override
-  public RoomUtility scoped() {
-    var rooms = new HashMap<UUID, Roster>();
+  public RoomUtility scoped(YearMonth scope, Set<UUID> roomIds) {
+    var rooms = rosters(Set.copyOf(roomIds), scope);
+    var sources = meters.readRooms(rooms.keySet(), scope);
     var charges = new HashMap<String, Charge>();
     return new RoomUtility() {
       @Override
@@ -105,9 +109,12 @@ public final class RoomUtilityShares implements RoomUtility {
           int residentNights,
           Meter.Utility utility,
           Instant at) {
-        var roster = rooms.computeIfAbsent(roomId, room -> roster(room, month));
+        var roster = rooms.get(roomId);
+        if (roster == null || !month.equals(scope))
+          throw new IllegalStateException("Share of a room or month outside the admission");
         var charge =
-            charges.computeIfAbsent(roomId + ":" + utility, key -> charge(roomId, utility, month));
+            charges.computeIfAbsent(
+                roomId + ":" + utility, key -> charge(sources, roomId, utility));
         return RoomUtilityShares.this.share(
             student, month, roomId, roomTypeId, residentNights, utility, roster, charge);
       }
@@ -143,10 +150,27 @@ public final class RoomUtilityShares implements RoomUtility {
   private record Charge(
       ReadRoomUtilityHandler.Result result, String gap, Set<SourceProblem> problems) {}
 
-  private Roster roster(UUID room, YearMonth month) {
+  private Map<UUID, Roster> rosters(Set<UUID> rooms, YearMonth month) {
     var from = start(month);
     var end = start(month.plusMonths(1));
-    var answer = rosters.readRoster(Set.of(room), from, end);
+    var answer = rosters.readRoster(rooms, from, end);
+    for (var segment : answer.segments())
+      if (!rooms.contains(segment.roomId()))
+        throw new IllegalStateException("Roster returned another room");
+    var result = new HashMap<UUID, Roster>();
+    for (var room : rooms) {
+      var own = answer.segments().stream().filter(s -> s.roomId().equals(room)).toList();
+      result.put(room, roster(room, answer, own, from, end));
+    }
+    return result;
+  }
+
+  private static Roster roster(
+      UUID room,
+      ResidencyRoster answer,
+      List<ResidencySegment> segments,
+      Instant from,
+      Instant end) {
     var coverage = answer.coverage().get(room);
     var revision = answer.revisions().get(room);
     if (coverage == null || revision == null || revision.isBlank())
@@ -154,15 +178,13 @@ public final class RoomUtilityShares implements RoomUtility {
     if (!coverage.complete()) return new Roster(List.of(), null, coverage.reasons());
     if (!whole(coverage, from, end))
       return new Roster(List.of(), null, Set.of(SourceProblem.MISSING));
-    for (var segment : answer.segments())
-      if (!segment.roomId().equals(room))
-        throw new IllegalStateException("Roster returned another room");
-    return new Roster(answer.segments(), revision, Set.of());
+    return new Roster(segments, revision, Set.of());
   }
 
-  private Charge charge(UUID room, Meter.Utility utility, YearMonth month) {
+  private static Charge charge(
+      ReadRoomUtilityHandler.Rooms sources, UUID room, Meter.Utility utility) {
     try {
-      var result = meters.read(room, utility, month);
+      var result = sources.read(room, utility);
       var prices = new TreeSet<BigDecimal>();
       result.charge().segments().forEach(s -> prices.add(s.rate().price()));
       if (prices.size() != 1)

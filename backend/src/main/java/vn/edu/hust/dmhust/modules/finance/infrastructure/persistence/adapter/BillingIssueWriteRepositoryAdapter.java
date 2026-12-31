@@ -81,17 +81,21 @@ public class BillingIssueWriteRepositoryAdapter implements BillingIssueWriteRepo
       throw new IllegalArgumentException("Due date precedes actual issuance date");
     var postings = new ArrayList<PublicationWriteRepository.Posting>();
     var outcomes = new ArrayList<PublicationWriteRepository.Outcome>();
+    advance(
+        charged.stream()
+            .map(i ->
+                step(
+                    i.resultId(),
+                    i.basisRevisionId(),
+                    i.studentAccountId(),
+                    i.billingMonth(),
+                    "ISSUED",
+                    actor,
+                    predictedAt))
+            .toList());
+    insertInvoices(charged, predictedRevision, predictedAt);
+    insertLines(charged);
     for (var item : charged) {
-      advance(
-          item.resultId(),
-          item.basisRevisionId(),
-          item.studentAccountId(),
-          item.billingMonth(),
-          "ISSUED",
-          actor,
-          predictedAt);
-      insertInvoice(item, predictedRevision, predictedAt);
-      for (var line : item.lines()) insertLine(item.invoiceId(), line);
       postings.add(
           new PublicationWriteRepository.Posting(
               UUID.randomUUID(),
@@ -120,16 +124,22 @@ public class BillingIssueWriteRepositoryAdapter implements BillingIssueWriteRepo
               item.studentAccountId(),
               "INVOICE"));
     }
-    for (var item : free) {
-      var resultRevision =
-          advance(
-              item.resultId(),
-              item.basisRevisionId(),
-              item.studentAccountId(),
-              item.billingMonth(),
-              "NO_CHARGE",
-              actor,
-              predictedAt);
+    var released =
+        free.stream()
+            .map(i ->
+                step(
+                    i.resultId(),
+                    i.basisRevisionId(),
+                    i.studentAccountId(),
+                    i.billingMonth(),
+                    "NO_CHARGE",
+                    actor,
+                    predictedAt))
+            .toList();
+    advance(released);
+    for (int i = 0; i < free.size(); i++) {
+      var item = free.get(i);
+      var resultRevision = released.get(i).getValue("child");
       postings.add(
           new PublicationWriteRepository.Posting(
               UUID.randomUUID(),
@@ -156,7 +166,7 @@ public class BillingIssueWriteRepositoryAdapter implements BillingIssueWriteRepo
     return actual;
   }
 
-  private UUID advance(
+  private static MapSqlParameterSource step(
       UUID result,
       UUID expectedBasis,
       UUID student,
@@ -164,41 +174,43 @@ public class BillingIssueWriteRepositoryAdapter implements BillingIssueWriteRepo
       String nextState,
       UUID actor,
       Instant at) {
-    var child = UUID.randomUUID();
-    var p =
-        new MapSqlParameterSource("result", result)
-            .addValue("basis", expectedBasis)
-            .addValue("student", student)
-            .addValue("month", month)
-            .addValue("state", nextState)
-            .addValue("child", child)
-            .addValue("actor", actor)
-            .addValue("at", Timestamp.from(at));
-    int changed =
-        jdbc.update(
-            """
-            UPDATE finance_month_result m SET state=:state,revision=m.revision+1,current_revision_id=:child
-            FROM finance_month_result_revision r
-            WHERE m.id=:result AND m.student_account_id=:student AND m.billing_month=:month
-              AND m.state='PREVIEW' AND m.current_revision_id=:basis AND m.revision<9223372036854775807
-              AND r.id=:basis AND r.result_id=m.id AND r.revision=m.revision AND r.state='PREVIEW'
-            """,
-            p);
-    if (changed != 1)
-      throw new IllegalArgumentException("Missing, stale or already issued preview");
-    changed =
-        jdbc.update(
-            """
-            INSERT INTO finance_month_result_revision(id,result_id,revision,state,basis_json,
-              source_coverage_json,recorded_at,actor_id)
-            SELECT :child,m.id,m.revision,:state,r.basis_json,r.source_coverage_json,:at,:actor
-            FROM finance_month_result m JOIN finance_month_result_revision r
-              ON r.id=:basis AND r.result_id=m.id
-            WHERE m.id=:result AND m.current_revision_id=:child
-            """,
-            p);
-    if (changed != 1) throw new IllegalStateException("Cannot retain issued result revision");
-    return child;
+    return new MapSqlParameterSource("result", result)
+        .addValue("basis", expectedBasis)
+        .addValue("student", student)
+        .addValue("month", month)
+        .addValue("state", nextState)
+        .addValue("child", UUID.randomUUID())
+        .addValue("actor", actor)
+        .addValue("at", Timestamp.from(at));
+  }
+
+  /** Runs the statement once per row, in order; true when every run wrote exactly one row. */
+  private boolean eachWritesOne(String sql, List<MapSqlParameterSource> rows) {
+    if (rows.isEmpty()) return true;
+    var written = jdbc.batchUpdate(sql, rows.toArray(MapSqlParameterSource[]::new));
+    return written.length == rows.size() && Arrays.stream(written).allMatch(n -> n == 1);
+  }
+
+  private void advance(List<MapSqlParameterSource> steps) {
+    if (!eachWritesOne(
+        """
+        UPDATE finance_month_result m SET state=:state,revision=m.revision+1,current_revision_id=:child
+        FROM finance_month_result_revision r
+        WHERE m.id=:result AND m.student_account_id=:student AND m.billing_month=:month
+          AND m.state='PREVIEW' AND m.current_revision_id=:basis AND m.revision<9223372036854775807
+          AND r.id=:basis AND r.result_id=m.id AND r.revision=m.revision AND r.state='PREVIEW'
+        """,
+        steps)) throw new IllegalArgumentException("Missing, stale or already issued preview");
+    if (!eachWritesOne(
+        """
+        INSERT INTO finance_month_result_revision(id,result_id,revision,state,basis_json,
+          source_coverage_json,recorded_at,actor_id)
+        SELECT :child,m.id,m.revision,:state,r.basis_json,r.source_coverage_json,:at,:actor
+        FROM finance_month_result m JOIN finance_month_result_revision r
+          ON r.id=:basis AND r.result_id=m.id
+        WHERE m.id=:result AND m.current_revision_id=:child
+        """,
+        steps)) throw new IllegalStateException("Cannot retain issued result revision");
   }
 
   private static PublicationWriteRepository.Outcome readiness(
@@ -217,51 +229,38 @@ public class BillingIssueWriteRepositoryAdapter implements BillingIssueWriteRepo
         source.toString());
   }
 
-  private void insertInvoice(BillingIssueRecord item, long revision, Instant at) {
-    var p =
-        new MapSqlParameterSource("id", item.invoiceId())
-            .addValue("result", item.resultId())
-            .addValue("basis", item.basisRevisionId())
-            .addValue("student", item.studentAccountId())
-            .addValue("month", item.billingMonth())
-            .addValue("reference", "F15-" + item.invoiceId())
-            .addValue("at", Timestamp.from(at))
-            .addValue("due", item.dueDate())
-            .addValue("total", new BigDecimal(item.originalTotal()))
-            .addValue("revision", revision);
-    int inserted =
-        jdbc.update(
-            """
-            INSERT INTO finance_invoice(id,month_result_id,reference,issued_at,due_date,
-              original_total,basis_revision,issued_ledger_revision)
-            SELECT :id,m.id,:reference,:at,:due,:total,:basis,:revision
-            FROM finance_month_result m WHERE m.id=:result AND m.student_account_id=:student
-              AND m.billing_month=:month AND m.state='ISSUED'
-            """,
-            p);
-    if (inserted != 1) throw new IllegalStateException("Issued result identity changed");
+  private void insertInvoices(List<BillingIssueRecord> items, long revision, Instant at) {
+    var rows =
+        items.stream()
+            .map(item ->
+                new MapSqlParameterSource("id", item.invoiceId())
+                    .addValue("result", item.resultId())
+                    .addValue("basis", item.basisRevisionId())
+                    .addValue("student", item.studentAccountId())
+                    .addValue("month", item.billingMonth())
+                    .addValue("reference", "F15-" + item.invoiceId())
+                    .addValue("at", Timestamp.from(at))
+                    .addValue("due", item.dueDate())
+                    .addValue("total", new BigDecimal(item.originalTotal()))
+                    .addValue("revision", revision))
+            .toList();
+    if (!eachWritesOne(
+        """
+        INSERT INTO finance_invoice(id,month_result_id,reference,issued_at,due_date,
+          original_total,basis_revision,issued_ledger_revision)
+        SELECT :id,m.id,:reference,:at,:due,:total,:basis,:revision
+        FROM finance_month_result m WHERE m.id=:result AND m.student_account_id=:student
+          AND m.billing_month=:month AND m.state='ISSUED'
+        """,
+        rows)) throw new IllegalStateException("Issued result identity changed");
   }
 
-  private void insertLine(UUID invoice, BillingIssueRecord.Line line) {
-    var p =
-        new MapSqlParameterSource("id", line.id())
-            .addValue("invoice", invoice)
-            .addValue("room", line.roomId())
-            .addValue("roomType", line.roomTypeId())
-            .addValue("month", line.serviceMonth())
-            .addValue("kind", line.kind().name())
-            .addValue("nights", line.nights())
-            .addValue("days", line.monthDays())
-            .addValue("quantity", line.quantity())
-            .addValue("exact", line.exactBasisJson())
-            .addValue("amount", new BigDecimal(line.roundedAmount()))
-            .addValue("rounding", line.roundingRuleVersion())
-            .addValue("assignment", line.assignmentRevision())
-            .addValue("refs", line.basisRefsJson())
-            .addValue("rent", line.rentRevision())
-            .addValue("reading", line.readingRevision())
-            .addValue("tariff", line.tariffRevision());
-    jdbc.update(
+  private void insertLines(List<BillingIssueRecord> items) {
+    var rows =
+        items.stream()
+            .flatMap(item -> item.lines().stream().map(line -> line(item.invoiceId(), line)))
+            .toList();
+    if (!eachWritesOne(
         """
         INSERT INTO finance_invoice_line(id,invoice_id,room_id,room_type_id,service_month,kind,
           nights,month_days,quantity,exact_basis,rounded_amount,rounding_rule_version,
@@ -269,6 +268,26 @@ public class BillingIssueWriteRepositoryAdapter implements BillingIssueWriteRepo
         VALUES(:id,:invoice,:room,:roomType,:month,:kind,:nights,:days,:quantity,CAST(:exact AS jsonb),
           :amount,:rounding,:assignment,CAST(:refs AS jsonb),:rent,:reading,:tariff)
         """,
-        p);
+        rows)) throw new IllegalStateException("Invoice line was not retained");
+  }
+
+  private static MapSqlParameterSource line(UUID invoice, BillingIssueRecord.Line line) {
+    return new MapSqlParameterSource("id", line.id())
+        .addValue("invoice", invoice)
+        .addValue("room", line.roomId())
+        .addValue("roomType", line.roomTypeId())
+        .addValue("month", line.serviceMonth())
+        .addValue("kind", line.kind().name())
+        .addValue("nights", line.nights())
+        .addValue("days", line.monthDays())
+        .addValue("quantity", line.quantity())
+        .addValue("exact", line.exactBasisJson())
+        .addValue("amount", new BigDecimal(line.roundedAmount()))
+        .addValue("rounding", line.roundingRuleVersion())
+        .addValue("assignment", line.assignmentRevision())
+        .addValue("refs", line.basisRefsJson())
+        .addValue("rent", line.rentRevision())
+        .addValue("reading", line.readingRevision())
+        .addValue("tariff", line.tariffRevision());
   }
 }
