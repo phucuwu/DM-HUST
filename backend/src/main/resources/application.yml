@@ -22,6 +22,8 @@ spring:
       idle-timeout: ${DMS_DB_IDLE_TIMEOUT_MS:600000}
       max-lifetime: ${DMS_DB_MAX_LIFETIME_MS:1800000}
       leak-detection-threshold: ${DMS_DB_LEAK_DETECTION_THRESHOLD_MS:60000}
+      # How long startup waits for a database that is down (platform.config.DatabaseStartupWait).
+      initialization-fail-timeout: ${DMS_DB_STARTUP_TIMEOUT_MS:120000}
       data-source-properties:
         connectTimeout: ${DMS_DB_CONNECT_TIMEOUT_S:5}
         socketTimeout: ${DMS_DB_SOCKET_TIMEOUT_S:30}

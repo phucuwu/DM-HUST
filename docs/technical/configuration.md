@@ -54,6 +54,7 @@ Startup stops with a message naming a missing or invalid required setting, never
 | `DMS_DB_IDLE_TIMEOUT_MS` | Idle connection lifetime | no | `600000` | no |
 | `DMS_DB_MAX_LIFETIME_MS` | Connection lifetime | no | `1800000` | no |
 | `DMS_DB_LEAK_DETECTION_THRESHOLD_MS` | Log a connection held longer than this | no | `60000` | no |
+| `DMS_DB_STARTUP_TIMEOUT_MS` | How long startup waits for a database that is down. A wrong password or database name stops startup at once | no | `120000` | no |
 | `DMS_DB_CONNECT_TIMEOUT_S` | JDBC connect timeout | no | `5` | no |
 | `DMS_DB_SOCKET_TIMEOUT_S` | JDBC socket timeout | no | `30` | no |
 | `DMS_DB_PG_OPTIONS` | Session options; keep both limits when overriding | no | `-c statement_timeout=30000 -c lock_timeout=5000` | no |

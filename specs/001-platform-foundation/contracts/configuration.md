@@ -15,6 +15,7 @@ Configuration comes only from environment variables. Locally, they are loaded fr
 | `DB_URL` | no | yes | none | JDBC URL (`deployment.technical.md`) |
 | `DB_USERNAME` | no (decided 2026-11-21) | yes | none | Database role. Not a secret (`backend/docs/reviews/sprint1/06-approval-record.md` Q1): it may appear in logs, for example in PostgreSQL's authentication error. Still required, with no default. |
 | `DB_PASSWORD` | yes | yes | none | Database password |
+| `DMS_DB_STARTUP_TIMEOUT_MS` | no | no | `120000` | How long startup waits for a database that is down before it fails; wrong credentials fail at once (AC-S1-F01-009-02) |
 | `SPRING_PROFILES_ACTIVE` | no | no | none (default rules) | `local`, `shared-dev` or `test`; an unknown name activates no profile settings |
 | `DMS_BUSINESS_TIMEZONE` | no | no | `Asia/Ho_Chi_Minh` | Business calendar (Q-17); an invalid zone fails startup |
 | `DMS_CORS_ALLOWED_ORIGINS` | no | no | empty, or `http://localhost:5173` in `local` only | CORS allowlist (SD-05); `*` is rejected at startup |

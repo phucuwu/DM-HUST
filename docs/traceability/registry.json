@@ -36241,6 +36241,15 @@
       "br_ids": []
     },
     {
+      "id": "CODE-S1-F01-034",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/config/DatabaseStartupWait.java",
+      "symbol": "DatabaseStartupWait#postProcessAfterInitialization",
+      "ac_ids": [
+        "AC-S1-F01-009-02"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "CODE-S1-F01-009",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/persistence/softdelete/SoftDeletableEntity.java",
       "symbol": "SoftDeletableEntity#markDeleted",
@@ -49158,6 +49167,16 @@
       "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/config/StartupFailureIT.java",
       "class_name": "vn.edu.hust.dmhust.platform.config.StartupFailureIT",
       "method": "missingPasswordStopsStartupNamingTheVariable",
+      "ac_ids": [
+        "AC-S1-F01-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F01-009-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/config/StartupFailureIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.config.StartupFailureIT",
+      "method": "unknownDatabaseStopsStartupWithoutWaiting",
       "ac_ids": [
         "AC-S1-F01-009-02"
       ],
