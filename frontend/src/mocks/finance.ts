@@ -1,4 +1,4 @@
-import type { BalanceReference, BillingBatch, ChargeLine, ImportRow, Invoice, InvoiceAdjustment, Meter, MeterAssignment, Reading, Tariff } from '../api/types'
+import type { BalanceReference, BillingBatch, ChargeLine, ImportRow, Invoice, InvoiceAdjustment, Meter, MeterAssignment, MonthResultRevision, Reading, Tariff } from '../api/types'
 import { ROOM_B5_305 } from './housing'
 
 // Finance data behind the mock API (S2-F27). Rebuilt by resetFinance().
@@ -33,6 +33,12 @@ export interface MockImport {
 
 export type MockInvoice = Omit<Invoice, 'financialReference'>
 
+export interface MockResult extends MonthResultRevision {
+  studentAccountId: string
+  billingMonth: string
+  invoiceId: string | null
+}
+
 export interface FinanceData {
   references: BalanceReference[]
   adjustments: InvoiceAdjustment[]
@@ -42,6 +48,10 @@ export interface FinanceData {
   incomplete: string[]
   noCharge: string[]
   imports: MockImport[]
+  // Every revision of every month result, oldest first.
+  results: MockResult[]
+  // The only difference the server accepts for an invoice, by source correction.
+  deltas: Map<string, string>
   // Every revision of every reading, oldest first.
   readings: Reading[]
   meters: Meter[]
@@ -126,6 +136,8 @@ export function resetFinance() {
   ]
   financeData.evidence = []
   financeData.imports = []
+  financeData.results = []
+  financeData.deltas = new Map()
   financeData.batches = []
   financeData.invoices = []
   financeData.adjustments = []

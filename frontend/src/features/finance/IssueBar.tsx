@@ -97,10 +97,11 @@ function Issued({ result }: { result: IssueResult }) {
           </li>
         ))}
       </ul>
-      {/* A month result has no page yet (US-013), so only its id is shown. */}
       {result.noChargeResultIds.map((id) => (
-        <p key={id} className="break-all">
-          {t.close.noCharge(id)}
+        <p key={id}>
+          <Link to={paths.result(id)} className="inline-flex min-h-9 items-center break-all font-medium underline">
+            {t.close.noCharge(id)}
+          </Link>
         </p>
       ))}
     </Notice>

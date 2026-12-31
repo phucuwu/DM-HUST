@@ -8495,7 +8495,7 @@
         "2.06"
       ],
       "spec_path": "specs/027-frontend-s2-billing/spec.md",
-      "status": "draft",
+      "status": "ready",
       "wbs_evidence": "Original Sprint CSV row cited in source_refs.",
       "source_refs": [
         {
@@ -33732,9 +33732,10 @@
       "story_id": "US-S2-F27-013",
       "kind": "positive",
       "given_when_then": "Given a result id, from a no-charge link of an issue, When its page is opened, Then `GET /api/finance/billing-results/{resultId}` shows month, student, state (`PREVIEW`, `NO_CHARGE`, `ISSUED`), completeness and invoice link, and `GET /api/finance/billing-results/{resultId}/history` lists its revisions.",
-      "status": "draft",
+      "status": "ready",
       "basis": "WBS",
       "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/36-approval-record-s2-closing.md (D36-7)",
       "design_findings": [],
       "source_refs": [
         {
@@ -33756,9 +33757,10 @@
       "story_id": "US-S2-F27-013",
       "kind": "positive",
       "given_when_then": "Given an `ISSUED` or `NO_CHARGE` result, the id of a recorded source correction and a reason, When \"Mở lại\" is confirmed, Then `POST /api/finance/billing-results/{resultId}/reopen` sends `requestId`, `expectedRevision`, `sourceCorrectionReference` and `reason`; the result is read again.",
-      "status": "draft",
+      "status": "ready",
       "basis": "WBS",
       "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/36-approval-record-s2-closing.md (D36-7)",
       "design_findings": [],
       "source_refs": [
         {
@@ -33780,9 +33782,10 @@
       "story_id": "US-S2-F27-013",
       "kind": "positive",
       "given_when_then": "Given an invoice, the id of a recorded source correction, a signed whole-VND amount that is not zero and a reason, When \"Ghi điều chỉnh\" is confirmed, Then `POST /api/finance/invoices/{invoiceId}/adjustments` sends `requestId`, `expectedRevision` of the invoice, `sourceCorrectionReference`, `serviceMonth` equal to the invoice month, `deltaVnd` as typed and `reason`; the invoice and its adjustments are read again.",
-      "status": "draft",
+      "status": "ready",
       "basis": "WBS",
       "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/36-approval-record-s2-closing.md (D36-7)",
       "design_findings": [],
       "source_refs": [
         {
@@ -33804,9 +33807,10 @@
       "story_id": "US-S2-F27-013",
       "kind": "negative",
       "given_when_then": "Given an amount or origin the server does not accept, or a newer revision, When the command is confirmed, Then `409 CORRECTION_CONFLICT` shows that the amount or origin does not match and nothing was posted; `409 REVISION_CONFLICT` reloads; `VALIDATION_FAILED` marks the form.",
-      "status": "draft",
+      "status": "ready",
       "basis": "WBS",
       "br_ids": [],
+      "approval_ref": "backend/docs/reviews/sprint2/36-approval-record-s2-closing.md (D36-7)",
       "design_findings": [],
       "source_refs": [
         {
