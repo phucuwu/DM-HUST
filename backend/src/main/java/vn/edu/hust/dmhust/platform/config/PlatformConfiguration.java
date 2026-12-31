@@ -11,4 +11,9 @@ public class PlatformConfiguration {
   static RequiredSettingsCheck requiredSettingsCheck() {
     return new RequiredSettingsCheck();
   }
+
+  @Bean
+  static DatabaseStartupWait databaseStartupWait() {
+    return new DatabaseStartupWait();
+  }
 }

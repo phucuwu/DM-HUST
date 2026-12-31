@@ -31,6 +31,23 @@ class StartupFailureIT {
     assertThat(stackTrace(failure)).contains("password authentication failed");
     assertThat(stackTrace(failure)).doesNotContain(WRONG_PASSWORD);
     assertThat(output.getAll()).doesNotContain(WRONG_PASSWORD);
+    // Startup waits only for a database that is down, not for one that refuses the credentials.
+    assertThat(output.getAll()).doesNotContain("Database not reachable");
+  }
+
+  @Test
+  @Tag("AC-S1-F01-009-02")
+  void unknownDatabaseStopsStartupWithoutWaiting(CapturedOutput output) {
+    Map<String, String> props =
+        AppRunner.database(
+            SharedPostgres.CONTAINER
+                .getJdbcUrl()
+                .replace("/" + SharedPostgres.CONTAINER.getDatabaseName(), "/no_such_database"));
+
+    Throwable failure = catchFailure(() -> AppRunner.start(props, "test"));
+
+    assertThat(stackTrace(failure)).contains("database \"no_such_database\" does not exist");
+    assertThat(output.getAll()).doesNotContain("Database not reachable");
   }
 
   @Test
