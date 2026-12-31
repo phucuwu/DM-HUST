@@ -69670,6 +69670,28 @@
       "br_ids": []
     },
     {
+      "id": "TC-S2-F14-006-814",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceBillingBatchHttpIT",
+      "method": "aDepartureDuringTheIssueOfTheStudentsInvoiceWaitsAndBothSucceed",
+      "ac_ids": [
+        "AC-S2-F15-006-05",
+        "AC-S2-F14-006-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-006-815",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceBillingBatchHttpIT",
+      "method": "theIssueOfTheStudentsInvoiceDoesNotWaitForADepartureThatHoldsTheRoom",
+      "ac_ids": [
+        "AC-S2-F15-006-05",
+        "AC-S2-F14-006-01"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "TC-S2-F14-009-29",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/notification/AccommodationOutcomeFeedIT.java",
       "class_name": "vn.edu.hust.dmhust.modules.accommodation.infrastructure.notification.AccommodationOutcomeFeedIT",
@@ -69732,6 +69754,40 @@
       "method": "aStudentStillLivingInAThirdRoomIsNotMoved",
       "ac_ids": [
         "AC-S2-F14-003-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-003-17",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceBillingBatchHttpIT",
+      "method": "aMoveDuringTheIssueOfTheStudentsInvoiceWaitsAndBothSucceed",
+      "ac_ids": [
+        "AC-S2-F15-006-05",
+        "AC-S2-F14-003-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-003-18",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceBillingBatchHttpIT",
+      "method": "theIssueOfTheStudentsInvoiceDoesNotWaitForAMoveThatHoldsTheRooms",
+      "ac_ids": [
+        "AC-S2-F15-006-05",
+        "AC-S2-F14-003-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F14-003-19",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/api/FinanceBillingBatchHttpIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.api.FinanceBillingBatchHttpIT",
+      "method": "movesAndDeparturesRacingTheIssueOfTheirRoomsAllSucceed",
+      "ac_ids": [
+        "AC-S2-F15-006-05",
+        "AC-S2-F14-003-01",
+        "AC-S2-F14-006-01"
       ],
       "br_ids": []
     },
