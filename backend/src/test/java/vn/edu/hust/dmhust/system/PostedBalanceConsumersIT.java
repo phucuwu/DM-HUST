@@ -195,6 +195,13 @@ class PostedBalanceConsumersIT extends SystemIT {
    */
   @Test
   @Tag("AC-S2-F15-004-05")
+  @Tag("BR-RT-03")
+  @Tag("BR-RT-04")
+  @Tag("BR-RT-05")
+  @Tag("BR-RT-14")
+  @Tag("BR-RT-16")
+  @Tag("BR-RT-32")
+  @Tag("BR-RM-55")
   void eachMonthKeepsItsOwnTypeAndRentAndTheLatestBilledMonthIsProtected() {
     checkedInStudent();
     UUID oldType = housing.roomType();

@@ -22674,7 +22674,7 @@
       "title": "Historical prices and generated-obligation protection",
       "kind": "positive",
       "given_when_then": "Given a later price/type change and previously generated paid/unpaid obligations including later months beyond a gap, When billing selects source facts or supplies scheduling attribution, Then use billed-period type/rent history, preserve existing obligations and retain room/type/month attribution protecting the latest affected billed month.",
-      "status": "implemented",
+      "status": "in_progress",
       "basis": "BR",
       "basis_reason": "Existing source BRs constrain this scenario; BSP decisions refine Sprint 2 behavior.",
       "br_ids": [
@@ -22764,7 +22764,7 @@
       ],
       "blocked_by": [],
       "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria",
-      "notes": "Each month is billed at its own room type and rent, also when billed after a later price or type change; existing paid and unpaid charges stay identical and the latest billed month is protected (PostedBalanceConsumersIT, HousingObligationGuardIT, GeneratedObligationGuardIT). Housing has no route that schedules a rent or type change, so the test writes those rows directly."
+      "notes": "The billing behaviour is proven: each month is billed at its own room type and rent, also when billed after a later price or type change; existing paid and unpaid charges stay identical and the latest billed month is protected (PostedBalanceConsumersIT, HousingObligationGuardIT, GeneratedObligationGuardIT). Open: BR-RT-17 and BR-RM-54 (one pending rent change per type, one pending reassignment per room) have no code. They belong to the scheduling commands of S1-F04 story 009, which is deferred, so no route can create a pending change. The test writes the future price and type rows directly."
     },
     {
       "id": "AC-S2-F15-004-06",
@@ -48387,6 +48387,15 @@
         "AC-S2-F17-002-04"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-007-990",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/domain/DebtReportLine.java",
+      "symbol": "DebtReportLine#overdueOn",
+      "ac_ids": [
+        "AC-S2-F15-007-03"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -70131,14 +70140,22 @@
       "br_ids": []
     },
     {
-      "id": "TC-S2-F15-008-992",
+      "id": "TC-S2-F15-004-992",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/system/PostedBalanceConsumersIT.java",
       "class_name": "vn.edu.hust.dmhust.system.PostedBalanceConsumersIT",
       "method": "eachMonthKeepsItsOwnTypeAndRentAndTheLatestBilledMonthIsProtected",
       "ac_ids": [
         "AC-S2-F15-004-05"
       ],
-      "br_ids": []
+      "br_ids": [
+        "BR-RT-03",
+        "BR-RT-04",
+        "BR-RT-05",
+        "BR-RT-14",
+        "BR-RT-16",
+        "BR-RT-32",
+        "BR-RM-55"
+      ]
     }
   ],
   "db_links": [
