@@ -72653,7 +72653,7 @@
     },
     {
       "id": "DB-S2-F15-211",
-      "path": "backend/src/main/resources/db/changelog/finance/029-finance-invoice-issued-indexes.xml",
+      "path": "backend/src/main/resources/db/changelog/finance/022-finance-invoice-issued-indexes.xml",
       "changeset": "finance-index-invoice-issued-at-id",
       "kind": "index",
       "ac_ids": [
@@ -72664,7 +72664,7 @@
     },
     {
       "id": "DB-S2-F15-212",
-      "path": "backend/src/main/resources/db/changelog/finance/029-finance-invoice-issued-indexes.xml",
+      "path": "backend/src/main/resources/db/changelog/finance/022-finance-invoice-issued-indexes.xml",
       "changeset": "finance-index-invoice-issued-rev",
       "kind": "index",
       "ac_ids": [
