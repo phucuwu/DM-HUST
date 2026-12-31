@@ -365,7 +365,7 @@ class OpenApiContentIT extends PostgresIT {
       }
     }
     assertThat(problems).isEmpty();
-    assertThat(optIn).isEqualTo(33);
+    assertThat(optIn).isEqualTo(34);
   }
 
   /**

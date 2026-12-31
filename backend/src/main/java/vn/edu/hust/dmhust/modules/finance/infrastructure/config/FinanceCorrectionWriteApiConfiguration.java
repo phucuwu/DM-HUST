@@ -207,6 +207,7 @@ public class FinanceCorrectionWriteApiConfiguration {
       PostedBalanceReadRepository balances,
       PublicationWriteRepository publication,
       AdjustmentWriteRepository adjustmentWrites,
+      AdjustmentReadRepository adjustmentReads,
       ObjectMapper json,
       AuditRecorder audit) {
     var effects =
@@ -240,8 +241,9 @@ public class FinanceCorrectionWriteApiConfiguration {
         guards,
         admission,
         origins,
-        originWrites,
+        originWrites::insert,
         effects,
+        adjustmentReads,
         json);
   }
 }

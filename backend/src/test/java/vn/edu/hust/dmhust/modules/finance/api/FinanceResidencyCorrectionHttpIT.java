@@ -8,6 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -149,31 +150,54 @@ class FinanceResidencyCorrectionHttpIT extends ResidencyIT {
   private static final AtomicInteger RUNS = new AtomicInteger();
 
   private record Month(
-      TestSessions.Session finance, UUID room, UUID first, UUID second, UUID invoice) {}
+      TestSessions.Session finance,
+      UUID room,
+      UUID first,
+      UUID second,
+      UUID invoice,
+      UUID electricity) {}
+
+  private UUID twin() {
+    return fixtures
+        .housing()
+        .room(
+            building,
+            "3",
+            fixtures
+                .housing()
+                .roomType(HousingFixtures.unique("Twin"), 2, 3_100_000L, "ACTIVE", SINCE),
+            SINCE);
+  }
 
   /** March issued to two co-residents of one metered room, both resident all month. */
   private Month issuedMarch() throws Exception {
-    var room =
-        fixtures
-            .housing()
-            .room(
-                building,
-                "3",
-                fixtures
-                    .housing()
-                    .roomType(HousingFixtures.unique("Twin"), 2, 3_100_000L, "ACTIVE", SINCE),
-                SINCE);
+    var room = twin();
     UUID first = allocated(room), second = allocated(room);
     clock.set(ARRIVAL);
     checkIn(first, null);
     checkIn(second, null);
+    var month = prepared(room, first, second);
+    issue(month);
+    return new Month(month.finance(), room, first, second, invoiceOf(first), month.electricity());
+  }
+
+  private String batchId;
+  private String batchRevision;
+
+  /** The metered room's March prepared, not issued. */
+  private Month prepared(UUID room, UUID first, UUID second) throws Exception {
     // The ledger is read as of now, so the clock never goes back between the tests.
     clock.set(hanoi(APR_1.plusDays(RUNS.getAndIncrement()), 9));
-    metered(room, Meter.Utility.ELECTRICITY, "kWh", "1000", "1100", "3000");
+    var electricity = metered(room, Meter.Utility.ELECTRICITY, "kWh", "1000", "1100", "3000");
     metered(room, Meter.Utility.WATER, "m3", "50", "60", "10000");
     var finance =
         new TestSessions(jdbc, signIn, codec)
             .staff(HousingFixtures.unique("f15-residency"), RoleCode.FINANCE_STAFF);
+    prepare(finance, List.of(studentOf(first), studentOf(second)));
+    return new Month(finance, room, first, second, null, electricity);
+  }
+
+  private void prepare(TestSessions.Session finance, List<UUID> students) throws Exception {
     var batch =
         post(
             finance,
@@ -181,18 +205,57 @@ class FinanceResidencyCorrectionHttpIT extends ResidencyIT {
             201,
             Map.of(
                 "billingMonth", MAR_1.toString(),
-                "studentAccountIds", List.of(studentOf(first), studentOf(second)),
+                "studentAccountIds", students,
                 "requestId", UUID.randomUUID()));
+    batchId = batch.get("id").asText();
+    batchRevision = batch.get("revision").asText();
+  }
+
+  private void issue(Month month) throws Exception {
     post(
-        finance,
-        "/billing-batches/" + batch.get("id").asText() + "/issue",
+        month.finance(),
+        "/billing-batches/" + batchId + "/issue",
         200,
         Map.of(
-            "expectedRevision", batch.get("revision").asText(),
-            "dueDate", "2027-04-30",
-            "requestId", UUID.randomUUID()));
+            "expectedRevision",
+            batchRevision,
+            "dueDate",
+            "2027-04-30",
+            "requestId",
+            UUID.randomUUID()));
     clock.set(clock.instant().plusSeconds(60));
-    return new Month(finance, room, first, second, invoiceOf(first));
+  }
+
+  private String state(UUID assignment) {
+    return jdbc.queryForObject(
+        "SELECT state FROM finance_month_result WHERE student_account_id=? AND billing_month=?",
+        String.class,
+        studentOf(assignment),
+        MAR_1);
+  }
+
+  private long invoices(UUID assignment) {
+    return jdbc.queryForObject(
+        "SELECT count(*) FROM finance_invoice i JOIN finance_month_result m"
+            + " ON m.id=i.month_result_id WHERE m.student_account_id=?",
+        Long.class,
+        studentOf(assignment));
+  }
+
+  /** The invoice row and its lines, as stored. */
+  private List<Map<String, Object>> stored(UUID invoice) {
+    var rows =
+        new ArrayList<>(
+            jdbc.queryForList("SELECT i::text FROM finance_invoice i WHERE id=?", invoice));
+    rows.addAll(
+        jdbc.queryForList(
+            "SELECT l::text FROM finance_invoice_line l WHERE invoice_id=? ORDER BY id", invoice));
+    assertThat(rows).hasSizeGreaterThan(1);
+    return rows;
+  }
+
+  private BigDecimal posted(UUID invoice) {
+    return adjustments(invoice).stream().reduce(original(invoice), BigDecimal::add);
   }
 
   private UUID invoiceOf(UUID assignment) {
@@ -335,5 +398,147 @@ class FinanceResidencyCorrectionHttpIT extends ResidencyIT {
     assertThat(statuses).containsExactlyInAnyOrder(200, 409);
     assertThat(adjustments(month.invoice())).hasSize(1);
     assertThat(origins(month.first())).isOne();
+  }
+
+  @Test
+  @Tag("AC-S2-F15-004-06")
+  @Tag("AC-S2-F15-007-02")
+  void aCorrectedCheckInIsAdjustedAndCorrectedAgainWithoutTouchingTheOriginal() throws Exception {
+    var month = issuedMarch();
+    var invoice = month.invoice();
+    var before = stored(invoice);
+
+    correct(event(month.first(), "CHECKED_IN"), hanoi(MAR_1.plusDays(10), 9));
+    var once = post(month.finance(), path(month.first()), 200, correction(month.first()));
+    // 21 of 31 nights: rent 2,100,000 and 21 of 52 room nights of 400,000 utility.
+    assertThat(total(once)).isBetween(new BigDecimal("2261537"), new BigDecimal("2261540"));
+    assertThat(posted(invoice)).isEqualByComparingTo(total(once));
+
+    // The correction itself was wrong: another linked entry, for the difference from the first.
+    correct(event(month.first(), "CHECKED_IN"), hanoi(MAR_1.plusDays(5), 9));
+    var twice = post(month.finance(), path(month.first()), 200, correction(month.first()));
+    assertThat(total(twice)).isGreaterThan(total(once)).isLessThan(original(invoice));
+    assertThat(adjustments(invoice)).hasSize(2);
+    assertThat(adjustments(invoice).getLast())
+        .isEqualByComparingTo(total(twice).subtract(total(once)));
+    assertThat(posted(invoice)).isEqualByComparingTo(total(twice));
+
+    assertThat(stored(invoice)).isEqualTo(before);
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT count(DISTINCT c.id) FROM finance_adjustment a"
+                    + " JOIN finance_source_correction c ON c.id=a.source_correction_identity"
+                    + " WHERE a.invoice_id=? AND c.source_kind='RESIDENCY'"
+                    + " AND c.evidence_reference IS NOT NULL AND c.recorded_at IS NOT NULL",
+                Long.class,
+                invoice))
+        .isEqualTo(2);
+  }
+
+  @Test
+  @Tag("AC-S2-F15-004-06")
+  void aLateTransferPostsTheDifferenceOfBothRooms() throws Exception {
+    var month = issuedMarch();
+    var other = twin();
+    metered(other, Meter.Utility.ELECTRICITY, "kWh", "0", "10", "3000");
+    metered(other, Meter.Utility.WATER, "m3", "0", "1", "10000");
+    transfer(month.first(), other, hanoi(MAR_1.plusDays(15), 9));
+
+    var moved = post(month.finance(), path(month.first()), 200, correction(month.first()));
+    assertThat(adjustments(month.invoice())).hasSize(1);
+    assertThat(posted(month.invoice())).isEqualByComparingTo(total(moved));
+    assertThat(origins(month.first())).isOne();
+  }
+
+  @Test
+  @Tag("AC-S2-F15-004-06")
+  void aLateCheckInReopensTheNoChargeMonthInsteadOfAdjustingIt() throws Exception {
+    var room = twin();
+    UUID first = allocated(room), late = allocated(room);
+    clock.set(ARRIVAL);
+    checkIn(first, null);
+    var month = prepared(room, first, late);
+    issue(month);
+    assertThat(state(late)).isEqualTo("NO_CHARGE");
+
+    checkIn(late, hanoi(MAR_1.plusDays(10), 9));
+    var reopened = post(month.finance(), path(late), 200, correction(late));
+    assertThat(total(reopened)).isPositive();
+    assertThat(state(late)).isEqualTo("PREVIEW");
+    assertThat(invoices(late)).isZero();
+    post(month.finance(), path(late), 409, correction(late));
+
+    prepare(month.finance(), List.of(studentOf(late)));
+    issue(month);
+    assertThat(original(invoiceOf(late))).isEqualByComparingTo(total(reopened));
+    assertThat(adjustments(invoiceOf(late))).isEmpty();
+  }
+
+  @Test
+  @Tag("AC-S2-F15-004-06")
+  void anUnissuedPreviewIsRecalculatedAndNothingIsPosted() throws Exception {
+    var room = twin();
+    UUID first = allocated(room), second = allocated(room);
+    clock.set(ARRIVAL);
+    checkIn(first, null);
+    checkIn(second, null);
+    var month = prepared(room, first, second);
+    checkOut(first, hanoi(LocalDate.of(2027, 3, 21), 9));
+
+    var body = correction(first);
+    var saved = post(month.finance(), path(first), 200, body);
+    assertThat(saved.get("revision").asText()).isNotEqualTo(body.get("expectedRevision"));
+    assertThat(state(first)).isEqualTo("PREVIEW");
+    assertThat(invoices(first)).isZero();
+    assertThat(origins(first)).isOne();
+    post(month.finance(), path(first), 409, correction(first));
+  }
+
+  @Test
+  @Tag("AC-S2-F15-004-06")
+  void aPassedExpectedEndDoesNotEndACheckedInStay() throws Exception {
+    var room = twin();
+    UUID overstaying = allocated(room, studying(), FEB_1, MAR_1.plusDays(9));
+    UUID second = allocated(room);
+    clock.set(ARRIVAL);
+    checkIn(overstaying, null);
+    checkIn(second, null);
+    var month = prepared(room, overstaying, second);
+    issue(month);
+    var invoice = invoiceOf(overstaying);
+    // All 31 nights, and the passed expected end is no residency change.
+    assertThat(original(invoice)).isEqualByComparingTo("3300000");
+    post(month.finance(), path(overstaying), 409, correction(overstaying));
+
+    checkOut(overstaying, hanoi(LocalDate.of(2027, 3, 21), 9));
+    var ended = post(month.finance(), path(overstaying), 200, correction(overstaying));
+    assertThat(posted(invoice)).isEqualByComparingTo(total(ended));
+    assertThat(total(ended)).isBetween(new BigDecimal("2156860"), new BigDecimal("2156864"));
+  }
+
+  @Test
+  @Tag("AC-S2-F15-007-02")
+  void aResidencyChangePostedByAReadingCorrectionCanBeTakenBack() throws Exception {
+    var month = issuedMarch();
+    var invoice = month.invoice();
+    checkOut(month.first(), hanoi(LocalDate.of(2027, 3, 21), 9));
+    var reading = new HashMap<String, Object>(correction(month.first()));
+    reading.putAll(
+        Map.of(
+            "expectedRevision", "1",
+            "registerValue", "1120",
+            "observedAt", CLOSE.toString(),
+            "unit", "kWh"));
+    post(month.finance(), "/readings/" + month.electricity() + "/corrections", 201, reading);
+    assertThat(adjustments(invoice)).hasSize(1);
+
+    // The residency is back to the issued one, but the posted charges are not.
+    reverse(event(month.first(), "CHECKED_OUT"));
+    clock.set(clock.instant().plusSeconds(60));
+    var back = post(month.finance(), path(month.first()), 200, correction(month.first()));
+    assertThat(total(back)).isEqualByComparingTo("3330000");
+    assertThat(posted(invoice)).isEqualByComparingTo("3330000");
+    post(month.finance(), path(month.first()), 409, correction(month.first()));
+    assertThat(adjustments(invoice)).hasSize(2);
   }
 }

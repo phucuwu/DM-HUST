@@ -193,6 +193,14 @@ public final class FinanceBillingResultReopenController {
       responseCode = "200",
       description = "Corrected result with its recalculated total, or the original request replay",
       content = @Content(schema = @Schema(implementation = Envelope.class)))
+  @io.swagger.v3.oas.annotations.responses.ApiResponse(
+      responseCode = "409",
+      description =
+          "IDEMPOTENCY_CONFLICT, REVISION_CONFLICT, CORRECTION_CONFLICT or CONCURRENT_RETRY",
+      content =
+          @Content(
+              schema =
+                  @Schema(implementation = vn.edu.hust.dmhust.platform.web.ApiErrorResponse.class)))
   @PostMapping(
       value = "/{resultId}/residency-corrections",
       consumes = "application/json",

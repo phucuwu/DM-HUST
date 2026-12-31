@@ -3,6 +3,7 @@ package vn.edu.hust.dmhust.modules.finance.application.billing;
 import java.time.*;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import org.springframework.dao.*;
 import org.springframework.security.access.AccessDeniedException;
@@ -15,12 +16,12 @@ import vn.edu.hust.dmhust.modules.finance.application.billing.ManageMonthResultR
 import vn.edu.hust.dmhust.modules.finance.application.billing.ManageMonthResultReopenResourceHandler.Reopened;
 import vn.edu.hust.dmhust.modules.finance.application.billing.ReadCorrectionResultScopeHandler.*;
 import vn.edu.hust.dmhust.modules.finance.application.input.FinanceJsonBody;
+import vn.edu.hust.dmhust.modules.finance.application.port.read.AdjustmentReadRepository;
 import vn.edu.hust.dmhust.modules.finance.application.port.read.MonthResultReadRepository;
 import vn.edu.hust.dmhust.modules.finance.application.port.read.SourceCorrectionReadRepository;
 import vn.edu.hust.dmhust.modules.finance.contract.FinanceBillingGuard;
 import vn.edu.hust.dmhust.modules.finance.domain.*;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.RequestWriteRepository;
-import vn.edu.hust.dmhust.modules.finance.domain.repository.write.SourceCorrectionWriteRepository;
 import vn.edu.hust.dmhust.modules.identity.contract.Operation;
 import vn.edu.hust.dmhust.platform.error.*;
 
@@ -32,7 +33,9 @@ import vn.edu.hust.dmhust.platform.error.*;
  * <p>The residency facts of a month are the student's C-09 segments and the billable nights each
  * utility share rests on. They are compared with the facts already accepted for the result: those
  * of the last residency correction, unless a preview was calculated after it. Equal facts are
- * refused and retain nothing, so a repeat or a race posts the difference once.
+ * refused and retain nothing, so a repeat or a race posts the difference once. The one exception is
+ * a reading or tariff correction that already posted a residency change since withdrawn: equal
+ * facts then still leave a difference to take back.
  */
 public final class ManageResidencyCorrectionResourceHandler {
   public static final String OPERATION = "RESIDENCY_CORRECTION_HTTP_V1";
@@ -62,8 +65,9 @@ public final class ManageResidencyCorrectionResourceHandler {
   private final FinanceBillingGuard guards;
   private final MonthlyChargeAdmission admission;
   private final SourceCorrectionReadRepository origins;
-  private final SourceCorrectionWriteRepository originWrites;
+  private final Consumer<SourceCorrection> saveOrigin;
   private final ManageCorrectionEffectHandler effects;
+  private final AdjustmentReadRepository adjustments;
   private final MonthlyChargeBasis basis;
   private final ObjectReader reader;
   private final ObjectReader tree;
@@ -78,8 +82,9 @@ public final class ManageResidencyCorrectionResourceHandler {
       FinanceBillingGuard guards,
       MonthlyChargeAdmission admission,
       SourceCorrectionReadRepository origins,
-      SourceCorrectionWriteRepository originWrites,
+      Consumer<SourceCorrection> saveOrigin,
       ManageCorrectionEffectHandler effects,
+      AdjustmentReadRepository adjustments,
       ObjectMapper json) {
     transaction = new TransactionTemplate(Objects.requireNonNull(manager));
     this.clock = Objects.requireNonNull(clock);
@@ -89,8 +94,9 @@ public final class ManageResidencyCorrectionResourceHandler {
     this.guards = Objects.requireNonNull(guards);
     this.admission = Objects.requireNonNull(admission);
     this.origins = Objects.requireNonNull(origins);
-    this.originWrites = Objects.requireNonNull(originWrites);
+    this.saveOrigin = Objects.requireNonNull(saveOrigin);
     this.effects = Objects.requireNonNull(effects);
+    this.adjustments = Objects.requireNonNull(adjustments);
     basis = new MonthlyChargeBasis(json);
     reader =
         json.readerFor(Reopened.class)
@@ -167,8 +173,8 @@ public final class ManageResidencyCorrectionResourceHandler {
             .map(o -> part(o.correctedRevision(), 1))
             .orElseGet(() -> facts(revision.basisJson()));
     var actual = facts(proof.previewJson());
-    if (actual.equals(accepted))
-      throw conflict("CORRECTION_CONFLICT", "The residency facts of the month have not changed.");
+    boolean unchanged = actual.equals(accepted);
+    if (unchanged && !otherCorrectionPostedSince(current, last)) throw nothingChanged();
 
     var origin =
         new SourceCorrection(
@@ -181,7 +187,7 @@ public final class ManageResidencyCorrectionResourceHandler {
             value.reason(),
             actor,
             clock.instant().truncatedTo(ChronoUnit.MICROS));
-    originWrites.insert(origin);
+    saveOrigin.accept(origin);
     var result =
         new Result(
             new Key(student, month),
@@ -190,18 +196,44 @@ public final class ManageResidencyCorrectionResourceHandler {
             revision.revision(),
             revision.id(),
             current.originalInvoiceId().orElse(null));
-    effects.apply(
-        actor,
-        value.requestId(),
-        value.reason(),
-        origin,
-        new Scope(List.of(result), MonthlyChargeBasis.digest("F15-ONE-RESULT:v1", List.of())));
+    var effect =
+        effects.apply(
+            actor,
+            value.requestId(),
+            value.reason(),
+            origin,
+            new Scope(List.of(result), MonthlyChargeBasis.digest("F15-ONE-RESULT:v1", List.of())));
+    if (unchanged && (effect.adjustments() == null || effect.adjustments().adjustments().isEmpty()))
+      throw nothingChanged();
     var done = results.find(current.id()).orElseThrow(NoSuchElementException::new);
     return new Reopened(
         done.id(),
         Long.toString(done.currentRevision().revision()),
         false,
         List.of(new Case(student, true, proof.total().toString(), List.of())));
+  }
+
+  private static DomainException nothingChanged() {
+    return conflict("CORRECTION_CONFLICT", "The residency facts of the month have not changed.");
+  }
+
+  /** Whether the invoice's newest adjustment came from another source than the last residency. */
+  private boolean otherCorrectionPostedSince(
+      MonthResultReadRepository.Current current, Optional<SourceCorrection> last) {
+    if (current.originalInvoiceId().isEmpty()) return false;
+    var invoice = current.originalInvoiceId().get();
+    var total = adjustments.history(invoice, 0, 1).orElseThrow().total();
+    if (total == 0) return false;
+    var newest =
+        adjustments
+            .history(invoice, Math.toIntExact(total - 1), 1)
+            .orElseThrow()
+            .adjustments()
+            .getFirst();
+    return last.map(o ->
+            !newest.sourceCorrectionId().equals(o.id())
+                && !newest.postedAt().isBefore(o.recordedAt()))
+        .orElse(true);
   }
 
   /** When the retained basis was calculated: a reopen copies it into a newer revision. */
@@ -212,9 +244,10 @@ public final class ManageResidencyCorrectionResourceHandler {
             .orElseThrow(NoSuchElementException::new)
             .revisions();
     var at = current.currentRevision().recordedAt();
-    for (var earlier : history.reversed())
-      if (earlier.basisJson().equals(current.currentRevision().basisJson()))
-        at = earlier.recordedAt();
+    for (var earlier : history.reversed()) {
+      if (!earlier.basisJson().equals(current.currentRevision().basisJson())) break;
+      at = earlier.recordedAt();
+    }
     return at;
   }
 
