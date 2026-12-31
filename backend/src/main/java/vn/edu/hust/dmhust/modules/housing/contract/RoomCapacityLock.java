@@ -21,9 +21,13 @@ public interface RoomCapacityLock {
   /**
    * Locks, inside the caller's transaction (MANDATORY), the rooms' buildings {@code FOR SHARE},
    * then every room type they are associated with during {@code [from, until)} {@code FOR SHARE},
-   * then the rooms {@code FOR UPDATE}, each tier in ascending id, and reads the facts afterwards.
-   * No status, type or reservation change of these rooms commits before the caller's transaction
-   * ends.
+   * then the rooms {@code FOR NO KEY UPDATE}, each tier in ascending id, and reads the facts
+   * afterwards. No status, type or reservation change of these rooms commits before the caller's
+   * transaction ends.
+   *
+   * <p>A row that only references a room, such as an invoice line, does not wait for this lock. A
+   * writer whose row depends on the room's status, type or free beds must therefore take this lock
+   * itself; the foreign key alone does not make it wait.
    *
    * @throws org.springframework.dao.PessimisticLockingFailureException when a lock wait times out,
    *     or a room got another type while its lock was awaited; the caller's transaction must end

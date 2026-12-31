@@ -13,10 +13,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -28,6 +30,7 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
+import vn.edu.hust.dmhust.modules.accommodation.application.residency.CheckInResult;
 import vn.edu.hust.dmhust.modules.accommodation.support.ResidencyIT;
 import vn.edu.hust.dmhust.modules.finance.application.billing.ManageMonthlyChargeAdmissionHandler;
 import vn.edu.hust.dmhust.modules.finance.application.billing.MonthlyChargeAdmission;
@@ -40,6 +43,7 @@ import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
 import vn.edu.hust.dmhust.modules.identity.application.session.ManageSessionHandler;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsJwtCodec;
+import vn.edu.hust.dmhust.support.LockWaits;
 import vn.edu.hust.dmhust.support.TestSessions;
 
 /**
@@ -669,6 +673,83 @@ class FinanceBillingBatchHttpIT extends ResidencyIT {
       assertThat(codes).singleElement().isIn("REVISION_CONFLICT", "CONCURRENT_RETRY");
     }
     assertThat(invoices(others)).isEqualTo(2);
+  }
+
+  /**
+   * A student who lived in {@code room} in March, left it, and has a bed there again from 2 April,
+   * so that the arrival and the March invoice line meet on one room. Returns the second assignment;
+   * the clock then stands at its arrival.
+   */
+  private UUID returning(UUID room) {
+    var student = studying();
+    var lived = allocated(room, student, FEB_1, LocalDate.of(2027, 3, 31));
+    var next = allocated(room, student, APR_1.plusDays(1), JUN_30);
+    clock.set(ARRIVAL);
+    checkIn(lived, null);
+    clock.set(hanoi(LocalDate.of(2027, 3, 31), 17));
+    checkOut(lived, null);
+    clock.set(hanoi(APR_1.plusDays(1), 9));
+    return next;
+  }
+
+  @Test
+  @Tag("AC-S2-F15-006-05")
+  @Tag("AC-S2-F14-002-01")
+  void anArrivalDuringTheIssueOfTheStudentsInvoiceWaitsAndBothSucceed() throws Exception {
+    var next = returning(twin(false));
+    var student = studentOf(next);
+    var actor = finance();
+    var batch = prepared(actor, List.of(student)).data();
+    var arrival = new CompletableFuture<CheckInResult>();
+
+    var issued =
+        (Reply)
+            whileHolding(
+                // Stops the issue after it took the student's guard, before the invoice line.
+                () -> jdbc.execute("LOCK TABLE finance_invoice_line IN SHARE MODE"),
+                () -> issue(actor, batch, UUID.randomUUID(), DUE),
+                () -> {
+                  // The arrival takes the room and then waits for the guard.
+                  arrival.completeAsync(() -> checkIn(next, null));
+                  LockWaits.awaitWaiters(jdbc, 2);
+                });
+
+    assertThat(issued.status()).as(issued.body().toString()).isEqualTo(200);
+    arrival.get(20, TimeUnit.SECONDS); // throws when the arrival was refused
+    assertThat(invoices(List.of(student))).isOne();
+    assertThat(status(next)).isEqualTo("CHECKED_IN");
+  }
+
+  @Test
+  @Tag("AC-S2-F15-006-05")
+  @Tag("AC-S2-F14-002-01")
+  void theIssueOfTheStudentsInvoiceDoesNotWaitForAnArrivalThatHoldsTheRoom() throws Exception {
+    var next = returning(twin(false));
+    var student = studentOf(next);
+    var actor = finance();
+    var batch = prepared(actor, List.of(student)).data();
+
+    var arrived =
+        whileHolding(
+            // Stops the arrival after it took the room, before it asks for the student's guard.
+            () -> jdbc.queryForList("SELECT id FROM room_assignment WHERE id = ? FOR UPDATE", next),
+            () -> checkIn(next, null),
+            () -> {
+              assertThat(issued(actor, batch).status()).isEqualTo(200);
+              assertThat(status(next)).as("the arrival still waits").isEqualTo("ALLOCATED");
+            });
+
+    assertThat(arrived).isInstanceOf(CheckInResult.class);
+    assertThat(invoices(List.of(student))).isOne();
+    assertThat(status(next)).isEqualTo("CHECKED_IN");
+  }
+
+  private Reply issued(TestSessions.Session actor, JsonNode batch) {
+    try {
+      return issue(actor, batch, UUID.randomUUID(), DUE);
+    } catch (Exception e) {
+      throw new AssertionError(e);
+    }
   }
 
   @Test

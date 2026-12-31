@@ -510,7 +510,7 @@ A ticked task below means that its code and tests exist on `main`. It does not m
 
 ### Housing contract C-06 (D writes in housing, lead reviews, [DEC5] L-17)
 
-- [X] T056 [P] Write `test/…/modules/housing/application/RoomCapacityLockIT.java`, extending `PostgresIT`: lock order (buildings `FOR SHARE`, types `FOR SHARE`, rooms `FOR UPDATE`, ascending id); the facts over `[from, until)` (status, building, type segments, capacity segments); an allocation racing a change to UnderMaintenance (DR-07); an allocation racing a capacity revision; two rooms of one building locked concurrently without waiting.
+- [X] T056 [P] Write `test/…/modules/housing/application/RoomCapacityLockIT.java`, extending `PostgresIT`: lock order (buildings `FOR SHARE`, types `FOR SHARE`, rooms `FOR NO KEY UPDATE` (R-03), ascending id); the facts over `[from, until)` (status, building, type segments, capacity segments); an allocation racing a change to UnderMaintenance (DR-07); an allocation racing a capacity revision; two rooms of one building locked concurrently without waiting.
 - [X] T057 Create `main/…/modules/housing/contract/RoomCapacityLock.java` (`RoomCapacityFacts lock(Set<UUID> roomIds, Instant from, Instant until)`, `MANDATORY`) and its housing implementation, as dependency-contracts.md C-06. No callback into accommodation.
 
 ### Domain (tests first)

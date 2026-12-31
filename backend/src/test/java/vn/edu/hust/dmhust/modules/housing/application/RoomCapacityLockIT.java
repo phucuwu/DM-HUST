@@ -19,6 +19,7 @@ import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.IllegalTransactionStateException;
 import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 import vn.edu.hust.dmhust.modules.housing.contract.RoomCapacityLock;
 import vn.edu.hust.dmhust.modules.housing.contract.RoomCapacityLock.CapacitySegment;
@@ -193,6 +194,27 @@ class RoomCapacityLockIT extends PostgresIT {
         () -> assertThat(lock(neighbour)).isNotNull());
   }
 
+  @Test
+  @Tag("AC-S2-F14-001-08")
+  void aHeldRoomExcludesEveryOtherRoomLockButNotAReferenceToTheRoom() {
+    new TransactionTemplate(transactions)
+        .executeWithoutResult(s -> {
+          capacity.lock(Set.of(room), FROM, UNTIL);
+          for (String mode : List.of("FOR UPDATE", "FOR NO KEY UPDATE", "FOR SHARE")) {
+            assertThat(freeElsewhere(mode)).as(mode).isFalse();
+          }
+          // What a foreign key check takes: an invoice line of the room must not wait.
+          assertThat(freeElsewhere("FOR KEY SHARE")).as("FOR KEY SHARE").isTrue();
+        });
+  }
+
+  /** Whether another transaction gets the room in {@code mode} at once. */
+  private boolean freeElsewhere(String mode) {
+    TransactionTemplate other = new TransactionTemplate(transactions);
+    other.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+    return Boolean.TRUE.equals(other.execute(s -> free("room", room, mode)));
+  }
+
   private void forUpdate(String table, UUID id) {
     List<UUID> locked =
         jdbc.queryForList("SELECT id FROM " + table + " WHERE id = ? FOR UPDATE", UUID.class, id);
@@ -200,8 +222,12 @@ class RoomCapacityLockIT extends PostgresIT {
   }
 
   private boolean free(String table, UUID id) {
+    return free(table, id, "FOR UPDATE");
+  }
+
+  private boolean free(String table, UUID id, String mode) {
     try {
-      jdbc.queryForList("SELECT id FROM " + table + " WHERE id = ? FOR UPDATE NOWAIT", id);
+      jdbc.queryForList("SELECT id FROM " + table + " WHERE id = ? " + mode + " NOWAIT", id);
       return true;
     } catch (PessimisticLockingFailureException locked) {
       return false;
