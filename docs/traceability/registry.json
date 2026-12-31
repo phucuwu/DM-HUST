@@ -68703,6 +68703,54 @@
       ]
     },
     {
+      "id": "TC-S2-F16-003-21",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/payment/PaymentClaimEvidenceValidatorTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.payment.PaymentClaimEvidenceValidatorTest",
+      "method": "acceptsProgressiveInterlacedGreyAndNarrowPictures",
+      "ac_ids": [
+        "AC-S2-F16-003-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "TC-S2-F16-003-22",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/payment/PaymentClaimEvidenceValidatorTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.payment.PaymentClaimEvidenceValidatorTest",
+      "method": "checksPhonePhotosWithoutHoldingEveryPixel",
+      "ac_ids": [
+        "AC-S2-F16-003-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "TC-S2-F16-003-23",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/payment/PaymentClaimEvidenceValidatorTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.payment.PaymentClaimEvidenceValidatorTest",
+      "method": "rejectsPicturesCutShortNearTheEnd",
+      "ac_ids": [
+        "AC-S2-F16-003-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "TC-S2-F16-003-24",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/application/payment/PaymentClaimEvidenceValidatorTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.application.payment.PaymentClaimEvidenceValidatorTest",
+      "method": "rejectsDamageInTheLastRowOfEveryInterlacePass",
+      "ac_ids": [
+        "AC-S2-F16-003-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
       "id": "TC-S2-F16-004-05",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/payment/PaymentClaimIT.java",
       "class_name": "vn.edu.hust.dmhust.modules.finance.payment.PaymentClaimIT",
