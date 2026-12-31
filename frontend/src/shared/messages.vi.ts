@@ -537,6 +537,8 @@ export const housing = {
     rooms: 'Theo phòng',
     roomStatus: 'Trạng thái phòng',
     allocatable: 'Nhận thêm người',
+    asOf: (time: string) => `Số liệu tại ${time}`,
+    updating: 'Đang cập nhật…',
     yes: 'Có',
     no: 'Không',
   },

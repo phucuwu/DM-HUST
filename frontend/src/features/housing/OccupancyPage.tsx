@@ -1,6 +1,7 @@
 import { ChartColumnBig } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
 import type { OccupancyMeasures } from '../../api/types'
+import { formatDateTime } from '../../shared/format'
 import { housing, occupancyStatusLabel, pages, text } from '../../shared/messages'
 import { ErrorState } from '../../shared/ui/ErrorState'
 import { SelectField, StatusBadge } from '../../shared/ui/fields'
@@ -64,6 +65,11 @@ export function OccupancyPage() {
           <EmptyState>{text.home.occupancy.unavailable}</EmptyState>
         ) : (
           <>
+            {/* The figures can come from an earlier read while the new one is on its way. */}
+            <p role="status" className="text-sm text-muted">
+              {housing.occupancy.asOf(formatDateTime(report.data.reference))}
+              {report.isFetching && ` · ${housing.occupancy.updating}`}
+            </p>
             <div className="min-w-0">
               <h2 className="mb-2 text-sm font-medium text-muted">{housing.occupancy.buildings}</h2>
               {report.data.buildings.length === 0 ? (

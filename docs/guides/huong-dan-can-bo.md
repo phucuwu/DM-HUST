@@ -335,6 +335,7 @@ Ghi chú (câu hỏi Q-17): trên màn hình, việc duyệt hồ sơ sinh viên
 | Thông báo | Cách xử lý |
 | --- | --- |
 | "Không có dữ liệu." | Không có tòa hoặc phòng nào khớp bộ lọc. |
+| "Số liệu tại …" | Thời điểm máy chủ tính số liệu. Khi có thêm "Đang cập nhật…", bảng đang hiện số liệu cũ và sẽ tự đổi sang số liệu mới. |
 | "Không tải được dữ liệu" | Bấm **Thử lại**. |
 
 ### CB-10 Lịch sử phòng

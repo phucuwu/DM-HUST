@@ -512,6 +512,8 @@ export const en: Dictionary = {
       rooms: 'By room',
       roomStatus: 'Room status',
       allocatable: 'Can take more',
+      asOf: (time: string) => `Figures as of ${time}`,
+      updating: 'Updating…',
       yes: 'Yes',
       no: 'No',
     },

@@ -55,6 +55,9 @@ export function useRoom(id: string) {
   return useQuery({ queryKey: roomKey(id), queryFn: () => request<Room>(`/api/rooms/${id}`) })
 }
 
+// readOccupancy (occupancy-api.yaml, AGREED 2026-11-25). The staff home and the occupancy page share
+// this hook, so the page opens with the snapshot the home loaded. No staleTime: opening either
+// screen reads the latest facts again (AC-S1-F05-001-01).
 export function useOccupancyReport(building?: string, roomStatus?: string) {
   return useQuery({
     queryKey: ['occupancy', building ?? '', roomStatus ?? ''],
