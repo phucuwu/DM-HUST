@@ -59,7 +59,7 @@ public record DebtReportLine(
    * due through its due date in the business zone and is overdue from the next day (the 2.06
    * due-date boundary, AC-S2-F17-006-03).
    */
-  // TRACE: US-S2-F17-006 AC-S2-F17-006-03
+  // TRACE: US-S2-F17-006 AC-S2-F17-006-03 AC-S2-F15-007-03
   public boolean overdueOn(LocalDate businessDate) {
     return complete() && outstanding.signum() > 0 && businessDate.isAfter(dueDate);
   }

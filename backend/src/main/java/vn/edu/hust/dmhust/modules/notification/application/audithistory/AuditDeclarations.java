@@ -14,12 +14,12 @@ import vn.edu.hust.dmhust.modules.notification.domain.NoticeKind;
  * specs/017-s2-notifications-reports/contracts/audit-event-catalog.md}.
  *
  * <p>Only kinds whose owner writes a documenting audit entry on the notice's own record are
- * declared. A kind without a declaration ({@code PAYMENT_CLAIM_REJECTED}, which no producer writes,
- * and the two reminder kinds) has no expected entry, so it never makes a gap; it joins this map
- * when its owner records one. The four 2.05 kinds joined with D's commands (S2-F14 S3 and S4) and
- * the feed of record 22 D-2; a move's notice links to its residency event, the target of its entry
- * (record 34). The two 2.06 kinds joined with C's emission (S2-F15 finance audit catalog, record 29
- * AU-7), the two 2.07 posting kinds with C's receipt posting (record 29 P-5/AU-8).
+ * declared. A kind without a declaration (the two reminder kinds) has no expected entry, so it
+ * never makes a gap; it joins this map when its owner records one. The four 2.05 kinds joined with
+ * D's commands (S2-F14 S3 and S4) and the feed of record 22 D-2; a move's notice links to its
+ * residency event, the target of its entry (record 34). The two 2.06 kinds joined with C's emission
+ * (S2-F15 finance audit catalog, record 29 AU-7), the two 2.07 posting kinds with C's receipt
+ * posting (record 29 P-5/AU-8), and the rejected claim with the claim decisions of S2-F16.
  */
 final class AuditDeclarations {
 
@@ -46,10 +46,11 @@ final class AuditDeclarations {
     DECLARED.put(NoticeKind.INVOICE_ISSUED, sorted("INVOICE_ISSUED"));
     DECLARED.put(NoticeKind.CHARGE_ADJUSTED, sorted("CHARGE_ADJUSTED"));
     // 2.07 posting side (C): ManageReceiptPostingHandler (PAYMENT_ACTION / F16 action id); S2-F15
-    // receipt-posting-handoff-v1 §7, record 29 P-5/AU-8. PAYMENT_CLAIM_REJECTED stays undeclared
-    // until C-F16 writes its own claim entry.
+    // receipt-posting-handoff-v1 §7, record 29 P-5/AU-8.
     DECLARED.put(NoticeKind.PAYMENT_CLAIM_CONFIRMED, sorted("PAYMENT_POSTED"));
     DECLARED.put(NoticeKind.PAYMENT_POSTING_CORRECTED, sorted("PAYMENT_POSTING_CORRECTED"));
+    // 2.07 claim side: ManagePaymentClaimRejectionHandler (PAYMENT_CLAIM / claim id)
+    DECLARED.put(NoticeKind.PAYMENT_CLAIM_REJECTED, sorted("PAYMENT_CLAIM_REJECTED"));
   }
 
   private AuditDeclarations() {}
