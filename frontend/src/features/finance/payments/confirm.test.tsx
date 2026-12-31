@@ -47,6 +47,7 @@ describe('confirm a claim', () => {
     expect(await screen.findByText('Đã ghi nhận')).toBeInTheDocument()
     expect(screen.getByText(paymentData.invoices[0]!.postings[0]!.id)).toBeInTheDocument()
     expect(screen.getByText('Mã biên nhận')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Từ chối' })).not.toBeInTheDocument()
     await waitFor(() => expect(gets(sent, '/api/finance/payment-claims').length).toBeGreaterThan(before))
     const form = await posted(sent, CONFIRM)[0]!.formData()
     expect([...form.keys()].sort()).toEqual(['bankExtract', 'canonicalBankId', 'creditedAmountVnd', 'creditedCurrency', 'receivedDate', 'receivingAccountId', 'requestId'])

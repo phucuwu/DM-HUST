@@ -15,7 +15,7 @@ import { useRequestId } from './useRequestId'
 
 const CHANGED: string[] = [ErrorCode.REVISION_CONFLICT, ErrorCode.BILLING_BATCH_NOT_READY]
 
-export function IssueBar({ batch }: { batch: BillingBatch }) {
+export function IssueBar({ batch, onRefused }: { batch: BillingBatch; onRefused: () => void }) {
   const client = useQueryClient()
   // Kept here so that a retry after closing the dialog is still the same request.
   const run = useRequestId()
@@ -37,6 +37,7 @@ export function IssueBar({ batch }: { batch: BillingBatch }) {
       // The batch is no longer what was confirmed: back to the page, which reads it again.
       if (!isApiError(error) || !CHANGED.includes(error.code)) throw error
       setRefused(error.code)
+      onRefused()
       reload()
       setAsking(false)
       return null
