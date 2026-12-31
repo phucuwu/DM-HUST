@@ -51,6 +51,8 @@ COPY --from=backend /build/app/app.jar /app/app.jar
 # context is refreshed without a database and the JVM exits before it opens a port. The values are
 # throwaway placeholders. The heap is fixed because a builder with a very large heap would turn
 # compressed object pointers off, and the archive would not fit a small dyno. /tmp is not kept.
+# initialization-fail-timeout=1 is Hikari's default. It is set here so that a longer wait for the
+# database at startup, if application.yml asks for one, does not hold up this run and then fail it.
 RUN --mount=type=tmpfs,target=/tmp \
     DB_URL=jdbc:postgresql://127.0.0.1:1/none DB_USERNAME=none DB_PASSWORD=none \
     DMS_JWT_SIGNING_KEY="$(head -c 32 /dev/urandom | base64)" \
@@ -58,6 +60,7 @@ RUN --mount=type=tmpfs,target=/tmp \
     java -XX:+UseSerialGC -Xmx512m -Duser.timezone=UTC \
       -XX:ArchiveClassesAtExit=/app/app.jsa -Xlog:cds=error -Xlog:cds+dynamic=error \
       -Dspring.context.exit=onRefresh -Dspring.liquibase.enabled=false \
+      -Dspring.datasource.hikari.initialization-fail-timeout=1 \
       -Dspring.jpa.hibernate.ddl-auto=none \
       -Dspring.jpa.properties.hibernate.boot.allow_jdbc_metadata_access=false \
       -Dspring.jpa.database-platform=org.hibernate.dialect.PostgreSQLDialect \
