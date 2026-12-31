@@ -53,7 +53,7 @@ describe('US-S2-F27-006 prepare the month', () => {
     const shown = await table()
     await within(shown).findByText('Lê Minh Châu')
     expect(rows(shown)[0]).toHaveTextContent('Lê Minh Châu')
-    expect(rows(shown)[0]).toHaveTextContent('Thiếu chỉ số công tơ.')
+    expect(rows(shown)[0]).toHaveTextContent('Thiếu dữ liệu của tháng: kiểm tra chỉ số công tơ')
     expect(screen.getByRole('button', { name: 'Phát hành' })).toBeDisabled()
     expect(screen.getByText('Chưa phát hành được: còn trường hợp thiếu dữ liệu.')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Tính lại' }))

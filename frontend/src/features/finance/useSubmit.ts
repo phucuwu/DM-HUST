@@ -9,7 +9,8 @@ export type FieldErrors = Record<string, string>
 
 // One command at a time. A refusal reloads what is shown; an open outcome may be sent again by
 // another click. Nothing is sent by itself.
-export function useSubmit() {
+// `refusals` replaces the text of a code where a command can say it better.
+export function useSubmit(refusals: Record<string, string> = {}) {
   const client = useQueryClient()
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState<unknown>(null)
@@ -43,7 +44,7 @@ export function useSubmit() {
     errors,
     submit,
     retry: failure !== null && isRetryable(failure),
-    message: failure === null ? null : invalid ? pages.common.checkInput : refusalText(failure),
+    message: failure === null ? null : invalid ? pages.common.checkInput : ((isApiError(failure) && refusals[failure.code]) || refusalText(failure)),
     reset: () => {
       setFailure(null)
       setErrors({})

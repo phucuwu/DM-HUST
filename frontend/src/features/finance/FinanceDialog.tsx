@@ -13,13 +13,14 @@ interface Props<T> {
   // Checks the input before anything is sent; false leaves the dialog as it is.
   check?: () => boolean
   send: () => Promise<T>
+  refusals?: Record<string, string>
   onDone: (result: T) => void
   onClose: () => void
 }
 
 // One confirmed command. A refusal stays in the dialog with the input.
-export function FinanceDialog<T>({ title, detail, children, confirmLabel, danger, check, send, onDone, onClose }: Props<T>) {
-  const { busy, errors, message, retry, submit, reset } = useSubmit()
+export function FinanceDialog<T>({ title, detail, children, confirmLabel, danger, check, send, refusals, onDone, onClose }: Props<T>) {
+  const { busy, errors, message, retry, submit, reset } = useSubmit(refusals)
 
   const confirm = () => {
     reset()

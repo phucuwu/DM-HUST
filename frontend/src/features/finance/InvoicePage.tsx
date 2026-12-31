@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ReceiptText } from 'lucide-react'
 import { useState } from 'react'
 import { useParams, useSearchParams } from 'react-router'
@@ -8,10 +8,11 @@ import { finance as t } from '../../shared/messages'
 import { Field } from '../../shared/ui/Field'
 import { PageTitle } from '../../shared/ui/PageTitle'
 import { paths } from '../auth/permissions'
-import { cell, rowClass } from '../housing/helpers'
+import { cell, primary, rowClass } from '../housing/helpers'
 import { BackLink, DetailState, Table } from '../housing/shared'
 import { PagedList } from '../residency/PagedList'
 import { Amount, Incomplete } from './amounts'
+import { AdjustmentDialog } from './AdjustmentDialog'
 import { finance, financeKeys } from './api'
 import { LineToggle } from './ChargeLines'
 import { monthText } from './helpers'
@@ -28,12 +29,15 @@ export function InvoicePage() {
   return (
     <section className="grid gap-4">
       <BackLink to={reference ? `${paths.invoices}?reference=${reference}` : paths.invoices} />
-      <DetailState query={invoice}>{() => <Details key={invoiceId} invoice={invoice.data!} />}</DetailState>
+      <DetailState query={invoice}>{() => <Details key={invoiceId} invoice={invoice.data!} current={!reference} />}</DetailState>
     </section>
   )
 }
 
-function Details({ invoice }: { invoice: Invoice }) {
+// Figures of an earlier moment would not show a new adjustment, so it is offered on current ones only.
+function Details({ invoice, current }: { invoice: Invoice; current: boolean }) {
+  const client = useQueryClient()
+  const [adjusting, setAdjusting] = useState(false)
   const students = useStudents([invoice.studentAccountId])
   return (
     <>
@@ -72,14 +76,29 @@ function Details({ invoice }: { invoice: Invoice }) {
       </div>
 
       <h2 className="text-base font-semibold">{t.invoice.adjustments}</h2>
+      {current && (
+        <button type="button" className={`justify-self-start ${primary}`} onClick={() => setAdjusting(true)}>
+          {t.result.adjust}
+        </button>
+      )}
       <Adjustments invoice={invoice} />
+      {adjusting && (
+        <AdjustmentDialog
+          invoice={invoice}
+          onDone={() => {
+            void client.invalidateQueries({ queryKey: financeKeys.all })
+            setAdjusting(false)
+          }}
+          onClose={() => setAdjusting(false)}
+        />
+      )}
     </>
   )
 }
 
 function Adjustments({ invoice }: { invoice: Invoice }) {
   const [page, setPage] = useState(0)
-  const referenceId = invoice.financialReference.id
+  const referenceId = invoice.financialReference.referenceId
   const list = useQuery({
     queryKey: [...financeKeys.all, 'adjustments', invoice.id, referenceId, page],
     queryFn: () => finance<Page<InvoiceAdjustment>>(`/invoices/${invoice.id}/adjustments`, { query: { referenceId, page, size: 20 } }),

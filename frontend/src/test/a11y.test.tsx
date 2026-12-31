@@ -22,11 +22,13 @@ const FINANCE = 'lan.vt@ktx.hust.edu.vn'
 const IMPORT = 'f5000000-0000-4000-8000-000000000001'
 const READING = 'f4000000-0000-4000-8000-000000000001'
 const INVOICE = 'f6000000-0000-4000-8000-000000000001'
+const RESULT = 'f7000000-0000-4000-8000-000000000001'
 
 function addFinanceData() {
   financeData.imports.push({ id: IMPORT, revision: 1, accepted: false, rows: [{ row: 1, status: 'VALID', reason: null }], values: [] })
   financeData.readings.push({ id: 'r1', readingId: READING, meterId: METER_E, observedAt: '2026-11-30T03:00:00Z', registerValue: '120', unit: 'kWh', revision: '1', recordedAt: '2026-11-30T04:00:00Z', supersedesRevision: null, sourceCorrectionId: null, reason: null })
   financeData.invoices.push(mockInvoice('a1f0c2d4-0001-4000-8000-000000000001', '2026-11-01', { id: INVOICE }))
+  financeData.results.push({ id: 'm1', resultId: RESULT, revision: '1', state: 'NO_CHARGE', sourceCorrectionId: null, recordedAt: '2026-12-01T03:00:00Z', studentAccountId: 'a1f0c2d4-0001-4000-8000-000000000001', billingMonth: '2026-11-01', invoiceId: null })
 }
 
 const ROUTES: [string, string, string | null][] = [
@@ -88,6 +90,7 @@ const ROUTES: [string, string, string | null][] = [
   ['S2-F27', `/tai-chinh/chi-so/${READING}`, FINANCE],
   ['S2-F27', '/tai-chinh/hoa-don', FINANCE],
   ['S2-F27', `/tai-chinh/hoa-don/${INVOICE}`, FINANCE],
+  ['S2-F27', `/tai-chinh/ket-qua/${RESULT}`, FINANCE],
   ['S2-F28', '/hoa-don', STUDENT],
   ['S2-F28', `/hoa-don/${INVOICE_OPEN}`, STUDENT],
   ['S2-F28', '/tai-chinh/thanh-toan', FINANCE],

@@ -859,8 +859,28 @@ export interface IssueResult {
   noChargeResultIds: string[]
 }
 
-export interface BalanceReference {
+export interface MonthResult {
   id: string
+  studentAccountId: string
+  billingMonth: string
+  revision: string
+  state: ResultState
+  invoiceId: string | null
+  complete: boolean
+  historyCount: number
+}
+
+export interface MonthResultRevision {
+  id: string
+  resultId: string
+  revision: string
+  state: ResultState
+  sourceCorrectionId: string | null
+  recordedAt: string
+}
+
+export interface BalanceReference {
+  referenceId: string
   asOf: string
   ledgerRevision: string
 }

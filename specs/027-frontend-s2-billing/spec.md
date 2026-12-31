@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-31
 
-**Status**: Approved by the frontend lead (G4 and G5), 2026-12-31, the user's message "Duyệt cả ba": the proposed defaults of the open items owned by the frontend lead apply. US-S2-F27-013 is left out of this delivery and stays Draft (OPEN-FE-3). Items of other owners stay open until they answer; the frontend follows the code on `main` meanwhile.
+**Status**: Approved by the frontend lead (G4 and G5), 2026-12-31, the user's message "Duyệt cả ba": the proposed defaults of the open items owned by the frontend lead apply. US-S2-F27-013 was left out of that delivery; its four criteria were accepted as worded later the same day ([record 36](../../backend/docs/reviews/sprint2/36-approval-record-s2-closing.md), D36-7). Items of other owners stay open until they answer; the frontend follows the code on `main` meanwhile.
 
 **Input**: WBS 2.06 on the frontend (2.06 is "Fullstack"): Finance Staff keep meters and tariffs, record readings, prepare and issue the month, and read invoices.
 
@@ -387,7 +387,7 @@ The controllers are what runs. Each item below needs an answer from the owner of
 | --- | --- | --- | --- |
 | OPEN-FE-1 | The Finance contract is not marked AGREED, and D-01 to D-08 differ. May the frontend call the routes as the controllers define them? | Yes, as the code on `main` defines them; the lead confirms in writing | Frontend lead, S2-F15 owner |
 | OPEN-FE-2 | How are students picked for a batch? No route lists the residents of a month; the limit is 250. | Search and tick, with "Chọn cả trang" (pages of 100) | Frontend lead |
-| OPEN-FE-3 | `resultId` is in no batch, invoice or list answer; only `noChargeResultIds` of an issue give it. A source correction id can be read only from reading history. Manual adjustment and reopen (US-013) have no usable entry point, and reading corrections already post their effects. | Build US-013 last, or leave it out until the backend gives the ids | Frontend lead, S2-F15 owner |
+| OPEN-FE-3 | `resultId` is in no batch, invoice or list answer; only `noChargeResultIds` of an issue give it. A source correction id can be read only from reading history. Manual adjustment and reopen (US-013) have no usable entry point, and reading corrections already post their effects. | Build US-013 last. **Answered** by record 36, D36-7: it is built. The reading history shows the source correction id; a no-charge result is linked from the issue answer. An issued result still has no link, because no answer gives its id. | Frontend lead, S2-F15 owner |
 | OPEN-FE-4 | No list of imports or batches exists. | Keep the id in the address; a lost address means preparing or uploading again | Frontend lead |
 | OPEN-FE-5 | A tariff cannot be set for a past month and billing needs an ended month. A demo on the real backend needs a tariff recorded before the month ends, or seeded data. | Record assignment and tariff during the current month and prepare it on the 1st of the next; otherwise demo with mocks | Frontend lead |
 | OPEN-FE-6 | Evidence accepts only CSV, plain text or JSON, so a photo or PDF of a meter cannot be attached. | Accept these three types only | S2-F15 owner |

@@ -70,9 +70,10 @@ function Report({ report }: { report: MeterImport }) {
       <PagedList query={rows} page={page} onPage={setPage} empty={t.report.noRows}>
         {(items) => (
           <Table head={[t.report.row, t.report.state, t.report.why]}>
+            {/* The API counts data rows from zero, without the header. */}
             {items.map((r) => (
               <tr key={r.row} className={rowClass}>
-                <td className={`${cell} tabular-nums`}>{r.row}</td>
+                <td className={`${cell} tabular-nums`}>{r.row + 1}</td>
                 <td className={cell}>
                   <StatusBadge tone={tone[r.status]}>{t.report.status[r.status]}</StatusBadge>
                 </td>

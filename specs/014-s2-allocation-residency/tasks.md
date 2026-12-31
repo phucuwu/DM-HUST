@@ -294,6 +294,8 @@ Production code lives under `backend/src/main/java/vn/edu/hust/dmhust/`, tests u
   Never run `trace.py lock`.
 
   **Open (2026-12-13):** the S2-F14 decision records (01, 02, 03, 05, 15, 16 and 17, [DEC8] Q7-BA-1) are not yet in `source-lock.json`; the lock is the authorized person's to commit (Q-BA-2). The S1 entries were applied without it, under [DEC8] Q7-LD-2 (T042).
+
+  **2026-12-31:** the question is answered, the lock is not done. Q-BA-2 and Q12-BA-3 ([DEC12]) say "A": the authorized person locks the records in a separate pull request. `source-lock.json` holds none of the S2-F14 records yet, so this task waits for that person.
 - [X] T039 From the repository root: `python tools/traceability/traceability/trace.py validate --source-prefix backend/docs/ --strict`; then `trace.py evidence --source-prefix backend/docs/ --strict --reports backend/target/surefire-reports backend/target/failsafe-reports --out backend/target/traceability` with the reports of T037 only; `trace.py impact --file` for each changed file.
 - [X] T040 Pre-PR (P07): the scope checks of the member guide against the merge base, with an empty frontend diff. The PR description lists:
   - **2026-12-28:** met by [DEC15]: the S1 `AuditContext` values are confirmed (Q11-A-1), the last open condition.
@@ -374,6 +376,7 @@ US8:  T027 OwnRoomAssignmentReadIT  |  T028 MeRoomAssignmentApiIT
 [DEC16]: ../../backend/docs/reviews/sprint2/28-approval-record-s2-f14.md
 [DEC17]: ../../backend/docs/reviews/sprint2/32-approval-record-s2-f14.md
 [DEC18]: ../../backend/docs/reviews/sprint2/33-approval-record-s2-f14.md
+[DEC36]: ../../backend/docs/reviews/sprint2/36-approval-record-s2-closing.md
 [DEC11]: ../../backend/docs/reviews/sprint2/22-approval-record-s2-f17.md
 
 ---
@@ -645,6 +648,10 @@ Both ACs are `blocked` and have no `approval_ref`. **No remaining code task of t
 - [X] T087 [US9] `accommodation.infrastructure.notification.AccommodationOutcomeFeedAdapter implements AccommodationOutcomeFeed`, reading `assignment_outcome` through a focused read repository and mapping `outcome_type` to 2.08's kinds as Q13-A-2 decides; `// TRACE: US-S2-F14-009 AC-S2-F14-009-04`.
 - [X] T088 [US9] Consumer test: `ManageNoticeHandler#poll(RESIDENCY, …)` on a committed allocation creates one ROOM_ALLOCATED notice for the student, and a second poll creates none (event id deduplication). Registry: CODE and TC links for 009-04, `in_progress` until S4 to S6 write their outcomes; `implemented` only once every outcome the AC lists is written and proved.
   - **2026-12-30:** T085 to T088 done by A (record 22 D-2) on `feat/s2-f17-real-producer-acceptance`: `AccommodationOutcomeFeedAdapter`, `AssignmentOutcomeReadRepositoryAdapter`, and `AccommodationOutcomeFeedIT` (contract, skipped types, rollback, no lock either way, concurrent commits never show a reader a hole, and 2.08's poller: one notice per outcome and owner, none on a re-read). 009-04 is not in the registry yet, so its links wait for that entry; D reviews the feed.
+- [X] T142 [US9] 009-04, the whole write side: `AccommodationOutcomeFeedIT#everyCommandStoresOneOutcomeInItsTransactionAndNoneWhenRefusedOrRolledBack` runs each of the nine commands rolled back at commit, committed and refused; `#aFailingNoticeNeverBlocksOrUndoesACommandAndIsDeliveredLater` proves the consumer half. Registry links added.
+- [X] T143 [US3] 003-02: `TransferAndCheckoutIT#aTargetThatLosesABedLaterInTheStayIsRefused` and `#aStudentStillLivingInAThirdRoomIsNotMoved`, the two refusals without a test. BR-RM-56 is confirmed ([DEC36] D36-2), so the AC is `implemented`.
+- [X] T144 [US9] 009-04: C-09 and C-18 satisfy the criterion for 2.06 and occupancy; only 2.08 reads the cursor feed ([DEC36] D36-1). The AC is `implemented`.
+- [X] T145 Registry and spec after record 36: BR-RM-56 confirmed; 001-07 registered with its links; 007-03 reworded ([DEC36] D36-3), with a refused allocation during the conflict added to `CheckInIT#anOverstayRefusesNewAllocationsAndEndsWhenTheLaterStayIsCancelled`.
 
 ---
 
@@ -691,6 +698,7 @@ Both ACs are `blocked` and have no `approval_ref`. **No remaining code task of t
 - [X] T109 Registry: the S6 ACs with their spec status, and their code, test and db links.
 - [ ] T110 007-02 with C's reader of the outcome: NOT RUN: C's reader does not exist yet. C-09 is agreed and implemented (Phase 13).
   - **2026-12-30:** checked again on `main`: no finance code reads `assignment_outcome`. Billing refuses a stay revision that a correction has changed, but nothing tells it to reopen an issued month. Asked on PR #272.
+  - **2026-12-31:** checked on `main` at `ab76fa93`, with PRs #262, #279, #284, #288 and #318: still open. Finance recalculates from `ResidencyFactsPort` and refuses a changed stay revision, but `specs/015-s2-metering-billing/contracts/current-delivery-gaps.md` lists "a residency correction after issuance has no Finance origin". A Finance route for it is in work on `fix/s2-f15-correction-gaps`; it is started by Finance Staff and does not read `assignment_outcome`. Record 36 D36-4 accepts that route ([DEC36]). Once it is on `main`, this task needs one PostgreSQL test over both real modules: an issued month; a real 2.05 correction and a real reversal, each leaving one `CORRECTED` or `REVERSED` outcome with the stay's new revision; then `POST /api/finance/residency-corrections`, which reads that same revision through C-09 and posts the exact difference once, a repeat posting nothing more. 2.05 itself must change no charge.
 
 ---
 
