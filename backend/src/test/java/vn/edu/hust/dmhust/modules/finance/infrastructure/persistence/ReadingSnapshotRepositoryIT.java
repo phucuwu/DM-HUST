@@ -321,6 +321,45 @@ class ReadingSnapshotRepositoryIT {
   @Test
   @Tag("AC-S2-F15-002-02")
   @Tag("AC-S2-F15-002-05")
+  void keepsLatestBeyondBothNeighborsForEachRequestedMeter() throws Exception {
+    var f = fixture();
+    var other = UUID.randomUUID();
+    var first = row(f, AT, "1", f.source);
+    var second =
+        new SourceRow(new MeterReadingPolicy.Reading(other, AT, BigDecimal.ONE, "m3"), f.source);
+    f.tx.executeWithoutResult(s -> {
+      f.jdbc.queryForList("SELECT id FROM user_account WHERE id=? FOR KEY SHARE", f.actor);
+      f.meters.insert(Meter.create(other, Meter.Utility.WATER, "m3", other.toString(), null));
+      f.meters.lock(Set.of(f.meter, other));
+      var history = new ArrayList<AcceptedReading>();
+      for (var meter : List.of(f.meter, other)) {
+        for (int i = 0; i < 4; i++) {
+          var at = AT.plusSeconds(60L * i);
+          history.add(
+              new AcceptedReading(
+                  new MeterReadingPolicy.Reading(meter, at, BigDecimal.valueOf(i + 1), "m3"),
+                  f.source,
+                  f.actor,
+                  at));
+        }
+      }
+      f.readings.insertAll(history);
+      var snapshot = f.snapshots.readFor(List.of(first, second, first));
+      assertThat(snapshot.accepted())
+          .extracting(MeterReadingPolicy.Reading::meterId, MeterReadingPolicy.Reading::observedAt)
+          .containsExactlyInAnyOrder(
+              tuple(f.meter, AT),
+              tuple(f.meter, AT.plusSeconds(60)),
+              tuple(f.meter, AT.plusSeconds(180)),
+              tuple(other, AT),
+              tuple(other, AT.plusSeconds(60)),
+              tuple(other, AT.plusSeconds(180)));
+    });
+  }
+
+  @Test
+  @Tag("AC-S2-F15-002-02")
+  @Tag("AC-S2-F15-002-05")
   void distinguishesKnownEmptyHistoryFromProducerFailureAndKeepsLatestAnchor() throws Exception {
     var f = fixture();
     var rows = List.of(row(f, AT, "99", f.source));

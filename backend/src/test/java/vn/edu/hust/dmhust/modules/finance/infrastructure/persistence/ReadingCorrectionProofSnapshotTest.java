@@ -157,7 +157,7 @@ class ReadingCorrectionProofSnapshotTest {
               } else if (sql.contains("WITH points")) {
                 callback.processRow(result(reading(0, "1")));
                 callback.processRow(result(reading(120, "20")));
-              } else if (sql.contains("DISTINCT ON(meter_id)")) {
+              } else if (sql.contains("CROSS JOIN LATERAL")) {
                 callback.processRow(result(reading(300, "40")));
               } else if (sql.contains("finance_reading_revision")) {
                 var times =
