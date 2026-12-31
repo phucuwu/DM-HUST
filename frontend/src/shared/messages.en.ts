@@ -1292,6 +1292,7 @@ export const en: Dictionary = {
       INVOICE: 'Invoice',
       ADJUSTMENT: 'Charge adjustment',
       PAYMENT_ACTION: 'Payment action',
+      PAYMENT_CLAIM: 'Reported transfer',
     },
     list: {
       empty: 'You have no notices yet.',

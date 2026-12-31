@@ -1046,6 +1046,7 @@ export const notices = {
     INVOICE: 'Hóa đơn',
     ADJUSTMENT: 'Điều chỉnh phí',
     PAYMENT_ACTION: 'Thao tác thanh toán',
+    PAYMENT_CLAIM: 'Báo chuyển khoản',
   },
   list: {
     empty: 'Bạn chưa có thông báo nào.',
