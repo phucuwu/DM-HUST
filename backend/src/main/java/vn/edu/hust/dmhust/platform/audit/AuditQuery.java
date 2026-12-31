@@ -153,8 +153,11 @@ public class AuditQuery {
   @Transactional(readOnly = true)
   public Slice<AuditSearchView> searchSlice(AuditSearch criteria) {
     PageRequest request = searchRequest(criteria);
-    String where = whereClause(criteria);
-    List<AuditSearchView> fetched = searchRows(criteria, where, request, criteria.size() + 1);
+    int limit = criteria.size() + 1;
+    List<AuditSearchView> fetched =
+        NewestAcrossDomains.answers(criteria)
+            ? NewestAcrossDomains.read(entityManager, criteria, limit)
+            : searchRows(criteria, whereClause(criteria), request, limit);
     boolean hasNext = fetched.size() > criteria.size();
     List<AuditSearchView> content = hasNext ? fetched.subList(0, criteria.size()) : fetched;
     return new SliceImpl<>(content, request, hasNext);
@@ -362,7 +365,7 @@ public class AuditQuery {
     return query;
   }
 
-  private static AuditSearchView view(AuditEventEntity e) {
+  static AuditSearchView view(AuditEventEntity e) {
     return new AuditSearchView(
         e.getId(),
         e.getOccurredAt(),

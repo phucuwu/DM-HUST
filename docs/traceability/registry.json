@@ -48571,6 +48571,15 @@
       "br_ids": []
     },
     {
+      "id": "CODE-S2-F17-911",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/audit/NewestAcrossDomains.java",
+      "symbol": "NewestAcrossDomains#read",
+      "ac_ids": [
+        "AC-S2-F17-008-01"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "CODE-S2-F15-1853",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/evidence/ReadEvidenceHandler.java",
       "symbol": "ReadEvidenceHandler#metadata",
@@ -70751,6 +70760,36 @@
       "ac_ids": [
         "AC-S2-F17-008-01",
         "AC-S2-F17-008-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-33",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditSearchIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.audit.AuditSearchIT",
+      "method": "aSliceOfSeveralDomainsPagesInTheSearchOrderAcrossEqualInstants",
+      "ac_ids": [
+        "AC-S2-F17-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-34",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditSearchIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.audit.AuditSearchIT",
+      "method": "aSliceOfSeveralDomainsIsTheSameWhenOneOfThemHasNoRows",
+      "ac_ids": [
+        "AC-S2-F17-008-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-35",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/platform/audit/AuditSearchIT.java",
+      "class_name": "vn.edu.hust.dmhust.platform.audit.AuditSearchIT",
+      "method": "everyOtherFilterAndPageOfASliceOfSeveralDomainsMatchesTheSearch",
+      "ac_ids": [
+        "AC-S2-F17-008-01"
       ],
       "br_ids": []
     },
