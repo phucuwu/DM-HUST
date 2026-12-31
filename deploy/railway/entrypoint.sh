@@ -8,7 +8,11 @@ case "$heap_percent" in
   ''|*[!0-9.]*) echo "DMS_JAVA_MAX_RAM_PERCENTAGE must be a number" >&2; exit 64 ;;
 esac
 
+# app.jsa holds the classes parsed during the image build (see Dockerfile). If it is missing, damaged
+# or from another JVM, java starts without it, only slower. VerifySharedSpaces checks it first:
+# without that check a damaged archive can crash the JVM.
 java -XX:MaxRAMPercentage="$heap_percent" -Duser.timezone=UTC -XX:+ExitOnOutOfMemoryError \
+  -XX:SharedArchiveFile=/app/app.jsa -XX:+VerifySharedSpaces \
   -jar /app/app.jar --server.address=127.0.0.1 --server.port=8090 \
   --server.forward-headers-strategy=framework &
 backend_pid=$!

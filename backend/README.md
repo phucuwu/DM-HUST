@@ -167,6 +167,8 @@ The correction, adjustment and reopen writes work as follows. The first two reca
 
 The deployed image comes from the root `Dockerfile`: the backend plus the built frontend behind Caddy, running as non-root user `10001`. The backend runs with `-XX:MaxRAMPercentage=70.0` (override with `DMS_JAVA_MAX_RAM_PERCENTAGE`; staging sets 50), `-Duser.timezone=UTC`, and `-XX:+ExitOnOutOfMemoryError`. Hosting and deploys: [`docs/deployment.technical.md`](docs/deployment.technical.md).
 
+The image build also starts the backend once, without a database, and stops it after the Spring context has loaded. That run writes `/app/app.jsa`, a class data sharing archive that later boots map instead of reading and checking every class again. The image build fails if that run fails. The archive fits only the JRE and the jars it was made with, so do not replace either in a finished image. If the archive is missing, damaged or does not fit, `java` starts without it, only slower. It logs a `[cds]` warning for a damaged or unfitting archive, and nothing for a missing one. A new required setting without a default must also get a placeholder in that `Dockerfile` step.
+
 ### Staging (Heroku)
 
 The Heroku app `dm-hust` is the staging environment (WBS 3.05, S3-F23). Every tip-of-`main` commit is released by `.github/workflows/heroku-deploy.yml`, which scans the image, writes the smoke evidence and rolls a failed release back; demo data is loaded by hand with `.github/workflows/staging-seed.yml`. The image reports its commit at `/version.json` (build argument `DMS_BUILD_SHA`). Settings, limits, cost, restore and rebuild: [`../deploy/staging/README.md`](../deploy/staging/README.md).
