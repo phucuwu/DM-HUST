@@ -15,9 +15,11 @@ import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Base64;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
@@ -28,8 +30,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
+import org.springframework.dao.InvalidDataAccessApiUsageException;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.mock.web.MockPart;
 import org.springframework.test.context.ActiveProfiles;
@@ -39,7 +44,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
+import vn.edu.hust.dmhust.modules.finance.application.port.read.PaymentHistoryReadRepository;
 import vn.edu.hust.dmhust.modules.finance.contract.FinanceBillingGuard;
+import vn.edu.hust.dmhust.modules.finance.contract.PostedBalanceQuery;
 import vn.edu.hust.dmhust.modules.finance.domain.BillingIssueRecord;
 import vn.edu.hust.dmhust.modules.finance.domain.ChargeAdjustment;
 import vn.edu.hust.dmhust.modules.finance.domain.FinanceEvidence;
@@ -94,6 +101,8 @@ class PaymentOwnerIT {
   @Autowired AdjustmentWriteRepository adjustments;
   @Autowired EvidenceWriteRepository evidence;
   @Autowired SourceCorrectionWriteRepository adjustmentOrigins;
+  @Autowired PaymentHistoryReadRepository histories;
+  @Autowired PostedBalanceQuery balances;
 
   private TestSessions sessions;
   private UUID finance;
@@ -598,6 +607,208 @@ class PaymentOwnerIT {
     assertThat(read(path, owner).getStatus()).isEqualTo(401);
   }
 
+  /**
+   * A receipt moved from one student's invoice to another's is checked on both legs, whoever reads.
+   * Each case damages one thing, names the owners who must then be refused, and rolls back.
+   */
+  @Test
+  @Tag("AC-S2-F16-001-01")
+  @Tag("BR-AUTH-195")
+  @Tag("BR-S2-PAY-02")
+  void refusesHistoryForEachKindOfPostingDamage() throws Exception {
+    var move = movedBetweenStudents();
+    var both = Set.of("from", "to");
+    var all = Set.of("from", "to", "bystander");
+    var cases = new LinkedHashMap<String, Set<String>>();
+    cases.put("SELECT 1", Set.of());
+    for (String kind : List.of("RECEIPT", "REVERSAL")) {
+      String leg = " WHERE source_id=:move AND kind='" + kind + "'";
+      String set = "UPDATE finance_ledger_event SET ";
+      cases.put("DELETE FROM finance_ledger_event" + leg, both);
+      cases.put(set + "signed_amount=signed_amount*2" + leg, both);
+      cases.put(set + "actor_id=:otherActor" + leg, both);
+      cases.put(set + "posted_at=posted_at-interval '1 second'" + leg, both);
+      cases.put(set + "posted_at=posted_at+interval '10 days'" + leg, both);
+      cases.put(set + "ledger_revision=ledger_revision-1,event_ordinal=99" + leg, both);
+      cases.put(set + "invoice_id=:bystander" + leg, all);
+    }
+    cases.put("DELETE FROM finance_ledger_event WHERE source_id=:move", both);
+
+    String extra =
+        """
+        INSERT INTO finance_ledger_event
+          (id,kind,signed_amount,posted_at,ledger_revision,event_ordinal,source_id,actor_id,invoice_id)
+        SELECT gen_random_uuid(),%s,posted_at,ledger_revision,99,%s,actor_id,%s
+        FROM finance_ledger_event WHERE source_id=:move AND kind='RECEIPT'
+        """;
+    cases.put(extra.formatted("'RECEIPT',-5", "gen_random_uuid()", ":from"), Set.of("from"));
+    cases.put(extra.formatted("'REVERSAL',5", "gen_random_uuid()", ":to"), Set.of("to"));
+    // Another student's invoice, but the source is the first posting of the "from" invoice.
+    cases.put(
+        extra.formatted("'REVERSAL',5", ":previous", ":bystander"), Set.of("from", "bystander"));
+
+    String action = "UPDATE finance_payment_posting_action SET ";
+    cases.put("DELETE FROM finance_payment_posting_action WHERE id=:move", both);
+    cases.put(action + "amount_vnd=amount_vnd+1 WHERE id=:move", both);
+    cases.put(action + "actor_id=:otherActor WHERE id=:move", both);
+    cases.put(action + "posted_at=posted_at+interval '10 days' WHERE id=:move", both);
+    cases.put(action + "target_invoice_id=:bystander WHERE id=:move", all);
+    cases.put(action + "receipt_id=:otherReceipt WHERE id=:move", both);
+    cases.put(action + "corrects_action_id=gen_random_uuid() WHERE id=:move", both);
+    // The reversed leg is checked against the corrected posting's invoice, not against this column.
+    cases.put(action + "source_invoice_id=:bystander WHERE id=:move", Set.of());
+
+    cases.put("DELETE FROM finance_payment_posting_action WHERE id=:previous", both);
+    cases.put(action + "amount_vnd=amount_vnd+1 WHERE id=:previous", both);
+    cases.put(action + "ledger_revision=ledger_revision+1000 WHERE id=:previous", both);
+    cases.put(action + "target_invoice_id=:bystander WHERE id=:previous", all);
+    cases.put("DELETE FROM finance_ledger_event WHERE source_id=:previous", both);
+    cases.put(
+        "UPDATE finance_ledger_event SET signed_amount=signed_amount*2 WHERE source_id=:previous",
+        both);
+    cases.put(
+        """
+        UPDATE finance_bank_receipt SET credited_amount_vnd=credited_amount_vnd+1
+        WHERE id=(SELECT receipt_id FROM finance_payment_posting_action WHERE id=:move)
+        """,
+        both);
+
+    var named = new NamedParameterJdbcTemplate(jdbc);
+    cases.forEach((damage, refused) ->
+        tx.executeWithoutResult(status -> {
+          jdbc.execute("SET LOCAL session_replication_role=replica");
+          if (!damage.startsWith("SELECT"))
+            assertThat(named.update(damage, move.parameters())).as(damage).isPositive();
+          var actual = new TreeSet<String>();
+          move.owners()
+              .forEach((invoice, owner) -> {
+                if (refusesPostings(move.id(invoice), owner)) actual.add(invoice);
+              });
+          assertThat(actual).as(damage).containsExactlyInAnyOrderElementsOf(refused);
+          // Damage or not, a caller who does not own the invoice gets no posting of it.
+          assertThat(postings(move.id("to"), move.owners().get("from"))).as(damage).isEmpty();
+          status.setRollbackOnly();
+        }));
+
+    assertThat(postings(move.id("from"), move.owners().get("from")))
+        .extracting(PaymentHistoryReadRepository.Posting::kind)
+        .containsExactly("CONFIRM", "REVERSAL");
+  }
+
+  /** The history of one invoice must not read the payments of the whole dormitory. */
+  @Test
+  @Tag("AC-S2-F16-001-01")
+  @Tag("BR-S2-PAY-02")
+  void readsOnlyThePaymentRowsOfTheRequestedInvoice() throws Exception {
+    var move = movedBetweenStudents();
+    tx.executeWithoutResult(status -> {
+      jdbc.execute("SET LOCAL session_replication_role=replica");
+      jdbc.update(
+          """
+          WITH other AS (
+            SELECT gen_random_uuid() AS action, gen_random_uuid() AS invoice, n
+            FROM generate_series(1,20000) n
+          ), actions AS (
+            INSERT INTO finance_payment_posting_action
+              (id,receipt_id,kind,target_invoice_id,amount_vnd,expected_receipt_revision,actor_id,
+               ledger_revision,posted_at)
+            SELECT action,gen_random_uuid(),'CONFIRM',invoice,1,'x',?,1,?::timestamptz FROM other
+          )
+          INSERT INTO finance_ledger_event
+            (id,kind,signed_amount,posted_at,ledger_revision,event_ordinal,source_id,actor_id,invoice_id)
+          SELECT gen_random_uuid(),'RECEIPT',-1,?::timestamptz,1,1000+n,action,?,invoice FROM other
+          """,
+          finance,
+          Timestamp.from(issuedAt),
+          Timestamp.from(issuedAt),
+          finance);
+      jdbc.execute("ANALYZE finance_payment_posting_action");
+      jdbc.execute("ANALYZE finance_ledger_event");
+      for (String invoice : List.of("from", "to")) {
+        long before = paymentRowsRead();
+        assertThat(postings(move.id(invoice), move.owners().get(invoice))).isNotEmpty();
+        assertThat(paymentRowsRead() - before).as(invoice).isBetween(1L, 1000L);
+      }
+      status.setRollbackOnly();
+    });
+  }
+
+  private long paymentRowsRead() {
+    return jdbc.queryForObject(
+        """
+        SELECT sum(seq_tup_read+coalesce(idx_tup_fetch,0)) FROM pg_stat_xact_user_tables
+        WHERE relname IN ('finance_payment_posting_action','finance_ledger_event')
+        """,
+        Long.class);
+  }
+
+  private record Move(MapSqlParameterSource parameters, Map<String, UUID> owners) {
+    UUID id(String invoice) {
+      return (UUID) parameters.getValue(invoice);
+    }
+  }
+
+  /** One receipt confirmed on "from", then moved to "to". "bystander" has its own receipt. */
+  private Move movedBetweenStudents() throws Exception {
+    var first = approvedStudent("f16-move-from", "STUDYING");
+    var second = approvedStudent("f16-move-to", "STUDYING");
+    var third = approvedStudent("f16-move-bystander", "STUDYING");
+    var reviewer = sessions.staff("f16-move-reviewer", RoleCode.FINANCE_STAFF);
+    var month = LocalDate.of(2026, 11, 1);
+    UUID from = issue(first, month, 100);
+    UUID to = issue(second, month, 100);
+    UUID bystander = issue(third, month, 100);
+    UUID account = historyReceivingAccount();
+    var other =
+        postHistoryReceipt(
+            reviewer,
+            account,
+            historyClaim(third, bystander, "30"),
+            "FT-MOVE-" + UUID.randomUUID());
+    var initial =
+        postHistoryReceipt(
+            reviewer, account, historyClaim(first, from, "30"), "FT-MOVE-" + UUID.randomUUID());
+    clock.set(clock.instant().plusSeconds(60));
+    var moved =
+        correctHistoryPosting(
+            reviewer,
+            initial.path("activePostingId").asText(),
+            Map.of("targetClaimId", historyClaim(second, to, "30")));
+    UUID action = actionOf(moved, "correctedPostingId");
+    UUID previous =
+        jdbc.queryForObject(
+            "SELECT corrects_action_id FROM finance_payment_posting_action WHERE id=?",
+            UUID.class,
+            action);
+    return new Move(
+        new MapSqlParameterSource("from", from)
+            .addValue("to", to)
+            .addValue("bystander", bystander)
+            .addValue("previous", previous)
+            .addValue("move", action)
+            .addValue("otherReceipt", UUID.fromString(other.path("receiptId").asText()))
+            .addValue("otherActor", profileReviewer),
+        Map.of(
+            "from", first.accountId(), "to", second.accountId(), "bystander", third.accountId()));
+  }
+
+  private List<PaymentHistoryReadRepository.Posting> postings(UUID invoice, UUID owner) {
+    return histories
+        .readOwn(invoice, owner, balances.captureReadReference(clock.instant()))
+        .postings();
+  }
+
+  private boolean refusesPostings(UUID invoice, UUID owner) {
+    try {
+      postings(invoice, owner);
+      return false;
+    } catch (InvalidDataAccessApiUsageException failure) {
+      // Spring translates the IllegalStateException a repository throws.
+      assertThat(failure).hasMessage("Payment history does not reconcile at the balance cut");
+      return true;
+    }
+  }
+
   private JsonNode correctHistoryPosting(
       TestSessions.Session reviewer, String active, Map<String, Object> fields) throws Exception {
     var body = new java.util.HashMap<>(fields);
@@ -608,12 +819,14 @@ class PaymentOwnerIT {
   }
 
   private String actionInvoicesPath(JsonNode correction, String field) {
-    UUID action =
-        jdbc.queryForObject(
-            "SELECT source_id FROM finance_ledger_event WHERE id=?",
-            UUID.class,
-            UUID.fromString(correction.path(field).asText()));
-    return "/api/me/payment-actions/" + action + "/invoices";
+    return "/api/me/payment-actions/" + actionOf(correction, field) + "/invoices";
+  }
+
+  private UUID actionOf(JsonNode result, String field) {
+    return jdbc.queryForObject(
+        "SELECT source_id FROM finance_ledger_event WHERE id=?",
+        UUID.class,
+        UUID.fromString(result.path(field).asText()));
   }
 
   private void assertInvoiceEffect(
