@@ -1,5 +1,6 @@
 package vn.edu.hust.dmhust.modules.notification.domain;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
@@ -15,7 +16,8 @@ class CsvWriterTest {
     String csv =
         CsvWriter.write(
             List.of("reference", "studentName", "outstanding"),
-            List.of(List.of("2026-12-07T00:00:00Z", "Trần Thị Bình", "650000")));
+            List.of("Trần Thị Bình"),
+            name -> List.of("2026-12-07T00:00:00Z", name, "650000"));
 
     assertThat(csv).startsWith(CsvWriter.BOM + "reference,studentName,outstanding\r\n");
     assertThat(csv).endsWith("2026-12-07T00:00:00Z,Trần Thị Bình,650000\r\n");
@@ -39,10 +41,23 @@ class CsvWriterTest {
     String csv =
         CsvWriter.write(
             List.of("reference", "invoiceRef"),
-            List.of(List.of(reference, "INV-1"), List.of(reference, "INV-2")));
+            List.of("INV-1", "INV-2"),
+            invoice -> List.of(reference, invoice));
 
     List<String> lines = List.of(csv.substring(CsvWriter.BOM.length()).split("\r\n"));
     assertThat(lines)
         .containsExactly("reference,invoiceRef", reference + ",INV-1", reference + ",INV-2");
+  }
+
+  @Test
+  @Tag("AC-S2-F17-007-01")
+  void writesExactUtf8BytesForQuotedFormulasAndMultilineText() {
+    String csv =
+        CsvWriter.write(
+            List.of("ref", "amount"),
+            List.of("=1,2", "Trần \"A\"\r\nB"),
+            ref -> List.of(ref, "-5"));
+    String expected = "\uFEFFref,amount\r\n\"'=1,2\",'-5\r\n\"Trần \"\"A\"\"\r\nB\",'-5\r\n";
+    assertThat(csv.getBytes(UTF_8)).isEqualTo(expected.getBytes(UTF_8));
   }
 }

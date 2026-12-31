@@ -1,6 +1,7 @@
 package vn.edu.hust.dmhust.modules.notification.application.notice;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.sql.Timestamp;
 import java.time.Instant;
@@ -12,7 +13,9 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.springframework.dao.DataIntegrityViolationException;
 import vn.edu.hust.dmhust.modules.notification.domain.NoticeKind;
+import vn.edu.hust.dmhust.modules.notification.domain.NoticeSource;
 import vn.edu.hust.dmhust.modules.notification.support.NotificationIT;
 import vn.edu.hust.dmhust.modules.notification.support.NotificationTestConfig;
 
@@ -21,6 +24,51 @@ import vn.edu.hust.dmhust.modules.notification.support.NotificationTestConfig;
  * the poll's transaction. Recipients are synthetic ids. No email is sent here; sending is T118.
  */
 class NoticeDeliveryRowsIT extends NotificationIT {
+
+  @Test
+  @Tag("AC-S2-F17-001-06")
+  @Tag("AC-S2-F17-003-01")
+  void deliveryFailureRollsBackTheWholePageAndRetryCreatesEachDeliveryOnce() {
+    pollAll();
+    long before = applicationPosition();
+    UUID enabled = UUID.randomUUID();
+    UUID disabled = UUID.randomUUID();
+    preference(disabled, false);
+    String first =
+        NotificationTestConfig.APPLICATIONS.publish(
+            "APPLICATION_APPROVED", enabled, "APPLICATION", "APP-FIRST");
+    String second =
+        NotificationTestConfig.APPLICATIONS.publish(
+            "APPLICATION_APPROVED", disabled, "APPLICATION", "APP-SECOND");
+
+    // Reject only the second delivery after the first pending row has been attempted.
+    jdbc.execute(
+        "ALTER TABLE notice_delivery ADD CONSTRAINT ck_test_reject_suppressed"
+            + " CHECK (status <> 'SUPPRESSED') NOT VALID");
+    try {
+      assertThatThrownBy(() -> notices.poll(NoticeSource.APPLICATION, 2))
+          .isInstanceOf(DataIntegrityViolationException.class)
+          .hasStackTraceContaining("ck_test_reject_suppressed");
+    } finally {
+      jdbc.execute("ALTER TABLE notice_delivery DROP CONSTRAINT ck_test_reject_suppressed");
+    }
+
+    assertThat(applicationPosition()).isEqualTo(before);
+    assertThat(noticesOf(enabled)).isZero();
+    assertThat(noticesOf(disabled)).isZero();
+    assertThat(notices.poll(NoticeSource.APPLICATION, 2)).isEqualTo(2);
+    assertThat(applicationPosition()).isEqualTo(before + 2);
+    assertThat(deliveriesOf(first)).extracting(row -> row.get("status")).containsExactly("PENDING");
+    assertThat(deliveriesOf(second))
+        .extracting(row -> row.get("status"))
+        .containsExactly("SUPPRESSED");
+  }
+
+  private long applicationPosition() {
+    return jdbc.queryForObject(
+        "SELECT last_position FROM notification_feed_position WHERE source = 'APPLICATION'",
+        Long.class);
+  }
 
   @Test
   @Tag("AC-S2-F17-003-01")

@@ -65,7 +65,7 @@ public final class MeterReadingCsvParser {
     if (text.indexOf('\0') >= 0) return invalid("CSV_SYNTAX");
     List<List<String>> records;
     try {
-      records = records(text);
+      records = records(text, HEADER.size());
     } catch (InvalidCsv e) {
       return invalid(e.code);
     }
@@ -145,28 +145,34 @@ public final class MeterReadingCsvParser {
    * recovery.
    */
   static List<List<String>> records(String text) throws InvalidCsv {
+    return records(text, Integer.MAX_VALUE);
+  }
+
+  static List<List<String>> records(String text, int expectedColumns) throws InvalidCsv {
     List<List<String>> records = new ArrayList<>();
     List<String> row = new ArrayList<>();
     StringBuilder field = new StringBuilder();
     boolean quoted = false, afterQuote = false, started = false;
     for (int i = 0; i < text.length(); i++) {
       char c = text.charAt(i);
+      boolean keep = row.size() < expectedColumns;
       if (quoted) {
         if (c == '"') {
           quoted = false;
           afterQuote = true;
-        } else field.append(c);
+        } else if (keep) field.append(c);
         started = true;
         continue;
       }
       if (afterQuote && c == '"') {
-        field.append('"');
+        if (keep) field.append('"');
         quoted = true;
         afterQuote = false;
         continue;
       }
       if (c == ',' || c == '\n' || c == '\r') {
-        row.add(field.toString());
+        // Keep one empty overflow field for the width check. Still scan all CSV syntax.
+        if (row.size() <= expectedColumns) row.add(field.toString());
         field.setLength(0);
         started = false;
         afterQuote = false;
@@ -180,13 +186,13 @@ public final class MeterReadingCsvParser {
         started = true;
       } else {
         if (afterQuote || c == '"') throw new InvalidCsv("CSV_SYNTAX");
-        field.append(c);
+        if (keep) field.append(c);
         started = true;
       }
     }
     if (quoted) throw new InvalidCsv("CSV_SYNTAX");
     if (started || afterQuote || !row.isEmpty()) {
-      row.add(field.toString());
+      if (row.size() <= expectedColumns) row.add(field.toString());
       finishRecord(records, row);
     }
     return records;

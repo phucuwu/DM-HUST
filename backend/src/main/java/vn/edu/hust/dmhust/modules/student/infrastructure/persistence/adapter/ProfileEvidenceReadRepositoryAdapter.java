@@ -10,9 +10,9 @@ import java.util.UUID;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcOperations;
 import org.springframework.stereotype.Repository;
-import vn.edu.hust.dmhust.modules.student.application.port.read.EvidenceContentRow;
 import vn.edu.hust.dmhust.modules.student.application.port.read.EvidenceRow;
 import vn.edu.hust.dmhust.modules.student.application.port.read.ProfileEvidenceReadRepository;
+import vn.edu.hust.dmhust.modules.student.contract.ProfileEvidence.EvidenceContent;
 
 /** JDBC adapter for supporting-file reads (S2-F12 slice S9, contract C-02). */
 // TRACE: US-S2-F12-010 AC-S2-F12-010-01 AC-S2-F12-010-02 AC-S2-F12-010-03
@@ -65,14 +65,14 @@ public class ProfileEvidenceReadRepositoryAdapter implements ProfileEvidenceRead
   }
 
   @Override
-  public Optional<EvidenceContentRow> content(UUID accountId, UUID fileId) {
+  public Optional<EvidenceContent> content(UUID accountId, UUID fileId) {
     return jdbc
         .query(
             "SELECT id, content_type, content FROM profile_evidence_file"
                 + " WHERE account_id = :id AND id = :file",
             new MapSqlParameterSource("id", accountId).addValue("file", fileId),
             (rs, i) ->
-                new EvidenceContentRow(
+                new EvidenceContent(
                     rs.getObject("id", UUID.class),
                     rs.getString("content_type"),
                     rs.getBytes("content")))

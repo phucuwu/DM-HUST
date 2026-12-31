@@ -167,18 +167,24 @@ public class ManageAccountHandler implements AccountLifecycle, AccountAdministra
   public void changePassword(String currentPassword, String newPassword) {
     CurrentAccount account =
         identity.current().orElseThrow(IdentityErrorCode.AUTH_REQUIRED::toException);
-    validatePasswordChange(currentPassword, newPassword);
+    PasswordChangeChecks.validate(policy, currentPassword, newPassword);
+    // Read without locking and run Argon2id outside the transaction so a row lock and pooled
+    // connection are never held across password hashing (same pattern as signIn).
+    String stored =
+        readAccounts
+            .findPasswordHashById(account.accountId())
+            .orElseThrow(IdentityErrorCode.AUTH_REQUIRED::toException);
+    if (!hasher.matches(currentPassword, stored)) {
+      throw PasswordChangeChecks.incorrectCurrentPassword();
+    }
     String newHash = hasher.hash(newPassword);
     transaction.executeWithoutResult(status -> {
-      String stored =
+      String lockedHash =
           accounts
               .lockPasswordHash(account.accountId())
               .orElseThrow(IdentityErrorCode.AUTH_REQUIRED::toException);
-      if (!hasher.matches(currentPassword, stored)) {
-        throw IdentityErrorCode.validation(
-            List.of(
-                new ValidationError(
-                    "currentPassword", "INCORRECT", "The current password is incorrect.")));
+      if (!stored.equals(lockedHash)) {
+        throw PasswordChangeChecks.incorrectCurrentPassword();
       }
       Instant now = clock.instant();
       // An expired temporary password is refused as the current password too (P-01).
@@ -410,28 +416,6 @@ public class ManageAccountHandler implements AccountLifecycle, AccountAdministra
       for (PasswordPolicy.Violation violation : policy.violations(password)) {
         details.add(
             new ValidationError("password", violation.name(), registrationMessage(violation)));
-      }
-    }
-    if (!details.isEmpty()) {
-      throw IdentityErrorCode.validation(details);
-    }
-  }
-
-  private void validatePasswordChange(String currentPassword, String newPassword) {
-    List<ValidationError> details = new ArrayList<>();
-    if (currentPassword == null || currentPassword.isEmpty()) {
-      details.add(new ValidationError("currentPassword", "REQUIRED", "Is required."));
-    } else if (PasswordPolicy.length(currentPassword) > PasswordPolicy.MAX_LENGTH) {
-      // No stored password is longer (contract maxLength 64): refused before Argon2id hashing.
-      details.add(new ValidationError("currentPassword", "TOO_LONG", "Is too long."));
-    }
-    if (newPassword == null || newPassword.isEmpty()) {
-      details.add(new ValidationError("newPassword", "REQUIRED", "Is required."));
-    } else {
-      for (PasswordPolicy.Violation violation : policy.violations(newPassword)) {
-        details.add(
-            new ValidationError(
-                "newPassword", violation.name(), "Does not meet the password policy."));
       }
     }
     if (!details.isEmpty()) {

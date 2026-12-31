@@ -126,9 +126,11 @@ public class FinanceEvidenceController {
   // TRACE: AC-S2-F15-001-01 AC-S2-F15-001-03 BR-AUTH-03 BR-AUTH-04 BR-AUTH-49
   // TRACE: US-S2-F15-002 AC-S2-F15-002-02 AC-S2-F15-002-07
   public ApiResponse<Metadata> metadata(@PathVariable String evidenceId) {
-    var result =
-        reads.read(() -> uuid(evidenceId, "evidenceId")).orElseThrow(DomainException::notFound);
-    return ApiResponse.ok(Metadata.from(result.metadata()));
+    var row =
+        reads
+            .metadata(() -> FinanceRequestValues.uuid(evidenceId, "evidenceId"))
+            .orElseThrow(DomainException::notFound);
+    return ApiResponse.ok(Metadata.from(row));
   }
 
   @Operation(
@@ -155,7 +157,7 @@ public class FinanceEvidenceController {
   public ResponseEntity<byte[]> content(@PathVariable String evidenceId) {
     var value =
         reads
-            .read(() -> uuid(evidenceId, "evidenceId"))
+            .read(() -> FinanceRequestValues.uuid(evidenceId, "evidenceId"))
             .orElseThrow(DomainException::notFound)
             .value();
     return ResponseEntity.ok()
@@ -239,23 +241,16 @@ public class FinanceEvidenceController {
             var type = media.getType() + "/" + media.getSubtype();
             if (kind == null) throw invalid("kind");
             return new ManageEvidenceResourceHandler.Upload(
-                uuid(requestId, "requestId"),
+                FinanceRequestValues.uuid(requestId, "requestId"),
                 FinanceEvidence.Kind.valueOf(kind),
                 type,
-                request.getInputStream());
+                request.getInputStream(),
+                request.getContentLengthLong());
           } catch (IOException failed) {
             throw new UncheckedIOException("Cannot read evidence upload", failed);
           }
         });
     return ApiResponse.ok(Metadata.from(row));
-  }
-
-  private static UUID uuid(String value, String field) {
-    if (value == null
-        || !value.matches(
-            "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"))
-      throw invalid(field);
-    return UUID.fromString(value);
   }
 
   private static DomainException invalid(String field) {

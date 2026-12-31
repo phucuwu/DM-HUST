@@ -15,6 +15,7 @@ import java.util.UUID;
 import vn.edu.hust.dmhust.modules.identity.contract.RoleCode;
 import vn.edu.hust.dmhust.platform.audit.AuditContext;
 import vn.edu.hust.dmhust.platform.audit.AuditEntry;
+import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
 
 /**
  * The Finance mutation audit catalog (S2-F15 T129/T133/T241, AC-S2-F15-010-01), agreed in record 29
@@ -97,7 +98,7 @@ public final class FinanceAudit {
   public static final String TARGET_PAYMENT_ACTION = "PAYMENT_ACTION";
 
   /** The business zone in which service and effective months start. */
-  public static final ZoneId BUSINESS_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
+  public static final ZoneId BUSINESS_ZONE = BusinessCalendar.defaultZone();
 
   private FinanceAudit() {}
 

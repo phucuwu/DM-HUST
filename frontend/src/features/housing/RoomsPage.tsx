@@ -17,31 +17,34 @@ import { EmptyState } from '../../shared/ui/EmptyState'
 import { PageTitle } from '../../shared/ui/PageTitle'
 import { IconTile } from '../../shared/ui/IconTile'
 
-type Field = 'buildingId' | 'floor' | 'roomNumber' | 'roomTypeId'
+type Selection = 'buildingId' | 'floor' | 'roomTypeId'
+type Field = Selection | 'roomNumber'
 
 // Create a room with exactly building, floor, number and type (AC-S1-F09-004-01).
 function RoomForm({ onDone }: { onDone: (message: string) => void }) {
   const queryClient = useQueryClient()
   const buildings = useBuildings({ page: 0, size: 100, status: 'ACTIVE' })
   const types = useRoomTypes({ page: 0, size: 100, status: 'ACTIVE' })
-  const [values, setValues] = useState<Record<Field, string>>({ buildingId: '', floor: '', roomNumber: '', roomTypeId: '' })
+  const [values, setValues] = useState<Record<Selection, string>>({ buildingId: '', floor: '', roomTypeId: '' })
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({})
   const [notice, setNotice] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const building = buildings.data?.items.find((b) => b.id === values.buildingId)
 
-  const submit = async (event: FormEvent) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (busy) return
+    const roomNumber = String(new FormData(event.currentTarget).get('roomNumber') ?? '').trim()
     const found: Partial<Record<Field, string>> = {}
-    for (const f of ['buildingId', 'floor', 'roomNumber', 'roomTypeId'] as Field[]) if (!values[f].trim()) found[f] = pages.common.required
-    if (values.roomNumber.trim().length > 20) found.roomNumber = pages.common.tooLong(20)
+    for (const f of ['buildingId', 'floor', 'roomTypeId'] as const) if (!values[f].trim()) found[f] = pages.common.required
+    if (!roomNumber) found.roomNumber = pages.common.required
+    if (roomNumber.length > 20) found.roomNumber = pages.common.tooLong(20)
     setErrors(found)
     setNotice(null)
     if (Object.keys(found).length) return
     setBusy(true)
     try {
-      await createRoom({ buildingId: values.buildingId, floor: values.floor, roomNumber: values.roomNumber.trim(), roomTypeId: values.roomTypeId })
+      await createRoom({ ...values, roomNumber })
       await queryClient.invalidateQueries({ queryKey: housingKeys.rooms })
       onDone(housing.created)
     } catch (cause) {
@@ -53,7 +56,7 @@ function RoomForm({ onDone }: { onDone: (message: string) => void }) {
     }
   }
 
-  const set = (f: Field) => (e: { target: { value: string } }) =>
+  const set = (f: Selection) => (e: { target: { value: string } }) =>
     setValues((v) => ({ ...v, [f]: e.target.value, ...(f === 'buildingId' ? { floor: '' } : {}) }))
 
   return (
@@ -67,7 +70,7 @@ function RoomForm({ onDone }: { onDone: (message: string) => void }) {
         onChange={set('buildingId')}
       />
       <SelectField label={housing.field.floor} options={floorOptions(building)} value={values.floor} error={errors.floor} onChange={set('floor')} disabled={!building} />
-      <TextInput label={housing.field.roomNumber} value={values.roomNumber} error={errors.roomNumber} onChange={set('roomNumber')} />
+      <TextInput label={housing.field.roomNumber} name="roomNumber" error={errors.roomNumber} />
       <SelectField
         label={housing.field.roomType}
         options={Object.fromEntries((types.data?.items ?? []).map((t) => [t.id, t.name]))}

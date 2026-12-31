@@ -184,27 +184,23 @@ public final class FinanceReadingCorrectionController {
       UUID rollover = null;
       var rolloverNode = node.get("rolloverEvidenceReference");
       if (rolloverNode != null && !rolloverNode.isNull())
-        rollover = uuid(node, "rolloverEvidenceReference");
+        rollover =
+            FinanceRequestValues.uuid(
+                text(node, "rolloverEvidenceReference"), "rolloverEvidenceReference");
       return new ManageReadingCorrectionResourceHandler.Correct(
           UUID.fromString(readingId),
-          uuid(node, "requestId"),
-          uuid(node, "sourceCorrectionId"),
+          FinanceRequestValues.uuid(text(node, "requestId"), "requestId"),
+          FinanceRequestValues.uuid(text(node, "sourceCorrectionId"), "sourceCorrectionId"),
           Long.parseLong(revision),
           new BigDecimal(value),
           observed,
           unit,
-          uuid(node, "evidenceReference"),
+          FinanceRequestValues.uuid(text(node, "evidenceReference"), "evidenceReference"),
           reason,
           rollover);
     } catch (JacksonException | DateTimeException | NumberFormatException malformed) {
       throw invalid("body");
     }
-  }
-
-  private static UUID uuid(JsonNode node, String field) {
-    String value = text(node, field);
-    if (!value.matches(UUID_TEXT)) throw invalid(field);
-    return UUID.fromString(value);
   }
 
   private static String text(JsonNode node, String field) {

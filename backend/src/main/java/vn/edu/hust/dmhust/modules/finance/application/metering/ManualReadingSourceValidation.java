@@ -95,6 +95,7 @@ public final class ManualReadingSourceValidation {
         List.of(),
         List.of(),
         List.of(new MeterReadingCsvParser.Problem(-1, "_file", code)),
+        List.of(),
         List.of());
   }
 }

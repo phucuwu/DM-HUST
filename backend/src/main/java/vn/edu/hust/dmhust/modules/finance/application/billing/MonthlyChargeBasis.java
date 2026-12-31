@@ -1,11 +1,11 @@
 package vn.edu.hust.dmhust.modules.finance.application.billing;
 
 import java.math.BigInteger;
-import java.nio.charset.StandardCharsets;
 import java.security.*;
 import java.util.*;
 import tools.jackson.core.StreamReadFeature;
 import tools.jackson.databind.*;
+import vn.edu.hust.dmhust.modules.finance.domain.Sha256;
 
 /** Stable binding of actual sources, coverage and exact charge lines, excluding new effect IDs. */
 public final class MonthlyChargeBasis {
@@ -150,13 +150,6 @@ public final class MonthlyChargeBasis {
   static String digest(String prefix, List<String> values) {
     var text = new StringBuilder(prefix);
     for (var value : values) text.append('\n').append(value.length()).append(':').append(value);
-    try {
-      return HexFormat.of()
-          .formatHex(
-              MessageDigest.getInstance("SHA-256")
-                  .digest(text.toString().getBytes(StandardCharsets.UTF_8)));
-    } catch (NoSuchAlgorithmException e) {
-      throw new IllegalStateException("SHA-256 unavailable", e);
-    }
+    return Sha256.hex(text);
   }
 }

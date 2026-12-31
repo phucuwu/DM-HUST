@@ -16,6 +16,7 @@ import tools.jackson.databind.json.JsonMapper;
 import vn.edu.hust.dmhust.modules.finance.application.port.read.*;
 import vn.edu.hust.dmhust.modules.finance.domain.FinanceEvidence;
 import vn.edu.hust.dmhust.modules.finance.domain.FinanceRequest;
+import vn.edu.hust.dmhust.modules.finance.domain.Sha256;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.*;
 
 class EvidenceHandlersTest {
@@ -231,5 +232,105 @@ class EvidenceHandlersTest {
                     false)));
     when(reads.content(id)).thenReturn(Optional.of(new byte[] {65}));
     assertThatIllegalStateException().isThrownBy(() -> new ReadEvidenceHandler(reads).content(id));
+  }
+
+  @Test
+  @Tag("AC-S2-F15-002-02")
+  @Tag("AC-S2-F15-002-07")
+  void metadataUsesIntegrityQueryWithoutLoadingBlobAndRejectsCorruption() {
+    UUID id = UUID.randomUUID();
+    var value =
+        FinanceEvidence.create(
+            id, FinanceEvidence.Kind.CORRECTION, "text/plain", new byte[] {65}, actor, at);
+    var row =
+        new EvidenceRow(
+            id,
+            value.kind(),
+            value.sha256(),
+            value.sizeBytes(),
+            value.mediaType(),
+            actor,
+            at,
+            false);
+    var reads =
+        new EvidenceReadRepository() {
+          @Override
+          public Optional<EvidenceRow> find(UUID target) {
+            throw new AssertionError("metadata() must use findWithIntegrity()");
+          }
+
+          @Override
+          public Optional<byte[]> content(UUID target) {
+            throw new AssertionError("metadata() must not materialize content bytes");
+          }
+
+          @Override
+          public Optional<EvidenceIntegrity> findWithIntegrity(UUID target) {
+            return Optional.of(new EvidenceIntegrity(row, true, value.sizeBytes(), value.sha256()));
+          }
+        };
+    var handler = new ReadEvidenceHandler(reads);
+    assertThat(handler.metadata(id)).contains(row);
+
+    var missingBytes = mock(EvidenceReadRepository.class);
+    when(missingBytes.findWithIntegrity(id))
+        .thenReturn(Optional.of(new EvidenceReadRepository.EvidenceIntegrity(row, false, 0, null)));
+    assertThatIllegalStateException()
+        .isThrownBy(() -> new ReadEvidenceHandler(missingBytes).metadata(id));
+
+    var wrongDigest = mock(EvidenceReadRepository.class);
+    when(wrongDigest.findWithIntegrity(id))
+        .thenReturn(
+            Optional.of(
+                new EvidenceReadRepository.EvidenceIntegrity(
+                    row, true, value.sizeBytes(), "0".repeat(64))));
+    assertThatIllegalStateException()
+        .isThrownBy(() -> new ReadEvidenceHandler(wrongDigest).metadata(id));
+
+    var wrongSize = mock(EvidenceReadRepository.class);
+    when(wrongSize.findWithIntegrity(id))
+        .thenReturn(
+            Optional.of(
+                new EvidenceReadRepository.EvidenceIntegrity(
+                    row, true, value.sizeBytes() + 1, value.sha256())));
+    assertThatIllegalStateException()
+        .isThrownBy(() -> new ReadEvidenceHandler(wrongSize).metadata(id));
+
+    var invalidMedia =
+        new EvidenceRow(
+            id, value.kind(), value.sha256(), value.sizeBytes(), "text/html", actor, at, false);
+    var badMediaRepo = mock(EvidenceReadRepository.class);
+    when(badMediaRepo.findWithIntegrity(id))
+        .thenReturn(
+            Optional.of(
+                new EvidenceReadRepository.EvidenceIntegrity(
+                    invalidMedia, true, value.sizeBytes(), value.sha256())));
+    assertThatIllegalStateException()
+        .isThrownBy(() -> new ReadEvidenceHandler(badMediaRepo).metadata(id));
+  }
+
+  @Test
+  @Tag("AC-S2-F15-002-02")
+  @Tag("AC-S2-F15-002-07")
+  void metadataRejectsStoredBytesThatAreNotUtf8EvenWhenSizeAndDigestMatch() {
+    UUID id = UUID.randomUUID();
+    byte[] malformed = {(byte) 0xC3, 0x28};
+    var row =
+        new EvidenceRow(
+            id,
+            FinanceEvidence.Kind.CORRECTION,
+            Sha256.hex(malformed),
+            malformed.length,
+            "text/plain",
+            actor,
+            at,
+            false);
+    var reads = mock(EvidenceReadRepository.class, CALLS_REAL_METHODS);
+    doReturn(Optional.of(row)).when(reads).find(id);
+    doReturn(Optional.of(malformed)).when(reads).content(id);
+
+    var handler = new ReadEvidenceHandler(reads);
+    assertThatIllegalStateException().isThrownBy(() -> handler.metadata(id));
+    assertThatIllegalStateException().isThrownBy(() -> handler.content(id));
   }
 }

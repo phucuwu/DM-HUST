@@ -159,6 +159,8 @@ export const applications = root.applications
 export const residency = root.residency
 export const notices = root.notices
 export const finance = root.finance
+export const invoices = root.invoices
+export const payments = root.payments
 
 // One text per error code; server `message` text is never shown (S1-F06 FR-003).
 export function messageFor(code: string): string {

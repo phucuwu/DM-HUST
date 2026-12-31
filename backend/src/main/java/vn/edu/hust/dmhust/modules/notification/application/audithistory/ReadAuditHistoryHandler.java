@@ -13,7 +13,7 @@ import java.util.Set;
 import java.util.SortedSet;
 import java.util.UUID;
 import java.util.stream.Collectors;
-import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.edu.hust.dmhust.modules.identity.contract.IdentityQueries;
@@ -24,6 +24,7 @@ import vn.edu.hust.dmhust.modules.notification.application.port.read.RecordOutco
 import vn.edu.hust.dmhust.modules.notification.contract.AccommodationAuditScope;
 import vn.edu.hust.dmhust.modules.notification.domain.NoticeKind;
 import vn.edu.hust.dmhust.platform.audit.AuditQuery;
+import vn.edu.hust.dmhust.platform.audit.AuditQuery.AuditCorrectionRef;
 import vn.edu.hust.dmhust.platform.audit.AuditSearch;
 import vn.edu.hust.dmhust.platform.audit.AuditSearchView;
 import vn.edu.hust.dmhust.platform.error.DomainException;
@@ -120,15 +121,16 @@ public class ReadAuditHistoryHandler {
   private AuditHistoryPage read(
       Set<String> domains, AuditHistoryQuery query, Visibility visible, RecordScope recordScope) {
     int size = size(query.size());
+    int chunkSize = visible.chunkSize(size);
     AuditCursor boundary = AuditCursor.decode(query.cursor());
     List<AuditSearchView> shown = new ArrayList<>();
     boolean more = false;
     for (int round = 0; round < MAX_ROUNDS && shown.size() < size; round++) {
-      AuditSearch criteria = criteria(domains, query);
+      AuditSearch criteria = criteria(domains, query, chunkSize);
       if (boundary != null) {
         criteria = criteria.olderThan(boundary.occurredAt(), boundary.id());
       }
-      Page<AuditSearchView> chunk = audit.search(criteria);
+      Slice<AuditSearchView> chunk = audit.searchSlice(criteria);
       List<AuditSearchView> rows = chunk.getContent();
       Set<UUID> allowed = rows.isEmpty() ? Set.of() : visible.of(rows);
       int read = 0;
@@ -196,16 +198,7 @@ public class ReadAuditHistoryHandler {
   /** Whether the record has an entry of one of {@code types} in {@code domain}. */
   private boolean documented(
       String domain, String recordType, String recordRef, Set<String> types) {
-    for (String type : types) {
-      if (!audit
-          .search(
-              new AuditSearch(
-                  Set.of(domain), recordType, recordRef, type, null, null, null, null, 0, 1))
-          .isEmpty()) {
-        return true;
-      }
-    }
-    return false;
+    return audit.exists(domain, recordType, recordRef, types);
   }
 
   /** The source's scope check of the searched record; no check means not in scope. */
@@ -222,23 +215,22 @@ public class ReadAuditHistoryHandler {
   // TRACE: US-S2-F17-008 AC-S2-F17-008-02 AC-S2-F17-008-04 AC-S2-F17-008-05
   private List<AuditHistoryItem> items(
       Set<String> domains, List<AuditSearchView> shown, Visibility visible) {
-    Map<UUID, List<AuditSearchView>> corrections = new LinkedHashMap<>();
-    List<AuditSearchView> allCorrections = new ArrayList<>();
+    if (shown.isEmpty()) {
+      return List.of();
+    }
+    List<UUID> shownIds = shown.stream().map(AuditSearchView::id).toList();
+    Map<UUID, List<AuditCorrectionRef>> corrections =
+        audit.correctionsFor(domains, shownIds, MAX_CORRECTIONS);
+    List<AuditCorrectionRef> allCorrections = new ArrayList<>();
     Set<UUID> originals = new HashSet<>();
     for (AuditSearchView view : shown) {
-      List<AuditSearchView> found =
-          audit
-              .search(
-                  new AuditSearch(
-                      domains, null, null, null, null, view.id(), null, null, 0, MAX_CORRECTIONS))
-              .getContent();
-      corrections.put(view.id(), found);
-      allCorrections.addAll(found);
+      allCorrections.addAll(corrections.getOrDefault(view.id(), List.of()));
       if (view.correctsEventId() != null) {
         originals.add(view.correctsEventId());
       }
     }
-    Set<UUID> visibleCorrections = allCorrections.isEmpty() ? Set.of() : visible.of(allCorrections);
+    Set<UUID> visibleCorrections =
+        allCorrections.isEmpty() ? Set.of() : visible.ofCorrections(allCorrections);
     Set<UUID> visibleOriginals = originals.isEmpty() ? Set.of() : visible.ofIds(originals);
     return shown.stream()
         .map(view ->
@@ -259,8 +251,8 @@ public class ReadAuditHistoryHandler {
                 view.correctsEventId() != null && visibleOriginals.contains(view.correctsEventId())
                     ? view.correctsEventId()
                     : null,
-                corrections.get(view.id()).stream()
-                    .map(AuditSearchView::id)
+                corrections.getOrDefault(view.id(), List.of()).stream()
+                    .map(AuditCorrectionRef::id)
                     .filter(visibleCorrections::contains)
                     .toList()))
         .toList();
@@ -279,7 +271,7 @@ public class ReadAuditHistoryHandler {
     return size;
   }
 
-  private static AuditSearch criteria(Set<String> domains, AuditHistoryQuery query) {
+  private static AuditSearch criteria(Set<String> domains, AuditHistoryQuery query, int chunkSize) {
     return new AuditSearch(
         domains,
         query.recordType(),
@@ -290,7 +282,7 @@ public class ReadAuditHistoryHandler {
         query.from(),
         query.to(),
         0,
-        CHUNK);
+        chunkSize);
   }
 
   /** Whether the caller may learn of a gap of the searched record in a domain. */
@@ -302,8 +294,16 @@ public class ReadAuditHistoryHandler {
   /** Which entries the caller may see. */
   private interface Visibility {
 
+    /** Underlying chunk size to fetch per round for a page of {@code pageSize}. */
+    default int chunkSize(int pageSize) {
+      return CHUNK;
+    }
+
     /** The ids of {@code views} the caller may see. */
     Set<UUID> of(List<AuditSearchView> views);
+
+    /** The ids of {@code corrections} the caller may see. */
+    Set<UUID> ofCorrections(List<AuditCorrectionRef> corrections);
 
     /** The ids the caller may see, of entries known only by id. */
     Set<UUID> ofIds(Collection<UUID> ids);
@@ -313,8 +313,18 @@ public class ReadAuditHistoryHandler {
   private static final class FinanceVisibility implements Visibility {
 
     @Override
+    public int chunkSize(int pageSize) {
+      return pageSize;
+    }
+
+    @Override
     public Set<UUID> of(List<AuditSearchView> views) {
       return views.stream().map(AuditSearchView::id).collect(Collectors.toSet());
+    }
+
+    @Override
+    public Set<UUID> ofCorrections(List<AuditCorrectionRef> corrections) {
+      return corrections.stream().map(AuditCorrectionRef::id).collect(Collectors.toSet());
     }
 
     @Override
@@ -338,6 +348,19 @@ public class ReadAuditHistoryHandler {
       for (AuditSearchView view : views) {
         byDomain.computeIfAbsent(view.domain(), d -> new ArrayList<>()).add(view.id());
       }
+      return allowedIn(byDomain);
+    }
+
+    @Override
+    public Set<UUID> ofCorrections(List<AuditCorrectionRef> corrections) {
+      Map<String, List<UUID>> byDomain = new LinkedHashMap<>();
+      for (AuditCorrectionRef ref : corrections) {
+        byDomain.computeIfAbsent(ref.domain(), d -> new ArrayList<>()).add(ref.id());
+      }
+      return allowedIn(byDomain);
+    }
+
+    private Set<UUID> allowedIn(Map<String, List<UUID>> byDomain) {
       Set<UUID> allowed = new HashSet<>();
       byDomain.forEach((domain, ids) -> {
         AccommodationAuditScope scope = scopes.get(domain);

@@ -32,6 +32,21 @@ public class RoomReadRepositoryAdapter implements RoomReadRepository {
       WHERE true
       """;
 
+  // Non-null foreign keys guarantee the type and capacity joins. Rent is optional.
+  // Any effective association suffices, even when the room has several past versions.
+  private static final String ROOM_COUNT =
+      """
+      SELECT count(*)
+      FROM room r JOIN building b ON b.id=r.building_id AND b.is_deleted=false
+      JOIN LATERAL (
+        SELECT 1 FROM room_type_association
+        WHERE room_id=r.id AND effective_from<=:today
+        ORDER BY effective_from DESC
+        LIMIT 1
+      ) a ON true
+      WHERE true
+      """;
+
   private static final RowMapper<RoomRow> ROOM =
       (r, n) ->
           new RoomRow(
@@ -57,14 +72,14 @@ public class RoomReadRepositoryAdapter implements RoomReadRepository {
   @Override
   public ReadSlice<RoomRow> rooms(
       UUID buildingId, String floor, String status, LocalDate today, ReadWindow page) {
-    String sql =
-        ROOMS
-            + (buildingId == null ? "" : " AND r.building_id=:building")
+    String filters =
+        (buildingId == null ? "" : " AND r.building_id=:building")
             + (floor == null ? "" : " AND r.floor=:floor")
             + (status == null ? "" : " AND r.status=:status");
     return HousingQuerySupport.page(
         jdbc,
-        sql,
+        ROOMS + filters,
+        ROOM_COUNT + filters,
         new MapSqlParameterSource("building", buildingId)
             .addValue("floor", floor)
             .addValue("status", status)

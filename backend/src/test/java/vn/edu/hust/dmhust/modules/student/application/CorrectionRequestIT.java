@@ -135,6 +135,12 @@ class CorrectionRequestIT extends StudentApiIT {
     for (int i = 0; i < 3; i++) {
       order.add(submitted(fx.approved("queue-" + i), changes("faculty", "Faculty " + i)));
     }
+    jdbc.update(
+        "UPDATE profile_correction_request SET submitted_at = now() + interval '1 day'"
+            + " WHERE id IN (?, ?)",
+        order.get(1),
+        order.get(2));
+    order.subList(1, 3).sort(java.util.Comparator.comparing(UUID::toString));
     JsonNode page = data(get(QUEUE + "?status=OPEN&size=2", fx.administrator()));
     assertThat(page.get("totalElements").asLong()).isEqualTo(3);
     assertThat(page.get("items").get(0).get("requestId").asText())
@@ -142,6 +148,13 @@ class CorrectionRequestIT extends StudentApiIT {
     assertThat(page.get("items").get(1).get("requestId").asText())
         .isEqualTo(order.get(1).toString());
     assertThat(page.get("items").get(0).get("fullName").asText()).isEqualTo("Student queue-0");
+    JsonNode last = data(get(QUEUE + "?status=OPEN&size=2&page=1", fx.administrator()));
+    assertThat(last.get("totalElements").asLong()).isEqualTo(3);
+    assertThat(last.get("items").size()).isEqualTo(1);
+    assertThat(last.at("/items/0/requestId").asText()).isEqualTo(order.get(2).toString());
+    JsonNode beyond = data(get(QUEUE + "?status=OPEN&size=2&page=2", fx.administrator()));
+    assertThat(beyond.get("items").size()).isZero();
+    assertThat(beyond.get("totalElements").asLong()).isEqualTo(3);
     for (Session other :
         List.of(
             fx.manager(),
@@ -172,6 +185,9 @@ class CorrectionRequestIT extends StudentApiIT {
     JsonNode own = data(get(OWN, student)).get("items").get(0);
     assertThat(own.get("status").asText()).isEqualTo("APPROVED");
     assertThat(data(get("/api/me/student-profile", student)).get("fullName").asText())
+        .isEqualTo("Phạm Minh");
+    assertThat(data(get("/api/me", student)).get("fullName").asText())
+        .as("the pages greet the student by this name (AC-S1-F06-004-01)")
         .isEqualTo("Phạm Minh");
   }
 

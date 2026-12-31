@@ -110,7 +110,7 @@ class ForcedPasswordChangeWebTest {
   @Tag("AC-S1-F02-011-07")
   void onceThePasswordIsNotTemporaryGetMeAnswers() throws Exception {
     UUID id = UUID.randomUUID();
-    when(readAccounts.describe(id))
+    when(readAccounts.describe(any(CurrentAccount.class)))
         .thenReturn(
             new AccountViewResult(
                 id,

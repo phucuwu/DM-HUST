@@ -1,3 +1,4 @@
+import { saveDetail } from './saveDetail'
 import { BedDouble } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
@@ -11,7 +12,7 @@ import { StatusBadge } from '../../shared/ui/fields'
 import { Notice, TextInput } from '../../shared/ui/form'
 import { HOUSING_WRITER, paths } from '../auth/permissions'
 import { useCurrentUser } from '../auth/useAuth'
-import { housingKeys, reviseCapacity, setRoomTypeActive, useRoomType } from './api'
+import { reviseCapacity, setRoomTypeActive, useRoomType } from './api'
 import { RoomTypeForm } from './RoomTypesPage'
 import { actionError, button, isWhole, primary, rent } from './helpers'
 import { BackLink, DetailState } from './shared'
@@ -32,8 +33,7 @@ function CapacityForm({ roomType, onDone }: { roomType: RoomType; onDone: (tone:
     if (Number(value) === roomType.bedCapacity) return onDone('success', housing.noChange)
     setBusy(true)
     try {
-      await reviseCapacity(roomType.id, Number(value))
-      await queryClient.invalidateQueries({ queryKey: housingKeys.roomTypes })
+      await saveDetail(queryClient, roomType, reviseCapacity(roomType.id, Number(value)))
       onDone('success', housing.capacityRevised)
     } catch (cause) {
       onDone('danger', actionError(cause).notice ?? pages.common.loadFailed)
@@ -58,6 +58,10 @@ type Action = 'deactivate' | 'reactivate' | null
 // AC-S1-F09-001-01, 001-02, 003-02 to 003-04.
 export function RoomTypePage() {
   const { roomTypeId = '' } = useParams()
+  return <RoomTypeDetail key={roomTypeId} roomTypeId={roomTypeId} />
+}
+
+function RoomTypeDetail({ roomTypeId }: { roomTypeId: string }) {
   const user = useCurrentUser()
   const queryClient = useQueryClient()
   const roomType = useRoomType(roomTypeId)
@@ -71,8 +75,7 @@ export function RoomTypePage() {
     if (!action || busy || !roomType.data) return
     setBusy(true)
     try {
-      await setRoomTypeActive(roomType.data.id, action === 'reactivate')
-      await queryClient.invalidateQueries({ queryKey: housingKeys.roomTypes })
+      await saveDetail(queryClient, roomType.data, setRoomTypeActive(roomType.data.id, action === 'reactivate'))
       setNotice({ tone: 'success', text: action === 'reactivate' ? housing.reactivated : housing.deactivated })
     } catch (cause) {
       setNotice({ tone: 'danger', text: actionError(cause).notice ?? pages.common.loadFailed })

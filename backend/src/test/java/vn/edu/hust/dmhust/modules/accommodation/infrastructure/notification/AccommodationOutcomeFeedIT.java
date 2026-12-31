@@ -25,6 +25,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
 import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.JsonNode;
+import vn.edu.hust.dmhust.modules.accommodation.application.port.read.AssignmentOutcomeReadRepository;
 import vn.edu.hust.dmhust.modules.accommodation.domain.AssignmentOutcome;
 import vn.edu.hust.dmhust.modules.accommodation.domain.OutcomeType;
 import vn.edu.hust.dmhust.modules.accommodation.domain.repository.write.AssignmentOutcomeWriteRepository;
@@ -36,6 +37,7 @@ import vn.edu.hust.dmhust.modules.notification.contract.OutcomeEvent;
 import vn.edu.hust.dmhust.modules.notification.contract.OutcomePage;
 import vn.edu.hust.dmhust.modules.notification.domain.NoticeSource;
 import vn.edu.hust.dmhust.modules.notification.support.FeedPositionPin;
+import vn.edu.hust.dmhust.platform.error.DomainException;
 import vn.edu.hust.dmhust.support.TestSessions.Session;
 
 /**
@@ -52,6 +54,7 @@ class AccommodationOutcomeFeedIT extends ResidencyIT {
   @Autowired private AccommodationOutcomeFeed feed;
   @Autowired private ManageNoticeHandler notices;
   @Autowired private AssignmentOutcomeWriteRepository outcomeWriter;
+  @Autowired private AssignmentOutcomeReadRepository stored;
 
   private long head() {
     return jdbc.queryForObject(
@@ -190,6 +193,171 @@ class AccommodationOutcomeFeedIT extends ResidencyIT {
     assertThat(feed.readAfter(head, 10).events())
         .extracting(OutcomeEvent::position)
         .containsExactly(head + 1);
+  }
+
+  @Test
+  @Tag("AC-S2-F14-009-04")
+  void everyCommandStoresOneOutcomeInItsTransactionAndNoneWhenRefusedOrRolledBack() {
+    Applied applied = apply();
+    oneOutcome("ALLOCATED", () -> allocate(room, applied), () -> allocate(room, applied));
+
+    UUID approved = request(allocated(room(1)));
+    oneOutcome(
+        "CANCELLATION_DECIDED",
+        () -> asStaff(staff, () -> cancellations.approve(approved, "Fine")),
+        () -> asStaff(staff, () -> cancellations.approve(approved, "Fine")));
+    UUID unwanted = allocated(room(1));
+    UUID rejected = request(unwanted);
+    oneOutcome(
+        "CANCELLATION_DECIDED",
+        () -> asStaff(staff, () -> cancellations.reject(rejected, null)),
+        () -> asStaff(staff, () -> cancellations.reject(rejected, null)));
+    oneOutcome("CANCELLED", () -> cancel(unwanted), () -> cancel(unwanted));
+
+    UUID moving = allocated(room(1));
+    UUID student = studying();
+    UUID earlier = allocated(room(1), student, FEB_1, JUN_30);
+    UUID next = allocated(room(1), student, JUL_1, DEC_31);
+    clock.set(ARRIVAL);
+    checkIn(earlier, null);
+    oneOutcome(
+        "CHECKED_IN",
+        () -> checkIn(moving, null),
+        () -> checkIn(moving, ARRIVAL.minus(Duration.ofHours(1))));
+
+    clock.set(hanoi(MAR_1, 14));
+    UUID target = room(1);
+    oneOutcome(
+        "TRANSFERRED", () -> transfer(moving, target, null), () -> transfer(moving, target, null));
+    UUID moved =
+        jdbc.queryForObject(
+            "SELECT id FROM room_assignment WHERE previous_assignment_id = ?", UUID.class, moving);
+    clock.set(hanoi(MAR_1, 18));
+    oneOutcome(
+        "CHECKED_OUT",
+        () -> checkOut(moved, hanoi(MAR_1, 17)),
+        () -> checkOut(moved, hanoi(MAR_1, 17)));
+    UUID departure = event(moved, "CHECKED_OUT");
+    oneOutcome(
+        "CORRECTED",
+        () -> correct(departure, hanoi(MAR_1, 16)),
+        () -> correct(departure, hanoi(MAR_1, 20)));
+
+    clock.set(hanoi(JUL_1, 8));
+    oneOutcome("CONTINUED", () -> checkIn(next, null), () -> checkIn(next, hanoi(JUL_1, 7)));
+    UUID continuation = event(next, "CONTINUED_IN");
+    oneOutcome("REVERSED", () -> reverse(continuation), () -> reverse(continuation));
+  }
+
+  /**
+   * Runs {@code command} twice: first with its commit refused by the database, which must leave
+   * nothing, then for real, which must append exactly one row with the facts of its own event.
+   * {@code refused} is then refused and appends none.
+   */
+  private void oneOutcome(String type, Runnable command, Runnable refused) {
+    long head = head();
+    Map<String, Object> before = state();
+    commitsFail(() -> assertThatThrownBy(command::run).hasStackTraceContaining("test: no commit"));
+    assertThat(state()).as("%s rolled back", type).isEqualTo(before);
+    assertThat(feed.readAfter(head, 10)).isEqualTo(new OutcomePage(List.of(), head));
+
+    command.run();
+
+    List<Map<String, Object>> rows =
+        jdbc.queryForList(
+            "SELECT o.*, o.xmin::text AS tx, a.room_id AS its_room,"
+                + " a.student_account_id AS its_student"
+                + " FROM assignment_outcome o JOIN room_assignment a ON a.id = o.assignment_id"
+                + " WHERE o.sequence > ?",
+            head);
+    assertThat(rows).as("one outcome of %s, with no gap", type).hasSize(1);
+    Map<String, Object> outcome = rows.getFirst();
+    assertThat(outcome)
+        .containsEntry("sequence", head + 1)
+        .containsEntry("outcome_type", type)
+        .containsEntry("room_id", outcome.get("its_room"))
+        .containsEntry("student_account_id", outcome.get("its_student"));
+    assertThat(count("audit_event WHERE xmin::text = '" + outcome.get("tx") + "'"))
+        .as("%s is stored in the transaction of its command", type)
+        .isEqualTo(1);
+    if ("REJECTED".equals(outcome.get("decision"))) {
+      // a rejection changes no residency fact, so its record is the request
+      assertThat(
+              jdbc.queryForMap(
+                  "SELECT assignment_id, decided_at AS effective_at, xmin::text AS tx"
+                      + " FROM cancellation_request WHERE id = ?",
+                  outcome.get("cancellation_request_id")))
+          .satisfies(facts -> assertThat(outcome).containsAllEntriesOf(facts));
+    } else {
+      assertThat(
+              jdbc.queryForMap(
+                  "SELECT assignment_id, stay_id, stay_revision, effective_at, recorded_at,"
+                      + " xmin::text AS tx FROM residency_event WHERE id = ?",
+                  outcome.get("event_id")))
+          .as("%s carries the facts of its event", type)
+          .satisfies(facts -> assertThat(outcome).containsAllEntriesOf(facts));
+    }
+    assertThat(stored.readAfter(head, 10))
+        .as("readable by cursor")
+        .singleElement()
+        .satisfies(r -> {
+          assertThat(r.sequence()).isEqualTo(head + 1);
+          assertThat(r.eventId()).isEqualTo(outcome.get("event_id"));
+          assertThat(r.outcomeType()).isEqualTo(type);
+        });
+    assertThat(feed.readAfter(head, 10).highestPosition()).isEqualTo(head + 1);
+
+    Map<String, Object> after = state();
+    assertThatThrownBy(refused::run).isInstanceOf(DomainException.class);
+    assertThat(state()).as("%s refused", type).isEqualTo(after);
+    assertThat(head()).isEqualTo(head + 1);
+  }
+
+  /** Runs {@code action} while every transaction that stored an outcome fails at its commit. */
+  private void commitsFail(Runnable action) {
+    jdbc.execute(
+        "CREATE FUNCTION test_no_commit() RETURNS trigger LANGUAGE plpgsql AS"
+            + " $$ BEGIN RAISE EXCEPTION 'test: no commit'; END $$");
+    try {
+      jdbc.execute(
+          "CREATE CONSTRAINT TRIGGER test_no_commit AFTER INSERT ON assignment_outcome"
+              + " DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION test_no_commit()");
+      action.run();
+    } finally {
+      jdbc.execute("DROP FUNCTION test_no_commit() CASCADE");
+    }
+  }
+
+  @Test
+  @Tag("AC-S2-F14-009-04")
+  @Tag("BR-S2-NOT-01")
+  void aFailingNoticeNeverBlocksOrUndoesACommandAndIsDeliveredLater() {
+    long head = head();
+    try (FeedPositionPin pin = FeedPositionPin.at(jdbc, NoticeSource.RESIDENCY, head)) {
+      UUID first = allocated(room);
+      Map<String, Object> before = state();
+      UUID second;
+      jdbc.execute(
+          "ALTER TABLE notice ADD CONSTRAINT ck_test_refuse CHECK (source <> 'RESIDENCY')"
+              + " NOT VALID");
+      try {
+        assertThatThrownBy(() -> notices.poll(NoticeSource.RESIDENCY, 10))
+            .hasStackTraceContaining("ck_test_refuse");
+        assertThat(pin.position()).isEqualTo(head);
+        assertThat(state()).as("the failed notice undoes nothing").isEqualTo(before);
+
+        second = allocated(room);
+        assertThat(outcomes(second)).containsExactly("ALLOCATED");
+      } finally {
+        jdbc.execute("ALTER TABLE notice DROP CONSTRAINT ck_test_refuse");
+      }
+
+      assertThat(notices.poll(NoticeSource.RESIDENCY, 10)).isEqualTo(2);
+      for (UUID id : List.of(first, second)) {
+        assertThat(noticesOf(studentOf(id)))
+            .containsExactly("ROOM_ALLOCATED|ROOM_ASSIGNMENT|" + id);
+      }
+    }
   }
 
   @Test

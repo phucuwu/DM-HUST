@@ -44,10 +44,19 @@ final class HousingQuerySupport {
       MapSqlParameterSource params,
       ReadWindow page,
       RowMapper<T> mapper) {
+    return page(jdbc, sql, "SELECT count(*) FROM (" + sql + ") directory", params, page, mapper);
+  }
+
+  static <T> ReadSlice<T> page(
+      NamedParameterJdbcTemplate jdbc,
+      String sql,
+      String countSql,
+      MapSqlParameterSource params,
+      ReadWindow page,
+      RowMapper<T> mapper) {
     long total =
         Objects.requireNonNull(
-            jdbc.queryForObject("SELECT count(*) FROM (" + sql + ") directory", params, Long.class),
-            "COUNT(*) must return a row");
+            jdbc.queryForObject(countSql, params, Long.class), "COUNT(*) must return a row");
     // Only the id sort is exposed by the HTTP contract; no caller string is inserted into SQL.
     String direction = page.descending() ? " DESC" : " ASC";
     var items =

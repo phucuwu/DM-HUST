@@ -32,6 +32,14 @@ final class PostedBalanceSql {
     ), lines AS (
       SELECT l.invoice_id,COUNT(*) AS line_count,SUM(l.rounded_amount) AS line_amount
       FROM finance_invoice_line l JOIN base b ON b.id=l.invoice_id GROUP BY l.invoice_id
+    ), unposted_adjustments AS (
+      SELECT a.invoice_id,COUNT(*) AS adjustment_unposted
+      FROM finance_adjustment a JOIN base b ON b.id=a.invoice_id
+      WHERE a.ledger_revision<=:revision AND a.posted_at<=:asOf AND NOT EXISTS(
+        SELECT 1 FROM finance_ledger_event ae WHERE ae.invoice_id=a.invoice_id AND ae.kind='ADJUSTMENT'
+          AND ae.source_id=a.id AND ae.signed_amount=a.amount AND ae.actor_id=a.actor
+          AND ae.ledger_revision=a.ledger_revision AND ae.posted_at=a.posted_at)
+      GROUP BY a.invoice_id
     ), sums AS (
       SELECT b.id,b.invoice_reference,b.student_account_id,b.billing_month,b.due_date,b.original_total,
         COALESCE(SUM(e.signed_amount) FILTER(WHERE e.kind='ORIGINAL'),0) AS original_postings,
@@ -40,15 +48,11 @@ final class PostedBalanceSql {
         COUNT(e.id) FILTER(WHERE e.kind='ORIGINAL') AS original_count,
         COUNT(e.id) FILTER(WHERE e.kind='ORIGINAL' AND
           (e.source_id<>b.id OR e.ledger_revision<>b.issued_ledger_revision)) AS original_bad,
-        COUNT(e.id) FILTER(WHERE e.kind='ADJUSTMENT' AND NOT EXISTS(
-          SELECT 1 FROM finance_adjustment a WHERE a.id=e.source_id AND a.invoice_id=b.id
-            AND a.amount=e.signed_amount AND a.ledger_revision=e.ledger_revision
-            AND a.posted_at=e.posted_at AND a.actor=e.actor_id)) AS adjustment_bad,
-        (SELECT COUNT(*) FROM finance_adjustment a WHERE a.invoice_id=b.id
-          AND a.ledger_revision<=:revision AND a.posted_at<=:asOf AND NOT EXISTS(
-            SELECT 1 FROM finance_ledger_event ae WHERE ae.invoice_id=b.id AND ae.kind='ADJUSTMENT'
-              AND ae.source_id=a.id AND ae.signed_amount=a.amount AND ae.actor_id=a.actor
-              AND ae.ledger_revision=a.ledger_revision AND ae.posted_at=a.posted_at)) AS adjustment_unposted,
+        COUNT(e.id) FILTER(WHERE e.kind='ADJUSTMENT' AND (
+          a.id IS NULL OR a.invoice_id<>b.id OR a.amount<>e.signed_amount
+          OR a.ledger_revision<>e.ledger_revision OR a.posted_at<>e.posted_at
+          OR a.actor<>e.actor_id)) AS adjustment_bad,
+        COALESCE(MAX(u.adjustment_unposted),0) AS adjustment_unposted,
         COUNT(e.id) FILTER(WHERE e.kind IN('RECEIPT','REVERSAL') AND NOT EXISTS(
           SELECT 1 FROM finance_payment_posting_action pa WHERE pa.id=e.source_id
             AND pa.ledger_revision=e.ledger_revision AND pa.posted_at=e.posted_at
@@ -68,7 +72,9 @@ final class PostedBalanceSql {
         COALESCE(MAX(l.line_count),0) AS line_count,COALESCE(MAX(l.line_amount),0) AS line_amount
       FROM base b LEFT JOIN finance_ledger_event e ON e.invoice_id=b.id
         AND e.ledger_revision<=:revision AND e.posted_at<=:asOf
+      LEFT JOIN finance_adjustment a ON e.kind='ADJUSTMENT' AND a.id=e.source_id
       LEFT JOIN lines l ON l.invoice_id=b.id
+      LEFT JOIN unposted_adjustments u ON u.invoice_id=b.id
       GROUP BY b.id,b.invoice_reference,b.student_account_id,b.billing_month,b.due_date,b.original_total,b.issued_ledger_revision
     ), checks AS (
       SELECT *,original_count=0 OR line_count=0 AS row_missing,
@@ -113,6 +119,19 @@ final class PostedBalanceSql {
         )
         SELECT h.committed_revision,t.*,/*CURSOR*/ AS cursor_valid,p.*
         FROM head h CROSS JOIN totals t LEFT JOIN page p ON TRUE
+        ORDER BY p.billing_month,p.student_account_id,p.id
+        """;
+  }
+
+  static String rowsQuery() {
+    return basis()
+        + """
+        , page AS (
+          SELECT * FROM filtered WHERE /*AFTER*/
+          ORDER BY billing_month,student_account_id,id LIMIT :limit
+        )
+        SELECT h.committed_revision,p.*
+        FROM head h LEFT JOIN page p ON TRUE
         ORDER BY p.billing_month,p.student_account_id,p.id
         """;
   }

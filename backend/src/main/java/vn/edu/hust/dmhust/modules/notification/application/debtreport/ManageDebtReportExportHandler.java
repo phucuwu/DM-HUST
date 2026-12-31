@@ -15,7 +15,6 @@ import vn.edu.hust.dmhust.modules.identity.contract.Operation;
 import vn.edu.hust.dmhust.modules.identity.contract.Permissions;
 import vn.edu.hust.dmhust.modules.identity.contract.RoleCode;
 import vn.edu.hust.dmhust.modules.notification.domain.CsvWriter;
-import vn.edu.hust.dmhust.modules.notification.domain.DebtReportLine;
 import vn.edu.hust.dmhust.modules.notification.domain.NotificationError;
 import vn.edu.hust.dmhust.platform.audit.AuditContext;
 import vn.edu.hust.dmhust.platform.audit.AuditEntry;
@@ -126,11 +125,12 @@ public class ManageDebtReportExportHandler {
 
   private static String csv(DebtReport report) {
     String reference = report.reference().toString();
-    List<List<String>> rows = new ArrayList<>(report.rows().size());
-    for (DebtReportLine line : report.rows()) {
-      var student = report.student(line.studentAccountId());
-      rows.add(
-          List.of(
+    return CsvWriter.write(
+        HEADER,
+        report.rows(),
+        line -> {
+          var student = report.student(line.studentAccountId());
+          return List.of(
               reference,
               line.invoiceRef(),
               line.studentAccountId().toString(),
@@ -143,9 +143,8 @@ public class ManageDebtReportExportHandler {
               line.adjustedCharges().toString(),
               line.netConfirmedReceipts().toString(),
               line.outstanding().toString(),
-              line.credit().toString()));
-    }
-    return CsvWriter.write(HEADER, rows);
+              line.credit().toString());
+        });
   }
 
   /** The exporter is the entry's actor; the values hold the reference, filters and counts only. */

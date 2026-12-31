@@ -23,6 +23,9 @@ class PostedBalanceReadRepositoryAdapterTest {
     assertThatIllegalArgumentException()
         .isThrownBy(
             () -> repo.read(future, BalanceFilter.all(), Optional.empty(), 1, Optional.empty()));
+    assertThatIllegalArgumentException()
+        .isThrownBy(() ->
+            repo.readRows(future, BalanceFilter.all(), Optional.empty(), 1, Optional.empty()));
     verifyNoInteractions(jdbc);
   }
 

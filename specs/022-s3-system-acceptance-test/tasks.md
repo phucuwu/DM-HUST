@@ -8,7 +8,7 @@
 
 **Format**: `- [ ] Txxx [P?] [USn?] [US-…][AC-…] description, path`. No BR applies (basis WBS/DECISION).
 
-**Progress (2026-12-30, branch `feat/s3-f22-system-tests`):** see [implementation-progress.md](implementation-progress.md). Ticked tasks are written and their own tests pass; BLOCKED stubs (T009 to T011, T014) and human or reference-machine steps stay open.
+**Progress (2026-12-31):** see [implementation-progress.md](implementation-progress.md). Ticked tasks are written and their own tests pass; the full `verify`, the release-candidate run and the human or reference-machine steps stay open.
 
 ## Phase 1: Setup
 
@@ -31,12 +31,12 @@
 
 - [x] T007 [US1] [US-S3-F22-001][AC-S3-F22-001-01] TC-001-01 and 001-02: J1.1 register, sign in, submit profile with evidence; J1.2 profile approval — expected results from the S1-F02/S1-F03/S2-F12 ACs cited in the catalogue, in `backend/src/test/java/vn/edu/hust/dmhust/system/RegistrationToPaymentJourneyIT.java`
 - [x] T008 [US1] [US-S3-F22-001][AC-S3-F22-001-01] TC-001-03 to 001-05: publish intake, submit application, approve, run ranking job, allocate, check in, in `RegistrationToPaymentJourneyIT.java`
-- [ ] T009 (partly, 2026-12-31: prepare and read through the routes, the incomplete case asserted; issue BLOCKED by OPEN-7) [US1] [US-S3-F22-001][AC-S3-F22-001-01] TC-001-06: readings and month-end prepare/issue through the S2-F15 billing-batch routes; BLOCKED via `JourneySupport` until those routes exist (OPEN-7), in `RegistrationToPaymentJourneyIT.java`
-- [ ] T010 [US1] [US-S3-F22-001][AC-S3-F22-001-01] TC-001-07 and 001-08: own invoice read, payment claim, receipt confirmation, posted balance 0 through S2-F16 routes; BLOCKED until merged (OPEN-2), in `RegistrationToPaymentJourneyIT.java`
-- [ ] T011 [US1] [US-S3-F22-001][AC-S3-F22-001-05] TC-001-23: expected-values table (tariff, rent, readings, nights, room share) computed by hand in the test source, compared with the issued invoice and the balance after receipt, in `RegistrationToPaymentJourneyIT.java`
+- [x] T009 [US1] [US-S3-F22-001][AC-S3-F22-001-01] TC-001-06: readings and month-end prepare/issue through the S2-F15 billing-batch routes; BLOCKED via `JourneySupport` if a route is missing (OPEN-7, closed), in `RegistrationToPaymentJourneyIT.java`
+- [x] T010 [US1] [US-S3-F22-001][AC-S3-F22-001-01] TC-001-07 and 001-08: own invoice read, payment claim, receipt confirmation, posted balance 0 through S2-F16 routes (OPEN-2, closed), in `RegistrationToPaymentJourneyIT.java`
+- [x] T011 [US1] [US-S3-F22-001][AC-S3-F22-001-05] TC-001-23: expected-values table (tariff, rent, readings, nights, room share) computed by hand in the test source, compared with the issued invoice and the balance after receipt, in `RegistrationToPaymentJourneyIT.java`
 - [x] T012 [US1] [US-S3-F22-001][AC-S3-F22-001-03] TC-001-21: after the feed job, S has exactly one notice per in-scope outcome of the steps that ran; T has none, in `RegistrationToPaymentJourneyIT.java`
 - [x] T013 [US1] [US-S3-F22-001][AC-S3-F22-001-04] TC-001-22: T requests S's profile, application, assignment, invoice, claim and notices by ID after each step that ran; each refused as the owning feature defines, no content, S unchanged, in `RegistrationToPaymentJourneyIT.java`
-- [ ] T014 [P] [US1] [US-S3-F22-001][AC-S3-F22-001-02] TC-001-11 to 001-13: J2 checkout releases capacity; clearance not cleared with positive debt and a pending claim; cleared after receipt; billing and payment steps BLOCKED per OPEN-2/OPEN-7, in `backend/src/test/java/vn/edu/hust/dmhust/system/DepartureClearanceJourneyIT.java`
+- [x] T014 [P] [US1] [US-S3-F22-001][AC-S3-F22-001-02] TC-001-11 to 001-13: J2 checkout releases capacity; clearance not cleared with positive debt and a pending claim; cleared after receipt, in `backend/src/test/java/vn/edu/hust/dmhust/system/DepartureClearanceJourneyIT.java`
 - [x] T015 [P] [US1] [US-S3-F22-001][AC-S3-F22-001-06] TC-001-24: two approved, ranked applications, one free bed, concurrent allocation through the API using `Race`; exactly one assignment, capacity never exceeded, in `backend/src/test/java/vn/edu/hust/dmhust/system/LastBedRaceIT.java`
 - [ ] T016 [US1] Run `./mvnw spotless:apply` and the full `./mvnw verify` (Docker); record the outcome of each TC as PASS / FAIL / BLOCKED in `specs/022-s3-system-acceptance-test/implementation-progress.md`; add the new IT paths to any conformance exclusion only if a test requires it (none expected: no new routes)
 
@@ -87,7 +87,7 @@
 ## Dependencies
 
 - Phase 1 → Phase 2 → US-001. US-002's helper (T017 to T019) depends only on Phase 1; its release-candidate run (T020) needs US-001's tests in CI. US-003 depends only on Phase 1. US-004 needs the release candidate and S3-F23's environment.
-- External: T009 and dependants need the S2-F15 billing-batch routes (OPEN-7); T010, T014's payment steps and the invoice weights of T025 need S2-F16 (OPEN-2). T034/T035 need `chore/s3-kickoff` merged.
+- External: the S2-F15 billing routes (OPEN-7) and S2-F16 (OPEN-2) are on `main` since 2026-12-31. T034/T035 need `chore/s3-kickoff` merged.
 - Human: T029 (A runs), T032 and T033 (participants, signer, A).
 
 ## Parallel opportunities

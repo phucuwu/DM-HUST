@@ -31,6 +31,7 @@ public class AssignmentOutcomeWriteRepositoryAdapter implements AssignmentOutcom
   }
 
   // TRACE: US-S2-F14-001 AC-S2-F14-001-01
+  // TRACE: US-S2-F14-009 AC-S2-F14-009-04
   @Override
   public void create(AssignmentOutcome outcome) {
     long sequence = Objects.requireNonNull(jdbc.queryForObject(NEXT, Long.class), "sequence");

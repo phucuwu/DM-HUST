@@ -1,6 +1,12 @@
 package vn.edu.hust.dmhust.modules.notification.application.notice;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 
 import java.sql.Timestamp;
 import java.time.Instant;
@@ -9,12 +15,53 @@ import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.ListableBeanFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.support.DefaultListableBeanFactory;
+import vn.edu.hust.dmhust.modules.notification.contract.ApplicationOutcomeFeed;
 import vn.edu.hust.dmhust.modules.notification.support.FakeOutcomeFeed;
 import vn.edu.hust.dmhust.modules.notification.support.NotificationIT;
 import vn.edu.hust.dmhust.modules.notification.support.NotificationTestConfig;
+import vn.edu.hust.dmhust.platform.scheduling.SingleRunJobs;
 
 /** S2-F17 T011, quickstart wave 1 scenarios 1, 3 and 4. Recipients are synthetic ids. */
 class NoticeCreationIT extends NotificationIT {
+
+  @Test
+  @Tag("AC-S2-F17-001-01")
+  void missingFeedsSkipLocksUntilRegistered() {
+    var beans = new DefaultListableBeanFactory();
+    var locks = mock(SingleRunJobs.class);
+    var jobs = new NoticeFeedJobs(notices, locks, beans, false);
+    jobs.pollApplications();
+    jobs.pollResidency();
+    verifyNoInteractions(locks);
+
+    beans.registerSingleton(
+        "applications", (ApplicationOutcomeFeed) NotificationTestConfig.APPLICATIONS::readAfter);
+    jobs.pollApplications();
+    jobs.pollResidency();
+    verify(locks).runOnce(eq("notification.poll.APPLICATION"), any(Runnable.class));
+    verifyNoMoreInteractions(locks);
+  }
+
+  @Test
+  @Tag("AC-S2-F17-001-01")
+  void scheduledFeedsDrainFullBatchesAndDeliverBothSources(
+      @Autowired ListableBeanFactory beans, @Autowired SingleRunJobs locks) {
+    var jobs = new NoticeFeedJobs(notices, locks, beans, false);
+    UUID owner = UUID.randomUUID();
+    for (int i = 0; i < ManageNoticeHandler.BATCH; i++) {
+      NotificationTestConfig.APPLICATIONS.publish(
+          "APPLICATION_WITHDRAWN", owner, "APPLICATION", "APP-" + i);
+    }
+    NotificationTestConfig.APPLICATIONS.publish(
+        "APPLICATION_APPROVED", owner, "APPLICATION", "APP-LAST");
+    NotificationTestConfig.RESIDENCY.publish("ROOM_ALLOCATED", owner, "ASSIGNMENT", "ASG-FIRST");
+    jobs.pollApplications();
+    jobs.pollResidency();
+    assertThat(noticesOf(owner)).isEqualTo(2);
+  }
 
   @Test
   @Tag("AC-S2-F17-001-01")

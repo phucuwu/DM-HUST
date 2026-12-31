@@ -13,6 +13,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.ObjectProvider;
@@ -63,7 +64,7 @@ class ManageSessionHandlerTest {
     when(read.refreshOwner(any()))
         .thenReturn(Optional.of(new RefreshOwnerRow(sessionId, accountId)));
     when(read.peekSession(sessionId, accountId, NOW))
-        .thenReturn(Optional.of(new SessionAccount("STAFF", false)))
+        .thenReturn(Optional.of(new SessionAccount("STAFF", false, Set.of())))
         .thenReturn(Optional.empty());
     when(write.rotateRefreshToken(any(), any(), eq(NOW))).thenReturn(Optional.empty());
 
@@ -90,7 +91,7 @@ class ManageSessionHandlerTest {
     when(read.refreshOwner(any()))
         .thenReturn(Optional.of(new RefreshOwnerRow(sessionId, accountId)));
     when(read.peekSession(sessionId, accountId, NOW))
-        .thenReturn(Optional.of(new SessionAccount("STAFF", false)));
+        .thenReturn(Optional.of(new SessionAccount("STAFF", false, Set.of())));
     when(write.rotateRefreshToken(any(), any(), eq(NOW))).thenReturn(Optional.empty());
     when(write.revokeSession(sessionId, ManageSessionHandler.REUSE, NOW)).thenReturn(1);
 

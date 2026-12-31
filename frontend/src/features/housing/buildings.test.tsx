@@ -76,6 +76,16 @@ describe('US-S1-F09-002 manage buildings', () => {
     expect(box.body).toEqual({ version: 1, floorCount: 2 })
   })
 
+  it('AC-S1-F09-002-02 displays the saved address without another read', async () => {
+    const user = await openBuilding(BUILDING_B6)
+    const read = capture('GET', /^\/api\/buildings\//)
+    await user.click(screen.getByRole('button', { name: 'Sửa' }))
+    await user.type(screen.getByLabelText('Địa chỉ'), ' (cổng 2)')
+    await user.click(screen.getByRole('button', { name: 'Lưu' }))
+    expect(await screen.findByText(/cổng 2/)).toBeInTheDocument()
+    expect(read.url).toBeUndefined()
+  })
+
   it('AC-S1-F09-002-02 reloads on a version conflict', async () => {
     server.use(
       http.patch('/api/buildings/:id', () =>
@@ -98,19 +108,27 @@ describe('US-S1-F09-002 manage buildings', () => {
 
   it('AC-S1-F09-002-03 reactivates an Inactive building', async () => {
     const user = await openBuilding(BUILDING_D9)
+    const read = capture('GET', /^\/api\/buildings\//)
     await user.click(screen.getByRole('button', { name: 'Kích hoạt lại' }))
     await user.click(within(dialog()).getByRole('button', { name: 'Kích hoạt lại' }))
     expect(await screen.findByText('Đã kích hoạt lại.')).toBeInTheDocument()
+    expect(read.url).toBeUndefined()
   })
 
   it('AC-S1-F09-002-04 deletes a building that never had a room, after confirmation', async () => {
+    const statuses: Array<{ method: string; path: string; status: number }> = []
+    server.events.on('response:mocked', ({ request: req, response }) => {
+      statuses.push({ method: req.method, path: new URL(req.url).pathname, status: response.status })
+    })
     const user = await openBuilding(BUILDING_D9)
+    statuses.length = 0
     await user.click(screen.getByRole('button', { name: 'Xóa' }))
     expect(within(dialog()).getByText('Không thể hoàn tác. Chỉ xóa được tòa chưa từng có phòng.')).toBeInTheDocument()
     await user.click(within(dialog()).getByRole('button', { name: 'Xóa' }))
     expect(await screen.findByText('Đã xóa tòa nhà.')).toBeInTheDocument()
     await screen.findByRole('link', { name: 'B5' })
     expect(screen.queryByRole('link', { name: 'D9' })).not.toBeInTheDocument()
+    expect(statuses.filter((s) => s.method === 'GET' && s.path === `/api/buildings/${BUILDING_D9}`)).toHaveLength(0)
   })
 
   it('AC-S1-F09-002-04 explains why a building that had rooms cannot be deleted', async () => {

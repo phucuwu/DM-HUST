@@ -33,6 +33,8 @@ What CI runs, from the folder shown:
 | `backend/` | `./mvnw verify` (adds integration tests and SpotBugs) | about 7 min | Docker |
 | root | `python3 tools/traceability/traceability/trace.py validate --source-prefix backend/docs/ --strict` | a few s | |
 
+After changing `docs/traceability/registry.json` (an AC status, a story or an AC), regenerate SRS version 3 with `python tools/docs/srs.py` from the root and commit it: `SrsV3ConsistencyTest` (part of `./mvnw test`) fails while `docs/srs/srs-v3.md` shows an old status. After a schema change, regenerate ERD version 3 as described in [`docs/design/erd-v3.md`](docs/design/erd-v3.md#regenerating). After an HTTP change, refresh `docs/api/openapi.json` (see [`docs/technical/README.md`](docs/technical/README.md#reference-documents-wbs-303)). The API test-coverage report is `python tools/docs/api_coverage.py` after `./mvnw verify`.
+
 Faster loops for one test or one file are in [`backend/AGENTS.md`](backend/AGENTS.md) and [`frontend/AGENTS.md`](frontend/AGENTS.md).
 
 ## Contributing

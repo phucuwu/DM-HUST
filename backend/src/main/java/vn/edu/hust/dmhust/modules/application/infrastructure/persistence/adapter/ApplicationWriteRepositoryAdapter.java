@@ -4,7 +4,6 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
@@ -13,8 +12,6 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.jdbc.core.JdbcOperations;
 import org.springframework.stereotype.Repository;
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.json.JsonMapper;
 import vn.edu.hust.dmhust.modules.application.domain.Appeal;
 import vn.edu.hust.dmhust.modules.application.domain.AppealFile;
 import vn.edu.hust.dmhust.modules.application.domain.AppealStatus;
@@ -22,7 +19,6 @@ import vn.edu.hust.dmhust.modules.application.domain.Application;
 import vn.edu.hust.dmhust.modules.application.domain.ApplicationDetails;
 import vn.edu.hust.dmhust.modules.application.domain.ApplicationOutcome;
 import vn.edu.hust.dmhust.modules.application.domain.ApplicationStatus;
-import vn.edu.hust.dmhust.modules.application.domain.EvidenceRef;
 import vn.edu.hust.dmhust.modules.application.domain.ReviewDecision;
 import vn.edu.hust.dmhust.modules.application.domain.ReviewResult;
 import vn.edu.hust.dmhust.modules.application.domain.StayRange;
@@ -42,7 +38,7 @@ public class ApplicationWriteRepositoryAdapter implements ApplicationWriteReposi
           .map(c -> "a." + c.strip())
           .collect(Collectors.joining(", "));
 
-  private static final String REVIEW_COLUMNS =
+  static final String REVIEW_COLUMNS =
       "id, application_id, application_revision, decision, reason, disability_point,"
           + " hardship_point, evidence_refs, via_appeal_id, decided_by, decided_at,"
           + " appeal_open_until";
@@ -51,17 +47,17 @@ public class ApplicationWriteRepositoryAdapter implements ApplicationWriteReposi
       "id, application_id, rejection_review_id, reason, filed_at, status, decision_note,"
           + " decided_by, decided_at";
 
-  private static final JsonMapper JSON = JsonMapper.builder().build();
-
   /** Statuses that count as active, with {@code allocated_at IS NULL} for Approved (002-05). */
   static final String ACTIVE =
       "(a.status IN ('SUBMITTED', 'UNDER_REVIEW')"
           + " OR (a.status = 'APPROVED' AND a.allocated_at IS NULL))";
 
   private final JdbcOperations jdbc;
+  private final ApplicationBatchWriter batches;
 
   public ApplicationWriteRepositoryAdapter(JdbcOperations jdbc) {
     this.jdbc = jdbc;
+    this.batches = new ApplicationBatchWriter(jdbc);
   }
 
   @Override
@@ -189,6 +185,18 @@ public class ApplicationWriteRepositoryAdapter implements ApplicationWriteReposi
     }
   }
 
+  // TRACE: US-S2-F13-005 AC-S2-F13-005-08
+  @Override
+  public void saveRejectedBatch(List<Application> applications) {
+    batches.saveRejected(applications);
+  }
+
+  // TRACE: US-S2-F13-005 AC-S2-F13-005-08
+  @Override
+  public void createReviewsBatch(List<ReviewDecision> reviews) {
+    batches.createReviews(reviews);
+  }
+
   @Override
   public Optional<Instant> reviewDeadline(UUID intakeId) {
     return intakeInstant("SELECT review_deadline FROM intake WHERE id = ?", intakeId);
@@ -228,7 +236,7 @@ public class ApplicationWriteRepositoryAdapter implements ApplicationWriteReposi
         r.reason(),
         r.disabilityPoint(),
         r.hardshipPoint(),
-        refsJson(r.evidenceRefs()),
+        EvidenceRefsJson.write(r.evidenceRefs()),
         r.viaAppealId(),
         r.decidedBy(),
         ts(r.decidedAt()),
@@ -375,26 +383,6 @@ public class ApplicationWriteRepositoryAdapter implements ApplicationWriteReposi
         limit);
   }
 
-  private static String refsJson(List<EvidenceRef> refs) {
-    var array = JSON.createArrayNode();
-    for (EvidenceRef ref : refs) {
-      array.addObject().put("fileId", ref.fileId().toString()).put("version", ref.version());
-    }
-    return JSON.writeValueAsString(array);
-  }
-
-  private static List<EvidenceRef> refs(String json) {
-    List<EvidenceRef> refs = new ArrayList<>();
-    if (json != null) {
-      for (JsonNode node : JSON.readTree(json)) {
-        refs.add(
-            new EvidenceRef(
-                UUID.fromString(node.get("fileId").asString()), node.get("version").asInt()));
-      }
-    }
-    return refs;
-  }
-
   static ReviewDecision review(ResultSet rs) throws SQLException {
     return new ReviewDecision(
         rs.getObject("id", UUID.class),
@@ -404,7 +392,7 @@ public class ApplicationWriteRepositoryAdapter implements ApplicationWriteReposi
         rs.getString("reason"),
         rs.getInt("disability_point"),
         rs.getInt("hardship_point"),
-        refs(rs.getString("evidence_refs")),
+        EvidenceRefsJson.read(rs.getString("evidence_refs")),
         rs.getObject("via_appeal_id", UUID.class),
         rs.getObject("decided_by", UUID.class),
         instant(rs, "decided_at"),

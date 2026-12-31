@@ -1,5 +1,9 @@
 <!--
 Sync Impact Report
+- 2.4.1 (PATCH, draft), 2026-12-30: scope paragraph lets root `docs/` hold the WBS 3.03 project
+  documentation beside traceability. Basis: S3-F21 Q-2 option A, answered by A
+  (`backend/docs/reviews/sprint3/02-approval-record-s3.md`). Drafted by an AI agent; ratification by
+  the repository owner at PR review.
 - 2.4.0 (MINOR), 2026-12-06: §V adds the `notification` tier (2.08) as the last tier; a 2.08
   transaction takes no lock of another module. Basis: S2-F17 plan gap G-2. Drafted by an AI agent at
   the S2-F17 owner's request; agreed by the repository owner on 2026-12-06
@@ -24,7 +28,8 @@ Sync Impact Report
 
 This constitution governs the backend in `backend/`, the frontend in `frontend/` (Principle X) and
 the traceability assets in `docs/traceability/` and `tools/traceability/`. Original BA sources live under `backend/docs/`; repository-root `docs/`
-holds traceability only (layout TRC-LAYOUT option B).
+holds traceability (layout TRC-LAYOUT option B) and, from 2.4.1, the project documentation of WBS 3.03
+(`docs/api/`, `docs/design/`, `docs/srs/`, `docs/guides/`, `docs/technical/`). Those documents are not BA sources.
 
 Every rule carries a provenance label (defined in §Source Authority and Provenance Labels).
 `[ENG]` marks an engineering policy: binding on contributors through this constitution, but **not**
@@ -528,4 +533,4 @@ are filled by `01-diagram-audit.md` §5 and §11, and by `01-ba-decisions.md`.
   `docs/traceability/TRACEABILITY_CONTRACT.md` and, for the frontend, `frontend/README.md`.
   Where they conflict with this file, raise an amendment rather than choosing silently.
 
-**Version**: 2.4.0 (the `notification` lock tier, agreed by the repository owner on 2026-12-06: `backend/docs/reviews/sprint2/13-approval-record-s2-f17.md` O-1) on top of 2.3.0 (Sprint 2 lock order, approved by the repository owner on 2026-12-06: `backend/docs/reviews/sprint2/07-approval-record-s2-f12.md` O-1) on top of 2.2.0 draft (source reconciliation dated 2026-12-02, still pending owner ratification). **Prior ratified version**: 2.1.1 (Principle IV ratified by the owner 2026-11-26); 2.1.0 (approved by the PO 2026-11-24: `backend/docs/reviews/sprint1/14-approval-record.md` FE-07; 2.0.1 approved 2026-11-21: `05-approval-record.md` items 1 and 2) | **Ratified**: 2026-11-21 | **Last ratified amendment**: 2026-11-26
+**Version**: 2.4.1 draft (root `docs/` also holds the WBS 3.03 documentation; S3-F21 Q-2, record S3-02; pending owner ratification) on top of 2.4.0 (the `notification` lock tier, agreed by the repository owner on 2026-12-06: `backend/docs/reviews/sprint2/13-approval-record-s2-f17.md` O-1) on top of 2.3.0 (Sprint 2 lock order, approved by the repository owner on 2026-12-06: `backend/docs/reviews/sprint2/07-approval-record-s2-f12.md` O-1) on top of 2.2.0 draft (source reconciliation dated 2026-12-02, still pending owner ratification). **Prior ratified version**: 2.1.1 (Principle IV ratified by the owner 2026-11-26); 2.1.0 (approved by the PO 2026-11-24: `backend/docs/reviews/sprint1/14-approval-record.md` FE-07; 2.0.1 approved 2026-11-21: `05-approval-record.md` items 1 and 2) | **Ratified**: 2026-11-21 | **Last ratified amendment**: 2026-11-26

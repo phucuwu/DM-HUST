@@ -60,17 +60,31 @@ public class InvoiceSnapshotReadRepositoryAdapter implements InvoiceSnapshotRead
           case ID_ASC -> "p.id ASC";
           case ID_DESC -> "p.id DESC";
         };
-    var sql =
-        PostedBalanceSql.basis()
-                .replace("/*SCOPE*/", scope.isEmpty() ? "TRUE" : String.join(" AND ", scope))
-            + """
+    var pageCte =
+        sort == Sort.ID_ASC || sort == Sort.ID_DESC
+            ? """
+            , paged AS (
+              SELECT p.* FROM filtered p ORDER BY
+            """
+                + order
+                + """
+                 LIMIT :limit OFFSET :offset
+                ), invoice_page AS (
+                  SELECT p.*,i.issued_at,i.basis_revision FROM paged p JOIN finance_invoice i ON i.id=p.id
+                )
+                """
+            : """
             , selected AS (
               SELECT f.*,i.issued_at,i.basis_revision FROM filtered f JOIN finance_invoice i ON i.id=f.id
             ), invoice_page AS (
               SELECT p.* FROM selected p ORDER BY
             """
-            + order
-            + " LIMIT :limit OFFSET :offset) "
+                + order
+                + " LIMIT :limit OFFSET :offset) ";
+    var sql =
+        PostedBalanceSql.basis()
+                .replace("/*SCOPE*/", scope.isEmpty() ? "TRUE" : String.join(" AND ", scope))
+            + pageCte
             + """
             SELECT h.committed_revision,t.invoice_count,t.producer_complete,x.broken,p.*,
               l.id AS line_id,l.room_id,l.room_type_id,l.service_month,l.kind,l.nights,l.month_days,
