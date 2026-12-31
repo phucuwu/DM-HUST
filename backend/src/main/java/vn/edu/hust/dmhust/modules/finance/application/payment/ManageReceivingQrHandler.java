@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.ObjectMapper;
+import vn.edu.hust.dmhust.modules.finance.application.audit.FinanceAudit;
 import vn.edu.hust.dmhust.modules.finance.application.authorization.FinanceActorGuard;
 import vn.edu.hust.dmhust.modules.finance.domain.FinanceRequest;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.ReceivingQrWriteRepository;
@@ -103,12 +104,13 @@ public final class ManageReceivingQrHandler {
                   "RECEIVING_QR_CONFLICT", "A QR is already associated with this version.");
             audit.record(
                 AuditEntry.byUser(
-                    actor,
-                    "RECEIVING_QR_ATTACHED",
-                    "FINANCE_RECEIVING_INSTRUCTIONS",
-                    versionId.toString(),
-                    Map.of(),
-                    Map.of("versionId", versionId)));
+                        actor,
+                        "RECEIVING_QR_ATTACHED",
+                        "FINANCE_RECEIVING_INSTRUCTIONS",
+                        versionId.toString(),
+                        Map.of(),
+                        Map.of("versionId", versionId))
+                    .withContext(FinanceAudit.STAFF_CONTEXT));
             var saved = new Attachment(versionId, at, "image/png");
             requests.complete(request, writer.writeValueAsString(saved));
             return saved;

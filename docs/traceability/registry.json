@@ -22763,7 +22763,8 @@
         }
       ],
       "blocked_by": [],
-      "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria"
+      "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria",
+      "notes": "The billing behaviour is proven: each month is billed at its own room type and rent, also when billed after a later price or type change; existing paid and unpaid charges stay identical and the latest billed month is protected (PostedBalanceConsumersIT, HousingObligationGuardIT, GeneratedObligationGuardIT). Open: BR-RT-17 and BR-RM-54 (one pending rent change per type, one pending reassignment per room) have no code. They belong to the scheduling commands of S1-F04 story 009, which is deferred, so no route can create a pending change. The test writes the future price and type rows directly."
     },
     {
       "id": "AC-S2-F15-004-06",
@@ -23168,7 +23169,7 @@
       "title": "Original due date and immediate overdue debit",
       "kind": "boundary",
       "given_when_then": "Given the original due date ended in Vietnam time, When a debit adjustment creates positive outstanding, Then retain that due date and show the positive amount overdue immediately; no new payment period is granted.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "DECISION",
       "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
       "br_ids": [],
@@ -23190,7 +23191,8 @@
         }
       ],
       "blocked_by": [],
-      "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria"
+      "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria",
+      "notes": "PostedBalanceConsumersIT: a debit adjustment on a paid invoice past its due date is overdue at once, with the original due date."
     },
     {
       "id": "AC-S2-F15-007-04",
@@ -23198,7 +23200,7 @@
       "title": "Credit stays on source invoice",
       "kind": "positive",
       "given_when_then": "Given confirmed receipts exceed charges after a downward adjustment, When recalculating, Then report invoice credit separately without offsetting another invoice, transferring credit, refunding or writing off genuine debt.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "DECISION",
       "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
       "br_ids": [],
@@ -23216,7 +23218,8 @@
         }
       ],
       "blocked_by": [],
-      "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria"
+      "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria",
+      "notes": "PostedBalanceConsumersIT: the credit is shown separately and no other invoice changes."
     },
     {
       "id": "AC-S2-F15-007-05",
@@ -23251,7 +23254,7 @@
       "title": "Net verified postings only",
       "kind": "positive",
       "given_when_then": "Given original charges, debit/credit adjustments and net confirmed receipt postings with authorized reversals, When calculating an invoice, Then adjusted charges are original charges plus net adjustments and balance is adjusted charges minus net confirmed receipts; Pending/rejected/withdrawn claims have no financial effect.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "BR",
       "basis_reason": "Existing source BRs constrain this scenario; BSP decisions refine Sprint 2 behavior.",
       "br_ids": [
@@ -23279,7 +23282,8 @@
         }
       ],
       "blocked_by": [],
-      "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria"
+      "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria",
+      "notes": "PostedBalanceConsumersIT: original plus net adjustments minus net confirmed receipts, with a corrected posting; pending, rejected and withdrawn claims have no effect."
     },
     {
       "id": "AC-S2-F15-008-02",
@@ -23374,7 +23378,7 @@
       "title": "Payment and report consumers reconcile",
       "kind": "positive",
       "given_when_then": "Given the same authorized records and reference, When payment, report/export and clearance consumers obtain balances, Then original/adjusted charges, net receipts, outstanding, credit and due interpretation agree with the finance query; consumers do not invent an independent balance basis.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "DECISION",
       "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
       "br_ids": [],
@@ -23397,7 +23401,8 @@
         }
       ],
       "blocked_by": [],
-      "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria"
+      "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria",
+      "notes": "PostedBalanceConsumersIT: the student and Finance invoice views, the debt report, its CSV and the clearance agree with PostedBalanceQuery at every step."
     },
     {
       "id": "AC-S2-F15-009-01",
@@ -23405,7 +23410,7 @@
       "title": "All positive posted debt including not-yet-due",
       "kind": "positive",
       "given_when_then": "Given positive dormitory invoice balances after departure, including amounts still within due date, When D requests clearance information, Then evaluate total positive posted outstanding across all student invoices using the authoritative finance basis and return a debt-present/completeness/reference projection to D without monetary amounts; Pending claims and other-invoice credits do not clear it.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "DECISION",
       "basis_reason": "Recorded process/decision or cited engineering policy supplies this behavior without inventing a BR.",
       "br_ids": [],
@@ -23428,7 +23433,7 @@
         }
       ],
       "blocked_by": [],
-      "notes": "P07 explicit refinement of unaccepted blocked draft for D BA-9 / C-2..C-4 at pinned upstream source, recorded in upstream-reconciliation.md. Core positive-debt calculation unchanged; D transport is boolean/categories/reference, not amounts. No ready/approval_ref or historical approved AC supersession claimed.",
+      "notes": "P07 explicit refinement of unaccepted blocked draft for D BA-9 / C-2..C-4 at pinned upstream source, recorded in upstream-reconciliation.md. Core positive-debt calculation unchanged; D transport is boolean/categories/reference, not amounts. No ready/approval_ref or historical approved AC supersession claimed. Evidence (2026-12-31): PostedBalanceConsumersIT, RealReadinessClearanceIT#debtNotYetDueBlocksAndACreditOnAnotherInvoiceDoesNotClearIt.",
       "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria"
     },
     {
@@ -24638,7 +24643,7 @@
       "story_id": "US-S2-F17-002",
       "kind": "security",
       "given_when_then": "Given a notice whose link points to a record, when the student opens the link, then DMS checks again that the account is Active and that the student may see that record now. If not, the student gets a generic result that discloses no detail of the record, and the notice itself is unchanged.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
@@ -24653,7 +24658,7 @@
           "locator": "| A student opens another student's record through a notice link. |"
         }
       ],
-      "notes": "Proven for INVOICE, PAYMENT_ACTION and PAYMENT_CLAIM: another student gets the same 404 as for a missing record, a deactivated account gets 401 on the notice and on the record, and the stored notice does not change (ReceiptVerificationIT#financeLinksRecheckTheOwnerAndTheAccountAndLeaveTheNoticeUnchanged). B's /api/me/applications and D's /api/me/room-assignments and cancellation-request endpoints recheck their own records (research R-04). Open: (1) ADJUSTMENT has no student endpoint that takes the adjustment id, so the student's access to that record is not rechecked; the adjustment is only listed inside the student's own invoice. (2) RESIDENCY_EVENT (record 34) has none either: the frontend opens the student's own room page, whose list /api/me/room-assignments is limited to the signed-in student, but nothing checks the event the notice names."
+      "notes": "Every link target has a student endpoint that rechecks the record's owner and the account: another student gets the same 404 as for a missing record, a deactivated account gets 401, and the stored notice does not change. INVOICE, PAYMENT_ACTION, PAYMENT_CLAIM: ReceiptVerificationIT. ADJUSTMENT: GET /api/me/adjustments/{adjustmentId}/invoice (PaymentOwnerIT). RESIDENCY_EVENT (record 34): GET /api/me/residency-events/{eventId}/room-assignment (ResidencyAuditHistoryIT). B's applications and D's assignments and cancellation requests recheck their own records (research R-04)."
     },
     {
       "id": "AC-S2-F17-010-01",
@@ -24792,12 +24797,12 @@
       "story_id": "US-S2-F17-008",
       "kind": "negative",
       "given_when_then": "Given a record whose expected history entry is unavailable, when its history is reviewed, then the review marks the gap instead of showing an apparently complete history.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "DECISION",
       "br_ids": [],
       "approval_ref": "backend/docs/reviews/sprint2/12-approval-record-s2-f17.md#po-1-accepted-acceptance-criteria",
       "design_findings": [],
-      "notes": "Proposal P-08 (T043), catalog contracts/audit-event-catalog.md, delegated by record 22 X-6. Declared: B's three kinds, C's four, and D's four; a move's notice links to its RESIDENCY_EVENT, the target of D's ROOM_TRANSFERRED entry (record 34 (backend/docs/reviews/sprint2/34-approval-record-s2-f17.md), G-5). Real entries leave no gap and a missing one is marked (AccommodationOutcomeFeedIT, AuditHistoryIT). Open: PAYMENT_CLAIM_REJECTED. Its producer is on main and writes an entry on PAYMENT_CLAIM / claim id, but (1) ManagePaymentClaimRejectionHandler records it without the FINANCE domain, so the Finance history of the claim is empty, and (2) AuditDeclarations does not declare the kind, so no gap is marked. The history of a rejected claim therefore looks complete when it is not. Both need a code change.",
+      "notes": "Proposal P-08 (T043), catalog contracts/audit-event-catalog.md, delegated by record 22 X-6. Every producer outcome kind is declared; a move's notice links to its RESIDENCY_EVENT (record 34 (backend/docs/reviews/sprint2/34-approval-record-s2-f17.md), G-5). Real entries leave no gap and a missing one is marked (AccommodationOutcomeFeedIT, AuditHistoryIT, ReceiptVerificationIT). Payment entries written before 2026-12-31 carry no FINANCE domain, so an earlier rejection shows a gap.",
       "source_refs": [
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_S2_Notifications_Debt_Reports_Business_Process_Specification_v0.1.md",
@@ -48346,6 +48351,51 @@
         "AC-S3-F19-003-06"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-906",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/StudentAdjustmentController.java",
+      "symbol": "StudentAdjustmentController#readMyAdjustmentInvoice",
+      "ac_ids": [
+        "AC-S2-F17-002-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-907",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadPaymentHistoryHandler.java",
+      "symbol": "ReadPaymentHistoryHandler#readAdjustmentInvoice",
+      "ac_ids": [
+        "AC-S2-F17-002-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-908",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/api/MeResidencyEventController.java",
+      "symbol": "MeResidencyEventController#read",
+      "ac_ids": [
+        "AC-S2-F17-002-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F17-909",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/roomassignment/ReadRoomAssignmentHandler.java",
+      "symbol": "ReadRoomAssignmentHandler#readOwnByEvent",
+      "ac_ids": [
+        "AC-S2-F17-002-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "CODE-S2-F15-007-990",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/domain/DebtReportLine.java",
+      "symbol": "DebtReportLine#overdueOn",
+      "ac_ids": [
+        "AC-S2-F15-007-03"
+      ],
+      "br_ids": []
     }
   ],
   "test_links": [
@@ -70033,6 +70083,79 @@
         "AC-S2-F17-002-04"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-002-902",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/payment/PaymentOwnerIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.payment.PaymentOwnerIT",
+      "method": "anAdjustmentLinkLeadsOnlyItsOwnerToTheInvoice",
+      "ac_ids": [
+        "AC-S2-F17-002-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-002-903",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/accommodation/api/ResidencyAuditHistoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.accommodation.api.ResidencyAuditHistoryIT",
+      "method": "theLinkOfAMoveShowsOnlyTheStudentsOwnAssignment",
+      "ac_ids": [
+        "AC-S2-F17-002-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-903",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/payment/ReceiptVerificationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.payment.ReceiptVerificationIT",
+      "method": "paymentCommandsAppearInTheFinanceHistoryWithoutAGap",
+      "ac_ids": [
+        "AC-S2-F17-008-01",
+        "AC-S2-F17-008-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-008-904",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/AuditHistoryIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.api.AuditHistoryIT",
+      "method": "aRejectedClaimIsAGapUntilItsEntryExists",
+      "ac_ids": [
+        "AC-S2-F17-008-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-008-991",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/system/PostedBalanceConsumersIT.java",
+      "class_name": "vn.edu.hust.dmhust.system.PostedBalanceConsumersIT",
+      "method": "everyConsumerFollowsThePostedBalanceThroughClaimsCorrectionsAndDeparture",
+      "ac_ids": [
+        "AC-S2-F15-007-03",
+        "AC-S2-F15-007-04",
+        "AC-S2-F15-008-01",
+        "AC-S2-F15-008-05",
+        "AC-S2-F15-009-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F15-004-992",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/system/PostedBalanceConsumersIT.java",
+      "class_name": "vn.edu.hust.dmhust.system.PostedBalanceConsumersIT",
+      "method": "eachMonthKeepsItsOwnTypeAndRentAndTheLatestBilledMonthIsProtected",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-03",
+        "BR-RT-04",
+        "BR-RT-05",
+        "BR-RT-14",
+        "BR-RT-16",
+        "BR-RT-32",
+        "BR-RM-55"
+      ]
     }
   ],
   "db_links": [

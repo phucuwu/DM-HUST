@@ -342,9 +342,9 @@ class AuditHistoryIT extends NotificationIT {
   }
 
   /**
-   * No producer writes a rejected payment claim, and a kind outside the producers' (here a reminder
-   * kind on a RESIDENCY notice) has no declared event type (audit-event catalog §3, §4), so P-08
-   * has nothing to compare and marks no gap for them.
+   * A kind outside the producers' (here a reminder kind on a RESIDENCY notice) has no declared
+   * event type (audit-event catalog §3, §4), so P-08 has nothing to compare and marks no gap for
+   * it.
    */
   @Test
   @Tag("AC-S2-F17-008-06")
@@ -355,7 +355,7 @@ class AuditHistoryIT extends NotificationIT {
     String assignment = UUID.randomUUID().toString();
     String invoice = UUID.randomUUID().toString();
     notice(student, "RESIDENCY", "REMINDER_BEFORE_DUE", "ASSIGNMENT", assignment);
-    notice(student, "FINANCE", "PAYMENT_CLAIM_REJECTED", "INVOICE", invoice);
+    notice(student, "FINANCE", "REMINDER_BEFORE_DUE", "INVOICE", invoice);
     NotificationTestConfig.RESIDENCY_RECORDS_IN_SCOPE.add(
         staff.accountId() + ":ASSIGNMENT:" + assignment);
 
@@ -409,6 +409,26 @@ class AuditHistoryIT extends NotificationIT {
             data(search(finance, "FINANCE", "recordType=ADJUSTMENT&recordRef=" + adjustment))
                 .get("gaps"))
         .isEmpty();
+  }
+
+  /** A rejected claim without its FINANCE entry is a gap until the entry exists. */
+  @Test
+  @Tag("AC-S2-F17-008-06")
+  void aRejectedClaimIsAGapUntilItsEntryExists() throws Exception {
+    Session finance = fx.staff(RoleCode.FINANCE_STAFF);
+    Session student = fx.approved("gap-claim");
+    String claim = UUID.randomUUID().toString();
+    String query = "recordType=PAYMENT_CLAIM&recordRef=" + claim;
+    notice(student, "FINANCE", "PAYMENT_CLAIM_REJECTED", "PAYMENT_CLAIM", claim);
+
+    JsonNode missing = data(search(finance, "FINANCE", query));
+    assertThat(missing.get("gaps")).hasSize(1);
+    assertThat(missing.get("gaps").get(0).get("expectedEventTypes"))
+        .extracting(JsonNode::asText)
+        .containsExactly("PAYMENT_CLAIM_REJECTED");
+
+    rows.write("FINANCE", "PAYMENT_CLAIM_REJECTED", "PAYMENT_CLAIM", claim, Map.of(), null);
+    assertThat(data(search(finance, "FINANCE", query)).get("gaps")).isEmpty();
   }
 
   /**

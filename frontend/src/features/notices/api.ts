@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { request } from '../../api/client'
 import type { NoticeFailure, NoticeFailureRetry, NoticeInbox, NoticeTarget, NoticeTeam, NotificationPreference, Page } from '../../api/types'
+import { paths } from '../auth/permissions'
+import { noticeTarget, UUID } from './helpers'
 
 export const noticeKeys = {
   all: ['notices'] as const,
@@ -17,6 +19,28 @@ export function useNotices(page: number) {
 }
 
 export const openNotice = (id: string) => request<NoticeTarget>(`/api/me/notices/${id}/open`, { method: 'POST' })
+
+// The page of a notice's record. An adjustment, a payment action and a move first ask the backend for
+// the invoice or room they belong to, which rechecks the student's access.
+export async function findPage(target: NoticeTarget): Promise<string | null> {
+  if (!UUID.test(target.recordRef)) return noticeTarget(target)
+  switch (target.recordType) {
+    case 'ADJUSTMENT': {
+      const { invoiceId } = await request<{ invoiceId: string }>(`/api/me/adjustments/${target.recordRef}/invoice`)
+      return paths.myInvoice(invoiceId)
+    }
+    case 'PAYMENT_ACTION': {
+      const effects = await request<{ invoiceId: string; effect: 'CREDITED' | 'REVERSED' }[]>(`/api/me/payment-actions/${target.recordRef}/invoices`)
+      return paths.myInvoice((effects.find((e) => e.effect === 'CREDITED') ?? effects[0]).invoiceId)
+    }
+    case 'RESIDENCY_EVENT': {
+      const { id } = await request<{ id: string }>(`/api/me/residency-events/${target.recordRef}/room-assignment`)
+      return paths.myAssignment(id)
+    }
+    default:
+      return noticeTarget(target)
+  }
+}
 
 export const markRead = (id: string) => request<void>(`/api/me/notices/${id}/read`, { method: 'POST' })
 

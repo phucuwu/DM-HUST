@@ -46,6 +46,9 @@ public interface RoomAssignmentReadRepository {
   /** The assignment when it belongs to {@code studentAccountId}; empty otherwise. */
   Optional<OwnAssignmentRow> findOwn(UUID assignmentId, UUID studentAccountId);
 
+  /** The student's own assignment that the residency event is about, if any. */
+  Optional<OwnAssignmentRow> findOwnByEvent(UUID eventId, UUID studentAccountId);
+
   /**
    * One page of the student's assignments. Sort keys: {@code startDate}, {@code createdAt} and
    * {@code id}; any other key is refused with {@link IllegalArgumentException}.

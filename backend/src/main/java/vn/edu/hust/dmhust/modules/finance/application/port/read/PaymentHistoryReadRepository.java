@@ -3,6 +3,7 @@ package vn.edu.hust.dmhust.modules.finance.application.port.read;
 import java.math.BigInteger;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import vn.edu.hust.dmhust.modules.finance.contract.BalanceReference;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PaymentClaimWriteRepository.Claim;
@@ -30,6 +31,9 @@ public interface PaymentHistoryReadRepository {
   record InvoiceEffect(UUID invoiceId, Effect effect) {}
 
   List<InvoiceEffect> findOwnedEffects(UUID actionId, UUID owner);
+
+  /** The invoice {@code adjustmentId} belongs to, when that invoice is {@code owner}'s. */
+  Optional<UUID> findOwnedAdjustmentInvoice(UUID adjustmentId, UUID owner);
 
   History readOwn(UUID invoice, UUID owner, BalanceReference cut);
 }
