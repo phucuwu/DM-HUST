@@ -2610,7 +2610,7 @@
     },
     {
       "id": "BR-RM-44",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "#### Business rules",
       "source_refs": [
         {
@@ -2618,11 +2618,11 @@
           "locator": "| BR-RM-44 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Confirmed 2026-12-31 by Toàn, who has taken the project over (\"Xác nhận cả 7\"; specs/004-housing/spec.md US-S1-F04-009). Not confirmed by the BA directly. The BR wording stays owned by the BA file."
     },
     {
       "id": "BR-RM-46",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "#### Business rules",
       "source_refs": [
         {
@@ -2630,7 +2630,7 @@
           "locator": "| BR-RM-46 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Confirmed 2026-12-31 by Toàn, who has taken the project over (\"Xác nhận cả 7\"; specs/004-housing/spec.md US-S1-F04-009). Not confirmed by the BA directly. The BR wording stays owned by the BA file."
     },
     {
       "id": "BR-RM-49",
@@ -2670,7 +2670,7 @@
     },
     {
       "id": "BR-RM-53",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "#### General business rules",
       "source_refs": [
         {
@@ -2678,7 +2678,7 @@
           "locator": "| BR-RM-53 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Confirmed 2026-12-31 by Toàn, who has taken the project over (\"Xác nhận cả 7\"; specs/004-housing/spec.md US-S1-F04-009). Not confirmed by the BA directly. The BR wording stays owned by the BA file."
     },
     {
       "id": "BR-RM-56",
@@ -2742,7 +2742,7 @@
     },
     {
       "id": "BR-RT-06",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 2.6 Cross-process business rules",
       "source_refs": [
         {
@@ -2750,7 +2750,7 @@
           "locator": "| BR-RT-06 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Confirmed 2026-12-31 by Toàn, who has taken the project over (\"Xác nhận cả 7\"; specs/004-housing/spec.md US-S1-F04-009). Not confirmed by the BA directly. The BR wording stays owned by the BA file."
     },
     {
       "id": "BR-RT-07",
@@ -2830,7 +2830,7 @@
     },
     {
       "id": "BR-RT-20",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 2.6 Cross-process business rules",
       "source_refs": [
         {
@@ -2838,7 +2838,7 @@
           "locator": "| BR-RT-20 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Confirmed 2026-12-31 by Toàn, who has taken the project over (\"Xác nhận cả 7\"; specs/004-housing/spec.md US-S1-F04-009). Not confirmed by the BA directly. The BR wording stays owned by the BA file."
     },
     {
       "id": "BR-RT-21",
@@ -2878,7 +2878,7 @@
     },
     {
       "id": "BR-RT-24",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 2.6 Cross-process business rules",
       "source_refs": [
         {
@@ -2886,7 +2886,7 @@
           "locator": "| BR-RT-24 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Confirmed 2026-12-31 by Toàn, who has taken the project over (\"Xác nhận cả 7\"; specs/004-housing/spec.md US-S1-F04-009). Not confirmed by the BA directly. The BR wording stays owned by the BA file."
     },
     {
       "id": "BR-RT-25",
@@ -2950,7 +2950,7 @@
     },
     {
       "id": "BR-RT-33",
-      "status": "draft",
+      "status": "confirmed",
       "source_section": "### 2.6 Cross-process business rules",
       "source_refs": [
         {
@@ -2958,7 +2958,7 @@
           "locator": "| BR-RT-33 |"
         }
       ],
-      "notes": "Source document status is Draft; BR wording is owned by the BA file."
+      "notes": "Confirmed 2026-12-31 by Toàn, who has taken the project over (\"Xác nhận cả 7\"; specs/004-housing/spec.md US-S1-F04-009). Not confirmed by the BA directly. The BR wording stays owned by the BA file."
     },
     {
       "id": "BR-RT-34",
@@ -14935,7 +14935,7 @@
       "story_id": "US-S1-F04-009",
       "kind": "positive",
       "given_when_then": "Given an Active type, When a rent change is scheduled, Then PR-RT-01 applies (one immutable pending change, effective after the latest billed month, generated obligations untouched).",
-      "status": "blocked",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-RT-01",
@@ -14982,21 +14982,14 @@
           "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
           "locator": "## Downstream implementation impact"
         }
-      ],
-      "blocked_by": [
-        "BR-RT-06",
-        "BR-RT-20",
-        "BR-RT-24",
-        "BR-RT-33"
-      ],
-      "reason": "Built and tested (ScheduledChangeApiIT); waits for the BA or their delegate to confirm BR-RT-06, BR-RT-20, BR-RT-24, BR-RT-33, still draft."
+      ]
     },
     {
       "id": "AC-S1-F04-009-02",
       "story_id": "US-S1-F04-009",
       "kind": "positive",
       "given_when_then": "Given a room, When a reassignment to another type is scheduled, Then PR-RM-05 applies (one immutable pending reassignment, capacity validated for all overlapping reservations, billing protected).",
-      "status": "blocked",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-RM-42",
@@ -15041,13 +15034,7 @@
           "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
           "locator": "## Downstream implementation impact"
         }
-      ],
-      "blocked_by": [
-        "BR-RM-44",
-        "BR-RM-46",
-        "BR-RM-53"
-      ],
-      "reason": "Built and tested (ScheduledChangeApiIT); waits for the BA or their delegate to confirm BR-RM-44, BR-RM-46, BR-RM-53, still draft."
+      ]
     },
     {
       "id": "AC-S1-F04-009-03",
@@ -15148,7 +15135,7 @@
       "story_id": "US-S1-F04-009",
       "kind": "temporal",
       "given_when_then": "Given room R with generated obligations for months 3 and 5 but not 4, When a reassignment is requested in month 2, Then it takes effect on day 1 of month 6, even if both types have equal rents.",
-      "status": "blocked",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-RM-44",
@@ -15179,12 +15166,7 @@
           "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
           "locator": "## Downstream implementation impact"
         }
-      ],
-      "blocked_by": [
-        "BR-RM-44",
-        "BR-RM-46"
-      ],
-      "reason": "Built and tested (ScheduledChangeApiIT); waits for the BA or their delegate to confirm BR-RM-44, BR-RM-46, still draft."
+      ]
     },
     {
       "id": "AC-S1-F04-009-06",

@@ -480,7 +480,7 @@ A Housing Manager moves a room between Available, UnderMaintenance and Inactive 
 
 ### US-S1-F04-009 - Scheduled rent and room-type changes (Priority: P3)
 
-A Housing Manager schedules one new rent for a type, or one new type for a room, from a later month. A scheduled change is final. Deferred from Sprint 1 until payment obligations and reservations existed; approved for code on 2026-12-31 ("Duyệt, viết spec rồi code luôn đi", Toàn, who has taken the project over). Routes, order of checks and locks: [contracts/scheduled-changes.md](contracts/scheduled-changes.md). Allocation, check-in and checkout (009-03) are delivered by S2-F14. 009-01, 009-02 and 009-05 are built and tested but stay `blocked` in the registry until BR-RT-06, 20, 24, 33 and BR-RM-44, 46, 53 are confirmed: they are still draft in the BA specification.
+A Housing Manager schedules one new rent for a type, or one new type for a room, from a later month. A scheduled change is final. Deferred from Sprint 1 until payment obligations and reservations existed; approved for code on 2026-12-31 ("Duyệt, viết spec rồi code luôn đi", Toàn, who has taken the project over). Routes, order of checks and locks: [contracts/scheduled-changes.md](contracts/scheduled-changes.md). Allocation, check-in and checkout (009-03) are delivered by S2-F14. BR-RT-06, 20, 24, 33 and BR-RM-44, 46, 53, still draft in the BA specification, were confirmed for this story by Toàn on 2026-12-31 ("Xác nhận cả 7"), not by the BA directly.
 
 **Why this priority**: Out of Sprint 1 by decision; needed by billing (AC-S2-F15-004-05). Sources: DEC Q-11, Q-15, BQ-11; ROOM §1.4, §2.4, §2.7.
 
