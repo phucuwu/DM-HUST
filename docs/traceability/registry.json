@@ -55065,6 +55065,36 @@
       "br_ids": []
     },
     {
+      "id": "TC-S2-F12-008-11",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/infrastructure/persistence/adapter/StaffScopeReadRepositoryAdapterTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.adapter.StaffScopeReadRepositoryAdapterTest",
+      "method": "buildingsWithoutAScopeRowFailInsteadOfLoopingOrReturningAnUnlockedScope",
+      "ac_ids": [
+        "AC-S2-F12-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-008-12",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/StaffBuildingAccessIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.StaffBuildingAccessIT",
+      "method": "aFirstAssignmentCommittedDuringTheLockedReadIsReturnedWithItsScopeRowLocked",
+      "ac_ids": [
+        "AC-S2-F12-008-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F12-008-13",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/StaffBuildingAccessIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.StaffBuildingAccessIT",
+      "method": "buildingsWithoutAScopeRowFailTheLockedReadUntilTheNextBuildingChangeCreatesIt",
+      "ac_ids": [
+        "AC-S2-F12-008-04"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "TC-S2-F12-007-03",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/credentials/StaffAccountsIT.java",
       "class_name": "vn.edu.hust.dmhust.modules.identity.application.credentials.StaffAccountsIT",

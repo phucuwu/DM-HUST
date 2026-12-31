@@ -1,6 +1,8 @@
 package vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.adapter;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -9,6 +11,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -40,6 +43,25 @@ class StaffScopeReadRepositoryAdapterTest {
     StaffScopeRow scope = adapter.lockedScopeOf(ACCOUNT);
 
     assertThat(scope.buildings()).containsExactly(BUILDING);
+    verify(jdbc, times(2)).queryForList(anyString(), any(SqlParameterSource.class), eq(UUID.class));
+  }
+
+  @Test
+  @Tag("AC-S2-F12-008-04")
+  void buildingsWithoutAScopeRowFailInsteadOfLoopingOrReturningAnUnlockedScope() {
+    when(jdbc.queryForList(anyString(), any(SqlParameterSource.class), eq(UUID.class)))
+        .thenReturn(List.of());
+    when(jdbc.queryForObject(anyString(), any(SqlParameterSource.class), any(RowMapper.class)))
+        .thenReturn(new StaffScopeRow(Set.of(BUILDING), 0));
+
+    // The time limit only ends a loop that never stops; it says nothing about speed.
+    assertTimeoutPreemptively(
+        Duration.ofSeconds(10),
+        () ->
+            assertThatThrownBy(() -> adapter.lockedScopeOf(ACCOUNT))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining(ACCOUNT.toString())
+                .hasMessageContaining("staff_scope"));
     verify(jdbc, times(2)).queryForList(anyString(), any(SqlParameterSource.class), eq(UUID.class));
   }
 

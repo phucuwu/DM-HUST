@@ -118,6 +118,13 @@ class LoadSeedSchemaIT extends SystemIT {
         .isEqualTo(2);
     assertThat(
             count(
+                "SELECT count(*) FROM staff_scope s JOIN user_account a ON a.id = s.account_id"
+                    + " WHERE a.login_email LIKE 'load-accommodation-%@example.invalid'"
+                    + " AND s.revision = 1"))
+        .as("each member's scope row, which a locked scope read needs")
+        .isEqualTo(2);
+    assertThat(
+            count(
                 "SELECT count(*) FROM room r JOIN building b ON b.id = r.building_id"
                     + " WHERE b.code = 'LOAD01'"))
         .isEqualTo(STUDENTS / 4);

@@ -86,6 +86,7 @@ class GenerateSeedTest(unittest.TestCase):
         self.assertEqual(counts["notice"], 30000)
         self.assertEqual(counts["intake"], 1)
         self.assertEqual(counts["staff_building_assignment"], 10 * 6)
+        self.assertEqual(counts["staff_scope"], 10, "one scope row per accommodation staff")
 
     def test_the_counts_follow_the_arguments(self) -> None:
         sql = self.generate(
@@ -99,6 +100,7 @@ class GenerateSeedTest(unittest.TestCase):
         self.assertEqual(counts["room_assignment"], 41)
         self.assertEqual(counts["notice"], 410)
         self.assertEqual(counts["staff_building_assignment"], 2)
+        self.assertEqual(counts["staff_scope"], 2)
         self.assertEqual(sql.count("@example.invalid', 'STAFF'"), 5)
         self.assertIn("load-student-00041@example.invalid", sql)
         self.assertNotIn("load-student-00042@", sql)

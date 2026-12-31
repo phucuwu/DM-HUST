@@ -18,19 +18,25 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.jdbc.core.namedparam.SqlParameterSource;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.transaction.IllegalTransactionStateException;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.JsonNode;
+import vn.edu.hust.dmhust.modules.housing.application.port.read.StaffScopeRow;
 import vn.edu.hust.dmhust.modules.housing.contract.AccommodationScope;
+import vn.edu.hust.dmhust.modules.housing.infrastructure.persistence.adapter.StaffScopeReadRepositoryAdapter;
 import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 import vn.edu.hust.dmhust.support.LockWaits;
@@ -292,6 +298,78 @@ class StaffBuildingAccessIT extends CredentialsIT {
       release.countDown();
       pool.shutdownNow();
     }
+  }
+
+  @Test
+  @Tag("AC-S2-F12-008-04")
+  void aFirstAssignmentCommittedDuringTheLockedReadIsReturnedWithItsScopeRowLocked()
+      throws Exception {
+    UUID target = sessions.staff("first-assignment", RoleCode.ACCOMMODATION_STAFF).accountId();
+    UUID buildingB = housing.building(2);
+    ExecutorService other = Executors.newSingleThreadExecutor();
+    AtomicInteger tries = new AtomicInteger();
+    // The first lock finds no row; the first assignment then commits before the scope is read.
+    NamedParameterJdbcTemplate interleaved =
+        new NamedParameterJdbcTemplate(jdbc) {
+          @Override
+          public <T> List<T> queryForList(String sql, SqlParameterSource params, Class<T> type) {
+            List<T> rows = super.queryForList(sql, params, type);
+            if (tries.getAndIncrement() == 0) {
+              assertThat(rows).isEmpty();
+              MockHttpServletResponse added =
+                  call(() ->
+                      other
+                          .submit(
+                              () -> change(actor, target, List.of(buildingB), List.of(), REASON))
+                          .get(10, TimeUnit.SECONDS));
+              assertThat(added.getStatus()).isEqualTo(200);
+            }
+            return rows;
+          }
+        };
+    try {
+      new TransactionTemplate(transactions)
+          .executeWithoutResult(status -> {
+            StaffScopeRow held =
+                new StaffScopeReadRepositoryAdapter(interleaved).lockedScopeOf(target);
+            assertThat(held.buildings()).containsExactly(buildingB);
+            assertThat(held.revision()).isEqualTo(1);
+            assertThat(tries).hasValue(2);
+            Future<?> writer =
+                other.submit(() ->
+                    jdbc.queryForList(
+                        "SELECT account_id FROM staff_scope WHERE account_id = ?"
+                            + " FOR UPDATE NOWAIT",
+                        target));
+            assertThatThrownBy(() -> writer.get(10, TimeUnit.SECONDS))
+                .hasCauseInstanceOf(PessimisticLockingFailureException.class);
+          });
+    } finally {
+      other.shutdownNow();
+    }
+  }
+
+  @Test
+  @Tag("AC-S2-F12-008-04")
+  void buildingsWithoutAScopeRowFailTheLockedReadUntilTheNextBuildingChangeCreatesIt()
+      throws Exception {
+    UUID target = sessions.staff("no-scope-row", RoleCode.ACCOMMODATION_STAFF).accountId();
+    UUID buildingB = housing.building(2);
+    assign(target, buildingB);
+    // Only data written outside the application looks like this.
+    jdbc.update("DELETE FROM staff_scope WHERE account_id = ?", target);
+    TransactionTemplate tx = new TransactionTemplate(transactions);
+
+    assertThatThrownBy(() -> tx.execute(status -> scope.lockedOf(target)))
+        .hasStackTraceContaining("no staff_scope row to lock");
+    assertThat(scope.of(target).buildings()).containsExactly(buildingB);
+
+    // Adding the building the member already has creates the missing row and changes nothing else.
+    MockHttpServletResponse repeated =
+        change(actor, target, List.of(buildingB), List.of(), "Create the scope row");
+    assertThat(data(ok(repeated)).get("changed").asBoolean()).isFalse();
+    AccommodationScope.Scope held = tx.execute(status -> scope.lockedOf(target));
+    assertThat(held.buildings()).containsExactly(buildingB);
   }
 
   @Test

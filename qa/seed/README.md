@@ -19,6 +19,7 @@ At the defaults (`--seed 20261230 --students 3000 --staff-finance 10 --staff-acc
 | Rooms (`AVAILABLE`), 125 per building | 750 (3,000 beds) |
 | Student accounts `load-student-00001@example.invalid` to `-03000`, Active, role STUDENT, approved profile, enrollment STUDYING, synthetic ASCII names | 3,000 |
 | Staff `load-finance-01..10@example.invalid` (FINANCE_STAFF) and `load-accommodation-01..10@example.invalid` (ACCOMMODATION_STAFF), every seeded building in each accommodation staff member's scope | 20 |
+| `staff_scope` rows, one per accommodation staff member, at revision 1 as after one building change in the application | 10 |
 | One CheckedIn room assignment per student, with its open residency stay; stay from 30 days ago to 150 days ahead; at most 4 students per room | 3,000 |
 | Notices, 10 per student (6 read, 4 unread), all `ROOM_ALLOCATED` notices of the student's own assignment | 30,000 |
 | One published intake, open from 1 day ago to 7 days ahead, stay from 180 to 330 days ahead (for `intake-burst.js`) | 1 |
@@ -28,7 +29,8 @@ the database's `now()`; the whole file is one transaction, so every row sees the
 last statement prints the intake id and its stay range for `intake-burst.js`.
 
 The column sets follow `IdentityFixtures`, `HousingFixtures` (rooms, assignments, stays),
-`ApplicationWebIT` (intake) and the Liquibase changelogs (`notice`, `staff_building_assignment`).
+`ApplicationWebIT` (intake) and the Liquibase changelogs (`notice`, `staff_scope`,
+`staff_building_assignment`).
 
 ## What it does not seed
 

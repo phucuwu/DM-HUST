@@ -26,6 +26,13 @@ public class StaffScopeReadRepositoryAdapter implements StaffScopeReadRepository
           + " ARRAY(SELECT building_id FROM staff_building_assignment"
           + " WHERE account_id = :id AND ended_at IS NULL) AS buildings";
 
+  /**
+   * Two tries settle the race of {@link #lockedScopeOf}: the application commits a first assignment
+   * together with its scope row and never deletes that row, so whoever read the assignment finds
+   * the row on the next try.
+   */
+  private static final int LOCK_TRIES = 2;
+
   private final NamedParameterJdbcOperations jdbc;
 
   public StaffScopeReadRepositoryAdapter(NamedParameterJdbcOperations jdbc) {
@@ -41,7 +48,7 @@ public class StaffScopeReadRepositoryAdapter implements StaffScopeReadRepository
   @Override
   public StaffScopeRow lockedScopeOf(UUID accountId) {
     MapSqlParameterSource id = new MapSqlParameterSource("id", accountId);
-    while (true) {
+    for (int attempt = 0; attempt < LOCK_TRIES; attempt++) {
       boolean locked =
           !jdbc.queryForList(
                   "SELECT account_id FROM staff_scope WHERE account_id = :id FOR SHARE",
@@ -56,6 +63,9 @@ public class StaffScopeReadRepositoryAdapter implements StaffScopeReadRepository
         return scope;
       }
     }
+    // Not contention: trying again cannot help. The next building change creates the row.
+    throw new IllegalStateException(
+        "Account " + accountId + " has open building assignments but no staff_scope row to lock");
   }
 
   @Override
