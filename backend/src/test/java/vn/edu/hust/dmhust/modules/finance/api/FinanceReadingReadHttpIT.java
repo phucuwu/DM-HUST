@@ -18,6 +18,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.*;
+import vn.edu.hust.dmhust.modules.finance.application.port.read.ReadingDirectoryReadRepository;
 import vn.edu.hust.dmhust.modules.finance.domain.*;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.*;
 import vn.edu.hust.dmhust.modules.identity.application.session.ManageSessionHandler;
@@ -55,6 +56,7 @@ class FinanceReadingReadHttpIT {
   @Autowired MeterWriteRepository meters;
   @Autowired ReadingWriteRepository readings;
   @Autowired SourceCorrectionWriteRepository corrections;
+  @Autowired ReadingDirectoryReadRepository directory;
   private TestSessions sessions;
   private TestSessions.Session finance;
   private UUID meter, origin;
@@ -280,6 +282,127 @@ class FinanceReadingReadHttpIT {
       assertThat(r.getContentAsString()).doesNotContain("SELECT", "Reading projection");
     } finally {
       jdbc.update("UPDATE finance_reading SET register_value=0 WHERE id=?", ids.get(0));
+    }
+  }
+
+  @Test
+  @Tag("AC-S2-F15-002-08")
+  void pagesOfTiedReadingsFollowTheFullOrderWithoutGapsOrRepeats() {
+    var from = Instant.parse("2026-11-01T00:00:00Z");
+    var to = from.plusSeconds(180);
+    var others = List.of(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID());
+    tx.executeWithoutResult(s -> {
+      var proof =
+          jdbc.queryForObject(
+              "SELECT evidence_reference FROM finance_reading_revision WHERE reading_id=? AND revision=1",
+              UUID.class,
+              ids.get(0));
+      var input = new ArrayList<ReadingWriteRepository.AcceptedReading>();
+      for (var other : others) {
+        meters.insert(Meter.create(other, Meter.Utility.WATER, "m3", other.toString(), null));
+        // The reading at :to is outside the exclusive end of the window.
+        for (int i = 0; i < 4; i++)
+          input.add(
+              new ReadingWriteRepository.AcceptedReading(
+                  new MeterReadingPolicy.Reading(
+                      other, from.plusSeconds(i * 60), BigDecimal.valueOf(i), "m3"),
+                  proof,
+                  finance.accountId(),
+                  AT,
+                  null));
+      }
+      readings.insertAll(input);
+    });
+    Comparator<ReadingDirectoryReadRepository.Revision> byId =
+        Comparator.comparing(r -> r.id().toString());
+    Comparator<ReadingDirectoryReadRepository.Revision> byTime =
+        Comparator.comparing(ReadingDirectoryReadRepository.Revision::observedAt);
+    var orders =
+        Map.of(
+            "observedAt,desc", byTime.reversed().thenComparing(byId),
+            "observedAt,asc", byTime.thenComparing(byId),
+            "id,asc", byId);
+    orders.forEach((sort, order) -> {
+      var walked = new ArrayList<ReadingDirectoryReadRepository.Revision>();
+      for (int page = 0; page < 6; page++) {
+        var part =
+            directory.page(new ReadingDirectoryReadRepository.Query(null, from, to, page, 2, sort));
+        assertThat(part.total()).as(sort).isEqualTo(9);
+        assertThat(part.items()).as(sort + " " + page).hasSize(page < 4 ? 2 : page == 4 ? 1 : 0);
+        walked.addAll(part.items());
+      }
+      assertThat(walked).as(sort).doesNotHaveDuplicates().isSortedAccordingTo(order);
+      assertThat(walked)
+          .extracting(ReadingDirectoryReadRepository.Revision::meterId)
+          .containsOnlyElementsOf(others);
+    });
+  }
+
+  @Test
+  @Tag("AC-S2-F15-002-08")
+  void aReadingThatDisagreesWithItsRevisionIsRefusedOnlyOnThePageThatShowsIt() {
+    tx.executeWithoutResult(s -> {
+      s.setRollbackOnly();
+      jdbc.update(
+          "UPDATE finance_reading SET observed_at=? WHERE id=?",
+          java.sql.Timestamp.from(AT.plusSeconds(3600)),
+          ids.get(0));
+      var refusal = "Reading projection does not match retained history";
+      assertPages(refusal, "observedAt,desc", null, ids.get(2), ids.get(1));
+      assertPages(refusal, "observedAt,asc", ids.get(1), ids.get(2), null);
+    });
+    // The foreign key is deferred, so a missing revision is visible until the rollback.
+    tx.executeWithoutResult(s -> {
+      s.setRollbackOnly();
+      jdbc.update(
+          "UPDATE finance_reading SET current_revision=? WHERE id=?",
+          UUID.randomUUID(),
+          ids.get(0));
+      var refusal = "Missing current reading revision";
+      assertPages(refusal, "observedAt,desc", ids.get(2), ids.get(1), null);
+      assertPages(refusal, "observedAt,asc", null, ids.get(1), ids.get(2));
+    });
+  }
+
+  @Test
+  @Tag("AC-S2-F15-002-08")
+  void acceptingAndCorrectingAReadingLeaveItsTimeEqualToItsCurrentRevision() {
+    // The directory orders by finance_reading and relies on this.
+    var rows =
+        jdbc.queryForList(
+            """
+            SELECT t.id,t.observed_at AS reading_time,r.observed_at AS revision_time,r.revision
+            FROM finance_reading t JOIN finance_reading_revision r
+              ON r.id=t.current_revision AND r.reading_id=t.id
+            WHERE t.meter_id=? ORDER BY t.observed_at
+            """,
+            meter);
+    assertThat(rows).extracting(r -> r.get("id")).containsExactlyElementsOf(ids);
+    assertThat(rows).extracting(r -> r.get("revision")).containsExactly(1L, 2L, 1L);
+    var times =
+        List.of(AT, AT.plusSeconds(90), AT.plusSeconds(120)).stream()
+            .map(java.sql.Timestamp::from)
+            .toArray();
+    assertThat(rows).extracting(r -> r.get("reading_time")).containsExactly(times);
+    assertThat(rows).extracting(r -> r.get("revision_time")).containsExactly(times);
+  }
+
+  /** Reads this meter one row per page; null marks the page that must be refused. */
+  private void assertPages(String refusal, String sort, UUID... expected) {
+    for (int i = 0; i < expected.length; i++) {
+      var q = new ReadingDirectoryReadRepository.Query(meter, null, null, i, 1, sort);
+      if (expected[i] == null) {
+        assertThatThrownBy(() -> directory.page(q))
+            .as(sort + " " + i)
+            .hasStackTraceContaining(refusal);
+        continue;
+      }
+      var page = directory.page(q);
+      assertThat(page.total()).isEqualTo(3);
+      assertThat(page.items())
+          .as(sort + " " + i)
+          .extracting(ReadingDirectoryReadRepository.Revision::readingId)
+          .containsExactly(expected[i]);
     }
   }
 }

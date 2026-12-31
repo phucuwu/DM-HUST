@@ -54,22 +54,32 @@ public class ReadingDirectoryReadRepositoryAdapter implements ReadingDirectoryRe
       p.addValue("to", Timestamp.from(query.to()));
     }
     String where = filters.isEmpty() ? "" : " WHERE " + String.join(" AND ", filters);
+    String time =
+        switch (query.sort()) {
+          case "observedAt,desc" -> "t.observed_at DESC,";
+          case "observedAt,asc" -> "t.observed_at,";
+          default -> "";
+        };
+    // Count and pick the page from finance_reading alone, then join only the chosen rows. Its
+    // observed_at and current_revision equal the revision's observed_at and id; revision() refuses
+    // a chosen row where they do not.
     String sql =
-        "WITH filtered AS(SELECT "
+        "WITH total AS(SELECT count(*) AS total FROM finance_reading t"
+            + where
+            + "),page AS(SELECT t.* FROM finance_reading t"
+            + where
+            + " ORDER BY "
+            + time
+            + "t.current_revision LIMIT :limit OFFSET :offset),chosen AS(SELECT "
             + PROJECTION
             + """
             ,t.observed_at AS canonical_observed,t.register_value AS canonical_value,t.source_revision
-            FROM finance_reading t LEFT JOIN finance_reading_revision r ON (r.id,r.reading_id)=(t.current_revision,t.id)
+            FROM page t LEFT JOIN finance_reading_revision r ON (r.id,r.reading_id)=(t.current_revision,t.id)
             LEFT JOIN finance_source_correction c ON c.id=r.source_correction_id
             """
             + EVIDENCE_KINDS
-            + where
             + """
-            ),
-            total AS(SELECT count(*) AS total FROM filtered),
-            chosen AS(SELECT * FROM filtered ORDER BY
-             CASE WHEN :sort='observedAt,desc' THEN observed_at END DESC,
-             CASE WHEN :sort='observedAt,asc' THEN observed_at END ASC,revision_id ASC LIMIT :limit OFFSET :offset)
+            )
             SELECT NULL::uuid AS owner_id,n.total,s.* FROM total n LEFT JOIN chosen s ON TRUE
             ORDER BY CASE WHEN :sort='observedAt,desc' THEN s.observed_at END DESC,
              CASE WHEN :sort='observedAt,asc' THEN s.observed_at END ASC,s.revision_id ASC
