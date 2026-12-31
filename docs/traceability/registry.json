@@ -48355,7 +48355,7 @@
       "br_ids": []
     },
     {
-      "id": "CODE-S2-F17-906",
+      "id": "CODE-S2-F17-966",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/api/StudentAdjustmentController.java",
       "symbol": "StudentAdjustmentController#readMyAdjustmentInvoice",
       "ac_ids": [
@@ -48364,7 +48364,7 @@
       "br_ids": []
     },
     {
-      "id": "CODE-S2-F17-907",
+      "id": "CODE-S2-F17-967",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/billing/ReadPaymentHistoryHandler.java",
       "symbol": "ReadPaymentHistoryHandler#readAdjustmentInvoice",
       "ac_ids": [
@@ -48373,7 +48373,7 @@
       "br_ids": []
     },
     {
-      "id": "CODE-S2-F17-908",
+      "id": "CODE-S2-F17-968",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/api/MeResidencyEventController.java",
       "symbol": "MeResidencyEventController#read",
       "ac_ids": [
@@ -48382,7 +48382,7 @@
       "br_ids": []
     },
     {
-      "id": "CODE-S2-F17-909",
+      "id": "CODE-S2-F17-969",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/application/roomassignment/ReadRoomAssignmentHandler.java",
       "symbol": "ReadRoomAssignmentHandler#readOwnByEvent",
       "ac_ids": [
