@@ -23,7 +23,8 @@ import vn.edu.hust.dmhust.support.TestKeys;
 
 /**
  * Verifies the deployed container contract and records JUnit evidence for AC-S1-F01-010-01 and
- * AC-S3-F23-001-02. One database and one application container serve every test method.
+ * AC-S3-F23-001-02. One database serves every test method. One application container serves all but
+ * the damaged-archive test, which starts its own.
  *
  * <p>CI passes the image it already built as {@code -Ddms.smoke.image}. Without it the test builds
  * the same root {@code Dockerfile} (backend, built frontend and proxy), so a local run checks the
@@ -33,6 +34,7 @@ class ContainerImageIT {
 
   private static final Pattern SCRIPT_ASSET = Pattern.compile("src=\"(/assets/[^\"]+\\.js)\"");
 
+  private static String image;
   private static Network network;
   private static PostgreSQLContainer<?> database;
   private static GenericContainer<?> app;
@@ -48,19 +50,7 @@ class ContainerImageIT {
             .withNetwork(network)
             .withNetworkAliases("db");
     database.start();
-    app =
-        applicationContainer(System.getProperty("dms.smoke.image"))
-            .withNetwork(network)
-            .withEnv("DB_URL", "jdbc:postgresql://db:5432/dms")
-            .withEnv("DB_USERNAME", database.getUsername())
-            .withEnv("DB_PASSWORD", database.getPassword())
-            .withEnv("DMS_JWT_SIGNING_KEY", TestKeys.randomJwtKey())
-            .withEnv("DMS_RATE_LIMIT_KEY", TestKeys.randomJwtKey())
-            .withExposedPorts(8080)
-            .waitingFor(
-                Wait.forHttp("/actuator/health/readiness")
-                    .forStatusCode(200)
-                    .withStartupTimeout(Duration.ofMinutes(3)));
+    app = applicationContainer(image());
     app.start();
     base = "http://" + app.getHost() + ":" + app.getMappedPort(8080);
   }
@@ -122,9 +112,61 @@ class ContainerImageIT {
     assertThat(version.body().trim()).isEqualTo("{\"commit\":\"" + expected + "\"}");
   }
 
-  private static GenericContainer<?> applicationContainer(String smokeImage) throws Exception {
-    String image = smokeImage != null ? smokeImage : buildRootImage();
-    return new GenericContainer<>(DockerImageName.parse(image));
+  /**
+   * The JVM ignores an archive that does not fit it (other JRE build, changed jar) and only starts
+   * slower, so nothing else would notice that the image build made a useless one.
+   */
+  @Test
+  void theBackendRunsFromTheClassArchiveBuiltIntoTheImage() throws Exception {
+    assertThat(mapsTheClassArchive(app)).isTrue();
+  }
+
+  /** Damage in the last region of the archive aborts a JVM that maps it unchecked. */
+  @Test
+  void aDamagedClassArchiveDoesNotStopTheBackend() throws Exception {
+    String damageThenStart =
+        "dd if=/dev/urandom of=/app/app.jsa bs=1 count=4096 conv=notrunc"
+            + " seek=$(($(stat -c %s /app/app.jsa) - 8192)) && exec /app/entrypoint.sh";
+    // Root only because the image's own user cannot write the archive.
+    try (GenericContainer<?> damaged =
+        applicationContainer(image())
+            .withCreateContainerCmdModifier(
+                cmd -> cmd.withUser("0").withEntrypoint("bash", "-c", damageThenStart))) {
+      damaged.start();
+
+      assertThat(mapsTheClassArchive(damaged)).isFalse();
+    }
+  }
+
+  private static boolean mapsTheClassArchive(GenericContainer<?> container) throws Exception {
+    return container
+        .execInContainer("sh", "-c", "cat /proc/[0-9]*/maps")
+        .getStdout()
+        .contains("/app/app.jsa");
+  }
+
+  /** The image under test on the shared database. Starting it waits for readiness. */
+  private static GenericContainer<?> applicationContainer(String image) {
+    return new GenericContainer<>(DockerImageName.parse(image))
+        .withNetwork(network)
+        .withEnv("DB_URL", "jdbc:postgresql://db:5432/dms")
+        .withEnv("DB_USERNAME", database.getUsername())
+        .withEnv("DB_PASSWORD", database.getPassword())
+        .withEnv("DMS_JWT_SIGNING_KEY", TestKeys.randomJwtKey())
+        .withEnv("DMS_RATE_LIMIT_KEY", TestKeys.randomJwtKey())
+        .withExposedPorts(8080)
+        .waitingFor(
+            Wait.forHttp("/actuator/health/readiness")
+                .forStatusCode(200)
+                .withStartupTimeout(Duration.ofMinutes(3)));
+  }
+
+  private static String image() throws IOException, InterruptedException {
+    if (image == null) {
+      String smokeImage = System.getProperty("dms.smoke.image");
+      image = smokeImage != null ? smokeImage : buildRootImage();
+    }
+    return image;
   }
 
   /**
