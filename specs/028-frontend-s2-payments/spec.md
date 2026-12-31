@@ -328,7 +328,7 @@ The paths, methods and request fields of the candidate match the controllers. Wh
 
 - `FINANCE_ROLES`, `formatVndText` and the `requestId` hook come from S2-F27; if its first phase is not merged, Phase 1 here adds them.
 - The student invoice has no billing month; it is identified by its reference and dates.
-- Line labels and adjustment reasons are shown as sent.
+- The backend sends a charge line's kind (`RENT`, `ELECTRICITY`, `WATER`) as its label; the page shows the kind's name in the chosen language. Any other label, and adjustment reasons, are shown as sent.
 - A lost session, CSRF and forced password change are handled by the existing shell.
 
 ## Open items
