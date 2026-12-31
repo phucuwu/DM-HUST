@@ -9,9 +9,9 @@ import { Notice } from '../../shared/ui/form'
 import { PageTitle } from '../../shared/ui/PageTitle'
 import { usePageParam } from '../residency/helpers'
 import { PagedList } from '../residency/PagedList'
-import { markRead, noticeKeys, openNotice, useNotices } from './api'
+import { findPage, markRead, noticeKeys, openNotice, useNotices } from './api'
 import { EmailPreference } from './EmailPreference'
-import { kindText, noticeTarget, recordTypeText, refusalText } from './helpers'
+import { kindText, recordTypeText, refusalText } from './helpers'
 
 // Own notices and the email preference (AC-S2-F26-001 to 003).
 export function NoticesPage() {
@@ -27,10 +27,12 @@ export function NoticesPage() {
     void queryClient.invalidateQueries({ queryKey: noticeKeys.unread })
   }
   const open = useMutation({
-    mutationFn: (notice: StudentNotice) => openNotice(notice.id),
-    onSuccess: (target) => {
+    mutationFn: async (notice: StudentNotice) => {
+      const target = await openNotice(notice.id)
+      return { target, to: await findPage(target) }
+    },
+    onSuccess: ({ target, to }) => {
       reload()
-      const to = noticeTarget(target)
       if (to) navigate(to)
       else setPageless(target)
     },

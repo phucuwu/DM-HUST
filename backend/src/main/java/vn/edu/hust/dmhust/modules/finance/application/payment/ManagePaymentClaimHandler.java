@@ -19,6 +19,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.ObjectMapper;
+import vn.edu.hust.dmhust.modules.finance.application.audit.FinanceAudit;
 import vn.edu.hust.dmhust.modules.finance.domain.FinanceRequest;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PaymentClaimWriteRepository;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PaymentClaimWriteRepository.Claim;
@@ -211,12 +212,13 @@ public final class ManagePaymentClaimHandler {
   private void record(UUID actor, String action, Claim claim, Map<String, Object> before) {
     audit.record(
         AuditEntry.byUser(
-            actor,
-            action,
-            "PAYMENT_CLAIM",
-            claim.id().toString(),
-            before,
-            Map.of("status", claim.status().name())));
+                actor,
+                action,
+                "PAYMENT_CLAIM",
+                claim.id().toString(),
+                before,
+                Map.of("status", claim.status().name()))
+            .withContext(FinanceAudit.STUDENT_CONTEXT));
   }
 
   private static DomainException hidden() {

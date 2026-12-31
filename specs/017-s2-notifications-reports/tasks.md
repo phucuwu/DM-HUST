@@ -351,11 +351,12 @@ Record 34 (`backend/docs/reviews/sprint2/34-approval-record-s2-f17.md`) decides 
 - [x] T143 001-05: the in-app text of every kind, in both languages. Evidence: `frontend/src/features/notices/noticeText.test.tsx`.
 - [x] T144 002-04 for `INVOICE`, `PAYMENT_ACTION` and `PAYMENT_CLAIM`. Evidence: `ReceiptVerificationIT#financeLinksRecheckTheOwnerAndTheAccountAndLeaveTheNoticeUnchanged`.
 - [x] T145 Registry: 001-01 and 001-05 move to `implemented`; new links TC-S2-F17-001-909 and TC-S2-F17-002-901.
+- [x] T146 002-04 for `ADJUSTMENT` and `RESIDENCY_EVENT`: `GET /api/me/adjustments/{adjustmentId}/invoice` and `GET /api/me/residency-events/{eventId}/room-assignment`; the notices page follows them. Evidence: `PaymentOwnerIT#anAdjustmentLinkLeadsOnlyItsOwnerToTheInvoice`, `ResidencyAuditHistoryIT#theLinkOfAMoveShowsOnlyTheStudentsOwnAssignment`.
+- [x] T147 008-06: the payment commands write their entries in the `FINANCE` domain and `PAYMENT_CLAIM_REJECTED` is declared. Evidence: `ReceiptVerificationIT#paymentCommandsAppearInTheFinanceHistoryWithoutAGap`, `AuditHistoryIT#aRejectedClaimIsAGapUntilItsEntryExists`.
+- [x] T148 Registry: 002-04 and 008-06 move to `implemented`; every AC of S2-F17 is implemented.
 
 Still open after this phase:
 
-- 002-04: `ADJUSTMENT` and `RESIDENCY_EVENT` have no student endpoint that takes their reference, so access to those records is not rechecked.
-- 008-06: the entry of a rejected claim has no audit domain (`ManagePaymentClaimRejectionHandler`), so the Finance history does not show it, and `AuditDeclarations` does not declare `PAYMENT_CLAIM_REJECTED`, so no gap is marked.
 - AC-S2-F14-009-04 (D's spec) is not in the registry, so the D feed tests carry its tag without a registry link.
 
 ## Dependencies & Execution Order

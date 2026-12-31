@@ -70,6 +70,16 @@ public final class FinanceAudit {
    */
   public static final String PAYMENT_POSTING_CORRECTED = "PAYMENT_POSTING_CORRECTED";
 
+  /**
+   * The context of an entry a Finance Staff command of S2-F16 writes; the history filters on it.
+   */
+  // TRACE: US-S2-F17-008 AC-S2-F17-008-06
+  public static final AuditContext STAFF_CONTEXT = new AuditContext(DOMAIN, ROLE, null, null);
+
+  /** The context of an entry a student's own claim command writes. */
+  public static final AuditContext STUDENT_CONTEXT =
+      new AuditContext(DOMAIN, RoleCode.STUDENT.name(), null, null);
+
   /** Every Finance event type of the agreed catalog. */
   public static final Set<String> EVENT_TYPES =
       Set.of(
@@ -127,6 +137,19 @@ public final class FinanceAudit {
             newValues)
         .withReason(reason)
         .withContext(new AuditContext(DOMAIN, ROLE, effectiveAt, null));
+  }
+
+  /** One entry of a Finance Staff payment command of S2-F16, found in the Finance history. */
+  // TRACE: US-S2-F17-008 AC-S2-F17-008-06
+  public static AuditEntry staffEntry(
+      UUID actor,
+      String eventType,
+      String targetType,
+      String target,
+      Map<String, Object> oldValues,
+      Map<String, Object> newValues) {
+    return AuditEntry.byUser(actor, eventType, targetType, target, oldValues, newValues)
+        .withContext(STAFF_CONTEXT);
   }
 
   /** The first instant of {@code month} in the business zone. */

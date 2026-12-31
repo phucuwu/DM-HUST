@@ -119,6 +119,15 @@ public class ReadRoomAssignmentHandler {
     return enrich(List.of(row)).getFirst();
   }
 
+  /** The caller's own assignment that a residency event is about; any other event is not found. */
+  // TRACE: US-S2-F17-002 AC-S2-F17-002-04
+  @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+  public OwnRoomAssignmentResult readOwnByEvent(UUID eventId) {
+    OwnAssignmentRow row =
+        assignments.findOwnByEvent(eventId, student()).orElseThrow(DomainException::notFound);
+    return enrich(List.of(row)).getFirst();
+  }
+
   /**
    * Whether an assignment is a reservation still to come: ALLOCATED, and today in business time is
    * not after its expected end date, or it has none. For an ALLOCATED row this equals {@code now <

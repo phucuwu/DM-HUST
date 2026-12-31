@@ -110,6 +110,8 @@ class StudentContractConformanceIT extends StudentApiIT {
                     && !path.equals("/api/me/invoices")
                     && !path.equals("/api/me/invoices/{id}")
                     && !path.equals("/api/me/payment-actions/{actionId}/invoices")
+                    && !path.equals("/api/me/adjustments/{adjustmentId}/invoice")
+                    && !path.startsWith("/api/me/residency-events")
                     && !path.equals("/api/me/invoices/{id}/payment-claims")
                     && !path.equals("/api/me/payment-claims/{id}/withdraw")
                     && !path.equals("/api/me/payment-claims/{id}/evidence")

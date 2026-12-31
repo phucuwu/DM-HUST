@@ -140,6 +140,17 @@ public class RoomAssignmentReadRepositoryAdapter implements RoomAssignmentReadRe
   }
 
   @Override
+  public Optional<OwnAssignmentRow> findOwnByEvent(UUID eventId, UUID studentAccountId) {
+    return jdbc
+        .query(
+            OWN + " AND id = (SELECT assignment_id FROM residency_event WHERE id = :event)",
+            new MapSqlParameterSource("student", studentAccountId).addValue("event", eventId),
+            ROW)
+        .stream()
+        .findFirst();
+  }
+
+  @Override
   public Page<OwnAssignmentRow> pageOwn(UUID studentAccountId, Pageable page) {
     MapSqlParameterSource params =
         new MapSqlParameterSource("student", studentAccountId)

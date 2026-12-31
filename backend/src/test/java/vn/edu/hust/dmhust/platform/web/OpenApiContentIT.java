@@ -141,6 +141,7 @@ class OpenApiContentIT extends PostgresIT {
           "GET /api/finance/billing-results/{resultId}",
           "GET /api/finance/billing-results/{resultId}/history",
           "POST /api/finance/billing-results/{resultId}/reopen",
+          "POST /api/finance/billing-results/{resultId}/residency-corrections",
           "POST /api/finance/balance-references",
           "GET /api/finance/invoices",
           "GET /api/finance/invoices/{invoiceId}",
@@ -189,6 +190,9 @@ class OpenApiContentIT extends PostgresIT {
           "GET /api/me/invoices",
           "GET /api/me/invoices/{id}",
           "GET /api/me/payment-actions/{actionId}/invoices",
+          // S2-F17: where the notices of an adjustment and of a move lead
+          "GET /api/me/adjustments/{adjustmentId}/invoice",
+          "GET /api/me/residency-events/{eventId}/room-assignment",
           "POST /api/me/invoices/{id}/payment-claims",
           "POST /api/me/payment-claims/{id}/withdraw",
           "GET /api/me/payment-claims/{id}/evidence",
@@ -364,7 +368,7 @@ class OpenApiContentIT extends PostgresIT {
       }
     }
     assertThat(problems).isEmpty();
-    assertThat(optIn).isEqualTo(33);
+    assertThat(optIn).isEqualTo(34);
   }
 
   /**
