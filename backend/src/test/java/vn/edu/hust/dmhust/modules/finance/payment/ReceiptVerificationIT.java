@@ -1320,6 +1320,54 @@ class ReceiptVerificationIT {
         });
   }
 
+  /** Every payment command's entry is found in the Finance history, and a rejection has no gap. */
+  @Test
+  @Tag("AC-S2-F17-008-06")
+  @Tag("AC-S2-F17-008-01")
+  void paymentCommandsAppearInTheFinanceHistoryWithoutAGap() throws Exception {
+    var reviewer = sessions.staff("f17-history-reviewer", RoleCode.FINANCE_STAFF);
+    var owner = approvedStudent("f17-history-owner", "STUDYING");
+    UUID invoice = issue(owner, LocalDate.of(2026, 11, 1), 100);
+    UUID refused = submit(owner, invoice, "10");
+    data(rejectClaim(reviewer, refused, "Unmatched transfer"), 200);
+    UUID accepted = submit(owner, invoice, "40");
+    var decision =
+        data(
+            confirm(
+                reviewer,
+                accepted,
+                UUID.randomUUID(),
+                "FT-F17-" + UUID.randomUUID(),
+                "40",
+                pdf(),
+                "application/pdf"),
+            200);
+    pollFinance();
+
+    var rejection = financeHistory(reviewer, "PAYMENT_CLAIM", refused.toString());
+    assertThat(rejection.path("items").values())
+        .extracting(item -> item.path("eventType").asText())
+        .containsExactlyInAnyOrder("PAYMENT_CLAIM_SUBMITTED", "PAYMENT_CLAIM_REJECTED");
+    assertThat(rejection.path("gaps")).isEmpty();
+    var confirmation = financeHistory(reviewer, "PAYMENT_CLAIM", accepted.toString());
+    assertThat(confirmation.path("items").values())
+        .extracting(item -> item.path("eventType").asText())
+        .containsExactlyInAnyOrder("PAYMENT_CLAIM_SUBMITTED", "PAYMENT_CLAIM_CONFIRMED");
+    var posting =
+        financeHistory(reviewer, "PAYMENT_ACTION", decision.path("activePostingId").asText());
+    assertThat(posting.path("items").values())
+        .extracting(item -> item.path("eventType").asText())
+        .containsExactly("PAYMENT_POSTED");
+    assertThat(posting.path("gaps")).isEmpty();
+  }
+
+  private JsonNode financeHistory(TestSessions.Session actor, String type, String ref)
+      throws Exception {
+    return data(
+        read("/api/audit-history?domain=FINANCE&recordType=" + type + "&recordRef=" + ref, actor),
+        200);
+  }
+
   @Test
   @Tag("AC-S2-F17-002-04")
   void financeLinksRecheckTheOwnerAndTheAccountAndLeaveTheNoticeUnchanged() throws Exception {

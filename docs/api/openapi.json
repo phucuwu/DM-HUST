@@ -5061,6 +5061,109 @@
         "x-dms-opt-in" : "dms.finance.evidence-api.enabled"
       }
     },
+    "/api/finance/billing-results/{resultId}/residency-corrections" : {
+      "post" : {
+        "tags" : [ "finance-billing-result-reopen-controller" ],
+        "summary" : "Record a late or corrected residency of a month and post the difference",
+        "description" : "Served only when `dms.finance.result-reopen-api.enabled=true`.",
+        "operationId" : "correctFinanceMonthResidency",
+        "parameters" : [ {
+          "name" : "resultId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FinanceResidencyCorrectionCreate"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Corrected result with its recalculated total, or the original request replay",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FinanceResultReopenEnvelope"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "IDEMPOTENCY_CONFLICT, REVISION_CONFLICT or CORRECTION_CONFLICT",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "VALIDATION_FAILED",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "AUTH_REQUIRED",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "FORBIDDEN or CSRF_INVALID",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "NOT_FOUND",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "INTERNAL_ERROR",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "dmsSession" : [ ]
+        } ],
+        "x-dms-opt-in" : "dms.finance.result-reopen-api.enabled"
+      }
+    },
     "/api/finance/billing-results/{resultId}/reopen" : {
       "post" : {
         "tags" : [ "finance-billing-result-reopen-controller" ],
@@ -8086,6 +8189,77 @@
         } ]
       }
     },
+    "/api/me/residency-events/{eventId}/room-assignment" : {
+      "get" : {
+        "tags" : [ "me-residency-event-controller" ],
+        "summary" : "Your own room assignment that a residency event is about",
+        "operationId" : "readOwnResidencyEventAssignment",
+        "parameters" : [ {
+          "name" : "eventId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The assignment",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "VALIDATION_FAILED",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "AUTH_REQUIRED",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "FORBIDDEN or PROFILE_NOT_APPROVED",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "NOT_FOUND",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "dmsSession" : [ ]
+        } ]
+      }
+    },
     "/api/me/profile/evidence-files/{fileId}/content" : {
       "get" : {
         "tags" : [ "student-evidence-controller" ],
@@ -8772,6 +8946,96 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "dmsSession" : [ ]
+        } ]
+      }
+    },
+    "/api/me/adjustments/{adjustmentId}/invoice" : {
+      "get" : {
+        "tags" : [ "student-adjustment-controller" ],
+        "operationId" : "readMyAdjustmentInvoice",
+        "parameters" : [ {
+          "name" : "adjustmentId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The invoice of an owned adjustment",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StudentAdjustmentInvoiceEnvelope"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid adjustment reference",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Authentication required",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Active approved student required",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Adjustment not found",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Unexpected server error",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Authoritative invoice history unavailable",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -13392,7 +13656,7 @@
         },
         "required" : [ "createdAt", "createdBy", "id", "kind", "mediaType", "retentionHeld", "sha256", "sizeBytes" ]
       },
-      "FinanceResultReopenCreate" : {
+      "FinanceResidencyCorrectionCreate" : {
         "type" : "object",
         "additionalProperties" : false,
         "properties" : {
@@ -13401,7 +13665,11 @@
             "maxLength" : 128,
             "minLength" : 1
           },
-          "sourceCorrectionReference" : {
+          "sourceCorrectionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "evidenceReference" : {
             "type" : "string",
             "format" : "uuid"
           },
@@ -13415,7 +13683,7 @@
             "format" : "uuid"
           }
         },
-        "required" : [ "expectedRevision", "reason", "requestId", "sourceCorrectionReference" ]
+        "required" : [ "evidenceReference", "expectedRevision", "reason", "requestId", "sourceCorrectionId" ]
       },
       "FinanceResultReopenBatch" : {
         "type" : "object",
@@ -13481,6 +13749,31 @@
           }
         },
         "required" : [ "data", "message", "success" ]
+      },
+      "FinanceResultReopenCreate" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "expectedRevision" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 1
+          },
+          "sourceCorrectionReference" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "reason" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 1
+          },
+          "requestId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "expectedRevision", "reason", "requestId", "sourceCorrectionReference" ]
       },
       "FinanceBillingBatchCreate" : {
         "type" : "object",
@@ -14640,6 +14933,34 @@
         },
         "required" : [ "state" ]
       },
+      "StudentAdjustmentInvoice" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "invoiceId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "invoiceId" ]
+      },
+      "StudentAdjustmentInvoiceEnvelope" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "success" : {
+            "type" : "boolean",
+            "enum" : [ "true" ]
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/StudentAdjustmentInvoice"
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "data", "message", "success" ]
+      },
       "FinanceTariffPage" : {
         "type" : "object",
         "properties" : {
@@ -15480,13 +15801,13 @@
       "CsrfToken" : {
         "type" : "object",
         "properties" : {
-          "parameterName" : {
-            "type" : "string"
-          },
           "token" : {
             "type" : "string"
           },
           "headerName" : {
+            "type" : "string"
+          },
+          "parameterName" : {
             "type" : "string"
           }
         }

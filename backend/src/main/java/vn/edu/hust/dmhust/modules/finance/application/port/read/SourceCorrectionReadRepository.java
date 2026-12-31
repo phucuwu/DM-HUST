@@ -9,4 +9,7 @@ public interface SourceCorrectionReadRepository {
 
   Optional<SourceCorrection> origin(
       String sourceKind, UUID sourceId, String previous, String corrected);
+
+  /** The origin with the highest sequence of a source whose revisions read {@code n:digest}. */
+  Optional<SourceCorrection> latest(String sourceKind, UUID sourceId);
 }

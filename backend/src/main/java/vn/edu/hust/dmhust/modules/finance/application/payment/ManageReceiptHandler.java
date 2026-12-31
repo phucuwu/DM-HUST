@@ -45,7 +45,6 @@ import vn.edu.hust.dmhust.modules.finance.domain.repository.write.ReceiptVerific
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.RequestWriteRepository;
 import vn.edu.hust.dmhust.modules.identity.contract.Operation;
 import vn.edu.hust.dmhust.modules.student.contract.StudentEligibility;
-import vn.edu.hust.dmhust.platform.audit.AuditEntry;
 import vn.edu.hust.dmhust.platform.audit.AuditRecorder;
 import vn.edu.hust.dmhust.platform.error.DomainException;
 
@@ -294,7 +293,7 @@ public final class ManageReceiptHandler {
       if (observation != null)
         resolveObservation.apply(observation.id(), candidate.receiptId(), actor, result.postedAt());
       audit.record(
-          AuditEntry.byUser(
+          FinanceAudit.staffEntry(
               actor,
               "PAYMENT_CLAIM_CONFIRMED",
               "PAYMENT_CLAIM",
@@ -385,7 +384,7 @@ public final class ManageReceiptHandler {
               actor,
               at);
       audit.record(
-          AuditEntry.byUser(
+          FinanceAudit.staffEntry(
               actor,
               "RECEIPT_EXCEPTION_OPENED",
               "RECEIPT_EXCEPTION",

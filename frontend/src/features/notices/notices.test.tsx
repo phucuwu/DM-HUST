@@ -154,6 +154,36 @@ describe('US-S2-F26-002 open a notice and mark it read', () => {
     expect(of('POST', `/api/me/notices/${NOTICE_INVOICE}/open`)).toHaveLength(1)
   })
 
+  const RECORD = '5b1f6f1e-6a40-4c6f-9f0e-1d2c3b4a5968'
+  const ROOM = '7c2a7b2f-7b51-4d70-8a1f-2e3d4c5b6a79'
+  it.each([
+    ['ADJUSTMENT', `/api/me/adjustments/${RECORD}/invoice`, { invoiceId: INVOICE_OPEN }, `/hoa-don/${INVOICE_OPEN}`],
+    [
+      'PAYMENT_ACTION',
+      `/api/me/payment-actions/${RECORD}/invoices`,
+      [
+        { invoiceId: ROOM, effect: 'REVERSED' },
+        { invoiceId: INVOICE_OPEN, effect: 'CREDITED' },
+      ],
+      `/hoa-don/${INVOICE_OPEN}`,
+    ],
+    ['RESIDENCY_EVENT', `/api/me/residency-events/${RECORD}/room-assignment`, { id: ROOM }, `/phong-cua-toi/${ROOM}`],
+  ])('AC-S2-F26-002-01 finds the page of a notice about %s, and shows a generic result when access is refused', async (recordType, path, data, page) => {
+    const { app, user } = open('/thong-bao', AN)
+    addPaymentsDemo()
+    Object.assign(noticeData.notices.find((n) => n.id === NOTICE_INVOICE)!, { recordType, recordRef: RECORD })
+    refuse('get', path, 'NOT_FOUND', 404)
+    const label = { name: new RegExp(`^${INVOICE_TEXT}`) }
+    await user.click((await screen.findAllByRole('button', label))[0])
+    expect(await screen.findByRole('alert')).toHaveTextContent('Bản ghi này không còn tồn tại.')
+    expect(screen.queryByText(new RegExp(RECORD))).not.toBeInTheDocument()
+    expect(app.location()).toBe('/thong-bao')
+
+    server.use(http.get(path, () => HttpResponse.json({ success: true, data, message: null })))
+    await user.click((await screen.findAllByRole('button', label))[0])
+    await waitFor(() => expect(app.location()).toBe(page))
+  })
+
   it.each([
     [INVOICE_TEXT, NOTICE_INVOICE, 'Điều chỉnh phí', 'ADJUSTMENT', 'ADJ-2026-12-0001'],
   ])('AC-S2-F26-002-03 keeps the student on the list for "%s" when the record has no page', async (label, id, type, recordType, recordRef) => {

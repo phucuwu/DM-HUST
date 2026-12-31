@@ -27,6 +27,7 @@ Reuse access_token HttpOnly /api cookie, rotating refresh/session rules, XSRF-TO
 | POST `/api/finance/invoices/{invoiceId}/adjustments` | `FINANCE_CHARGE_ADJUST` | AdjustmentCreate → Adjustment | 200 | US007; US001 cross-cutting |
 | GET `/api/finance/invoices/{invoiceId}/adjustments` | `FINANCE_INVOICE_READ` | path/query only → AdjustmentPage | 200 | US007; US001 cross-cutting |
 | POST `/api/finance/billing-results/{resultId}/reopen` | `FINANCE_CHARGE_ADJUST` | ReopenResult → Batch | 200 | US007; US001 cross-cutting |
+| POST `/api/finance/billing-results/{resultId}/residency-corrections` | `FINANCE_CHARGE_ADJUST` | FinanceResidencyCorrectionCreate → Batch (`residency-correction.md`) | 200 | US004; US007 |
 | GET `/api/finance/invoices/{invoiceId}` | `FINANCE_INVOICE_READ` | path/query only → Invoice | 200 | US008; US001 cross-cutting |
 | GET `/api/finance/invoices` | `FINANCE_INVOICE_READ` | path/query only → InvoicePage | 200 | US008; US001 cross-cutting |
 | GET `/api/finance/meters/{meterId}` | `FINANCE_METER_READ` | path/query only → Meter | 200 | US002; US001 cross-cutting |

@@ -20,6 +20,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.ObjectReader;
 import tools.jackson.databind.ObjectWriter;
+import vn.edu.hust.dmhust.modules.finance.application.audit.FinanceAudit;
 import vn.edu.hust.dmhust.modules.finance.application.authorization.FinanceActorGuard;
 import vn.edu.hust.dmhust.modules.finance.domain.FinanceRequest;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PaymentClaimWriteRepository;
@@ -121,12 +122,14 @@ public final class ManagePaymentClaimRejectionHandler {
             var saved = decide.apply(target.claim(), actor, decidedAt, reason);
             audit.record(
                 AuditEntry.byUser(
-                    actor,
-                    "PAYMENT_CLAIM_REJECTED",
-                    "PAYMENT_CLAIM",
-                    claimId.toString(),
-                    Map.of("status", "PENDING"),
-                    Map.of("status", "REJECTED")));
+                        actor,
+                        "PAYMENT_CLAIM_REJECTED",
+                        "PAYMENT_CLAIM",
+                        claimId.toString(),
+                        Map.of("status", "PENDING"),
+                        Map.of("status", "REJECTED"))
+                    .withReason(reason)
+                    .withContext(FinanceAudit.STAFF_CONTEXT));
             publication.publish(
                 List.of(),
                 List.of(

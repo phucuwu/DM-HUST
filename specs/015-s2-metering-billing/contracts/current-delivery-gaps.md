@@ -6,22 +6,23 @@ State of main at `147c4e87` plus the route activation (record 31). It changes no
 
 | Gap | Effect | Owner |
 | --- | --- | --- |
-| A residency correction after issuance has no Finance origin. `finance_source_correction` rows come only from reading corrections and future tariff amendments, and the adjustment and reopen routes require one. | Finance can recalculate the month but cannot post the difference for a late or corrected check-in, transfer or checkout (AC-S2-F15-004-06, 007-02). | Finance with D |
+| A residency change after issuance is corrected one student at a time and only when Finance staff ask (`residency-correction.md`). | Co-residents whose utility share moved each need their own request; nothing lists them. | Finance |
 | An effective or past tariff cannot be corrected (`409 TARIFF_CONFLICT`). | A wrong price already in force has no correction path. | Finance |
 | The reading-correction, adjustment and reopen writes do not lock the `student` rows before the Finance tiers, as FC-2 (record 31) asks. | When a student has no guard row yet, inserting it takes the parent lock late; a deadlock with a writer that holds the student row is possible. PostgreSQL would abort one of the two. | Finance |
 | A reading correction admits every current PREVIEW and NO_CHARGE result of the month, in any room, up to 250. | With more than 250 of them, or one incomplete preview in another room, the correction is refused (`409`). The room roster of PR #284 could narrow the scope. | Finance |
-| F16's claims, bank receipts and payment views are not on main. | AC-S2-F15-008-01, 008-05 and 009-01 cannot be proven for pending claims or for the payment view. | F16 |
-| No test shows a debit adjustment making a paid invoice overdue at once. | AC-S2-F15-007-03 has code but no linked test. | Finance |
 
 ## Delivered since the inventory of 2026-12-13
 
 | Work | Where |
 | --- | --- |
+| Residency correction after issuance (AC-S2-F15-004-06, 007-02) | `POST /api/finance/billing-results/{resultId}/residency-corrections`; `FinanceResidencyCorrectionHttpIT` |
 | Admitted preparation and issuance over real sources, whole-room utility | PRs #279 and #284; batch routes (#285 content, merged with #293) |
 | Meter replacement, reading correction, linked adjustment, reopen | PRs #250, #265 and #286 |
 | All offered HTTP routes, switched on in `application.yml` | `backend/README.md`, "Finance HTTP routes" |
 | Finance schema in the production master | PR #169 |
 | Finance audit, receipt posting, readiness query, obligation guard | PRs #264, #270, #287, #262, #266 and #269 |
+| F16 claims, bank receipts and payment views, now on main; AC-S2-F15-008-01, 008-05 and 009-01 tested with them | `PostedBalanceConsumersIT` |
+| A debit adjustment makes a paid invoice past its due date overdue at once; a credit stays on its invoice (AC-S2-F15-007-03, 007-04) | `PostedBalanceConsumersIT` |
 
 ## History
 
