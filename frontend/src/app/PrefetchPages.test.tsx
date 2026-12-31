@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { http } from 'msw'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { server } from '../mocks/server'
@@ -46,21 +46,36 @@ describe('PrefetchPages', () => {
     await waitFor(() => expect(askedGroups()).toEqual(['student']))
   })
 
-  it('starts the first group next to the data of the page, and the others after it', async () => {
+  describe('while the page on screen still loads its data', () => {
     let answer = () => {}
-    server.use(
-      http.get('/api/me/google-identity', async () => {
-        await new Promise<void>((resolve) => (answer = resolve))
-        // no return: the normal handler answers
-      }),
-    )
-    window.history.replaceState(null, '', '/tai-khoan-google')
-    signInAs('lan.vt@ktx.hust.edu.vn')
-    render(<App />)
-    await waitFor(() => expect(askedGroups()).toEqual(['finance']))
-    await new Promise((resolve) => setTimeout(resolve, 700))
-    expect(askedGroups()).toEqual(['finance'])
-    answer()
-    await waitFor(() => expect(askedGroups()).toEqual(['finance', 'staff']))
+    beforeEach(async () => {
+      const waiting = vi.fn()
+      server.use(
+        http.get('/api/me/home', async () => {
+          waiting()
+          await new Promise<void>((resolve) => (answer = resolve))
+          // no return: the normal handler answers
+        }),
+      )
+      signInAs('an.nv213001@sis.hust.edu.vn')
+      render(<App />)
+      await waitFor(() => expect(waiting).toHaveBeenCalled())
+      await new Promise((resolve) => setTimeout(resolve, 200))
+      expect(askedGroups()).toEqual([])
+    })
+    afterEach(() => answer())
+
+    it('waits for the data', async () => {
+      answer()
+      await waitFor(() => expect(askedGroups()).toEqual(['student']))
+    })
+
+    it.each([['pointer', fireEvent.pointerOver], ['focus', fireEvent.focusIn]])('starts when the %s reaches a link', (_, reach) => {
+      reach(screen.getAllByRole('button')[0])
+      expect(askedGroups()).toEqual([])
+      const label = screen.getAllByRole('link', { name: text.nav.profile })[0].querySelector('span')
+      reach(label!)
+      expect(askedGroups()).toEqual(['student'])
+    })
   })
 })
