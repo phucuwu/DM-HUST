@@ -45,7 +45,6 @@ import vn.edu.hust.dmhust.modules.finance.domain.repository.write.ReceiptVerific
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.RequestWriteRepository;
 import vn.edu.hust.dmhust.modules.identity.contract.Operation;
 import vn.edu.hust.dmhust.modules.student.contract.StudentEligibility;
-import vn.edu.hust.dmhust.platform.audit.AuditEntry;
 import vn.edu.hust.dmhust.platform.audit.AuditRecorder;
 import vn.edu.hust.dmhust.platform.error.DomainException;
 
@@ -293,13 +292,14 @@ public final class ManageReceiptHandler {
               result.postedAt()));
       if (observation != null)
         resolveObservation.apply(observation.id(), candidate.receiptId(), actor, result.postedAt());
-      record(
-          actor,
-          "PAYMENT_CLAIM_CONFIRMED",
-          "PAYMENT_CLAIM",
-          claimId.toString(),
-          Map.of("status", "PENDING"),
-          Map.of("status", "CONFIRMED", "actionId", action));
+      audit.record(
+          FinanceAudit.staffEntry(
+              actor,
+              "PAYMENT_CLAIM_CONFIRMED",
+              "PAYMENT_CLAIM",
+              claimId.toString(),
+              Map.of("status", "PENDING"),
+              Map.of("status", "CONFIRMED", "actionId", action)));
       var decision = new Decision(confirmed, action, candidate.receiptId());
       requests.complete(request, writer.writeValueAsString(decision));
       return decision;
@@ -383,13 +383,14 @@ public final class ManageReceiptHandler {
               proof,
               actor,
               at);
-      record(
-          actor,
-          "RECEIPT_EXCEPTION_OPENED",
-          "RECEIPT_EXCEPTION",
-          observation.id().toString(),
-          Map.of(),
-          Map.of("kind", observation.kind()));
+      audit.record(
+          FinanceAudit.staffEntry(
+              actor,
+              "RECEIPT_EXCEPTION_OPENED",
+              "RECEIPT_EXCEPTION",
+              observation.id().toString(),
+              Map.of(),
+              Map.of("kind", observation.kind())));
       var response = view(observation);
       requests.complete(key, writer.writeValueAsString(response));
       return response;
@@ -519,17 +520,5 @@ public final class ManageReceiptHandler {
 
   private static DomainException hidden() {
     return DomainException.notFound("PAYMENT_RESOURCE_NOT_FOUND", "Resource not found.");
-  }
-
-  private void record(
-      UUID actor,
-      String event,
-      String type,
-      String id,
-      Map<String, Object> before,
-      Map<String, Object> after) {
-    audit.record(
-        AuditEntry.byUser(actor, event, type, id, before, after)
-            .withContext(FinanceAudit.STAFF_CONTEXT));
   }
 }

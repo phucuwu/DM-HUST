@@ -573,7 +573,6 @@ class PaymentOwnerIT {
   /** The notice of a posted adjustment names the adjustment; its link rechecks the owner. */
   @Test
   @Tag("AC-S2-F17-002-04")
-  @Tag("BR-AUTH-04")
   void anAdjustmentLinkLeadsOnlyItsOwnerToTheInvoice() throws Exception {
     var owner = approvedStudent("f17-adjustment-owner", "STUDYING");
     var foreign = approvedStudent("f17-adjustment-other", "STUDYING");

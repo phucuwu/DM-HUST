@@ -29,7 +29,7 @@ public class MeResidencyEventController {
   @ApiResponse(responseCode = "401", description = "AUTH_REQUIRED")
   @ApiResponse(responseCode = "403", description = "FORBIDDEN or PROFILE_NOT_APPROVED")
   @ApiResponse(responseCode = "404", description = "NOT_FOUND")
-  // TRACE: US-S2-F17-002 AC-S2-F17-002-04 BR-AUTH-04
+  // TRACE: US-S2-F17-002 AC-S2-F17-002-04
   @GetMapping("/api/me/residency-events/{eventId}/room-assignment")
   public vn.edu.hust.dmhust.platform.web.ApiResponse<OwnRoomAssignmentResponse> read(
       @PathVariable UUID eventId) {

@@ -233,7 +233,7 @@ public final class ReadPaymentHistoryHandler {
   /**
    * The invoice of the caller's own adjustment; another student's is not found, as a missing one.
    */
-  // TRACE: US-S2-F17-002 AC-S2-F17-002-04 BR-AUTH-04
+  // TRACE: US-S2-F17-002 AC-S2-F17-002-04
   public UUID readAdjustmentInvoice(UUID adjustmentId) {
     try {
       return Objects.requireNonNull(

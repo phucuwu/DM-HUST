@@ -120,7 +120,7 @@ public class ReadRoomAssignmentHandler {
   }
 
   /** The caller's own assignment that a residency event is about; any other event is not found. */
-  // TRACE: US-S2-F17-002 AC-S2-F17-002-04 BR-AUTH-04
+  // TRACE: US-S2-F17-002 AC-S2-F17-002-04
   @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
   public OwnRoomAssignmentResult readOwnByEvent(UUID eventId) {
     OwnAssignmentRow row =

@@ -118,7 +118,6 @@ class ResidencyAuditHistoryIT extends ResidencyIT {
   /** The notice of a move names its residency event; the link rechecks the student's access. */
   @Test
   @Tag("AC-S2-F17-002-04")
-  @Tag("BR-AUTH-04")
   void theLinkOfAMoveShowsOnlyTheStudentsOwnAssignment() throws Exception {
     Session owner = students.approved("move-link");
     Session other = students.approved("move-link-other");

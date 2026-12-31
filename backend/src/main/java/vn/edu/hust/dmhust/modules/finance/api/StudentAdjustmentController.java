@@ -72,7 +72,7 @@ public class StudentAdjustmentController {
         description = "Authoritative invoice history unavailable",
         content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
   })
-  // TRACE: US-S2-F17-002 AC-S2-F17-002-04 BR-AUTH-04
+  // TRACE: US-S2-F17-002 AC-S2-F17-002-04
   @GetMapping(path = "/api/me/adjustments/{adjustmentId}/invoice", produces = "application/json")
   public ApiResponse<AdjustmentInvoice> readMyAdjustmentInvoice(@PathVariable UUID adjustmentId) {
     return ApiResponse.ok(new AdjustmentInvoice(history.readAdjustmentInvoice(adjustmentId)));
