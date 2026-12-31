@@ -14,7 +14,7 @@ import { useStudents } from './queries'
 const PER_PAGE = 20
 const tone = { PREVIEW: 'warning', NO_CHARGE: 'muted', ISSUED: 'success' } as const
 
-export function BatchReview({ batch }: { batch: BillingBatch }) {
+export function BatchReview({ batch, refused }: { batch: BillingBatch; refused: boolean }) {
   const [page, setPage] = useState(0)
   // Incomplete cases first; the order of the server otherwise.
   const cases = [...batch.cases].sort((a, b) => Number(a.complete) - Number(b.complete))
@@ -26,8 +26,9 @@ export function BatchReview({ batch }: { batch: BillingBatch }) {
       <dl className="grid grid-cols-2 gap-4 rounded-xl border border-border-strong bg-surface p-4 sm:grid-cols-4">
         <Field label={t.close.month} value={monthText(batch.billingMonth)} />
         <Field label={t.close.preparedAt} value={formatDateTime(batch.preparedAt)} />
-        {/* Both describe a batch that can still be issued; afterwards its own issue makes it stale. */}
-        {batch.cases.some((c) => c.state === 'PREVIEW') && (
+        {/* Both describe a batch that can still be issued. Its own issue makes it stale, and a refused
+            issue found source changes that these two facts do not cover. */}
+        {!refused && batch.cases.some((c) => c.state === 'PREVIEW') && (
           <>
             <Field label={t.close.ready} value={batch.ready ? t.yes : t.no} />
             <Field label={t.close.stale} value={batch.stale ? t.yes : t.no} />
