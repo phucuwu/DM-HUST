@@ -54,6 +54,7 @@ import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 import vn.edu.hust.dmhust.modules.identity.infrastructure.security.DmsJwtCodec;
 import vn.edu.hust.dmhust.modules.notification.application.notice.ManageNoticeHandler;
 import vn.edu.hust.dmhust.modules.notification.domain.NoticeSource;
+import vn.edu.hust.dmhust.support.IdentityFixtures;
 import vn.edu.hust.dmhust.support.LockWaits;
 import vn.edu.hust.dmhust.support.MutableClock;
 import vn.edu.hust.dmhust.support.MutableClockConfig;
@@ -173,6 +174,17 @@ class ReceiptVerificationIT {
             confirm(reviewer, claim, request, bankId, "25", new byte[5_000_001], "application/pdf")
                 .getStatus())
         .isEqualTo(413);
+    var now = clock.instant().minusSeconds(1);
+    var beforeDestination = DESTINATION_START.minusSeconds(1);
+    var tomorrow = clock.instant().plusSeconds(86_400);
+    assertThat(observed(reviewer, claim, request, bankId, "VND", beforeDestination).getStatus())
+        .isEqualTo(409);
+    assertThat(observed(reviewer, claim, request, bankId, "USD", now).getStatus()).isEqualTo(400);
+    assertThat(observed(reviewer, claim, request, " ", "VND", now).getStatus()).isEqualTo(400);
+    assertThat(observed(reviewer, claim, request, bankId, "VND", tomorrow).getStatus())
+        .isEqualTo(400);
+    assertThat(data(read(FINANCE_CLAIMS, reviewer), 200).path("items").toString())
+        .contains(claim.toString());
     assertThat(summary(owner, invoice).path("outstandingVnd").asText()).isEqualTo("100");
 
     var revoked = sessions.staff("receipt-removed", RoleCode.FINANCE_STAFF);
@@ -261,6 +273,17 @@ class ReceiptVerificationIT {
         .isEqualTo(entry);
     assertThat(data(read(EXCEPTIONS, reviewer), 200).path("items").values()).contains(entry);
     assertThat(read(EXCEPTIONS, owner).getStatus()).isEqualTo(403);
+    var unknownClaim =
+        multipart(EXCEPTIONS)
+            .part(
+                file("bankExtract", "bank-proof.pdf", proof, "application/pdf"),
+                text("requestId", UUID.randomUUID().toString()),
+                text("kind", "AMBIGUOUS"),
+                text("reason", "Names a claim that does not exist"),
+                text("claimId", UUID.randomUUID().toString()))
+            .cookie(reviewer.cookie(), new Cookie("XSRF-TOKEN", CSRF))
+            .header("X-XSRF-TOKEN", CSRF);
+    assertThat(mvc.perform(unknownClaim).andReturn().getResponse().getStatus()).isEqualTo(404);
     assertThat(summary(owner, invoice).path("outstandingVnd").asText()).isEqualTo("100");
 
     UUID claim = submit(owner, invoice, "250");
@@ -279,15 +302,19 @@ class ReceiptVerificationIT {
         List.of(
             new String[] {"UNVERIFIED_AMOUNT", "USD", "10"},
             new String[] {"UNVERIFIED_AMOUNT", "VND", "249000.50"},
-            new String[] {"SPLIT", "VND", "249000"})) {
+            new String[] {"SPLIT", "VND", "249000"},
+            new String[] {"AMBIGUOUS", "VND", "249000"},
+            new String[] {"UNVERIFIED_ID", "VND", "249000"})) {
       var saved =
           data(
               registerException(
                   reviewer,
                   UUID.randomUUID(),
-                  "USD".equals(observation[1])
-                      ? foreignBankId
-                      : "FT-UNRESOLVED-" + UUID.randomUUID(),
+                  switch (observation[0] + observation[1]) {
+                    case "UNVERIFIED_AMOUNTUSD" -> foreignBankId;
+                    case "UNVERIFIED_IDVND" -> null;
+                    default -> "FT-UNRESOLVED-" + UUID.randomUUID();
+                  },
                   date,
                   proof,
                   observation[0],
@@ -504,6 +531,36 @@ class ReceiptVerificationIT {
                 previous,
                 bankId))
         .isEqualTo(1L);
+
+    var loser = firstWon ? secondOwner : firstOwner;
+    var losing = data(read(INVOICES + "/" + (firstWon ? invoice2 : invoice1), loser), 200);
+    assertThat(losing.path("claims").values())
+        .singleElement()
+        .satisfies(claim -> assertThat(claim.path("status").asText()).isEqualTo("PENDING"));
+    assertThat(losing.toString())
+        .doesNotContain(
+            (firstWon ? invoice1 : invoice2).toString(),
+            (firstWon ? first : second).toString(),
+            bankId);
+
+    var winner = firstWon ? firstOwner : secondOwner;
+    UUID credited = firstWon ? invoice1 : invoice2;
+    UUID sameInvoice = submit(winner, credited, "41");
+    assertThat(
+            confirm(
+                    staff1,
+                    sameInvoice,
+                    UUID.randomUUID(),
+                    bankId,
+                    "40",
+                    proof,
+                    "application/pdf",
+                    null,
+                    previous,
+                    creditedBeforeRotation)
+                .getStatus())
+        .isEqualTo(409);
+    assertThat(summary(winner, credited).path("outstandingVnd").asText()).isEqualTo("60");
   }
 
   @Test
@@ -611,6 +668,49 @@ class ReceiptVerificationIT {
   }
 
   @Test
+  @Tag("AC-S2-F16-004-06")
+  @Tag("BR-S2-NOT-02")
+  void rejectionWaitsForTheStudentBeforeItHoldsTheClaimOrTheFence() throws Exception {
+    var reviewer = sessions.staff("receipt-reject-order", RoleCode.FINANCE_STAFF);
+    var owner = approvedStudent("receipt-reject-order-owner", "STUDYING");
+    UUID invoice = issue(owner, LocalDate.of(2026, 11, 1), 100);
+    UUID claim = submit(owner, invoice, "40");
+    var rejection =
+        post(FINANCE_CLAIMS + "/" + claim + "/reject")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(
+                json.writeValueAsString(
+                    Map.of("requestId", UUID.randomUUID(), "reason", "No matching credit")))
+            .cookie(reviewer.cookie(), new Cookie("XSRF-TOKEN", CSRF))
+            .header("X-XSRF-TOKEN", CSRF);
+    // An administrator's change to the student's account must not stall all Finance publication.
+    try (var pool = Executors.newSingleThreadExecutor();
+        var connection = java.util.Objects.requireNonNull(jdbc.getDataSource()).getConnection()) {
+      connection.setAutoCommit(false);
+      java.util.concurrent.Future<MockHttpServletResponse> waiting;
+      try (var account =
+          connection.prepareStatement("SELECT id FROM user_account WHERE id=? FOR UPDATE")) {
+        account.setObject(1, owner.accountId());
+        account.executeQuery().close();
+        waiting = pool.submit(() -> mvc.perform(rejection).andReturn().getResponse());
+        LockWaits.awaitWaiters(jdbc, 1);
+        assertThat(
+                jdbc.queryForList(
+                    "SELECT id FROM finance_publication_fence WHERE id=1 FOR UPDATE NOWAIT"))
+            .hasSize(1);
+        assertThat(
+                jdbc.queryForList(
+                    "SELECT id FROM finance_payment_claim WHERE id=? FOR UPDATE NOWAIT", claim))
+            .hasSize(1);
+      } finally {
+        connection.rollback();
+      }
+      assertThat(data(waiting.get(10, TimeUnit.SECONDS), 200).at("/claim/status").asText())
+          .isEqualTo("REJECTED");
+    }
+  }
+
+  @Test
   @Tag("AC-S2-F16-003-03")
   @Tag("BR-AUTH-03")
   @Tag("BR-AUTH-04")
@@ -657,6 +757,18 @@ class ReceiptVerificationIT {
                 String.class,
                 claim.toString()))
         .containsExactly(financeWon ? "PAYMENT_CLAIM_CONFIRMED" : "PAYMENT_CLAIM_WITHDRAWN");
+
+    UUID decided = submit(owner, invoice, "41");
+    postClaim(reviewer, decided, "41");
+    var balance = summary(owner, invoice);
+    assertThat(withdraw(owner, decided, UUID.randomUUID()).getStatus()).isEqualTo(409);
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT status FROM finance_payment_claim_decision WHERE claim_id=?",
+                String.class,
+                decided))
+        .isEqualTo("CONFIRMED");
+    assertThat(summary(owner, invoice)).isEqualTo(balance);
   }
 
   @Test
@@ -889,6 +1001,11 @@ class ReceiptVerificationIT {
                 Long.class,
                 receipt))
         .isZero();
+    assertThat(confirmExisting(reviewer, closed, UUID.randomUUID(), exception).getStatus())
+        .isEqualTo(409);
+    assertThat(summary(owner, target).path("outstandingVnd").asText()).isEqualTo("300");
+    assertThat(data(read(EXCEPTIONS, reviewer), 200).path("items").toString())
+        .contains(exception.toString());
     UUID pending = submit(owner, target, "42");
     var request = UUID.randomUUID();
     var relinked = data(confirmExisting(reviewer, pending, request, exception), 200);
@@ -905,6 +1022,66 @@ class ReceiptVerificationIT {
         .isEqualTo(UUID.fromString(relinked.path("activePostingId").asText()));
     assertThat(data(read(EXCEPTIONS, reviewer), 200).path("items").toString())
         .doesNotContain(exception.toString());
+  }
+
+  @Test
+  @Tag("AC-S2-F16-003-06")
+  @Tag("AC-S2-F16-003-04")
+  @Tag("BR-S2-PAY-01")
+  @Tag("BR-S2-PAY-02")
+  void verifiesACorrectedClaimAndATransferReportedAfterSettlement() throws Exception {
+    var reviewer = sessions.staff("late-report-finance", RoleCode.FINANCE_STAFF);
+    var owner = approvedStudent("late-report-owner", "STUDYING");
+    UUID invoice = issue(owner, LocalDate.of(2026, 11, 1), 100);
+    UUID rejected = submit(owner, invoice, "90");
+    var refusal =
+        post(FINANCE_CLAIMS + "/" + rejected + "/reject")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(
+                json.writeValueAsString(
+                    Map.of("requestId", UUID.randomUUID(), "reason", "Amount does not match")))
+            .cookie(reviewer.cookie(), new Cookie("XSRF-TOKEN", CSRF))
+            .header("X-XSRF-TOKEN", CSRF);
+    data(mvc.perform(refusal).andReturn().getResponse(), 200);
+
+    UUID corrected = submit(owner, invoice, "100", rejected);
+    postClaim(reviewer, corrected, "100");
+    assertThat(summary(owner, invoice).path("outstandingVnd").asText()).isEqualTo("0");
+
+    // A second transfer was already on its way when the first one settled the invoice.
+    UUID late = submit(owner, invoice, "30");
+    assertThat(data(read(FINANCE_CLAIMS, reviewer), 200).path("items").toString())
+        .contains(late.toString());
+    postClaim(reviewer, late, "30");
+
+    assertThat(summary(owner, invoice).path("outstandingVnd").asText()).isEqualTo("0");
+    assertThat(summary(owner, invoice).path("creditVnd").asText()).isEqualTo("30");
+    var claims = data(read(INVOICES + "/" + invoice, owner), 200).path("claims").values();
+    assertThat(claims.stream().map(claim -> claim.path("id").asText()))
+        .containsExactlyInAnyOrder(rejected.toString(), corrected.toString(), late.toString());
+    for (var claim : claims) {
+      var id = UUID.fromString(claim.path("id").asText());
+      assertThat(claim.path("status").asText())
+          .isEqualTo(id.equals(rejected) ? "REJECTED" : "CONFIRMED");
+      if (id.equals(rejected))
+        assertThat(claim.path("permittedReason").asText()).isEqualTo("Amount does not match");
+      if (id.equals(corrected))
+        assertThat(claim.path("priorClaimId").asText()).isEqualTo(rejected.toString());
+    }
+  }
+
+  private void postClaim(TestSessions.Session reviewer, UUID claim, String amount)
+      throws Exception {
+    data(
+        confirm(
+            reviewer,
+            claim,
+            UUID.randomUUID(),
+            "FT-LATE-" + UUID.randomUUID(),
+            amount,
+            pdf(),
+            "application/pdf"),
+        200);
   }
 
   private JsonNode postReceipt(
@@ -964,6 +1141,8 @@ class ReceiptVerificationIT {
   }
 
   @Test
+  @Tag("AC-S2-F16-005-01")
+  @Tag("BR-S2-PAY-01")
   @Tag("AC-S2-F16-006-02")
   @Tag("BR-S2-NOT-01")
   @Tag("BR-S2-NOT-02")
@@ -1094,6 +1273,147 @@ class ReceiptVerificationIT {
     assertThat(summary(second, secondInvoice).path("outstandingVnd").asText()).isEqualTo("160");
   }
 
+  @Test
+  @Tag("AC-S2-F17-001-01")
+  void aRejectedAndAConfirmedClaimEachNotifyOnlyTheirOwnerOnce() throws Exception {
+    var reviewer = sessions.staff("f17-claim-reviewer", RoleCode.FINANCE_STAFF);
+    var refused = approvedStudent("f17-claim-refused", "STUDYING");
+    var accepted = approvedStudent("f17-claim-accepted", "STUDYING");
+    var withdrawn = approvedStudent("f17-claim-withdrawn", "STUDYING");
+    UUID refusedClaim = submit(refused, issue(refused, LocalDate.of(2026, 11, 1), 100), "40");
+    UUID acceptedClaim = submit(accepted, issue(accepted, LocalDate.of(2026, 11, 1), 100), "40");
+    UUID withdrawnClaim = submit(withdrawn, issue(withdrawn, LocalDate.of(2026, 11, 1), 100), "40");
+    pollFinance();
+    long before = noticeCount();
+
+    data(rejectClaim(reviewer, refusedClaim, "Private refusal"), 200);
+    var decision =
+        data(
+            confirm(
+                reviewer,
+                acceptedClaim,
+                UUID.randomUUID(),
+                "FT-F17-" + UUID.randomUUID(),
+                "40",
+                pdf(),
+                "application/pdf"),
+            200);
+    // A withdrawal is not an outcome the student is notified of.
+    data(withdraw(withdrawn, withdrawnClaim, UUID.randomUUID()), 200);
+    pollFinance();
+    pollFinance();
+
+    assertThat(noticeCount()).isEqualTo(before + 2);
+    assertThat(paymentNotices(refused, "PAYMENT_CLAIM_REJECTED"))
+        .singleElement()
+        .satisfies(notice -> {
+          assertThat(notice.path("recordType").asText()).isEqualTo("PAYMENT_CLAIM");
+          assertThat(notice.path("recordRef").asText()).isEqualTo(refusedClaim.toString());
+          assertThat(notice.toString()).doesNotContain("Private refusal");
+        });
+    assertThat(paymentNotices(accepted, "PAYMENT_CLAIM_CONFIRMED"))
+        .singleElement()
+        .satisfies(notice -> {
+          assertThat(notice.path("recordType").asText()).isEqualTo("PAYMENT_ACTION");
+          assertThat(notice.path("recordRef").asText())
+              .isEqualTo(decision.path("activePostingId").asText());
+        });
+  }
+
+  @Test
+  @Tag("AC-S2-F17-002-04")
+  void financeLinksRecheckTheOwnerAndTheAccountAndLeaveTheNoticeUnchanged() throws Exception {
+    var reviewer = sessions.staff("f17-link-reviewer", RoleCode.FINANCE_STAFF);
+    var owner = approvedStudent("f17-link-owner", "STUDYING");
+    var other = approvedStudent("f17-link-other", "STUDYING");
+    UUID invoice = issue(owner, LocalDate.of(2026, 11, 1), 100);
+    UUID confirmed = submit(owner, invoice, "40");
+    data(
+        confirm(
+            reviewer,
+            confirmed,
+            UUID.randomUUID(),
+            "FT-F17-" + UUID.randomUUID(),
+            "40",
+            pdf(),
+            "application/pdf"),
+        200);
+    data(rejectClaim(reviewer, submit(owner, invoice, "10"), "Unmatched transfer"), 200);
+    pollFinance();
+
+    var routes =
+        Map.of(
+            "INVOICE_ISSUED", "/api/me/invoices/%s",
+            "PAYMENT_CLAIM_CONFIRMED", "/api/me/payment-actions/%s/invoices",
+            "PAYMENT_CLAIM_REJECTED", "/api/me/payment-claims/%s/evidence");
+    for (var route : routes.entrySet()) {
+      var notice = paymentNotices(owner, route.getKey()).getFirst();
+      var target = data(openNotice(owner, notice), 200);
+      assertThat(target.propertyNames()).containsExactlyInAnyOrder("recordType", "recordRef");
+      String ref = target.path("recordRef").asText();
+      String link = route.getValue().formatted(ref);
+      assertThat(read(link, owner).getStatus()).as(link).isEqualTo(200);
+
+      var foreign = read(link, other);
+      var missing = read(route.getValue().formatted(UUID.randomUUID()), other);
+      assertThat(foreign.getStatus()).as(link).isEqualTo(404);
+      assertThat(foreign.getContentAsString())
+          .isEqualTo(missing.getContentAsString())
+          .doesNotContain(ref, invoice.toString(), owner.accountId().toString());
+    }
+
+    var stored = noticeRows(owner);
+    new IdentityFixtures(jdbc).deactivate(owner.accountId());
+    for (var row : stored) {
+      var refused =
+          mvc.perform(
+                  post("/api/me/notices/" + row.get("id") + "/open")
+                      .cookie(owner.cookie(), new Cookie("XSRF-TOKEN", CSRF))
+                      .header("X-XSRF-TOKEN", CSRF))
+              .andReturn()
+              .getResponse();
+      assertThat(refused.getStatus()).isEqualTo(401);
+      assertThat(refused.getContentAsString()).doesNotContain(row.get("record_ref").toString());
+    }
+    for (var row : stored) {
+      String format = routes.get(row.get("kind").toString());
+      var refused = read(format.formatted(row.get("record_ref")), owner);
+      assertThat(refused.getStatus()).isEqualTo(401);
+      assertThat(refused.getContentAsString())
+          .doesNotContain(row.get("record_ref").toString(), invoice.toString());
+    }
+    assertThat(noticeRows(owner)).isEqualTo(stored).hasSize(3);
+  }
+
+  private void pollFinance() {
+    while (notices.poll(NoticeSource.FINANCE, 100) == 100) {
+      // Read the whole Finance feed.
+    }
+  }
+
+  private long noticeCount() {
+    return jdbc.queryForObject("SELECT count(*) FROM notice", Long.class);
+  }
+
+  private List<Map<String, Object>> noticeRows(TestSessions.Session owner) {
+    return jdbc.queryForList(
+        "SELECT * FROM notice WHERE recipient_account_id = ? ORDER BY id", owner.accountId());
+  }
+
+  private MockHttpServletResponse rejectClaim(TestSessions.Session actor, UUID claim, String reason)
+      throws Exception {
+    return mvc.perform(
+            post(FINANCE_CLAIMS + "/" + claim + "/reject")
+                .cookie(actor.cookie(), new Cookie("XSRF-TOKEN", CSRF))
+                .header("X-XSRF-TOKEN", CSRF)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    json.writeValueAsString(
+                        Map.of("requestId", UUID.randomUUID(), "reason", reason))))
+        .andReturn()
+        .getResponse();
+  }
+
   private List<JsonNode> paymentNotices(TestSessions.Session owner, String kind) throws Exception {
     return data(read("/api/me/notices", owner), 200).path("items").values().stream()
         .filter(notice -> kind.equals(notice.path("kind").asText()))
@@ -1118,6 +1438,11 @@ class ReceiptVerificationIT {
   }
 
   private UUID submit(TestSessions.Session actor, UUID invoice, String amount) throws Exception {
+    return submit(actor, invoice, amount, null);
+  }
+
+  private UUID submit(TestSessions.Session actor, UUID invoice, String amount, UUID priorClaim)
+      throws Exception {
     var request =
         multipart(INVOICES + "/" + invoice + "/payment-claims")
             .part(
@@ -1128,6 +1453,7 @@ class ReceiptVerificationIT {
                 text("reportedReference", "SAME-SUBMITTED-REFERENCE"))
             .cookie(actor.cookie(), new Cookie("XSRF-TOKEN", CSRF))
             .header("X-XSRF-TOKEN", CSRF);
+    if (priorClaim != null) request.part(text("priorClaimId", priorClaim.toString()));
     return UUID.fromString(
         data(mvc.perform(request).andReturn().getResponse(), 200).path("id").asText());
   }
@@ -1179,6 +1505,55 @@ class ReceiptVerificationIT {
       UUID destination,
       Instant received)
       throws Exception {
+    return confirm(
+        actor,
+        claim,
+        requestId,
+        bankId,
+        amount,
+        proof,
+        mediaType,
+        exceptionId,
+        destination,
+        received,
+        "VND");
+  }
+
+  private MockHttpServletResponse observed(
+      TestSessions.Session actor,
+      UUID claim,
+      UUID requestId,
+      String bankId,
+      String currency,
+      Instant received)
+      throws Exception {
+    return confirm(
+        actor,
+        claim,
+        requestId,
+        bankId,
+        "25",
+        pdf(),
+        "application/pdf",
+        null,
+        ACCOUNT,
+        received,
+        currency);
+  }
+
+  private MockHttpServletResponse confirm(
+      TestSessions.Session actor,
+      UUID claim,
+      UUID requestId,
+      String bankId,
+      String amount,
+      byte[] proof,
+      String mediaType,
+      UUID exceptionId,
+      UUID destination,
+      Instant received,
+      String currency)
+      throws Exception {
     var request =
         multipart(FINANCE_CLAIMS + "/" + claim + "/confirm")
             .part(
@@ -1188,7 +1563,7 @@ class ReceiptVerificationIT {
                 text("canonicalBankId", bankId),
                 text("receivedDate", LocalDate.ofInstant(received, BUSINESS_ZONE).toString()),
                 text("receivedAt", received.toString()),
-                text("creditedCurrency", "VND"),
+                text("creditedCurrency", currency),
                 text("creditedAmountVnd", amount))
             .cookie(new Cookie("XSRF-TOKEN", CSRF))
             .header("X-XSRF-TOKEN", CSRF);
@@ -1213,22 +1588,21 @@ class ReceiptVerificationIT {
       String currency,
       String amount)
       throws Exception {
-    return mvc.perform(
-            multipart(EXCEPTIONS)
-                .part(
-                    file("bankExtract", "bank-proof.pdf", proof, "application/pdf"),
-                    text("requestId", request.toString()),
-                    text("kind", kind),
-                    text("reason", "No claim on arrival"),
-                    text("receivingAccountId", ACCOUNT.toString()),
-                    text("receivedDate", date.toString()),
-                    text("canonicalBankId", bankId),
-                    text("creditedCurrency", currency),
-                    text("creditedAmount", amount))
-                .cookie(actor.cookie(), new Cookie("XSRF-TOKEN", CSRF))
-                .header("X-XSRF-TOKEN", CSRF))
-        .andReturn()
-        .getResponse();
+    var call =
+        multipart(EXCEPTIONS)
+            .part(
+                file("bankExtract", "bank-proof.pdf", proof, "application/pdf"),
+                text("requestId", request.toString()),
+                text("kind", kind),
+                text("reason", "No claim on arrival"),
+                text("receivingAccountId", ACCOUNT.toString()),
+                text("receivedDate", date.toString()),
+                text("creditedCurrency", currency),
+                text("creditedAmount", amount))
+            .cookie(actor.cookie(), new Cookie("XSRF-TOKEN", CSRF))
+            .header("X-XSRF-TOKEN", CSRF);
+    if (bankId != null) call.part(text("canonicalBankId", bankId));
+    return mvc.perform(call).andReturn().getResponse();
   }
 
   private MockHttpServletResponse confirmExisting(

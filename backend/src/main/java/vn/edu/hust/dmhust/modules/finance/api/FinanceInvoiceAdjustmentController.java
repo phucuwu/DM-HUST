@@ -177,21 +177,16 @@ public final class FinanceInvoiceAdjustmentController {
         throw invalid("reason");
       return new ManageInvoiceAdjustmentResourceHandler.Adjust(
           UUID.fromString(invoiceId),
-          uuid(node, "requestId"),
+          FinanceRequestValues.uuid(text(node, "requestId"), "requestId"),
           Long.parseLong(revision),
-          uuid(node, "sourceCorrectionReference"),
+          FinanceRequestValues.uuid(
+              text(node, "sourceCorrectionReference"), "sourceCorrectionReference"),
           LocalDate.parse(month),
           new BigInteger(delta),
           reason);
     } catch (JacksonException | DateTimeException | NumberFormatException malformed) {
       throw invalid("body");
     }
-  }
-
-  private static UUID uuid(JsonNode node, String field) {
-    String value = text(node, field);
-    if (!value.matches(UUID_TEXT)) throw invalid(field);
-    return UUID.fromString(value);
   }
 
   private static String text(JsonNode node, String field) {

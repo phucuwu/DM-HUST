@@ -33,6 +33,7 @@ import vn.edu.hust.dmhust.modules.finance.domain.BillingIssueRecord.Line;
 import vn.edu.hust.dmhust.modules.finance.domain.Meter;
 import vn.edu.hust.dmhust.modules.finance.domain.MonthlyRoomUtilityPolicy;
 import vn.edu.hust.dmhust.modules.finance.domain.RoomUtilityCharge;
+import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
 
 /**
  * C's production utility part of the admission (US-S2-F15-005): a student's share of a room's
@@ -60,7 +61,7 @@ public final class RoomUtilityShares implements RoomUtility {
   static final String ROSTER_GAP = "FULL_ROOM_CONTRIBUTORS";
   static final String SOURCE_GAP = "ROOM_UTILITY_SOURCES";
   static final String TARIFF_GAP = "MULTI_TARIFF_ROOM_PRICING";
-  private static final ZoneId VIETNAM = ZoneId.of("Asia/Ho_Chi_Minh");
+  private static final ZoneId VIETNAM = BusinessCalendar.defaultZone();
   private static final DateTimeFormatter INSTANT_TEXT =
       DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ss.SSSSSSXXX").withZone(VIETNAM);
   private static final JsonNodeFactory NODES = JsonNodeFactory.instance;

@@ -121,7 +121,7 @@ public class FinanceBillingResultController {
   // TRACE: US-S2-F15-006 AC-S2-F15-006-04
   public ApiResponse<Detail> detail(
       @Parameter(schema = @Schema(format = "uuid")) @PathVariable String resultId) {
-    var value = reads.detail(() -> uuid(resultId));
+    var value = reads.detail(() -> FinanceRequestValues.uuid(resultId, "resultId"));
     var c = value.current();
     return ApiResponse.ok(
         new Detail(
@@ -157,7 +157,7 @@ public class FinanceBillingResultController {
     var p =
         reads.history(() ->
             new ReadMonthResultHandler.Query(
-                uuid(resultId),
+                FinanceRequestValues.uuid(resultId, "resultId"),
                 number(page, "page", 0, Integer.MAX_VALUE),
                 number(size, "size", 1, 100)));
     return ApiResponse.ok(
@@ -176,13 +176,6 @@ public class FinanceBillingResultController {
             p.size(),
             p.total(),
             p.total() / p.size() + (p.total() % p.size() == 0 ? 0 : 1)));
-  }
-
-  private static UUID uuid(String text) {
-    if (!text.matches(
-        "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"))
-      throw invalid("resultId");
-    return UUID.fromString(text);
   }
 
   private static int number(String text, String field, int min, int max) {

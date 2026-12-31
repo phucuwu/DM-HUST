@@ -318,6 +318,7 @@ class PostedBalanceQueryIT {
   private static final LocalDate DUE = LocalDate.of(2026, 12, 3);
 
   @Test
+  @Tag("AC-S2-F16-006-01")
   @Tag("AC-S2-F15-008-01")
   @Tag("AC-S2-F15-008-02")
   @Tag("AC-S2-F15-008-03")

@@ -110,11 +110,11 @@ No other kind is declared, so no other kind makes a gap (§4).
 
 ## 4 Outcomes with no audit event type (the gaps P-08 cannot yet mark)
 
-These outcome kinds exist in a producer contract, but no code on `main` writes an audit entry that documents them. Until their owner writes one, 2.08 has nothing to compare and marks no gap for them; their history can look complete when it is not.
+These outcome kinds have no entry that the audit history can find. Until their owner writes one, 2.08 has nothing to compare and marks no gap for them; their history can look complete when it is not.
 
 | Outcome kind | Owner | Required by | Feed on `main` | Audit entry on `main` |
 | --- | --- | --- | --- | --- |
-| `PAYMENT_CLAIM_REJECTED` | C-F16 (2.07) | as above | not built: no producer on `main` | none |
+| `PAYMENT_CLAIM_REJECTED` | C-F16 (2.07) | as above | delivered | `PAYMENT_CLAIM_REJECTED` on `PAYMENT_CLAIM` / claim id, but without the `FINANCE` domain, so no search returns it; the kind is not declared in §3 |
 
 Update of 2026-12-30: D's four kinds left this table; they are declared in §3 (`ROOM_TRANSFERRED` after record 34 G-5).
 

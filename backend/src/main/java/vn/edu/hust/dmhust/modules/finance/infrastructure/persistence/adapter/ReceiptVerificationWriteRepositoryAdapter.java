@@ -16,11 +16,12 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.ReceiptVerificationWriteRepository;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.ReceivingInstructionWriteRepository;
+import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
 
 @Repository
 public class ReceiptVerificationWriteRepositoryAdapter
     implements ReceiptVerificationWriteRepository {
-  private static final ZoneId BUSINESS_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
+  private static final ZoneId BUSINESS_ZONE = BusinessCalendar.defaultZone();
   private final NamedParameterJdbcOperations jdbc;
   private final Runnable lockRotation;
 

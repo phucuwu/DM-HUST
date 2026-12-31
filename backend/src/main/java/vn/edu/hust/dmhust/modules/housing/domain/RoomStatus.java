@@ -37,7 +37,8 @@ public enum RoomStatus {
       throw HousingError.BUILDING_INACTIVE.exception();
     }
     if (target == AVAILABLE) {
-      // TODO(maintenance): BR-RM-50/51, AR-2. Available follows completed maintenance (Sprint 2).
+      // BR-RM-50/51: Available follows completed maintenance. No maintenance-completion workflow
+      // exists yet, so the change is refused (accepted risk AR-2; S3-F19 review log RF-10).
       throw HousingError.MAINTENANCE_COMPLETION_REQUIRED.exception();
     }
     if (target == INACTIVE && blockingReservation.getAsBoolean()) {

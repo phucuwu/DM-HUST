@@ -859,8 +859,28 @@ export interface IssueResult {
   noChargeResultIds: string[]
 }
 
-export interface BalanceReference {
+export interface MonthResult {
   id: string
+  studentAccountId: string
+  billingMonth: string
+  revision: string
+  state: ResultState
+  invoiceId: string | null
+  complete: boolean
+  historyCount: number
+}
+
+export interface MonthResultRevision {
+  id: string
+  resultId: string
+  revision: string
+  state: ResultState
+  sourceCorrectionId: string | null
+  recordedAt: string
+}
+
+export interface BalanceReference {
+  referenceId: string
   asOf: string
   ledgerRevision: string
 }
@@ -896,4 +916,113 @@ export interface InvoiceAdjustment {
   deltaVnd: string
   reason: string
   revision: string
+}
+
+// S2-F28 invoices and payments (modules/finance). Money stays the server's strings.
+export type Settlement = 'UNPAID' | 'PARTIALLY_PAID' | 'PAID' | 'SETTLED_BY_ADJUSTMENT'
+
+export interface MyInvoiceSummary {
+  id: string
+  invoiceReference: string
+  issuedAt: string
+  dueDate: string
+  settlement: Settlement
+  originalVnd: string
+  adjustedVnd: string
+  netConfirmedVnd: string
+  outstandingVnd: string
+  creditVnd: string
+  overdue: boolean
+}
+
+export type ClaimStatus = 'PENDING' | 'WITHDRAWN' | 'REJECTED' | 'CONFIRMED'
+
+export interface PaymentClaim {
+  id: string
+  invoiceId: string
+  priorClaimId: string | null
+  status: ClaimStatus
+  submittedAt: string
+  reportedDate: string
+  reportedAmountVnd: string
+  reportedReference: string
+  decisionAt: string | null
+  permittedReason: string | null
+}
+
+export interface PaymentPosting {
+  id: string
+  postedAt: string
+  kind: 'CONFIRM' | 'REVERSAL' | 'CORRECTED_POSTING'
+  deltaVnd: string
+  priorPostingId: string | null
+}
+
+export interface MyInvoice extends MyInvoiceSummary {
+  lines: { id: string; label: string; amountVnd: string }[]
+  adjustments: { id: string; postedAt: string; deltaVnd: string; reason: string }[]
+  postings: PaymentPosting[]
+  claims: PaymentClaim[]
+}
+
+export interface TransferFields {
+  bank: string
+  beneficiary: string
+  accountNumber: string
+  invoiceReference: string
+  suggestedVnd: string
+  currency: 'VND'
+}
+
+export type TransferInstructions =
+  | { state: 'AVAILABLE'; fields: TransferFields; qrPngBase64: string }
+  | { state: 'TEXT_ONLY'; fields: TransferFields }
+  | { state: 'DESTINATION_UNAVAILABLE' | 'SETTLED' }
+
+// Finance side.
+export interface QueueClaim extends PaymentClaim {
+  studentAccountId: string
+}
+
+export interface ClaimDecision {
+  claim: PaymentClaim
+  activePostingId: string | null
+  receiptId: string | null
+}
+
+export type ExceptionKind = 'UNCLAIMED' | 'AMBIGUOUS' | 'SPLIT' | 'UNVERIFIED_ID' | 'UNVERIFIED_AMOUNT' | 'REVERSED'
+
+export interface ReceiptException {
+  id: string
+  openedAt: string
+  kind: ExceptionKind
+  reason: string
+  receiptId: string | null
+  claimId: string | null
+}
+
+export interface PostingCorrection {
+  originalPostingId: string
+  reversalPostingId: string
+  correctedPostingId: string | null
+  exceptionId: string | null
+  receiptId: string
+  recordedAt: string
+}
+
+export interface ReceivingVersion {
+  id: string
+  accountId: string
+  bank: string
+  beneficiary: string
+  accountNumber: string
+  effectiveFrom: string
+  effectiveUntil: string | null
+  reason: string
+}
+
+export interface QrAttachment {
+  versionId: string
+  associatedAt: string
+  mediaType: string
 }

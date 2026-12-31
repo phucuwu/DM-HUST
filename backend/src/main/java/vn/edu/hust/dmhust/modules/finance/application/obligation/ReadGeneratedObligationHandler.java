@@ -28,6 +28,7 @@ import vn.edu.hust.dmhust.modules.finance.contract.ObligationChange;
 import vn.edu.hust.dmhust.modules.finance.contract.ObligationCheck;
 import vn.edu.hust.dmhust.modules.finance.contract.ObligationConflict;
 import vn.edu.hust.dmhust.modules.finance.contract.ResidencyFactsPort;
+import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
 
 /**
  * C's implementation of {@link GeneratedObligationGuard} (record 29), called by housing. Maps the
@@ -45,7 +46,7 @@ import vn.edu.hust.dmhust.modules.finance.contract.ResidencyFactsPort;
  */
 public final class ReadGeneratedObligationHandler implements GeneratedObligationGuard {
   /** Record 29 G-6; the calendar of {@code BillingCalendarPolicy} and of the line checks. */
-  public static final ZoneId BUSINESS_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
+  public static final ZoneId BUSINESS_ZONE = BusinessCalendar.defaultZone();
 
   /** Largest id set per residency or housing read (EffectiveHousingHistory.MAX_ROOMS). */
   static final int BATCH = 1000;

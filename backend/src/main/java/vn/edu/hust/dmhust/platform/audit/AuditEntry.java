@@ -38,8 +38,10 @@ public record AuditEntry(
     eventType = required(eventType, "eventType", 100);
     targetType = required(targetType, "targetType", 50);
     targetId = required(targetId, "targetId", 100);
-    oldValues = copy(oldValues);
-    newValues = copy(newValues);
+    oldValues =
+        oldValues == null ? null : Collections.unmodifiableMap(new LinkedHashMap<>(oldValues));
+    newValues =
+        newValues == null ? null : Collections.unmodifiableMap(new LinkedHashMap<>(newValues));
     reason = reason == null || reason.isBlank() ? null : reason.strip();
     // Code points, as the handlers that accept a reason count them (Codex, PR #155).
     if (reason != null && reason.codePointCount(0, reason.length()) > MAX_REASON) {
@@ -130,9 +132,5 @@ public record AuditEntry(
       throw new IllegalArgumentException(name + " is longer than " + maxLength);
     }
     return value;
-  }
-
-  private static Map<String, Object> copy(Map<String, Object> values) {
-    return values == null ? null : Collections.unmodifiableMap(new LinkedHashMap<>(values));
   }
 }

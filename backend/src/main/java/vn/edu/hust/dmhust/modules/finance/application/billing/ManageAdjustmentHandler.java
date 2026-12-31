@@ -1,7 +1,6 @@
 package vn.edu.hust.dmhust.modules.finance.application.billing;
 
 import java.math.BigInteger;
-import java.nio.charset.StandardCharsets;
 import java.security.*;
 import java.time.*;
 import java.time.temporal.ChronoUnit;
@@ -16,6 +15,7 @@ import vn.edu.hust.dmhust.modules.finance.application.audit.FinanceAudit;
 import vn.edu.hust.dmhust.modules.finance.application.port.read.*;
 import vn.edu.hust.dmhust.modules.finance.contract.*;
 import vn.edu.hust.dmhust.modules.finance.domain.*;
+import vn.edu.hust.dmhust.modules.finance.domain.Sha256;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.*;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWriteRepository.Kind;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWriteRepository.Posting;
@@ -341,13 +341,6 @@ public final class ManageAdjustmentHandler {
       payload.append('\n').append(line.length()).append(':').append(line);
     }
     payload.append('\n').append(reason.length()).append(':').append(reason);
-    try {
-      return HexFormat.of()
-          .formatHex(
-              MessageDigest.getInstance("SHA-256")
-                  .digest(payload.toString().getBytes(StandardCharsets.UTF_8)));
-    } catch (NoSuchAlgorithmException error) {
-      throw new IllegalStateException("SHA-256 unavailable", error);
-    }
+    return Sha256.hex(payload);
   }
 }

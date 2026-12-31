@@ -119,6 +119,8 @@ public final class ReadPaymentHistoryHandler {
   }
 
   // TRACE: US-S2-F16-001 AC-S2-F16-001-03 BR-AUTH-03 BR-AUTH-04 BR-AUTH-195 BR-S2-PAY-02
+  // TRACE: US-S2-F16-003 AC-S2-F16-003-02 BR-S2-PAY-02
+  // TRACE: US-S2-F16-006 AC-S2-F16-006-01 BR-S2-PAY-02
   public Page list(int page, int size, InvoiceSnapshotReadRepository.Sort sort) {
     UUID owner = requireOwner();
 

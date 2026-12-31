@@ -99,6 +99,7 @@ public final class ManagePaymentClaimHandler {
 
   // TRACE: US-S2-F16-003 AC-S2-F16-003-01 AC-S2-F16-003-02 BR-S2-PAY-02
   // TRACE: US-S2-F16-003 AC-S2-F16-003-06 BR-S2-PAY-01 BR-S2-PAY-02
+  // TRACE: US-S2-F16-003 AC-S2-F16-003-04 BR-S2-PAY-01 BR-S2-PAY-02
   public Claim submit(UUID requestId, Submission submission, Evidence evidence) {
     UUID actor = owner(Operation.STUDENT_PAYMENT_OWN_CLAIM, false);
     if (!ownsInvoice.apply(submission.invoiceId(), actor)) throw hidden();
@@ -141,6 +142,7 @@ public final class ManagePaymentClaimHandler {
   }
 
   // TRACE: US-S2-F16-003 AC-S2-F16-003-05 BR-S2-PAY-02 BR-AUTH-03 BR-AUTH-04
+  // TRACE: US-S2-F16-003 AC-S2-F16-003-03 BR-S2-PAY-02 BR-AUTH-03 BR-AUTH-04
   public Claim withdraw(UUID requestId, UUID claimId) {
     return Objects.requireNonNull(
         transaction.execute(ignored -> {

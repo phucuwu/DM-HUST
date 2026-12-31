@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "specs/021-s3-documentation/contracts/api-coverage-report.schema.json",
+  "title": "S3-F21 API test-coverage report (PROPOSED)",
+  "description": "One report per CI run. Built from MockMvc calls recorded by passing tests only (AC-S3-F21-002-04). Status: PROPOSED, pending A's answers.",
+  "type": "object",
+  "required": ["commit", "runId", "generatedAt", "mode", "totals", "operations"],
+  "additionalProperties": false,
+  "properties": {
+    "commit": { "type": "string", "pattern": "^[0-9a-f]{7,40}$" },
+    "runId": { "type": "string", "description": "CI run id, or 'local'" },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "mode": { "enum": ["report", "enforce"] },
+    "totals": {
+      "type": "object",
+      "required": ["operations", "covered", "gaps", "result"],
+      "additionalProperties": false,
+      "properties": {
+        "operations": { "type": "integer", "minimum": 0 },
+        "covered": { "type": "integer", "minimum": 0 },
+        "gaps": { "type": "integer", "minimum": 0 },
+        "result": { "enum": ["100%", "not 100%"] },
+        "unmatchedCalls": { "type": "integer", "minimum": 0, "description": "calls whose pattern matched no documented operation" },
+        "unrecordedTestClasses": { "type": "array", "items": { "type": "string" }, "description": "standaloneSetup classes the recorder cannot see" }
+      }
+    },
+    "operations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["method", "path", "module", "required", "tests", "gaps"],
+        "additionalProperties": false,
+        "properties": {
+          "method": { "enum": ["GET", "POST", "PUT", "PATCH", "DELETE"] },
+          "path": { "type": "string", "pattern": "^/api/" },
+          "module": { "type": "string" },
+          "optInProperty": { "type": ["string", "null"] },
+          "exempt": { "type": "string", "description": "why no invalid-input test is required" },
+          "required": {
+            "type": "array",
+            "items": { "enum": ["positive", "unauthenticated", "forbidden", "invalidInput"] },
+            "uniqueItems": true
+          },
+          "tests": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "positive": { "$ref": "#/$defs/testIds" },
+              "unauthenticated": { "$ref": "#/$defs/testIds" },
+              "forbidden": { "$ref": "#/$defs/testIds" },
+              "invalidInput": { "$ref": "#/$defs/testIds" }
+            }
+          },
+          "gaps": {
+            "type": "array",
+            "items": { "enum": ["positive", "unauthenticated", "forbidden", "invalidInput"] },
+            "uniqueItems": true
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "testIds": { "type": "array", "items": { "type": "string" }, "description": "JUnit unique ids of passing tests" }
+  }
+}

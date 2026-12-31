@@ -345,13 +345,17 @@ Record 34 (`backend/docs/reviews/sprint2/34-approval-record-s2-f17.md`) decides 
 - [x] T140 G-5: `AccommodationOutcomeFeedAdapter` links ROOM_TRANSFERRED to `RESIDENCY_EVENT` / the transfer event id, the target of D's `ROOM_TRANSFERRED` entry; `AuditDeclarations` declares it. Evidence: `AccommodationOutcomeFeedIT` (link and no gap on the real entry).
 - [x] T141 Registry: 005-03, 006-01 and 008-04 move to `implemented`; new links TC-S2-F17-005-901, TC-S2-F17-006-901, TC-S2-F17-008-902 and CODE-S2-F17-903 to 905.
 
+### Finance claim decisions (2026-12-31)
+
+- [x] T142 001-01: rejection and confirmation through the Finance routes and C's real feed give one notice each, for the owner only; a withdrawn claim gives none. Evidence: `ReceiptVerificationIT#aRejectedAndAConfirmedClaimEachNotifyOnlyTheirOwnerOnce`.
+- [x] T143 001-05: the in-app text of every kind, in both languages. Evidence: `frontend/src/features/notices/noticeText.test.tsx`.
+- [x] T144 002-04 for `INVOICE`, `PAYMENT_ACTION` and `PAYMENT_CLAIM`. Evidence: `ReceiptVerificationIT#financeLinksRecheckTheOwnerAndTheAccountAndLeaveTheNoticeUnchanged`.
+- [x] T145 Registry: 001-01 and 001-05 move to `implemented`; new links TC-S2-F17-001-909 and TC-S2-F17-002-901.
+
 Still open after this phase:
 
-- 001-01: no producer of `PAYMENT_CLAIM_REJECTED` on `main` (C-F16), and C's receipt posting has no production caller yet.
-- 001-05: the in-app text is rendered by the frontend; no test of it here.
-- 002-04: no student endpoint on `main` serves the Finance link targets, so their access cannot be rechecked.
-- 008-06: `PAYMENT_CLAIM_REJECTED` has no producer, so its gap cannot be shown (F16).
-- 002-04 also: the move's link target `RESIDENCY_EVENT` has no student endpoint (record 34 G-5).
+- 002-04: `ADJUSTMENT` and `RESIDENCY_EVENT` have no student endpoint that takes their reference, so access to those records is not rechecked.
+- 008-06: the entry of a rejected claim has no audit domain (`ManagePaymentClaimRejectionHandler`), so the Finance history does not show it, and `AuditDeclarations` does not declare `PAYMENT_CLAIM_REJECTED`, so no gap is marked.
 - AC-S2-F14-009-04 (D's spec) is not in the registry, so the D feed tests carry its tag without a registry link.
 
 ## Dependencies & Execution Order

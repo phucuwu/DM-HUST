@@ -1,8 +1,5 @@
 package vn.edu.hust.dmhust.modules.finance.application.billing;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.time.*;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
@@ -282,14 +279,7 @@ public final class ManageResidencyCorrectionResourceHandler {
             Long.toString(c.expectedRevision()),
             c.evidenceReference().toString(),
             c.reason())) payload.append('\n').append(line.length()).append(':').append(line);
-    try {
-      return HexFormat.of()
-          .formatHex(
-              MessageDigest.getInstance("SHA-256")
-                  .digest(payload.toString().getBytes(StandardCharsets.UTF_8)));
-    } catch (NoSuchAlgorithmException error) {
-      throw new IllegalStateException("SHA-256 unavailable", error);
-    }
+    return Sha256.hex(payload);
   }
 
   private static DomainException conflict(String code, String message) {

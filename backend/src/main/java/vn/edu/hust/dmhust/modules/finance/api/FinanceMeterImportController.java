@@ -160,7 +160,9 @@ public class FinanceMeterImportController {
   // TRACE: US-S2-F15-002 AC-S2-F15-002-02 AC-S2-F15-002-07
   public ApiResponse<Summary> summary(@PathVariable String importId) {
     var found =
-        reads.findImportRequest(() -> uuid(importId)).orElseThrow(DomainException::notFound);
+        reads
+            .findImportRequest(() -> FinanceRequestValues.uuid(importId, "importId"))
+            .orElseThrow(DomainException::notFound);
     return ApiResponse.ok(summaryOf(found));
   }
 
@@ -208,7 +210,8 @@ public class FinanceMeterImportController {
             .readImportRows(() -> {
               int p = number(page, "page"), s = number(size, "size");
               if (s < 1 || s > 100) throw invalid("size");
-              return new ReadMeteringHandler.ImportQuery(uuid(importId), p, s);
+              return new ReadMeteringHandler.ImportQuery(
+                  FinanceRequestValues.uuid(importId, "importId"), p, s);
             })
             .orElseThrow(DomainException::notFound);
     return ApiResponse.ok(
@@ -271,7 +274,9 @@ public class FinanceMeterImportController {
                     }
                     if (number == Long.MAX_VALUE) throw invalid("expectedRevision");
                     return new ManageImportResourceHandler.Accept(
-                        uuid(text(body, "requestId"), "requestId"), uuid(importId), number);
+                        FinanceRequestValues.uuid(text(body, "requestId"), "requestId"),
+                        FinanceRequestValues.uuid(importId, "importId"),
+                        number);
                   } catch (JacksonException malformed) {
                     throw invalid("body");
                   }
@@ -351,7 +356,8 @@ public class FinanceMeterImportController {
     return ApiResponse.ok(
         summaryOf(
             writes.stageStream(
-                request::getInputStream, body -> parseCreate(body, uuid(importId)))));
+                request::getInputStream,
+                body -> parseCreate(body, FinanceRequestValues.uuid(importId, "importId")))));
   }
 
   private ManageImportResourceHandler.Create parseCreate(String body, UUID pathParent) {
@@ -362,13 +368,13 @@ public class FinanceMeterImportController {
           || !n.isObject()
           || n.properties().stream().anyMatch(e -> !fields.contains(e.getKey())))
         throw invalid("body");
-      UUID request = uuid(text(n, "requestId"), "requestId"),
-          source = uuid(text(n, "sourceReference"), "sourceReference");
+      UUID request = FinanceRequestValues.uuid(text(n, "requestId"), "requestId"),
+          source = FinanceRequestValues.uuid(text(n, "sourceReference"), "sourceReference");
       var parentValue = n.get("parentImportId");
       UUID parent =
           parentValue == null || parentValue.isNull()
               ? null
-              : uuid(text(n, "parentImportId"), "parentImportId");
+              : FinanceRequestValues.uuid(text(n, "parentImportId"), "parentImportId");
       if (pathParent != null) {
         if (parent != null && !parent.equals(pathParent)) throw invalid("parentImportId");
         parent = pathParent;
@@ -391,11 +397,11 @@ public class FinanceMeterImportController {
           rows.add(
               new SourceRow(
                   new MeterReadingPolicy.Reading(
-                      uuid(text(r, "meterId"), "meterId"),
+                      FinanceRequestValues.uuid(text(r, "meterId"), "meterId"),
                       Instant.parse(text(r, "observedAt")),
                       new BigDecimal(price),
                       unit),
-                  uuid(text(r, "evidenceReference"), "evidenceReference")));
+                  FinanceRequestValues.uuid(text(r, "evidenceReference"), "evidenceReference")));
         }
       }
       return new ManageImportResourceHandler.Create(request, source, parent, rows);
@@ -408,17 +414,6 @@ public class FinanceMeterImportController {
     var v = node.get(name);
     if (v == null || !v.isString()) throw invalid(name);
     return v.asText();
-  }
-
-  private static UUID uuid(String value) {
-    return uuid(value, "importId");
-  }
-
-  private static UUID uuid(String value, String field) {
-    if (!value.matches(
-        "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"))
-      throw invalid(field);
-    return UUID.fromString(value);
   }
 
   private static int number(String value, String field) {

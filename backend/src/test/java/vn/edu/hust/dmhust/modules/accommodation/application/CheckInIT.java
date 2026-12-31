@@ -321,11 +321,13 @@ class CheckInIT extends ResidencyIT {
             single, studying(), "CHECKED_IN", today.minusDays(40), today.minusDays(5));
     UUID later = fixtures.assignment(single, studying(), "ALLOCATED", today, JUN_30);
     assertThat(conflicts()).isEqualTo(1);
+    Applied candidate = apply();
+    assertRefused(single, candidate, "ROOM_CAPACITY_EXCEEDED");
 
     cancel(later);
 
     assertThat(conflicts()).isZero();
-    assertRefused(single, apply(), "ROOM_CAPACITY_EXCEEDED");
+    assertRefused(single, candidate, "ROOM_CAPACITY_EXCEEDED");
     assertThat(status(overstaying)).as("still present").isEqualTo("CHECKED_IN");
   }
 

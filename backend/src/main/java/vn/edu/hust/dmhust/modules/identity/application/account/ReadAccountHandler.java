@@ -49,17 +49,22 @@ public class ReadAccountHandler implements AccountDirectory {
             .sorted()
             .toList();
     String profileStatus = null;
+    String fullName = account.fullName();
     if (account.classification() == Classification.STUDENT) {
       StudentAccessGate studentGate = gate.getIfAvailable();
       profileStatus =
           (studentGate == null ? ProfileGateState.NOT_SUBMITTED : studentGate.stateFor(accountId))
               .name();
+      // A student account has no name of its own; the name is in the student profile.
+      if (fullName == null && studentGate != null) {
+        fullName = studentGate.fullNameOf(accountId).orElse(null);
+      }
     }
     return new AccountViewResult(
         accountId,
         account.loginEmail(),
         account.classification(),
-        account.fullName(),
+        fullName,
         roleCodes,
         account.mustChangePassword(),
         profileStatus);

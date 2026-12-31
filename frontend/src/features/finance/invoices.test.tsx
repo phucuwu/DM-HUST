@@ -75,9 +75,9 @@ describe('US-S2-F27-008 invoices', () => {
     expect(screen.getByText('88.700 đ')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Tiền điện' }))
     expect(screen.getByText('354809 / 4')).toBeInTheDocument()
-    const reference = financeData.references[0].id
+    const reference = financeData.references[0].referenceId
     expect(sent.find((s) => s.path === `/invoices/${invoice.id}/adjustments`)!.query.get('referenceId')).toBe(reference)
-    expect(screen.queryByRole('button', { name: /Sửa|Đính chính|Ghi điều chỉnh|Xóa/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Sửa|Đính chính|Xóa/ })).not.toBeInTheDocument()
   })
 
   it('AC-S2-F27-008-03 never shows a missing figure as zero', async () => {

@@ -10,12 +10,13 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import vn.edu.hust.dmhust.modules.finance.domain.BillingIssueRecord;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.*;
+import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
 
 @Repository
 public class BillingIssueWriteRepositoryAdapter implements BillingIssueWriteRepository {
   private record Forecast(long revision, Instant postedAt) {}
 
-  private static final ZoneId VIETNAM = ZoneId.of("Asia/Ho_Chi_Minh");
+  private static final ZoneId VIETNAM = BusinessCalendar.defaultZone();
   private final NamedParameterJdbcOperations jdbc;
   private final PublicationWriteRepository publication;
 

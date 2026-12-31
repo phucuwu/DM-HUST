@@ -4,6 +4,7 @@ import java.time.*;
 import java.util.*;
 import vn.edu.hust.dmhust.modules.finance.application.port.read.RoomUtilitySourceReadRepository;
 import vn.edu.hust.dmhust.modules.finance.domain.*;
+import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
 
 /** Internal calculation from persisted Finance facts, after caller authorization. */
 public final class ReadRoomUtilityHandler {
@@ -27,7 +28,7 @@ public final class ReadRoomUtilityHandler {
         Objects.requireNonNull(month)
             .plusMonths(1)
             .atDay(1)
-            .atStartOfDay(ZoneId.of("Asia/Ho_Chi_Minh"))
+            .atStartOfDay(BusinessCalendar.defaultZone())
             .toInstant();
     if (at.isBefore(end)) throw new IllegalArgumentException("Billing month has not ended");
     var basis = sources.read(room, utility, month, at);

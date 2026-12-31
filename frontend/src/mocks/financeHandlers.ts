@@ -156,9 +156,9 @@ function stage(body: { sourceReference: string; rows?: SourceRow[] }) {
   }
   const rows = values.map((r, i): ImportRow => {
     const reason = rowReason(r)
-    if (reason) return { row: i + 1, status: 'EXCEPTION', reason }
+    if (reason) return { row: i, status: 'EXCEPTION', reason }
     const known = financeData.readings.some((x) => x.meterId === r.meterId && x.observedAt === r.observedAt)
-    return { row: i + 1, status: known ? 'DUPLICATE' : 'VALID', reason: null }
+    return { row: i, status: known ? 'DUPLICATE' : 'VALID', reason: null }
   })
   const staged = { id: crypto.randomUUID(), revision: 1, accepted: false, rows, values }
   financeData.imports.push(staged)
@@ -188,7 +188,7 @@ function prepare(body: { billingMonth: string; studentAccountIds: string[] }) {
         complete,
         lines: complete && !free ? mockLines(body.billingMonth) : [],
         totalVnd: !complete ? null : free ? '0' : '438700',
-        reasons: complete ? [] : ['MISSING_READING'],
+        reasons: complete ? [] : ['MISSING'],
       }
     }),
   }
@@ -207,7 +207,9 @@ function issue(body: { expectedRevision: string; dueDate: string }, { batchId }:
     if (c.state !== 'PREVIEW') conflict('REVISION_CONFLICT')
     if (c.totalVnd === '0') {
       c.state = 'NO_CHARGE'
-      noChargeResultIds.push(crypto.randomUUID())
+      const resultId = crypto.randomUUID()
+      noChargeResultIds.push(resultId)
+      financeData.results.push({ id: crypto.randomUUID(), resultId, revision: '1', state: 'NO_CHARGE', sourceCorrectionId: null, recordedAt: mockNow().toISOString(), studentAccountId: c.studentAccountId, billingMonth: batch.billingMonth, invoiceId: null })
       continue
     }
     c.state = 'ISSUED'
@@ -224,11 +226,21 @@ function referenceOf(request: Request) {
   const query = new URL(request.url).searchParams
   const id = query.get('referenceId')
   if (!id) {
-    const current = { id: crypto.randomUUID(), asOf: mockNow().toISOString(), ledgerRevision: '1' }
+    const current = { referenceId: crypto.randomUUID(), asOf: mockNow().toISOString(), ledgerRevision: '1' }
     financeData.references.push(current)
     return current
   }
-  return financeData.references.find((r) => r.id === id) ?? missing()
+  return financeData.references.find((r) => r.referenceId === id) ?? missing()
+}
+
+const resultsOf = (resultId: string) => {
+  const all = financeData.results.filter((r) => r.resultId === resultId)
+  return all.length ? all : missing()
+}
+
+function reasoned(body: { reason: string; sourceCorrectionReference: string }) {
+  if (!UUID.test(body.sourceCorrectionReference)) invalid('sourceCorrectionReference')
+  if (!body.reason.trim() || [...body.reason].length > 1000) invalid('reason')
 }
 
 const historyOf = (readingId: string) => {
@@ -281,7 +293,7 @@ export const financeHandlers: HttpHandler[] = [
   ),
   command<{ asOf: string }>('/balance-references', 201, ['requestId', 'asOf'], (body) => {
     if (Number.isNaN(Date.parse(body.asOf)) || Date.parse(body.asOf) > mockNow().getTime()) invalid('asOf')
-    const reference = { id: crypto.randomUUID(), asOf: body.asOf, ledgerRevision: '1' }
+    const reference = { referenceId: crypto.randomUUID(), asOf: body.asOf, ledgerRevision: '1' }
     financeData.references.push(reference)
     return reference
   }),
@@ -326,6 +338,48 @@ export const financeHandlers: HttpHandler[] = [
     const reference = referenceOf(request)
     return { ...paged(financeData.adjustments.filter((a) => a.invoiceId === invoiceId), request), financialReference: reference }
   }),
+  command<{ expectedRevision: string; sourceCorrectionReference: string; serviceMonth: string; deltaVnd: string; reason: string }>(
+    '/invoices/:invoiceId/adjustments',
+    201,
+    ['requestId', 'expectedRevision', 'sourceCorrectionReference', 'serviceMonth', 'deltaVnd', 'reason'],
+    (body, { invoiceId }) => {
+      const invoice = financeData.invoices.find((i) => i.id === invoiceId) ?? missing()
+      reasoned(body)
+      if (!/^-?[1-9]\d{0,27}$/.test(body.deltaVnd)) invalid('deltaVnd')
+      if (body.serviceMonth !== invoice.billingMonth) invalid('serviceMonth')
+      if (body.expectedRevision !== invoice.revision) conflict('REVISION_CONFLICT')
+      if (financeData.deltas.get(body.sourceCorrectionReference) !== body.deltaVnd) conflict('CORRECTION_CONFLICT')
+      invoice.revision = String(Number(invoice.revision) + 1)
+      const row = { id: crypto.randomUUID(), invoiceId, postedAt: mockNow().toISOString(), deltaVnd: body.deltaVnd, reason: body.reason, revision: invoice.revision }
+      financeData.adjustments.push(row)
+      return row
+    },
+  ),
+  read('/billing-results/:resultId', ({ resultId }) => {
+    const all = resultsOf(resultId)
+    const last = all[all.length - 1]
+    return { id: resultId, studentAccountId: last.studentAccountId, billingMonth: last.billingMonth, revision: last.revision, state: last.state, invoiceId: last.invoiceId, complete: true, historyCount: all.length }
+  }),
+  read('/billing-results/:resultId/history', ({ resultId }, request) =>
+    paged(
+      resultsOf(resultId).map((r) => ({ id: r.id, resultId, revision: r.revision, state: r.state, sourceCorrectionId: r.sourceCorrectionId, recordedAt: r.recordedAt })),
+      request,
+    ),
+  ),
+  command<{ expectedRevision: string; sourceCorrectionReference: string; reason: string }>(
+    '/billing-results/:resultId/reopen',
+    200,
+    ['requestId', 'expectedRevision', 'sourceCorrectionReference', 'reason'],
+    (body, { resultId }) => {
+      const last = resultsOf(resultId).slice(-1)[0]
+      reasoned(body)
+      if (body.expectedRevision !== last.revision) conflict('REVISION_CONFLICT')
+      if (last.state === 'PREVIEW' || !financeData.deltas.has(body.sourceCorrectionReference)) conflict('CORRECTION_CONFLICT')
+      const next = { ...last, id: crypto.randomUUID(), revision: String(Number(last.revision) + 1), state: 'PREVIEW' as const, sourceCorrectionId: body.sourceCorrectionReference, recordedAt: mockNow().toISOString() }
+      financeData.results.push(next)
+      return { id: crypto.randomUUID(), revision: '1', ready: true, cases: [{ studentAccountId: last.studentAccountId, complete: true, lines: [], totalVnd: '0', reasons: [] }] }
+    },
+  ),
   command<{ billingMonth: string; studentAccountIds: string[] }>('/billing-batches', 201, ['requestId', 'billingMonth', 'studentAccountIds'], prepare),
   read('/billing-batches/:batchId', ({ batchId }) => batchOf(batchId)),
   command<{ expectedRevision: string; dueDate: string }>('/billing-batches/:batchId/issue', 200, ['requestId', 'expectedRevision', 'dueDate'], issue),
