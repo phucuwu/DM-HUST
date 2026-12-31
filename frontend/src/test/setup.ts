@@ -11,8 +11,8 @@ import { clearLocalizedMessages } from '../shared/messages'
 const controller = transferableAbortController()
 Object.assign(globalThis, { AbortController: controller.constructor, AbortSignal: controller.signal.constructor })
 
-// findBy/waitFor wait up to 3 s instead of 1 s, so a busy machine does not fail a correct test.
-configure({ asyncUtilTimeout: 3000 })
+// findBy/waitFor wait up to 5 s instead of 1 s so cold lazy-route imports on a busy machine do not flake.
+configure({ asyncUtilTimeout: 5000 })
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
 
