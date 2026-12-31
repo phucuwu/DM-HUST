@@ -14,6 +14,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.datasource.*;
 import org.springframework.transaction.support.TransactionTemplate;
+import vn.edu.hust.dmhust.modules.finance.application.port.read.InvoiceSnapshotReadRepository;
 import vn.edu.hust.dmhust.modules.finance.contract.*;
 import vn.edu.hust.dmhust.modules.finance.domain.FinanceEvidence;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.PublicationWriteRepository.*;
@@ -951,6 +952,139 @@ class PostedBalanceQueryIT {
           Timestamp.from(postedAt),
           correction,
           ledgerRevision);
+    });
+  }
+
+  @Test
+  @Tag("AC-S2-F15-008-03")
+  void listedPageEqualsTheWholeScopeReadForEveryCutOrderMonthAndPage() throws Exception {
+    var f = fixture();
+    var second = UUID.randomUUID();
+    student(f.jdbc, second);
+    var invoices = new InvoiceSnapshotReadRepositoryAdapter(new NamedParameterJdbcTemplate(f.jdbc));
+    assertSameList(invoices, f.query.captureReadReference(NOW));
+
+    // Equal issue times make every issue order fall back to the ID.
+    var paid = original(f, f.student, 11, ISSUE, true);
+    original(f, second, 11, ISSUE, true);
+    original(f, f.student, 10, ISSUE, true);
+    // Issued at ISSUE but posted, and so in the cut, only from LATE.
+    original(f, second, 10, LATE, true);
+    post(f, paid, Kind.RECEIPT, -40, UUID.randomUUID(), LATE.plusSeconds(1));
+    adjustment(f, paid, 20, LATE.plusSeconds(2), true);
+    // Rows the publisher never writes. Their event times disagree with the fence's last_posted_at,
+    // so a list that took the cut from the fence instead of the ledger would get them wrong.
+    originalPostedAt(f, f.student, 9, ISSUE, LATE.plusSeconds(60));
+    originalPostedAt(f, second, 9, LATE.plusSeconds(60), ISSUE);
+    invoice(f, f.student, 8, ISSUE, 1, true);
+
+    long head = f.query.captureReadReference(NOW).ledgerRevision();
+    for (var asOf :
+        List.of(ISSUE.minusSeconds(1), ISSUE, LATE, LATE.plusSeconds(30), LATE.plusSeconds(60)))
+      for (long revision = 0; revision <= head; revision++)
+        assertSameList(invoices, new BalanceReference(asOf, revision));
+
+    var cut = f.query.captureReadReference(NOW);
+    var newest = InvoiceSnapshotReadRepository.Sort.ISSUED_DESC;
+    var before = invoices.list(cut, null, 0, 20, newest);
+    assertThat(before.total()).isEqualTo(7);
+    try (var executor = Executors.newSingleThreadExecutor()) {
+      var publishing =
+          executor.submit(() -> {
+            for (int i = 0; i < 25; i++)
+              post(f, paid, Kind.RECEIPT, -1, UUID.randomUUID(), NOW.minusSeconds(60 - i));
+            original(f, second, 8, NOW.minusSeconds(1), true);
+          });
+      while (!publishing.isDone())
+        assertThat(invoices.list(cut, null, 0, 20, newest)).isEqualTo(before);
+      publishing.get(30, TimeUnit.SECONDS);
+    }
+    assertThat(invoices.list(cut, null, 0, 20, newest)).isEqualTo(before);
+    var after = f.query.captureReadReference(NOW);
+    assertThat(invoices.list(after, null, 0, 20, newest).total()).isEqualTo(8);
+    assertSameList(invoices, after);
+  }
+
+  @Test
+  @Tag("AC-S2-F15-008-03")
+  @Tag("AC-S2-F15-008-04")
+  void listedPageFlagsItsOwnDamageAndStillChecksTheWholeScopeAgainstTheHead() throws Exception {
+    var f = fixture();
+    var invoices = new InvoiceSnapshotReadRepositoryAdapter(new NamedParameterJdbcTemplate(f.jdbc));
+    var sound = original(f, f.student, 11, ISSUE, true);
+    original(f, f.student, 10, LATE, false);
+    invoice(f, f.student, 9, ISSUE.minusSeconds(1), 1, true);
+    var orphanReceipt = original(f, f.student, 8, ISSUE, true);
+    f.tx.executeWithoutResult(status -> {
+      lock(f, orphanReceipt);
+      f.publisher.publish(
+          List.of(posting(f, orphanReceipt, Kind.RECEIPT, -1, UUID.randomUUID())), List.of(), LATE);
+    });
+    var cut = f.query.captureReadReference(NOW);
+    var oldest = InvoiceSnapshotReadRepository.Sort.ISSUED_ASC;
+    var july = LocalDate.of(2026, 7, 1);
+    var november = LocalDate.of(2026, 11, 1);
+    assertSameList(invoices, cut);
+    var items = invoices.list(cut, null, 0, 20, oldest).items();
+    assertThat(items).hasSize(4);
+    assertThat(items)
+        .filteredOn(i -> i.balance().complete())
+        .extracting(i -> i.balance().invoiceId())
+        .containsExactly(sound);
+    assertThat(items)
+        .filteredOn(i -> !i.balance().complete())
+        .allSatisfy(i -> {
+          assertThat(i.balance().positiveOutstanding()).isNull();
+          assertThat(i.balance().completenessReasons()).isNotEmpty();
+        });
+    // The student collection fails on damage outside its page, so it keeps the whole-scope read.
+    assertThat(invoices.read(cut, null, f.student, null, 9, 1, oldest).scopeComplete()).isFalse();
+
+    // An invoice beyond the committed head fails every page of a scope that holds it.
+    invoice(f, f.student, 7, ISSUE, 1000, true);
+    for (int page : List.of(0, 9)) {
+      assertThatIllegalStateException().isThrownBy(() -> invoices.list(cut, null, page, 1, oldest));
+      assertThatIllegalStateException().isThrownBy(() -> invoices.list(cut, july, page, 1, oldest));
+    }
+    assertThat(invoices.list(cut, november, 0, 20, oldest).total()).isOne();
+    var beyondHead = new BalanceReference(NOW, cut.ledgerRevision() + 1);
+    assertThatIllegalStateException()
+        .isThrownBy(() -> invoices.list(beyondHead, november, 0, 20, oldest));
+  }
+
+  /** Compares every page of the list, and one past the end, with the whole-scope read. */
+  private static void assertSameList(InvoiceSnapshotReadRepository invoices, BalanceReference cut) {
+    for (var sort : InvoiceSnapshotReadRepository.Sort.values())
+      for (var month : new LocalDate[] {null, LocalDate.of(2026, 9, 1), LocalDate.of(2026, 11, 1)})
+        for (int page = 0; ; page++) {
+          var expected = invoices.read(cut, null, null, month, page, 3, sort);
+          var actual = invoices.list(cut, month, page, 3, sort);
+          assertThat(actual)
+              .as("%s %s %s page %s", cut, sort, month, page)
+              .isEqualTo(
+                  new InvoiceSnapshotReadRepository.Listing(
+                      expected.items(), expected.total(), page, 3));
+          if (expected.items().isEmpty()) break;
+        }
+  }
+
+  /** An original whose event time does not follow the publication order. */
+  private void originalPostedAt(
+      Fixture f, UUID student, int month, Instant issuedAt, Instant postedAt) {
+    f.tx.executeWithoutResult(s -> {
+      long next =
+          f.jdbc.queryForObject(
+              "SELECT ledger_revision+1 FROM finance_publication_fence WHERE id=1", Long.class);
+      UUID invoice = invoice(f, student, month, issuedAt, next, true);
+      f.jdbc.update(
+          "INSERT INTO finance_ledger_event(id,invoice_id,kind,signed_amount,source_id,actor_id,ledger_revision,event_ordinal,posted_at) VALUES (?,?,'ORIGINAL',100,?,?,?,0,?)",
+          UUID.randomUUID(),
+          invoice,
+          invoice,
+          f.student,
+          next,
+          Timestamp.from(postedAt));
+      f.jdbc.update("UPDATE finance_publication_fence SET ledger_revision=? WHERE id=1", next);
     });
   }
 

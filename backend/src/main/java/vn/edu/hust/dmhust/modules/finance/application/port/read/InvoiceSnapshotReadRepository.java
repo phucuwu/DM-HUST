@@ -30,6 +30,17 @@ public interface InvoiceSnapshotReadRepository {
     }
   }
 
+  /** A dormitory-wide page; each invoice carries its own completeness. */
+  record Listing(List<Invoice> items, long total, int page, int size) {
+    public Listing {
+      items = List.copyOf(items);
+    }
+  }
+
+  /**
+   * Calculates every balance of the scope, because {@code scopeComplete} covers all of them, not
+   * only the returned page.
+   */
   Page read(
       BalanceReference reference,
       UUID invoiceId,
@@ -38,4 +49,10 @@ public interface InvoiceSnapshotReadRepository {
       int page,
       int size,
       Sort sort);
+
+  /**
+   * The same invoices, order and total as {@link #read} for all students, but calculates balances
+   * only for the returned page, so it cannot tell whether the other balances are complete.
+   */
+  Listing list(BalanceReference reference, LocalDate month, int page, int size, Sort sort);
 }
