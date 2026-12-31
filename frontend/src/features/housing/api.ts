@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { request } from '../../api/client'
-import type { Building, CapacityHistoryEntry, OccupancySnapshot, Page, RentHistoryEntry, Room, RoomHistory, RoomStatus, RoomType } from '../../api/types'
+import type { Building, CapacityHistoryEntry, OccupancySnapshot, Page, RentHistoryEntry, Room, RoomHistory, RentChanges, RoomStatus, RoomType, RoomTypeChanges } from '../../api/types'
 
 // Directory reads and housing mutations (housing-api.md, AGREED; S1-F09).
 
@@ -85,6 +85,23 @@ export const renameRoom = (id: string, version: number, roomNumber: string) =>
   request<Room>(`/api/rooms/${id}`, { method: 'PATCH', body: { version, roomNumber } })
 export const changeRoomStatus = (id: string, status: RoomStatus) =>
   request<Room>(`/api/rooms/${id}/status`, { method: 'POST', body: { status } })
+
+// Scheduled rent and room-type changes (scheduled-changes.md). Both writes answer the new view.
+export const rentChangesKey = (id: string) => ['housing', 'rent-changes', id] as const
+export const typeChangesKey = (id: string) => ['housing', 'type-changes', id] as const
+
+export function useRentChanges(id: string) {
+  return useQuery({ queryKey: rentChangesKey(id), queryFn: () => request<RentChanges>(`/api/room-types/${id}/rent-changes`) })
+}
+
+export function useTypeChanges(id: string) {
+  return useQuery({ queryKey: typeChangesKey(id), queryFn: () => request<RoomTypeChanges>(`/api/rooms/${id}/type-changes`) })
+}
+
+export const scheduleRent = (id: string, monthlyRent: number, effectiveFrom: string) =>
+  request<RentChanges>(`/api/room-types/${id}/rent-changes`, { method: 'POST', body: { monthlyRent, effectiveFrom } })
+export const scheduleType = (id: string, roomTypeId: string, effectiveFrom: string) =>
+  request<RoomTypeChanges>(`/api/rooms/${id}/type-changes`, { method: 'POST', body: { roomTypeId, effectiveFrom } })
 
 // Room history (S1-F10). `building` is sent only when chosen: a blank value gives 400.
 // `gcTime: 0` drops the entries as soon as the page is left (spec edge case: no copy kept).

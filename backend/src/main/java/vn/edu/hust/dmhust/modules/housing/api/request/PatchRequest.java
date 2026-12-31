@@ -18,7 +18,7 @@ public abstract class PatchRequest {
       "Capacity and rent come from the room type; a room never stores them.";
   static final String USE_TYPE_OPERATIONS =
       "Capacity changes through POST /api/room-types/{roomTypeId}/capacity-versions; rent changes"
-          + " through rent scheduling (Sprint 2).";
+          + " through POST /api/room-types/{roomTypeId}/rent-changes.";
   static final String ROOM_FIELD_FIXED =
       "Cannot change: a room's building, floor, type and status change only through their own"
           + " operations.";

@@ -12,6 +12,7 @@ import { meQueryKey, PASSWORD_GATE, type MeResult } from '../auth/api'
 import { useCurrentUser } from '../auth/useAuth'
 import { changeRoomStatus, housingKeys, renameRoom, roomKey, useRoom } from './api'
 import { actionError, button, primary, rent, roomTone } from './helpers'
+import { TypeChangePanel } from './ScheduledChanges'
 import { BackLink, DetailState } from './shared'
 import { PageTitle } from '../../shared/ui/PageTitle'
 
@@ -138,7 +139,7 @@ function StatusForm({ room, onDone }: { room: Room; onDone: Done }) {
   )
 }
 
-// AC-S1-F09-001-01, 001-02, 004-02 to 004-04. There is no delete action for rooms.
+// AC-S1-F09-001-01, 001-02, 004-02 to 004-05. There is no delete action for rooms.
 export function RoomPage() {
   const { roomId = '' } = useParams()
   const user = useCurrentUser()
@@ -149,7 +150,7 @@ function RoomDetail({ roomId }: { roomId: string }) {
   const user = useCurrentUser()
   const room = useRoom(roomId)
   const canWrite = user.roles.includes(HOUSING_WRITER)
-  const [mode, setMode] = useState<'view' | 'rename' | 'status'>('view')
+  const [mode, setMode] = useState<'view' | 'rename' | 'status' | 'type'>('view')
   const [notice, setNotice] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null)
   const done: Done = (tone, message) => {
     setMode('view')
@@ -181,6 +182,7 @@ function RoomDetail({ roomId }: { roomId: string }) {
                 </dl>
                 {mode === 'rename' && <RenameForm key={r.version} room={r} onDone={done} />}
                 {mode === 'status' && <StatusForm room={r} onDone={done} />}
+                {mode === 'type' && <TypeChangePanel room={r} onDone={(message) => done('success', message)} />}
                 {canWrite && (
                   <div className="flex flex-wrap gap-2">
                     <button type="button" className={button} onClick={() => setMode(mode === 'rename' ? 'view' : 'rename')}>
@@ -188,6 +190,9 @@ function RoomDetail({ roomId }: { roomId: string }) {
                     </button>
                     <button type="button" className={button} onClick={() => setMode(mode === 'status' ? 'view' : 'status')}>
                       {mode === 'status' ? pages.common.cancel : housing.changeStatus}
+                    </button>
+                    <button type="button" className={button} onClick={() => setMode(mode === 'type' ? 'view' : 'type')}>
+                      {mode === 'type' ? pages.common.cancel : housing.schedule.type}
                     </button>
                   </div>
                 )}

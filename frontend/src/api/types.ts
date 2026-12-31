@@ -266,6 +266,22 @@ export interface Room {
   version: number
 }
 
+// Scheduled changes (scheduled-changes.md). No date is offered while a change is pending.
+export type ScheduleStatus = 'PAST' | 'CURRENT' | 'PENDING'
+
+export interface RentChanges {
+  entries: { monthlyRent: number; effectiveFrom: string; status: ScheduleStatus }[]
+  nextEffectiveFrom: string | null
+  latestBilledMonth: string | null
+}
+
+export interface RoomTypeChanges {
+  entries: { roomTypeId: string; roomTypeName: string; capacityVersion: number; bedCapacity: number; effectiveFrom: string; status: ScheduleStatus }[]
+  nextEffectiveFrom: string | null
+  latestBilledMonth: string | null
+  reservedBeds: number | null
+}
+
 // S1-F10: readRoomRentHistory, readRoomCapacityHistory (occupancy-api.yaml)
 export interface RoomHistoryEntryBase {
   building: string

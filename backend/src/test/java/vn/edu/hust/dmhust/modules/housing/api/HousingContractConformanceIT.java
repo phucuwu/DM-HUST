@@ -85,7 +85,7 @@ class HousingContractConformanceIT extends HousingWebIT {
   @Test
   void liveOpenApiMatchesMarkdownOperationsAndNoRoomOrRoomTypeDelete() {
     Set<String> expectedRoutes = parseContractRoutes(markdown);
-    assertThat(expectedRoutes).hasSize(19);
+    assertThat(expectedRoutes).hasSize(23);
 
     Map<String, String> liveOps = OpenApiContractSupport.operations(housingApiDocs);
     assertThat(liveOps.keySet()).containsExactlyInAnyOrderElementsOf(expectedRoutes);

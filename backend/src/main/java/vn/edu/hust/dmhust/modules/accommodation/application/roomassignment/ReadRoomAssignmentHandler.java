@@ -1,5 +1,7 @@
 package vn.edu.hust.dmhust.modules.accommodation.application.roomassignment;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -22,6 +24,7 @@ import vn.edu.hust.dmhust.modules.accommodation.application.port.read.Cancellati
 import vn.edu.hust.dmhust.modules.accommodation.application.port.read.CancellationRequestRow;
 import vn.edu.hust.dmhust.modules.accommodation.application.port.read.OwnAssignmentRow;
 import vn.edu.hust.dmhust.modules.accommodation.application.port.read.RoomAssignmentReadRepository;
+import vn.edu.hust.dmhust.modules.accommodation.domain.AllocationRules;
 import vn.edu.hust.dmhust.modules.accommodation.domain.AssignmentStatus;
 import vn.edu.hust.dmhust.modules.accommodation.domain.ReservationInterval;
 import vn.edu.hust.dmhust.modules.housing.contract.RoomDirectoryQuery;
@@ -47,22 +50,31 @@ public class ReadRoomAssignmentHandler {
   private final RoomDirectoryQuery rooms;
   private final IdentityQueries identity;
   private final BusinessCalendar calendar;
+  private final Clock clock;
 
   public ReadRoomAssignmentHandler(
       RoomAssignmentReadRepository assignments,
       CancellationRequestReadRepository requests,
       RoomDirectoryQuery rooms,
       IdentityQueries identity,
-      BusinessCalendar calendar) {
+      BusinessCalendar calendar,
+      Clock clock) {
     this.assignments = assignments;
     this.requests = requests;
     this.rooms = rooms;
     this.identity = identity;
     this.calendar = calendar;
+    this.clock = clock;
   }
 
   public boolean hasBlockingReservation(UUID roomId, LocalDate today) {
     return assignments.blocksInactive(roomId, today);
+  }
+
+  /** The most beds reserved at one time from {@code from} on (contract C-12). */
+  public int peakReservations(UUID roomId, LocalDate from) {
+    Instant start = from.atStartOfDay(calendar.zone()).toInstant();
+    return AllocationRules.peak(start, clock.instant(), assignments.reservationsOf(roomId, start));
   }
 
   /** The label of the room the student holds on {@code today}, if any (contract C-07). */

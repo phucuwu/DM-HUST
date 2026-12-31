@@ -44,3 +44,8 @@ Tests first, named with the AC ID. **Gate**: Phase 1 and later only after T001â€
 
 - [x] T018 Check pages at 360 px and desktop with mocks (rooms list, occupancy dashboard)
 - [x] T019 `npm run lint`, `npm run build`, `npm run test:ci`; every AC ID in target/junit.xml
+
+## Phase: Scheduled changes (approved 2026-12-31)
+
+- [x] T020 Tests AC-S1-F09-003-05 and 004-05 in frontend/src/features/housing/scheduledChanges.test.tsx
+- [x] T021 RentChangePanel on the room type page, TypeChangePanel on the room page

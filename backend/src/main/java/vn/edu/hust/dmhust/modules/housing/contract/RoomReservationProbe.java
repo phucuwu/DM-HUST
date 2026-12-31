@@ -15,4 +15,10 @@ public interface RoomReservationProbe {
    * today, or a CHECKED_IN row whatever its dates (an overstay still blocks until checkout, S4-9).
    */
   boolean hasBlockingReservation(UUID roomId, LocalDate today);
+
+  /**
+   * The most beds of the room reserved at one time from 00:00 business time of {@code from} on
+   * (BR-RM-40, BR-RM-43): ALLOCATED and CHECKED_IN rows, counted as an allocation counts them.
+   */
+  int peakReservations(UUID roomId, LocalDate from);
 }

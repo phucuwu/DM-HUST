@@ -790,6 +790,76 @@
         } ]
       }
     },
+    "/api/rooms/{roomId}/type-changes" : {
+      "get" : {
+        "tags" : [ "scheduled-change-controller" ],
+        "summary" : "Types of a room and the next possible date",
+        "operationId" : "roomTypeChanges",
+        "parameters" : [ {
+          "name" : "roomId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "dmsSession" : [ ]
+        } ]
+      },
+      "post" : {
+        "tags" : [ "scheduled-change-controller" ],
+        "summary" : "Schedule one final type change",
+        "operationId" : "scheduleRoomTypeChange",
+        "parameters" : [ {
+          "name" : "roomId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RoomTypeChangeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "dmsSession" : [ ]
+        } ]
+      }
+    },
     "/api/rooms/{roomId}/status" : {
       "post" : {
         "tags" : [ "room-controller" ],
@@ -884,6 +954,76 @@
         "responses" : {
           "201" : {
             "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "dmsSession" : [ ]
+        } ]
+      }
+    },
+    "/api/room-types/{roomTypeId}/rent-changes" : {
+      "get" : {
+        "tags" : [ "scheduled-change-controller" ],
+        "summary" : "Rents of a type and the next possible date",
+        "operationId" : "rentChanges",
+        "parameters" : [ {
+          "name" : "roomTypeId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "dmsSession" : [ ]
+        } ]
+      },
+      "post" : {
+        "tags" : [ "scheduled-change-controller" ],
+        "summary" : "Schedule one final rent change",
+        "operationId" : "scheduleRentChange",
+        "parameters" : [ {
+          "name" : "roomTypeId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RentChangeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
             "content" : {
               "*/*" : {
                 "schema" : {
@@ -12085,6 +12225,21 @@
         },
         "required" : [ "buildingId", "floor", "roomNumber", "roomTypeId" ]
       },
+      "RoomTypeChangeRequest" : {
+        "type" : "object",
+        "properties" : {
+          "roomTypeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "effectiveFrom" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "The nextEffectiveFrom that was shown."
+          }
+        },
+        "required" : [ "effectiveFrom", "roomTypeId" ]
+      },
       "RoomStatusRequest" : {
         "type" : "object",
         "properties" : {
@@ -12117,6 +12272,21 @@
           }
         },
         "required" : [ "bedCapacity", "monthlyRent", "name" ]
+      },
+      "RentChangeRequest" : {
+        "type" : "object",
+        "properties" : {
+          "monthlyRent" : {
+            "type" : "number",
+            "exclusiveMinimum" : 0
+          },
+          "effectiveFrom" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "The nextEffectiveFrom that was shown."
+          }
+        },
+        "required" : [ "effectiveFrom", "monthlyRent" ]
       },
       "CapacityRevisionRequest" : {
         "type" : "object",
@@ -15801,13 +15971,13 @@
       "CsrfToken" : {
         "type" : "object",
         "properties" : {
+          "parameterName" : {
+            "type" : "string"
+          },
           "token" : {
             "type" : "string"
           },
           "headerName" : {
-            "type" : "string"
-          },
-          "parameterName" : {
             "type" : "string"
           }
         }

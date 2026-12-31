@@ -63,6 +63,20 @@ public final class AllocationRules {
         .allMatch(at -> taken.stream().filter(t -> t.contains(at)).count() < beds(capacity, at));
   }
 
+  /** The most beds taken at one instant from {@code from} on, whoever asks. */
+  // TRACE: US-S1-F04-009 AC-S1-F04-009-02 BR-RM-43
+  public static int peak(Instant from, Instant now, List<RoomReservation> reservations) {
+    List<ReservationInterval> taken =
+        reservations.stream().map(r -> r.occupies(null, now)).toList();
+    TreeSet<Instant> changes = new TreeSet<>();
+    changes.add(from);
+    taken.stream().map(ReservationInterval::from).filter(from::isBefore).forEach(changes::add);
+    return changes.stream()
+        .mapToInt(at -> (int) taken.stream().filter(t -> t.contains(at)).count())
+        .max()
+        .orElse(0);
+  }
+
   private static int beds(List<CapacityPeriod> capacity, Instant at) {
     return capacity.stream()
         .filter(c -> c.interval().contains(at))

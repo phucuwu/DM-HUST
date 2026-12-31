@@ -1,5 +1,5 @@
 import { http, HttpResponse, type HttpHandler } from 'msw'
-import type { Role } from '../api/types'
+import type { RentChanges, Role, RoomTypeChanges } from '../api/types'
 import { housingData } from './housing'
 import { currentAccount, mockState } from './state'
 
@@ -53,6 +53,32 @@ const liveBuildings = () => housingData.buildings.filter((b) => !b.deleted)
 const findBuilding = (id: string) => liveBuildings().find((b) => b.id === id)
 const findType = (id: string) => housingData.roomTypes.find((t) => t.id === id)
 const findRoom = (id: string) => housingData.rooms.find((r) => r.id === id)
+
+const guardManager = () => {
+  const r = roles()
+  if (!r) return fail(401, 'AUTH_REQUIRED')
+  return r.includes('HOUSING_MANAGER') ? null : fail(403, 'FORBIDDEN')
+}
+
+// The date and the reservations every scheduled change of the mock uses.
+const NEXT_MONTH = '2027-01-01'
+const RESERVED_BEDS = 3
+
+function rentChanges(t: (typeof housingData.roomTypes)[number]): RentChanges {
+  const pending = housingData.pendingRents[t.id]
+  const entries: RentChanges['entries'] = [{ monthlyRent: t.monthlyRent, effectiveFrom: t.rentEffectiveFrom ?? '2026-09-01', status: 'CURRENT' }]
+  if (pending) entries.push({ monthlyRent: pending, effectiveFrom: NEXT_MONTH, status: 'PENDING' })
+  return { entries, nextEffectiveFrom: pending ? null : NEXT_MONTH, latestBilledMonth: null }
+}
+
+function typeChanges(x: (typeof housingData.rooms)[number]): RoomTypeChanges {
+  const pending = findType(housingData.pendingTypes[x.id] ?? '')
+  const entries: RoomTypeChanges['entries'] = [
+    { roomTypeId: x.roomTypeId, roomTypeName: x.roomTypeName, capacityVersion: x.capacityVersion, bedCapacity: x.bedCapacity, effectiveFrom: '2026-09-01', status: 'CURRENT' },
+  ]
+  if (pending) entries.push({ roomTypeId: pending.id, roomTypeName: pending.name, capacityVersion: pending.capacityVersion, bedCapacity: pending.bedCapacity, effectiveFrom: NEXT_MONTH, status: 'PENDING' })
+  return { entries, nextEffectiveFrom: pending ? null : NEXT_MONTH, latestBilledMonth: null, reservedBeds: pending ? null : RESERVED_BEDS }
+}
 
 export const housingHandlers: HttpHandler[] = [
   // Directory reads
@@ -202,6 +228,49 @@ export const housingHandlers: HttpHandler[] = [
       return ok(t)
     }),
   ),
+
+  // Scheduled changes (scheduled-changes.md)
+  http.get('/api/room-types/:id/rent-changes', ({ params }) => {
+    const denied = guardManager()
+    if (denied) return denied
+    const t = findType(String(params.id))
+    return t ? ok(rentChanges(t)) : fail(404, 'NOT_FOUND')
+  }),
+  http.post('/api/room-types/:id/rent-changes', async ({ request, params }) => {
+    const denied = await guardWrite(request)
+    if (denied) return denied
+    const t = findType(String(params.id))
+    if (!t) return fail(404, 'NOT_FOUND')
+    const body = (await request.json()) as { monthlyRent: number; effectiveFrom: string }
+    if (housingData.pendingRents[t.id]) return fail(409, 'RENT_CHANGE_PENDING')
+    if (t.status === 'INACTIVE') return fail(409, 'ROOM_TYPE_INACTIVE')
+    if (body.monthlyRent === t.monthlyRent) return ok(rentChanges(t), 200, 'No change')
+    if (body.effectiveFrom !== NEXT_MONTH) return fail(409, 'EFFECTIVE_DATE_CHANGED')
+    housingData.pendingRents[t.id] = body.monthlyRent
+    return ok(rentChanges(t), 201)
+  }),
+  http.get('/api/rooms/:id/type-changes', ({ params }) => {
+    const denied = guardManager()
+    if (denied) return denied
+    const x = findRoom(String(params.id))
+    return x ? ok(typeChanges(x)) : fail(404, 'NOT_FOUND')
+  }),
+  http.post('/api/rooms/:id/type-changes', async ({ request, params }) => {
+    const denied = await guardWrite(request)
+    if (denied) return denied
+    const x = findRoom(String(params.id))
+    if (!x) return fail(404, 'NOT_FOUND')
+    const body = (await request.json()) as { roomTypeId: string; effectiveFrom: string }
+    const t = findType(body.roomTypeId)
+    if (!t) return fail(400, 'VALIDATION_FAILED', [{ field: 'roomTypeId', code: 'REFERENCE_NOT_FOUND', message: 'x' }])
+    if (housingData.pendingTypes[x.id]) return fail(409, 'ROOM_TYPE_CHANGE_PENDING')
+    if (t.id === x.roomTypeId) return ok(typeChanges(x), 200, 'No change')
+    if (t.status === 'INACTIVE') return fail(409, 'ROOM_TYPE_INACTIVE')
+    if (body.effectiveFrom !== NEXT_MONTH) return fail(409, 'EFFECTIVE_DATE_CHANGED')
+    if (RESERVED_BEDS > t.bedCapacity) return fail(409, 'ROOM_CAPACITY_EXCEEDED')
+    housingData.pendingTypes[x.id] = t.id
+    return ok(typeChanges(x), 201)
+  }),
 
   // Rooms
   http.post('/api/rooms', async ({ request }) => {

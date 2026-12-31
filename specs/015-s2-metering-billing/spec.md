@@ -479,9 +479,9 @@ Given known nights and effective room/type monthly rents, When rent is prepared,
 
 #### AC-S2-F15-004-05 — Historical prices and generated-obligation protection
 
-**Status**: `in_progress`; **parent**: `US-S2-F15-004`; **kind**: positive; **basis**: `BR`. Existing source BRs constrain this scenario; BSP decisions refine Sprint 2 behavior.
+**Status**: `implemented`; **parent**: `US-S2-F15-004`; **kind**: positive; **basis**: `BR`. Existing source BRs constrain this scenario; BSP decisions refine Sprint 2 behavior.
 
-**Blocker/review dependency**: None. Accepted by [record 35](../../backend/docs/reviews/sprint2/35-approval-record-s2-f15.md); evidence incomplete, see [current-delivery-gaps](contracts/current-delivery-gaps.md).
+**Blocker/review dependency**: None. Accepted by [record 35](../../backend/docs/reviews/sprint2/35-approval-record-s2-f15.md); the later rents and types are scheduled through S1-F04 story 009.
 
 **BR links**: `BR-RM-39`, `BR-RT-03`, `BR-RT-04`, `BR-RT-05`, `BR-RT-07`, `BR-RT-09`, `BR-RT-14`, `BR-RT-15`, `BR-RT-16`, `BR-RT-17`, `BR-RT-32`, `BR-RM-54`, `BR-RM-55`
 
@@ -1163,7 +1163,7 @@ Every handoff needs exact producer/consumer revision, inputs/outputs, permission
 
 | Existing IDs / artifacts | Proposed effect, owner and preservation |
 | --- | --- |
-| US-S1-F04-009 / AC-S1-F04-009-01..07 | All seven remain deferred in the canonical registry. Lead must assign scheduling delivery and review its handoff; F15 consuming rent history does not implement these criteria. |
+| US-S1-F04-009 / AC-S1-F04-009-01..07 | Scheduling is delivered by S1-F04 (approved 2026-12-31, `specs/004-housing/contracts/scheduled-changes.md`); 009-03 stays deferred, realized by S2-F14. |
 | BR-RM-39/54/55; BR-RT-03/04/05/07/09/14/15/16/17/32 | Reuse original source rules and effective structures. In particular existing draft BR-RT-04 is not promoted by a proposed F15 link. |
 | US-S1-F05-001; AC-S1-F05-001-01/05/06/09 | Preserve live-source, time and missing-source obligations. Synthetic occupancy and effective-time reconstruction do not establish financial posted-as-of history. D/F05 owner handles producer integration. |
 | AC-S1-F05-001-03; AC-S1-F05-002-02 | Preserve existing Finance dashboard/history denials. Billing-purpose data is a separate reviewed contract, not implicit permission to read those endpoints. |

@@ -75,6 +75,21 @@ class HousingAuthorizationIT extends HousingWebIT {
       new Route(
           HttpMethod.POST, "/api/rooms/{roomId}/status", "{\"status\":\"UNDER_MAINTENANCE\"}");
 
+  private static final Route READ_RENTS =
+      new Route(HttpMethod.GET, "/api/room-types/{roomTypeId}/rent-changes", null);
+  private static final Route SCHEDULE_RENT =
+      new Route(
+          HttpMethod.POST,
+          "/api/room-types/{roomTypeId}/rent-changes",
+          "{\"monthlyRent\":9,\"effectiveFrom\":\"2026-12-01\"}");
+  private static final Route READ_ROOM_TYPES =
+      new Route(HttpMethod.GET, "/api/rooms/{roomId}/type-changes", null);
+  private static final Route SCHEDULE_ROOM_TYPE =
+      new Route(
+          HttpMethod.POST,
+          "/api/rooms/{roomId}/type-changes",
+          "{\"roomTypeId\":\"" + UUID.randomUUID() + "\",\"effectiveFrom\":\"2026-12-01\"}");
+
   /** Routes with a case below; the inventory test compares it with the live mappings. */
   private static final Set<String> COVERED = new TreeSet<>();
 
@@ -151,6 +166,24 @@ class HousingAuthorizationIT extends HousingWebIT {
   }
 
   @Test
+  @Tag("AC-S1-F04-009-01")
+  @Tag("BR-RT-01")
+  void rentSchedulingIsHousingManagerOnly() {
+    UUID type = type();
+    refusedForEveryoneElse(READ_RENTS, type);
+    refusedForEveryoneElse(SCHEDULE_RENT, type);
+  }
+
+  @Test
+  @Tag("AC-S1-F04-009-02")
+  @Tag("BR-RM-42")
+  void roomTypeSchedulingIsHousingManagerOnly() {
+    UUID room = room();
+    refusedForEveryoneElse(READ_ROOM_TYPES, room);
+    refusedForEveryoneElse(SCHEDULE_ROOM_TYPE, room);
+  }
+
+  @Test
   @Tag("AC-S1-F04-006-07")
   void roomCreationIsHousingManagerOnlyAndACombinedAdministratorSucceeds() {
     UUID building = building();
@@ -210,6 +243,8 @@ class HousingAuthorizationIT extends HousingWebIT {
     roomCreationIsHousingManagerOnlyAndACombinedAdministratorSucceeds();
     roomUpdateIsHousingManagerOnly();
     roomStatusIsHousingManagerOnlyEvenForMaintenanceStaff();
+    rentSchedulingIsHousingManagerOnly();
+    roomTypeSchedulingIsHousingManagerOnly();
 
     Set<String> live = new TreeSet<>();
     mappings
@@ -243,12 +278,13 @@ class HousingAuthorizationIT extends HousingWebIT {
     assertThat(
             live.stream()
                 .filter(route -> route.startsWith("GET "))
+                .filter(route -> !route.endsWith("-changes"))
                 .filter(route -> !buildingAccess.contains(route))
                 .collect(java.util.stream.Collectors.toSet()))
         .isEqualTo(reads);
     COVERED.addAll(reads);
     COVERED.addAll(buildingAccess);
-    assertThat(live).hasSize(21);
+    assertThat(live).hasSize(25);
     assertThat(COVERED).containsAll(live);
   }
 }

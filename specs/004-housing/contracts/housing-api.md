@@ -67,6 +67,17 @@ There is **no** `DELETE` route for room types (BR-RT-27) and no rent route (PR-R
 
 There is **no** `DELETE` route for rooms (BR-RM-13).
 
+## Scheduled changes (US-S1-F04-009)
+
+Rules, order and locks: [scheduled-changes.md](scheduled-changes.md).
+
+| Method and route | Body | Success | Errors |
+| --- | --- | --- | --- |
+| GET /api/room-types/{roomTypeId}/rent-changes | none | 200 `RentChanges` | — |
+| `POST /api/room-types/{roomTypeId}/rent-changes` | `monthlyRent`, `effectiveFrom` | 201 `RentChanges` (200 no-op) | 409 `RENT_CHANGE_PENDING`, `ROOM_TYPE_INACTIVE`, `EFFECTIVE_DATE_CHANGED` |
+| GET /api/rooms/{roomId}/type-changes | none | 200 `RoomTypeChanges` | — |
+| `POST /api/rooms/{roomId}/type-changes` | `roomTypeId`, `effectiveFrom` | 201 `RoomTypeChanges` (200 no-op) | 400 `REFERENCE_NOT_FOUND`; 409 `ROOM_TYPE_CHANGE_PENDING`, `ROOM_TYPE_INACTIVE`, `EFFECTIVE_DATE_CHANGED`, `ROOM_CAPACITY_EXCEEDED` |
+
 ## Error codes declared by the housing module
 
 | Code | Status | Meaning |
@@ -83,6 +94,10 @@ There is **no** `DELETE` route for rooms (BR-RM-13).
 | `ROOM_NUMBER_TAKEN` | 409 | The building has this room number, ignoring case |
 | `ROOM_HAS_RESERVATIONS` | 409 | Inactive while a current or future reservation exists |
 | `MAINTENANCE_COMPLETION_REQUIRED` | 409 | Transition to Available in Sprint 1 (AR-2) |
+| `RENT_CHANGE_PENDING` | 409 | The type already has a scheduled rent change |
+| `ROOM_TYPE_CHANGE_PENDING` | 409 | The room already has a scheduled type change |
+| `ROOM_CAPACITY_EXCEEDED` | 409 | Reservations from the effective date on need more beds than the target type has |
+| `EFFECTIVE_DATE_CHANGED` | 409 | The date sent is not the one the change would take effect on |
 | `VERSION_CONFLICT` | 409 | Stale `version` on an edit |
 | `GENERATED_OBLIGATIONS_EXIST` | 409 | A rent-rate, room-type or capacity change would touch a billing month with a generated obligation (issued invoice, paid or unpaid, or a NO_CHARGE result). `error.details` holds one `BILLED_MONTH` entry per protected month: `field` is `billingMonth`, `message` is the month as `YYYY-MM`, ascending. See "Generated obligations" below |
 | `FIELD_NOT_EDITABLE`, `FLOOR_OUT_OF_RANGE`, `REFERENCE_NOT_FOUND` | 400 detail codes | Inside `error.details` of `VALIDATION_FAILED` |
@@ -92,7 +107,7 @@ Messages never reveal another record's data (Constitution VI). For example, `ROO
 
 ## Generated obligations (record 29; housing owner's delegation to A, record 30)
 
-Housing calls Finance's GeneratedObligationGuard v1 (`specs/015-s2-metering-billing/contracts/generated-obligation-guard-v1.md`) before every rent-rate, room-type or capacity change (G-1). Today only the capacity revision exists; rent scheduling (US-S1-F04-009) and room-type reassignment will make the same call when they are delivered.
+Housing calls Finance's GeneratedObligationGuard v1 (`specs/015-s2-metering-billing/contracts/generated-obligation-guard-v1.md`) before every rent-rate, room-type or capacity change (G-1). The capacity revision is refused by it; a scheduled rent or room-type change (US-S1-F04-009) asks for the latest billed month and starts after it.
 
 - **Order (G-3).** The change locks its own `room_type` and `room` rows (constitution §V), then asks Finance in the same transaction, then writes. Finance takes no lock and writes nothing; a refusal rolls the housing transaction back.
 - **Interval (G-6).** Instants mapped to Vietnam months. A capacity revision applies from today's business midnight, open-ended, to the type (`roomTypeIds`). A rent schedule is `[effectiveFrom, next schedule start)` or open-ended, to the type; a room's type change is `[effectiveFrom, ∞)` to the room.
