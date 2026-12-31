@@ -72,8 +72,8 @@ function SchedulePanel({ title, entries, next, blocked, confirmTitle, chosen, sa
         <ul className="mt-2 divide-y divide-border-strong">
           {entries.map((e) => (
             <li key={e.effectiveFrom} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2 text-sm">
-              <span className="w-24 text-muted">{formatDate(e.effectiveFrom)}</span>
-              <span className="min-w-0 flex-1 break-words">{e.value}</span>
+              <span className="flex-1 text-muted sm:w-24 sm:flex-none">{formatDate(e.effectiveFrom)}</span>
+              <span className="order-last w-full break-words sm:order-none sm:w-auto sm:min-w-0 sm:flex-1">{e.value}</span>
               <StatusBadge tone={TONE[e.status]}>{text.status[e.status]}</StatusBadge>
             </li>
           ))}
