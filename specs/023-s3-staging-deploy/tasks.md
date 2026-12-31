@@ -4,6 +4,8 @@ description: "Task list for S3-F23 — Deploy to the staging environment (Render
 
 # Tasks: S3-F23 — Deploy to the staging environment (Render + Neon)
 
+> **Superseded in part (2026-12-31, record S3-03, `backend/docs/reviews/sprint3/03-approval-record-s3.md`):** staging is the Heroku app `dm-hust`. Everything below about Render, Neon, GHCR, `render.yaml` and `staging-deploy.yml` is history. Current: `contracts/deployment-pipeline.md`, `contracts/deployment-configuration.md` and `deploy/staging/README.md`.
+
 **Input**: `specs/023-s3-staging-deploy/` (`spec.md` rev. 2, `plan.md`, `research.md`, `data-model.md`, `contracts/`, `quickstart.md`)
 
 **Status**: Ready. A's answers are recorded in S3-02 (`backend/docs/reviews/sprint3/02-approval-record-s3.md`); all 19 ACs are `ready`. Tasks marked **(may start early)** are purely technical, change no business behaviour, and do not depend on a pending answer ([S3-01] "Purely technical parts that change no business behaviour may proceed"). Tasks marked **(manual, A)** are done by A in a dashboard; agents never create accounts or handle secret values.
@@ -31,7 +33,7 @@ description: "Task list for S3-F23 — Deploy to the staging environment (Render
 
 - [x] T004 Measure the image under `docker run --memory=512m --cpus=0.5` through start-up and a short browse as in `specs/023-s3-staging-deploy/quickstart.md` §2; record peak memory and start-up time in `specs/023-s3-staging-deploy/research.md` R4 **(may start early)**
 - [x] T005 Only if T004 peaks above about 470 MB: read `DMS_JAVA_MAX_RAM_PERCENTAGE` (default `70.0`, so Heroku and `ContainerImageIT` keep today's value) in `deploy/railway/entrypoint.sh`, document it in `backend/README.md` "Container runtime", and re-run `ContainerImageIT`; otherwise mark this task not needed with the T004 numbers
-- [ ] T006 (manual, A) Provision the accounts that need no image: Neon project, database and role (Q-01, Q-11); Render workspace; GitHub environment `staging` with variable `STAGING_URL` (known once the Render service name is reserved, Q-06); uptime-monitor account (Q-09). The Render service itself, `RENDER_DEPLOY_HOOK_URL` and the GHCR package visibility follow in T014 after the first image push
+- [x] T006 **Not needed since S3-03.** ~~(manual, A) Provision the accounts that need no image: Neon project, database and role (Q-01, Q-11); Render workspace; GitHub environment `staging` with variable `STAGING_URL` (known once the Render service name is reserved, Q-06); uptime-monitor account (Q-09). The Render service itself, `RENDER_DEPLOY_HOOK_URL` and the GHCR package visibility follow in T014 after the first image push~~
 - [x] T007 [P] Write `render.yaml` (Render Blueprint): one web service `dm-hust-staging`, `runtime: image`, image `ghcr.io/phucuwu/dm-hust:sha-<placeholder>` documented as replaced by the pipeline, plan and region as answered in Q-01/Q-11, `healthCheckPath: /actuator/health/readiness`, `numInstances: 1`, auto-deploy off, and every variable of `contracts/deployment-configuration.md` — secrets with `sync: false`, non-secrets with their fixed value (`SPRING_PROFILES_ACTIVE: shared-dev`, `DMS_DB_POOL_MAX_SIZE: "5"`, `DMS_TRUSTED_PROXIES: 127.0.0.1`, `DMS_REGISTRATION_RATE_LIMIT: "100"`) or `sync: false` where the value depends on the origin; a header comment forbidding `DATABASE_URL`; `# TRACE: US-S3-F23-001 US-S3-F23-002 AC-S3-F23-001-04 AC-S3-F23-001-05` **(Foundational: needed by T014; moved from US2 by analyze finding H1)**
 
 ---
@@ -45,10 +47,10 @@ description: "Task list for S3-F23 — Deploy to the staging environment (Render
 - [x] T008 [P] [US1] In `Dockerfile` final stage add `ARG DMS_BUILD_SHA=unknown`, write `/app/site/version.json` as `{"commit":"<DMS_BUILD_SHA>"}` before `USER 10001:10001`, and add `LABEL org.opencontainers.image.revision=$DMS_BUILD_SHA`; keep the ARG after the cached build stages so layer caching is unchanged (`contracts/deployment-pipeline.md` `/version.json`) **(may start early)**
 - [x] T009 [P] [US1] In `deploy/railway/Caddyfile` add `header /version.json Cache-Control "no-store"` inside the `@page` route, without changing any other route **(may start early)**
 - [x] T010 [US1] In `backend/src/test/java/vn/edu/hust/dmhust/platform/ContainerImageIT.java` add a method tagged `@Tag("AC-S3-F23-001-02")` asserting `GET /version.json` returns 200, `Content-Type` JSON, `Cache-Control: no-store`, and a `commit` equal to the build argument the test passes (or `unknown` when it passes none); update the image build in the test and in `.github/workflows/backend-ci.yml` `image-smoke` to pass `--build-arg DMS_BUILD_SHA=${{ github.sha }}` without removing any step (depends on T008, T009) **(may start early)**
-- [x] T011 [P] [US1] Write `deploy/render/smoke.sh` exactly per `contracts/deployment-pipeline.md` §`deploy/render/smoke.sh`: four checks (readiness 200 `UP`; `/v3/api-docs` 200 and `/swagger-ui/index.html` 200; unauthenticated `GET /api/rooms` 401; `/version.json` commit equals argument 2), `--max-time 10`, `PASS|FAIL` lines, summary table appended to `$GITHUB_STEP_SUMMARY` when set, exit 0/1/2; `set -euo pipefail`; no secret read **(may start early)**
-- [x] T012 [US1] Write `.github/workflows/staging-deploy.yml` per `contracts/deployment-pipeline.md`: triggers `push: main` and `workflow_dispatch`; permissions `contents: read`, `packages: write`; concurrency group `staging`, `cancel-in-progress: false`; environment `staging` with `url: ${{ vars.STAGING_URL }}`; tip check (copy the query from `.github/workflows/heroku-deploy.yml`); `docker buildx build --platform linux/amd64 --build-arg DMS_BUILD_SHA=$GITHUB_SHA --load`; Trivy image scan with `aquasecurity/trivy-action@v0.36.0`, `severity: CRITICAL,HIGH`, `ignore-unfixed: true`, `exit-code: 1`; GHCR login with `GITHUB_TOKEN`; push `ghcr.io/phucuwu/dm-hust:sha-$GITHUB_SHA`; second tip check; deploy hook call with URL-encoded `imgURL`, hook never echoed; poll `/version.json` every 15 s up to 20 min; run `deploy/render/smoke.sh`; `# TRACE: US-S3-F23-001 AC-S3-F23-001-01 AC-S3-F23-001-02 AC-S3-F23-001-03 AC-S3-F23-001-05` header (depends on T008, T011)
+- [x] T011 [P] [US1] Write `deploy/staging/smoke.sh` exactly per `contracts/deployment-pipeline.md` §`deploy/staging/smoke.sh`: four checks (readiness 200 `UP`; `/v3/api-docs` 200 and `/swagger-ui/index.html` 200; unauthenticated `GET /api/rooms` 401; `/version.json` commit equals argument 2), `--max-time 10`, `PASS|FAIL` lines, summary table appended to `$GITHUB_STEP_SUMMARY` when set, exit 0/1/2; `set -euo pipefail`; no secret read **(may start early)**
+- [x] T012 [US1] Write `.github/workflows/staging-deploy.yml` per `contracts/deployment-pipeline.md`: triggers `push: main` and `workflow_dispatch`; permissions `contents: read`, `packages: write`; concurrency group `staging`, `cancel-in-progress: false`; environment `staging` with `url: ${{ vars.STAGING_URL }}`; tip check (copy the query from `.github/workflows/heroku-deploy.yml`); `docker buildx build --platform linux/amd64 --build-arg DMS_BUILD_SHA=$GITHUB_SHA --load`; Trivy image scan with `aquasecurity/trivy-action@v0.36.0`, `severity: CRITICAL,HIGH`, `ignore-unfixed: true`, `exit-code: 1`; GHCR login with `GITHUB_TOKEN`; push `ghcr.io/phucuwu/dm-hust:sha-$GITHUB_SHA`; second tip check; deploy hook call with URL-encoded `imgURL`, hook never echoed; poll `/version.json` every 15 s up to 20 min; run `deploy/staging/smoke.sh`; `# TRACE: US-S3-F23-001 AC-S3-F23-001-01 AC-S3-F23-001-02 AC-S3-F23-001-03 AC-S3-F23-001-05` header (depends on T008, T011)
 - [x] T013 [US1] Lint `.github/workflows/staging-deploy.yml` (and later `staging-seed.yml`, T022) with `actionlint` (or `npx --yes action-validator`) locally and fix findings; confirm `.github/workflows/heroku-deploy.yml` is byte-identical to `origin/main` (DRAFT Q-02)
-- [ ] T014 [US1] (manual, A) After the first `staging-deploy.yml` run has pushed `ghcr.io/phucuwu/dm-hust:sha-<sha>` (it fails at the hook step until this task is done): set the GHCR package visibility (Q-08), create the Render service from `render.yaml` (Blueprint) with that tag, fill every `sync: false` value, copy the service's deploy hook into the `staging` environment secret `RENDER_DEPLOY_HOOK_URL`, then re-run the workflow (depends on T006, T012, T007)
+- [x] T014 **Not needed since S3-03.** ~~[US1] (manual, A) After the first `staging-deploy.yml` run has pushed `ghcr.io/phucuwu/dm-hust:sha-<sha>` (it fails at the hook step until this task is done): set the GHCR package visibility (Q-08), create the Render service from `render.yaml` (Blueprint) with that tag, fill every `sync: false` value, copy the service's deploy hook into the `staging` environment secret `RENDER_DEPLOY_HOOK_URL`, then re-run the workflow (depends on T006, T012, T007)~~
 - [ ] T015 [US1] After T014: copy the run link and summary into a redacted evidence note `specs/023-s3-staging-deploy/evidence/first-release.md` (commit, run URL, four results, UTC time; no log excerpts containing headers or cookies), plus the AC-S3-F23-001-04 checks of `quickstart.md` §7: `curl -sI http://<host>/` answers a redirect to `https://`, the certificate is valid, and the session cookie set by sign-in carries `Secure` and `HttpOnly` (cookie names only, never values)
 
 **Checkpoint**: US1 delivers the staging URL and the CI/CD deployment log.
@@ -62,7 +64,7 @@ description: "Task list for S3-F23 — Deploy to the staging environment (Render
 **Independent test**: first release on an empty Neon database creates the schema and the administrator once; `MigrationIT` stays green (`quickstart.md` §3, §5).
 
 - [x] T016 [P] [US2] Add method-level `@Tag("AC-S3-F23-002-01")`, `@Tag("AC-S3-F23-002-02")` and `@Tag("AC-S3-F23-002-03")` to the existing `MigrationIT` methods that already prove fresh-database creation, partial-failure rollback and `defaultMigrationsCreateNoSampleRows` in `backend/src/test/java/vn/edu/hust/dmhust/platform/persistence/MigrationIT.java`, and a bootstrap-once assertion tag where an existing test proves it (no new assertion invented; if none proves "administrator created once across restarts", add one); run `./mvnw spotless:apply` then the class
-- [x] T017 [US2] Write the "Migrations on staging" section of `deploy/render/README.md`: one instance; Liquibase at start-up; the zero-downtime overlap rule from research R6 (expand, release, contract); what a failed changeset looks like in the Render log and that the previous release keeps serving
+- [x] T017 [US2] Write the "Migrations on staging" section of `deploy/staging/README.md`: one instance; Liquibase at start-up; the zero-downtime overlap rule from research R6 (expand, release, contract); what a failed changeset looks like in the Render log and that the previous release keeps serving
 
 **Checkpoint**: US1 + US2 = a self-migrating, automatically deployed staging.
 
@@ -90,8 +92,8 @@ description: "Task list for S3-F23 — Deploy to the staging environment (Render
 
 **Independent test**: `quickstart.md` §9–§10.
 
-- [x] T025 [P] [US4] Write the "Availability" section of `deploy/render/README.md`: chosen tier (Q-01), what "online 24/7" means for it, the monitor (Q-09) settings (URL `/actuator/health/readiness`, keyword `UP`, interval, alert to A), and how to export the 7-day report
-- [x] T026 [P] [US4] Write the "Restore and rebuild" section of `deploy/render/README.md`: Neon restore to a point inside the plan's window; rebuild via a new empty Neon branch → set `DB_URL` → redeploy → `staging-seed.yml`; target 30 minutes
+- [x] T025 [P] [US4] Write the "Availability" section of `deploy/staging/README.md`: chosen tier (Q-01), what "online 24/7" means for it, the monitor (Q-09) settings (URL `/actuator/health/readiness`, keyword `UP`, interval, alert to A), and how to export the 7-day report
+- [x] T026 [P] [US4] Write the "Restore and rebuild" section of `deploy/staging/README.md`: Neon restore to a point inside the plan's window; rebuild via a new empty Neon branch → set `DB_URL` → redeploy → `staging-seed.yml`; target 30 minutes
 - [ ] T027 [US4] (manual, A) Create the monitor; after 7 days export the report; time one rebuild; record both in `specs/023-s3-staging-deploy/evidence/availability.md` (percent, deploy windows excluded, cold-response time, rebuild minutes)
 
 ---
@@ -102,7 +104,7 @@ description: "Task list for S3-F23 — Deploy to the staging environment (Render
 
 **Independent test**: `quickstart.md` §11.
 
-- [x] T028 [P] [US5] Write the "Email and Google" section of `deploy/render/README.md`: Gmail app password on port 587 (needs the paid instance, research F3), `DMS_FRONTEND_BASE_URL`, the Google client's redirect URI `<origin>/api/auth/google/callback` and JavaScript origin, and the expected `409 GOOGLE_NOT_CONFIGURED` without them
+- [x] T028 [P] [US5] Write the "Email and Google" section of `deploy/staging/README.md`: Gmail app password on port 587 (needs the paid instance, research F3), `DMS_FRONTEND_BASE_URL`, the Google client's redirect URI `<origin>/api/auth/google/callback` and JavaScript origin, and the expected `409 GOOGLE_NOT_CONFIGURED` without them
 - [ ] T029 [US5] (manual, A) Set `DMS_MAIL_*` and `DMS_GOOGLE_*`, register the redirect URI, then run the two checks of `quickstart.md` §11 and note the outcome (no message content, no address) in `specs/023-s3-staging-deploy/evidence/integrations.md`
 
 ---
@@ -111,10 +113,10 @@ description: "Task list for S3-F23 — Deploy to the staging environment (Render
 
 **Goal**: A can rebuild staging from zero with the runbook alone.
 
-**Independent test**: A follows `deploy/render/README.md` on fresh accounts without asking an agent.
+**Independent test**: A follows `deploy/staging/README.md` on fresh accounts without asking an agent.
 
-- [x] T030 [US6] Complete `deploy/render/README.md` top sections: purpose and URL; the manual checklist (same items as `ask-s3-f23.md`, final answers applied); every setting by name from `contracts/deployment-configuration.md`; limits (sleep, compute and storage quotas, blocked ports, 512 MB, no disk, no shell); monthly cost table; secret rotation (JWT key rotation signs everyone out; use `DMS_JWT_PREVIOUS_SIGNING_KEY`); troubleshooting (`Missing required setting(s) <NAME>`, `DATABASE_URL` must stay unset, OOM)
-- [x] T031 [P] [US6] Add a "Staging (Render + Neon)" pointer to `deploy/render/README.md` under "Container runtime" in `backend/README.md`; do **not** edit `backend/docs/deployment.technical.md` (locked) — instead list the needed update (Render staging section; `DMS_RATE_LIMIT_KEY` in Host settings) in the PR description as a handoff for an authorized person
+- [x] T030 [US6] Complete `deploy/staging/README.md` top sections: purpose and URL; the manual checklist (same items as `ask-s3-f23.md`, final answers applied); every setting by name from `contracts/deployment-configuration.md`; limits (sleep, compute and storage quotas, blocked ports, 512 MB, no disk, no shell); monthly cost table; secret rotation (JWT key rotation signs everyone out; use `DMS_JWT_PREVIOUS_SIGNING_KEY`); troubleshooting (`Missing required setting(s) <NAME>`, `DATABASE_URL` must stay unset, OOM)
+- [x] T031 [P] [US6] Add a "Staging (Render + Neon)" pointer to `deploy/staging/README.md` under "Container runtime" in `backend/README.md`; do **not** edit `backend/docs/deployment.technical.md` (locked) — instead list the needed update (Render staging section; `DMS_RATE_LIMIT_KEY` in Host settings) in the PR description as a handoff for an authorized person
 
 ---
 
@@ -126,6 +128,10 @@ description: "Task list for S3-F23 — Deploy to the staging environment (Render
 - [ ] T035 Run `quickstart.md` end to end on staging and tick each section in the PR description; open a follow-up issue for research R8's Caddy `trusted_proxies` fix (shared with Heroku) if Q-07 chose the interim setting
 
 ---
+
+- [x] T036 [US1] Move staging to Heroku (S3-03): in `.github/workflows/heroku-deploy.yml` add the build SHA, the Trivy gate, the version wait, the smoke check and the automatic rollback; delete `.github/workflows/staging-deploy.yml` and `render.yaml`; move the smoke script and the runbook to `deploy/staging/`; point `.github/workflows/staging-seed.yml` at the Heroku URL; update `StagingDeploymentConfigTest`
+- [ ] T037 [US1] After the first release with T036: check the smoke table, and exercise the rollback once on purpose (AC-S3-F23-001-03)
+- [ ] T038 [US4] (manual, A) Read the dyno and Postgres plans on the app's Resources tab, add the missing Config Vars and the GitHub secrets (`deploy/staging/README.md` section 1)
 
 ## Dependencies & execution order
 

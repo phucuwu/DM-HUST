@@ -190,7 +190,7 @@
     },
     {
       "id": "S3-F23",
-      "title": "Deploy to staging environment (Render + Neon)",
+      "title": "Deploy to staging environment (Heroku)",
       "wbs": [
         "3.05"
       ],
@@ -28930,11 +28930,11 @@
       "id": "AC-S3-F23-006-01",
       "story_id": "US-S3-F23-006",
       "kind": "positive",
-      "given_when_then": "Given fresh Render, Neon and GitHub settings, when A follows the runbook, then every required setting is named (never valued), every dashboard step is listed in order, and the runbook states the plan tier, its known limits (sleep, compute and storage quotas, blocked ports, memory) and the expected monthly cost.",
+      "given_when_then": "Given fresh Heroku and GitHub settings, when A follows the runbook, then every required setting is named (never valued), every dashboard step is listed in order, and the runbook states the plan tier, its known limits (sleep, compute and storage quotas, blocked ports, memory) and the expected monthly cost.",
       "status": "ready",
       "basis": "TECHNICAL",
       "br_ids": [],
-      "approval_ref": "backend/docs/reviews/sprint3/02-approval-record-s3.md#effect",
+      "approval_ref": "backend/docs/reviews/sprint3/03-approval-record-s3.md#effect",
       "design_findings": [],
       "source_refs": [
         {
@@ -69391,7 +69391,7 @@
       "id": "TC-S3-F23-001-04",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/hygiene/StagingDeploymentConfigTest.java",
       "class_name": "vn.edu.hust.dmhust.hygiene.StagingDeploymentConfigTest",
-      "method": "workflowsAndBlueprintHoldNoSecretValue",
+      "method": "workflowsHoldNoSecretValue",
       "ac_ids": [
         "AC-S3-F23-001-05",
         "AC-S3-F23-003-05"
@@ -69402,7 +69402,7 @@
       "id": "TC-S3-F23-001-05",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/hygiene/StagingDeploymentConfigTest.java",
       "class_name": "vn.edu.hust.dmhust.hygiene.StagingDeploymentConfigTest",
-      "method": "blueprintRunsTheSharedDevProfileBehindTheReadinessHealthCheck",
+      "method": "deployAndSeedUseTheSameHttpsOrigin",
       "ac_ids": [
         "AC-S3-F23-001-04"
       ],
@@ -76869,7 +76869,7 @@
     },
     {
       "id": "DELIVERY-S3-F23-001",
-      "path": ".github/workflows/staging-deploy.yml",
+      "path": ".github/workflows/heroku-deploy.yml",
       "kind": "cd-workflow",
       "ac_ids": [
         "AC-S3-F23-001-01",
@@ -76881,22 +76881,11 @@
     },
     {
       "id": "DELIVERY-S3-F23-002",
-      "path": "deploy/render/smoke.sh",
+      "path": "deploy/staging/smoke.sh",
       "kind": "smoke-script",
       "ac_ids": [
         "AC-S3-F23-001-02",
         "AC-S3-F23-001-03"
-      ],
-      "br_ids": []
-    },
-    {
-      "id": "DELIVERY-S3-F23-003",
-      "path": "render.yaml",
-      "kind": "render-blueprint",
-      "ac_ids": [
-        "AC-S3-F23-001-04",
-        "AC-S3-F23-001-05",
-        "AC-S3-F23-006-01"
       ],
       "br_ids": []
     },
@@ -76957,7 +76946,7 @@
     },
     {
       "id": "DELIVERY-S3-F23-009",
-      "path": "deploy/render/README.md",
+      "path": "deploy/staging/README.md",
       "kind": "runbook",
       "ac_ids": [
         "AC-S3-F23-004-01",

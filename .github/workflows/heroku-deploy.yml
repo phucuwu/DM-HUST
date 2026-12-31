@@ -1,3 +1,7 @@
+# TRACE: US-S3-F23-001 AC-S3-F23-001-01 AC-S3-F23-001-02 AC-S3-F23-001-03 AC-S3-F23-001-05
+# Releases each tip-of-main commit to Heroku, the project's staging environment (record S3-03), and
+# records smoke evidence in the job summary (specs/023-s3-staging-deploy/contracts/deployment-pipeline.md).
+# The only secret read is HEROKU_API_KEY. Runbook: deploy/staging/README.md
 name: Deploy to Heroku
 
 on:
@@ -26,6 +30,8 @@ jobs:
           head_sha="$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq .commit.sha)"
           if [[ "$head_sha" == "$GITHUB_SHA" ]]; then
             echo 'deploy=true' >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::$GITHUB_SHA is no longer the tip of main ($head_sha); not released."
           fi
   deploy:
     needs: check-main
@@ -34,7 +40,7 @@ jobs:
     environment:
       name: heroku
       url: https://dm-hust-fef89ae08599.herokuapp.com
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       APP_NAME: dm-hust
       APP_URL: https://dm-hust-fef89ae08599.herokuapp.com
@@ -42,6 +48,23 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Build the image for this commit
+        run: |
+          set -euo pipefail
+          docker buildx build --platform linux/amd64 --provenance=false \
+            --build-arg "DMS_BUILD_SHA=$GITHUB_SHA" --tag "dm-hust:$GITHUB_SHA" --load .
+      # Same gate as backend-ci's image-smoke job.
+      - name: Scan the image for CVEs
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: "image"
+          image-ref: dm-hust:${{ github.sha }}
+          scanners: "vuln"
+          vuln-type: "os,library"
+          format: "table"
+          severity: "CRITICAL,HIGH"
+          ignore-unfixed: true
+          exit-code: "1"
       - name: Log in to Heroku registry
         env:
           HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
@@ -49,12 +72,16 @@ jobs:
           set -euo pipefail
           test -n "$HEROKU_API_KEY"
           printf '%s' "$HEROKU_API_KEY" | docker login registry.heroku.com --username _ --password-stdin
-      - name: Build and push image
+      # Heroku needs non-OCI media types, so the push is a second export of the same build: every
+      # layer comes from the cache of the build that was just scanned.
+      - name: Push the image
         run: |
           set -euo pipefail
           docker buildx build --platform linux/amd64 --provenance=false \
+            --build-arg "DMS_BUILD_SHA=$GITHUB_SHA" \
             --output "type=image,name=registry.heroku.com/$APP_NAME/web,push=true,oci-mediatypes=false" .
       - name: Release if this is still the tip of main
+        id: release
         env:
           GH_TOKEN: ${{ github.token }}
           HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
@@ -65,20 +92,62 @@ jobs:
             echo "Commit $GITHUB_SHA was superseded by $head_sha before release" >&2
             exit 1
           fi
+          # The release that serves now, for the rollback step below.
+          previous="$(curl --fail --silent --show-error --max-time 30 \
+            -H "Authorization: Bearer $HEROKU_API_KEY" \
+            -H 'Accept: application/vnd.heroku+json; version=3' \
+            -H 'Range: version ..; order=desc,max=20' \
+            "https://api.heroku.com/apps/$APP_NAME/releases" \
+            | jq -r '[.[] | select(.current == true)][0].id // empty')"
           image_id="$(docker buildx imagetools inspect --raw "registry.heroku.com/$APP_NAME/web:latest" | jq -er '.config.digest')"
           payload="$(jq -nc --arg image "$image_id" '{updates:[{type:"web",docker_image:$image}]}')"
-          curl --fail --silent --show-error --request PATCH \
+          curl --fail --silent --show-error --max-time 60 --request PATCH \
             -H "Authorization: Bearer $HEROKU_API_KEY" \
             -H 'Accept: application/vnd.heroku+json; version=3.docker-releases' \
             -H 'Content-Type: application/json' --data "$payload" \
             "https://api.heroku.com/apps/$APP_NAME/formation" > /dev/null
-          for attempt in {1..36}; do
-            if curl --fail --silent --show-error --max-time 10 "$APP_URL/actuator/health/readiness" | jq -e '.status == "UP"' > /dev/null; then
+          # Written only after Heroku accepted the release: without it nothing is rolled back.
+          echo "previous=$previous" >> "$GITHUB_OUTPUT"
+      - name: Wait until Heroku runs this commit
+        run: |
+          set -euo pipefail
+          for attempt in {1..60}; do
+            commit="$(curl --silent --max-time 10 "$APP_URL/version.json" | jq -r '.commit // empty' 2> /dev/null || true)"
+            health="$(curl --silent --max-time 10 "$APP_URL/actuator/health/readiness" | jq -r '.status // empty' 2> /dev/null || true)"
+            if [[ "$commit" == "$GITHUB_SHA" && "$health" == UP ]]; then
               exit 0
             fi
             sleep 10
           done
-          echo 'Timed out waiting for Heroku readiness' >&2
+          echo "::error::Heroku did not report $GITHUB_SHA as ready in time (commit: ${commit:-none}, readiness: ${health:-none})"
+          exit 1
+      - name: Smoke-check the release
+        run: bash deploy/staging/smoke.sh "$APP_URL" "$GITHUB_SHA"
+      # Heroku stops the old dyno when it starts the new release, so a bad release is undone here.
+      # The database is not rolled back: the previous code runs on the migrated schema.
+      - name: Roll back a failed release
+        if: (failure() || cancelled()) && steps.release.outputs.previous != ''
+        env:
+          HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
+          PREVIOUS: ${{ steps.release.outputs.previous }}
+        run: |
+          set -euo pipefail
+          payload="$(jq -nc --arg release "$PREVIOUS" '{release:$release}')"
+          curl --fail --silent --show-error --max-time 60 --request POST \
+            -H "Authorization: Bearer $HEROKU_API_KEY" \
+            -H 'Accept: application/vnd.heroku+json; version=3' \
+            -H 'Content-Type: application/json' --data "$payload" \
+            "https://api.heroku.com/apps/$APP_NAME/releases" > /dev/null
+          for attempt in {1..36}; do
+            sleep 10
+            commit="$(curl --silent --max-time 10 "$APP_URL/version.json" | jq -r '.commit // empty' 2> /dev/null || true)"
+            health="$(curl --silent --max-time 10 "$APP_URL/actuator/health/readiness" | jq -r '.status // empty' 2> /dev/null || true)"
+            if [[ "$health" == UP && -n "$commit" && "$commit" != "$GITHUB_SHA" ]]; then
+              echo "::warning::$GITHUB_SHA failed; Heroku serves the previous release again (commit $commit)."
+              exit 0
+            fi
+          done
+          echo '::error::The rollback was requested but the previous release is not ready. Act by hand: deploy/staging/README.md section 3.'
           exit 1
       - name: Log out of registry
         if: always()

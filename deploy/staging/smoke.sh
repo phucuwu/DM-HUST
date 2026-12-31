@@ -3,7 +3,7 @@
 # Post-deploy smoke check of the staging release (specs/023-s3-staging-deploy/contracts/deployment-pipeline.md).
 #
 # Usage: smoke.sh <base-url> <expected-commit>
-#   base-url         staging origin, for example https://dm-hust-staging.onrender.com
+#   base-url         staging origin, for example https://dm-hust-fef89ae08599.herokuapp.com
 #   expected-commit  40-hex SHA the release must report at /version.json
 #
 # Four checks, no authentication, no secret read or sent:

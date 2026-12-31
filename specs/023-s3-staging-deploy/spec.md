@@ -1,10 +1,10 @@
-# S3-F23 — Deploy to the staging environment (Render + Neon)
+# S3-F23 — Deploy to the staging environment (Heroku)
 
-**Feature branch** `docs/s3-f23-staging-deploy` · **Created** 2026-12-30 · **Feature directory** `specs/023-s3-staging-deploy/` · **Status** ACCEPTED (revision 3, 2026-12-30): A agreed to every recommended option of `ask-s3-f23.md` and accepted all 19 ACs, which are `ready` ([S3-02] `## Effect`). No AC is `ready`; every AC waits for A's answers to the ask sheet.
+**Feature branch** `docs/s3-f23-staging-deploy` · **Created** 2026-12-30 · **Feature directory** `specs/023-s3-staging-deploy/` · **Status** ACCEPTED (revision 4, 2026-12-31): A replaced Render + Neon by the existing Heroku app ([S3-03]). All 19 ACs stay `ready` ([S3-02] `## Effect`); only AC-S3-F23-006-01 is reworded.
 
 **Input**: WBS 3.05, "Deploy to staging environment" (`backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv`, row `2,3.05,`). Deliverable: "Staging URL (HTTPS); CI/CD deployment log; DB seed data". Acceptance: "Automated CI/CD deployment; Server online 24/7; Pre-loaded demo data".
 
-**Owner** A, by delegation ([S3-01] Sprint 3 assignment, 2026-12-30). Platform: "Render + Neon (Recommended)", the `shared-dev` design of Sprint 1. Agents write configuration and workflows; A creates the accounts and sets the secrets in the dashboards ([S3-01] `## Sprint 3 features`).
+**Owner** A, by delegation ([S3-01] Sprint 3 assignment, 2026-12-30). Platform: the Heroku app `dm-hust` under the `shared-dev` profile ([S3-03], which replaces "Render + Neon (Recommended)" of [S3-01]). Agents write configuration and workflows; A sets the secrets in the dashboards ([S3-01] `## Sprint 3 features`).
 
 The team, the lecturer and UAT testers need one stable, public HTTPS address where the latest merged DMS can be tried with realistic demo data, without building anything locally. Every merge to `main` should reach that address automatically, and the team should be able to show from a log which commit is running and that it passed basic checks.
 
@@ -13,7 +13,8 @@ The team, the lecturer and UAT testers need one stable, public HTTPS address whe
 | Approval | Status | Evidence |
 | --- | --- | --- |
 | Assignment of 3.05 to A as S3-F23 | RELAYED DECISION (user, 2026-12-30) | [S3-01] |
-| Hosting platform: Render + Neon, A provisions accounts and secrets | RELAYED DECISION (user, 2026-12-30) | [S3-01] |
+| Hosting platform: Render + Neon, A provisions accounts and secrets | SUPERSEDED on 2026-12-31 | [S3-01], [S3-03] |
+| Hosting platform: the Heroku app `dm-hust` only; it holds no real people's data | RELAYED DECISION (user, 2026-12-31: "1. đồng ý 2. ko 3. gói free mặc định") | [S3-03] |
 | Hosting deferred in Sprint 1 | CONFIRMED DECISION, now lifted for staging by [S3-01] | [BA1] `| BQ-14 |` |
 | Every deployment environment sets `DMS_CORS_ALLOWED_ORIGINS` | RELAYED DECISION ("Đúng") | `ask-s2-f15.md` CORS-1 (root, untracked); to be recorded |
 | Answers to `ask-s3-f23.md` (Q-01 to Q-14): every recommended option | RELAYED DECISION (user, 2026-12-30: "tôi đồng ý tất cả phương án đề xuất trong các file md này") | [S3-02] |
@@ -25,7 +26,13 @@ Under constitution §IX an AC becomes `ready` only with an `approval_ref` to a r
 
 The agent could not ask the user, so each answer below was first adopted as a draft. **A confirmed every one of them on 2026-12-30** ([S3-02]: "tôi đồng ý tất cả phương án đề xuất"). The questions are quoted verbatim in [S3-02] `### Sheet S3-F23`.
 
-### Session 2026-12-30
+### Session 2026-12-31
+
+- Q: Why build a separate staging when every merge already deploys to Heroku? → A ([S3-03]): **Heroku is the staging environment; Render and Neon are dropped.** This replaces the answers to Q-01 (platform and cost) and Q-02 below, and the plan-level Q-06 (address), Q-08 (image registry) and Q-11 (region). The availability target of Q-04 is unchanged.
+- Q: Does the Heroku app hold real people's data? → A: no, so demo data may be loaded there.
+- Q: Which dyno plan? → A: "gói free mặc định" (the default free plan). Heroku listed no free dyno plan on 2026-12-31, so the real plan (Eco or Basic) is still to be read from the app's Resources tab ([S3-03] Open points).
+
+### Session 2026-12-30 (Q-01 and Q-02 superseded by the session above)
 
 - Q: Which hosting tier should staging use, and therefore what does "Server online 24/7" mean? (Q-01) → A (CONFIRMED by A, [S3-02]): **Option B — an always-on paid Render instance (0.5 CPU, 512 MB, about USD 7/month) with Neon on the pay-as-you-go Launch plan (about USD 20/month for a 0.25 CU compute running all month), about USD 27/month in total.** Reason: the application's scheduled jobs query the database every 30 to 60 seconds whenever it runs, so an always-on application keeps the database compute awake about 730 hours a month; Neon Free allows 100 CU-hours a month (400 hours at 0.25 CU) and then suspends the database until the next month. Render Free sleeps after 15 minutes without inbound traffic, takes about a minute to wake, has 0.1 CPU, and blocks outbound ports 25, 465 and 587 (Gmail SMTP). Alternatives: A — Render Free + Neon Free, USD 0, sleep accepted and recorded as a deviation from "24/7", no email; C — free tiers with a keep-alive ping, not viable (Neon quota runs out mid-month, Render's 750 free hours are almost all used, still no email). Prices and limits were read from the providers' pages on 2026-12-30 and must be re-checked when provisioning.
 - Q: What happens to the Heroku deployment that already runs on every merge to `main`? (Q-02) → A (CONFIRMED by A, [S3-02]): **Option A — leave it untouched in Sprint 3.** Staging on Render is a separate environment with its own workflow, its own concurrency group and its own GitHub environment `staging`. Retiring Heroku (and editing the locked [DEPLOY-T]) is a later decision for A once staging has passed its first 7-day probe window.
@@ -40,6 +47,7 @@ The agent could not ask the user, so each answer below was first adopted as a dr
 | [CSV] | `backend/docs/DMS_3_Sprint_Agile_Plan(Agile Sprint Plan).csv` | row `2,3.05,` |
 | [S3-01] | `backend/docs/reviews/sprint3/01-approval-record-s3.md` | Sprint 3 assignment |
 | [S3-02] | `backend/docs/reviews/sprint3/02-approval-record-s3.md` | A's answers to the Sprint 3 question sheets; G4 for S3-F23 |
+| [S3-03] | `backend/docs/reviews/sprint3/03-approval-record-s3.md` | Heroku replaces Render + Neon |
 | [BA1] | `backend/docs/reviews/sprint1/01-ba-decisions.md` | BQ-03, BQ-10, BQ-14, §3.2, §3.3, AR-3 |
 | [DEPLOY-T] | `backend/docs/deployment.technical.md` | locked source; describes the Heroku `shared-dev` deploy that runs today |
 | [DEPLOY-B] | `backend/docs/deployment.business.md` | locked source; "Use synthetic test data" |
@@ -50,7 +58,7 @@ The agent could not ask the user, so each answer below was first adopted as a dr
 ## Current state (grounded, 2026-12-30)
 
 - One image, built from the root `Dockerfile`: backend JAR, built frontend and a Caddy proxy in one container, non-root user `10001`, listening on `$PORT`. The browser sees a single origin. CI's `image-smoke` job builds and Trivy-scans it and runs `ContainerImageIT` on pull requests (`AC-S1-F01-010-01`, implemented).
-- `.github/workflows/heroku-deploy.yml` already deploys every tip-of-`main` commit to Heroku (`dm-hust`, GitHub environment `heroku`) under the `shared-dev` profile and waits for readiness. It is not Render, and it is not named staging. [DEPLOY-T] describes it.
+- `.github/workflows/heroku-deploy.yml` already deploys every tip-of-`main` commit to Heroku (`dm-hust`, GitHub environment `heroku`) under the `shared-dev` profile and waits for readiness. Since [S3-03] this app is staging. [DEPLOY-T] describes it.
 - `AC-S1-F01-010-02` (smoke check on Render Free + Neon Free, recording readiness, docs, `/api/rooms` 401 and the deployed SHA) is `deferred` under BQ-14.
 - The `shared-dev` profile makes OpenAPI and Swagger public and allows the env-driven staff seed (`StaffSeedRunner`, AR-3). It sets no CORS origin.
 - Liquibase runs at application start. No changeset carries `context="sample"`, and no profile sets Liquibase contexts.
@@ -58,20 +66,20 @@ The agent could not ask the user, so each answer below was first adopted as a dr
 
 ## Scope
 
-In scope: a staging environment on Render (web service) and Neon (PostgreSQL); the automated path from a merge on `main` to a running staging release; post-deploy smoke evidence; migrations on deploy; a synthetic demo data set and the way it is loaded; availability monitoring; backup and restore of staging data; the operator runbook and the manual checklist for A; the cost and free-tier limits.
+In scope: the staging environment on Heroku (web dyno and Heroku Postgres); the automated path from a merge on `main` to a running staging release; post-deploy smoke evidence; migrations on deploy; a synthetic demo data set and the way it is loaded; availability monitoring; backup and restore of staging data; the operator runbook and the manual checklist for A; the cost and free-tier limits.
 
 Out of scope:
 
-- creating accounts, services or secrets in Render, Neon, Google or Gmail (A does this by hand);
+- creating accounts, services or secrets in Heroku, Google or Gmail (A does this by hand);
 - a production environment and its domain (still deferred, BQ-14);
 - changing business behaviour, HTTP contracts or the schema;
 - load and acceptance testing (3.04, S3-F22), which may use staging;
 - edits to locked sources under `backend/docs/` (an authorized person updates [DEPLOY-T] and re-locks it);
-- removing or changing the Heroku deployment without A's decision (Q-02).
+- a second hosting platform.
 
 **Personas**
 
-- Operator (A): provisions the platforms, sets secrets, triggers seeding, reads deploy logs.
+- Operator (A): owns the Heroku app settings, sets secrets, triggers seeding, reads deploy logs.
 - Team member, lecturer, UAT tester: opens the staging URL and signs in with demo accounts.
 - CI/CD pipeline: builds, releases and checks each tip-of-`main` commit.
 
@@ -207,16 +215,16 @@ Given A has registered the staging callback in the Google client and set the Goo
 
 #### AC-S3-F23-006-01 · Runbook is complete · `ready`
 
-Given fresh Render, Neon and GitHub settings, when A follows the runbook, then every required setting is named (never valued), every dashboard step is listed in order, and the runbook states the plan tier, its known limits (sleep, compute and storage quotas, blocked ports, memory) and the expected monthly cost.
+Given fresh Heroku and GitHub settings, when A follows the runbook, then every required setting is named (never valued), every dashboard step is listed in order, and the runbook states the plan tier, its known limits (sleep, compute and storage quotas, blocked ports, memory) and the expected monthly cost.
 
 ### Edge Cases
 
 - Two merges land within minutes: only the newer tip is released; the older run stops before release (AC-001-01).
-- The database compute is suspended (free tier) when a release starts: startup waits within the connection timeout and readiness reports the database (AC-001-02, 004-02).
-- The free compute quota of the database runs out mid-month: the database is suspended until the next period; the probe records it (AC-004-01) and the runbook says what to do (AC-006-01).
-- During a release the old and new instances run side by side for a short time against one database: a changeset must not break the older release while both run (plan §Migrations).
-- Neon's connection string carries query parameters that the application's `DATABASE_URL` parser rejects: staging uses explicit JDBC settings (plan).
-- Outbound SMTP ports are blocked on Render's free tier: email fails and is audited, the action still succeeds (AC-005-01, Q-01).
+- The database is unreachable when a release starts: startup waits within the connection timeout and readiness reports the database (AC-001-02, 004-02).
+- A failed release is rolled back but its successful changesets stay: a changeset must not break the previous release (runbook §4).
+- Heroku stops the old release before the new one is ready (no preboot on Eco or Basic dynos): each release interrupts staging, and a failed one lasts until the automatic rollback is ready. AC-001-03 is therefore not fully met on these plans ([S3-03] Open points).
+- An Eco dyno sleeps after 30 minutes without traffic: the external monitor keeps it awake (AC-004-01, 004-02; runbook §5).
+- The mail server refuses or is unreachable: email fails and is audited, the action still succeeds (AC-005-01).
 - All requests reach the backend through the proxy, so per-address rate limits (registration, recovery) may see one shared address (plan, Q-07).
 - The seeding is run while a release is migrating: it waits for readiness first (AC-003-01).
 - A secret is rotated in the dashboard: the service restarts; a rotated JWT key signs out every session (runbook).
@@ -262,9 +270,8 @@ Given fresh Render, Neon and GitHub settings, when A follows the runbook, then e
 
 - The `shared-dev` profile is reused for staging; no new Spring profile is added (it already makes the docs public and allows the env-driven staff seed, both wanted on staging).
 - The single-origin image is reused unchanged in behaviour, so no CORS preflight occurs; `DMS_CORS_ALLOWED_ORIGINS` is still set to the staging origin (CORS-1).
-- The default `*.onrender.com` address is the staging URL until a custom domain is decided (Q-06).
+- The default `*.herokuapp.com` address is the staging URL until a custom domain is decided.
 - A holds the role that provisions the platforms and is the only one who sets secrets ([S3-01]).
-- CONFIRMED (Q-01, [S3-02]): an always-on paid Render instance and Neon Launch, about USD 27/month.
-- CONFIRMED (Q-02, [S3-02]): the Heroku deployment stays untouched in Sprint 3.
+- CONFIRMED ([S3-03]): Heroku is the only staging environment; Q-01 (platform) and Q-02 of [S3-02] no longer apply.
 - CONFIRMED (Q-03, [S3-02]): demo data is loaded by an API-driven, idempotent seeding script started by hand against staging only.
 - CONFIRMED (Q-04, Q-05, [S3-02]): availability target 99% weekly, 10-second first response; staging settings equal `main`'s.

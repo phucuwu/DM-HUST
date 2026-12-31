@@ -414,7 +414,7 @@ Each was a draft assumption of the clarification round; A confirmed all of them 
 | OPEN-1 | Load-test environment: A's machine vs staging (Render Free + Neon Free cannot hold 3,000 VUs) | AC-003-01, 003-02, 003-04 (Q-1) |
 | OPEN-2 | CLOSED 2026-12-31: the S2-F16 student invoice, claim, receiving-account and receipt routes are on `main` (#318) | J1.7, J1.8, J2.2, J2.3 PASS (Q-7) |
 | OPEN-3 | Frontend has no screens for allocation, billing, payments or notices (`frontend/src/features/` on `dd1c2590`) | UAT scenarios for those roles BLOCKED (Q-11) |
-| OPEN-4 | `main` deploys to Heroku (`heroku-deploy.yml`) while S3-01 fixes Render + Neon for staging | UAT environment depends on S3-F23 (Q-12) |
+| OPEN-4 | `main` deploys to Heroku (`heroku-deploy.yml`) while S3-01 fixes Render + Neon for staging; settled 2026-12-31: Heroku is staging (record S3-03) | UAT environment depends on S3-F23 (Q-12) |
 | OPEN-5 | CLOSED: `chore/s3-kickoff` merged (#291); `trace.py` accepts S3 IDs | Registry entries applied (Q-13) |
 | OPEN-6 | Overlap with WBS 4.1 UAT (week 16) | Reuse of this UAT for 4.1 (Q-14) |
 | OPEN-7 | CLOSED 2026-12-31: the S2-F15 batch, evidence, meter, assignment, import and tariff routes are on `main` and on in `application.yml`; Finance equips the room and records its readings through them, and the resident's case is complete | J1.6, TC-001-23 and J2.1 PASS (Q-15) |

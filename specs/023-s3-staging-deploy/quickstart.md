@@ -1,6 +1,6 @@
 # Quickstart: validate S3-F23 staging
 
-Prerequisites: A has done the manual checklist in `ask-s3-f23.md` (Render service, Neon project, GitHub environment `staging` with its secret and variable, GHCR package visibility, monitor). Implementation tasks are merged. Settings: `contracts/deployment-configuration.md`.
+Prerequisites: A has done the manual steps of `deploy/staging/README.md` section 1. Implementation tasks are merged. Settings: `contracts/deployment-configuration.md`.
 
 ## 1. Image reports its commit (before any hosting)
 
@@ -24,17 +24,17 @@ Expected: no OOM kill; peak below about 470 MB. Otherwise follow R4.
 
 ## 3. First release (AC-001-01, 001-02, 002-01)
 
-Merge to `main` (or run `staging-deploy.yml` by hand). Expected within 20 minutes: run green; job summary shows four PASS rows with the merge commit; Render shows the image tag `sha-<commit>`; the Render log shows Liquibase creating the schema and `Bootstrap` creating the administrator once.
+Merge to `main` (or run `heroku-deploy.yml` by hand). Expected within 20 minutes: run green; job summary shows four PASS rows with the merge commit. On a fresh database the Heroku log shows Liquibase creating the schema and `Bootstrap` creating the administrator once.
 
 ## 4. Smoke by hand
 
 ```sh
-deploy/render/smoke.sh https://dm-hust-staging.onrender.com "$(git rev-parse origin/main)"
+deploy/staging/smoke.sh https://dm-hust-fef89ae08599.herokuapp.com "$(git rev-parse origin/main)"
 ```
 
-## 5. Failed release keeps the old one (AC-001-03, 002-02)
+## 5. Failed release is rolled back (AC-001-03, 002-02)
 
-On a throwaway branch merged by the owner's agreement only, or by `workflow_dispatch` of a commit whose image fails readiness: the run fails at the version wait or smoke; `/version.json` still shows the previous commit; the site keeps answering.
+On a throwaway branch merged by the owner's agreement only, or by `workflow_dispatch` of a commit whose image fails readiness: the run fails at the version wait or smoke; the rollback step ends with the previous commit at `/version.json`. Note the length of the interruption.
 
 ## 6. Seed (AC-003-01 to 003-05)
 
@@ -54,7 +54,7 @@ After 7 days, export the monitor report: ≥ 99% `UP` outside deploy windows. Af
 
 ## 10. Restore and rebuild (AC-004-03)
 
-Time a rebuild: create an empty Neon branch, point `DB_URL` at it, redeploy, seed. Expected ≤ 30 minutes. Switch back afterwards.
+Time a rebuild: follow `deploy/staging/README.md` section 6 (reset, restart, seed). Expected ≤ 30 minutes. It erases the staging database.
 
 ## 11. Email and Google (AC-005-01, 005-02)
 

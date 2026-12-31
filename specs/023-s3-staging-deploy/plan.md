@@ -1,5 +1,7 @@
 # Implementation Plan: S3-F23 — Deploy to the staging environment (Render + Neon)
 
+> **Superseded in part (2026-12-31, record S3-03, `backend/docs/reviews/sprint3/03-approval-record-s3.md`):** staging is the Heroku app `dm-hust`. Everything below about Render, Neon, GHCR, `render.yaml` and `staging-deploy.yml` is history. Current: `contracts/deployment-pipeline.md`, `contracts/deployment-configuration.md` and `deploy/staging/README.md`.
+
 **Branch**: `docs/s3-f23-staging-deploy` | **Date**: 2026-12-30 | **Spec**: [spec.md](spec.md)
 
 **Input**: Feature specification from `specs/023-s3-staging-deploy/spec.md` (revision 2, all ACs `draft`)

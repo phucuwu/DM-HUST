@@ -1,7 +1,7 @@
 # TRACE: US-S3-F23-003 AC-S3-F23-003-01 AC-S3-F23-003-03 AC-S3-F23-003-04 AC-S3-F23-003-05
 # Loads the synthetic demo data set into staging, by hand only
 # (specs/023-s3-staging-deploy/contracts/seeding-cli.md). The script refuses any target other than
-# the `staging` environment's STAGING_URL. Secrets are referenced by name and passed only to the
+# STAGING_URL below, the Heroku app (record S3-03). Secrets are referenced by name and passed only to the
 # seeding step; the script never prints them.
 name: Seed staging demo data
 
@@ -24,9 +24,11 @@ jobs:
   seed:
     runs-on: ubuntu-latest
     environment:
-      name: staging
-      url: ${{ vars.STAGING_URL }}
+      name: heroku
+      url: https://dm-hust-fef89ae08599.herokuapp.com
     timeout-minutes: 45
+    env:
+      STAGING_URL: https://dm-hust-fef89ae08599.herokuapp.com
     steps:
       - uses: actions/checkout@v4
         with:
@@ -38,7 +40,6 @@ jobs:
         run: python3 -m unittest discover -s deploy/staging/seed/tests -p 'test_*.py'
       - name: Seed staging
         env:
-          STAGING_URL: ${{ vars.STAGING_URL }}
           DRY_RUN: ${{ inputs.dry_run }}
           STAGING_ADMIN_EMAIL: ${{ secrets.STAGING_ADMIN_EMAIL }}
           STAGING_ADMIN_INITIAL_PASSWORD: ${{ secrets.STAGING_ADMIN_INITIAL_PASSWORD }}
