@@ -1,7 +1,6 @@
 package vn.edu.hust.dmhust.platform.audit;
 
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.Query;
 import jakarta.persistence.TypedQuery;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -156,8 +155,8 @@ public class AuditQuery {
     PageRequest request = searchRequest(criteria);
     int limit = criteria.size() + 1;
     List<AuditSearchView> fetched =
-        readsSeveralWholeDomains(criteria)
-            ? newestAcrossDomains(criteria, limit)
+        NewestAcrossDomains.answers(criteria)
+            ? NewestAcrossDomains.read(entityManager, criteria, limit)
             : searchRows(criteria, whereClause(criteria), request, limit);
     boolean hasNext = fetched.size() > criteria.size();
     List<AuditSearchView> content = hasNext ? fetched.subList(0, criteria.size()) : fetched;
@@ -290,67 +289,6 @@ public class AuditQuery {
     return where.toString();
   }
 
-  /**
-   * Whether {@code criteria} ask for the first page of several domains, narrowed by time only. Any
-   * other filter stays with {@link #searchRows}: walking each domain newest first until enough rows
-   * match is slower than its plan when matches are rare.
-   */
-  private static boolean readsSeveralWholeDomains(AuditSearch criteria) {
-    return criteria.domains().size() > 1
-        && criteria.page() == 0
-        && criteria.targetType() == null
-        && criteria.targetId() == null
-        && criteria.eventType() == null
-        && criteria.actorAccountId() == null
-        && criteria.correctsEventId() == null;
-  }
-
-  /**
-   * The same rows as {@link #searchRows}, taking the newest {@code limit} of each domain before
-   * merging them. {@code ix_audit_event_domain_success} is in search order within one domain only,
-   * so with {@code domain IN (...)} PostgreSQL reads and sorts every row of the domains.
-   */
-  @SuppressWarnings("unchecked")
-  private List<AuditSearchView> newestAcrossDomains(AuditSearch criteria, int limit) {
-    StringBuilder time = new StringBuilder();
-    if (criteria.from() != null) {
-      time.append(" AND a.occurred_at >= :from");
-    }
-    if (criteria.to() != null) {
-      time.append(" AND a.occurred_at < :to");
-    }
-    if (criteria.olderThanId() != null) {
-      time.append(" AND (a.occurred_at, a.id) < (:olderAt, :olderId)");
-    }
-    Query rows =
-        entityManager
-            .createNativeQuery(
-                "SELECT e.* FROM unnest(CAST(:domains AS text[])) AS d(name)"
-                    + " CROSS JOIN LATERAL ("
-                    + "   SELECT a.* FROM audit_event a"
-                    + "   WHERE a.outcome = 'SUCCESS' AND a.domain = d.name"
-                    + time
-                    + "   ORDER BY a.occurred_at DESC, a.id DESC"
-                    + "   LIMIT :limit"
-                    + " ) e"
-                    + " ORDER BY e.occurred_at DESC, e.id DESC"
-                    + " LIMIT :limit",
-                AuditEventEntity.class)
-            .setParameter("domains", criteria.domains().toArray(String[]::new))
-            .setParameter("limit", limit);
-    if (criteria.from() != null) {
-      rows.setParameter("from", criteria.from());
-    }
-    if (criteria.to() != null) {
-      rows.setParameter("to", criteria.to());
-    }
-    if (criteria.olderThanId() != null) {
-      rows.setParameter("olderAt", criteria.olderThanOccurredAt())
-          .setParameter("olderId", criteria.olderThanId());
-    }
-    return ((List<AuditEventEntity>) rows.getResultList()).stream().map(AuditQuery::view).toList();
-  }
-
   private List<AuditSearchView> searchRows(
       AuditSearch criteria, String where, PageRequest request, int maxResults) {
     TypedQuery<AuditEventEntity> rows =
@@ -427,7 +365,7 @@ public class AuditQuery {
     return query;
   }
 
-  private static AuditSearchView view(AuditEventEntity e) {
+  static AuditSearchView view(AuditEventEntity e) {
     return new AuditSearchView(
         e.getId(),
         e.getOccurredAt(),

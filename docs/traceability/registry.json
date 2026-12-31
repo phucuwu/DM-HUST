@@ -48571,6 +48571,15 @@
       "br_ids": []
     },
     {
+      "id": "CODE-S2-F17-911",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/audit/NewestAcrossDomains.java",
+      "symbol": "NewestAcrossDomains#read",
+      "ac_ids": [
+        "AC-S2-F17-008-01"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "CODE-S2-F15-1853",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/finance/application/evidence/ReadEvidenceHandler.java",
       "symbol": "ReadEvidenceHandler#metadata",
