@@ -3,7 +3,7 @@ package vn.edu.hust.dmhust.modules.finance.application.payment;
 import com.google.zxing.BarcodeFormat;
 import com.google.zxing.BinaryBitmap;
 import com.google.zxing.DecodeHintType;
-import com.google.zxing.RGBLuminanceSource;
+import com.google.zxing.LuminanceSource;
 import com.google.zxing.ReaderException;
 import com.google.zxing.WriterException;
 import com.google.zxing.common.HybridBinarizer;
@@ -19,6 +19,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import javax.imageio.ImageIO;
+import javax.imageio.ImageReader;
+import javax.imageio.ImageTypeSpecifier;
 import javax.imageio.stream.MemoryCacheImageInputStream;
 import org.springframework.stereotype.Component;
 import vn.edu.hust.dmhust.modules.finance.application.payment.PaymentClaimEvidenceValidator.Reason;
@@ -61,7 +63,7 @@ public final class StaticReceivingQrValidator {
     }
   }
 
-  private static BufferedImage readImage(byte[] content, String format) throws IOException {
+  static LuminanceSource readImage(byte[] content, String format) throws IOException {
     try (var input = new MemoryCacheImageInputStream(new ByteArrayInputStream(content))) {
       var readers = ImageIO.getImageReaders(input);
       if (!readers.hasNext()) {
@@ -81,18 +83,31 @@ public final class StaticReceivingQrValidator {
         if (width <= 0 || height <= 0 || (long) width * height > MAX_PIXELS) {
           throw invalid();
         }
-        return reader.read(0);
+        var pixels = new LuminanceRaster(pixelType(reader), width, height);
+        var destination = reader.getDefaultReadParam();
+        destination.setDestination(pixels.asImage());
+        reader.read(0, destination);
+        return pixels.luminance();
       } finally {
         reader.dispose();
       }
     }
   }
 
-  private static String readSymbol(BufferedImage image) throws ReaderException {
-    int width = image.getWidth();
-    int height = image.getHeight();
-    int[] pixels = image.getRGB(0, 0, width, height, null, 0, width);
-    var luminance = new RGBLuminanceSource(width, height, pixels);
+  private static ImageTypeSpecifier pixelType(ImageReader reader) throws IOException {
+    try {
+      var types = reader.getImageTypes(0);
+      if (types.hasNext()) {
+        return types.next();
+      }
+    } catch (IndexOutOfBoundsException damagedChunk) {
+      // For a PNG with a colour table, the JDK reports some damage this way here. Its read method
+      // reports the same damage as an IOException.
+    }
+    throw invalid();
+  }
+
+  private static String readSymbol(LuminanceSource luminance) throws ReaderException {
     var results =
         new QRCodeMultiReader()
             .decodeMultiple(
