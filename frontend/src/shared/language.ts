@@ -22,23 +22,31 @@ export function getLanguage(): Language {
   return current
 }
 
+function show(next: Language) {
+  current = next
+  document.documentElement.lang = next
+  listeners.forEach((listener) => listener())
+}
+
+// The app switches with `chooseLanguage` (messages.ts), which first makes sure the texts are here.
 export function setLanguage(next: Language) {
   if (next === current) return
-  current = next
   try {
     localStorage.setItem(KEY, next)
   } catch {
     // storage blocked: the choice lasts for this page only
   }
-  document.documentElement.lang = next
-  listeners.forEach((listener) => listener())
+  show(next)
+}
+
+// The saved English cannot be downloaded now: this page is Vietnamese, the saved choice stays.
+export function showVietnameseForNow() {
+  show('vi')
 }
 
 // Test helper: back to the stored value (or Vietnamese).
 export function reloadLanguage() {
-  current = stored()
-  document.documentElement.lang = current
-  listeners.forEach((listener) => listener())
+  show(stored())
 }
 
 export function subscribeLanguage(listener: () => void) {

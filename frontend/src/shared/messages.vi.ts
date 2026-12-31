@@ -133,6 +133,8 @@ export const text = {
   appTitle: 'Ký túc xá Bách khoa',
   loadingSession: 'Đang kiểm tra đăng nhập',
   sessionLoadFailed: 'Không tải được thông tin đăng nhập',
+  pageLoadFailed: 'Không tải được trang này',
+  englishLoadFailed: 'Chưa tải được tiếng Anh. Kiểm tra kết nối mạng rồi thử lại, hoặc tải lại trang.',
   checkNetwork: 'Kiểm tra kết nối mạng rồi thử lại.',
   sessionExpired: 'Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.',
   registered: 'Đã tạo tài khoản. Hãy đăng nhập.',

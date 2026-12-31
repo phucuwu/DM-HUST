@@ -1,9 +1,14 @@
 import { QueryClientProvider } from '@tanstack/react-query'
 import { render } from '@testing-library/react'
 import { MemoryRouter, useLocation } from 'react-router'
+import { financePages, staffPages, studentPages } from '../app/pageGroups'
 import { createQueryClient } from '../app/queryClient'
 import { AppRoutes } from '../app/routes'
 import { AuthProvider } from '../features/auth/AuthProvider'
+
+// Every page is here before the first test, as after the idle download. src/app/lazyPages.test.tsx
+// covers pages that are not here yet.
+await Promise.all([studentPages, staffPages, financePages].map((group) => group.load()))
 
 let currentLocation = ''
 

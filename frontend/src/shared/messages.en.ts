@@ -126,6 +126,8 @@ export const en: Dictionary = {
     appTitle: 'HUST Dormitory',
     loadingSession: 'Checking your sign-in',
     sessionLoadFailed: 'Could not load your sign-in',
+    pageLoadFailed: 'Could not load this page',
+    englishLoadFailed: 'English could not be loaded. Check your connection and try again, or reload the page.',
     checkNetwork: 'Check your connection and try again.',
     sessionExpired: 'Your session has expired. Please sign in again.',
     registered: 'Account created. Please sign in.',

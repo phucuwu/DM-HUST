@@ -1,0 +1,13 @@
+// Pages only students open, in one download.
+export { InvoiceListPage } from '../../features/invoices/InvoiceListPage'
+export { InvoicePage as MyInvoicePage } from '../../features/invoices/InvoicePage'
+export { DocumentsPage } from '../../features/applications/DocumentsPage'
+export { IntakesPage } from '../../features/applications/IntakesPage'
+export { MyApplicationPage } from '../../features/applications/MyApplicationPage'
+export { MyApplicationsPage } from '../../features/applications/MyApplicationsPage'
+export { MyAssignmentPage } from '../../features/residency/MyAssignmentPage'
+export { MyRoomPage } from '../../features/residency/MyRoomPage'
+export { NoticesPage } from '../../features/notices/NoticesPage'
+export { CorrectionRequestPage } from '../../features/profile/CorrectionRequestPage'
+export { HistoryPage } from '../../features/profile/HistoryPage'
+export { ProfilePage } from '../../features/profile/ProfilePage'
