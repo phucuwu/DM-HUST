@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Objects;
+import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
 
 /**
  * The two payment reminders of an invoice, by Vietnam calendar date (AC-S2-F17-004-01,
@@ -15,7 +16,7 @@ public enum ReminderOccurrence {
   FIRST_OVERDUE(NoticeKind.REMINDER_FIRST_OVERDUE, 1);
 
   /** Vietnam has one offset all year, UTC+7, and no daylight saving time. */
-  public static final ZoneId VIETNAM = ZoneId.of("Asia/Ho_Chi_Minh");
+  public static final ZoneId VIETNAM = BusinessCalendar.defaultZone();
 
   private final NoticeKind kind;
   private final int daysFromDue;

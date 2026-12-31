@@ -4,11 +4,8 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
 import java.util.Arrays;
-import java.util.HexFormat;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -37,7 +34,7 @@ public final class FinanceEvidence {
     private Content(byte[] ownedBytes) {
       validateUtf8(ownedBytes);
       this.bytes = ownedBytes;
-      this.sha256 = sha256Hex(ownedBytes);
+      this.sha256 = Sha256.hex(ownedBytes);
     }
 
     public static Content read(InputStream input) {
@@ -119,7 +116,7 @@ public final class FinanceEvidence {
       throw new IllegalArgumentException("Invalid evidence size or media type");
     byte[] copy = content.clone();
     validateUtf8(copy);
-    return new FinanceEvidence(id, kind, mediaType, copy, sha256Hex(copy), actorId, createdAt);
+    return new FinanceEvidence(id, kind, mediaType, copy, Sha256.hex(copy), actorId, createdAt);
   }
 
   // TRACE: US-S2-F15-002 AC-S2-F15-002-02
@@ -178,15 +175,6 @@ public final class FinanceEvidence {
       } else {
         throw new IllegalArgumentException("Evidence must be UTF-8");
       }
-    }
-  }
-
-  public static String sha256Hex(byte[] bytes) {
-    Objects.requireNonNull(bytes);
-    try {
-      return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
-    } catch (NoSuchAlgorithmException e) {
-      throw new IllegalStateException("SHA-256 unavailable", e);
     }
   }
 

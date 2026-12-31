@@ -220,7 +220,9 @@ public class FinanceTariffController {
   public ApiResponse<Tariff> find(@PathVariable String tariffId) {
     return ApiResponse.ok(
         Tariff.from(
-            reads.find(() -> uuid(tariffId, "tariffId")).orElseThrow(DomainException::notFound)));
+            reads
+                .find(() -> FinanceRequestValues.uuid(tariffId, "tariffId"))
+                .orElseThrow(DomainException::notFound)));
   }
 
   @Operation(operationId = "readFinanceTariffHistory", summary = "Read immutable tariff revisions")
@@ -246,7 +248,8 @@ public class FinanceTariffController {
             .history(() -> {
               int p = number(page, "page"), s = number(size, "size");
               if (s < 1 || s > 100) throw invalid("size");
-              return new ReadTariffDirectoryHandler.HistoryQuery(uuid(tariffId, "tariffId"), p, s);
+              return new ReadTariffDirectoryHandler.HistoryQuery(
+                  FinanceRequestValues.uuid(tariffId, "tariffId"), p, s);
             })
             .orElseThrow(DomainException::notFound);
     var p = h.page();
@@ -287,14 +290,11 @@ public class FinanceTariffController {
       }
     }
     return new TariffReadRepository.Query(
-        assignment == null ? null : uuid(assignment, "meterAssignmentId"), u, p, s, sort);
-  }
-
-  private static UUID uuid(String value, String field) {
-    if (!value.matches(
-        "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"))
-      throw invalid(field);
-    return UUID.fromString(value);
+        assignment == null ? null : FinanceRequestValues.uuid(assignment, "meterAssignmentId"),
+        u,
+        p,
+        s,
+        sort);
   }
 
   private static int number(String value, String field) {
@@ -385,8 +385,8 @@ public class FinanceTariffController {
       var month = LocalDate.parse(date);
       if (month.getYear() < 1 || month.getDayOfMonth() != 1) throw invalid("effectiveMonth");
       return new ManageTariffResourceHandler.Create(
-          uuid(text(node, "requestId"), "requestId"),
-          uuid(text(node, "meterAssignmentId"), "meterAssignmentId"),
+          FinanceRequestValues.uuid(text(node, "requestId"), "requestId"),
+          FinanceRequestValues.uuid(text(node, "meterAssignmentId"), "meterAssignmentId"),
           revision,
           Meter.Utility.valueOf(text(node, "utility")),
           month,
@@ -460,7 +460,7 @@ public class FinanceTariffController {
   }
 
   private ManageTariffResourceHandler.Amendment parseAmendment(String tariffId, String body) {
-    var id = uuid(tariffId, "tariffId");
+    var id = FinanceRequestValues.uuid(tariffId, "tariffId");
     try {
       JsonNode node = json.readValue(body);
       if (node == null
@@ -504,13 +504,13 @@ public class FinanceTariffController {
       if (reason.isBlank() || reason.codePointCount(0, reason.length()) > 1000)
         throw invalid("reason");
       return new ManageTariffResourceHandler.Amendment(
-          uuid(text(node, "requestId"), "requestId"),
+          FinanceRequestValues.uuid(text(node, "requestId"), "requestId"),
           id,
           expected,
-          uuid(text(node, "sourceCorrectionId"), "sourceCorrectionId"),
+          FinanceRequestValues.uuid(text(node, "sourceCorrectionId"), "sourceCorrectionId"),
           cancel,
           price,
-          uuid(text(node, "evidenceReference"), "evidenceReference"),
+          FinanceRequestValues.uuid(text(node, "evidenceReference"), "evidenceReference"),
           reason);
     } catch (JacksonException malformed) {
       throw invalid("body");

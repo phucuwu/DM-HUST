@@ -94,6 +94,8 @@ public final class ReadingImportProcessor {
         var semantic = validate(sourceRows(parsed));
         report = semantic.report();
         ready = semantic.ready();
+      } else if (!parsed.diagnosticRows().isEmpty()) {
+        report = withSourceProblems(parsed);
       }
       var staged =
           new ReadingImport(
@@ -232,8 +234,30 @@ public final class ReadingImportProcessor {
     }
   }
 
+  /**
+   * The report of a file with malformed rows: its well-formed rows are checked against Finance too,
+   * so that one malformed row does not make an unknown meter or a future reading look valid. The
+   * file stays an exception.
+   */
+  private List<ReadingImport.RowReport> withSourceProblems(ReadingImportValidation.Result parsed) {
+    var report = new ArrayList<>(parsed.report());
+    var checked = validate(sourceRows(parsed.diagnosticRows())).report();
+    for (int i = 0; i < checked.size(); i++) {
+      int row = parsed.diagnosticRows().get(i).index();
+      if (report.get(row).status() != ReadingImport.Status.EXCEPTION)
+        report.set(
+            row,
+            new ReadingImport.RowReport(row, checked.get(i).status(), checked.get(i).reason()));
+    }
+    return report;
+  }
+
   private List<ReadingBatchPolicy.SourceRow> sourceRows(ReadingImportValidation.Result parsed) {
-    return parsed.sourceRows().stream()
+    return sourceRows(parsed.sourceRows());
+  }
+
+  private List<ReadingBatchPolicy.SourceRow> sourceRows(List<MeterReadingCsvParser.Row> rows) {
+    return rows.stream()
         .map(r ->
             new ReadingBatchPolicy.SourceRow(
                 new MeterReadingPolicy.Reading(r.meterId(), r.observedAt(), r.value(), r.unit()),

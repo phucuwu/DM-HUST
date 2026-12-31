@@ -50,7 +50,7 @@ public class ReadAccountHandler implements AccountDirectory {
         account.id(),
         account.loginEmail(),
         account.classification(),
-        account.fullName(),
+        nameOf(account.id(), account.classification(), account.fullName()),
         account.roleCodes(),
         account.mustChangePassword(),
         profileStatusOf(account.id(), account.classification()));
@@ -71,10 +71,19 @@ public class ReadAccountHandler implements AccountDirectory {
         account.accountId(),
         contact.loginEmail(),
         classification,
-        contact.fullName(),
+        nameOf(account.accountId(), classification, contact.fullName()),
         roleCodes,
         account.mustChangePassword(),
         profileStatusOf(account.accountId(), classification));
+  }
+
+  /** A student account has no name of its own; the name is in the student profile. */
+  private String nameOf(UUID accountId, Classification classification, String accountName) {
+    if (accountName != null || classification != Classification.STUDENT) {
+      return accountName;
+    }
+    StudentAccessGate studentGate = gate.getIfAvailable();
+    return studentGate == null ? null : studentGate.fullNameOf(accountId).orElse(null);
   }
 
   private String profileStatusOf(UUID accountId, Classification classification) {

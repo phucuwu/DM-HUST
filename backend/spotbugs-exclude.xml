@@ -75,26 +75,6 @@
     <Bug pattern="EI_EXPOSE_REP2"/>
   </Match>
   <Match>
-    <Class name="vn.edu.hust.dmhust.modules.identity.api.response.MeResponse"/>
-    <Field name="roles"/>
-    <Bug pattern="EI_EXPOSE_REP"/>
-  </Match>
-  <Match>
-    <Class name="vn.edu.hust.dmhust.modules.identity.api.response.MeResponse"/>
-    <Field name="roles"/>
-    <Bug pattern="EI_EXPOSE_REP2"/>
-  </Match>
-  <Match>
-    <Class name="vn.edu.hust.dmhust.modules.identity.application.account.AccountViewResult"/>
-    <Field name="roles"/>
-    <Bug pattern="EI_EXPOSE_REP"/>
-  </Match>
-  <Match>
-    <Class name="vn.edu.hust.dmhust.modules.identity.application.account.AccountViewResult"/>
-    <Field name="roles"/>
-    <Bug pattern="EI_EXPOSE_REP2"/>
-  </Match>
-  <Match>
     <Class name="vn.edu.hust.dmhust.modules.identity.application.account.ManageAccountHandler"/>
     <Field name="accounts"/>
     <Bug pattern="EI_EXPOSE_REP2"/>
@@ -168,16 +148,6 @@
     <Bug pattern="EI_EXPOSE_REP2"/>
   </Match>
   <Match>
-    <Class name="vn.edu.hust.dmhust.modules.student.domain.CorrectionRequestRules$Checked"/>
-    <Field name="changes"/>
-    <Bug pattern="EI_EXPOSE_REP"/>
-  </Match>
-  <Match>
-    <Class name="vn.edu.hust.dmhust.modules.student.domain.CorrectionRequestRules$Checked"/>
-    <Field name="changes"/>
-    <Bug pattern="EI_EXPOSE_REP2"/>
-  </Match>
-  <Match>
     <Class name="vn.edu.hust.dmhust.modules.student.infrastructure.persistence.adapter.CorrectionRequestReadRepositoryAdapter"/>
     <Or>
       <Field name="jdbc"/>
@@ -209,16 +179,6 @@
     <Bug pattern="EI_EXPOSE_REP2"/>
   </Match>
   <Match>
-    <Class name="vn.edu.hust.dmhust.platform.audit.AuditEntry"/>
-    <Field name="newValues"/>
-    <Bug pattern="EI_EXPOSE_REP"/>
-  </Match>
-  <Match>
-    <Class name="vn.edu.hust.dmhust.platform.audit.AuditEntry"/>
-    <Field name="oldValues"/>
-    <Bug pattern="EI_EXPOSE_REP"/>
-  </Match>
-  <Match>
     <Class name="vn.edu.hust.dmhust.platform.audit.AuditEventEntity"/>
     <Field name="newValues"/>
     <Bug pattern="EI_EXPOSE_REP"/>
@@ -232,16 +192,6 @@
     <Class name="vn.edu.hust.dmhust.platform.audit.AuditQuery"/>
     <Field name="entityManager"/>
     <Bug pattern="EI_EXPOSE_REP2"/>
-  </Match>
-  <Match>
-    <Class name="vn.edu.hust.dmhust.platform.audit.AuditQuery$AuditView"/>
-    <Field name="newValues"/>
-    <Bug pattern="EI_EXPOSE_REP"/>
-  </Match>
-  <Match>
-    <Class name="vn.edu.hust.dmhust.platform.audit.AuditQuery$AuditView"/>
-    <Field name="oldValues"/>
-    <Bug pattern="EI_EXPOSE_REP"/>
   </Match>
   <Match>
     <Class name="vn.edu.hust.dmhust.platform.audit.AuditRecorder"/>

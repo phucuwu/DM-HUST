@@ -192,19 +192,14 @@ public final class FinanceBillingResultReopenController {
         throw invalid("reason");
       return new ManageMonthResultReopenResourceHandler.Reopen(
           UUID.fromString(resultId),
-          uuid(node, "requestId"),
+          FinanceRequestValues.uuid(text(node, "requestId"), "requestId"),
           Long.parseLong(revision),
-          uuid(node, "sourceCorrectionReference"),
+          FinanceRequestValues.uuid(
+              text(node, "sourceCorrectionReference"), "sourceCorrectionReference"),
           reason);
     } catch (JacksonException | NumberFormatException malformed) {
       throw invalid("body");
     }
-  }
-
-  private static UUID uuid(JsonNode node, String field) {
-    String value = text(node, field);
-    if (!value.matches(UUID_TEXT)) throw invalid(field);
-    return UUID.fromString(value);
   }
 
   private static String text(JsonNode node, String field) {

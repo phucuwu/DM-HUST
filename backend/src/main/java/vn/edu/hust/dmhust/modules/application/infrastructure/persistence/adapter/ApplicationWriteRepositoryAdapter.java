@@ -1,22 +1,17 @@
 package vn.edu.hust.dmhust.modules.application.infrastructure.persistence.adapter;
 
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
-import org.springframework.jdbc.core.ConnectionCallback;
 import org.springframework.jdbc.core.JdbcOperations;
 import org.springframework.stereotype.Repository;
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.json.JsonMapper;
 import vn.edu.hust.dmhust.modules.application.domain.Appeal;
 import vn.edu.hust.dmhust.modules.application.domain.AppealFile;
 import vn.edu.hust.dmhust.modules.application.domain.AppealStatus;
@@ -24,7 +19,6 @@ import vn.edu.hust.dmhust.modules.application.domain.Application;
 import vn.edu.hust.dmhust.modules.application.domain.ApplicationDetails;
 import vn.edu.hust.dmhust.modules.application.domain.ApplicationOutcome;
 import vn.edu.hust.dmhust.modules.application.domain.ApplicationStatus;
-import vn.edu.hust.dmhust.modules.application.domain.EvidenceRef;
 import vn.edu.hust.dmhust.modules.application.domain.ReviewDecision;
 import vn.edu.hust.dmhust.modules.application.domain.ReviewResult;
 import vn.edu.hust.dmhust.modules.application.domain.StayRange;
@@ -44,7 +38,7 @@ public class ApplicationWriteRepositoryAdapter implements ApplicationWriteReposi
           .map(c -> "a." + c.strip())
           .collect(Collectors.joining(", "));
 
-  private static final String REVIEW_COLUMNS =
+  static final String REVIEW_COLUMNS =
       "id, application_id, application_revision, decision, reason, disability_point,"
           + " hardship_point, evidence_refs, via_appeal_id, decided_by, decided_at,"
           + " appeal_open_until";
@@ -53,17 +47,17 @@ public class ApplicationWriteRepositoryAdapter implements ApplicationWriteReposi
       "id, application_id, rejection_review_id, reason, filed_at, status, decision_note,"
           + " decided_by, decided_at";
 
-  private static final JsonMapper JSON = JsonMapper.builder().build();
-
   /** Statuses that count as active, with {@code allocated_at IS NULL} for Approved (002-05). */
   static final String ACTIVE =
       "(a.status IN ('SUBMITTED', 'UNDER_REVIEW')"
           + " OR (a.status = 'APPROVED' AND a.allocated_at IS NULL))";
 
   private final JdbcOperations jdbc;
+  private final ApplicationBatchWriter batches;
 
   public ApplicationWriteRepositoryAdapter(JdbcOperations jdbc) {
     this.jdbc = jdbc;
+    this.batches = new ApplicationBatchWriter(jdbc);
   }
 
   @Override
@@ -194,45 +188,13 @@ public class ApplicationWriteRepositoryAdapter implements ApplicationWriteReposi
   // TRACE: US-S2-F13-005 AC-S2-F13-005-08
   @Override
   public void saveRejectedBatch(List<Application> applications) {
-    Objects.requireNonNull(applications, "applications");
-    if (applications.isEmpty()) {
-      return;
-    }
-    int n = applications.size();
-    UUID[] ids = new UUID[n];
-    String[] statuses = new String[n];
-    Long[] revisions = new Long[n];
-    for (int i = 0; i < n; i++) {
-      Application a = Objects.requireNonNull(applications.get(i), "application");
-      if (a.status() != ApplicationStatus.REJECTED) {
-        throw new IllegalArgumentException(
-            "Expected REJECTED application for batch update: " + a.id());
-      }
-      ids[i] = a.id();
-      statuses[i] = a.status().name();
-      revisions[i] = a.revision();
-    }
-    jdbc.execute(
-        (ConnectionCallback<Void>)
-            connection -> {
-              try (PreparedStatement ps =
-                  connection.prepareStatement(
-                      "UPDATE accommodation_application a"
-                          + " SET status = u.status, revision = u.revision"
-                          + " FROM UNNEST(?::uuid[], ?::text[], ?::bigint[])"
-                          + " AS u(id, status, revision)"
-                          + " WHERE a.id = u.id")) {
-                ps.setArray(1, connection.createArrayOf("uuid", ids));
-                ps.setArray(2, connection.createArrayOf("text", statuses));
-                ps.setArray(3, connection.createArrayOf("bigint", revisions));
-                int updated = ps.executeUpdate();
-                if (updated != n) {
-                  throw new IllegalStateException(
-                      "Expected " + n + " updated applications, got " + updated);
-                }
-              }
-              return null;
-            });
+    batches.saveRejected(applications);
+  }
+
+  // TRACE: US-S2-F13-005 AC-S2-F13-005-08
+  @Override
+  public void createReviewsBatch(List<ReviewDecision> reviews) {
+    batches.createReviews(reviews);
   }
 
   @Override
@@ -274,80 +236,11 @@ public class ApplicationWriteRepositoryAdapter implements ApplicationWriteReposi
         r.reason(),
         r.disabilityPoint(),
         r.hardshipPoint(),
-        refsJson(r.evidenceRefs()),
+        EvidenceRefsJson.write(r.evidenceRefs()),
         r.viaAppealId(),
         r.decidedBy(),
         ts(r.decidedAt()),
         ts(r.appealOpenUntil()));
-  }
-
-  // TRACE: US-S2-F13-005 AC-S2-F13-005-08
-  @Override
-  public void createReviewsBatch(List<ReviewDecision> reviews) {
-    Objects.requireNonNull(reviews, "reviews");
-    if (reviews.isEmpty()) {
-      return;
-    }
-    int n = reviews.size();
-    UUID[] ids = new UUID[n];
-    UUID[] applicationIds = new UUID[n];
-    Long[] applicationRevisions = new Long[n];
-    String[] decisions = new String[n];
-    String[] reasons = new String[n];
-    Short[] disabilityPoints = new Short[n];
-    Short[] hardshipPoints = new Short[n];
-    String[] evidenceRefs = new String[n];
-    UUID[] viaAppealIds = new UUID[n];
-    UUID[] decidedBys = new UUID[n];
-    Timestamp[] decidedAts = new Timestamp[n];
-    Timestamp[] appealOpenUntils = new Timestamp[n];
-    for (int i = 0; i < n; i++) {
-      ReviewDecision r = Objects.requireNonNull(reviews.get(i), "review");
-      ids[i] = r.id();
-      applicationIds[i] = r.applicationId();
-      applicationRevisions[i] = r.applicationRevision();
-      decisions[i] = r.result().name();
-      reasons[i] = r.reason();
-      disabilityPoints[i] = (short) r.disabilityPoint();
-      hardshipPoints[i] = (short) r.hardshipPoint();
-      evidenceRefs[i] = refsJson(r.evidenceRefs());
-      viaAppealIds[i] = r.viaAppealId();
-      decidedBys[i] = r.decidedBy();
-      decidedAts[i] = ts(r.decidedAt());
-      appealOpenUntils[i] = ts(r.appealOpenUntil());
-    }
-    jdbc.execute(
-        (ConnectionCallback<Void>)
-            connection -> {
-              try (PreparedStatement ps =
-                  connection.prepareStatement(
-                      "INSERT INTO application_review ("
-                          + REVIEW_COLUMNS
-                          + ") SELECT u.id, u.application_id, u.application_revision, u.decision,"
-                          + " u.reason, u.disability_point, u.hardship_point,"
-                          + " u.evidence_refs::jsonb, u.via_appeal_id, u.decided_by, u.decided_at,"
-                          + " u.appeal_open_until"
-                          + " FROM UNNEST(?::uuid[], ?::uuid[], ?::bigint[], ?::text[], ?::text[],"
-                          + " ?::smallint[], ?::smallint[], ?::text[], ?::uuid[], ?::uuid[],"
-                          + " ?::timestamptz[], ?::timestamptz[]) AS u("
-                          + REVIEW_COLUMNS
-                          + ")")) {
-                ps.setArray(1, connection.createArrayOf("uuid", ids));
-                ps.setArray(2, connection.createArrayOf("uuid", applicationIds));
-                ps.setArray(3, connection.createArrayOf("bigint", applicationRevisions));
-                ps.setArray(4, connection.createArrayOf("text", decisions));
-                ps.setArray(5, connection.createArrayOf("text", reasons));
-                ps.setArray(6, connection.createArrayOf("int2", disabilityPoints));
-                ps.setArray(7, connection.createArrayOf("int2", hardshipPoints));
-                ps.setArray(8, connection.createArrayOf("text", evidenceRefs));
-                ps.setArray(9, connection.createArrayOf("uuid", viaAppealIds));
-                ps.setArray(10, connection.createArrayOf("uuid", decidedBys));
-                ps.setArray(11, connection.createArrayOf("timestamptz", decidedAts));
-                ps.setArray(12, connection.createArrayOf("timestamptz", appealOpenUntils));
-                ps.executeUpdate();
-              }
-              return null;
-            });
   }
 
   @Override
@@ -490,26 +383,6 @@ public class ApplicationWriteRepositoryAdapter implements ApplicationWriteReposi
         limit);
   }
 
-  private static String refsJson(List<EvidenceRef> refs) {
-    var array = JSON.createArrayNode();
-    for (EvidenceRef ref : refs) {
-      array.addObject().put("fileId", ref.fileId().toString()).put("version", ref.version());
-    }
-    return JSON.writeValueAsString(array);
-  }
-
-  private static List<EvidenceRef> refs(String json) {
-    List<EvidenceRef> refs = new ArrayList<>();
-    if (json != null) {
-      for (JsonNode node : JSON.readTree(json)) {
-        refs.add(
-            new EvidenceRef(
-                UUID.fromString(node.get("fileId").asString()), node.get("version").asInt()));
-      }
-    }
-    return refs;
-  }
-
   static ReviewDecision review(ResultSet rs) throws SQLException {
     return new ReviewDecision(
         rs.getObject("id", UUID.class),
@@ -519,7 +392,7 @@ public class ApplicationWriteRepositoryAdapter implements ApplicationWriteReposi
         rs.getString("reason"),
         rs.getInt("disability_point"),
         rs.getInt("hardship_point"),
-        refs(rs.getString("evidence_refs")),
+        EvidenceRefsJson.read(rs.getString("evidence_refs")),
         rs.getObject("via_appeal_id", UUID.class),
         rs.getObject("decided_by", UUID.class),
         instant(rs, "decided_at"),

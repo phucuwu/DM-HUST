@@ -7,7 +7,6 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -22,16 +21,12 @@ import org.springframework.transaction.support.TransactionTemplate;
 import vn.edu.hust.dmhust.modules.identity.contract.AccountDirectory;
 import vn.edu.hust.dmhust.modules.identity.contract.AccountStatusQuery;
 import vn.edu.hust.dmhust.modules.identity.contract.AccountStatusQuery.AccountStatus;
-import vn.edu.hust.dmhust.modules.notification.application.delivery.port.EmailText;
 import vn.edu.hust.dmhust.modules.notification.application.delivery.port.NoticeEmailText;
 import vn.edu.hust.dmhust.modules.notification.domain.ClaimedDelivery;
-import vn.edu.hust.dmhust.modules.notification.domain.RetrySchedule;
 import vn.edu.hust.dmhust.modules.notification.domain.repository.write.DeliveryWriteRepository;
 import vn.edu.hust.dmhust.modules.notification.domain.repository.write.DeliveryWriteRepository.OutcomeUpdate;
-import vn.edu.hust.dmhust.platform.mail.MailDeliveryException;
 import vn.edu.hust.dmhust.platform.mail.MailDeliveryException.Failure;
 import vn.edu.hust.dmhust.platform.mail.MailPort;
-import vn.edu.hust.dmhust.platform.mail.OutgoingMail;
 import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
 
 /**
@@ -51,7 +46,9 @@ import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
  *
  * <p>An Inactive account, an unknown account or one without an address is {@code SUPPRESSED}, with
  * no attempt and no failure entry (record 19 Q-8; proposal P-02). A failed send is one more
- * attempt, due again after {@link RetrySchedule#after}, or {@code FAILED} after the third (T125).
+ * attempt, due again after {@link
+ * vn.edu.hust.dmhust.modules.notification.domain.RetrySchedule#after}, or {@code FAILED} after the
+ * third (T125).
  *
  * <p><b>Daily limit.</b> At most {@code dms.notification.delivery.daily-limit} deliveries (100,
  * record 19 Q-5) are sent per Vietnam calendar day. A send refused by the limit is a failed attempt
@@ -119,7 +116,7 @@ public final class ManageDeliveryHandler {
   private final DeliveryWriteRepository deliveries;
   private final AccountDirectory directory;
   private final AccountStatusQuery accounts;
-  private final NoticeEmailText texts;
+  private final DeliverySender sender;
   private final MailPort mail;
   private final Clock clock;
   private final BusinessCalendar calendar;
@@ -194,7 +191,7 @@ public final class ManageDeliveryHandler {
     this.deliveries = deliveries;
     this.directory = directory;
     this.accounts = accounts;
-    this.texts = texts;
+    this.sender = new DeliverySender(texts);
     this.mail = mail;
     this.clock = clock;
     this.calendar = calendar;
@@ -295,12 +292,7 @@ public final class ManageDeliveryHandler {
             // Record 19 Q-7 option A: a send refused by the daily limit counts as a failed attempt.
             quotaExhausted = true;
             Instant now = clock.instant();
-            outcomes.add(
-                OutcomeUpdate.failed(
-                    delivery,
-                    DAILY_LIMIT,
-                    RetrySchedule.after(delivery.attempts() + 1).map(now::plus),
-                    now));
+            outcomes.add(DeliverySender.failedAttempt(delivery, DAILY_LIMIT, now));
             failed++;
           } else if (System.nanoTime() >= deadlineNanos || !clock.instant().isBefore(leaseUntil)) {
             stopReason = StopReason.DEADLINE;
@@ -308,7 +300,7 @@ public final class ManageDeliveryHandler {
             outcomes.add(OutcomeUpdate.released(delivery, releaseAt(now, leaseUntil), now));
             released++;
           } else {
-            SendResult result = send(batch, delivery, address);
+            DeliverySender.SendResult result = sender.send(batch, delivery, address);
             Instant now = clock.instant();
             if (result.succeeded()) {
               remaining--;
@@ -316,12 +308,7 @@ public final class ManageDeliveryHandler {
               outcomes.add(OutcomeUpdate.sent(delivery, now));
               sent++;
             } else {
-              outcomes.add(
-                  OutcomeUpdate.failed(
-                      delivery,
-                      result.errorClass(),
-                      RetrySchedule.after(delivery.attempts() + 1).map(now::plus),
-                      now));
+              outcomes.add(DeliverySender.failedAttempt(delivery, result.errorClass(), now));
               failed++;
               Failure failure = result.failure();
               if (failure == Failure.NOT_CONFIGURED) {
@@ -372,33 +359,6 @@ public final class ManageDeliveryHandler {
   private Instant releaseAt(Instant now, Instant leaseUntil) {
     Instant candidate = now.plus(releaseBackoff);
     return candidate.isBefore(leaseUntil) ? candidate : leaseUntil;
-  }
-
-  private record SendResult(Failure failure, String errorClass) {
-    static final SendResult OK = new SendResult(null, null);
-    static final SendResult UNEXPECTED_RESULT = new SendResult(null, UNEXPECTED);
-
-    boolean succeeded() {
-      return errorClass == null;
-    }
-  }
-
-  /** Sends one email; returns {@link SendResult#OK} when the server accepted it. */
-  private SendResult send(MailPort.Batch batch, ClaimedDelivery delivery, String address) {
-    EmailText text = texts.render(delivery.kind(), delivery.recordRef(), Optional.empty());
-    try {
-      batch.send(new OutgoingMail(address, text.subject(), text.body()));
-      return SendResult.OK;
-    } catch (MailDeliveryException failed) {
-      return new SendResult(failed.failure(), failed.failure().name());
-    } catch (RuntimeException unexpected) {
-      // Never log the exception itself: its message may quote the address.
-      LOG.warn(
-          "Delivery {} failed unexpectedly: {}",
-          delivery.deliveryId(),
-          unexpected.getClass().getSimpleName());
-      return SendResult.UNEXPECTED_RESULT;
-    }
   }
 
   // TRACE: US-S2-F17-005 AC-S2-F17-005-01

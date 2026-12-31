@@ -8,6 +8,7 @@ import tools.jackson.core.*;
 import tools.jackson.databind.*;
 import vn.edu.hust.dmhust.modules.finance.domain.BillingIssueRecord;
 import vn.edu.hust.dmhust.modules.finance.domain.MeterReadingInput;
+import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
 
 /** Unwired retained-format reader; it never calculates or certifies external source facts. */
 public final class InvoiceLineBasisDecoder {
@@ -18,7 +19,7 @@ public final class InvoiceLineBasisDecoder {
   private static final Pattern MONEY = Pattern.compile("(?:0|[1-9][0-9]{0,27})");
   private static final Pattern POS_INT = Pattern.compile("[1-9][0-9]*");
   private static final Pattern NON_NEG_INT = Pattern.compile("[0-9]+");
-  private static final ZoneId VIETNAM = ZoneId.of("Asia/Ho_Chi_Minh");
+  private static final ZoneId VIETNAM = BusinessCalendar.defaultZone();
   private static final Set<String> CALCULATION_FIELDS =
       Set.of(
           "periodStart",

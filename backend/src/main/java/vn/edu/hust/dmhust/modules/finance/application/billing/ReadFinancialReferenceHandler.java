@@ -1,12 +1,12 @@
 package vn.edu.hust.dmhust.modules.finance.application.billing;
 
-import java.nio.charset.StandardCharsets;
 import java.security.*;
 import java.util.*;
 import java.util.function.Supplier;
 import vn.edu.hust.dmhust.modules.finance.application.authorization.FinanceActorGuard;
 import vn.edu.hust.dmhust.modules.finance.application.port.read.FinancialReferenceReadRepository;
 import vn.edu.hust.dmhust.modules.finance.domain.FinancialReadReference;
+import vn.edu.hust.dmhust.modules.finance.domain.Sha256;
 import vn.edu.hust.dmhust.modules.identity.contract.Operation;
 import vn.edu.hust.dmhust.platform.error.DomainException;
 
@@ -38,12 +38,6 @@ public final class ReadFinancialReferenceHandler {
   }
 
   static String digest(String value) {
-    try {
-      return HexFormat.of()
-          .formatHex(
-              MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8)));
-    } catch (NoSuchAlgorithmException missing) {
-      throw new IllegalStateException("SHA-256 unavailable", missing);
-    }
+    return Sha256.hex(value);
   }
 }

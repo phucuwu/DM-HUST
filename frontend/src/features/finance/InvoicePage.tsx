@@ -98,7 +98,7 @@ function Details({ invoice, current }: { invoice: Invoice; current: boolean }) {
 
 function Adjustments({ invoice }: { invoice: Invoice }) {
   const [page, setPage] = useState(0)
-  const referenceId = invoice.financialReference.id
+  const referenceId = invoice.financialReference.referenceId
   const list = useQuery({
     queryKey: [...financeKeys.all, 'adjustments', invoice.id, referenceId, page],
     queryFn: () => finance<Page<InvoiceAdjustment>>(`/invoices/${invoice.id}/adjustments`, { query: { referenceId, page, size: 20 } }),

@@ -47,20 +47,16 @@ class ReadingImportProcessorTest {
   }
 
   private FinanceEvidence source(String value) {
+    return sourceRows(meter + "," + AT + "," + value + ",m3," + source + "\n");
+  }
+
+  private FinanceEvidence sourceRows(String rows) {
     var file =
         FinanceEvidence.create(
             source,
             FinanceEvidence.Kind.READING_SOURCE,
             "text/csv",
-            ("meterId,observedAt,registerValue,unit,evidenceReference\n"
-                    + meter
-                    + ","
-                    + AT
-                    + ","
-                    + value
-                    + ",m3,"
-                    + source
-                    + "\n")
+            ("meterId,observedAt,registerValue,unit,evidenceReference\n" + rows)
                 .getBytes(StandardCharsets.UTF_8),
             actor,
             AT);
@@ -105,6 +101,39 @@ class ReadingImportProcessorTest {
         });
     verify(writes).insert(staged);
     verifyNoInteractions(readings, acceptances, snapshots, meters);
+  }
+
+  @Test
+  @Tag("AC-S2-F15-002-02")
+  void aMalformedRowDoesNotHideTheProblemsOfTheOtherRows() {
+    UUID unknown = UUID.randomUUID();
+    var known = Meter.create(meter, Meter.Utility.WATER, "m3", "WATER-1", null);
+    var assigned =
+        new MeterAssignmentPolicy.Assignment(
+            meter, UUID.randomUUID(), Meter.Utility.WATER, AT.minusSeconds(60), null);
+    sourceRows(
+        "%1$s,%3$s,1e3,m3,%4$s\n%2$s,%3$s,5,m3,%4$s\n%1$s,%3$s,5,m3,%4$s\n"
+            .formatted(meter, unknown, AT, source));
+    when(meters.lock(any())).thenReturn(Set.of(meter));
+    when(snapshots.readFor(any()))
+        .thenReturn(
+            new ReadingBatchPolicy.Snapshot(
+                Map.of(meter, known),
+                List.of(assigned),
+                List.of(),
+                Set.of(meter, unknown),
+                Set.of(source),
+                Map.of()));
+
+    var staged = processor().stage(UUID.randomUUID(), source, null, actor);
+
+    assertThat(staged.outcome()).isEqualTo(ReadingImport.Outcome.EXCEPTION);
+    assertThat(staged.report())
+        .containsExactly(
+            new ReadingImport.RowReport(0, ReadingImport.Status.EXCEPTION, "DECIMAL_INVALID"),
+            new ReadingImport.RowReport(1, ReadingImport.Status.EXCEPTION, "METER_UNKNOWN"),
+            new ReadingImport.RowReport(2, ReadingImport.Status.VALID, null));
+    verifyNoInteractions(readings, acceptances);
   }
 
   @Test

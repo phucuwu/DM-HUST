@@ -1048,6 +1048,7 @@ export const notices = {
     INVOICE: 'Hóa đơn',
     ADJUSTMENT: 'Điều chỉnh phí',
     PAYMENT_ACTION: 'Thao tác thanh toán',
+    PAYMENT_CLAIM: 'Báo chuyển khoản',
   },
   list: {
     empty: 'Bạn chưa có thông báo nào.',
@@ -1230,6 +1231,11 @@ export const finance = {
   resultState: { PREVIEW: 'Tính thử', NO_CHARGE: 'Không phải thu', ISSUED: 'Đã phát hành' },
   kind: { RENT: 'Tiền phòng', ELECTRICITY: 'Tiền điện', WATER: 'Tiền nước' },
   completeness: {
+    // The billing batch sends these four; the invoice read sends the ones below.
+    MISSING: 'Thiếu dữ liệu của tháng: kiểm tra chỉ số công tơ, đơn giá, đồng hồ gắn vào phòng và dữ liệu lưu trú.',
+    UNAVAILABLE: 'Chưa lấy được dữ liệu nguồn.',
+    REVISION_MISMATCH: 'Dữ liệu nguồn đã thay đổi, hãy tính lại.',
+    INCONSISTENT: 'Dữ liệu nguồn mâu thuẫn hoặc có nhiều đơn giá trong tháng.',
     SOURCE_UNAVAILABLE: 'Chưa lấy được dữ liệu nguồn.',
     SOURCE_CONFLICT: 'Dữ liệu nguồn mâu thuẫn.',
     MISSING_READING: 'Thiếu chỉ số công tơ.',
@@ -1323,7 +1329,7 @@ export const finance = {
     title: 'Kết quả kiểm tra chỉ số',
     total: 'Tổng số dòng',
     status: { VALID: 'Hợp lệ', DUPLICATE: 'Trùng', EXCEPTION: 'Lỗi' },
-    row: 'Dòng',
+    row: 'Dòng dữ liệu',
     state: 'Kết quả',
     why: 'Lý do',
     noRows: 'Tệp không có dòng nào.',
@@ -1373,6 +1379,7 @@ export const finance = {
     utility: 'Loại',
     identifier: 'Mã công tơ',
     unit: 'Đơn vị',
+    id: 'Mã đồng hồ (cột meterId trong tệp CSV)',
     limit: 'Giới hạn số đo',
     limitOptional: 'Giới hạn số đo (không bắt buộc)',
     noLimit: 'Chưa cấu hình',

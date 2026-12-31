@@ -33,6 +33,7 @@ describe('US-S2-F27-007 issue', () => {
     expect(json(issues(sent)[0])).toEqual({ expectedRevision: revision, dueDate: '2026-12-31', requestId: expect.any(String) })
     expect(await screen.findByRole('link', { name: 'Hóa đơn 1' })).toHaveAttribute('href', `/tai-chinh/hoa-don/${financeData.invoices[0].id}`)
     expect(screen.getByRole('link', { name: /Kết quả không phải thu:/ })).toHaveAttribute('href', `/tai-chinh/ket-qua/${financeData.results[0].resultId}`)
+    await waitFor(() => expect(screen.queryByText('Sẵn sàng phát hành')).not.toBeInTheDocument())
     expect(screen.queryByRole('button', { name: 'Phát hành' })).not.toBeInTheDocument()
   })
 
@@ -47,6 +48,7 @@ describe('US-S2-F27-007 issue', () => {
     await noDialog()
     expect(await screen.findByText(message)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Tính lại' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Phát hành' })).toBeDisabled()
     await waitFor(() => expect(sent.some((s) => s.method === 'GET' && s.path === `/billing-batches/${financeData.batches[0].id}`)).toBe(true))
     expect(issues(sent)).toHaveLength(1)
   })

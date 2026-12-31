@@ -16,6 +16,7 @@ import tools.jackson.databind.json.JsonMapper;
 import vn.edu.hust.dmhust.modules.finance.application.port.read.*;
 import vn.edu.hust.dmhust.modules.finance.domain.FinanceEvidence;
 import vn.edu.hust.dmhust.modules.finance.domain.FinanceRequest;
+import vn.edu.hust.dmhust.modules.finance.domain.Sha256;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.*;
 
 class EvidenceHandlersTest {
@@ -318,7 +319,7 @@ class EvidenceHandlersTest {
         new EvidenceRow(
             id,
             FinanceEvidence.Kind.CORRECTION,
-            FinanceEvidence.sha256Hex(malformed),
+            Sha256.hex(malformed),
             malformed.length,
             "text/plain",
             actor,

@@ -1,7 +1,6 @@
 package vn.edu.hust.dmhust.modules.finance.application.tariff;
 
 import java.math.BigDecimal;
-import java.nio.charset.StandardCharsets;
 import java.security.*;
 import java.time.*;
 import java.time.temporal.ChronoUnit;
@@ -15,6 +14,7 @@ import tools.jackson.databind.*;
 import vn.edu.hust.dmhust.modules.finance.application.audit.FinanceAudit;
 import vn.edu.hust.dmhust.modules.finance.application.port.read.*;
 import vn.edu.hust.dmhust.modules.finance.domain.*;
+import vn.edu.hust.dmhust.modules.finance.domain.Sha256;
 import vn.edu.hust.dmhust.modules.finance.domain.repository.write.*;
 import vn.edu.hust.dmhust.platform.audit.AuditEntry;
 
@@ -331,13 +331,6 @@ public final class ManageTariffHandler {
   private static String digest(String... values) {
     var payload = new StringBuilder("F15-TARIFF:v1");
     for (var value : values) payload.append('\n').append(value.length()).append(':').append(value);
-    try {
-      return HexFormat.of()
-          .formatHex(
-              MessageDigest.getInstance("SHA-256")
-                  .digest(payload.toString().getBytes(StandardCharsets.UTF_8)));
-    } catch (NoSuchAlgorithmException error) {
-      throw new IllegalStateException("SHA-256 unavailable", error);
-    }
+    return Sha256.hex(payload);
   }
 }

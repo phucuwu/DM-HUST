@@ -39,12 +39,10 @@ public class AuditQuery {
       Map<String, Object> oldValues,
       Map<String, Object> newValues) {
     public AuditView {
-      oldValues = immutable(oldValues);
-      newValues = immutable(newValues);
-    }
-
-    private static Map<String, Object> immutable(Map<String, Object> values) {
-      return values == null ? null : Collections.unmodifiableMap(new LinkedHashMap<>(values));
+      oldValues =
+          oldValues == null ? null : Collections.unmodifiableMap(new LinkedHashMap<>(oldValues));
+      newValues =
+          newValues == null ? null : Collections.unmodifiableMap(new LinkedHashMap<>(newValues));
     }
   }
 

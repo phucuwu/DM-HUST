@@ -127,9 +127,9 @@ describe('US-S2-F27-013 month results and linked corrections', () => {
 
   it('AC-S2-F27-013-03 is not offered on the figures of an earlier moment', async () => {
     const invoice = seedInvoice()
-    const reference = { id: crypto.randomUUID(), asOf: '2026-12-01T03:00:00Z', ledgerRevision: '1' }
+    const reference = { referenceId: crypto.randomUUID(), asOf: '2026-12-01T03:00:00Z', ledgerRevision: '1' }
     financeData.references.push(reference)
-    open(`/tai-chinh/hoa-don/${invoice.id}?reference=${reference.id}`)
+    open(`/tai-chinh/hoa-don/${invoice.id}?reference=${reference.referenceId}`)
     await screen.findByRole('heading', { level: 1, name: 'HD-1' })
     expect(screen.queryByRole('button', { name: 'Ghi điều chỉnh' })).not.toBeInTheDocument()
   })

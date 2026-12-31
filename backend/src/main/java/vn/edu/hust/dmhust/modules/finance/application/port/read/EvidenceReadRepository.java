@@ -3,6 +3,7 @@ package vn.edu.hust.dmhust.modules.finance.application.port.read;
 import java.util.Optional;
 import java.util.UUID;
 import vn.edu.hust.dmhust.modules.finance.domain.FinanceEvidence;
+import vn.edu.hust.dmhust.modules.finance.domain.Sha256;
 
 /** Finance-owned snapshot only; callers must check operation and resource authorization first. */
 public interface EvidenceReadRepository {
@@ -27,7 +28,6 @@ public interface EvidenceReadRepository {
     }
     var data = bytes.get();
     FinanceEvidence.validateUtf8(data);
-    return Optional.of(
-        new EvidenceIntegrity(row, true, data.length, FinanceEvidence.sha256Hex(data)));
+    return Optional.of(new EvidenceIntegrity(row, true, data.length, Sha256.hex(data)));
   }
 }
