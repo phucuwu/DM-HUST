@@ -1,9 +1,10 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { http } from 'msw'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { financeData, METER_E, METER_W } from '../../mocks/finance'
 import { server } from '../../mocks/server'
-import { failWith } from '../../test/helpers'
+import { setLanguage } from '../../shared/language'
+import { countOptionBuilds, failWith } from '../../test/helpers'
 import { inDialog, json, noDialog, open, posts, record, rows, stubNativeFiles } from './testUtils'
 
 beforeAll(stubNativeFiles)
@@ -33,6 +34,20 @@ async function correct(value = '125') {
 const confirm = (user: ReturnType<typeof open>['user'], name = 'Đính chính') => user.click(inDialog().getByRole('button', { name }))
 
 describe('US-S2-F27-010 readings', () => {
+  it('AC-S2-F27-010-01 keeps the meter list while another filter changes and names it in the new language', async () => {
+    seed()
+    open('/tai-chinh/chi-so')
+    await screen.findByRole('option', { name: 'DIEN-B5-305' })
+    await screen.findByRole('table')
+    const builds = countOptionBuilds(METER_E)
+    fireEvent.change(screen.getByLabelText('Từ thời điểm'), { target: { value: '2026-11-01T00:00' } })
+    await waitFor(() => expect(rows()).toHaveLength(1))
+    expect(builds()).toBe(0)
+    vi.restoreAllMocks()
+    act(() => setLanguage('en'))
+    expect(within(screen.getByLabelText('Filter by meter')).getAllByRole('option').map((o) => o.textContent)).toEqual(expect.arrayContaining(['All', 'DIEN-B5-305']))
+  })
+
   it('AC-S2-F27-010-01 lists readings by meter and time and opens a history', async () => {
     seed()
     const sent = record()

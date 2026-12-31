@@ -2,7 +2,7 @@ import { screen, waitFor } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { ASSIGNMENT_E, ASSIGNMENT_E_REVISION, financeData, METER_E, METER_SPARE } from '../../mocks/finance'
 import { server } from '../../mocks/server'
-import { failWith } from '../../test/helpers'
+import { countOptionBuilds, failWith } from '../../test/helpers'
 import { inDialog, json, noDialog, open, posts, record, stubNativeFiles } from './testUtils'
 
 beforeAll(stubNativeFiles)
@@ -65,5 +65,17 @@ describe('US-S2-F27-011 replace a meter', () => {
     expect(await inDialog().findByText(message)).toBeInTheDocument()
     await waitFor(() => expect(sent.filter((s) => s.method === 'GET' && s.path === `/meters/${METER_E}/assignments`)).toHaveLength(2))
     expect(posts(sent).filter((s) => s.path === '/meter-replacements')).toHaveLength(1)
+  })
+
+  it('AC-S2-F27-011-01 offers the other meters of the same utility and builds that list once', async () => {
+    const { user } = open(`/tai-chinh/cong-to/${METER_E}`)
+    await user.click(await screen.findByRole('button', { name: 'Thay công tơ' }))
+    await inDialog().findByRole('option', { name: 'DIEN-DU-PHONG' })
+    expect(inDialog().queryByRole('option', { name: /^NUOC/ })).not.toBeInTheDocument()
+    expect(inDialog().queryByRole('option', { name: 'DIEN-B5-305' })).not.toBeInTheDocument()
+    const builds = countOptionBuilds(METER_SPARE)
+    await user.type(inDialog().getByLabelText('Lý do'), 'hỏng')
+    expect(builds()).toBe(0)
+    vi.restoreAllMocks()
   })
 })

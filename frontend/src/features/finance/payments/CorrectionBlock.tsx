@@ -1,7 +1,8 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useLocation } from 'react-router'
 import type { PostingCorrection } from '../../../api/types'
 import { formatDate, formatVndText } from '../../../shared/format'
+import { useLanguage } from '../../../shared/language'
 import { pages, payments } from '../../../shared/messages'
 import { Field } from '../../../shared/ui/Field'
 import { SelectField } from '../../../shared/ui/fields'
@@ -18,6 +19,7 @@ type Result = { tone: 'success' | 'warning'; text: string }
 
 export function CorrectionBlock() {
   const t = payments.correction
+  const language = useLanguage()
   // Set by the link of a confirm result; the code never goes into the address.
   const from = useLocation().state as { postingId?: string; invoiceId?: string } | null
   const claims = useClaimChoices()
@@ -31,7 +33,13 @@ export function CorrectionBlock() {
   const [result, setResult] = useState<Result | null>(null)
   const close = useCallback(() => setAsking(false), [])
   // The invoice of the posting is known only when it came from a confirm result.
-  const targets = (claims.data?.items ?? []).filter((c) => !from?.invoiceId || postingId !== from.postingId || c.invoiceId !== from.invoiceId)
+  const excluded = from?.invoiceId && postingId === from.postingId ? from.invoiceId : null
+  const targets = useMemo(() => (claims.data?.items ?? []).filter((c) => c.invoiceId !== excluded), [claims.data, excluded])
+  const options = useMemo(
+    () => ({ '': t.noTarget, ...Object.fromEntries(targets.map((c) => [c.id, `${c.reportedReference} · ${formatVndText(c.reportedAmountVnd)} · ${formatDate(c.reportedDate)}`])) }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- amounts and dates follow the language
+    [targets, t, language],
+  )
 
   // Two claims may report the same reference, amount and date, so the invoice and the student are shown.
   const chosen = targets.find((c) => c.id === target)
@@ -92,7 +100,7 @@ export function CorrectionBlock() {
       <SelectField
         label={t.target}
         allowEmpty={false}
-        options={{ '': t.noTarget, ...Object.fromEntries(targets.map((c) => [c.id, `${c.reportedReference} · ${formatVndText(c.reportedAmountVnd)} · ${formatDate(c.reportedDate)}`])) }}
+        options={options}
         value={target}
         error={errors.target}
         onChange={(e) => setTarget(e.target.value)}
