@@ -35,6 +35,18 @@ public enum HousingError {
   GENERATED_OBLIGATIONS_EXIST(
       Kind.CONFLICT,
       "Payment obligations already generated for an affected billing month must be preserved."),
+  RENT_CHANGE_PENDING(
+      Kind.CONFLICT,
+      "The room type already has a scheduled rent change; it cannot be edited, replaced or"
+          + " cancelled."),
+  ROOM_TYPE_CHANGE_PENDING(
+      Kind.CONFLICT,
+      "The room already has a scheduled room-type change; it cannot be edited, replaced or"
+          + " cancelled."),
+  ROOM_CAPACITY_EXCEEDED(
+      Kind.CONFLICT, "The reservations of the room need more beds than the new room type has."),
+  EFFECTIVE_DATE_CHANGED(
+      Kind.CONFLICT, "The change can no longer take effect on this date; review the new date."),
   VERSION_CONFLICT(Kind.CONFLICT, "The record changed; reload it and try again."),
   NOT_ACCOMMODATION_STAFF(Kind.CONFLICT, "The account does not hold the Accommodation Staff role."),
 

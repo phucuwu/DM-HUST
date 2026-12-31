@@ -25,7 +25,6 @@ import vn.edu.hust.dmhust.modules.finance.contract.PostedBalanceQuery;
 import vn.edu.hust.dmhust.modules.housing.application.HousingObligations;
 import vn.edu.hust.dmhust.modules.housing.contract.GeneratedObligationProbe.ChangeKind;
 import vn.edu.hust.dmhust.modules.housing.contract.GeneratedObligationProbe.HousingChange;
-import vn.edu.hust.dmhust.modules.housing.support.HousingFixtures;
 import vn.edu.hust.dmhust.modules.identity.domain.RoleCode;
 import vn.edu.hust.dmhust.platform.error.DomainException;
 import vn.edu.hust.dmhust.system.Actor.Reply;
@@ -190,17 +189,20 @@ class PostedBalanceConsumersIT extends SystemIT {
   }
 
   /**
-   * No route offers a rent or room-type schedule yet, so the later changes are rows written as
-   * housing would, and the protection is asked through housing's own call.
+   * The Housing Manager schedules each later rent and type a month ahead (US-S1-F04-009). The
+   * protection of billed months is also asked through housing's own call.
    */
   @Test
   @Tag("AC-S2-F15-004-05")
   @Tag("BR-RT-03")
   @Tag("BR-RT-04")
   @Tag("BR-RT-05")
+  @Tag("BR-RT-07")
+  @Tag("BR-RT-09")
   @Tag("BR-RT-14")
   @Tag("BR-RT-16")
   @Tag("BR-RT-32")
+  @Tag("BR-RM-39")
   @Tag("BR-RM-55")
   void eachMonthKeepsItsOwnTypeAndRentAndTheLatestBilledMonthIsProtected() {
     checkedInStudent();
@@ -212,20 +214,17 @@ class PostedBalanceConsumersIT extends SystemIT {
     assertThat(created.status()).as(created.toString()).isEqualTo(201);
     UUID newType = created.id("id");
 
+    // In February: from 1 March the old type costs 700,000 and the room has the new type.
+    scheduleRent(oldType, 700_000, march.atDay(1));
+    schedule(
+        "/api/rooms/" + housing.room() + "/type-changes",
+        Map.of("roomTypeId", newType, "effectiveFrom", march.atDay(1).toString()));
+
     at(march.atDay(1).atTime(9, 0));
     billing.recordStartOf(february, meters, List.of("10", "1"));
     billing.recordStartOf(march, meters, List.of("60", "6"));
-    // From 1 March the old type costs 700,000 and the room has the new type; from 1 April the new
-    // type costs 950,000. All of it is known before the first bill.
-    rent(oldType, 700_000, march.atDay(1));
-    UUID version =
-        jdbc.queryForObject(
-            "SELECT id FROM room_type_capacity_version WHERE room_type_id = ?",
-            UUID.class,
-            newType);
-    new HousingFixtures(jdbc)
-        .association(housing.room(), new HousingFixtures.Type(newType, version), march.atDay(1));
-    rent(newType, 950_000, april.atDay(1));
+    // In March: from 1 April the new type costs 950,000.
+    scheduleRent(newType, 950_000, april.atDay(1));
 
     UUID feb = billing.bill(february, student.accountId());
     assertRentLine(feb, february, oldType, "600000");
@@ -237,6 +236,8 @@ class PostedBalanceConsumersIT extends SystemIT {
 
     // April is billed before March: a gap, then a later billed month.
     YearMonth may = april.plusMonths(1);
+    at(april.atDay(2).atTime(9, 0));
+    scheduleRent(newType, 1_200_000, may.atDay(1));
     at(may.atDay(1).atTime(9, 0));
     billing.recordStartOf(april, meters, List.of("100", "9"));
     billing.recordStartOf(may, meters, List.of("120", "11"));
@@ -251,8 +252,7 @@ class PostedBalanceConsumersIT extends SystemIT {
     assertAllowed(Set.of(), Set.of(oldType), march.atDay(1));
     assertAllowed(Set.of(housing.room()), Set.of(), may.atDay(1));
 
-    // A further price, in force when March is billed, changes neither March nor the others.
-    rent(newType, 1_200_000, may.atDay(1));
+    // The May price, in force when March is billed, changes neither March nor the others.
     UUID mar = billing.bill(march, student.accountId(), may.atEndOfMonth());
     assertRentLine(mar, march, newType, "900000");
     assertThat(charges(feb)).as("the paid obligation").isEqualTo(paidFebruary);
@@ -474,14 +474,15 @@ class PostedBalanceConsumersIT extends SystemIT {
 
   // Housing history ------------------------------------------------------------------------------
 
-  private void rent(UUID type, long amount, LocalDate from) {
-    jdbc.update(
-        "INSERT INTO room_type_rent_price (id, room_type_id, monthly_rent, effective_from,"
-            + " created_at) VALUES (?, ?, ?, ?, now())",
-        UUID.randomUUID(),
-        type,
-        amount,
-        from);
+  private void scheduleRent(UUID type, long amount, LocalDate from) {
+    schedule(
+        "/api/room-types/" + type + "/rent-changes",
+        Map.of("monthlyRent", amount, "effectiveFrom", from.toString()));
+  }
+
+  private void schedule(String path, Map<String, Object> body) {
+    Reply scheduled = manager.post(path, body);
+    assertThat(scheduled.status()).as(scheduled.toString()).isEqualTo(201);
   }
 
   private void assertRentLine(UUID invoice, YearMonth month, UUID type, String amount) {

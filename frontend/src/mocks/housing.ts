@@ -6,9 +6,12 @@ export interface HousingData {
   buildings: (Building & { deleted?: boolean; everHadRoom: boolean })[]
   roomTypes: (RoomType & { monthlyRent: number })[]
   rooms: (Room & { monthlyRent: number })[]
+  // A scheduled rent by type and a scheduled type by room; at most one each.
+  pendingRents: Record<string, number>
+  pendingTypes: Record<string, string>
 }
 
-export const housingData: HousingData = { buildings: [], roomTypes: [], rooms: [] }
+export const housingData: HousingData = { buildings: [], roomTypes: [], rooms: [], pendingRents: {}, pendingTypes: {} }
 
 const id = (prefix: string, n: number) => `${prefix}-0000-4000-8000-${String(n).padStart(12, '0')}`
 
@@ -24,6 +27,8 @@ export const ROOM_B5_402 = id('e0000402', 402)
 export const ROOM_B6_101 = id('e0000101', 101)
 
 export function resetHousing() {
+  housingData.pendingRents = {}
+  housingData.pendingTypes = {}
   housingData.buildings = [
     { id: BUILDING_B5, code: 'B5', address: 'Số 1 Đại Cồ Việt, Hai Bà Trưng, Hà Nội', floorCount: 5, status: 'ACTIVE', version: 1, everHadRoom: true },
     { id: BUILDING_B6, code: 'B6', address: 'Số 1 Đại Cồ Việt, Hai Bà Trưng, Hà Nội', floorCount: 4, status: 'ACTIVE', version: 1, everHadRoom: true },

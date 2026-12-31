@@ -3,6 +3,7 @@ package vn.edu.hust.dmhust.modules.housing.application;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
+import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -32,6 +33,13 @@ public class HousingObligations {
 
   public HousingObligations(GeneratedObligationProbe probe) {
     this.probe = probe;
+  }
+
+  /** The latest month already billed for the change's scope that the change would touch. */
+  // TRACE: US-S1-F04-009 AC-S1-F04-009-04 BR-RT-15 BR-RT-16 BR-RT-32
+  // TRACE: US-S1-F04-009 AC-S1-F04-009-05 BR-RM-44 BR-RM-55
+  public Optional<YearMonth> latestBilledMonth(HousingChange change) {
+    return probe.check(change).latestMonth().map(YearMonth::from);
   }
 
   /**

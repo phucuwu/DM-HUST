@@ -30,8 +30,8 @@ import vn.edu.hust.dmhust.platform.web.PageResponse;
 import vn.edu.hust.dmhust.platform.web.Sortable;
 
 /**
- * Room-type routes (contracts/housing-api.md §Room types). There is no DELETE route (BR-RT-27) and
- * no rent route (PR-RT-01 is Sprint 2).
+ * Room-type routes (contracts/housing-api.md §Room types). There is no DELETE route (BR-RT-27).
+ * Rent changes are in {@link ScheduledChangeController}.
  */
 @RestController
 @RequestMapping("/api/room-types")

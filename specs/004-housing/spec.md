@@ -62,7 +62,7 @@ The brief's Scope A and Scope B were written before some BA rounds. Where they d
 | CF-F04-2 | Edit room-type information, capacity revision and type status (PR-RT-03, 04, 05) are Scope B, "implement only after sprint contract approval" | DEC §7: "Room types (PR-RT-02, 03, 04, 05) — **IN**" | **Sprint 1, like Scope A.** All their ACs are `draft`; nothing is built before `ready`, which is the sprint contract approval the brief asks for. |
 | CF-F04-3 | "Floor belonging to Building" | DEC §4.4, BQ-06e, BQ-13: no floor entity; a floor is an integer label from 1 to the building's floor count | Floor ownership means "the label is valid for **this** building's floor count" (AC-S1-F04-006-06). |
 | CF-F04-4 | Housing Manager can "view relevant details" | Read grants are S1-F05 (US-S1-F05-002, DEC §4.2) | The [directory addendum](contracts/housing-api.md#directory-reads-dep-f09-1-dep-f09-2-dep-f09-3) defines the list and detail reads. S1-F05 covers history. Mutation responses return the created or changed record. |
-| CF-F04-5 | Rent schedule and type reassignment: Scope B, defer until billing and reservation interfaces exist | DEC Q-11: Sprint 2 | **Deferred** (US-S1-F04-009). Temporal counterexamples are kept as `deferred` ACs with their rules, never claimed as PASS. |
+| CF-F04-5 | Rent schedule and type reassignment: Scope B, defer until billing and reservation interfaces exist | DEC Q-11: Sprint 2 | Deferred in Sprint 1; **delivered after Sprint 2** as US-S1-F04-009 (approved 2026-12-31). |
 
 ### Adversarial check of the housing ERDs (the brief's ERD challenge)
 
@@ -478,43 +478,43 @@ A Housing Manager moves a room between Available, UnderMaintenance and Inactive 
 
 ---
 
-### US-S1-F04-009 - Housing processes deferred to Sprint 2 (Priority: P3)
+### US-S1-F04-009 - Scheduled rent and room-type changes (Priority: P3)
 
-Rent schedules, room-type reassignment, allocation, check-in and checkout stay traced but are not built in Sprint 1.
+A Housing Manager schedules one new rent for a type, or one new type for a room, from a later month. A scheduled change is final. Deferred from Sprint 1 until payment obligations and reservations existed; approved for code on 2026-12-31 ("Duyệt, viết spec rồi code luôn đi", Toàn, who has taken the project over). Routes, order of checks and locks: [contracts/scheduled-changes.md](contracts/scheduled-changes.md). Allocation, check-in and checkout (009-03) are delivered by S2-F14. 009-01, 009-02 and 009-05 are built and tested but stay `blocked` in the registry until BR-RT-06, 20, 24, 33 and BR-RM-44, 46, 53 are confirmed: they are still draft in the BA specification.
 
-**Why this priority**: Out of Sprint 1 by decision; kept so no rule is lost. Sources: DEC Q-11, Q-15, BQ-11; ROOM §1.4, §2.4, §2.7.
+**Why this priority**: Out of Sprint 1 by decision; needed by billing (AC-S2-F15-004-05). Sources: DEC Q-11, Q-15, BQ-11; ROOM §1.4, §2.4, §2.7.
 
-**Independent Test**: Not testable in Sprint 1. These ACs must never be reported as PASS from Sprint 1 fixtures or mocks.
+**Independent Test**: Schedule a change over HTTP, then read the effective history, the room capacity and the generated obligations (ScheduledChangeApiIT, PostedBalanceConsumersIT).
 
 **Acceptance Scenarios**:
 
-##### AC-S1-F04-009-01 (deferred)
+##### AC-S1-F04-009-01 (positive · BR)
 
-**Given** an Active type, **When** a rent change is scheduled, **Then** PR-RT-01 applies: one immutable pending change, effective after the latest billed month, generated obligations untouched. *Deferred:* Sprint 2 with payment obligations (DEC Q-11). (BR-RT-01, 03, 04, 06, 14, 15, 16, 17, 20, 24, 32, 33)
+**Given** an Active type, **When** a rent change is scheduled, **Then** PR-RT-01 applies: one immutable pending change, effective after the latest billed month, generated obligations untouched. (BR-RT-01, 03, 04, 06, 14, 15, 16, 17, 20, 24, 32, 33)
 
-##### AC-S1-F04-009-02 (deferred)
+##### AC-S1-F04-009-02 (positive · BR)
 
-**Given** a room, **When** a reassignment to another type is scheduled, **Then** PR-RM-05 applies: one immutable pending reassignment, capacity validated for all overlapping reservations, billing protected. *Deferred:* Sprint 2 (DEC Q-11). (BR-RM-42–47, 53–56)
+**Given** a room, **When** a reassignment to another type is scheduled, **Then** PR-RM-05 applies: one immutable pending reassignment, capacity validated for all overlapping reservations, billing protected. (BR-RM-42–47, 53–56)
 
 ##### AC-S1-F04-009-03 (deferred)
 
 **Given** an approved application, **When** a student is allocated, checked in or checked out, **Then** capacity over overlapping periods, room and type eligibility (including "UnderMaintenance accepts no new allocation") and the per-student non-overlap rule apply. *Deferred:* Sprint 2 (DEC Q-15, BQ-11). (BR-RM-01, 05, 40, 52)
 
-##### AC-S1-F04-009-04 (deferred)
+##### AC-S1-F04-009-04 (temporal · BR)
 
-**Given** type T with generated obligations for months 3 and 5 but not month 4, **When** a rent change is requested in month 2, **Then** it takes effect on day 1 of month 6, never month 3 or 4, and the paid and unpaid month-3 and month-5 obligations are unchanged. *Deferred:* Sprint 2; no payment obligation exists in Sprint 1 (C6 above). (BR-RT-03, 15, 16, 32; ROOM §2.7 "A gap in generated months cannot be used to make the change earlier than a later already-billed month.")
+**Given** type T with generated obligations for months 3 and 5 but not month 4, **When** a rent change is requested in month 2, **Then** it takes effect on day 1 of month 6, never month 3 or 4, and the paid and unpaid month-3 and month-5 obligations are unchanged. (BR-RT-03, 15, 16, 32; ROOM §2.7 "A gap in generated months cannot be used to make the change earlier than a later already-billed month.")
 
-##### AC-S1-F04-009-05 (deferred)
+##### AC-S1-F04-009-05 (temporal · BR)
 
-**Given** room R with generated obligations for months 3 and 5 but not month 4, **When** a reassignment to another type is requested in month 2, **Then** it takes effect on day 1 of month 6, even if both types have equal rents. *Deferred:* Sprint 2. (BR-RM-44, 45, 46, 55)
+**Given** room R with generated obligations for months 3 and 5 but not month 4, **When** a reassignment to another type is requested in month 2, **Then** it takes effect on day 1 of month 6, even if both types have equal rents. (BR-RM-44, 45, 46, 55)
 
-##### AC-S1-F04-009-06 (deferred)
+##### AC-S1-F04-009-06 (temporal · BR)
 
-**Given** room R associated with type T version 1 until a reassignment took effect, **When** R's capacity at a date before the reassignment is computed, **Then** the historical version is used and the earlier association is unchanged. *Deferred:* Sprint 2; only a reassignment can create a second association for a room. (BR-RM-56; BR-RT-19)
+**Given** room R associated with type T version 1 until a reassignment took effect, **When** R's capacity at a date before the reassignment is computed, **Then** the historical version is used and the earlier association is unchanged. (BR-RM-56; BR-RT-19)
 
-##### AC-S1-F04-009-07 (deferred)
+##### AC-S1-F04-009-07 (negative · BR)
 
-**Given** a pending rent change for type T (or a pending reassignment for room R), **When** a second change for T (or R) is submitted, including one equal to the current value, **Then** it is rejected; the pending schedule cannot be edited, replaced or cancelled. *Deferred:* Sprint 2. (BR-RT-17; BR-RM-54; BAREADME §Approved reconciliation example)
+**Given** a pending rent change for type T (or a pending reassignment for room R), **When** a second change for T (or R) is submitted, including one equal to the current value, **Then** it is rejected; the pending schedule cannot be edited, replaced or cancelled. (BR-RT-17; BR-RM-54; BAREADME §Approved reconciliation example)
 
 ---
 
@@ -548,7 +548,7 @@ Rent schedules, room-type reassignment, allocation, check-in and checkout stay t
 - **FR-011**: No room is ever permanently deleted, and an Inactive room's history stays readable. (AC-S1-F04-008-07)
 - **FR-012**: Every successful mutation of a building, room type or room MUST be audited with actor, time, and old and new values (and effective date where relevant). The rejected type deactivation of FR-006 MUST be audited as REJECTED. No-ops write nothing (DA-11). (BR-RM-38, BR-RT-10)
 - **FR-013**: Every guard that depends on another row MUST run after the ERD1 §11 locks and be proven by a real concurrent PostgreSQL test. (AC-S1-F04-001-06, 004-04, 008-04)
-- **FR-014**: Rent schedules, type reassignment, allocation, check-in and checkout MUST NOT be built in Sprint 1; their ACs stay `deferred`. (US-S1-F04-009)
+- **FR-014**: Rent schedules, type reassignment, allocation, check-in and checkout MUST NOT be built in Sprint 1. The first two are built after Sprint 2 (US-S1-F04-009), the others by S2-F14.
 
 ### Key Entities
 
@@ -659,4 +659,4 @@ Rent schedules, room-type reassignment, allocation, check-in and checkout stay t
 | AC-S1-F04-008-09 | TECHNICAL | APISPEC TD-018 | TC-S1-F04-008-09 HTTP 400 | — |
 | AC-S1-F04-008-10 | BR-RM-06, 49 | ROOM `\| BR-RM-06 \|`; DEC `\| S4-7 \|` | TC-S1-F04-008-10 IT (past no-show fixture) | — |
 | AC-S1-F04-008-11 | BR-RM-06, 49 | CHARTER §6.3.3; DEC `\| S4-7 \|` | TC-S1-F04-008-11 IT (overstay fixture) | — |
-| AC-S1-F04-009-01 to 009-07 | see each AC | ROOM §1.4, §2.4, §2.7 | None in Sprint 1 (`deferred`) | Sprint 2, ERD v2 |
+| AC-S1-F04-009-01 to 009-07 | see each AC | ROOM §1.4, §2.4, §2.7 | None in Sprint 1; `ScheduledChangeApiIT` after Sprint 2 (009-03: S2-F14) | contracts/scheduled-changes.md |

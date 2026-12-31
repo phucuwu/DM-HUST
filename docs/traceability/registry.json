@@ -4561,7 +4561,7 @@
     {
       "id": "US-S1-F04-009",
       "feature": "S1-F04",
-      "title": "Housing processes deferred to Sprint 2",
+      "title": "Scheduled rent and room-type changes",
       "persona": "Housing Manager / Accommodation Staff",
       "wbs": [
         "1.08"
@@ -14933,9 +14933,9 @@
     {
       "id": "AC-S1-F04-009-01",
       "story_id": "US-S1-F04-009",
-      "kind": "deferred",
+      "kind": "positive",
       "given_when_then": "Given an Active type, When a rent change is scheduled, Then PR-RT-01 applies (one immutable pending change, effective after the latest billed month, generated obligations untouched).",
-      "status": "deferred",
+      "status": "blocked",
       "basis": "BR",
       "br_ids": [
         "BR-RT-01",
@@ -14951,7 +14951,7 @@
         "BR-RT-32",
         "BR-RT-33"
       ],
-      "approval_ref": null,
+      "approval_ref": "specs/004-housing/spec.md US-S1-F04-009 (\"Duyệt, viết spec rồi code luôn đi\", Toàn, 2026-12-31)",
       "design_findings": [],
       "source_refs": [
         {
@@ -14983,15 +14983,20 @@
           "locator": "## Downstream implementation impact"
         }
       ],
-      "reason": "Moved to Sprint 2 with payment obligations (Q-11).",
-      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
+      "blocked_by": [
+        "BR-RT-06",
+        "BR-RT-20",
+        "BR-RT-24",
+        "BR-RT-33"
+      ],
+      "reason": "Built and tested (ScheduledChangeApiIT); waits for the BA or their delegate to confirm BR-RT-06, BR-RT-20, BR-RT-24, BR-RT-33, still draft."
     },
     {
       "id": "AC-S1-F04-009-02",
       "story_id": "US-S1-F04-009",
-      "kind": "deferred",
+      "kind": "positive",
       "given_when_then": "Given a room, When a reassignment to another type is scheduled, Then PR-RM-05 applies (one immutable pending reassignment, capacity validated for all overlapping reservations, billing protected).",
-      "status": "deferred",
+      "status": "blocked",
       "basis": "BR",
       "br_ids": [
         "BR-RM-42",
@@ -15005,7 +15010,7 @@
         "BR-RM-55",
         "BR-RM-56"
       ],
-      "approval_ref": null,
+      "approval_ref": "specs/004-housing/spec.md US-S1-F04-009 (\"Duyệt, viết spec rồi code luôn đi\", Toàn, 2026-12-31)",
       "design_findings": [],
       "source_refs": [
         {
@@ -15037,8 +15042,12 @@
           "locator": "## Downstream implementation impact"
         }
       ],
-      "reason": "Moved to Sprint 2 with payment obligations (Q-11).",
-      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
+      "blocked_by": [
+        "BR-RM-44",
+        "BR-RM-46",
+        "BR-RM-53"
+      ],
+      "reason": "Built and tested (ScheduledChangeApiIT); waits for the BA or their delegate to confirm BR-RM-44, BR-RM-46, BR-RM-53, still draft."
     },
     {
       "id": "AC-S1-F04-009-03",
@@ -15093,15 +15102,15 @@
           "locator": "## Downstream implementation impact"
         }
       ],
-      "reason": "Allocation, check-in and checkout are Sprint 2 (Q-15, BQ-11).",
+      "reason": "Allocation, check-in and checkout are Sprint 2 (Q-15, BQ-11); realized by S2-F14.",
       "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
     },
     {
       "id": "AC-S1-F04-009-04",
       "story_id": "US-S1-F04-009",
-      "kind": "deferred",
+      "kind": "temporal",
       "given_when_then": "Given type T with generated obligations for months 3 and 5 but not 4, When a rent change is requested in month 2, Then it takes effect on day 1 of month 6 and the paid and unpaid month-3 and month-5 obligations are unchanged.",
-      "status": "deferred",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-RT-03",
@@ -15109,7 +15118,7 @@
         "BR-RT-16",
         "BR-RT-32"
       ],
-      "approval_ref": null,
+      "approval_ref": "specs/004-housing/spec.md US-S1-F04-009 (\"Duyệt, viết spec rồi code luôn đi\", Toàn, 2026-12-31)",
       "design_findings": [],
       "source_refs": [
         {
@@ -15132,16 +15141,14 @@
           "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
           "locator": "## Downstream implementation impact"
         }
-      ],
-      "reason": "Sprint 2: no payment obligation exists in Sprint 1 (Q-11).",
-      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
+      ]
     },
     {
       "id": "AC-S1-F04-009-05",
       "story_id": "US-S1-F04-009",
-      "kind": "deferred",
+      "kind": "temporal",
       "given_when_then": "Given room R with generated obligations for months 3 and 5 but not 4, When a reassignment is requested in month 2, Then it takes effect on day 1 of month 6, even if both types have equal rents.",
-      "status": "deferred",
+      "status": "blocked",
       "basis": "BR",
       "br_ids": [
         "BR-RM-44",
@@ -15149,7 +15156,7 @@
         "BR-RM-46",
         "BR-RM-55"
       ],
-      "approval_ref": null,
+      "approval_ref": "specs/004-housing/spec.md US-S1-F04-009 (\"Duyệt, viết spec rồi code luôn đi\", Toàn, 2026-12-31)",
       "design_findings": [],
       "source_refs": [
         {
@@ -15173,21 +15180,24 @@
           "locator": "## Downstream implementation impact"
         }
       ],
-      "reason": "Sprint 2 with payment obligations (Q-11).",
-      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
+      "blocked_by": [
+        "BR-RM-44",
+        "BR-RM-46"
+      ],
+      "reason": "Built and tested (ScheduledChangeApiIT); waits for the BA or their delegate to confirm BR-RM-44, BR-RM-46, still draft."
     },
     {
       "id": "AC-S1-F04-009-06",
       "story_id": "US-S1-F04-009",
-      "kind": "deferred",
+      "kind": "temporal",
       "given_when_then": "Given room R associated with type T version 1 until a reassignment took effect, When R's capacity at a date before the reassignment is computed, Then the historical version is used and the earlier association is unchanged.",
-      "status": "deferred",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-RM-56",
         "BR-RT-19"
       ],
-      "approval_ref": null,
+      "approval_ref": "specs/004-housing/spec.md US-S1-F04-009 (\"Duyệt, viết spec rồi code luôn đi\", Toàn, 2026-12-31)",
       "design_findings": [],
       "source_refs": [
         {
@@ -15206,22 +15216,20 @@
           "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
           "locator": "## Downstream implementation impact"
         }
-      ],
-      "reason": "Sprint 2: only a reassignment (PR-RM-05) can create a second association for a room.",
-      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
+      ]
     },
     {
       "id": "AC-S1-F04-009-07",
       "story_id": "US-S1-F04-009",
-      "kind": "deferred",
+      "kind": "negative",
       "given_when_then": "Given a pending rent change for type T (or a pending reassignment for room R), When a second change is submitted, including one equal to the current value, Then it is rejected; the pending schedule cannot be edited, replaced or cancelled.",
-      "status": "deferred",
+      "status": "implemented",
       "basis": "BR",
       "br_ids": [
         "BR-RT-17",
         "BR-RM-54"
       ],
-      "approval_ref": null,
+      "approval_ref": "specs/004-housing/spec.md US-S1-F04-009 (\"Duyệt, viết spec rồi code luôn đi\", Toàn, 2026-12-31)",
       "design_findings": [],
       "source_refs": [
         {
@@ -15244,9 +15252,7 @@
           "path": "backend/docs/reviews/sprint2/00-source-reconciliation.md",
           "locator": "## Downstream implementation impact"
         }
-      ],
-      "reason": "Sprint 2 (Q-11).",
-      "reconciliation_note": "Later Sprint 2 source is linked for change impact. Existing acceptance wording, approval and implementation status refer to the Sprint 1 baseline; new behavior requires derived implementation ACs/contracts."
+      ]
     },
     {
       "id": "AC-S1-F03-001-01",
@@ -20047,6 +20053,35 @@
       ]
     },
     {
+      "id": "AC-S1-F09-003-05",
+      "story_id": "US-S1-F09-003",
+      "kind": "positive",
+      "given_when_then": "Given an Active room type, When the Housing Manager opens \"Đổi giá thuê\", Then the page lists the past, current and scheduled rents and the date the server offers, with the latest billed month when it moved the date; a new whole positive rent is sent with that date only after a confirmation that names both rents, the date and that it cannot be edited or cancelled. While a change is pending, or the type is Inactive, no form is offered; a refusal is explained and the dates are read again. (AC-S1-F04-009-01, 009-04, 009-07)",
+      "status": "ready",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RT-01",
+        "BR-RT-17",
+        "BR-RT-32"
+      ],
+      "approval_ref": "specs/009-frontend-housing/spec.md Status (\"Duyệt, viết spec rồi code luôn đi\", Toàn, 2026-12-31)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-01 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-17 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RT-32 |"
+        }
+      ]
+    },
+    {
       "id": "AC-S1-F09-004-01",
       "story_id": "US-S1-F09-004",
       "kind": "positive",
@@ -20215,6 +20250,45 @@
         {
           "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
           "locator": "| BR-RM-15 |"
+        }
+      ]
+    },
+    {
+      "id": "AC-S1-F09-004-05",
+      "story_id": "US-S1-F09-004",
+      "kind": "positive",
+      "given_when_then": "Given a room, When the Housing Manager opens \"Đổi loại phòng\", Then the page lists the past, current and scheduled types with their capacity, the date the server offers and the most beds reserved from that date; only other Active types can be chosen, a type with fewer beds than reserved is refused on the field, and the change is sent with that date only after a confirmation. While a change is pending no form is offered; a refusal is explained and the dates are read again. No other role sees the action. (AC-S1-F04-009-02, 009-05, 009-07)",
+      "status": "ready",
+      "basis": "BR",
+      "br_ids": [
+        "BR-RM-42",
+        "BR-RM-43",
+        "BR-RM-45",
+        "BR-RM-54",
+        "BR-RM-55"
+      ],
+      "approval_ref": "specs/009-frontend-housing/spec.md Status (\"Duyệt, viết spec rồi code luôn đi\", Toàn, 2026-12-31)",
+      "design_findings": [],
+      "source_refs": [
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-42 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-43 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-45 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-54 |"
+        },
+        {
+          "path": "backend/docs/ba/Business Process Specification/HUST_Room_Management_Process_Specification_v0.4.md",
+          "locator": "| BR-RM-55 |"
         }
       ]
     },
@@ -22674,7 +22748,7 @@
       "title": "Historical prices and generated-obligation protection",
       "kind": "positive",
       "given_when_then": "Given a later price/type change and previously generated paid/unpaid obligations including later months beyond a gap, When billing selects source facts or supplies scheduling attribution, Then use billed-period type/rent history, preserve existing obligations and retain room/type/month attribution protecting the latest affected billed month.",
-      "status": "in_progress",
+      "status": "implemented",
       "basis": "BR",
       "basis_reason": "Existing source BRs constrain this scenario; BSP decisions refine Sprint 2 behavior.",
       "br_ids": [
@@ -22764,7 +22838,7 @@
       ],
       "blocked_by": [],
       "approval_ref": "backend/docs/reviews/sprint2/35-approval-record-s2-f15.md#po-acceptance-of-the-s2-f15-acceptance-criteria",
-      "notes": "The billing behaviour is proven: each month is billed at its own room type and rent, also when billed after a later price or type change; existing paid and unpaid charges stay identical and the latest billed month is protected (PostedBalanceConsumersIT, HousingObligationGuardIT, GeneratedObligationGuardIT). Open: BR-RT-17 and BR-RM-54 (one pending rent change per type, one pending reassignment per room) have no code. They belong to the scheduling commands of S1-F04 story 009, which is deferred, so no route can create a pending change. The test writes the future price and type rows directly."
+      "notes": "Each month is billed at its own room type and rent, also when billed after a later price or type change; existing paid and unpaid charges stay identical and the latest billed month is protected. The later rents and types are scheduled over HTTP (US-S1-F04-009, 2026-12-31): one pending change per type and per room, starting after the latest billed month (PostedBalanceConsumersIT, ScheduledChangeApiIT, HousingObligationGuardIT, GeneratedObligationGuardIT)."
     },
     {
       "id": "AC-S2-F15-004-06",
@@ -48663,6 +48737,203 @@
         "AC-S2-F15-007-02"
       ],
       "br_ids": []
+    },
+    {
+      "id": "CODE-S1-F04-901",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/roomtype/ManageRentChangeHandler.java",
+      "symbol": "ManageRentChangeHandler#schedule",
+      "ac_ids": [
+        "AC-S1-F04-009-01"
+      ],
+      "br_ids": [
+        "BR-RT-01",
+        "BR-RT-03",
+        "BR-RT-06",
+        "BR-RT-15",
+        "BR-RT-16"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-914",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/roomtype/ManageRentChangeHandler.java",
+      "symbol": "ManageRentChangeHandler#schedule",
+      "ac_ids": [
+        "AC-S1-F04-009-01"
+      ],
+      "br_ids": [
+        "BR-RT-17",
+        "BR-RT-20",
+        "BR-RT-24",
+        "BR-RT-32"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-902",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/roomtype/ManageRentChangeHandler.java",
+      "symbol": "ManageRentChangeHandler#schedule",
+      "ac_ids": [
+        "AC-S1-F04-009-04"
+      ],
+      "br_ids": [
+        "BR-RT-03",
+        "BR-RT-15",
+        "BR-RT-16",
+        "BR-RT-32"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-903",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/roomtype/ManageRentChangeHandler.java",
+      "symbol": "ManageRentChangeHandler#schedule",
+      "ac_ids": [
+        "AC-S1-F04-009-07"
+      ],
+      "br_ids": [
+        "BR-RT-17"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-904",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/roomtype/ManageRentChangeHandler.java",
+      "symbol": "ManageRentChangeHandler#schedule",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-15",
+        "BR-RT-17",
+        "BR-RT-32"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-905",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/roomtype/ReadRentChangeHandler.java",
+      "symbol": "ReadRentChangeHandler#read",
+      "ac_ids": [
+        "AC-S1-F04-009-01"
+      ],
+      "br_ids": [
+        "BR-RT-01",
+        "BR-RT-06",
+        "BR-RT-17"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-906",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/room/ManageRoomTypeChangeHandler.java",
+      "symbol": "ManageRoomTypeChangeHandler#schedule",
+      "ac_ids": [
+        "AC-S1-F04-009-02"
+      ],
+      "br_ids": [
+        "BR-RM-42",
+        "BR-RM-43",
+        "BR-RM-44",
+        "BR-RM-45",
+        "BR-RM-46"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-915",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/room/ManageRoomTypeChangeHandler.java",
+      "symbol": "ManageRoomTypeChangeHandler#schedule",
+      "ac_ids": [
+        "AC-S1-F04-009-02"
+      ],
+      "br_ids": [
+        "BR-RM-47",
+        "BR-RM-53",
+        "BR-RM-54",
+        "BR-RM-55",
+        "BR-RM-56"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-907",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/room/ManageRoomTypeChangeHandler.java",
+      "symbol": "ManageRoomTypeChangeHandler#schedule",
+      "ac_ids": [
+        "AC-S1-F04-009-05"
+      ],
+      "br_ids": [
+        "BR-RM-44",
+        "BR-RM-45",
+        "BR-RM-46",
+        "BR-RM-55"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-908",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/room/ManageRoomTypeChangeHandler.java",
+      "symbol": "ManageRoomTypeChangeHandler#schedule",
+      "ac_ids": [
+        "AC-S1-F04-009-06"
+      ],
+      "br_ids": [
+        "BR-RM-56",
+        "BR-RT-19"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-909",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/room/ManageRoomTypeChangeHandler.java",
+      "symbol": "ManageRoomTypeChangeHandler#schedule",
+      "ac_ids": [
+        "AC-S1-F04-009-07"
+      ],
+      "br_ids": [
+        "BR-RM-54"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-910",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/room/ManageRoomTypeChangeHandler.java",
+      "symbol": "ManageRoomTypeChangeHandler#schedule",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RM-39",
+        "BR-RM-54",
+        "BR-RM-55"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-911",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ScheduleDates.java",
+      "symbol": "ScheduleDates#forRent",
+      "ac_ids": [
+        "AC-S1-F04-009-04"
+      ],
+      "br_ids": [
+        "BR-RT-15",
+        "BR-RT-16",
+        "BR-RT-32"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-912",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/housing/application/ScheduleDates.java",
+      "symbol": "ScheduleDates#forRoom",
+      "ac_ids": [
+        "AC-S1-F04-009-05"
+      ],
+      "br_ids": [
+        "BR-RM-44",
+        "BR-RM-45",
+        "BR-RM-55"
+      ]
+    },
+    {
+      "id": "CODE-S1-F04-913",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/accommodation/infrastructure/housing/RoomReservationProbeAdapter.java",
+      "symbol": "RoomReservationProbeAdapter#peakReservations",
+      "ac_ids": [
+        "AC-S1-F04-009-02"
+      ],
+      "br_ids": [
+        "BR-RM-43"
+      ]
     }
   ],
   "test_links": [
@@ -70977,9 +71248,12 @@
         "BR-RT-03",
         "BR-RT-04",
         "BR-RT-05",
+        "BR-RT-07",
+        "BR-RT-09",
         "BR-RT-14",
         "BR-RT-16",
         "BR-RT-32",
+        "BR-RM-39",
         "BR-RM-55"
       ]
     },
@@ -71064,6 +71338,267 @@
         "AC-S2-F15-007-02"
       ],
       "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-009-01",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/ScheduledChangeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.ScheduledChangeApiIT",
+      "method": "aRentChangeStartsOnTheFirstDayOfTheNextMonthForEveryRoomOfTheType",
+      "ac_ids": [
+        "AC-S1-F04-009-01"
+      ],
+      "br_ids": [
+        "BR-RT-04",
+        "BR-RT-06",
+        "BR-RT-14",
+        "BR-RT-17",
+        "BR-RT-33"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-009-02",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/ScheduledChangeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.ScheduledChangeApiIT",
+      "method": "anInactiveTypeTakesNoNewRentButKeepsAScheduledOne",
+      "ac_ids": [
+        "AC-S1-F04-009-01"
+      ],
+      "br_ids": [
+        "BR-RT-20",
+        "BR-RT-24"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-009-03",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/ScheduledChangeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.ScheduledChangeApiIT",
+      "method": "aRentChangeWaitsUntilAfterTheLatestBilledMonthAcrossAGap",
+      "ac_ids": [
+        "AC-S1-F04-009-01"
+      ],
+      "br_ids": [
+        "BR-RT-03",
+        "BR-RT-15",
+        "BR-RT-16",
+        "BR-RT-32"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-009-04",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/ScheduledChangeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.ScheduledChangeApiIT",
+      "method": "aRentChangeWaitsUntilAfterTheLatestBilledMonthAcrossAGap",
+      "ac_ids": [
+        "AC-S1-F04-009-04"
+      ],
+      "br_ids": [
+        "BR-RT-03",
+        "BR-RT-15",
+        "BR-RT-16",
+        "BR-RT-32"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-009-05",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/ScheduledChangeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.ScheduledChangeApiIT",
+      "method": "aPendingRentChangeRefusesEveryOtherAndCannotBeUndone",
+      "ac_ids": [
+        "AC-S1-F04-009-07"
+      ],
+      "br_ids": [
+        "BR-RT-17"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-009-06",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/ScheduledChangeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.ScheduledChangeApiIT",
+      "method": "aPendingRentChangeRefusesEveryOtherAndCannotBeUndone",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RT-17"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-009-07",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/ScheduledChangeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.ScheduledChangeApiIT",
+      "method": "aRentMustBeAPositiveWholeNumber",
+      "ac_ids": [
+        "AC-S1-F04-009-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F04-009-08",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/ScheduledChangeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.ScheduledChangeApiIT",
+      "method": "racingRequestsScheduleOneChange",
+      "ac_ids": [
+        "AC-S1-F04-009-07"
+      ],
+      "br_ids": [
+        "BR-RT-17",
+        "BR-RM-54"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-009-09",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/ScheduledChangeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.ScheduledChangeApiIT",
+      "method": "aRoomTakesTheLatestVersionOfItsNewTypeFromTheDateOnAndKeepsItsHistory",
+      "ac_ids": [
+        "AC-S1-F04-009-02"
+      ],
+      "br_ids": [
+        "BR-RM-45",
+        "BR-RM-46",
+        "BR-RM-47",
+        "BR-RM-56"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-009-10",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/ScheduledChangeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.ScheduledChangeApiIT",
+      "method": "aRoomTakesTheLatestVersionOfItsNewTypeFromTheDateOnAndKeepsItsHistory",
+      "ac_ids": [
+        "AC-S1-F04-009-06"
+      ],
+      "br_ids": [
+        "BR-RM-56",
+        "BR-RT-19"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-009-11",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/ScheduledChangeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.ScheduledChangeApiIT",
+      "method": "everyOverlappingReservationFromTheDateOnMustFitTheNewType",
+      "ac_ids": [
+        "AC-S1-F04-009-02"
+      ],
+      "br_ids": [
+        "BR-RM-43"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-009-12",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/ScheduledChangeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.ScheduledChangeApiIT",
+      "method": "aTargetMustExistAndBeActiveAndLeavingAnInactiveTypeIsAllowed",
+      "ac_ids": [
+        "AC-S1-F04-009-02"
+      ],
+      "br_ids": [
+        "BR-RM-53"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-009-13",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/ScheduledChangeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.ScheduledChangeApiIT",
+      "method": "aTypeChangeWaitsUntilAfterTheLatestBilledMonthOfTheRoomEvenAtTheSameRent",
+      "ac_ids": [
+        "AC-S1-F04-009-02"
+      ],
+      "br_ids": [
+        "BR-RM-44",
+        "BR-RM-45",
+        "BR-RM-46",
+        "BR-RM-55"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-009-14",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/ScheduledChangeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.ScheduledChangeApiIT",
+      "method": "aTypeChangeWaitsUntilAfterTheLatestBilledMonthOfTheRoomEvenAtTheSameRent",
+      "ac_ids": [
+        "AC-S1-F04-009-05"
+      ],
+      "br_ids": [
+        "BR-RM-44",
+        "BR-RM-45",
+        "BR-RM-46",
+        "BR-RM-55"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-009-15",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/ScheduledChangeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.ScheduledChangeApiIT",
+      "method": "aPendingTypeChangeRefusesEveryOtherAndCannotBeUndone",
+      "ac_ids": [
+        "AC-S1-F04-009-02"
+      ],
+      "br_ids": [
+        "BR-RM-54"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-009-16",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/ScheduledChangeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.ScheduledChangeApiIT",
+      "method": "aPendingTypeChangeRefusesEveryOtherAndCannotBeUndone",
+      "ac_ids": [
+        "AC-S1-F04-009-07"
+      ],
+      "br_ids": [
+        "BR-RM-54"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-009-17",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/ScheduledChangeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.ScheduledChangeApiIT",
+      "method": "aPendingTypeChangeRefusesEveryOtherAndCannotBeUndone",
+      "ac_ids": [
+        "AC-S2-F15-004-05"
+      ],
+      "br_ids": [
+        "BR-RM-54"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-009-18",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/ScheduledChangeApiIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.ScheduledChangeApiIT",
+      "method": "anotherChangeIsPossibleOnceTheScheduledOneIsInForce",
+      "ac_ids": [
+        "AC-S1-F04-009-07"
+      ],
+      "br_ids": [
+        "BR-RT-17",
+        "BR-RM-54"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-009-19",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/HousingAuthorizationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.HousingAuthorizationIT",
+      "method": "rentSchedulingIsHousingManagerOnly",
+      "ac_ids": [
+        "AC-S1-F04-009-01"
+      ],
+      "br_ids": [
+        "BR-RT-01"
+      ]
+    },
+    {
+      "id": "TC-S1-F04-009-20",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/housing/api/HousingAuthorizationIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.housing.api.HousingAuthorizationIT",
+      "method": "roomTypeSchedulingIsHousingManagerOnly",
+      "ac_ids": [
+        "AC-S1-F04-009-02"
+      ],
+      "br_ids": [
+        "BR-RM-42"
+      ]
     }
   ],
   "db_links": [

@@ -19,7 +19,7 @@ description: "Task list for S1-F04: dormitory room and room-type catalog"
 - A test task is done only when the test has run and **failed for the right reason** before its implementation task.
 - Fixture-based tests (inserted `room_assignment` rows or future `room_type_association` rows) prove the Sprint 1 guard only (S4-3). Their method names end in `_fixture`.
 
-**Organization**: `[USn]` is the spec story: `[US1]` is US-S1-F04-001, …, `[US8]` is US-S1-F04-008. US-S1-F04-009 is `deferred` and has no task. Phases follow priority (P1: US1, US2, US6, US8; P2: US3, US4, US5, US7) and dependency order within a priority.
+**Organization**: `[USn]` is the spec story: `[US1]` is US-S1-F04-001, …, `[US8]` is US-S1-F04-008. US-S1-F04-009 was `deferred`; its tasks are the last phase. Phases follow priority (P1: US1, US2, US6, US8; P2: US3, US4, US5, US7) and dependency order within a priority.
 
 **Markers**:
 
@@ -454,6 +454,16 @@ then T041 → T042 → T043
 - **MVP (P1):** Setup, Foundational, US1, US2, US6, US8. A Housing Manager can set up buildings, types and rooms and operate room status. This is the Sprint 1 demo of WBS 1.08.
 - **Increment 2 (P2):** US3, US4, US5, US7. Each is independently testable and deployable.
 - **Without DEP-2:** run the entry gate, Setup, T020–T023, and every domain unit and web-slice test (`*Test`). Record the `[DB]` tasks as BLOCKED, never as skipped or passed.
+
+## Phase: US-S1-F04-009 Scheduled changes (approved 2026-12-31)
+
+- [x] T074 [US9] Contract `contracts/scheduled-changes.md`: routes, codes, order of checks, locks
+- [x] T075 [US9] Tests AC-S1-F04-009-01, 02, 04 to 07 in `ScheduledChangeApiIT`; role cases in `HousingAuthorizationIT`
+- [x] T076 [US9] `ScheduleDates`: first day of the next month, or of the month after the latest billed one
+- [x] T077 [US9] `RoomReservationProbe#peakReservations`, answered by accommodation with its allocation rules
+- [x] T078 [US9] Rent change: read, schedule, audit
+- [x] T079 [US9] Room-type change: read, schedule, audit
+- [x] T080 [US9] `PostedBalanceConsumersIT` schedules over HTTP instead of writing rows (AC-S2-F15-004-05)
 
 ## Notes
 

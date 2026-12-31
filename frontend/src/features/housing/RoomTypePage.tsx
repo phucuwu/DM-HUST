@@ -14,6 +14,7 @@ import { HOUSING_WRITER, paths } from '../auth/permissions'
 import { useCurrentUser } from '../auth/useAuth'
 import { reviseCapacity, setRoomTypeActive, useRoomType } from './api'
 import { RoomTypeForm } from './RoomTypesPage'
+import { RentChangePanel } from './ScheduledChanges'
 import { actionError, button, isWhole, primary, rent } from './helpers'
 import { BackLink, DetailState } from './shared'
 import { PageTitle } from '../../shared/ui/PageTitle'
@@ -55,7 +56,7 @@ function CapacityForm({ roomType, onDone }: { roomType: RoomType; onDone: (tone:
 
 type Action = 'deactivate' | 'reactivate' | null
 
-// AC-S1-F09-001-01, 001-02, 003-02 to 003-04.
+// AC-S1-F09-001-01, 001-02, 003-02 to 003-05.
 export function RoomTypePage() {
   const { roomTypeId = '' } = useParams()
   return <RoomTypeDetail key={roomTypeId} roomTypeId={roomTypeId} />
@@ -66,7 +67,7 @@ function RoomTypeDetail({ roomTypeId }: { roomTypeId: string }) {
   const queryClient = useQueryClient()
   const roomType = useRoomType(roomTypeId)
   const canWrite = user.roles.includes(HOUSING_WRITER)
-  const [mode, setMode] = useState<'view' | 'edit' | 'capacity'>('view')
+  const [mode, setMode] = useState<'view' | 'edit' | 'capacity' | 'rent'>('view')
   const [action, setAction] = useState<Action>(null)
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null)
@@ -128,6 +129,15 @@ function RoomTypeDetail({ roomTypeId }: { roomTypeId: string }) {
                     }}
                   />
                 )}
+                {mode === 'rent' && (
+                  <RentChangePanel
+                    roomType={t}
+                    onDone={(message) => {
+                      setMode('view')
+                      setNotice({ tone: 'success', text: message })
+                    }}
+                  />
+                )}
                 {canWrite && (
                   <div className="flex flex-wrap gap-2">
                     <button type="button" className={button} onClick={() => setMode(mode === 'edit' ? 'view' : 'edit')}>
@@ -135,6 +145,9 @@ function RoomTypeDetail({ roomTypeId }: { roomTypeId: string }) {
                     </button>
                     <button type="button" className={button} onClick={() => setMode(mode === 'capacity' ? 'view' : 'capacity')}>
                       {mode === 'capacity' ? pages.common.cancel : housing.reviseCapacity}
+                    </button>
+                    <button type="button" className={button} onClick={() => setMode(mode === 'rent' ? 'view' : 'rent')}>
+                      {mode === 'rent' ? pages.common.cancel : housing.schedule.rent}
                     </button>
                     {t.status === 'ACTIVE' ? (
                       <button type="button" className={`${button} text-danger`} onClick={() => setAction('deactivate')}>

@@ -34,7 +34,8 @@ No new business rule. Each story names the backend story it shows.
 **In**: lists and details of buildings, room types and rooms; Housing Manager create, edit and
 status actions on them; the occupancy dashboard.
 
-**Out**: rent scheduling and type reassignment (Sprint 2, AC-S1-F04-009-*), rent and capacity
+**Added 2026-12-31**: rent scheduling and type reassignment (003-05, 004-05; contract
+`specs/004-housing/contracts/scheduled-changes.md`). **Out**: rent and capacity
 history pages (S1-F05 history reads; later), a student's own room (Sprint 2), allocation, check-in
 and checkout (Sprint 2).
 
@@ -139,6 +140,11 @@ by a room cannot change capacity; a 200 with "No change" says nothing changed. (
 confirming, **Then** the action is sent; 409 `ROOM_TYPE_HAS_PENDING_REASSIGNMENT` is explained.
 (AC-S1-F04-005-01, 005-02, 005-03)
 
+##### AC-S1-F09-003-05 (positive · BR)
+
+**Given** an Active room type, **When** the Housing Manager opens "Đổi giá thuê", **Then** the page lists the past, current and scheduled rents and the date the server offers, with the latest billed month when it moved the date; a new whole positive rent is sent with that date only after a confirmation that names both rents, the date and that it cannot be edited or cancelled. While a change is pending, or the type is Inactive, no form is offered; a refusal is explained and the dates are read again.
+(AC-S1-F04-009-01, 009-04, 009-07; approved by Toàn, 2026-12-31)
+
 ### US-S1-F09-004 Manage rooms (P1)
 
 Shows US-S1-F04-006 to 008.
@@ -168,6 +174,11 @@ maintenance completion (AR-2). 409 `MAINTENANCE_COMPLETION_REQUIRED`, `ROOM_HAS_
 
 **Given** any room, **Then** no delete action exists; an Inactive room stays listed and readable.
 (AC-S1-F04-008-07)
+
+##### AC-S1-F09-004-05 (positive · BR)
+
+**Given** a room, **When** the Housing Manager opens "Đổi loại phòng", **Then** the page lists the past, current and scheduled types with their capacity, the date the server offers and the most beds reserved from that date; only other Active types can be chosen, a type with fewer beds than reserved is refused on the field, and the change is sent with that date only after a confirmation. While a change is pending no form is offered; a refusal is explained and the dates are read again. No other role sees the action.
+(AC-S1-F04-009-02, 009-05, 009-07; approved by Toàn, 2026-12-31)
 
 ### US-S1-F09-005 Occupancy dashboard (P1)
 

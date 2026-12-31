@@ -462,6 +462,9 @@ export const housingErrorText: Record<string, string> = {
   FLOOR_OUT_OF_RANGE: 'Tầng không có trong tòa.',
   REFERENCE_NOT_FOUND: 'Tòa hoặc loại phòng không còn tồn tại.',
   GENERATED_OBLIGATIONS_EXIST: 'Đã phát sinh nghĩa vụ thanh toán trong tháng bị ảnh hưởng nên chưa thay đổi được.',
+  RENT_CHANGE_PENDING: 'Loại phòng đã có giá mới chờ áp dụng nên chưa đặt thêm được.',
+  ROOM_TYPE_CHANGE_PENDING: 'Phòng đã có loại mới chờ áp dụng nên chưa đặt thêm được.',
+  EFFECTIVE_DATE_CHANGED: 'Ngày áp dụng vừa thay đổi. Hãy xem ngày mới rồi xác nhận lại.',
 }
 
 export const housing = {
@@ -514,6 +517,26 @@ export const housing = {
   generatedObligations: (months: readonly string[]) => {
     const month = (m: string) => `${m.slice(5, 7)}/${m.slice(0, 4)}`
     return `Đã phát sinh nghĩa vụ thanh toán cho tháng ${months.map(month).join(', ')}. Thay đổi chỉ có thể áp dụng từ sau tháng ${month(months[months.length - 1])}.`
+  },
+  schedule: {
+    rent: 'Đổi giá thuê',
+    type: 'Đổi loại phòng',
+    newRent: 'Giá thuê mới / tháng (đồng)',
+    newType: 'Loại phòng mới',
+    history: 'Các mốc áp dụng',
+    status: { PAST: 'Đã qua', CURRENT: 'Đang áp dụng', PENDING: 'Chờ áp dụng' },
+    startsOn: (date: string) => `Áp dụng từ ${date}.`,
+    billed: (month: string) => `Đã lập hóa đơn tới tháng ${month.slice(5, 7)}/${month.slice(0, 4)} nên thay đổi phải bắt đầu sau tháng đó.`,
+    final: 'Đã đặt thì không sửa và không hủy được.',
+    pending: 'Đang có một thay đổi chờ áp dụng. Chỉ đặt tiếp được khi thay đổi này đã có hiệu lực.',
+    reserved: (beds: number) => `Từ ngày đó phòng có nhiều nhất ${beds} người giữ chỗ cùng lúc.`,
+    beds: (beds: number) => `${beds} người`,
+    tooFewBeds: 'Số người đã giữ chỗ trong phòng nhiều hơn sức chứa của loại mới.',
+    submit: 'Đặt lịch',
+    confirmRent: 'Đặt lịch đổi giá thuê?',
+    confirmType: 'Đặt lịch đổi loại phòng?',
+    confirmDetail: (from: string, to: string, date: string) => `${from} → ${to}, áp dụng từ ${date}. Đã đặt thì không sửa và không hủy được.`,
+    done: 'Đã đặt lịch thay đổi.',
   },
   readOnlyRent: 'Sức chứa và giá thuê không sửa ở đây.',
   changeStatus: 'Đổi trạng thái',

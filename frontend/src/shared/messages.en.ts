@@ -438,6 +438,9 @@ export const en: Dictionary = {
     FLOOR_OUT_OF_RANGE: 'The building has no such floor.',
     REFERENCE_NOT_FOUND: 'The building or room type no longer exists.',
     GENERATED_OBLIGATIONS_EXIST: 'Payment obligations have already been generated for an affected month, so this cannot change yet.',
+    RENT_CHANGE_PENDING: 'The room type already has a new rent waiting to take effect, so no other can be scheduled.',
+    ROOM_TYPE_CHANGE_PENDING: 'The room already has a new type waiting to take effect, so no other can be scheduled.',
+    EFFECTIVE_DATE_CHANGED: 'The effective date has just changed. Check the new date and confirm again.',
   },
   housing: {
     nav: { buildings: 'Buildings', roomTypes: 'Room types', rooms: 'Rooms', occupancy: 'Occupancy', history: 'Room history' },
@@ -489,6 +492,26 @@ export const en: Dictionary = {
       const names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
       const month = (m: string) => `${names[Number(m.slice(5, 7)) - 1]} ${m.slice(0, 4)}`
       return `Payment obligations have already been generated for ${months.map(month).join(', ')}. The change can take effect only after ${month(months[months.length - 1])}.`
+    },
+    schedule: {
+      rent: 'Change rent',
+      type: 'Change room type',
+      newRent: 'New monthly rent (VND)',
+      newType: 'New room type',
+      history: 'Effective dates',
+      status: { PAST: 'Past', CURRENT: 'In effect', PENDING: 'Scheduled' },
+      startsOn: (date: string) => `Takes effect on ${date}.`,
+      billed: (month: string) => `Months up to ${month.slice(5, 7)}/${month.slice(0, 4)} are already billed, so the change must start after that month.`,
+      final: 'Once scheduled, it cannot be edited or cancelled.',
+      pending: 'A change is waiting to take effect. Another can be scheduled once it is in effect.',
+      reserved: (beds: number) => `From that date, at most ${beds} beds are reserved at the same time.`,
+      beds: (beds: number) => `${beds} people`,
+      tooFewBeds: 'More beds are reserved in this room than the new type has.',
+      submit: 'Schedule',
+      confirmRent: 'Schedule this rent change?',
+      confirmType: 'Schedule this room type change?',
+      confirmDetail: (from: string, to: string, date: string) => `${from} → ${to}, effective from ${date}. Once scheduled, it cannot be edited or cancelled.`,
+      done: 'Change scheduled.',
     },
     readOnlyRent: 'Capacity and rent are not edited here.',
     changeStatus: 'Change status',
