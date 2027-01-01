@@ -29,7 +29,8 @@ RUN git clone --depth 1 --branch v2.11.9 https://github.com/caddyserver/caddy.gi
     && go get github.com/klauspost/compress@v1.20.2 \
     && CGO_ENABLED=0 go build -o /usr/bin/caddy ./cmd/caddy
 
-FROM eclipse-temurin:21-jre
+# CI names this stage in no-cache-filters, so the upgrade below is never served from its cache.
+FROM eclipse-temurin:21-jre AS runtime
 LABEL org.opencontainers.image.source="https://github.com/phucuwu/DM-HUST"
 # Take Ubuntu security fixes the base image has not picked up yet (CI's Trivy gate fails on
 # fixable HIGH and CRITICAL CVEs, such as CVE-2026-136270 in glibc 2.43-2ubuntu2.7).

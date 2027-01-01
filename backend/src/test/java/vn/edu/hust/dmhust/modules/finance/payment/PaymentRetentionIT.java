@@ -53,7 +53,8 @@ import vn.edu.hust.dmhust.support.TestSessions;
 @AutoConfigureMockMvc
 @Import(MutableClockConfig.class)
 class PaymentRetentionIT {
-  private static final String URL = SharedPostgres.freshDatabase();
+  private static final String URL =
+      SharedPostgres.migratedDatabase("db/changelog/db.changelog-master.xml");
   private static final String CSRF = "retention-fixture";
   private static final Instant CREDITED_AT = Instant.parse("2027-02-03T00:00:00Z");
   private static final ZoneId BUSINESS_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");

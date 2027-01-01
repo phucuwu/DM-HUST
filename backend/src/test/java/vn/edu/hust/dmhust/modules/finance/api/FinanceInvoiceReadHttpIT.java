@@ -49,7 +49,8 @@ import vn.edu.hust.dmhust.support.*;
 @AutoConfigureMockMvc
 @Import(MutableClockConfig.class)
 class FinanceInvoiceReadHttpIT {
-  private static final String URL = SharedPostgres.freshDatabase(),
+  private static final String
+      URL = SharedPostgres.migratedDatabase("db/changelog/db.changelog-master.xml"),
       PATH = "/api/finance/invoices/",
       COLLECTION = "/api/finance/invoices";
   private static final LocalDate MONTH = LocalDate.of(2026, 12, 1);

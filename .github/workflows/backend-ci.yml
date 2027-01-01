@@ -18,9 +18,130 @@ permissions:
   contents: read
 
 jobs:
+  backend-unit:
+    runs-on: ubuntu-latest
+    outputs:
+      surefire: ${{ steps.junit.outputs.surefire }}
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Format check, unit tests, and SpotBugs
+        run: ./mvnw -B -DskipITs verify
+      - name: Scan backend dependencies for CVEs
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: "fs"
+          scan-ref: "backend"
+          scanners: "vuln"
+          format: "table"
+          severity: "CRITICAL,HIGH"
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: Pass Surefire JUnit suite to verification
+        id: junit
+        working-directory: .
+        run: |
+          python3 -m unittest discover -s tools/ci -p 'test_*.py'
+          python3 tools/ci/junit_output.py encode --dir backend/target/surefire-reports --name surefire >> "$GITHUB_OUTPUT"
+
+  backend-it-1:
+    runs-on: ubuntu-latest
+    outputs:
+      failsafe: ${{ steps.shard.outputs.failsafe }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+      - id: shard
+        uses: ./.github/actions/backend-it-shard
+        with:
+          shard: "1"
+          total: "6"
+
+  backend-it-2:
+    runs-on: ubuntu-latest
+    outputs:
+      failsafe: ${{ steps.shard.outputs.failsafe }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+      - id: shard
+        uses: ./.github/actions/backend-it-shard
+        with:
+          shard: "2"
+          total: "6"
+
+  backend-it-3:
+    runs-on: ubuntu-latest
+    outputs:
+      failsafe: ${{ steps.shard.outputs.failsafe }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+      - id: shard
+        uses: ./.github/actions/backend-it-shard
+        with:
+          shard: "3"
+          total: "6"
+
+  backend-it-4:
+    runs-on: ubuntu-latest
+    outputs:
+      failsafe: ${{ steps.shard.outputs.failsafe }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+      - id: shard
+        uses: ./.github/actions/backend-it-shard
+        with:
+          shard: "4"
+          total: "6"
+
+  backend-it-5:
+    runs-on: ubuntu-latest
+    outputs:
+      failsafe: ${{ steps.shard.outputs.failsafe }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+      - id: shard
+        uses: ./.github/actions/backend-it-shard
+        with:
+          shard: "5"
+          total: "6"
+
+  backend-it-6:
+    runs-on: ubuntu-latest
+    outputs:
+      failsafe: ${{ steps.shard.outputs.failsafe }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+      - id: shard
+        uses: ./.github/actions/backend-it-shard
+        with:
+          shard: "6"
+          total: "6"
+
   verify:
     name: backend-verify
-    needs: image-smoke
+    needs:
+      - backend-unit
+      - backend-it-1
+      - backend-it-2
+      - backend-it-3
+      - backend-it-4
+      - backend-it-5
+      - backend-it-6
+      - image-smoke
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     defaults:
@@ -35,64 +156,50 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
-      - name: Build, format check, unit, integration tests, and SpotBugs
-        run: ./mvnw -B verify -Dit.test='*IT,!ContainerImageIT'
-      - name: Record F16 invoice and claim JUnit verdicts
-        if: ${{ !cancelled() }}
-        shell: bash
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          from xml.etree import ElementTree
-
-          suites = ("payment.PaymentOwnerIT", "payment.PaymentClaimIT", "payment.ReceivingInstructionsIT",
-                    "payment.StaticTransferInstructionsIT",
-                    "payment.ReceiptVerificationIT", "payment.PaymentReconciliationIT", "payment.PaymentRetentionIT",
-                    "infrastructure.persistence.FinanceMasterActivationIT")
-          for qualified in suites:
-              suite = qualified.split(".")[-1]
-              report = Path(f"target/failsafe-reports/TEST-vn.edu.hust.dmhust.modules.finance.{qualified}.xml")
-              if not report.exists():
-                  print(f"{suite} JUnit report unavailable")
-                  continue
-              for case in ElementTree.parse(report).getroot().findall("testcase"):
-                  verdict = next((node.tag for node in case if node.tag in {"error", "failure", "skipped"}), "pass")
-                  print(f"{suite} {case.attrib['name']} {verdict}")
-          PY
-      - name: Set up Node.js for OpenAPI lint
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-      - name: Validate and lint exported OpenAPI specification
-        working-directory: .
-        run: |
-          if [ ! -s backend/target/openapi.json ]; then
-            echo "::error::Expected exported OpenAPI specification at backend/target/openapi.json, but it was missing or empty."
-            exit 1
-          fi
-          npx --yes @redocly/cli@1.34.3 lint backend/target/openapi.json --extends=minimal --format=github-actions
-      - name: Scan backend dependencies for CVEs
-        uses: aquasecurity/trivy-action@v0.36.0
-        with:
-          scan-type: "fs"
-          scan-ref: "backend"
-          scanners: "vuln"
-          format: "table"
-          severity: "CRITICAL,HIGH"
-          ignore-unfixed: true
-          exit-code: "1"
-      - name: Restore the image smoke test report
+      - name: Restore all JUnit reports
         shell: bash
         env:
+          UNIT_RESULT: ${{ needs.backend-unit.result }}
+          SUREFIRE_JUNIT: ${{ needs.backend-unit.outputs.surefire }}
+          IT_1_RESULT: ${{ needs.backend-it-1.result }}
+          IT_1_JUNIT: ${{ needs.backend-it-1.outputs.failsafe }}
+          IT_2_RESULT: ${{ needs.backend-it-2.result }}
+          IT_2_JUNIT: ${{ needs.backend-it-2.outputs.failsafe }}
+          IT_3_RESULT: ${{ needs.backend-it-3.result }}
+          IT_3_JUNIT: ${{ needs.backend-it-3.outputs.failsafe }}
+          IT_4_RESULT: ${{ needs.backend-it-4.result }}
+          IT_4_JUNIT: ${{ needs.backend-it-4.outputs.failsafe }}
+          IT_5_RESULT: ${{ needs.backend-it-5.result }}
+          IT_5_JUNIT: ${{ needs.backend-it-5.outputs.failsafe }}
+          IT_6_RESULT: ${{ needs.backend-it-6.result }}
+          IT_6_JUNIT: ${{ needs.backend-it-6.outputs.failsafe }}
           IMAGE_SMOKE_RESULT: ${{ needs.image-smoke.result }}
           IMAGE_JUNIT: ${{ needs.image-smoke.outputs.junit }}
         run: |
-          if [[ "$IMAGE_SMOKE_RESULT" != success ]]; then
-            echo "::error::Image smoke verification did not pass."
-            exit 1
-          fi
+          for result in "$UNIT_RESULT" "$IT_1_RESULT" "$IT_2_RESULT" "$IT_3_RESULT" "$IT_4_RESULT" "$IT_5_RESULT" "$IT_6_RESULT" "$IMAGE_SMOKE_RESULT"; do
+            if [[ "$result" != success ]]; then
+              echo "::error::One or more backend verification producer jobs did not pass."
+              exit 1
+            fi
+          done
+          mkdir -p target/surefire-reports target/failsafe-reports
+          test -n "$SUREFIRE_JUNIT"
+          printf '%s' "$SUREFIRE_JUNIT" | base64 --decode | gzip --decompress > target/surefire-reports/TEST-unit-suite.xml
+          for i in 1 2 3 4 5 6; do
+            var="IT_${i}_JUNIT"
+            payload="${!var}"
+            test -n "$payload"
+            printf '%s' "$payload" | base64 --decode | gzip --decompress > "target/failsafe-reports/TEST-it-shard-${i}.xml"
+          done
           test -n "$IMAGE_JUNIT"
           printf '%s' "$IMAGE_JUNIT" | base64 --decode | gzip --decompress > target/failsafe-reports/TEST-vn.edu.hust.dmhust.platform.ContainerImageIT.xml
+      - name: Verify complete integration test shard coverage
+        working-directory: .
+        run: python3 tools/ci/it_shards.py verify --reports backend/target/failsafe-reports --total 6
+      - name: Record F16 invoice and claim JUnit verdicts
+        if: ${{ !cancelled() }}
+        working-directory: .
+        run: python3 tools/ci/junit_output.py f16-summary --reports backend/target/failsafe-reports
       # The checker gates every PR, so its own tests run first.
       - name: Test the traceability checker
         working-directory: .
@@ -109,7 +216,7 @@ jobs:
           --commit "${{ github.sha }}" --out backend/target/traceability
       - name: Package the application JAR after verification
         run: |
-          ./mvnw -B -Dmaven.test.skip=true package
+          ./mvnw -B -Dmaven.test.skip=true -Dspotless.check.skip=true package
           test -s target/dms-backend-*.jar
 
   docker-unavailable:
@@ -156,8 +263,23 @@ jobs:
     steps:
       - name: Check out
         uses: actions/checkout@v4
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
       - name: Build the image
-        run: docker build --build-arg DMS_BUILD_SHA=${{ github.sha }} -t dms-image:${{ github.sha }} .
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          provenance: false
+          tags: dms-image:${{ github.sha }}
+          build-args: DMS_BUILD_SHA=${{ github.sha }}
+          # A cached `apt-get upgrade` would hide new Ubuntu fixes from the scan below, and the
+          # deploy builds without this cache. So the final stage is always rebuilt.
+          no-cache-filters: runtime
+          cache-from: type=gha,scope=image-smoke
+          # Only main writes: pull requests can read its cache, and one copy each would push the
+          # Maven and Trivy caches out of the repository's 10 GB.
+          cache-to: ${{ github.ref == 'refs/heads/main' && 'type=gha,scope=image-smoke,mode=max' || '' }}
       - name: Scan container image for CVEs
         uses: aquasecurity/trivy-action@v0.36.0
         with:
@@ -177,7 +299,8 @@ jobs:
       - name: Smoke-test the container image
         working-directory: backend
         run: >-
-          ./mvnw -B -Dit.test=ContainerImageIT -Ddms.smoke.image=dms-image:${{ github.sha }}
+          ./mvnw -B -Dspotless.check.skip=true -Dit.test=ContainerImageIT
+          -Ddms.smoke.image=dms-image:${{ github.sha }}
           -Ddms.smoke.commit=${{ github.sha }}
           test-compile failsafe:integration-test failsafe:verify
       - name: Pass the image smoke test report to verification

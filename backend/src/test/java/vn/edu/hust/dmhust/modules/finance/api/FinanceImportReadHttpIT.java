@@ -33,7 +33,8 @@ import vn.edu.hust.dmhust.support.*;
 @ActiveProfiles("test")
 @AutoConfigureMockMvc
 class FinanceImportReadHttpIT {
-  private static final String URL = SharedPostgres.freshDatabase(),
+  private static final String
+      URL = SharedPostgres.migratedDatabase("db/changelog/db.changelog-master.xml"),
       PATH = "/api/finance/meter-imports/";
 
   @DynamicPropertySource

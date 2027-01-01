@@ -31,7 +31,8 @@ import vn.edu.hust.dmhust.support.*;
 @ActiveProfiles("test")
 @AutoConfigureMockMvc
 class FinanceBalanceReferenceHttpIT {
-  private static final String URL = SharedPostgres.freshDatabase(),
+  private static final String
+      URL = SharedPostgres.migratedDatabase("db/changelog/db.changelog-master.xml"),
       PATH = "/api/finance/balance-references";
   private static final String AT = "2026-12-01T00:00:00Z";
 

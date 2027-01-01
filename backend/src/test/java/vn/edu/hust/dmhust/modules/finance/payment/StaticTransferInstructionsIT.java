@@ -70,7 +70,8 @@ import vn.edu.hust.dmhust.support.TestSessions;
 @Import(MutableClockConfig.class)
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class StaticTransferInstructionsIT {
-  private static final String URL = SharedPostgres.freshDatabase();
+  private static final String URL =
+      SharedPostgres.migratedDatabase("db/changelog/db.changelog-master.xml");
   private static final String INVOICES = "/api/me/invoices";
   private static final String RECEIVING = "/api/finance/receiving-instructions";
 

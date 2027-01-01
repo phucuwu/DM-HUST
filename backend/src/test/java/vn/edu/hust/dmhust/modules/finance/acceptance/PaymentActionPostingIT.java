@@ -44,7 +44,8 @@ import vn.edu.hust.dmhust.support.*;
 @ActiveProfiles("test")
 @Import(MutableClockConfig.class)
 class PaymentActionPostingIT {
-  private static final String URL = SharedPostgres.freshDatabase();
+  private static final String URL =
+      SharedPostgres.migratedDatabase("db/changelog/db.changelog-master.xml");
   private static final LocalDate DECEMBER = LocalDate.of(2026, 12, 1);
 
   @DynamicPropertySource

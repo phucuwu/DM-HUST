@@ -38,7 +38,8 @@ import vn.edu.hust.dmhust.support.*;
 @AutoConfigureMockMvc
 @Import(MutableClockConfig.class)
 class FinanceTariffCreateHttpIT {
-  private static final String URL = SharedPostgres.freshDatabase(),
+  private static final String
+      URL = SharedPostgres.migratedDatabase("db/changelog/db.changelog-master.xml"),
       PATH = "/api/finance/utility-tariffs";
   private static final Instant AT = Instant.parse("2027-01-14T00:00:00Z"),
       BEGIN = Instant.parse("2027-01-01T00:00:00Z");

@@ -72,7 +72,8 @@ import vn.edu.hust.dmhust.support.TestSessions;
 class PaymentOpenApiIT {
 
   static final String TRUSTED = "https://trusted.example.test";
-  private static final String URL = SharedPostgres.freshDatabase();
+  private static final String URL =
+      SharedPostgres.migratedDatabase("db/changelog/db.changelog-master.xml");
   private static final String CSRF = "f16-contract-csrf";
   private static final String EXCEPTIONS = "/api/finance/receipt-exceptions";
   private static final Instant NOW = Instant.parse("2027-01-10T03:00:00Z");

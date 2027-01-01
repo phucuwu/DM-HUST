@@ -34,7 +34,8 @@ import vn.edu.hust.dmhust.support.SharedPostgres;
 @ActiveProfiles("test")
 class ErdV3ConformanceIT {
 
-  private static final String URL = SharedPostgres.freshDatabase();
+  private static final String URL =
+      SharedPostgres.migratedDatabase("db/changelog/db.changelog-master.xml");
 
   @DynamicPropertySource
   static void database(DynamicPropertyRegistry r) {

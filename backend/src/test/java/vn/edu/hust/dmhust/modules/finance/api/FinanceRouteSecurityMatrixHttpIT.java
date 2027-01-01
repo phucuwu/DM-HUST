@@ -48,7 +48,8 @@ import vn.edu.hust.dmhust.support.*;
 @ActiveProfiles("test")
 @AutoConfigureMockMvc
 class FinanceRouteSecurityMatrixHttpIT {
-  private static final String URL = SharedPostgres.freshDatabase();
+  private static final String URL =
+      SharedPostgres.migratedDatabase("db/changelog/db.changelog-master.xml");
   private static final String BAD = "not-a-uuid";
   private static final String CSRF = "f15-matrix-csrf-token";
   private static final String BAD_QUERY = "?page=-1&size=0&sort=private&asOf=bad";

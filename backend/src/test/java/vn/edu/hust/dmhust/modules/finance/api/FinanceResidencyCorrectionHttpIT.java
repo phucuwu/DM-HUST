@@ -59,7 +59,8 @@ class FinanceResidencyCorrectionHttpIT extends ResidencyIT {
    * Its own database: a correction recalculates every open preview of the month, so previews left
    * by other tests on the shared one would refuse it.
    */
-  private static final String URL = SharedPostgres.freshDatabase();
+  private static final String URL =
+      SharedPostgres.migratedDatabase("db/changelog/test-fixtures.xml");
 
   @DynamicPropertySource
   static void ownDatabase(DynamicPropertyRegistry registry) {

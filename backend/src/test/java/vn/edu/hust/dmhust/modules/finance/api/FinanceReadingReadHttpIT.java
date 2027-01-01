@@ -35,7 +35,9 @@ import vn.edu.hust.dmhust.support.*;
 @ActiveProfiles("test")
 @AutoConfigureMockMvc
 class FinanceReadingReadHttpIT {
-  private static final String URL = SharedPostgres.freshDatabase(), PATH = "/api/finance/readings";
+  private static final String
+      URL = SharedPostgres.migratedDatabase("db/changelog/db.changelog-master.xml"),
+      PATH = "/api/finance/readings";
   private static final Instant AT = Instant.parse("2026-12-01T00:00:00Z");
 
   @DynamicPropertySource

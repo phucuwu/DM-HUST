@@ -58,7 +58,8 @@ import vn.edu.hust.dmhust.support.*;
 @AutoConfigureMockMvc
 @Import({MutableClockConfig.class, FinanceCorrectionWritesHttpIT.StubbedUtilityAdmission.class})
 class FinanceCorrectionWritesHttpIT {
-  private static final String URL = SharedPostgres.freshDatabase();
+  private static final String URL =
+      SharedPostgres.migratedDatabase("db/changelog/db.changelog-master.xml");
   private static final ZoneId VIETNAM = ZoneId.of("Asia/Ho_Chi_Minh");
 
   /** One clock for every test: months are in the past, the clock only moves forward. */

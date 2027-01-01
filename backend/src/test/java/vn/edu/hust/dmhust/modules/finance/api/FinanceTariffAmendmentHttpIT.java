@@ -39,7 +39,8 @@ import vn.edu.hust.dmhust.support.*;
 @AutoConfigureMockMvc
 @Import(MutableClockConfig.class)
 class FinanceTariffAmendmentHttpIT {
-  private static final String URL = SharedPostgres.freshDatabase(),
+  private static final String
+      URL = SharedPostgres.migratedDatabase("db/changelog/db.changelog-master.xml"),
       PATH = "/api/finance/utility-tariffs/";
   private static final Instant AT = Instant.parse("2027-01-31T16:59:59Z");
   private static final LocalDate MONTH = LocalDate.of(2027, 2, 1);

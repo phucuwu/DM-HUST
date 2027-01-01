@@ -55,27 +55,28 @@ final class FinanceSchemaFixtureSupport {
 
   private FinanceSchemaFixtureSupport() {}
 
-  /** A fresh database migrated by the production master, which includes Finance. */
+  /** A fresh isolated database migrated by the production master, cloned from a cached template. */
   static String database() throws Exception {
-    String url = SharedPostgres.freshDatabase();
-    migrate(url, MASTER);
-    return url;
+    return SharedPostgres.migratedDatabase(MASTER);
   }
 
   /**
-   * A fresh database in an older state: the pre-Finance production master, then the Finance
-   * changesets before {@code firstMissing}. The caller applies {@code firstMissing} as the upgrade.
+   * A fresh isolated database in an older state: the pre-Finance production master, then the
+   * Finance changesets before {@code firstMissing}, cloned from a cached template. The caller
+   * applies {@code firstMissing} as the upgrade.
    */
   static String upgradeFrom(String firstMissing) throws Exception {
     if (!FILES.contains(firstMissing))
       throw new IllegalArgumentException("Not a Finance changelog: " + firstMissing);
-    String url = SharedPostgres.freshDatabase();
-    migrate(url, PRE_FINANCE_MASTER);
-    for (String name : FILES) {
-      if (name.equals(firstMissing)) break;
-      migrate(url, "db/changelog/finance/" + name);
-    }
-    return url;
+    return SharedPostgres.templateDatabase(
+        "finance-upgrade:" + firstMissing,
+        url -> {
+          migrate(url, PRE_FINANCE_MASTER);
+          for (String name : FILES) {
+            if (name.equals(firstMissing)) break;
+            migrate(url, "db/changelog/finance/" + name);
+          }
+        });
   }
 
   static void migrate(String url, String path) throws Exception {

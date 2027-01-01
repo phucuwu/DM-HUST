@@ -64,7 +64,8 @@ import vn.edu.hust.dmhust.support.SharedPostgres;
 
 /** Real F16 claims and receipts, F15 ledger, and C-09 residency facts behind the C-10 offer. */
 class PaymentReconciliationIT extends ResidencyIT {
-  private static final String URL = SharedPostgres.freshDatabase();
+  private static final String URL =
+      SharedPostgres.migratedDatabase("db/changelog/test-fixtures.xml");
   private static final ZoneId VIETNAM = ZoneId.of("Asia/Ho_Chi_Minh");
   private static final LocalDate JANUARY = LocalDate.of(2027, 1, 1);
   private static final LocalDate MARCH = LocalDate.of(2027, 3, 1);

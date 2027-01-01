@@ -46,7 +46,8 @@ import vn.edu.hust.dmhust.support.TestSessions;
 @AutoConfigureMockMvc
 @Import(MutableClockConfig.class)
 class ReceivingInstructionsIT {
-  private static final String URL = SharedPostgres.freshDatabase();
+  private static final String URL =
+      SharedPostgres.migratedDatabase("db/changelog/db.changelog-master.xml");
   private static final String PATH = "/api/finance/receiving-instructions";
   private static final String CSRF = "f16-rotation-csrf";
   private static final Instant START = Instant.parse("2026-12-30T08:00:00Z");
