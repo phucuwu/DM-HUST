@@ -4,7 +4,7 @@ import { text } from '../../shared/messages'
 import { StatusBadge } from '../../shared/ui/fields'
 import { Link } from 'react-router'
 import { paths } from '../auth/permissions'
-import { useOccupancy } from './api'
+import { useOccupancyReport } from '../housing/api'
 import { IconTile } from '../../shared/ui/IconTile'
 
 const MEASURES: (keyof OccupancyMeasures)[] = ['totalBeds', 'reserved', 'physical', 'freeCapacity']
@@ -14,7 +14,7 @@ const show = (value: number | null) => (value === null ? '—' : String(value))
 // Building totals from readOccupancy for Accommodation Staff (AC-S1-F06-004-08).
 // The backend limits the buildings to the caller's assignments.
 export function OccupancyBlock() {
-  const occupancy = useOccupancy()
+  const occupancy = useOccupancyReport()
 
   return (
     <section className="rounded-xl border border-cat-2/15 bg-surface bg-linear-to-b from-cat-2/8 to-transparent to-40% p-5 sm:col-span-2">
