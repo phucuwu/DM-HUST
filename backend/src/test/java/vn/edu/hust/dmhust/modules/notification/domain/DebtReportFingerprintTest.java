@@ -85,6 +85,34 @@ class DebtReportFingerprintTest {
         .doesNotHaveDuplicates();
   }
 
+  @Test
+  @Tag("AC-S2-F17-007-02")
+  void theFingerprintOfAViewedReportStaysTheSameAcrossVersions() {
+    DebtReportLine incomplete =
+        new DebtReportLine(
+            STUDENT,
+            "INV-2",
+            INVOICE,
+            YearMonth.of(2026, 11),
+            LocalDate.of(2026, 11, 15),
+            BigInteger.TEN,
+            null,
+            null,
+            null,
+            null,
+            null);
+
+    assertThat(
+            DebtReportFingerprint.of(
+                REFERENCE,
+                FILTERS,
+                "v1",
+                List.of(line(650_000), incomplete),
+                List.of("b|8:20260001|Nguy\u1ec5n V\u0103n \u00c1"),
+                List.of("INVOICE|INV-2|INCOMPLETE|[MISSING]")))
+        .isEqualTo("f1379a557154ebf5b8fd0a0176f1db326e49e6a6f0a471ac3e14f92cc4582068");
+  }
+
   private static DebtReportLine line(long outstanding) {
     long receipts = 1_050_000 - outstanding;
     return new DebtReportLine(

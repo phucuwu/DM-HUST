@@ -33,7 +33,8 @@ public final class DebtReportFingerprint {
       List<DebtReportLine> lines,
       List<String> students,
       List<String> flags) {
-    StringBuilder text = new StringBuilder(256 + lines.size() * 160);
+    // Hashed field by field: the whole text of a long report would exist three times in memory.
+    MessageDigest text = sha256();
     field(text, "reference", Objects.requireNonNull(reference).toString());
     field(text, "filters", Objects.requireNonNull(filters));
     field(text, "source", Objects.requireNonNull(sourceRevision));
@@ -61,18 +62,20 @@ public final class DebtReportFingerprint {
     for (String flag : flags) {
       field(text, "flag", flag);
     }
+    return HexFormat.of().formatHex(text.digest());
+  }
+
+  private static MessageDigest sha256() {
     try {
-      byte[] digest =
-          MessageDigest.getInstance("SHA-256")
-              .digest(text.toString().getBytes(StandardCharsets.UTF_8));
-      return HexFormat.of().formatHex(digest);
+      return MessageDigest.getInstance("SHA-256");
     } catch (NoSuchAlgorithmException e) {
       throw new IllegalStateException("SHA-256 is required by every Java platform", e);
     }
   }
 
   // Length-prefixed, so no value can imitate a field boundary.
-  private static void field(StringBuilder text, String name, String value) {
-    text.append(name).append(':').append(value.length()).append(':').append(value).append('\n');
+  private static void field(MessageDigest text, String name, String value) {
+    text.update(
+        (name + ':' + value.length() + ':' + value + '\n').getBytes(StandardCharsets.UTF_8));
   }
 }

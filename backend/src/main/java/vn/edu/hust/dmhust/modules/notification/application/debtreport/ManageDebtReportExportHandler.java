@@ -123,7 +123,7 @@ public class ManageDebtReportExportHandler {
     });
   }
 
-  private static String csv(DebtReport report) {
+  private static byte[] csv(DebtReport report) {
     String reference = report.reference().toString();
     return CsvWriter.write(
         HEADER,

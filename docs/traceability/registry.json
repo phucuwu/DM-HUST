@@ -41840,6 +41840,16 @@
       "br_ids": []
     },
     {
+      "id": "CODE-S2-F17-950",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/debtreport/DebtReportReading.java",
+      "symbol": "DebtReportReading#read",
+      "ac_ids": [
+        "AC-S2-F17-006-05",
+        "AC-S2-F17-006-06"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "CODE-S2-F17-027",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/notification/application/notice/ManageNoticeHandler.java",
       "symbol": "ManageNoticeHandler#fromFinance",
@@ -58934,6 +58944,89 @@
       "br_ids": []
     },
     {
+      "id": "TC-S2-F17-006-902",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/debtreport/ReadDebtReportHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.debtreport.ReadDebtReportHandlerTest",
+      "method": "rowsAfterTheFirstPageAreReadMonthByMonthAndReconcileWithItsTotals",
+      "ac_ids": [
+        "AC-S2-F17-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-006-903",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/debtreport/ReadDebtReportHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.debtreport.ReadDebtReportHandlerTest",
+      "method": "aRowMissingFromALaterPageLeavesTheReportUnreconciled",
+      "ac_ids": [
+        "AC-S2-F17-006-05",
+        "AC-S2-F17-006-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-006-904",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/debtreport/ReadDebtReportHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.debtreport.ReadDebtReportHandlerTest",
+      "method": "damageThatArrivesAfterTheFirstPageMakesTheReportIncomplete",
+      "ac_ids": [
+        "AC-S2-F17-006-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-006-905",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/debtreport/ReadDebtReportHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.debtreport.ReadDebtReportHandlerTest",
+      "method": "anIncompleteInvoiceOnALaterPageIsReadAndFlagged",
+      "ac_ids": [
+        "AC-S2-F17-006-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-006-951",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/debtreport/ReadDebtReportHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.debtreport.ReadDebtReportHandlerTest",
+      "method": "anIncompleteInvoiceFoundUnderTwoStatusesIsOneRowInReportOrder",
+      "ac_ids": [
+        "AC-S2-F17-006-06"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-006-952",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/debtreport/ReadDebtReportHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.debtreport.ReadDebtReportHandlerTest",
+      "method": "rowsAfterMoreThanAYearWithoutInvoicesAreStillRead",
+      "ac_ids": [
+        "AC-S2-F17-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-006-953",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/debtreport/ReadDebtReportHandlerTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.debtreport.ReadDebtReportHandlerTest",
+      "method": "aLongReportOfOneMonthReadsOnlyThatMonth",
+      "ac_ids": [
+        "AC-S2-F17-006-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-006-954",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/application/debtreport/DebtReportPagingIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.application.debtreport.DebtReportPagingIT",
+      "method": "aReportReadInSmallPagesEqualsTheReportReadAsOnePage",
+      "ac_ids": [
+        "AC-S2-F17-006-02",
+        "AC-S2-F17-006-05",
+        "AC-S2-F17-006-06"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "TC-S2-F17-007-01",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/api/DebtReportExportIT.java",
       "class_name": "vn.edu.hust.dmhust.modules.notification.api.DebtReportExportIT",
@@ -59018,6 +59111,16 @@
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/domain/DebtReportFingerprintTest.java",
       "class_name": "vn.edu.hust.dmhust.modules.notification.domain.DebtReportFingerprintTest",
       "method": "aChangeOfReferenceFilterSourceRowOrFlagChangesIt",
+      "ac_ids": [
+        "AC-S2-F17-007-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F17-007-950",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/notification/domain/DebtReportFingerprintTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.notification.domain.DebtReportFingerprintTest",
+      "method": "theFingerprintOfAViewedReportStaysTheSameAcrossVersions",
       "ac_ids": [
         "AC-S2-F17-007-02"
       ],
