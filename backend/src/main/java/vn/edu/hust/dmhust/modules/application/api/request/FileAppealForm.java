@@ -3,8 +3,6 @@ package vn.edu.hust.dmhust.modules.application.api.request;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
-import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.util.List;
 import org.springframework.web.multipart.MultipartFile;
 import vn.edu.hust.dmhust.modules.application.domain.AppealFile;
@@ -18,17 +16,9 @@ public record FileAppealForm(
     files = files == null ? List.of() : List.copyOf(files);
   }
 
-  /** The bytes of each file; the count is checked before any is read. */
-  public List<byte[]> contents() {
+  /** Where to read each file from; the count is checked before any is read. */
+  public List<AppealFile.Source> contents() {
     AppealFile.requireCount(files.size());
-    return files.stream().map(FileAppealForm::bytes).toList();
-  }
-
-  private static byte[] bytes(MultipartFile file) {
-    try {
-      return file.getBytes();
-    } catch (IOException e) {
-      throw new UncheckedIOException(e);
-    }
+    return files.stream().<AppealFile.Source>map(file -> file::getInputStream).toList();
   }
 }

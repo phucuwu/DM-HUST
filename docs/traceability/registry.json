@@ -44352,6 +44352,15 @@
       "br_ids": []
     },
     {
+      "id": "CODE-S2-F13-115",
+      "path": "backend/src/main/java/vn/edu/hust/dmhust/modules/application/infrastructure/persistence/adapter/AppealFileWriter.java",
+      "symbol": "AppealFileWriter#store",
+      "ac_ids": [
+        "AC-S2-F13-008-02"
+      ],
+      "br_ids": []
+    },
+    {
       "id": "CODE-S2-F12-085",
       "path": "backend/src/main/java/vn/edu/hust/dmhust/platform/mail/SmtpMailPort.java",
       "symbol": "SmtpMailPort#SmtpMailPort",
@@ -62609,6 +62618,56 @@
       "ac_ids": [
         "AC-S2-F13-008-02",
         "AC-S2-F13-009-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-008-29",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/AppealAttachmentIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.AppealAttachmentIT",
+      "method": "filesAreStoredByteForByteWithoutBeingHeldInMemory",
+      "ac_ids": [
+        "AC-S2-F13-008-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-008-30",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/api/AppealAttachmentIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.api.AppealAttachmentIT",
+      "method": "aFileThatChangesOrBreaksWhileItIsStoredRollsTheAppealBack",
+      "ac_ids": [
+        "AC-S2-F13-008-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-008-31",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/domain/AppealFileTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.domain.AppealFileTest",
+      "method": "aFileIsDescribedByItsLeadingBytesItsSizeAndItsHash",
+      "ac_ids": [
+        "AC-S2-F13-008-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-008-32",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/domain/AppealFileTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.domain.AppealFileTest",
+      "method": "theFirstBadFileDecidesTheErrorAndSizeComesBeforeType",
+      "ac_ids": [
+        "AC-S2-F13-008-02"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S2-F13-008-33",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/application/domain/AppealFileTest.java",
+      "class_name": "vn.edu.hust.dmhust.modules.application.domain.AppealFileTest",
+      "method": "everyOpenedFileIsClosedAlsoWhenItIsRefusedOrCannotBeRead",
+      "ac_ids": [
+        "AC-S2-F13-008-02"
       ],
       "br_ids": []
     },

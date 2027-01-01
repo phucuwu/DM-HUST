@@ -87,7 +87,8 @@ public class ManageAppealHandler {
    */
   // TRACE: US-S2-F13-008 AC-S2-F13-008-01 AC-S2-F13-008-02 AC-S2-F13-008-03
   // TRACE: US-S2-F13-009 AC-S2-F13-009-02 AC-S2-F13-009-03
-  public OwnApplicationRow file(UUID applicationId, String reason, List<byte[]> contents) {
+  public OwnApplicationRow file(
+      UUID applicationId, String reason, List<AppealFile.Source> contents) {
     UUID student = actor.requireStudent();
     applications
         .owner(applicationId)
