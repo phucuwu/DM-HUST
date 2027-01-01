@@ -217,7 +217,8 @@ public class AccountWriteRepositoryAdapter implements AccountWriteRepository {
   @Override
   public void recordSuccessfulSignIn(UUID accountId) {
     jdbc.update(
-        "UPDATE user_account SET failed_login_count = 0, locked_until = NULL WHERE id = :id",
+        "UPDATE user_account SET failed_login_count = 0, locked_until = NULL WHERE id = :id"
+            + " AND (failed_login_count <> 0 OR locked_until IS NOT NULL)",
         Map.of("id", accountId));
   }
 

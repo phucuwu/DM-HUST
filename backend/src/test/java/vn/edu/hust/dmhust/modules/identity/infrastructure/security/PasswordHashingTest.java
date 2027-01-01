@@ -56,4 +56,32 @@ class PasswordHashingTest {
         .isInstanceOf(IllegalStateException.class)
         .hasMessageContaining("19456");
   }
+
+  @Test
+  void aSmallHeapRunsOneHashAtATimeHoweverManyProcessorsItShows() {
+    assertThat(slots(8, 256)).as("512 MB container at 50%").isEqualTo(1);
+    assertThat(slots(8, 358)).as("512 MB container at 70%").isEqualTo(1);
+    assertThat(slots(1, 256)).isEqualTo(1);
+    assertThat(slots(64, 16)).as("never zero").isEqualTo(1);
+  }
+
+  @Test
+  void aHeapWithRoomRunsOneHashPerProcessor() {
+    assertThat(slots(2, 1_280)).as("2.5 GB container at 50%").isEqualTo(2);
+    assertThat(slots(12, 4_096)).as("development machine with 16 GB").isEqualTo(12);
+    assertThat(slots(8, Long.MAX_VALUE >> 20)).as("no heap limit").isEqualTo(8);
+  }
+
+  @Test
+  void strongerHashesTakeMoreOfTheHeapSoFewerRunAtOnce() {
+    int minimum = PasswordHasher.MIN_MEMORY_KIB;
+    long heap = 1_024L << 20;
+    assertThat(PasswordHashingConfig.defaultSlots(8, heap, 2 * minimum))
+        .isEqualTo(PasswordHashingConfig.defaultSlots(8, heap, minimum) / 2);
+  }
+
+  private static int slots(int processors, long heapMib) {
+    return PasswordHashingConfig.defaultSlots(
+        processors, heapMib << 20, PasswordHasher.MIN_MEMORY_KIB);
+  }
 }
