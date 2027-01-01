@@ -65,7 +65,7 @@ class ItShardsTest(unittest.TestCase):
             )
             self.assertEqual(verify_reports(test_root, reports, 2), ["example.BetaIT"])
             (reports / "TEST-2.xml").write_text(
-                '<testsuite><testcase classname="example.BetaIT" name="b"/></testsuite>',
+                '<testsuite><testcase classname="example.BetaIT$Nested" name="b"/></testsuite>',
                 encoding="utf-8",
             )
             self.assertEqual(verify_reports(test_root, reports, 2), [])

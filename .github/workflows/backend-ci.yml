@@ -273,8 +273,13 @@ jobs:
           provenance: false
           tags: dms-image:${{ github.sha }}
           build-args: DMS_BUILD_SHA=${{ github.sha }}
+          # A cached `apt-get upgrade` would hide new Ubuntu fixes from the scan below, and the
+          # deploy builds without this cache. So the final stage is always rebuilt.
+          no-cache-filters: runtime
           cache-from: type=gha,scope=image-smoke
-          cache-to: type=gha,scope=image-smoke,mode=max
+          # Only main writes: pull requests can read its cache, and one copy each would push the
+          # Maven and Trivy caches out of the repository's 10 GB.
+          cache-to: ${{ github.ref == 'refs/heads/main' && 'type=gha,scope=image-smoke,mode=max' || '' }}
       - name: Scan container image for CVEs
         uses: aquasecurity/trivy-action@v0.36.0
         with:

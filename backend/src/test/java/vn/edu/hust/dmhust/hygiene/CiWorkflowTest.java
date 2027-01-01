@@ -276,8 +276,17 @@ class CiWorkflowTest {
               .contains("provenance=false")
               .contains("tags=dms-image:${{ github.sha }}")
               .contains("build-args=DMS_BUILD_SHA=${{ github.sha }}")
-              .contains("cache-from=type=gha,scope=image-smoke");
+              .contains("cache-from=type=gha,scope=image-smoke")
+              // The final stage runs apt-get upgrade: from a cache, the scan would miss new fixes.
+              .contains("no-cache-filters=runtime")
+              // Pull requests read main's cache but never write their own copy.
+              .contains("cache-to=${{ github.ref == 'refs/heads/main' && ");
         });
+    String dockerfile = Files.readString(Path.of("..", "Dockerfile"));
+    assertThat(dockerfile.substring(dockerfile.lastIndexOf("\nFROM ")))
+        .as("no-cache-filters names the final stage, which applies the Ubuntu fixes")
+        .startsWith("\nFROM eclipse-temurin:21-jre AS runtime")
+        .contains("apt-get upgrade");
     String runs = String.join("\n", steps.stream().map(s -> String.valueOf(s.get("run"))).toList());
     assertThat(runs)
         .contains("./mvnw -B -Dspotless.check.skip=true -Dit.test=ContainerImageIT")

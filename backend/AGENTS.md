@@ -13,7 +13,7 @@ Java 21, Spring Boot 4 modular monolith, PostgreSQL, Liquibase. Run commands fro
 | Full check (Docker) | `./mvnw verify` (format, unit, PostgreSQL integration tests, SpotBugs) | ~7 min |
 | Run locally | `docker compose up -d`, then `./mvnw spring-boot:run -Dspring-boot.run.profiles=local` | |
 
-`./mvnw verify` needs Docker. A run that finds no tests also fails. `-Dit.test` and `-Dtest` accept comma-separated names. The one-class integration command skips the unit tests and SpotBugs that `verify -Dit.test=…` would run first; finish with a full `verify`. Locally `verify` also builds an image for `ContainerImageIT`; CI's main job leaves it out with `-Dit.test='*IT,!ContainerImageIT'`.
+`./mvnw verify` needs Docker. A run that finds no tests also fails. `-Dit.test` and `-Dtest` accept comma-separated names. The one-class integration command skips the unit tests and SpotBugs that `verify -Dit.test=…` would run first; finish with a full `verify`. Locally `verify` also builds an image for `ContainerImageIT`; leave it out with `-Dit.test='*IT,!ContainerImageIT'`, as CI's integration test shards do.
 
 ## Things that are easy to get wrong
 

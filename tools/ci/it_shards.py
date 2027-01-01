@@ -146,7 +146,8 @@ def verify_reports(test_root: Path, reports_dir: Path, total: int) -> list[str]:
         for case in root.iter("testcase"):
             cls = case.attrib.get("classname", "")
             if cls:
-                reported.add(cls)
+                # A @Nested class reports as Outer$Inner; the source file is Outer.
+                reported.add(cls.split("$", 1)[0])
     return sorted((set(runnable) - perf_only) - reported)
 
 
