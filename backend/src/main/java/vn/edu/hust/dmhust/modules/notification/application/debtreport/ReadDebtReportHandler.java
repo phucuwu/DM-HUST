@@ -4,11 +4,9 @@ import java.math.BigInteger;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -18,13 +16,7 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.edu.hust.dmhust.modules.finance.contract.BalanceFilter;
-import vn.edu.hust.dmhust.modules.finance.contract.BalancePage;
 import vn.edu.hust.dmhust.modules.finance.contract.BalanceReference;
-import vn.edu.hust.dmhust.modules.finance.contract.BalanceRow;
-import vn.edu.hust.dmhust.modules.finance.contract.BalanceSlice;
-import vn.edu.hust.dmhust.modules.finance.contract.BalanceTotals;
-import vn.edu.hust.dmhust.modules.finance.contract.Coverage.SourceProblem;
-import vn.edu.hust.dmhust.modules.finance.contract.InvoiceKey;
 import vn.edu.hust.dmhust.modules.finance.contract.PostedBalanceQuery;
 import vn.edu.hust.dmhust.modules.identity.contract.Operation;
 import vn.edu.hust.dmhust.modules.identity.contract.Permissions;
@@ -44,19 +36,6 @@ import vn.edu.hust.dmhust.platform.time.BusinessCalendar;
 @Service
 @Transactional(readOnly = true)
 public class ReadDebtReportHandler {
-
-  /**
-   * Rows read per call of {@link PostedBalanceQuery}: the bound of C's report read, which also
-   * matches the plan's report size (about 15,000 rows). Pages are joined at one reference, so the
-   * report does not depend on it.
-   */
-  static final int SOURCE_BATCH = 15_000;
-
-  /**
-   * Rows per call of {@link PostedBalanceQuery#reportRowsAfter}. A page is in memory twice while it
-   * is read, next to the lines of all pages before it, so these later pages are smaller.
-   */
-  static final int ROWS_BATCH = 5_000;
 
   private static final String INVOICE = "INVOICE";
   private static final String REPORT = "REPORT";
@@ -103,17 +82,17 @@ public class ReadDebtReportHandler {
     DebtReportFilters filters =
         new DebtReportFilters(query.studentAccountId(), query.billingMonth(), statuses);
 
-    Reading reading = new Reading();
+    DebtReportReading reading = new DebtReportReading(balances, reference);
     for (BalanceFilter.Status status : sourceStatuses(statuses)) {
-      readAll(reference, filter(query, status), reading);
+      reading.read(filter(query, status));
     }
     List<DebtReportLine> lines = reading.lines();
-    boolean sourceComplete = reading.complete;
-    boolean reconciled = reading.reconciled;
+    boolean sourceComplete = reading.complete();
+    boolean reconciled = reading.reconciled();
 
     List<DebtReportFlag> flags = new ArrayList<>();
     if (!sourceComplete) {
-      flags.add(new DebtReportFlag(REPORT, null, INCOMPLETE, names(reading.sourceProblems)));
+      flags.add(new DebtReportFlag(REPORT, null, INCOMPLETE, reading.problems()));
     }
     if (!reconciled) {
       flags.add(new DebtReportFlag(REPORT, null, UNRECONCILED, List.of()));
@@ -121,11 +100,7 @@ public class ReadDebtReportHandler {
     for (DebtReportLine line : lines) {
       if (!line.complete()) {
         flags.add(
-            new DebtReportFlag(
-                INVOICE,
-                line.invoiceRef(),
-                INCOMPLETE,
-                names(reading.rowProblems.get(line.invoiceId()))));
+            new DebtReportFlag(INVOICE, line.invoiceRef(), INCOMPLETE, reading.problems(line)));
       }
     }
     boolean reportFlagged = !sourceComplete || !reconciled;
@@ -151,10 +126,7 @@ public class ReadDebtReportHandler {
     return new DebtReport(
         reference.asOf(),
         new DebtReportCoverage(
-            sourceComplete,
-            names(reading.sourceProblems),
-            reference.ledgerRevision(),
-            lines.size()),
+            sourceComplete, reading.problems(), reference.ledgerRevision(), lines.size()),
         filters,
         lines,
         studentTotals(lines, reportFlagged),
@@ -205,30 +177,6 @@ public class ReadDebtReportHandler {
         Optional.ofNullable(query.studentAccountId()).map(Set::of), month, month, status);
   }
 
-  /**
-   * Every page of one filter at one reference. The first page carries the totals of the whole
-   * filter. When it is complete, the later pages read rows only, and {@link Part#reconciles} checks
-   * those rows against the totals. No page is kept in a variable, so that its rows can be freed
-   * while the next page is read.
-   */
-  private void readAll(BalanceReference reference, BalanceFilter filter, Reading reading) {
-    Part part = new Part(reading);
-    Optional<InvoiceKey> after =
-        part.add(balances.readReportAt(reference, filter, Optional.empty(), SOURCE_BATCH));
-    boolean rowsOnly = part.complete;
-    while (after.isPresent()) {
-      after =
-          rowsOnly
-              ? part.add(balances.reportRowsAfter(reference, filter, after.get(), ROWS_BATCH))
-              : part.add(balances.readReportAt(reference, filter, after, SOURCE_BATCH));
-    }
-    if (!part.complete) {
-      reading.complete = false;
-    } else if (!part.reconciles()) {
-      reading.reconciled = false;
-    }
-  }
-
   private static DebtReportTotals totals(List<DebtReportLine> lines, LocalDate businessDate) {
     BigInteger outstanding = BigInteger.ZERO;
     BigInteger overdue = BigInteger.ZERO;
@@ -264,118 +212,5 @@ public class ReadDebtReportHandler {
       }
     });
     return result;
-  }
-
-  /** Equal amounts of a row share one object: an unpaid invoice has its original charges thrice. */
-  private static DebtReportLine line(BalanceRow row) {
-    BigInteger original = row.originalTotal();
-    BigInteger adjusted = same(original, row.adjustedCharges());
-    return new DebtReportLine(
-        row.invoiceId(),
-        row.invoiceReference(),
-        row.studentAccountId(),
-        YearMonth.from(row.billingMonth()),
-        row.dueDate(),
-        original,
-        row.netAdjustments(),
-        adjusted,
-        same(adjusted, row.netReceipts()),
-        same(adjusted, row.positiveOutstanding()),
-        row.credit());
-  }
-
-  private static BigInteger same(BigInteger known, BigInteger amount) {
-    return amount != null && amount.equals(known) ? known : amount;
-  }
-
-  private static List<String> names(Set<SourceProblem> problems) {
-    return problems.stream().map(Enum::name).sorted().toList();
-  }
-
-  /** What the pages of every requested status leave behind: the lines, but not the source rows. */
-  private static final class Reading {
-    /** By invoice, because an incomplete invoice is in the result of every status. */
-    private final Map<UUID, DebtReportLine> lines = new LinkedHashMap<>();
-
-    private final Map<UUID, Set<SourceProblem>> rowProblems = new HashMap<>();
-    private final Set<SourceProblem> sourceProblems = EnumSet.noneOf(SourceProblem.class);
-    private boolean complete = true;
-    private boolean reconciled = true;
-
-    /** The lines in report order, which is 2.06's order. */
-    private List<DebtReportLine> lines() {
-      return lines.values().stream()
-          .sorted(
-              Comparator.comparing(line ->
-                  new InvoiceKey(
-                      line.billingMonth().atDay(1), line.studentAccountId(), line.invoiceId())))
-          .toList();
-    }
-  }
-
-  /** The pages of one status: turns their rows into lines and adds up the amounts to reconcile. */
-  private static final class Part {
-    private final Reading reading;
-    private boolean complete = true;
-    private BalanceTotals totals;
-    private boolean rowsComplete = true;
-    private long count;
-    private BigInteger originalTotal = BigInteger.ZERO;
-    private BigInteger netAdjustments = BigInteger.ZERO;
-    private BigInteger adjustedCharges = BigInteger.ZERO;
-    private BigInteger netReceipts = BigInteger.ZERO;
-    private BigInteger outstanding = BigInteger.ZERO;
-    private BigInteger credit = BigInteger.ZERO;
-
-    private Part(Reading reading) {
-      this.reading = reading;
-    }
-
-    private Optional<InvoiceKey> add(BalancePage page) {
-      if (totals == null) {
-        totals = page.totals();
-      }
-      complete = complete && page.complete();
-      reading.sourceProblems.addAll(page.completenessReasons());
-      page.rows().forEach(this::add);
-      return page.nextKey();
-    }
-
-    private Optional<InvoiceKey> add(BalanceSlice slice) {
-      for (BalanceRow row : slice.rows()) {
-        complete = complete && row.complete();
-        reading.sourceProblems.addAll(row.completenessReasons());
-        add(row);
-      }
-      return slice.nextKey();
-    }
-
-    private void add(BalanceRow row) {
-      reading.lines.putIfAbsent(row.invoiceId(), line(row));
-      count++;
-      if (!row.complete()) {
-        rowsComplete = false;
-        reading.rowProblems.putIfAbsent(row.invoiceId(), row.completenessReasons());
-        return;
-      }
-      originalTotal = originalTotal.add(row.originalTotal());
-      netAdjustments = netAdjustments.add(row.netAdjustments());
-      adjustedCharges = adjustedCharges.add(row.adjustedCharges());
-      netReceipts = netReceipts.add(row.netReceipts());
-      outstanding = outstanding.add(row.positiveOutstanding());
-      credit = credit.add(row.credit());
-    }
-
-    /** Whether the rows sum to 2.06's totals for the same filter and reference (006-05). */
-    private boolean reconciles() {
-      return rowsComplete
-          && totals.invoiceCount() == count
-          && originalTotal.equals(totals.originalTotal())
-          && netAdjustments.equals(totals.netAdjustments())
-          && adjustedCharges.equals(totals.adjustedCharges())
-          && netReceipts.equals(totals.netReceipts())
-          && outstanding.equals(totals.positiveOutstanding())
-          && credit.equals(totals.credit());
-    }
   }
 }

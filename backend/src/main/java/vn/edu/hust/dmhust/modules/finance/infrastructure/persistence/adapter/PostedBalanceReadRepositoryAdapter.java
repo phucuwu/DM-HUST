@@ -98,28 +98,7 @@ public class PostedBalanceReadRepositoryAdapter implements PostedBalanceReadRepo
       Optional<InvoiceKey> after,
       int limit,
       Optional<LocalDate> due) {
-    return slice(
-        prepare(ref, filter, after, limit, due, PostedBalanceSql.rowsQuery(), false), ref, limit);
-  }
-
-  // TRACE: US-S2-F15-008 AC-S2-F15-008-05
-  @Override
-  public BalanceSlice readReportRows(
-      BalanceReference ref, BalanceFilter filter, InvoiceKey after, int limit) {
-    return slice(
-        prepare(
-            ref,
-            filter,
-            Optional.of(after),
-            limit,
-            Optional.empty(),
-            PostedBalanceSql.reportRowsQuery(),
-            false),
-        ref,
-        limit);
-  }
-
-  private BalanceSlice slice(Prepared query, BalanceReference ref, int limit) {
+    var query = prepare(ref, filter, after, limit, due, PostedBalanceSql.rowsQuery(), false);
     return JitOffRead.query(
         jdbc,
         query.sql(),

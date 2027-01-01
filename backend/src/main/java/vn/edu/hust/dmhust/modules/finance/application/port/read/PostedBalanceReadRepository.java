@@ -21,8 +21,4 @@ public interface PostedBalanceReadRepository {
       Optional<InvoiceKey> after,
       int limit,
       Optional<LocalDate> dueDate);
-
-  /** The rows after {@code after} of a filter whose whole set is complete at the reference. */
-  BalanceSlice readReportRows(
-      BalanceReference reference, BalanceFilter filter, InvoiceKey after, int limit);
 }

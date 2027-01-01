@@ -37,14 +37,6 @@ public class PostedBalanceQueryAdapter implements PostedBalanceQuery {
     return balances.read(ref, filter, after, limit, Optional.empty());
   }
 
-  // TRACE: US-S2-F15-008 AC-S2-F15-008-05
-  @Override
-  public BalanceSlice reportRowsAfter(
-      BalanceReference ref, BalanceFilter filter, InvoiceKey after, int limit) {
-    limit(limit, 15000);
-    return balances.readReportRows(ref, filter, after, limit);
-  }
-
   // TRACE: US-S2-F15-008 AC-S2-F15-008-01 BR-S2-PAY-02
   @Override
   public BalancePage dueOn(
