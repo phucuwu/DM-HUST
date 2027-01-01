@@ -2,11 +2,19 @@ package vn.edu.hust.dmhust.modules.application.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.SequenceInputStream;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HexFormat;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.UUID;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -122,7 +130,120 @@ class AppealAttachmentIT extends ApplicationWebIT {
     assertThat(stranger.status()).isEqualTo(404);
   }
 
+  /**
+   * The upload stays in its temporary file: nobody asks for all its bytes at once, and what is
+   * stored is what was sent, with its size and hash.
+   */
+  @Test
+  @Tag("AC-S2-F13-008-02")
+  void filesAreStoredByteForByteWithoutBeingHeldInMemory() throws Exception {
+    byte[] full = new byte[AppealFile.MAX_BYTES];
+    new Random(7).nextBytes(full);
+    System.arraycopy(PDF, 0, full, 0, PDF.length);
+    Rejected r = rejected();
+
+    Response filed = send(r, List.of(new Upload(full), new Upload(PNG)));
+
+    assertThat(filed.status()).isEqualTo(201);
+    for (byte[] content : List.of(full, PNG)) {
+      String sha256 =
+          HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(content));
+      assertThat(
+              count(
+                  "SELECT count(*) FROM application_appeal_file WHERE appeal_id = ? AND sha256 = ?"
+                      + " AND encode(sha256(content), 'hex') = sha256 AND size_bytes = ?",
+                  appealOf(r.id()),
+                  sha256,
+                  content.length))
+          .isEqualTo(1);
+    }
+  }
+
+  @Test
+  @Tag("AC-S2-F13-008-02")
+  void aFileThatChangesOrBreaksWhileItIsStoredRollsTheAppealBack() {
+    byte[] sent = Arrays.copyOf(PDF, 100_000);
+    byte[] otherBytes = sent.clone();
+    otherBytes[50_000] = 1;
+    Rejected r = rejected();
+
+    for (InputStream second :
+        List.of(
+            new ByteArrayInputStream(otherBytes),
+            new ByteArrayInputStream(sent, 0, sent.length - 1),
+            new ByteArrayInputStream(Arrays.copyOf(sent, sent.length + 1)),
+            new SequenceInputStream(new ByteArrayInputStream(sent, 0, 50_000), broken()))) {
+      Response refused = send(r, List.of(new Upload(PNG), new Upload(sent, second)));
+      assertThat(refused.status()).isEqualTo(500);
+      assertThat(refused.errorCode()).isEqualTo("INTERNAL_ERROR");
+      assertNothingStored(r);
+    }
+    Response unreadable = send(r, List.of(new Upload(PNG), new Upload(broken(), broken())));
+    assertThat(unreadable.status()).isEqualTo(500);
+    assertThat(unreadable.errorCode()).isEqualTo("INTERNAL_ERROR");
+    assertNothingStored(r);
+
+    assertThat(send(r, List.of(new Upload(PNG), new Upload(sent))).status()).isEqualTo(201);
+  }
+
   private record Rejected(Student student, UUID id) {}
+
+  /** An uploaded file that cannot be read as one array, and may differ when it is read again. */
+  private static final class Upload extends MockMultipartFile {
+
+    private final Iterator<InputStream> reads;
+
+    Upload(byte[] content) {
+      this(content, new ByteArrayInputStream(content));
+    }
+
+    Upload(byte[] content, InputStream second) {
+      this(new ByteArrayInputStream(content), second);
+    }
+
+    Upload(InputStream first, InputStream second) {
+      super("files", "giay-to", "application/octet-stream", new byte[0]);
+      this.reads = List.of(first, second).iterator();
+    }
+
+    @Override
+    public byte[] getBytes() {
+      throw new AssertionError("the whole file was read into memory");
+    }
+
+    @Override
+    public InputStream getInputStream() {
+      return reads.next();
+    }
+  }
+
+  private static InputStream broken() {
+    return new InputStream() {
+      @Override
+      public int read() throws IOException {
+        throw new IOException("disk");
+      }
+    };
+  }
+
+  private Response send(Rejected r, List<MockMultipartFile> uploads) {
+    return multipart(
+        "/api/me/applications/" + r.id() + "/appeals",
+        r.student(),
+        Map.of("reason", "Em bổ sung"),
+        uploads);
+  }
+
+  private void assertNothingStored(Rejected r) {
+    assertThat(count("SELECT count(*) FROM application_appeal WHERE application_id = ?", r.id()))
+        .isZero();
+    assertThat(
+            count(
+                "SELECT count(*) FROM audit_event WHERE event_type = 'APPEAL_FILED'"
+                    + " AND new_values ->> 'applicationId' = ?",
+                r.id().toString()))
+        .isZero();
+  }
 
   private Rejected rejected() {
     Student student = eligibleStudent();

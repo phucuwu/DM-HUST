@@ -98,7 +98,6 @@ public class ManageProfileEvidenceHandler {
             .orElseThrow(() ->
                 ProfileErrors.invalid("file", "UNSUPPORTED_TYPE", "Is not a PDF, JPEG or PNG."));
     String sha256 = sha256(content);
-    byte[] stored = content.clone();
     return transaction.execute(status -> {
       if (!files.lockStudent(student)) {
         throw DomainException.notFound();
@@ -107,7 +106,7 @@ public class ManageProfileEvidenceHandler {
       // to be confirmed by the BA and lead): checked under the student lock, so it is atomic.
       ProfileEvidenceWriteRepository.StoredTotals totals = files.storedTotals(student);
       if (totals.versions() + 1 > MAX_STORED_VERSIONS
-          || totals.bytes() + stored.length > MAX_STORED_BYTES) {
+          || totals.bytes() + content.length > MAX_STORED_BYTES) {
         throw ProfileErrors.evidenceQuotaExceeded();
       }
       Instant now = now();
@@ -115,13 +114,13 @@ public class ManageProfileEvidenceHandler {
       current.ifPresent(c -> files.supersede(c.fileId(), now));
       int version = files.lastVersion(student, name) + 1;
       UUID fileId = UUID.randomUUID();
-      files.store(fileId, student, name, version, type, stored, sha256, now);
+      files.store(fileId, student, name, version, type, content, sha256, now);
       Map<String, Object> values = new LinkedHashMap<>();
       values.put("fileId", fileId.toString());
       values.put("slot", name);
       values.put("version", version);
       values.put("contentType", type);
-      values.put("sizeBytes", stored.length);
+      values.put("sizeBytes", content.length);
       values.put("sha256", sha256);
       audit.record(
           AuditEntry.byUser(

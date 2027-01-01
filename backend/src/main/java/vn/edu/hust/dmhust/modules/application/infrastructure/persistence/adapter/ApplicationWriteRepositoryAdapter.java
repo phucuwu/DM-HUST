@@ -54,10 +54,12 @@ public class ApplicationWriteRepositoryAdapter implements ApplicationWriteReposi
 
   private final JdbcOperations jdbc;
   private final ApplicationBatchWriter batches;
+  private final AppealFileWriter appealFiles;
 
   public ApplicationWriteRepositoryAdapter(JdbcOperations jdbc) {
     this.jdbc = jdbc;
     this.batches = new ApplicationBatchWriter(jdbc);
+    this.appealFiles = new AppealFileWriter(jdbc);
   }
 
   @Override
@@ -309,19 +311,7 @@ public class ApplicationWriteRepositoryAdapter implements ApplicationWriteReposi
   // TRACE: US-S2-F13-008 AC-S2-F13-008-02
   @Override
   public void createAppealFiles(Appeal appeal, List<AppealFile> files) {
-    for (AppealFile f : files) {
-      byte[] content = f.content();
-      jdbc.update(
-          "INSERT INTO application_appeal_file (id, appeal_id, content, content_type, size_bytes,"
-              + " sha256, uploaded_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-          f.id(),
-          appeal.id(),
-          content,
-          f.contentType(),
-          content.length,
-          f.sha256(),
-          ts(appeal.filedAt()));
-    }
+    files.forEach(f -> appealFiles.store(appeal, f));
   }
 
   @Override
