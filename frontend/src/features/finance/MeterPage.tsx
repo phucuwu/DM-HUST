@@ -14,12 +14,13 @@ import { BackLink, DetailState, Table } from '../housing/shared'
 import { AssignDialog } from './AssignDialog'
 import { finance, financeKeys } from './api'
 import { RoomName } from './names'
+import { useMeter } from './queries'
 import { ReplaceDialog } from './ReplaceDialog'
 import { TariffSection } from './TariffSection'
 
 export function MeterPage() {
   const { meterId = '' } = useParams()
-  const meter = useQuery({ queryKey: [...financeKeys.all, 'meter', meterId], queryFn: () => finance<Meter>(`/meters/${meterId}`) })
+  const meter = useMeter(meterId)
   return (
     <section className="grid gap-4">
       <BackLink to={paths.meters} />
