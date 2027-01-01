@@ -1,12 +1,18 @@
-import { screen } from '@testing-library/react'
+import { act, fireEvent, screen, within } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { financeData, METER_E, METER_W } from '../../mocks/finance'
 import { server } from '../../mocks/server'
+import { setLanguage } from '../../shared/language'
+import { finance, pages } from '../../shared/messages'
+import { countOptionBuilds } from '../../test/helpers'
 import { json, open, posts, record, rows, stubNativeFiles } from './testUtils'
 
 beforeAll(stubNativeFiles)
 afterAll(() => vi.unstubAllGlobals())
-afterEach(() => server.events.removeAllListeners())
+afterEach(() => {
+  server.events.removeAllListeners()
+  vi.restoreAllMocks()
+})
 
 async function start() {
   const app = open('/tai-chinh/chi-so')
@@ -59,5 +65,66 @@ describe('US-S2-F27-005 readings by hand', () => {
     expect(screen.getByLabelText('Số đo (kWh)')).toHaveAttribute('aria-invalid', 'true')
     expect(screen.getByLabelText('Thời điểm đọc (giờ Việt Nam)')).toHaveAttribute('aria-invalid', 'true')
     expect(posts(sent)).toEqual([])
+  })
+
+  it('AC-S2-F27-005-01 draws only the row being typed in and builds no meter list again', async () => {
+    const { user } = await start()
+    await user.click(screen.getByRole('button', { name: 'Thêm dòng' }))
+    const value = screen.getAllByLabelText('Số đo')[1] as HTMLInputElement
+    await user.click(value)
+    const builds = countOptionBuilds(METER_E)
+    const drawn = vi.spyOn(finance.reading, 'row')
+    await user.keyboard('15')
+    await user.keyboard('{ArrowLeft}2')
+    expect(value).toHaveValue('125')
+    expect(value).toHaveFocus()
+    expect(value.selectionStart).toBe(2)
+    expect(new Set(drawn.mock.calls.map(([n]) => n))).toEqual(new Set([2]))
+    expect(builds()).toBe(0)
+  })
+
+  it('AC-S2-F27-005-01 sends the last values after a row is removed and two rows change together', async () => {
+    const sent = record()
+    const { user } = await start()
+    await user.click(screen.getByRole('button', { name: 'Thêm dòng' }))
+    await user.click(screen.getByRole('button', { name: 'Thêm dòng' }))
+    await user.selectOptions(screen.getAllByLabelText('Công tơ')[0], METER_E)
+    await user.selectOptions(screen.getAllByLabelText('Công tơ')[2], METER_W)
+    await user.click(screen.getByRole('button', { name: 'Xóa dòng 2' }))
+    expect(screen.getAllByRole('group', { name: /^Chỉ số \d/ }).map((g) => within(g).getByRole('button').getAttribute('aria-label'))).toEqual(['Xóa dòng 1', 'Xóa dòng 2'])
+    for (const time of screen.getAllByLabelText('Thời điểm đọc (giờ Việt Nam)')) fireEvent.change(time, { target: { value: '2026-11-30T10:00' } })
+    await user.upload(screen.getAllByLabelText('Tệp chứng từ (CSV, TXT, JSON)')[1], support())
+    // One batch: neither change may start from the rows before the other.
+    act(() => {
+      fireEvent.change(screen.getByLabelText('Số đo (kWh)'), { target: { value: '7' } })
+      fireEvent.change(screen.getByLabelText('Số đo (m3)'), { target: { value: '8' } })
+    })
+    fireEvent.change(screen.getByLabelText('Số đo (m3)'), { target: { value: '89' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Gửi kiểm tra' }))
+    await screen.findByRole('heading', { level: 1, name: 'Kết quả kiểm tra chỉ số' })
+    const sentRows = json(posts(sent)[2]).rows as { meterId: string; registerValue: string; unit: string }[]
+    expect(sentRows.map((r) => [r.meterId, r.registerValue, r.unit])).toEqual([
+      [METER_E, '7', 'kWh'],
+      [METER_W, '89', 'm3'],
+    ])
+  })
+
+  it('AC-S2-F27-005-02 shows every row and its messages in the new language and keeps the values', async () => {
+    const { user } = await start()
+    await user.click(screen.getByRole('button', { name: 'Thêm dòng' }))
+    await user.selectOptions(screen.getAllByLabelText('Công tơ')[0], METER_E)
+    await user.type(screen.getByLabelText('Số đo (kWh)'), '1,5')
+    await user.click(screen.getByRole('button', { name: 'Gửi kiểm tra' }))
+    act(() => setLanguage('en'))
+    const groups = [1, 2].map((n) => within(screen.getByRole('group', { name: `Reading ${n}` })))
+    groups.forEach((row, i) => {
+      expect(row.getByRole('button', { name: `Remove row ${i + 1}` })).toBeInTheDocument()
+      expect(row.getAllByRole('option')[0]).toHaveTextContent(pages.common.notSet)
+      expect(row.getByText(finance.decimal)).toBeInTheDocument()
+      expect(row.getAllByText(finance.required)).toHaveLength(i + 1)
+    })
+    expect(groups[0].getByRole('combobox')).toHaveValue(METER_E)
+    expect(groups[0].getByRole('textbox')).toHaveValue('1,5')
+    expect(screen.queryByText(/Chỉ số \d/)).not.toBeInTheDocument()
   })
 })

@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import type { Meter, MeterAssignment } from '../../api/types'
 import { fromLocalInput } from '../../shared/format'
 import { finance as t } from '../../shared/messages'
@@ -23,7 +23,10 @@ export function ReplaceDialog({ meter, assignment, onClose }: { meter: Meter; as
   const [newValue, setNewValue] = useState('')
   const [reason, setReason] = useState('')
   const [tried, setTried] = useState(false)
-  const others = (meters.data ?? []).filter((m) => m.utility === meter.utility && m.id !== meter.id)
+  const options = useMemo(
+    () => Object.fromEntries((meters.data ?? []).filter((m) => m.utility === meter.utility && m.id !== meter.id).map((m) => [m.id, m.identifier])),
+    [meters.data, meter.utility, meter.id],
+  )
   const value = (v: string) => (tried && !DECIMAL.test(v.trim()) ? t.decimal : null)
 
   const check = () => {
@@ -64,7 +67,7 @@ export function ReplaceDialog({ meter, assignment, onClose }: { meter: Meter; as
         <>
           <SelectField
             label={t.replace.newMeter}
-            options={Object.fromEntries(others.map((m) => [m.id, m.identifier]))}
+            options={options}
             value={newMeterId}
             error={errors.newMeterId ?? (tried && !newMeterId ? t.required : null)}
             onChange={(e) => setNewMeterId(e.target.value)}

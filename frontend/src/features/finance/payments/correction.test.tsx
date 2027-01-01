@@ -1,12 +1,15 @@
-import { screen, waitFor } from '@testing-library/react'
+import { act, screen, waitFor } from '@testing-library/react'
 import type { UserEvent } from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { beforeAll, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { server } from '../../../mocks/server'
 import { CLAIM_PENDING, INVOICE_PAID, paymentData, POSTING_PAID } from '../../../mocks/payments'
+import { setLanguage } from '../../../shared/language'
+import { countOptionBuilds } from '../../../test/helpers'
 import { dialog, gets, open, posted, record, stubNativeFiles } from './testUtils'
 
 beforeAll(stubNativeFiles)
+afterEach(() => vi.restoreAllMocks())
 
 const CORRECT = `/postings/${POSTING_PAID}/correct`
 const LIST = '/api/finance/receipt-exceptions'
@@ -86,5 +89,17 @@ describe('correct a posting', () => {
 
     expect(await screen.findByText(text)).toBeInTheDocument()
     expect(posted(sent, CORRECT)).toHaveLength(1)
+  })
+
+  it('AC-S1-F11-001-03 writes the amounts and dates of the claims in the new language, and builds no list while typing', async () => {
+    const { user } = await page()
+    const option = () => screen.getByRole('option', { name: /FT26344000001/ })
+    expect(option()).toHaveTextContent(/ đ · \d\d\/\d\d\/2026$/)
+    act(() => setLanguage('en'))
+    expect(option()).toHaveTextContent(/ VND · \d+ [A-Z][a-z]+ 2026$/)
+    expect(screen.getByRole('option', { name: 'Do not move, only reverse' })).toBeInTheDocument()
+    const builds = countOptionBuilds(CLAIM_PENDING)
+    await user.type(screen.getByLabelText('Reason for the correction'), 'abc')
+    expect(builds()).toBe(0)
   })
 })

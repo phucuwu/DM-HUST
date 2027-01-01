@@ -1,5 +1,6 @@
 import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
-import { useId, type SelectHTMLAttributes } from 'react'
+import { memo, useId, type SelectHTMLAttributes } from 'react'
+import { useLanguage } from '../language'
 import { localize, pages } from '../messages'
 
 interface SelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>, 'id'> {
@@ -9,6 +10,16 @@ interface SelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>, 'id'
   allowEmpty?: boolean
   hideLabel?: boolean
 }
+
+// Not drawn again while `options` is the same object: a list of all meters or claims has thousands.
+const OptionList = memo(function OptionList({ options }: { options: Record<string, string> }) {
+  useLanguage() // label objects from messages keep their identity when the language changes
+  return Object.entries(options).map(([value, text]) => (
+    <option key={value} value={value}>
+      {text}
+    </option>
+  ))
+})
 
 // Select from a fixed list (enum values from the contract, labels from messages).
 export function SelectField({ label, options, error, allowEmpty = true, hideLabel = false, className = '', ...props }: SelectProps) {
@@ -28,11 +39,7 @@ export function SelectField({ label, options, error, allowEmpty = true, hideLabe
         {...props}
       >
         {allowEmpty && <option value="">{pages.common.notSet}</option>}
-        {Object.entries(options).map(([value, text]) => (
-          <option key={value} value={value}>
-            {text}
-          </option>
-        ))}
+        <OptionList options={options} />
         </select>
         <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
       </span>

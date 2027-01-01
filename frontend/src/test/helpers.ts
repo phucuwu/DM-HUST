@@ -1,3 +1,4 @@
+import { vi } from 'vitest'
 import { http, HttpResponse } from 'msw'
 import { server } from '../mocks/server'
 
@@ -17,4 +18,10 @@ export function countCalls(path: string) {
     if (new URL(request.url).pathname === path) counter.value += 1
   })
   return counter
+}
+
+// How often a select built its options from a list that has this value, from here on.
+export function countOptionBuilds(value: string) {
+  const entries = vi.spyOn(Object, 'entries')
+  return () => entries.mock.calls.filter(([list]) => value in list).length
 }

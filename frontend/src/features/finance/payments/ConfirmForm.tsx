@@ -1,7 +1,8 @@
-import { useState, type FormEvent } from 'react'
+import { useMemo, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import type { ClaimDecision, QueueClaim } from '../../../api/types'
 import { formatDateTime } from '../../../shared/format'
+import { useLanguage } from '../../../shared/language'
 import { payments } from '../../../shared/messages'
 import { Field } from '../../../shared/ui/Field'
 import { SelectField } from '../../../shared/ui/fields'
@@ -24,6 +25,7 @@ interface Props {
 // Everything is typed from the bank record: nothing is taken from what the student reported.
 export function ConfirmForm({ claim, run, onConfirmed }: Props) {
   const t = payments.confirm
+  const language = useLanguage()
   const accounts = useAccountChoices()
   const exceptions = useExceptionChoices()
   const { reload, onConflict } = useReload()
@@ -38,7 +40,12 @@ export function ConfirmForm({ claim, run, onConfirmed }: Props) {
   const [local, setLocal] = useState<Record<string, string>>({})
   const [done, setDone] = useState<ClaimDecision | null>(null)
 
-  const usable = (exceptions.data?.items ?? []).filter((e) => e.kind !== 'SPLIT' && (!e.claimId || e.claimId === claim.id))
+  const usable = useMemo(() => (exceptions.data?.items ?? []).filter((e) => e.kind !== 'SPLIT' && (!e.claimId || e.claimId === claim.id)), [exceptions.data, claim.id])
+  const options = useMemo(
+    () => ({ '': t.none, ...Object.fromEntries(usable.map((e) => [e.id, `${payments.exceptionKind[e.kind]} · ${formatDateTime(e.openedAt)} · ${e.reason}`])) }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- kinds and dates follow the language
+    [usable, t, language],
+  )
   const chosen = usable.find((e) => e.id === exceptionId)
   // Its extract and facts are already kept, so only the exception is named.
   const stored = !!chosen?.receiptId && (chosen.kind === 'UNCLAIMED' || chosen.kind === 'REVERSED')
@@ -117,7 +124,7 @@ export function ConfirmForm({ claim, run, onConfirmed }: Props) {
         <SelectField
           label={t.exception}
           allowEmpty={false}
-          options={{ '': t.none, ...Object.fromEntries(usable.map((e) => [e.id, `${payments.exceptionKind[e.kind]} · ${formatDateTime(e.openedAt)} · ${e.reason}`])) }}
+          options={options}
           value={exceptionId}
           onChange={(e) => {
             setExceptionId(e.target.value)

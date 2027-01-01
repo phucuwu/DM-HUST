@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { memo, useCallback, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import type { MeterImport } from '../../api/types'
 import { fromLocalInput } from '../../shared/format'
+import { useLanguage } from '../../shared/language'
 import { finance as t } from '../../shared/messages'
 import { SelectField } from '../../shared/ui/fields'
 import { Notice, TextInput } from '../../shared/ui/form'
@@ -35,9 +36,11 @@ export function ManualReadings() {
   const [rows, setRows] = useState([emptyRow(0)])
   const [file, setFile] = useState<File | null>(null)
   const [tried, setTried] = useState(false)
-  const options = Object.fromEntries((meters.data ?? []).map((m) => [m.id, m.identifier]))
-  const unitOf = (meterId: string) => meters.data?.find((m) => m.id === meterId)?.unit ?? ''
-  const change = (key: number, patch: Partial<Row>) => setRows((all) => all.map((r) => (r.key === key ? { ...r, ...patch } : r)))
+  const options = useMemo(() => Object.fromEntries((meters.data ?? []).map((m) => [m.id, m.identifier])), [meters.data])
+  const units = useMemo(() => new Map((meters.data ?? []).map((m) => [m.id, m.unit])), [meters.data])
+  const unitOf = (meterId: string) => units.get(meterId) ?? ''
+  const change = useCallback((key: number, patch: Partial<Row>) => setRows((all) => all.map((r) => (r.key === key ? { ...r, ...patch } : r))), [])
+  const remove = useCallback((key: number) => setRows((all) => all.filter((r) => r.key !== key)), [])
 
   const send = () => {
     setTried(true)
@@ -63,23 +66,7 @@ export function ManualReadings() {
     <div className="grid min-w-0 gap-4">
       {sending.message && <Notice tone="danger">{sending.message}</Notice>}
       {rows.map((r, i) => (
-        <fieldset key={r.key} className="grid min-w-0 gap-3 rounded-xl border border-border-strong p-3 sm:grid-cols-3">
-          <legend className="px-1 text-sm font-medium">{t.reading.row(i + 1)}</legend>
-          <SelectField label={t.reading.meter} options={options} value={r.meterId} error={tried && !r.meterId ? t.required : null} onChange={(e) => change(r.key, { meterId: e.target.value })} />
-          <TextInput label={t.reading.observedAt} type="datetime-local" value={r.observedAt} error={tried && !r.observedAt ? t.required : null} onChange={(e) => change(r.key, { observedAt: e.target.value })} />
-          <TextInput
-            label={unitOf(r.meterId) ? `${t.reading.value} (${unitOf(r.meterId)})` : t.reading.value}
-            inputMode="decimal"
-            value={r.value}
-            error={tried && !DECIMAL.test(r.value.trim()) ? t.decimal : null}
-            onChange={(e) => change(r.key, { value: e.target.value })}
-          />
-          {rows.length > 1 && (
-            <button type="button" className={`justify-self-start ${button}`} aria-label={t.reading.removeRow(i + 1)} onClick={() => setRows((all) => all.filter((x) => x.key !== r.key))}>
-              {t.reading.remove}
-            </button>
-          )}
-        </fieldset>
+        <ReadingRow key={r.key} row={r} number={i + 1} options={options} unit={unitOf(r.meterId)} tried={tried} removable={rows.length > 1} onChange={change} onRemove={remove} />
       ))}
       <button type="button" className={`justify-self-start ${button}`} disabled={rows.length >= MAX_ROWS} onClick={() => setRows((all) => [...all, emptyRow(all[all.length - 1].key + 1)])}>
         {t.reading.addRow}
@@ -91,3 +78,38 @@ export function ManualReadings() {
     </div>
   )
 }
+
+interface RowProps {
+  row: Row
+  number: number
+  options: Record<string, string>
+  unit: string
+  tried: boolean
+  removable: boolean
+  onChange: (key: number, patch: Partial<Row>) => void
+  onRemove: (key: number) => void
+}
+
+// Typing in one row draws only that row again.
+const ReadingRow = memo(function ReadingRow({ row, number, options, unit, tried, removable, onChange, onRemove }: RowProps) {
+  useLanguage() // no prop changes with the language, but the texts do
+  return (
+    <fieldset className="grid min-w-0 gap-3 rounded-xl border border-border-strong p-3 sm:grid-cols-3">
+      <legend className="px-1 text-sm font-medium">{t.reading.row(number)}</legend>
+      <SelectField label={t.reading.meter} options={options} value={row.meterId} error={tried && !row.meterId ? t.required : null} onChange={(e) => onChange(row.key, { meterId: e.target.value })} />
+      <TextInput label={t.reading.observedAt} type="datetime-local" value={row.observedAt} error={tried && !row.observedAt ? t.required : null} onChange={(e) => onChange(row.key, { observedAt: e.target.value })} />
+      <TextInput
+        label={unit ? `${t.reading.value} (${unit})` : t.reading.value}
+        inputMode="decimal"
+        value={row.value}
+        error={tried && !DECIMAL.test(row.value.trim()) ? t.decimal : null}
+        onChange={(e) => onChange(row.key, { value: e.target.value })}
+      />
+      {removable && (
+        <button type="button" className={`justify-self-start ${button}`} aria-label={t.reading.removeRow(number)} onClick={() => onRemove(row.key)}>
+          {t.reading.remove}
+        </button>
+      )}
+    </fieldset>
+  )
+})

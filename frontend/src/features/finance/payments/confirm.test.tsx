@@ -1,13 +1,17 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import type { UserEvent } from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { beforeAll, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { ExceptionKind } from '../../../api/types'
 import { server } from '../../../mocks/server'
 import { ACCOUNT_VERSION, CLAIM_PENDING, paymentData } from '../../../mocks/payments'
+import { setLanguage } from '../../../shared/language'
+import { payments } from '../../../shared/messages'
+import { countOptionBuilds } from '../../../test/helpers'
 import { gets, open, pdf, posted, record, stubNativeFiles } from './testUtils'
 
 beforeAll(stubNativeFiles)
+afterEach(() => vi.restoreAllMocks())
 
 const CONFIRM = `/payment-claims/${CLAIM_PENDING}/confirm`
 const EXCEPTION = 'fe000000-0000-4000-8000-000000000001'
@@ -156,5 +160,16 @@ describe('confirm a claim', () => {
     expect(await screen.findByText(text)).toBeInTheDocument()
     expect(screen.getByLabelText('Số tiền thực nhận (VND)')).toHaveValue('438700')
     expect(screen.getByText('saoke.pdf')).toBeInTheDocument()
+  })
+
+  it('AC-S1-F11-001-03 writes the waiting receipts in the new language, and builds no list while typing', async () => {
+    const { user } = await openPanel('UNCLAIMED')
+    const option = () => screen.getByRole('option', { name: /Sai nội dung/ })
+    expect(await screen.findByRole('option', { name: /Sai nội dung/ })).toHaveTextContent('10:00 11/12/2026')
+    act(() => setLanguage('en'))
+    expect(option()).toHaveTextContent(`${payments.exceptionKind.UNCLAIMED} · 11 Dec 2026, 10:00 · Sai nội dung`)
+    const builds = countOptionBuilds(EXCEPTION)
+    await user.type(screen.getByLabelText(payments.confirm.bankId), 'MB')
+    expect(builds()).toBe(0)
   })
 })

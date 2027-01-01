@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import type { Page, Reading } from '../../api/types'
 import { formatDateTime, fromLocalInput } from '../../shared/format'
@@ -20,6 +21,8 @@ export function ReadingList() {
   const from = params.get('from') ?? ''
   const to = params.get('to') ?? ''
   const meters = useAllMeters()
+  const all = t.all
+  const options = useMemo(() => ({ '': all, ...Object.fromEntries((meters.data ?? []).map((m) => [m.id, m.identifier])) }), [meters.data, all])
   const identifier = (id: string) => meters.data?.find((m) => m.id === id)?.identifier ?? id
   const list = useQuery({
     queryKey: [...financeKeys.all, 'readings', meterId, from, to, page],
@@ -43,7 +46,7 @@ export function ReadingList() {
         <SelectField
           label={t.reading.meterFilter}
           allowEmpty={false}
-          options={{ '': t.all, ...Object.fromEntries((meters.data ?? []).map((m) => [m.id, m.identifier])) }}
+          options={options}
           value={meterId}
           onChange={(e) => filter('meter', e.target.value)}
         />
