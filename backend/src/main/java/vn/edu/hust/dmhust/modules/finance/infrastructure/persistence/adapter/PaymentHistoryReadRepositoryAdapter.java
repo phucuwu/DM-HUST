@@ -100,11 +100,20 @@ public class PaymentHistoryReadRepositoryAdapter implements PaymentHistoryReadRe
   private List<Posting> postings(MapSqlParameterSource scope) {
     // Both MOVE legs share the F16 action UUID. Verify both legs even if the other owner
     // is out of scope. Only the requested invoice's rows and same-owner predecessors leave SQL.
+    // touched only narrows the search to indexed columns: it holds every action whose invoice_id
+    // (target, else source) is the owned one, so actions also finds each action that corrects one.
+    // The EXISTS in actions still decides which of them count.
     return jdbc
         .query(
             OWN_INVOICE
                 + """
-                , actions AS (
+                , touched AS (
+                  SELECT a.id FROM finance_payment_posting_action a
+                  WHERE a.target_invoice_id=(SELECT id FROM owned)
+                  UNION ALL
+                  SELECT a.id FROM finance_payment_posting_action a
+                  WHERE a.source_invoice_id=(SELECT id FROM owned)
+                ), actions AS (
                   SELECT a.*, b.credited_amount_vnd AS credited,
                     p.invoice_id AS previous_invoice, p.ledger_revision AS previous_revision,
                     p.posted_at AS previous_at, p.actor_id AS previous_actor,
@@ -114,6 +123,8 @@ public class PaymentHistoryReadRepositoryAdapter implements PaymentHistoryReadRe
                     ON p.id=a.corrects_action_id AND p.receipt_id=a.receipt_id
                   JOIN finance_bank_receipt b ON b.id=a.receipt_id
                   WHERE a.ledger_revision<=:revision AND a.posted_at<=:asOf
+                    AND (a.id=ANY(ARRAY(SELECT id FROM touched))
+                      OR a.corrects_action_id=ANY(ARRAY(SELECT id FROM touched)))
                     AND EXISTS (SELECT 1 FROM owned o WHERE o.id=a.invoice_id OR o.id=p.invoice_id)
                 ), expected AS (
                   SELECT a.id AS action_id, a.invoice_id, 'RECEIPT' AS kind,
@@ -129,8 +140,8 @@ public class PaymentHistoryReadRepositoryAdapter implements PaymentHistoryReadRe
                   FROM finance_ledger_event l
                   WHERE l.ledger_revision<=:revision AND l.posted_at<=:asOf
                     AND l.kind IN ('RECEIPT','REVERSAL')
-                    AND (EXISTS (SELECT 1 FROM owned o WHERE o.id=l.invoice_id)
-                      OR EXISTS (SELECT 1 FROM actions a WHERE a.id=l.source_id))
+                    AND (l.invoice_id=(SELECT id FROM owned)
+                      OR l.source_id=ANY(ARRAY(SELECT id FROM actions)))
                 ), broken AS (
                   SELECT EXISTS (
                     SELECT 1 FROM actual l FULL JOIN expected e

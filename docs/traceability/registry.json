@@ -68549,6 +68549,31 @@
       ]
     },
     {
+      "id": "TC-S2-F16-001-21",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/payment/PaymentOwnerIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.payment.PaymentOwnerIT",
+      "method": "refusesHistoryForEachKindOfPostingDamage",
+      "ac_ids": [
+        "AC-S2-F16-001-01"
+      ],
+      "br_ids": [
+        "BR-AUTH-195",
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
+      "id": "TC-S2-F16-001-22",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/payment/PaymentOwnerIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.finance.payment.PaymentOwnerIT",
+      "method": "readsOnlyThePaymentRowsOfTheRequestedInvoice",
+      "ac_ids": [
+        "AC-S2-F16-001-01"
+      ],
+      "br_ids": [
+        "BR-S2-PAY-02"
+      ]
+    },
+    {
       "id": "TC-S2-F16-001-08",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/finance/payment/PaymentClaimIT.java",
       "class_name": "vn.edu.hust.dmhust.modules.finance.payment.PaymentClaimIT",
