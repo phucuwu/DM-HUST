@@ -13,7 +13,11 @@ public interface StaffScopeReadRepository {
 
   /**
    * Locks the account's {@code staff_scope} row {@code FOR SHARE}, when it exists, then reads the
-   * scope; the caller's transaction holds the lock to its end.
+   * scope; the caller's transaction holds the lock to its end. A scope with buildings is only ever
+   * returned locked.
+   *
+   * @throws RuntimeException when the account has open assignments but no {@code staff_scope} row,
+   *     which only data written outside the application can cause
    */
   StaffScopeRow lockedScopeOf(UUID accountId);
 

@@ -198,6 +198,13 @@ def build(args: argparse.Namespace, password_hash: str) -> Seed:
          "created_at"],
         association_rows,
     )
+    # As one building change by StaffScopeWriteRepositoryAdapter leaves it: the scope row, then its
+    # assignments, with revision and version advanced once.
+    seed.add(
+        "staff_scope",
+        ["account_id", "revision", "version"],
+        [[q(a), "1", "1"] for a in accommodation],
+    )
     seed.add(
         "staff_building_assignment",
         ["id", "account_id", "building_id", "assigned_at", "assigned_by"],
