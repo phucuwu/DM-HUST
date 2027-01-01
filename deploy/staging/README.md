@@ -47,6 +47,8 @@ Rules for each value: `specs/023-s3-staging-deploy/contracts/deployment-configur
 | `DMS_TRUSTED_PROXIES`, `DMS_REGISTRATION_RATE_LIMIT` | `127.0.0.1` and `100`: every browser reaches the backend through the proxy |
 | `DMS_JAVA_MAX_RAM_PERCENTAGE` | `50` on a 512 MB dyno |
 
+Leave `DMS_PASSWORD_MAX_CONCURRENT_HASHES` unset. The application then picks how many password hashes run at once from its heap, which is one at a time on this dyno. With more, many sign-ins at once slow everybody down and requests fail while waiting for a database connection.
+
 Optional features follow `main`'s `application.yml`. A Finance route can be switched on for a demo with its environment name, for example `DMS_FINANCE_ADJUSTMENT_WRITE_API_ENABLED=true`.
 
 **Rotating a secret:** change it in Config Vars (the app restarts). Rotating `DMS_JWT_SIGNING_KEY` signs everyone out unless the old value is kept in `DMS_JWT_PREVIOUS_SIGNING_KEY` for a while. If a staging password changes, change the matching GitHub secret too.

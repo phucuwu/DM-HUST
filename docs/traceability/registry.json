@@ -50739,6 +50739,80 @@
       "br_ids": []
     },
     {
+      "id": "TC-S1-F02-011-27",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/SignInAccountLockIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.SignInAccountLockIT",
+      "method": "aSignInDoesNotWaitForATransactionThatOnlyReadsTheAccount",
+      "ac_ids": [
+        "AC-S1-F02-011-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-011-28",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/SignInAccountLockIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.SignInAccountLockIT",
+      "method": "twoSignInsOfOneAccountAtTheSameMomentBothSucceed",
+      "ac_ids": [
+        "AC-S1-F02-011-01"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-011-29",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/SignInAccountLockIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.SignInAccountLockIT",
+      "method": "aSignInThatWaitsForAFailureClearsTheCountThatFailureWrote",
+      "ac_ids": [
+        "AC-S1-F02-011-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-011-30",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/SignInAccountLockIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.SignInAccountLockIT",
+      "method": "aSignInThatWaitsForTheFifthFailureIsRefusedAndLeavesTheLock",
+      "ac_ids": [
+        "AC-S1-F02-011-04",
+        "AC-S1-F02-011-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-011-31",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/SignInAccountLockIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.SignInAccountLockIT",
+      "method": "aFailureThatWaitsForASignInStartsANewCount",
+      "ac_ids": [
+        "AC-S1-F02-011-04",
+        "AC-S1-F02-011-05"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-011-32",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/SignInAccountLockIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.SignInAccountLockIT",
+      "method": "aSignInAfterTheLockExpiredClearsTheCountAndTheLock",
+      "ac_ids": [
+        "AC-S1-F02-011-04"
+      ],
+      "br_ids": []
+    },
+    {
+      "id": "TC-S1-F02-011-33",
+      "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/application/SignInAccountLockIT.java",
+      "class_name": "vn.edu.hust.dmhust.modules.identity.application.SignInAccountLockIT",
+      "method": "aDeactivationWaitsForAnOpenSignInAndRevokesItsSession",
+      "ac_ids": [
+        "AC-S1-F02-011-09"
+      ],
+      "br_ids": [
+        "BR-AUTH-26"
+      ]
+    },
+    {
       "id": "TC-S1-F02-013-02",
       "path": "backend/src/test/java/vn/edu/hust/dmhust/modules/identity/infrastructure/security/PreApprovalAllowlistFilterTest.java",
       "class_name": "vn.edu.hust.dmhust.modules.identity.infrastructure.security.PreApprovalAllowlistFilterTest",

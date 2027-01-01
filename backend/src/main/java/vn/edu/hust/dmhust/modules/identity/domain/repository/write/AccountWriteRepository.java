@@ -38,6 +38,12 @@ public interface AccountWriteRepository {
 
   LockoutPolicy.State recordFailedSignIn(UUID accountId, Instant now);
 
+  /**
+   * Clears the failure count and an expired lock, writing nothing when both are already clear: an
+   * update would wait for every transaction that holds the account row {@code FOR SHARE}, such as a
+   * billing batch. Call it after {@link #lockForSignIn} in the same transaction, whose share lock
+   * keeps failures, password changes, role changes and deactivation out until the commit.
+   */
   void recordSuccessfulSignIn(UUID accountId);
 
   Optional<SignInAccount> lockForSignIn(UUID accountId);

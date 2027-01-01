@@ -12,6 +12,13 @@ import org.springframework.context.annotation.Configuration;
 @Configuration(proxyBeanMethods = false)
 public class PasswordHashingConfig {
 
+  /**
+   * By default, the hashes that run at once fill at most this fraction (1/n) of the heap. The
+   * memory of a finished hash stays in use until the next collection, so they need far more room
+   * than they fill: on a 1 GB heap, 2 at once were faster than 8 even with 4 processors.
+   */
+  private static final int HEAP_FRACTION = 16;
+
   @Bean
   PasswordHasher passwordHasher(
       @Value("${dms.password.argon2.memory-kib:" + PasswordHasher.MIN_MEMORY_KIB + "}")
@@ -21,9 +28,23 @@ public class PasswordHashingConfig {
       @Value("${dms.password.argon2.parallelism:" + PasswordHasher.MIN_PARALLELISM + "}")
           int parallelism,
       @Value("${dms.password.max-concurrent-hashes:0}") int maxConcurrent) {
-    // 0 means one per available processor.
-    int slots = maxConcurrent > 0 ? maxConcurrent : Runtime.getRuntime().availableProcessors();
+    Runtime runtime = Runtime.getRuntime();
+    int slots =
+        maxConcurrent > 0
+            ? maxConcurrent
+            : defaultSlots(runtime.availableProcessors(), runtime.maxMemory(), memoryKib);
     return new PasswordHasher(memoryKib, iterations, parallelism, slots);
+  }
+
+  /**
+   * One hash per processor, but no more than fit in {@code 1 / HEAP_FRACTION} of the heap, and at
+   * least one. The processor count alone is not enough: a container limited by CPU shares still
+   * shows every processor of its host, so a small one would run far more hashes at once than its
+   * CPU and heap can carry.
+   */
+  static int defaultSlots(int processors, long maxHeapBytes, int memoryKib) {
+    long fitting = maxHeapBytes / HEAP_FRACTION / (memoryKib * 1024L);
+    return (int) Math.max(1, Math.min(processors, fitting));
   }
 
   /** The hasher with the minimum parameters, for code and tests outside a Spring context. */

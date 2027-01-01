@@ -65,6 +65,7 @@ Spring Boot binds any property from an environment variable (`dms.docs.public` f
 | Property (environment variable) | Purpose | Default |
 | --- | --- | --- |
 | `dms.docs.public` (`DMS_DOCS_PUBLIC`) | Serve `/v3/api-docs` and Swagger UI. On under `local` and `shared-dev`; on in staging, off in production (S3-F21 decision D-07) | `false` |
+| `dms.password.max-concurrent-hashes` (`DMS_PASSWORD_MAX_CONCURRENT_HASHES`) | Password hashes that run at once; further sign-ins wait their turn. Each hash takes 19 MiB of heap and one processor. `0` means the default | one per processor, but no more than fit in a sixteenth of the Java heap, and at least one. Examples: 1 on a 512 MB dyno, 3 with a 1 GB heap, 8 with 8 processors and a 4 GB heap |
 | `dms.finance.*.enabled` (`DMS_FINANCE_…_ENABLED`) | One switch per S2-F15 Finance route group. The names are in the API reference (`x-dms-opt-in`) and in [`backend/README.md`](../../backend/README.md#finance-http-routes). The S2-F16 payment routes have no switch | `true` in `application.yml`; off in code when unset |
 | `management.server.port` (`MANAGEMENT_SERVER_PORT`) | Separate internal listener for `/actuator/prometheus` | unset (metrics off) |
 | `management.server.address` (`MANAGEMENT_SERVER_ADDRESS`) | Address of that listener | `127.0.0.1` |
