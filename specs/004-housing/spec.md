@@ -600,63 +600,63 @@ Rent schedules, room-type reassignment, allocation, check-in and checkout stay t
 
 ## Source-to-test traceability
 
-**Where the links live.** The machine-readable links are in `docs/traceability/registry.json`: each AC there carries its story, BR IDs, source locators, design findings and status, and `DESIGN-S1-001` (ERD1) links every AC below. Run `trace.py impact --ac <id>` or `--br <id>` for the reverse view. **Code, test and changeset links are not registered yet**, because the files do not exist and the contract forbids links to missing files. The planned IDs below become registry `test_links`, `db_links` and `code_links` in the same PR as the code (contract §5 step 7).
+**Where the links live.** The machine-readable links are in `docs/traceability/registry.json`: each AC there carries its story, BR IDs, source locators, design findings and status, and `DESIGN-S1-001` (ERD1) links every AC below. Run `trace.py impact --ac <id>` or `--br <id>` for the reverse view. The TC IDs below are the registered `test_links` of each AC; if they ever differ, the registry wins. TC numbers run per user story, not per AC, so a TC suffix need not equal the AC suffix. `TC-S1-F04-002-01, 07` means `TC-S1-F04-002-01` and `TC-S1-F04-002-07`. The test kinds are the ones planned before implementation.
 
 **Planned names** follow [data-model.md §1](data-model.md) (four changesets; renamed after analysis finding M3).
 
-| AC | BR / basis | Source locator | Planned test (TC) and kind | Planned DB changeset |
+| AC | BR / basis | Source locator | Registered tests (TC) and planned kind | Planned DB changeset |
 | --- | --- | --- | --- | --- |
-| AC-S1-F04-001-01 | DECISION | DEC `\| Q-08 \|`, `\| BQ-06d \|` | TC-S1-F04-001-01 HTTP + IT | `housing-001-building` (partial unique index on lower(`code`) where not deleted) |
-| AC-S1-F04-001-02 | DECISION | DEC §4.4 | TC-S1-F04-001-02 IT | — |
-| AC-S1-F04-001-03 | DECISION | DEC `\| BQ-06b \|`, `\| BQ-06c \|`, `\| BQ-18 \|` | TC-S1-F04-001-03 IT | — |
-| AC-S1-F04-001-04 | DECISION | DEC `\| BQ-12 \|`, `\| PLAT-1 \|` | TC-S1-F04-001-04 IT (platform filter, load by id) | `housing-001-building` |
-| AC-S1-F04-001-05 | DECISION | DEC `\| Q-08 \|`; MATRIX | TC-S1-F04-001-05 HTTP security, one case per role | — |
-| AC-S1-F04-001-06 | DECISION (blocked FND-29) | ERD1 §11 | TC-S1-F04-001-06 concurrency IT, 3 pairs | — |
-| AC-S1-F04-001-07 | DECISION | ERD1 §10 A-5; DEC `\| BQ-22e \|` | TC-S1-F04-001-07 HTTP 400 boundary | `housing-001-building` |
-| AC-S1-F04-001-08 | DECISION | DEC `\| D-2 \|`; ERD1 §1 | TC-S1-F04-001-08 IT | — |
-| AC-S1-F04-002-01 | BR-RT-02, 05, 07, 10, 11, 19, 21, 26 | ROOM §2.1, §2.6 | TC-S1-F04-002-01 unit + IT + audit assertion | `housing-002-room-type` (three tables) |
-| AC-S1-F04-002-02 | BR-RT-25 | ROOM `\| BR-RT-25 \|` | TC-S1-F04-002-02 IT (DB index also refuses a direct insert) | `housing-002-room-type` |
-| AC-S1-F04-002-03 | BR-RT-02, 11, 26 | ROOM §2.6 | TC-S1-F04-002-03 HTTP 400 + DB CHECK | `housing-002-room-type` |
-| AC-S1-F04-002-04 | DECISION | MATRIX `\| Create a room type \|` | TC-S1-F04-002-04 HTTP security | — |
-| AC-S1-F04-002-05 | DECISION | ERD1 §10 A-5 | TC-S1-F04-002-05 HTTP 400 boundary | `housing-002-room-type` |
+| AC-S1-F04-001-01 | DECISION | DEC `\| Q-08 \|`, `\| BQ-06d \|` | TC-S1-F04-001-01, 10, 12, 15 HTTP + IT | `housing-001-building` (partial unique index on lower(`code`) where not deleted) |
+| AC-S1-F04-001-02 | DECISION | DEC §4.4 | TC-S1-F04-001-02, 03, 16 IT | — |
+| AC-S1-F04-001-03 | DECISION | DEC `\| BQ-06b \|`, `\| BQ-06c \|`, `\| BQ-18 \|` | TC-S1-F04-001-04, 17 IT | — |
+| AC-S1-F04-001-04 | DECISION | DEC `\| BQ-12 \|`, `\| PLAT-1 \|` | TC-S1-F04-001-05, 11, 13, 18 IT (platform filter, load by id) | `housing-001-building` |
+| AC-S1-F04-001-05 | DECISION | DEC `\| Q-08 \|`; MATRIX | TC-S1-F04-001-14, 21, 22 HTTP security, one case per role | — |
+| AC-S1-F04-001-06 | DECISION (blocked FND-29) | ERD1 §11 | TC-S1-F04-001-07, 08, 09 concurrency IT, 3 pairs | — |
+| AC-S1-F04-001-07 | DECISION | ERD1 §10 A-5; DEC `\| BQ-22e \|` | TC-S1-F04-001-06, 20 HTTP 400 boundary | `housing-001-building` |
+| AC-S1-F04-001-08 | DECISION | DEC `\| D-2 \|`; ERD1 §1 | TC-S1-F04-001-19 IT | — |
+| AC-S1-F04-002-01 | BR-RT-02, 05, 07, 10, 11, 19, 21, 26 | ROOM §2.1, §2.6 | TC-S1-F04-002-01, 07 unit + IT + audit assertion | `housing-002-room-type` (three tables) |
+| AC-S1-F04-002-02 | BR-RT-25 | ROOM `\| BR-RT-25 \|` | TC-S1-F04-002-04, 08 IT (DB index also refuses a direct insert) | `housing-002-room-type` |
+| AC-S1-F04-002-03 | BR-RT-02, 11, 26 | ROOM §2.6 | TC-S1-F04-002-02, 05, 06, 09 HTTP 400 + DB CHECK | `housing-002-room-type` |
+| AC-S1-F04-002-04 | DECISION | MATRIX `\| Create a room type \|` | TC-S1-F04-002-11 HTTP security | — |
+| AC-S1-F04-002-05 | DECISION | ERD1 §10 A-5 | TC-S1-F04-002-03, 10 HTTP 400 boundary | `housing-002-room-type` |
 | AC-S1-F04-003-01 | BR-RT-10, 25, 28, 31 | ROOM §2.2 | TC-S1-F04-003-01 IT + audit | — |
 | AC-S1-F04-003-02 | BR-RT-28 | ROOM §2.2 alternative flows | TC-S1-F04-003-02 HTTP 400 | — |
-| AC-S1-F04-003-03 | DECISION | MATRIX `\| Edit room-type name or description \|` | TC-S1-F04-003-03 HTTP security | — |
-| AC-S1-F04-003-04 | DECISION | DEC `\| D-2 \|`; ERD1 §1 | TC-S1-F04-003-04 IT | — |
-| AC-S1-F04-004-01 | BR-RT-18, 19, 29, 30 | ROOM §2.3 | TC-S1-F04-004-01 IT | `housing-002-room-type` (unique type + version number) |
-| AC-S1-F04-004-02 | BR-RT-18 | ROOM `\| BR-RT-18 \|` | TC-S1-F04-004-02 IT | — |
-| AC-S1-F04-004-03 | BR-RT-18 | ROOM §2.3 "Requested capacity unchanged" | TC-S1-F04-004-03 unit | — |
-| AC-S1-F04-004-04 | BR-RT-18, 19 (blocked FND-28) | ERD1 §11 | TC-S1-F04-004-04 concurrency IT | — |
-| AC-S1-F04-004-05 | DECISION | MATRIX `\| Revise room-type capacity when eligible \|` | TC-S1-F04-004-05 HTTP security | — |
-| AC-S1-F04-005-01 | BR-RT-21, 22, 34 | ROOM §2.5 | TC-S1-F04-005-01 IT (fixture) | — |
-| AC-S1-F04-005-02 | BR-RT-23, 10 | ROOM §2.5 | TC-S1-F04-005-02 IT (fixture; REJECTED audit after rollback) | `housing-003-room` |
-| AC-S1-F04-005-03 | BR-RT-21 | ROOM `\| BR-RT-21 \|` | TC-S1-F04-005-03 IT | — |
-| AC-S1-F04-005-04 | BR-RT-21 | ROOM §2.5 alternative flows | TC-S1-F04-005-04 unit | — |
-| AC-S1-F04-005-05 | BR-RT-27 | ROOM `\| BR-RT-27 \|` | TC-S1-F04-005-05 API inventory test (no DELETE route) | — |
-| AC-S1-F04-005-06 | BR-RT-21 | MATRIX `\| Deactivate or reactivate a room type \|` | TC-S1-F04-005-06 HTTP security | — |
-| AC-S1-F04-006-01 | BR-RM-02, 03, 38, 39; BR-RT-19 | ROOM §1.1 | TC-S1-F04-006-01 IT + audit | `housing-003-room` |
-| AC-S1-F04-006-02 | BR-RM-03 | ROOM `\| BR-RM-03 \|` | TC-S1-F04-006-02 IT, two buildings | `housing-003-room` (unique `building_id`, lower(`room_number`)) |
-| AC-S1-F04-006-03 | BR-RM-03; DECISION | ERD1 §10 A-2; DEC `\| BQ-22b \|` | TC-S1-F04-006-03 IT | `housing-003-room` |
-| AC-S1-F04-006-04 | BR-RM-39, 47; BR-RT-09, 11 | ROOM `\| BR-RM-39 \|` | TC-S1-F04-006-04 HTTP 400 (unknown-field rejection) | — |
-| AC-S1-F04-006-05 | BR-RM-52; BR-RT-34 | ROOM §1.1 | TC-S1-F04-006-05 IT | — |
-| AC-S1-F04-006-06 | BR-RM-02; DECISION | DEC `\| BQ-13 \|` | TC-S1-F04-006-06 IT (floor CHECK + bound) | `housing-003-room` (CHECK `^[1-9][0-9]*$`) |
-| AC-S1-F04-006-07 | DECISION | MATRIX `\| Create a room \|` | TC-S1-F04-006-07 HTTP security incl. multi-role | — |
-| AC-S1-F04-006-08 | BR-RM-39; BR-RT-09, 11 | ROOM `\| BR-RM-39 \|` | TC-S1-F04-006-08 schema IT (information_schema) + derived-value IT | `housing-003-room` |
-| AC-S1-F04-006-09 | DECISION | ERD1 §10 A-5 | TC-S1-F04-006-09 HTTP 400 boundary | `housing-003-room` |
-| AC-S1-F04-007-01 | BR-RM-03, 38 | ROOM §1.2 | TC-S1-F04-007-01 IT + audit | — |
-| AC-S1-F04-007-02 | BR-RM-35 | ROOM §1.2 alternative flows | TC-S1-F04-007-02 HTTP 400 | — |
-| AC-S1-F04-007-03 | BR-RM-39, 42 | ROOM §1.2 "Editable information" | TC-S1-F04-007-03 HTTP 400 | — |
-| AC-S1-F04-007-04 | DECISION | MATRIX `\| Update room physical metadata \|` | TC-S1-F04-007-04 HTTP security | — |
-| AC-S1-F04-007-05 | DECISION | DEC `\| D-2 \|`; ERD1 §1 | TC-S1-F04-007-05 IT | — |
-| AC-S1-F04-008-01 | BR-RM-08, 09, 38 | ROOM §1.3 | TC-S1-F04-008-01 IT (fixture) | `accommodation-001-room-assignment` |
-| AC-S1-F04-008-02 | BR-RM-06, 49 | ROOM §1.3; ERD1 §8 | TC-S1-F04-008-02 IT (fixture, future-only and UnderMaintenance cases) | `accommodation-001-room-assignment` |
-| AC-S1-F04-008-03 | BR-RM-50, 51 | DEC `\| BQ-05 \|` | TC-S1-F04-008-03 unit | — |
-| AC-S1-F04-008-04 | BR-RM-38 (blocked FND-29) | ROOM §1.3; DEC `\| BQ-18 \|` | TC-S1-F04-008-04 IT + concurrency IT | — |
-| AC-S1-F04-008-05 | BR-RM-38 | ROOM §1.3 alternative flows | TC-S1-F04-008-05 unit + audit-absence IT | — |
-| AC-S1-F04-008-06 | BR-RM-23 | ROOM `\| BR-RM-23 \|` | TC-S1-F04-008-06 HTTP security | — |
-| AC-S1-F04-008-07 | BR-RM-13, 15 | ROOM §1.3 | TC-S1-F04-008-07 API inventory test | — |
-| AC-S1-F04-008-08 | BR-RM-01, 40 | ROOM §1 "Room statuses"; MATRIX | TC-S1-F04-008-08 IT (fixture) | — |
-| AC-S1-F04-008-09 | TECHNICAL | APISPEC TD-018 | TC-S1-F04-008-09 HTTP 400 | — |
-| AC-S1-F04-008-10 | BR-RM-06, 49 | ROOM `\| BR-RM-06 \|`; DEC `\| S4-7 \|` | TC-S1-F04-008-10 IT (past no-show fixture) | — |
-| AC-S1-F04-008-11 | BR-RM-06, 49 | CHARTER §6.3.3; DEC `\| S4-7 \|` | TC-S1-F04-008-11 IT (overstay fixture) | — |
+| AC-S1-F04-003-03 | DECISION | MATRIX `\| Edit room-type name or description \|` | TC-S1-F04-003-05 HTTP security | — |
+| AC-S1-F04-003-04 | DECISION | DEC `\| D-2 \|`; ERD1 §1 | TC-S1-F04-003-03, 04 IT | — |
+| AC-S1-F04-004-01 | BR-RT-18, 19, 29, 30 | ROOM §2.3 | TC-S1-F04-004-05 IT | `housing-002-room-type` (unique type + version number) |
+| AC-S1-F04-004-02 | BR-RT-18 | ROOM `\| BR-RT-18 \|` | TC-S1-F04-004-02, 03, 06 IT | — |
+| AC-S1-F04-004-03 | BR-RT-18 | ROOM §2.3 "Requested capacity unchanged" | TC-S1-F04-004-07 unit | — |
+| AC-S1-F04-004-04 | BR-RT-18, 19 (blocked FND-28) | ERD1 §11 | TC-S1-F04-004-01 concurrency IT | — |
+| AC-S1-F04-004-05 | DECISION | MATRIX `\| Revise room-type capacity when eligible \|` | TC-S1-F04-004-04 HTTP security | — |
+| AC-S1-F04-005-01 | BR-RT-21, 22, 34 | ROOM §2.5 | TC-S1-F04-005-04 IT (fixture) | — |
+| AC-S1-F04-005-02 | BR-RT-23, 10 | ROOM §2.5 | TC-S1-F04-005-01, 05 IT (fixture; REJECTED audit after rollback) | `housing-003-room` |
+| AC-S1-F04-005-03 | BR-RT-21 | ROOM `\| BR-RT-21 \|` | TC-S1-F04-005-06 IT | — |
+| AC-S1-F04-005-04 | BR-RT-21 | ROOM §2.5 alternative flows | TC-S1-F04-005-07 unit | — |
+| AC-S1-F04-005-05 | BR-RT-27 | ROOM `\| BR-RT-27 \|` | TC-S1-F04-005-03 API inventory test (no DELETE route) | — |
+| AC-S1-F04-005-06 | BR-RT-21 | MATRIX `\| Deactivate or reactivate a room type \|` | TC-S1-F04-005-02 HTTP security | — |
+| AC-S1-F04-006-01 | BR-RM-02, 03, 38, 39; BR-RT-19 | ROOM §1.1 | TC-S1-F04-006-14 IT + audit | `housing-003-room` |
+| AC-S1-F04-006-02 | BR-RM-03 | ROOM `\| BR-RM-03 \|` | TC-S1-F04-006-05, 15 IT, two buildings | `housing-003-room` (unique `building_id`, lower(`room_number`)) |
+| AC-S1-F04-006-03 | BR-RM-03; DECISION | ERD1 §10 A-2; DEC `\| BQ-22b \|` | TC-S1-F04-006-06, 16 IT | `housing-003-room` |
+| AC-S1-F04-006-04 | BR-RM-39, 47; BR-RT-09, 11 | ROOM `\| BR-RM-39 \|` | TC-S1-F04-006-17, 23, 24 HTTP 400 (unknown-field rejection) | — |
+| AC-S1-F04-006-05 | BR-RM-52; BR-RT-34 | ROOM §1.1 | TC-S1-F04-006-18 IT | — |
+| AC-S1-F04-006-06 | BR-RM-02; DECISION | DEC `\| BQ-13 \|` | TC-S1-F04-006-01, 02, 03, 04, 07, 19 IT (floor CHECK + bound) | `housing-003-room` (CHECK `^[1-9][0-9]*$`) |
+| AC-S1-F04-006-07 | DECISION | MATRIX `\| Create a room \|` | TC-S1-F04-006-09, 10, 11, 12, 13, 22 HTTP security incl. multi-role | — |
+| AC-S1-F04-006-08 | BR-RM-39; BR-RT-09, 11 | ROOM `\| BR-RM-39 \|` | TC-S1-F04-006-08, 20 schema IT (information_schema) + derived-value IT | `housing-003-room` |
+| AC-S1-F04-006-09 | DECISION | ERD1 §10 A-5 | TC-S1-F04-006-21 HTTP 400 boundary | `housing-003-room` |
+| AC-S1-F04-007-01 | BR-RM-03, 38 | ROOM §1.2 | TC-S1-F04-007-02 IT + audit | — |
+| AC-S1-F04-007-02 | BR-RM-35 | ROOM §1.2 alternative flows | TC-S1-F04-007-04 HTTP 400 | — |
+| AC-S1-F04-007-03 | BR-RM-39, 42 | ROOM §1.2 "Editable information" | TC-S1-F04-007-05 HTTP 400 | — |
+| AC-S1-F04-007-04 | DECISION | MATRIX `\| Update room physical metadata \|` | TC-S1-F04-007-01 HTTP security | — |
+| AC-S1-F04-007-05 | DECISION | DEC `\| D-2 \|`; ERD1 §1 | TC-S1-F04-007-03 IT | — |
+| AC-S1-F04-008-01 | BR-RM-08, 09, 38 | ROOM §1.3 | TC-S1-F04-008-08, 17 IT (fixture) | `accommodation-001-room-assignment` |
+| AC-S1-F04-008-02 | BR-RM-06, 49 | ROOM §1.3; ERD1 §8 | TC-S1-F04-008-02, 04, 05, 06, 07, 09, 18 IT (fixture, future-only and UnderMaintenance cases) | `accommodation-001-room-assignment` |
+| AC-S1-F04-008-03 | BR-RM-50, 51 | DEC `\| BQ-05 \|` | TC-S1-F04-008-10, 19 unit | — |
+| AC-S1-F04-008-04 | BR-RM-38 (blocked FND-29) | ROOM §1.3; DEC `\| BQ-18 \|` | TC-S1-F04-008-11, 14, 20 IT + concurrency IT | — |
+| AC-S1-F04-008-05 | BR-RM-38 | ROOM §1.3 alternative flows | TC-S1-F04-008-12, 21 unit + audit-absence IT | — |
+| AC-S1-F04-008-06 | BR-RM-23 | ROOM `\| BR-RM-23 \|` | TC-S1-F04-008-15 HTTP security | — |
+| AC-S1-F04-008-07 | BR-RM-13, 15 | ROOM §1.3 | TC-S1-F04-008-13, 16 API inventory test | — |
+| AC-S1-F04-008-08 | BR-RM-01, 40 | ROOM §1 "Room statuses"; MATRIX | TC-S1-F04-008-22 IT (fixture) | — |
+| AC-S1-F04-008-09 | TECHNICAL | APISPEC TD-018 | TC-S1-F04-008-23 HTTP 400 | — |
+| AC-S1-F04-008-10 | BR-RM-06, 49 | ROOM `\| BR-RM-06 \|`; DEC `\| S4-7 \|` | TC-S1-F04-008-03, 24 IT (past no-show fixture) | — |
+| AC-S1-F04-008-11 | BR-RM-06, 49 | CHARTER §6.3.3; DEC `\| S4-7 \|` | TC-S1-F04-008-01, 25 IT (overstay fixture) | — |
 | AC-S1-F04-009-01 to 009-07 | see each AC | ROOM §1.4, §2.4, §2.7 | None in Sprint 1 (`deferred`) | Sprint 2, ERD v2 |
